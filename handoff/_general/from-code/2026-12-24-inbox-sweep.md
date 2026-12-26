@@ -12,3 +12,8 @@ Next: Petter sends the two drafts. The next sweep confirms them in Sent Items an
 Update about 12:10 CET: growthepie answered (new API terms in January, a licence for commercial use).
 Petter sent the replies to Fishmesh and growthepie at 11:52 CET, both confirmed in Sent Items. The
 OpenRegister question is still a draft.
+
+Sweep of 26 December, about 08:15 CET: o11 answered the listing questions and asked for an example
+response. The reply is a draft in Outlook, and OUTBOX.yaml has the row. The other new mail was four cold
+pitches in Junk and one in the Inbox, no reply needed. Nothing has been sent since 24 December: the
+OpenRegister question and the EUIPO letter are still drafts.

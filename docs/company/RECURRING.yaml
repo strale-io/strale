@@ -35,8 +35,8 @@ jobs:
     title: Inbox sweep and OUTBOX follow-ups (DAILY-RUN step A2)
     runs_as: due-list
     cadence_days: 1
-    last_run: 2026-12-24
-    evidence: handoff/_general/from-code/2026-12-24-inbox-sweep.md (Inbox and Junk since 2026-12-23; two drafts, Fishmesh and OpenRegister; nothing sent)
+    last_run: 2026-12-26
+    evidence: handoff/_general/from-code/2026-12-24-inbox-sweep.md (Inbox and Junk since 2026-12-25; one draft, o11; nothing sent)
     procedure: docs/operations/accounts-and-email.md
     note: Only the session with the Microsoft 365 connector runs this (DEC-20261027-C). A session without it reports the row as overdue and leaves it.
 

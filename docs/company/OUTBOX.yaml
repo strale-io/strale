@@ -400,10 +400,30 @@ threads:
     sent: 2026-12-20
     sent_by: petter (drafted by session, sent from his Drafts)
     follow_up_by: 2027-01-08
-    status: awaiting_reply
+    status: closed
+    reply: >-
+      2026-12-25 15:28 CET (inbox), Ajay Misra. The 3% fee is right; weekly USD payouts through Stripe
+      from $25; separate provider terms appear when the seller connects a bank; o11 needs a key Strale
+      does not bill; the current account stays while they test. Asks for an example response with the
+      source and timestamp.
     note: >-
       Answers Ajay's 2026-12-11 email. No usage or account data referenced (DEC-20260815-A); the
       seller-page facts come from o11.ai/sellers, read 2026-12-20.
+  - id: o11-provider-terms-and-example
+    to: ajay@o11.ai, reply on "o11 (YC W26) partnership idea"
+    subject: "RE: o11 (YC W26) partnership idea - founder reaching out"
+    asked: >-
+      Sends the example response he asked for. Asks for the provider terms as a document before a bank
+      is connected, whether calls on an unbilled key can be limited and counted per tool, and whether
+      each tool can have its own price.
+    unblocks: Petter's decision on a seller listing (o11's terms are his to accept)
+    sent:
+    sent_by:
+    follow_up_by:
+    status: draft
+    note: >-
+      Drafted 2026-12-26 in Petter's Outlook. The example is a free dns-lookup call on o11.ai; no
+      customer data.
   - id: flymy-partnership-follow-up
     to: anatoly@flymy.ai, reply on "Partnering with Strale"
     subject: "RE: Partnering with Strale"
