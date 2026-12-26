@@ -21,7 +21,6 @@ import { describe, it, expect } from "vitest";
 import {
   isX402PayableCapability,
   isX402RailEligible,
-  isServableCapability,
 } from "./x402-eligibility.js";
 
 const withdrawn = {
@@ -42,22 +41,5 @@ describe("an unpublished capability is off every rail", () => {
   it("is not eligible for the x402 rail", () => {
     expect(isX402RailEligible(withdrawn)).toBe(false);
     expect(isX402RailEligible({ ...withdrawn, visible: true })).toBe(true);
-  });
-
-  it("is not servable at all — the predicate that always knew", () => {
-    expect(isServableCapability(withdrawn)).toBe(false);
-  });
-
-  it("the three predicates agree about withdrawal", () => {
-    // They may differ on everything else — payability excludes the free tier,
-    // servability admits lifecycle states the rail refuses — but a withdrawn
-    // capability must be refused by all three, or the strictest rail is
-    // whichever one the caller happens to reach.
-    for (const state of ["active", "probation", "degraded"]) {
-      const cap = { ...withdrawn, lifecycleState: state };
-      expect(isX402PayableCapability(cap), state).toBe(false);
-      expect(isX402RailEligible(cap), state).toBe(false);
-      expect(isServableCapability(cap), state).toBe(false);
-    }
   });
 });

@@ -180,18 +180,13 @@ describe("escalation that is NOT routing around a block still works", () => {
     const r = await fetchPage(PAGE);
     expect(r.html).toBe(REAL_PAGE);
     expect(browserlessFetchMock).toHaveBeenCalledTimes(1);
+    expect(globalThis.fetch, "a third route (Jina) was tried").not.toHaveBeenCalled();
   });
 
   it("a plain 5xx (not a challenge) falls through to Browserless", async () => {
     pageResponse = () => html("upstream broke", 502);
     const r = await fetchPage(PAGE);
     expect(r.html).toBe(REAL_PAGE);
-  });
-
-  it("Jina is never called on the way", async () => {
-    pageResponse = () => html("<html><body></body></html>");
-    await fetchPage(PAGE);
-    expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 
   it("an X-Response-Code of 200 is an ordinary render", async () => {

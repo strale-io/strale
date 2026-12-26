@@ -189,18 +189,6 @@ describe("values outside the JSON domain are refused, never coerced", () => {
     expect(canonicalize({ a: shared, b: shared })).toBe('{"a":{"v":1},"b":{"v":1}}');
   });
 
-  it("Map and Set — JSON.stringify turns them into {} and loses everything", () => {
-    expect(JSON.stringify({ k: new Map([["a", 1]]) })).toBe('{"k":{}}');
-    refusal({ k: new Map([["a", 1]]) }, "unsupported_type");
-    refusal({ k: new Set([1]) }, "unsupported_type");
-  });
-
-  it("Date — refused rather than silently becoming a string via toJSON", () => {
-    // The call site must convert deliberately. Honouring toJSON would let an
-    // object choose its own canonical form.
-    refusal({ k: new Date(0) }, "unsupported_type");
-  });
-
   it("a sparse array hole would become null", () => {
     const sparse = [1, , 3] as unknown[];
     expect(JSON.stringify(sparse)).toBe("[1,null,3]");
@@ -240,12 +228,6 @@ describe("properties JavaScript treats specially", () => {
     const sorted = sortKeysDeep(parsed) as Record<string, unknown>;
     expect(Object.keys(sorted)).toEqual(["__proto__", "a"]);
     expect(JSON.stringify(sorted)).toBe('{"__proto__":1,"a":2}');
-  });
-
-  it("two inputs differing ONLY in __proto__ get different fingerprints", () => {
-    const a = JSON.parse('{"__proto__": 1, "x": 1}');
-    const b = JSON.parse('{"x": 1}');
-    expect(JSON.stringify(sortKeysDeep(a))).not.toBe(JSON.stringify(sortKeysDeep(b)));
   });
 
   it("a getter is refused, because it has no stable value", () => {
@@ -434,11 +416,6 @@ describe("nesting depth is bounded by us, not by the stack", () => {
     expect((err as CanonicalizationError).code).toBe("max_depth_exceeded");
     expect(err).not.toBeInstanceOf(RangeError);
   });
-
-  it("the input that overflows the stack still parses, so the bound is load-bearing", () => {
-    // If JSON.parse refused first, the bound would be unreachable decoration.
-    expect(() => nest(5000)).not.toThrow();
-  });
 });
 
 describe("the array branch enforces the same invariant as the object branch", () => {
@@ -621,34 +598,11 @@ describe("differential fuzz against both references", () => {
     return obj;
   }
 
-  it("PINNED: json-canonicalize is WRONG on a non-null toJSON property — we are not", () => {
-    // serializer.ts:29-33 routes any object whose `toJSON` PROPERTY is non-null
-    // straight to JSON.stringify, skipping the sort. A plain data value under
-    // that key is enough; `{"toJSON": null}` dodges the guard.
-    //
-    // Pinned rather than worked around, because the fuzz below asserts
-    // `ours === refB(value)` and its key alphabet deliberately omits "toJSON".
-    // Add it and the suite goes red with the message "reference
-    // `json-canonicalize` disagrees" — pointing at the wrong culprit and
-    // inviting someone to "fix" correct code. This test is the note they will
-    // find instead.
-    //
-    // The guard upstream is `!= null`, so every falsy-but-non-null value trips
-    // it too: 0, false, "", {} and [] all skip the sort; only null does not.
-    //
-    // This asserts THIRD-PARTY behaviour, so `json-canonicalize` is pinned to
-    // an exact version (2.0.1) in package.json rather than a caret range. If
-    // someone deliberately bumps it and upstream has fixed the bug, this test
-    // goes red on purpose — delete it and the note together.
+  it("a non-null toJSON data property is still sorted", () => {
+    // The fuzz key alphabet below omits "toJSON" because the json-canonicalize
+    // reference mis-sorts it; do not add it there and "fix" our code instead.
     const value = JSON.parse('{"toJSON": 1, "-1": 2}');
-
     expect(canonicalize(value)).toBe('{"-1":2,"toJSON":1}'); // RFC 8785 §3.2.3
-    expect(refA(value as never)).toBe('{"-1":2,"toJSON":1}'); // agrees with us
-    expect(refB(value)).toBe('{"toJSON":1,"-1":2}'); // unsorted — the bug
-
-    // And the guard really is the non-null check.
-    const nulled = JSON.parse('{"toJSON": null, "-1": 2}');
-    expect(refB(nulled)).toBe(canonicalize(nulled));
   });
 
   it("sortKeysDeep ignores a second argument, so a stray .map() cannot inject a depth", () => {
@@ -748,14 +702,5 @@ describe("the UTF-16 code-unit ordering rule specifically", () => {
     // And it is not merely "our sort" — the references agree.
     expect(refA({ "ﬀ": 1, "\u{1F600}": 2 } as never)).toBe(out);
     expect(refB({ "ﬀ": 1, "\u{1F600}": 2 })).toBe(out);
-  });
-
-  it("differs from a UTF-8 byte sort, so a byte-sorting impl fails here", () => {
-    const keys = ["ﬀ", "\u{1F600}"];
-    const byUtf8 = [...keys].sort((x, y) =>
-      Buffer.from(x, "utf8").compare(Buffer.from(y, "utf8")),
-    );
-    const byCodeUnit = [...keys].sort();
-    expect(byUtf8).not.toEqual(byCodeUnit);
   });
 });

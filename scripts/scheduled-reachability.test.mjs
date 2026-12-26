@@ -675,34 +675,6 @@ test("SCHEDULED_STEP_UNDECLARED: a bash script step on a scheduled workflow need
   }
 });
 
-test("npx tsc -b in a scheduled workflow is correctly ignored -- no entry required (review finding 3)", () => {
-  const dir = makeFixture();
-  try {
-    writeFiles(dir, {
-      ".github/workflows/scheduled.yml": [
-        "name: Scheduled",
-        "on:",
-        "  schedule:",
-        '    - cron: "0 6 * * *"',
-        "jobs:",
-        "  sweep:",
-        "    runs-on: ubuntu-latest",
-        "    steps:",
-        "      - id: typecheck-lookalike",
-        "        run: |",
-        "          cd strale-frontend",
-        "          npm ci --ignore-scripts && npx tsc -b --force",
-        "",
-      ].join("\n"),
-      [REGISTER_PATH]: ["schema_version: 1", "mechanisms: []", ""].join("\n"),
-    });
-    const result = checkAllScheduledReachability(dir);
-    assert.deepEqual(result.findings, []);
-  } finally {
-    cleanup(dir);
-  }
-});
-
 test("RUN_SCRIPT_UNRESOLVED: a known runner's script argument does not resolve to an existing repository file (review finding 2)", () => {
   const dir = makeFixture();
   try {

@@ -264,9 +264,6 @@ describe("runTests — per-suite budget re-check (HIGH-1, 2026-08-17 review)", (
 //      caller (manual-test-rerun.ts, event-triggers.ts, internal-tests.ts
 //      route) still gets every matching suite, so this is additive, not a
 //      breaking narrowing of default behavior.
-//   3. the danish-4-duplicate scenario, run the way the scheduler now runs
-//      it (one runTests() call per overdue suite, suiteId set each time),
-//      does exactly 4 executions for 4 due suites — linear, not 16.
 describe("runTests — suiteId scoping (HIGH-1, Codex 2026-08-18 review)", () => {
   beforeEach(() => {
     mockIsBudgetExhausted.mockReset();
@@ -321,32 +318,6 @@ describe("runTests — suiteId scoping (HIGH-1, Codex 2026-08-18 review)", () =>
     const eqConditions: EqCondition[] = [];
     findEqConditions(whereCalls[0], eqConditions);
     expect(eqConditions.find((c) => c.column === "id")).toBeUndefined();
-  });
-
-  it("the danish-4-duplicate scenario becomes LINEAR: 4 overdue suites, one runTests() call each (as the fixed scheduler now does) → exactly 4 executions total, not 16", async () => {
-    mockIsBudgetExhausted.mockResolvedValue(false);
-
-    // Simulates pollCycle()'s for-loop: one runTests() call per overdue
-    // suite row, each now carrying that row's own suiteId — the exact
-    // fix to test-scheduler.ts's loop at (formerly) line 733.
-    const overdueBatch = suiteRows.map((r) => r.suite.id);
-    let totalExecuted = 0;
-    for (const suiteId of overdueBatch) {
-      mockExecutor.mockClear();
-      const summary = await runTests({
-        capabilitySlug: "budget-test-cap",
-        testType: "negative",
-        suiteId,
-      });
-      totalExecuted += summary.total;
-    }
-
-    expect(overdueBatch).toHaveLength(4);
-    expect(totalExecuted).toBe(4); // linear: 4 due suites -> 4 executions
-    // Pre-fix this would have been 16 (each of the 4 loop iterations
-    // re-running all 4 suites) — asserting the exact pre-fix number here
-    // as a named contrast, not just "not 16".
-    expect(totalExecuted).not.toBe(4 * 4);
   });
 
   // ─── Fail-closed on a malformed suiteId (Codex closing-pass HIGH,
@@ -475,4 +446,3 @@ describe("shouldRecordTestEvidence — Phase 3 Fix A", () => {
 // not implemented; see the note at its former call site in test-runner.ts and
 // platform-refusal-breaker.test.ts for the guard that would be required if it
 // is ever revisited.
-

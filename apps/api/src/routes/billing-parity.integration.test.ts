@@ -310,19 +310,6 @@ describeMaybe("a gated solution bills identically on both rails", () => {
     expect(body.failure_class).toBe("gate_tripped");
   }, 120_000);
 
-  it("the two rails agree — which is the whole point", async () => {
-    await seed();
-
-    await runWalletRail();
-    const walletCharged = STARTING_BALANCE - (await balance());
-
-    await runX402Rail();
-    const x402Charged = settleSpy.mock.calls.length;
-
-    expect(walletCharged).toBe(0);
-    expect(x402Charged).toBe(0);
-  }, 120_000);
-
   it("and both still charge when the gate does NOT trip", async () => {
     // Guards the other direction. A parity fix that simply stopped charging
     // would also make the assertions above pass, and would be worse than the

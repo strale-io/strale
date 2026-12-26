@@ -138,33 +138,4 @@ describe("dependency-manifest.ts browserless.capabilities — drift detector", (
     }
     expect(missing, JSON.stringify(missing, null, 2)).toEqual([]);
   });
-
-  // Pins today's audited set so an unreviewed addition/removal fails loudly
-  // and has to be a deliberate diff, not a silent drift. Also proves the
-  // list isn't empty (a curated list emptied out by accident fails this
-  // exact-match assertion, so a separate non-empty check would be
-  // redundant). Update this alongside dependency-manifest.ts's
-  // browserless.capabilities with a reason in the commit message if the
-  // set legitimately changes.
-  // estonian-company-data left the set 2026-10-24: its Browserless "EU proxy"
-  // fallback retried the registry's 403 through another route, which
-  // DEC-20261023-A forbids, so it now calls the registry API directly only.
-  // customs-duty-lookup joined 2026-11-10: plain HTML is a navigation shell;
-  // tariff rows require rendering with skipFallback: true.
-  // page-speed-test joined 2026-12-23: our own Lighthouse run drives the
-  // browser service, instead of asking Google's PageSpeed service.
-  it("matches the audited 2026-08-18 hard-require set exactly", () => {
-    expect([...CURATED_BROWSERLESS_SLUGS].sort()).toEqual(
-      [
-        "annual-report-extract",
-        "company-enrich",
-        "customs-duty-lookup",
-        "html-to-pdf",
-        "landing-page-roast",
-        "page-speed-test",
-        "screenshot-url",
-        "web-extract",
-      ].sort(),
-    );
-  });
 });

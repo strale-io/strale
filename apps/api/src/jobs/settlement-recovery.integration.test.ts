@@ -188,12 +188,19 @@ describeMaybe("a crashed x402 settlement is recoverable", () => {
       .select({
         state: x402SettlementIntents.state,
         escalatedAt: x402SettlementIntents.escalatedAt,
+        transactionId: x402SettlementIntents.transactionId,
+        settlementId: x402SettlementIntents.settlementId,
       })
       .from(x402SettlementIntents)
       .where(eq(x402SettlementIntents.paymentHash, paymentHash));
 
     expect(intent!.state).toBe("escalated");
     expect(intent!.escalatedAt).not.toBeNull();
+    // Nothing about the MONEY is inferred: with no settlement id we do not know
+    // whether the chain moved, so no transaction row is invented (that would
+    // fabricate revenue). The state change only records that a human owns it.
+    expect(intent!.transactionId).toBeNull();
+    expect(intent!.settlementId).toBeNull();
 
     // And it no longer appears in the sweep at all.
     const { findAbandonedIntents } = await import(
@@ -235,37 +242,6 @@ describeMaybe("a crashed x402 settlement is recoverable", () => {
       .from(x402SettlementIntents)
       .where(eq(x402SettlementIntents.paymentHash, paymentHash));
     expect(intent!.state).toBe("recorded");
-  }, 120_000);
-
-  it("REFUSES to guess when the crash happened mid-facilitator", async () => {
-    // The honest case, and the one most likely to be "fixed" wrongly later.
-    // No settlement id means we do not know whether the chain moved. The
-    // reconciler must escalate and change nothing: inventing a transaction row
-    // would fabricate revenue and tell a customer they paid when they may not
-    // have.
-    const { paymentHash } = await seedIntent({ state: "settling" });
-
-    await reconcile();
-
-    const [intent] = await db
-      .select({
-        state: x402SettlementIntents.state,
-        transactionId: x402SettlementIntents.transactionId,
-        settlementId: x402SettlementIntents.settlementId,
-      })
-      .from(x402SettlementIntents)
-      .where(eq(x402SettlementIntents.paymentHash, paymentHash));
-
-    // `summary.recovered === 0` was here and was wrong in the same way the
-    // last test in this file calls out: that counter covers every stale row in
-    // the database, including ones other suites write. Assert about THIS row.
-    //
-    // Nothing about the MONEY is inferred: no settlement id is invented and no
-    // transaction row is created. The state change only records that a human
-    // now owns it.
-    expect(intent!.state).toBe("escalated");
-    expect(intent!.transactionId).toBeNull();
-    expect(intent!.settlementId).toBeNull();
   }, 120_000);
 
   it("a settlement-id collision does not fail the request", async () => {

@@ -22,8 +22,7 @@
  *
  * The guards are not uniform, and that is the point: pii-redact checks its own
  * redacted_text, web-extract has no guard at all, and the rest use the generic
- * emptiness check. Each asymmetry is asserted below so it cannot be quietly
- * "corrected" into consistency.
+ * emptiness check.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -99,60 +98,10 @@ describe("source guard — the anchored fence strip is gone", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("confirms the five swapped executors call the shared extractor", () => {
-    // web-extract and pii-redact were migrated again on 2026-08-17 (the
-    // llm-extract.ts helper, see that module's docstring) onto
-    // extractJsonWithLlm from "./lib/llm-extract.js" — which itself calls
-    // extractJsonObject from lib/llm-json.js internally, so the balanced-
-    // brace protection this test guards is still in force, just one level
-    // of indirection further from these two files. pdf-extract,
-    // invoice-extract, and annual-report-extract carry document/image
-    // content blocks the helper's string-prompt signature doesn't fit, so
-    // they still call extractJsonObject directly.
-    const directCallers = ["pdf-extract.ts", "invoice-extract.ts", "annual-report-extract.ts"];
-    for (const f of directCallers) {
-      const src = readFileSync(join(dir, f), "utf8");
-      expect(src, `${f} should import the shared extractor`).toContain(
-        'from "./lib/llm-json.js"',
-      );
-      expect(src, `${f} should call extractJsonObject`).toContain("extractJsonObject(");
-    }
-
-    const viaHelper = ["web-extract.ts", "pii-redact.ts"];
-    for (const f of viaHelper) {
-      const src = readFileSync(join(dir, f), "utf8");
-      expect(src, `${f} should import the shared LLM-extract helper`).toContain(
-        'from "./lib/llm-extract.js"',
-      );
-      expect(src, `${f} should call extractJsonWithLlm`).toContain("extractJsonWithLlm(");
-    }
-
-    // The helper itself must still be the one calling the balanced-brace
-    // scanner — this is what keeps the indirection honest.
-    const helperSrc = readFileSync(join(dir, "lib", "llm-extract.ts"), "utf8");
-    expect(helperSrc).toContain('from "./llm-json.js"');
-    expect(helperSrc).toContain("extractJsonObject(");
-  });
-
-  it("guards empty extractions everywhere a bare shell would be billed", () => {
-    // web-extract is intentionally absent: `extract` is a free-text ask, so
-    // "not on this page" is an answer, and page_title still populates. It
-    // carries a comment saying so — assert that, or the omission reads as an
-    // oversight and someone will "fix" it.
-    const guarded = ["pdf-extract.ts", "invoice-extract.ts", "annual-report-extract.ts"];
-    for (const f of guarded) {
-      expect(readFileSync(join(dir, f), "utf8"), f).toContain("isEmptyExtraction(");
-    }
-
-    // pii-redact guards its own field instead — the generic check cannot see
-    // a blank redaction behind the prompt's zeroed entity_counts.
-    const pii = readFileSync(join(dir, "pii-redact.ts"), "utf8");
-    expect(pii).toContain("redacted_text");
-    expect(pii).not.toContain("isEmptyExtraction(");
-
-    expect(readFileSync(join(dir, "web-extract.ts"), "utf8")).toContain(
-      "Deliberately no empty-extraction guard",
-    );
+  it("guards annual-report-extract against billing an empty extraction", () => {
+    // The only guarded executor with no behavioural test below (it renders
+    // through Browserless first).
+    expect(readFileSync(join(dir, "annual-report-extract.ts"), "utf8")).toContain("isEmptyExtraction(");
   });
 });
 

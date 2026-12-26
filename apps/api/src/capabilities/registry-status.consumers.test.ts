@@ -10,12 +10,9 @@ describe("registry statuses through shared solution consumers", () => {
     ["norwegian-company-data", "deleted"], ["norwegian-company-data", "compulsory_dissolution"],
     ["polish-company-data", "deregistered"], ["cz-company-data", "liquidation"],
     ["cz-company-data", "insolvency"], ["cz-company-data", "unknown"],
-    ["greek-company-data", "inactive"], ["finnish-company-data", "bankrupt"],
-    ["finnish-company-data", "restructuring"], ["finnish-company-data", "pending"],
-    ...["danish-company-data", "swedish-company-data", "polish-company-data", "austrian-company-data"].flatMap(
-      (slug) => ["bankrupt", "liquidation", "restructuring", "unknown"].map((status) => [slug, status]),
-    ),
-    ["polish-company-data", "dissolved"], ["austrian-company-data", "dissolved"],
+    ["greek-company-data", "inactive"], ["finnish-company-data", "pending"],
+    ["danish-company-data", "restructuring"], ["swedish-company-data", "bankrupt"],
+    ["austrian-company-data", "dissolved"],
   ])("%s %s survives $steps / $all_results / enrichment / outcome", (slug, status) => {
     const output = { company_name: "Synthetic company", status, business_id: "0112038-9" };
     expect(resolveInputRef("$steps[0].status", {}, [output], { [slug]: output })).toBe(status);

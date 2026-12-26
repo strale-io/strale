@@ -46,20 +46,8 @@ function startServer(handler: http.RequestListener): Promise<string> {
 
 // ── Suite 1: scheme rejection ────────────────────────────────────────────────
 describe("safeFetch — scheme rejection (F-0-006)", () => {
-  it("rejects file://", async () => {
-    await expect(safeFetch("file:///etc/passwd")).rejects.toThrow(/scheme/i);
-  });
-
-  it("rejects gopher://", async () => {
-    await expect(safeFetch("gopher://example.com/")).rejects.toThrow(/scheme/i);
-  });
-
-  it("rejects javascript:", async () => {
-    await expect(safeFetch("javascript:alert(1)")).rejects.toThrow(/scheme/i);
-  });
-
-  it("rejects data:", async () => {
-    await expect(safeFetch("data:text/plain,hi")).rejects.toThrow(/scheme/i);
+  it.each(["file:///etc/passwd", "gopher://example.com/", "javascript:alert(1)", "data:text/plain,hi"])("rejects %s", async (url) => {
+    await expect(safeFetch(url)).rejects.toThrow(/scheme/i);
   });
 });
 

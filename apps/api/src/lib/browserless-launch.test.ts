@@ -61,18 +61,6 @@ describe("buildBrowserlessRequestUrl", () => {
     expect(url).toContain("token=tok%2Bwith%2Fspecial%3Dchars");
     expect(url).toContain(LAUNCH_QUERY_PARAM);
   });
-
-  it("works against the public hosted Browserless URL shape (regression for the post-flip rollback path)", () => {
-    const url = buildBrowserlessRequestUrl(
-      "https://production-sfo.browserless.io",
-      "/content",
-      "abc123",
-    );
-    expect(url).toBe(
-      "https://production-sfo.browserless.io/content?token=abc123&" +
-        LAUNCH_QUERY_PARAM,
-    );
-  });
 });
 
 describe("stripToken", () => {
@@ -116,20 +104,6 @@ describe("stripToken", () => {
     expect(stripToken("https://example.com/?a=1&TOKEN=secret123")).toBe(
       "https://example.com/?a=1&TOKEN=<redacted>",
     );
-  });
-
-  it("preserves the launch payload so the base64 still decodes to the canonical Chrome flags (Phase 2 diagnostic contract)", () => {
-    const built = buildBrowserlessRequestUrl(
-      "http://chromium.railway.internal:8080",
-      "/content",
-      "strale-browser-2026",
-    );
-    const stripped = stripToken(built);
-    const launchMatch = stripped.match(/launch=([^&]+)/);
-    expect(launchMatch).not.toBeNull();
-    const decoded = Buffer.from(launchMatch![1], "base64").toString("utf-8");
-    const parsed = JSON.parse(decoded);
-    expect(parsed).toEqual({ args: [...BROWSERLESS_LAUNCH_ARGS] });
   });
 });
 

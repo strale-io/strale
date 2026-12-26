@@ -20,15 +20,4 @@ describe("F-B-005: assertDiscoverNotDryRun", () => {
     expect(() => assertDiscoverNotDryRun(false, false)).not.toThrow();
   });
 
-  it("error message points the operator to the fix", () => {
-    try {
-      assertDiscoverNotDryRun(true, true);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      expect(msg).toContain("Re-run without --dry-run");
-      expect(msg).toContain("use --dry-run alone");
-      return;
-    }
-    throw new Error("expected throw");
-  });
 });

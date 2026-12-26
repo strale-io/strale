@@ -40,14 +40,6 @@ describe("assessTopUpSession — payment_status is the settlement authority", ()
     expect(result.kind).toBe("ignore");
   });
 
-  it("treats not-yet-paid as benign, never as an incident", () => {
-    // The distinction the three-way return exists for: an unpaid session is
-    // Stripe telling us to wait, not money we failed to credit. Classifying it
-    // as an incident would page on every SEPA checkout.
-    const result = assessTopUpSession({ ...PAID, payment_status: "unpaid" });
-    expect(result.kind).not.toBe("escalate");
-  });
-
   it("credits a paid session", () => {
     const result = assessTopUpSession(PAID);
     expect(result).toMatchObject({

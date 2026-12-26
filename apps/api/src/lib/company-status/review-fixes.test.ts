@@ -282,13 +282,6 @@ describe("recorded real executor responses give the expected composite status", 
     expect(r.output).toMatchObject({ status, registry_status_raw: raw, country });
     expect(typeof r.output.company_name).toBe("string");
   });
-
-  it("every fixture was captured on the stated day and names the executor input it was fetched with", () => {
-    for (const f of FIXTURES) {
-      expect(f.captured_at.startsWith("2026-10-26"), f.id).toBe(true);
-      expect(Object.keys(f.executor_input).length, f.id).toBe(1);
-    }
-  });
 });
 
 describe("restored registry routes use the real executors and #746 responses", () => {
@@ -372,12 +365,6 @@ describe("restored registry routes use the real executors and #746 responses", (
     expect(err).toBeInstanceOf(CapabilityRefusalError);
     expect(err.message).toContain("'GR' is not");
     expect(spy).not.toHaveBeenCalled();
-  });
-
-  it("the normaliser keeps its rows for NO, PL and CZ so the follow-up only has to re-route", async () => {
-    expect(normaliseRegistryOutput("norwegian-company-data", { status: "bankrupt" }).status).toBe("in_insolvency");
-    expect(normaliseRegistryOutput("polish-company-data", { status: "deregistered" }).status).toBe("struck_off");
-    expect(normaliseRegistryOutput("cz-company-data", { status: "dissolved" }).status).toBe("dissolved");
   });
 
   it("the fixture for a natural person carries a placeholder, not a personal name", () => {

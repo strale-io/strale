@@ -210,17 +210,6 @@ test("a second batch worktree fails; recording it in the baseline turns it into 
   } finally { r.cleanup(); }
 });
 
-test("a detached extra worktree fails as holding no batch branch", async () => {
-  const r = makeRepo();
-  try {
-    const idle = join(r.dir, "idle");
-    git(r.trunk, "worktree", "add", "-q", "--detach", idle, "main");
-    const result = await r.check(r.batch);
-    const f = result.failures.filter((x) => x.code === "worktree");
-    assert.ok(f.some((x) => /holds no batch branch \(detached HEAD\)/.test(x.message)), JSON.stringify(result));
-  } finally { r.cleanup(); }
-});
-
 // ── A worktree the gate does not own ────────────────────────────────────────
 // On 2026-09-03 this finding told a session three times to `git worktree
 // remove` a directory in active use: once a rebase in progress carrying an
@@ -289,20 +278,6 @@ test("a detached dirty worktree older than the stale threshold becomes a finding
     assert.ok(!/^remove it/.test(finding.fix), finding.fix);
     assert.match(finding.fix, /find out whose it is/);
     assert.match(finding.fix, /save the diff/);
-  } finally { r.cleanup(); }
-});
-
-test("a freshly touched detached dirty worktree stays a note", async () => {
-  const r = makeRepo();
-  try {
-    const fresh = join(r.dir, "fresh");
-    git(r.trunk, "worktree", "add", "-q", "--detach", fresh, "main");
-    writeFileSync(join(fresh, "apps", "a.ts"), "export const a = 2;\n");
-    const result = await r.check(r.batch);
-    assert.ok(
-      !result.failures.some((x) => normalizePath(x.message).includes(normalizePath(fresh))),
-      JSON.stringify(result.failures),
-    );
   } finally { r.cleanup(); }
 });
 

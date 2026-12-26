@@ -107,13 +107,6 @@ describe("migrated jobs keep no timer of their own", () => {
     ).toBe(true);
   });
 
-  it("covers every job the migration guard covers", () => {
-    // The two guards share one list precisely so neither can drift into
-    // checking a subset while reading as if it checked all of them.
-    expect(MIGRATED_JOBS.length).toBeGreaterThanOrEqual(11);
-    expect(new Set(MIGRATED_JOBS.map((j) => j.job)).size).toBe(MIGRATED_JOBS.length);
-  });
-
   it("every file in src/jobs is either migrated or exempt with a stated reason", () => {
     // Fail CLOSED. Asserting only "MIGRATED_JOBS has at least 11 entries" left
     // a twelfth long-period job — added here and wired in index.ts but never

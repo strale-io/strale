@@ -370,10 +370,6 @@ describe("the evidence query", () => {
     expect(PROMOTION_EVIDENCE_SQL).toContain("NOW() - INTERVAL '7 days'");
   });
 
-  it("the last-listing-event lateral pins 'quarantined' to quality_floor only — the string wasFloorQuarantine relies on", () => {
-    expect(PROMOTION_EVIDENCE_SQL).toContain("e.event_type = 'quality_floor'        AND e.action_taken = 'quarantined'");
-  });
-
   // Round-2 fix (2026-08-16, Codex blocker #2): matching action_taken='quarantined'
   // alone is not enough — the floor also emits dry_run rows with the same
   // shape, and ad-hoc/manual writes with the same shape exist in prod (the

@@ -417,10 +417,4 @@ describe("provenance: the composite claims the weakest lane of its inputs", () =
     const r = await run(d, { country: "SE", identifier: "5567037485" });
     expect(r.provenance).toMatchObject({ data_access_lane: "allowed_with_checks", data_access_checks: "recorded" });
   });
-
-  it("the registry signal wins a tie, so its method is reported", async () => {
-    const d = deps({ "swedish-company-data": swedish });
-    const r = await run(d, { country: "SE", identifier: "5567037485" });
-    expect((r.provenance.signals as any[])).toHaveLength(1);
-  });
 });

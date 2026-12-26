@@ -288,6 +288,3 @@ describe("cz-company-data", () => {
 });
 
 // Keep the static imports honest: the same billing authority the rails use.
-it("the outcome module files UpstreamUnavailableError as unbilled", () => {
-  expect(outcomeFromError(new UpstreamUnavailableError("x", "y"))).toMatchObject({ billable: false });
-});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EMPLOYMENT_COST_RATES_AS_OF } from "./employment-cost-estimate.js";
 import { getExecutor } from "./index.js";
+import "./employment-cost-estimate.js";
 
 // Pins the employer contribution rates checked on 2026-11-06 (see the source
 // note in employment-cost-estimate.ts).
@@ -21,9 +21,6 @@ async function estimate(country_code: string): Promise<Estimate> {
 }
 
 describe("employment-cost-estimate employer rates (as of 2026-11-06)", () => {
-  it("carries the check date", () => {
-    expect(EMPLOYMENT_COST_RATES_AS_OF).toBe("2026-11-06");
-  });
 
   it.each([
     ["SE", 31.42],

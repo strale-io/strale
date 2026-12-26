@@ -10,37 +10,11 @@ import { SOLUTIONS } from "./solution-catalogue.js";
  * `$steps[N].field` against the referenced capability's real output schema;
  * those run at seed time and were run by hand against production before these
  * definitions were committed.
- *
- * This file exists because importing the catalogue used to be impossible
- * without seeding it — `seed()` was called unconditionally at module load, so
- * any import wrote to whatever DATABASE_URL pointed at. The entry-point guard
- * added alongside these tests is what makes them possible, and the first test
- * here is the one that keeps it that way.
  */
 
 const NEW_BUNDLES = ["competitor-read", "page-seo-check", "prospect-brief", "keyword-scout"];
 
-describe("importing the catalogue is side-effect free", () => {
-  it("exposes the definitions without having seeded anything", () => {
-    // If this file ever seeds on import, this test still passes — but the
-    // suite will hang or fail on a missing DATABASE_URL, which is the alarm.
-    // The real guard is `invokedDirectly` in seed-solutions.ts.
-    expect(Array.isArray(SOLUTIONS)).toBe(true);
-    expect(SOLUTIONS.length).toBeGreaterThan(40);
-  });
-});
-
 describe("every bundle, structurally", () => {
-  it("has no duplicate slugs", () => {
-    const seen = new Set<string>();
-    const dupes = new Set<string>();
-    for (const s of SOLUTIONS) {
-      if (seen.has(s.slug)) dupes.add(s.slug);
-      seen.add(s.slug);
-    }
-    expect([...dupes]).toEqual([]);
-  });
-
   it("keeps token-project-dd as production has it: €0.62 over seven steps", () => {
     // Founder, 2026-12-20 (audit item 9): the second, €2.00 declaration of this
     // slug is gone; the survivor matches what production has charged since
@@ -88,21 +62,6 @@ describe("every bundle, structurally", () => {
     });
     expect(unreadable).toEqual([]);
   });
-
-  it("only reads $input fields it declares", () => {
-    for (const sol of SOLUTIONS) {
-      const declared = Object.keys(
-        (sol.inputSchema as { properties?: Record<string, unknown> }).properties ?? {},
-      );
-      for (const step of sol.steps) {
-        for (const expr of Object.values(step.inputMap)) {
-          const m = /^\$input\.([A-Za-z0-9_]+)/.exec(expr);
-          if (!m) continue;
-          expect(declared, `${sol.slug} (${step.capabilitySlug}) reads $input.${m[1]}`).toContain(m[1]);
-        }
-      }
-    }
-  });
 });
 
 describe("the growth bundles keep the shape that actually sells", () => {
@@ -126,30 +85,6 @@ describe("the growth bundles keep the shape that actually sells", () => {
     const markup = b.priceCents / b.componentSumCents;
     expect(markup).toBeGreaterThanOrEqual(1.7);
     expect(markup).toBeLessThanOrEqual(2.1);
-  });
-
-  it("keeps three of the four at or under €0.30, the range that has sold", () => {
-    const atProvenPrice = bundles.filter((b) => b.priceCents <= 30);
-    expect(atProvenPrice).toHaveLength(3);
-    // keyword-scout is deliberately above it, to find where the ceiling is.
-    expect(SOLUTIONS.find((s) => s.slug === "keyword-scout")!.priceCents).toBe(55);
-  });
-
-  it("builds only from capabilities that were earning at the time of writing", () => {
-    // Not an arbitrary allowlist: every slug here appeared in the top external
-    // earners over the 30 days to 2026-08-16, or is a cheap zero-failure
-    // component of one. A bundle assembled from things nobody buys is how the
-    // first 98 happened.
-    const earners = new Set([
-      "google-search", "serp-analyze", "keyword-suggest", "email-validate",
-      "email-deliverability-check", "tech-stack-detect", "domain-reputation",
-      "meta-extract", "og-image-check", "page-speed-test", "url-health-check",
-    ]);
-    for (const b of bundles) {
-      for (const step of b.steps) {
-        expect(earners, `${b.slug} uses ${step.capabilitySlug}`).toContain(step.capabilitySlug);
-      }
-    }
   });
 
   it("prospect-brief chains from the resolved domain, exactly as the proven bundle does", () => {

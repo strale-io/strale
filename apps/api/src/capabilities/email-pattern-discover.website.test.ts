@@ -95,6 +95,9 @@ describe("email-pattern-discover says whether the homepage was read (follow-up 4
     const out = await run();
     expect(out.website_checked).toBe(false);
     expect(out.website_note).toMatch(/could not be reached/);
+    // The call still succeeds on the DNS answer.
+    expect(out.accepts_email).toBe(true);
+    expect(out.email_provider).toBe("Google Workspace");
   });
 
   it("a page too large to read is reported", async () => {
@@ -112,12 +115,5 @@ describe("email-pattern-discover says whether the homepage was read (follow-up 4
     const out = await run();
     expect(out.website_checked).toBe(false);
     expect(out.website_note).toMatch(/Strale does not fetch this site's homepage/);
-  });
-
-  it("the call still succeeds on the DNS answer whatever the homepage did", async () => {
-    safeFetchMock.mockRejectedValue(new TypeError("fetch failed"));
-    const out = await run();
-    expect(out.accepts_email).toBe(true);
-    expect(out.email_provider).toBe("Google Workspace");
   });
 });

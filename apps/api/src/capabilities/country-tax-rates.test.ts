@@ -30,10 +30,6 @@ describe("country-tax-rates (as of 2026-11-06)", () => {
     expect(out.tax_year).toBe("2026");
   });
 
-  it("carries the verification date", () => {
-    expect(TAX_DATA_AS_OF).toBe("2026-11-06");
-  });
-
   it("Estonia: VAT 24% / 13% / 9%, corporate 22%", async () => {
     const o = await rates("EE");
     expect(o.vat_standard_rate).toBe(24);

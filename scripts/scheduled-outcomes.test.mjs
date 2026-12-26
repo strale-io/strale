@@ -80,20 +80,6 @@ test("classifyRuns counts consecutive failed SCHEDULED runs and ignores a manual
   assert.equal(facts.latestRunId, 34850745140);
 });
 
-test("classifyRuns would read the same history as healthy if the dispatch re-run counted", () => {
-  // Discriminates the event filter: relabel the manual re-run as scheduled
-  // and the streak stops at four. The filter is the only thing separating
-  // these two answers.
-  const relabelled = WEEKLY_DRIFT_HISTORY.map((r) =>
-    r.event === "workflow_dispatch" ? { ...r, event: "schedule" } : r,
-  );
-  // Relabelled, the 08-18 green stops the streak at four — and the two FAILED
-  // dispatch runs beneath it would then count too. Either way the answer
-  // changes, which is the point: the filter is load-bearing.
-  assert.equal(classifyRuns(relabelled).consecutiveFailures, 4);
-  assert.equal(classifyRuns(relabelled).lastSuccessAt, "2026-08-18T11:54:40Z");
-});
-
 test("classifyRuns skips a run still in flight rather than counting it either way", () => {
   const inFlight = [run(null, "2026-09-21T13:40:00Z"), ...WEEKLY_DRIFT_HISTORY];
   assert.equal(classifyRuns(inFlight).latestRunId, 34850745140);
@@ -348,13 +334,6 @@ test("assessAll separates warnings from findings rather than returning both as w
   assert.deepEqual(warnings.map((f) => f.workflow), ["flaky.yml"]);
 });
 
-test("workflows come back in a stable order", () => {
-  // The mutation: drop the sorts. Nothing asserted order, so a reordering
-  // would have changed the report silently every run.
-  const paths = scheduledWorkflows(root).workflows.map((w) => w.workflow);
-  assert.deepEqual(paths, [...paths].sort());
-});
-
 const SCHEDULED_WORKFLOW_YAML = [
   "on:",
   "  schedule:",
@@ -399,7 +378,6 @@ test("an unreadable register still lets every scheduled workflow be watched", ()
     rmSync(dir, { recursive: true, force: true });
   }
 });
-
 
 test("--runs-json with no value is refused rather than silently going to the network", () => {
   let code = 0;

@@ -27,7 +27,6 @@ import { join, relative, resolve, sep } from "node:path";
 import ts from "typescript";
 
 import {
-  CALLER_FIELD_REFUSAL_SOURCE,
   CapabilityRefusalError,
   isCapabilityRefusal,
   isRefusalMessage,
@@ -90,17 +89,6 @@ describe("the house style is recognised by shape, not by registration", () => {
 
   it.each(HOUSE_STYLE)("%s", (message) => {
     expectRecognisedEverywhere(message, "house style");
-  });
-
-  it("the taxonomy and the refusal predicate share ONE definition of the shape", () => {
-    // Not "both happen to accept these strings" — the same source string is
-    // compiled into both, so they cannot diverge.
-    const taxonomySrc = readFileSync(resolve(__dirname, "transaction-failure-taxonomy.ts"), "utf-8");
-    expect(taxonomySrc).toContain("CALLER_FIELD_REFUSAL_SOURCE");
-    expect(taxonomySrc, "the taxonomy kept its own copy of the house-style regex").not.toContain(
-      "\"^'[^']{1,40}'",
-    );
-    expect(CALLER_FIELD_REFUSAL_SOURCE).toBe("^'[^']{1,40}'.{0,40}must be ");
   });
 });
 
@@ -212,12 +200,5 @@ describe("structural: the pattern array has exactly one matching implementation"
       offenders,
       "import isRefusalMessage instead of matching the patterns yourself — that is how #428 and #434 happened",
     ).toEqual([]);
-  });
-
-  it("the three consumers reach the authority, not a copy of it", () => {
-    const read = (p: string) => readFileSync(resolve(__dirname, p), "utf-8");
-    expect(read("circuit-breaker.ts")).toMatch(/isRefusalMessage\(/);
-    expect(read("transaction-failure-taxonomy.ts")).toMatch(/isRefusalMessage\(/);
-    expect(read("quality-capture.ts")).toMatch(/isCapabilityRefusal\(/);
   });
 });

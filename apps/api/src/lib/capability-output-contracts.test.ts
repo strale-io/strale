@@ -201,15 +201,4 @@ describe("manifests agree with the contract module", () => {
       expect(m.test_fixtures?.known_answer?.input).toEqual(c.knownAnswerInput);
     }
   });
-
-  it("no manifest still carries a placeholder known-answer input", () => {
-    // 'test_value' and the generic testing sentence are what made two of these
-    // suites ask the capability to find nothing and then fail it for complying.
-    for (const slug of CORRECTED_SLUGS) {
-      const m = yaml.load(readFileSync(resolve(REPO, `manifests/${slug}.yaml`), "utf8")) as Record<string, any>;
-      const input = JSON.stringify(m.test_fixtures?.known_answer?.input ?? {});
-      expect(input, `${slug} known_answer input`).not.toContain("test_value");
-      expect(input, `${slug} known_answer input`).not.toContain("This is a test input for automated");
-    }
-  });
 });

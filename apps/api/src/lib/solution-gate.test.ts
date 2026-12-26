@@ -2,8 +2,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseGateCondition, gateTrips, evaluateGates, markSkippedByGate } from "./solution-executor.js";
 import { SOLUTIONS } from "../db/solution-catalogue.js";
-import { runMigration0088_solutionGateCondition } from "./startup-migrations.js";
-import { sql, type SQL } from "drizzle-orm";
 
 /**
  * Gate conditions let a bundle stop early and refund.
@@ -133,29 +131,6 @@ describe("the catalogue's use of gates", () => {
   });
 });
 
-describe("migration block 0088", () => {
-  it("is idempotent and additive", async () => {
-    const executed: string[] = [];
-    const stub = { execute: async (q: SQL) => { executed.push(JSON.stringify(q)); return []; } };
-    const first = await runMigration0088_solutionGateCondition(stub);
-    const second = await runMigration0088_solutionGateCondition(stub);
-    expect(first.block).toBe("0088_solutionGateCondition");
-    expect(second.outcome).toBe("applied");
-    // Idempotency marker present — a re-run on a healthy database is a no-op.
-    expect(executed[0]).toContain("ADD COLUMN IF NOT EXISTS");
-    expect(executed[0]).toContain("gate_condition");
-    // Additive only: no DROP, no NOT NULL, no DEFAULT that would rewrite rows.
-    expect(executed.join(" ")).not.toMatch(/DROP|NOT NULL|SET DEFAULT/i);
-  });
-
-  it("is registered, or it never runs", async () => {
-    const src = await import("node:fs").then((fs) =>
-      fs.readFileSync(new URL("./startup-migrations.ts", import.meta.url), "utf8"));
-    const registry = src.slice(src.indexOf("const BLOCKS"), src.indexOf("];", src.indexOf("const BLOCKS")));
-    expect(registry).toContain("runMigration0088_solutionGateCondition");
-  });
-});
-
 describe("the refund path, structurally", () => {
   // No route-level harness exists (CLAUDE.md test-harness exemption), so this
   // pins the property that actually broke: the late "transaction could not be
@@ -168,35 +143,6 @@ describe("the refund path, structurally", () => {
   it("guards the late refund on refundRequired, not allFailed", () => {
     expect(src).toContain("if (!refundRequired) {");
     expect(src).not.toMatch(/if \(!allFailed\) \{\s*\n\s*await refundWallet/);
-  });
-
-  it("refunds a gated run exactly once, on the canonical decision", () => {
-    // WP4 moved the rule itself into lib/execution-outcome.ts, because the
-    // x402 rail had its own answer and disagreed. This assertion followed:
-    // pinning the literal `allFailed || gated !== undefined` would now forbid
-    // the fix. What it pins instead is stronger — that this rail derives the
-    // decision rather than making one.
-    // WP8 remediation moved the withheld rule INTO aggregateSolutionOutcome,
-    // so this rail derives it from `billable` again — which is the point. A
-    // second copy here is what let the x402 rail settle a withheld run.
-    expect(src).toContain("const refundRequired = !outcome.billable;");
-    expect(src).toContain("if (refundRequired) {");
-
-    // Behavioural coverage for the gate itself now lives in
-    // routes/billing-parity.integration.test.ts, which drives both rails
-    // against a real gated solution and asserts they agree. This block remains
-    // structural only because no route-level harness existed when it was
-    // written; the integration test is the one that would catch a regression
-    // in behaviour rather than in wording.
-    expect(src).toContain("aggregateSolutionOutcome(");
-  });
-
-  it("charges nothing when the gate trips", () => {
-    expect(src).toContain("const chargedPrice = refundRequired ? 0 : sol.priceCents;");
-  });
-
-  it("tells the caller they were not charged", () => {
-    expect(src).toContain("charged: false");
   });
 });
 

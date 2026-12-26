@@ -188,6 +188,7 @@ describe("negative: pricing-page-extract bills a real page", () => {
     extractJsonWithLlm.mockResolvedValue({ page_status: "page_error", plans: [{ name: "Starter", price: "$29/mo" }] });
     const out = await billed("pricing-page-extract", exec("pricing-page-extract")({ url: PRICING_URL }));
     expect(out.plans).toHaveLength(1);
+    expect(out.page_status).toBe("pricing");
   });
 
   it.each([
@@ -200,13 +201,6 @@ describe("negative: pricing-page-extract bills a real page", () => {
     extractJsonWithLlm.mockResolvedValue({ page_status: pageStatus, plans, enterprise_cta: false });
     const out = await billed("pricing-page-extract", exec("pricing-page-extract")({ url: PRICING_URL }));
     expect(out.page_status).toBe(expected);
-  });
-
-  it("bills that page as page_status 'pricing', never 'page_error' (review round 2, S-b)", async () => {
-    fetchRenderedHtml.mockResolvedValue(fullPage("We use cookies. Accept? Starter $29/mo. Pro $99/mo."));
-    extractJsonWithLlm.mockResolvedValue({ page_status: "page_error", plans: [{ name: "Starter", price: "$29/mo" }] });
-    const out = await billed("pricing-page-extract", exec("pricing-page-extract")({ url: PRICING_URL }));
-    expect(out.page_status).toBe("pricing");
   });
 
   it("tells the model that visible prices under a banner or overlay are a pricing page (review S4)", async () => {

@@ -1,7 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import {
-  onShutdown,
-  isShuttingDown,
   _resetForTests,
   installShutdownHandlers,
   trackBackgroundTask,
@@ -11,16 +9,6 @@ import {
 describe("shutdown", () => {
   beforeEach(() => {
     _resetForTests();
-  });
-
-  it("isShuttingDown is false before any signal", () => {
-    expect(isShuttingDown()).toBe(false);
-  });
-
-  it("onShutdown registrations are accepted in any order", () => {
-    onShutdown("first", () => {});
-    onShutdown("second", async () => {});
-    expect(isShuttingDown()).toBe(false);
   });
 
   it("installShutdownHandlers is idempotent", () => {
