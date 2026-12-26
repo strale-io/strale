@@ -37,12 +37,14 @@ const SUFFIXES: Array<[RegExp, string]> = [
 const DOTTED_FORMS = new Set(["sa", "sas", "nv", "bv", "sl", "spa", "srl", "sarl", "llc", "llp", "plc", "gmbh", "sab", "cv", "slu", "sau", "bvba"]);
 // A whole run of single letters with dots, so nothing is cut out of a longer one.
 const LETTER_RUN = /(?<![\p{L}\p{N}.])\p{L}\.(?:\s*\p{L}\.)*(?:\p{L}(?![\p{L}\p{N}.])|(?![\p{L}\p{N}]))/gu;
-// What may follow a legal form: the end, punctuation, or another legal form
+// What may follow a legal form: the end, punctuation (a dash included), or another legal form
 // (also after "de", as in "S.A.B. de C.V.").
-const AFTER_FORM = /^\s*(?:$|[,()[\]&/]|(?:de\s+)?(?:c\.\s*v\.|(?:cv|ab|as|a\/s|aktiebolag|inc|incorporated|corp|corporation|ltd|limited|co|company|gmbh|ag|sa|sarl|bv|nv|sl|spa|srl|oy|oyj|pty|proprietary|plc|llc|llp|holding|holdings|group|international|intl)(?![\p{L}\p{N}])))/u;
+const AFTER_FORM = /^\s*(?:$|[,()[\]&/\-–—]|(?:de\s+)?(?:c\.\s*v\.|(?:cv|ab|as|a\/s|aktiebolag|inc|incorporated|corp|corporation|ltd|limited|co|company|gmbh|ag|sa|sarl|bv|nv|sl|spa|srl|oy|oyj|pty|proprietary|plc|llc|llp|holding|holdings|group|international|intl)(?![\p{L}\p{N}])))/u;
+// SARL names no person's initials, so it is joined wherever it stands.
+const DOTTED_SARL = /(?<![\p{L}\p{N}]|(?<![\p{L}\p{N}])\p{L}\.)s(?:\.\s*)?a(?:\.\s*)?r(?:\.\s*)?l(?![\p{L}\p{N}])\.?/gu;
 const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
 
-/** Joins a dotted form after the start of a name. At the start it may be a person's initials. */
+/** Joins a dotted form after the start of a name. At the start it may be a person's initials (SARL aside). */
 function joinDottedForms(name: string): string {
   const firstWord = name.search(LETTER_OR_DIGIT);
   return name.replace(LETTER_RUN, (run: string, at: number) => {
@@ -53,7 +55,7 @@ function joinDottedForms(name: string): string {
 }
 
 function normalize(name: string): { normalized: string; suffixes: string[] } {
-  let result = joinDottedForms(name.trim().toLowerCase());
+  let result = joinDottedForms(name.trim().toLowerCase().replace(DOTTED_SARL, "sarl "));
   const removed: string[] = [];
 
   for (const [pattern, replacement] of SUFFIXES) {

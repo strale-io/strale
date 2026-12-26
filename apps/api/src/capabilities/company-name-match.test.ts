@@ -93,3 +93,23 @@ describe("company-name-match: dotted legal forms", () => {
     expect(out.confidence).toBe(1);
   });
 });
+
+describe("company-name-match: SARL written with dots joins anywhere", () => {
+  it.each<[string, string]>([
+    ["S.A.R.L. Dupont", "SARL Dupont"],
+    ["S.a.r.l. Martin", "Martin"],
+    ["S.A.R.L Dupont et Fils", "Dupont et Fils SARL"],
+    ["Dupont S.A.R.L. Paris", "Dupont Paris"],
+    ["Dupont S.A.R.L. - Paris", "Dupont SARL - Paris"],
+    ["S. A. R. L. Dupont", "SARL Dupont"],
+    ["S.A.R.L. J. Dupont", "SARL J. Dupont"],
+    ["S.a.r.l.Dupont", "SARL Dupont"],
+    ["Inditex S.A. - Spain", "Inditex SA - Spain"],
+    ["Inditex S.A.-Spain", "Inditex SA-Spain"],
+    ["Heineken N.V. – Amsterdam", "Heineken NV – Amsterdam"],
+  ])("matches %j with %j", async (a, b) => {
+    const out = await compare(a, b);
+    expect(out.match).toBe(true);
+    expect(out.confidence).toBe(1);
+  });
+});
