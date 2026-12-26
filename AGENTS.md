@@ -128,7 +128,8 @@ its steps are mandatory even when the request doesn't mention them.
 3. **Review.** Changes get the independent review `REVIEW.md` requires for their tier, in a
    separate context. The same provider is fine. Record `GO at <sha>, rounds: <n>` in the
    pull request.
-4. **Ship.** The session that opens a pull request merges it once review and checks pass,
+4. **Ship.** Run `npm run preflight` before you push code: under a minute, and it catches most of what fails in CI.
+   The session that opens a pull request merges it once review and checks pass,
    then confirms the result in production before calling it shipped. Codex builder lanes
    never merge.
 5. **Close.** `npm run handoff:check` must pass: work committed and pushed, merged branches
