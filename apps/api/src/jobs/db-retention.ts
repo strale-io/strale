@@ -1,5 +1,6 @@
 import { noteJobFailure } from "../lib/job-run-context.js";
 import { DURABLE_OVERRIDE_ROW } from "../lib/data-retention.js";
+import { LISTING_EVENT_MATCH_SQL } from "./capability-promotion.js";
 /**
  * DB Retention — daily job that prunes old rows from high-volume internal tables.
  *
@@ -10,9 +11,11 @@ import { DURABLE_OVERRIDE_ROW } from "../lib/data-retention.js";
  *
  * Retention windows:
  *   test_results              > 30 days   (SQS uses rolling 10-run window; 30d is ample history)
- *   health_monitor_events     > 30 days   (internal telemetry), except durable
- *                             human-override rows, which lib/data-retention.ts
- *                             keeps for 3 years (DURABLE_OVERRIDE_ROW)
+ *   health_monitor_events     > 30 days   (internal telemetry), except two kinds
+ *                             that only lib/data-retention.ts deletes: durable
+ *                             human-override rows (3 years, DURABLE_OVERRIDE_ROW)
+ *                             and the listing changes the relisting job reads
+ *                             (180 days, LISTING_EVENT_MATCH_SQL)
  *   failed_requests           > 90 days   (no-match diagnostics)
  *   test_run_log              > 180 days  (cost tracking history)
  *   rate_limit_counters       > 7 days; monthly allowance and vendor-cap rows only after month end
@@ -178,13 +181,14 @@ export async function runOneRulePaginated(
         DELETE FROM ${sql.raw(rule.table)}
         WHERE ${sql.raw(`(${rule.idCols})`)} IN (
           SELECT ${sql.raw(rule.idCols)}
-          FROM ${sql.raw(rule.table)}
+          FROM ${sql.raw(rule.table)} AS e
           WHERE ${sql.raw(rule.column)} < ${cutoffIso}::timestamptz
             ${rule.table === "rate_limit_counters" ? sql`AND (
               (bucket_key NOT LIKE 'free-tier:month:%' AND bucket_key NOT LIKE 'upstream-month:%')
               OR window_start < date_trunc('month', NOW() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
             )` : sql``}
-            ${rule.table === "health_monitor_events" ? sql`AND NOT ${DURABLE_OVERRIDE_ROW}` : sql``}
+            ${rule.table === "health_monitor_events" ? sql`AND NOT ${DURABLE_OVERRIDE_ROW}
+            AND ${sql.raw(LISTING_EVENT_MATCH_SQL)} IS NOT TRUE` : sql``}
           ORDER BY ${sql.raw(rule.orderClause)}
           LIMIT ${BATCH_SIZE}
         )
