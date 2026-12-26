@@ -19,6 +19,7 @@ const states = [
   state("not_found", "Transaction not found", "This transaction was not found. It may have been deleted or the retention period may have expired."),
   state("pending", "This record is still being prepared", "Its integrity hash is still being computed. Reload this page in 30 seconds."),
   state("expired", "This link has expired", "Ask whoever shared it for a new link. A new one can be issued from the API."),
+  state("rate_limited", "Too many requests", "Too many records were opened from this network in the last minute. Nothing is wrong with the link. Wait a minute, then reload this page."),
   state("unavailable", "This record could not be loaded", "The link may be incomplete or no longer valid, or the service may be briefly unavailable. Check that you have the whole link, or try again in a moment."),
 ];
 ---
