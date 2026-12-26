@@ -43,7 +43,9 @@
  * statement, each batch in its own short transaction. After all rows
  * upserted, sweep deletes anything whose `last_synced_at < sync_start`
  * — bounded per-tick because the table is at most ~1.2 M rows and the
- * delta from the last sync is small.
+ * delta from the last sync is small. The sweep runs only when the file had
+ * usable rows, and never when it would remove more than MAX_SWEEP_SHARE of
+ * the table: the run fails instead.
  *
  * Idempotency. The upstream `Last-Modified` header is checked against
  * `cy_directors_sync.last_modified_upstream`. A re-run on the same
@@ -64,6 +66,9 @@ const INGEST_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000; // weekly + skip-if-unchange
 const STARTUP_DELAY_MS = 10 * 60 * 1000;
 const ADVISORY_LOCK_ID = 20260519; // unique across job files; CY ingest
 const UPSERT_BATCH_SIZE = 1000;
+// More than this share of the table missing from one file is a bad file, not a
+// month of changes at the register.
+const MAX_SWEEP_SHARE = 0.1;
 const UPSTREAM_URL =
   "https://data.gov.cy/sites/default/files/organisation_officials_83.csv";
 
@@ -527,6 +532,20 @@ export async function runIngestOnce(): Promise<IngestResult> {
       if (pending.length > 0) {
         rowsUpserted += await upsertBatch(sqlClient, pending, syncStartIso);
         pending = [];
+      }
+
+      // What the file did not contain is about to be deleted. An error page or
+      // a cut-off download must not empty the table.
+      if (rowsUpserted === 0) {
+        throw new Error(`the file has no usable rows (${rowsSeen} lines read); none removed`);
+      }
+      const [{ total, unseen }] = await sqlClient<{ total: number; unseen: number }[]>`
+        SELECT count(*)::int AS total,
+               (count(*) FILTER (WHERE last_synced_at < ${syncStartIso}))::int AS unseen
+          FROM cy_directors
+      `;
+      if (unseen > total * MAX_SWEEP_SHARE) {
+        throw new Error(`${unseen} of ${total} stored rows are not in this file; none removed`);
       }
 
       const delRes = await sqlClient`
