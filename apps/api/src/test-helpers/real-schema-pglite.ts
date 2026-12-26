@@ -10,6 +10,7 @@
  * of it: meant to be called once per test, each call returning a fresh, empty
  * database.
  */
+import { onTestFinished } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
@@ -45,6 +46,15 @@ function realSchemaDataDir(): Promise<File | Blob> {
 export async function realSchemaDb(): Promise<PGlite> {
   const db = new PGlite({ loadDataDir: await realSchemaDataDir() });
   await db.waitReady;
+  // An unclosed copy keeps about 200 MB for the life of the process, so each one
+  // closes when its test ends. Outside a test (beforeAll) the caller closes it.
+  try {
+    onTestFinished(async () => {
+      if (!db.closed) await db.close();
+    });
+  } catch {
+    // Not inside a test.
+  }
   return db;
 }
 
