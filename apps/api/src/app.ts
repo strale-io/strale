@@ -624,6 +624,7 @@ const PUBLIC_OPS_ALLOWLIST: RegExp[] = [
   /^\/v1\/public\/ops\/trust\/capabilities\/batch$/,
   /^\/v1\/public\/ops\/trust\/solutions\/batch$/,
   // limitations/ — public GETs (quality/ and trust/ retired with SQS engine)
+  // These two also admit the batch reads, /limitations/batch[/solutions].
   /^\/v1\/public\/ops\/limitations\/[^/]+$/,
   /^\/v1\/public\/ops\/limitations\/[^/]+\/[^/]+$/,
   // onboarding/readiness — anonymous read (capability readiness only).

@@ -22,6 +22,8 @@ const endpoints: Array<[string, string, string]> = [
   ["get", "/v1/public/ops/tests/situations", "Read tests situations"],
   ["get", "/v1/public/ops/limitations/capabilities/{slug}", "Read limitations capabilities for a slug"],
   ["get", "/v1/public/ops/limitations/solutions/{slug}", "Read limitations solutions for a slug"],
+  ["get", "/v1/public/ops/limitations/batch", "Read limitations capabilities batch"],
+  ["get", "/v1/public/ops/limitations/batch/solutions", "Read limitations solutions batch"],
   ["get", "/v1/public/ops/onboarding/readiness", "Read onboarding readiness"],
   ["get", "/v1/public/ops/trust/capabilities/batch", "Read trust capabilities batch"],
   ["get", "/v1/public/ops/trust/solutions/batch", "Read trust solutions batch"],
@@ -45,7 +47,7 @@ execute.responses = {
   "200": { description: "The steps' results. `result.provenance.attributions` lists the notices the steps' sources ask for (`tool`, `attribution`, and the licence where the source names one); it is absent when no step has one. Keep them with the data if you pass it on. A bundle paid over x402 returns the same list in `_meta.provenance`, and GET /v1/transactions/{id} returns it in `provenance`." },
   default: { description: "Endpoint response; errors use the standard error envelope." },
 };
-for (const path of ["/v1/public/ops/trust/capabilities/batch", "/v1/public/ops/trust/solutions/batch"]) {
+for (const path of ["/v1/public/ops/trust/capabilities/batch", "/v1/public/ops/trust/solutions/batch", "/v1/public/ops/limitations/batch", "/v1/public/ops/limitations/batch/solutions"]) {
   const operation = additionalPublicPaths[path].get as { parameters: unknown[] };
   operation.parameters.push({ name: "slugs", in: "query", required: true, description: "Comma-separated slugs (maximum 100).", schema: { type: "string" } });
 }
