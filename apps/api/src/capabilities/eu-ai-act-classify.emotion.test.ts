@@ -156,6 +156,12 @@ describe("a negation of something else does not clear the system", () => {
     "The system does not only detect the emotions of employees, it scores them",
     "Emotion recognition of employees is not disclosed to them",
     "Emotion recognition workplace tool used on customers and staff",
+    "The platform detects the emotions of employees and does not use text analysis.",
+    "Emotion detection of employees is disabled on weekends.",
+    "AI proctoring that flags nervous students by reading their facial expressions",
+    "Webcam software that detects whether students are bored or confused during online classes",
+    "Detects the emotions of employees and reduces stress",
+    "Software to improve productivity and detect emotions of employees",
   ])("%s", async (description) => {
     const out = await classify(description);
     expect(out.risk_level).toBe("unacceptable");
@@ -184,6 +190,12 @@ describe("opinions and self-help are not emotion recognition", () => {
     "HR assistant that analyses exit interviews to learn how staff feel about management",
     "A chatbot that helps students identify their emotions and talk about them",
     "Tool that tracks how employees feel about the new office",
+    "Employee engagement platform that measures how employees feel at work and suggests improvements.",
+    "Office air quality monitoring to improve how employees feel at work.",
+    "Mental health app where students track their emotions with daily check-ins.",
+    "Voice recognition typing tool that reduces stress for employees.",
+    "Pronunciation app: speech recognition that helps students overcome their anxiety about speaking English.",
+    "Presentation trainer for students that analyses their speech pace and reduces their stress.",
   ])("%s", async (description) => {
     const out = await classify(description);
     expect(["minimal", "limited"]).toContain(out.risk_level);

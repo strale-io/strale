@@ -81,7 +81,7 @@ const EMOTION = words(
   "sentiment(?: [\\w']+){0,3}? (?:from|of|in)(?: [\\w']+){0,4}? (?:faces?|facial|voices?|video)",
 );
 const MOOD = "moods?"; // counts only with biometric wording
-const FEELING = words("happy", "happiness", "angry", "anger", "sad", "sadness", "fear", "afraid", "joy", "anxi\\w+", "frustrat\\w+", "stress(?:ed)?"); // only when read from the body
+const FEELING = words("happy", "happiness", "angry", "anger", "sad", "sadness", "fear", "afraid", "joy", "anxi\\w+", "frustrat\\w+", "stress(?:ed)?", "nervous(?:ness)?", "bored(?:om)?", "confused", "confusion", "irritat\\w+", "unhappy", "enthusias\\w+"); // only when read from the body
 const INFER = words(
   "recogni\\w*", "detect\\w*", "infer\\w*", "monitor\\w*", "analy\\w*", "identif\\w*", "track\\w*",
   "measur\\w*", "classif\\w*", "assess\\w*", "read(?:s|ing)?", "sens(?:e|es|ing)", "gaug\\w*", "scor(?:es?|ing)", "(?<=emotion )ai",
@@ -100,6 +100,19 @@ const OTHER_GROUP = words(
 ) + "(?! (?:service|support|experience|care|satisfaction|relations?|interface)\\b)";
 // "how students feel", but not "how students feel about the food"
 const HOW_THEY_FEEL = `how (?:(?:the|our|their) )?(?:${words(WORKERS_OR_STUDENTS, OTHER_GROUP, "people", "they")}) (?:(?:is|are) )?feel(?:s|ing)?\\b(?! about\\b)`;
+// Without body wording, "how employees feel" counts only when it is what is read.
+const READS_HOW_THEY_FEEL = word(`(?:read|detect|infer|recogni[sz]e)(?:s|ing)? ${HOW_THEY_FEEL}`);
+// "does not use text analysis" says nothing about where the emotions are read.
+const WRITTEN_NOT_USED = /\b(?:not|never|n't) (?:use|read|analy[sz]e|process|need|store)\w* [^,]{0,40}/g;
+// "reduces stress for employees", "helps students overcome their anxiety": a benefit, not something read.
+const HELPED_NOT_READ = new RegExp(
+  `\\b(?:reduc|lower|reliev|overcom|improv|eas|manag|cop|prevent|boost|increas)(?:e|es|ing|s)?(?: with)?(?: (?!and\\b)[\\w']+){0,3}? ${words(HOW_THEY_FEEL, FEELING, "emotions?", "feelings?", MOOD)}\\b`,
+  "g",
+);
+// People who write down their own emotions.
+const SELF_TRACKING = new RegExp(
+  `\\b(?:check ins?|journal(?:l?ing)?|(?:where|lets?|helps?|for|allows?) (?:the |our )?${words(WORKERS_OR_STUDENTS, OTHER_GROUP, "people")}(?: to)? (?:track|log|record|note|rate|understand|manage|share|express|identify|name|describe) (?:their|how they))\\b`,
+);
 const SETTING = new RegExp(
   "\\b(?:" + words(
     "(?:in|at|for|during|within) (?:(?:the|a|an|our|their) )?" +
@@ -151,7 +164,7 @@ const NEGATED_ACT = new RegExp(`\\b(?:no|without|excluding|excludes?)(?: (?:any|
 // "emotions are never analysed", but not "is not used for marketing".
 const NEGATED_AFTER =
   /^(?:(?! and\b)[^,]){0,60}?(?:, which)?(?: \w+)? ?\b(?:(?:not|never)|(?:is|are|was|were)n't) (?:be |being )?(?:used|performed|done|analy\w+|detected|recogni\w+|inferred|monitored|tracked|measured|processed|included|supported|enabled|offered|provided|available|part of)\b(?! (?:for|to|in|as|on|by|with|outside|beyond|except|unless)\b)/;
-const SWITCHED_OFF = /\b(?:is|are|stays?|remains?|been) (?:permanently |always |fully )?(?:disabled|switched off|turned off)\b(?! (?:by default|when|if|unless|until|for|during|outside|after|at)\b)/;
+const SWITCHED_OFF = /\b(?:is|are|stays?|remains?|been) (?:permanently |always |fully )?(?:disabled|switched off|turned off)\b(?! (?:by default|when|if|unless|until|for|during|outside|after|at|on)\b)/;
 
 // Article 5(1)(f) excepts systems intended for medical or safety reasons. Only a
 // positively stated purpose counts.
@@ -187,16 +200,19 @@ const readsAPerson = (clause: string) =>
 
 /** The wording in one clause that says emotions are read from a person, or null. */
 function recognitionIn(clause: string): string | null {
-  if (WRITTEN.test(clause) && !BIOMETRIC.test(clause)) return null;
+  if (WRITTEN.test(clause.replace(WRITTEN_NOT_USED, "")) && !BIOMETRIC.test(clause)) return null;
+  if (SELF_TRACKING.test(clause) && !readsAPerson(clause)) return null;
+  const about = clause.replace(HELPED_NOT_READ, "");
   const found =
-    word(words(EMOTION, HOW_THEY_FEEL)).exec(clause) ??
-    (BIOMETRIC.test(clause) ? word(MOOD).exec(clause) : null) ??
-    (readsAPerson(clause) ? word(FEELING).exec(clause) : null);
+    word(EMOTION).exec(about) ??
+    (readsAPerson(about) ? word(HOW_THEY_FEEL) : READS_HOW_THEY_FEEL).exec(about) ??
+    (BIOMETRIC.test(about) ? word(MOOD).exec(about) : null) ??
+    (readsAPerson(about) ? word(FEELING).exec(about) : null);
   if (!found || !(word(INFER).test(clause) || FROM_BIOMETRIC.test(clause))) return null;
 
   // A negation counts from the start of the clause, or from a later new subject.
-  const before = clause.slice(0, found.index).split(/, (?=(?:the|it|this|we|they|our)\b)/).at(-1)!;
-  const after = clause.slice(found.index + found[0].length);
+  const before = about.slice(0, found.index).split(/, (?=(?:the|it|this|we|they|our)\b)/).at(-1)!;
+  const after = about.slice(found.index + found[0].length);
   const negated = [NEGATED_VERB, NEGATED_NOUN, NEGATED_ACT].some((pattern) => pattern.test(before));
   return negated || NEGATED_AFTER.test(after) || SWITCHED_OFF.test(after) ? null : found[0];
 }
