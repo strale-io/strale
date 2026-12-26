@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
 import { unreadableRef } from "../lib/solution-step-groups.js";
 import { buildAllKybSolutions } from "./kyb-solution-builders.js";
@@ -15,6 +16,29 @@ import { SOLUTIONS } from "./solution-catalogue.js";
 const NEW_BUNDLES = ["competitor-read", "page-seo-check", "prospect-brief", "keyword-scout"];
 
 describe("every bundle, structurally", () => {
+  it("reads only fields that the earlier step's manifest declares", () => {
+    const declared = (slug: string) => {
+      const manifest = load(readFileSync(new URL(`../../../../manifests/${slug}.yaml`, import.meta.url), "utf8")) as { output_schema?: { properties?: object } };
+      return Object.keys(manifest.output_schema?.properties ?? {});
+    };
+    const undeclared: string[] = [];
+    let references = 0;
+    for (const bundle of SOLUTIONS) {
+      for (const step of bundle.steps) {
+        for (const source of Object.values(step.inputMap as Record<string, string>)) {
+          const ref = /^\$steps\[(\d+)\]\.(\w+)/.exec(source);
+          if (!ref) continue;
+          references++;
+          const from = bundle.steps[Number(ref[1])].capabilitySlug;
+          const fields = declared(from);
+          if (fields.length > 0 && !fields.includes(ref[2])) undeclared.push(`${bundle.slug}: ${from}.${ref[2]}`);
+        }
+      }
+    }
+    expect(references).toBeGreaterThan(20);
+    expect([...new Set(undeclared)]).toEqual([]);
+  });
+
   it("keeps token-project-dd as production has it: €0.62 over seven steps", () => {
     // Founder, 2026-12-20 (audit item 9): the second, €2.00 declaration of this
     // slug is gone; the survivor matches what production has charged since
