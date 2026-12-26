@@ -955,7 +955,7 @@ jobs:
       # One run reports every failing test, as the unsplit suite did.
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     env:
       # Placeholders; see the `gates` job.
       AUDIT_HMAC_SECRET: ci-placeholder-secret-at-least-32-chars-long-0123456789
@@ -983,7 +983,7 @@ jobs:
         run: npm ci
       # apps/api imports from strale-mcp/tools.
       - run: npm --workspace=packages/mcp-server run build
-      - run: node scripts/ci/run-without-docs-reads.mjs npm run test:code --workspace=apps/api -- --shard=${{ matrix.shard }}/2
+      - run: node scripts/ci/run-without-docs-reads.mjs npm run test:code --workspace=apps/api -- --shard=${{ matrix.shard }}/3
 
   # ─── Required check ─────────────────────────────────────────────────────
   #
