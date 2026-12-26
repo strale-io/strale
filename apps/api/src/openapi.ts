@@ -503,7 +503,7 @@ export const openApiSpec = {
           "For long-running capabilities (>10s), the answer is HTTP 202 with `result.status: \"executing\"`, `result.transaction_id` and `result.poll_url`; `meta.audit` carries the audit link. Poll `GET /v1/transactions/{id}` until `status` is `completed` or `failed`.\n\n" +
           "**Bundled checks**: with an API key, `capability_slug` may be the exact slug of a solution from GET /v1/solutions. An `Idempotency-Key` with a new, unique value for each run is required; without one the answer is HTTP 400 and nothing runs (`dry_run` needs none). It runs as on POST /v1/solutions/{slug}/execute: the same price, `max_price_cents` as a hard ceiling, the same spend limits and refunds, and one `Idempotency-Key` across both routes. `result.output` then holds `solution_slug`, `status` (`completed` or `partial`), `steps` and any `errors`; a run in which no step returned a result is HTTP 500 `execution_failed`, not charged, and repeating its key returns `status: \"failed\"`. `task` never selects a bundle.\n\n" +
           "A bundle answers when all its steps are done, however long that takes: `timeout_seconds` does not shorten it, `callback_url` is not used, and `require_fresh: true` or `max_latency_ms` is refused with HTTP 400 before anything runs. If your client stops waiting first, the run goes on and is charged if it succeeds. Repeat the call with the same `Idempotency-Key` to collect the result: HTTP 409 `request_in_progress` while it runs, then the recorded answer without a second charge.\n\n" +
-          "Supports `Idempotency-Key` header for safe retries.",
+          "Supports `Idempotency-Key` header for safe retries. With an API key, repeating a finished call with its key answers HTTP 200 with the recorded result and no second charge; the record of a failed call has `status: \"failed\"`. For a capability that answer is flat: `transaction_id`, `status`, `output` and the other fields are at the top level, not in `result`. `meta.idempotency_replay` is `true` on every repeated answer.",
         security: [{ BearerAuth: [] }, {}],
         "x-ratelimit": { limit: 10, window: "1s", scope: "per API key" },
         requestBody: {
@@ -1084,7 +1084,8 @@ export const openApiSpec = {
                           status: { type: "string" as const, enum: ["executing", "completed", "failed"], description: "executing while an async run is in progress." },
                           capability_slug: { type: "string" as const, description: "The capability slug, or the solution slug for a solution run." },
                           solution_slug: { type: "string" as const, nullable: true },
-                          price_cents: { type: "integer" as const },
+                          price_cents: { type: "integer" as const, description: "The price of the call. Only a completed call is charged." },
+                          charged_cents: { type: "integer" as const, description: "Only on a failed call paid from the wallet: what it has cost so far. 0 when it was not charged, or was refunded; the price until a refund on its way arrives." },
                           latency_ms: { type: "integer" as const },
                           created_at: { type: "string" as const, format: "date-time" },
                           completed_at: { type: "string" as const, format: "date-time", nullable: true },
@@ -1205,7 +1206,8 @@ export const openApiSpec = {
                     input: { type: "object" as const, nullable: true, description: "Authenticated owner only; absent on a redacted lookup." },
                     output: { type: "object" as const, nullable: true },
                     error: { type: "string" as const, nullable: true },
-                    price_cents: { type: "integer" as const },
+                    price_cents: { type: "integer" as const, description: "The price of the call. Only a completed call is charged." },
+                    charged_cents: { type: "integer" as const, description: "Only on a failed call paid from the wallet: what it has cost so far. 0 when it was not charged, or was refunded; the price until a refund on its way arrives." },
                     latency_ms: { type: "integer" as const },
                     provenance: { type: "object" as const, nullable: true, description: "For a bundle, `attributions` lists the notices its steps' sources ask for; null when no step has one." },
                     audit_trail: { type: "object" as const, nullable: true, description: "Authenticated owner only; absent on a redacted lookup." },
