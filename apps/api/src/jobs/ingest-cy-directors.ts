@@ -43,7 +43,14 @@
  * statement, each batch in its own short transaction. After all rows
  * upserted, sweep deletes anything whose `last_synced_at < sync_start`
  * — bounded per-tick because the table is at most ~1.2 M rows and the
- * delta from the last sync is small.
+ * delta from the last sync is small. The sweep runs only when the file had
+ * usable rows, and never when it would remove more than MAX_SWEEP_SHARE of
+ * the rows stored before the run, or of the last successful run's row count
+ * if that is smaller: the run fails instead.
+ *
+ * Columns are read by position. No row is written until the header line has
+ * named them in the expected order: rows from a file with other columns would
+ * stay in the table and make the next good file fail the share check above.
  *
  * Idempotency. The upstream `Last-Modified` header is checked against
  * `cy_directors_sync.last_modified_upstream`. A re-run on the same
@@ -64,6 +71,9 @@ const INGEST_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000; // weekly + skip-if-unchange
 const STARTUP_DELAY_MS = 10 * 60 * 1000;
 const ADVISORY_LOCK_ID = 20260519; // unique across job files; CY ingest
 const UPSERT_BATCH_SIZE = 1000;
+// More than this share of the table missing from one file is a bad file, not a
+// month of changes at the register.
+const MAX_SWEEP_SHARE = 0.1;
 const UPSTREAM_URL =
   "https://data.gov.cy/sites/default/files/organisation_officials_83.csv";
 
@@ -277,6 +287,21 @@ export class CsvStreamer {
 }
 
 // ─── Row shaping ─────────────────────────────────────────────────────────────
+
+const HEADER_COLUMNS = [
+  "ORGANISATION_NAME",
+  "REGISTRATION_NO",
+  "ORGANISATION_TYPE_CODE",
+  "ORGANISATION_TYPE",
+  "PERSON_OR_ORGANISATION_NAME",
+  "OFFICIAL_POSITION",
+];
+
+/** True for the header line that names the columns `shapeRow` reads, in the
+ *  order it reads them. Columns added after them do not matter. */
+function isHeaderRow(cols: string[]): boolean {
+  return HEADER_COLUMNS.every((name, i) => cols[i]?.trim() === name);
+}
 
 /** Map a raw CSV row (string[]) into the persistence shape. Returns null for
  *  rows that can't be persisted (header row, missing required fields,
@@ -502,11 +527,25 @@ export async function runIngestOnce(): Promise<IngestResult> {
       let rowsSeen = 0;
       let rowsUpserted = 0;
       let pending: CyDirectorRow[] = [];
+      // Counted before the first write: rows this file adds must not raise
+      // what it is allowed to remove.
+      const [{ stored }] = await sqlClient<{ stored: number }[]>`
+        SELECT count(*)::int AS stored FROM cy_directors
+      `;
+      let headerSeen = false;
+      const readRow = (cols: string[]): CyDirectorRow | null => {
+        headerSeen ||= isHeaderRow(cols);
+        const row = shapeRow(cols);
+        if (row && !headerSeen) {
+          throw new Error("the file does not have the expected header line; nothing written or removed");
+        }
+        return row;
+      };
 
       for await (const chunk of csvStream) {
         for (const cols of streamer.push(chunk as string)) {
           rowsSeen++;
-          const row = shapeRow(cols);
+          const row = readRow(cols);
           if (!row) continue;
           pending.push(row);
           if (pending.length >= UPSERT_BATCH_SIZE) {
@@ -520,13 +559,32 @@ export async function runIngestOnce(): Promise<IngestResult> {
       }
       for (const cols of streamer.flush()) {
         rowsSeen++;
-        const row = shapeRow(cols);
+        const row = readRow(cols);
         if (!row) continue;
         pending.push(row);
       }
       if (pending.length > 0) {
         rowsUpserted += await upsertBatch(sqlClient, pending, syncStartIso);
         pending = [];
+      }
+
+      // What the file did not contain is about to be deleted. An error page or
+      // a cut-off download must not empty the table.
+      if (rowsUpserted === 0) {
+        throw new Error(`the file has no usable rows (${rowsSeen} lines read); none removed`);
+      }
+      const [{ unseen }] = await sqlClient<{ unseen: number }[]>`
+        SELECT count(*)::int AS unseen
+          FROM cy_directors
+         WHERE last_synced_at < ${syncStartIso}
+      `;
+      // A refused run keeps the rows it added, so the next run finds a larger
+      // table. The last successful run's row count does not grow that way.
+      const limit = Math.floor(Math.min(stored, prior?.row_count || stored) * MAX_SWEEP_SHARE);
+      if (unseen > limit) {
+        throw new Error(
+          `${unseen} of ${stored} stored rows are not in this file and at most ${limit} may be removed; none removed`,
+        );
       }
 
       const delRes = await sqlClient`
