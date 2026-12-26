@@ -18,7 +18,9 @@ input_schema:
       description: 20-character LEI code (e.g. 549300MLUDYVRQOOXS22)
     company_name:
       type: string
-      description: Company name to search for in GLEIF (alternative to LEI code)
+      description: >-
+        Registered legal name to look up in GLEIF (alternative to the LEI code); the legal form can be left
+        out. Refused without charge when no entity or more than one has exactly this name.
 output_schema:
   type: object
   example:
@@ -94,7 +96,7 @@ test_fixtures:
         reliability: guaranteed
         value: string
   health_check_input:
-    lei: test
+    lei: 549300MLUDYVRQOOXS22
 output_field_reliability:
   lei: guaranteed
   status: guaranteed
