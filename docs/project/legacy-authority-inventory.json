@@ -522,7 +522,6 @@
         "apps/api/src/capabilities/web-extract-resilience.test.ts",
         "apps/api/src/jobs/invariant-checker.ts",
         "apps/api/src/lib/browserless-suite-migration.ts",
-        "apps/api/src/lib/check-self-staleness.test.ts",
         "apps/api/src/lib/check-self-staleness.ts",
         "apps/api/src/lib/data-retention.ts",
         "apps/api/src/lib/handoff-preservation.test.ts",

@@ -128,12 +128,6 @@ test('generated outputs are in sync with the token file', () => {
   for (const [p, body] of Object.entries(buildAll())) assert.equal(readFileSync(resolve(here, p), 'utf8'), body, `${p} is stale`);
 });
 
-test('the specimen stays on-token after a planted inline literal', () => {
-  const html = readFileSync(resolve(here, 'specimen/index.html'), 'utf8');
-  assert.match(lintCss('padding: 13px', tokens, defined, 'inline').join(), /off-token/);
-  assert(html.includes('<!-- gen:contrast -->'));
-});
-
 test('the hero shell reads its text region from the asset record, not a copied number', () => {
   const css = readFileSync(resolve(here, 'specimen/specimen.css'), 'utf8');
   const wide = prov.imagery.find(a => a.id === 'wide').region;

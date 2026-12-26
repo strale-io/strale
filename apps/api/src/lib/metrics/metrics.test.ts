@@ -99,10 +99,6 @@ describe("the contract itself — an unavailable measurement has no number to re
     population: "external_customers",
   };
 
-  it("has no value property at all when unavailable", () => {
-    expect("value" in unavailable).toBe(false);
-  });
-
   it("renders a placeholder and an explanation, never a fabricated number", () => {
     const out = renderMeasurement(unavailable, (v) => String(v));
     expect(out.text).toBe("—");

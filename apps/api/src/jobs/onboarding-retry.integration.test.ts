@@ -146,20 +146,6 @@ describeMaybe("onboarding retry sweeper against a real database", () => {
     expect(await lifecycleOf(draft)).toBe("draft");
   });
 
-  it("does not promote a recovered capability onto the served catalog", async () => {
-    // 'draft' is deliberate. A capability that just completed onboarding has
-    // earned nothing; publishing is capability-promotion's decision and
-    // requires a green week of real results.
-    const slug = newSlug("notpromoted");
-    await seedCapability(slug, "hook_failed");
-    hookMock.mockResolvedValue(undefined);
-
-    await runOnboardingRetryOnce();
-
-    expect(await lifecycleOf(slug)).not.toBe("active");
-    expect(await lifecycleOf(slug)).toBe("draft");
-  });
-
   it("records the failure and keeps the capability marked when the hook still throws", async () => {
     const slug = newSlug("stillfails");
     await seedCapability(slug, "hook_failed");

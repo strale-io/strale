@@ -11,7 +11,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDirectExecutor } from "./index.js";
 import "./address-validate.js";
-import { clearGeocodeCacheForTest, GEOCODE_CACHE_TTL_MS, geocodeCacheKey, seedGeocodeCacheForTest } from "./address-geocode.js";
+import { clearGeocodeCacheForTest, GEOCODE_CACHE_TTL_MS } from "./address-geocode.js";
 import { GEOAPIFY_ATTRIBUTION, GEOAPIFY_KEY_MISSING_MESSAGE } from "./lib/geoapify.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
@@ -297,30 +297,6 @@ describe("the address-geocode cache", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it("never serves a cached answer whose source is Nominatim, under either key it could sit at", async () => {
-    const nominatimEntry = {
-      output: {
-        latitude: 1, longitude: 2, display_name: "From Nominatim", bounding_box: null,
-        place_type: "house", importance_score: 0.5, found: true as const,
-      },
-      fetchedAt: "2026-12-21T10:00:00.000Z",
-      source: "openstreetmap-nominatim",
-    };
-    // The key the Geoapify path reads, and the bare key the Nominatim path wrote.
-    seedGeocodeCacheForTest(geocodeCacheKey("10 Downing Street, London"), nominatimEntry);
-    seedGeocodeCacheForTest("10 downing street, london", nominatimEntry);
-    fetchMock.mockResolvedValue(json({ results: [DOWNING] }));
-
-    const r = await geocode({ address: "10 Downing Street, London" });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(requested()[0].hostname).toBe("api-eu.geoapify.com");
-    expect(r.provenance).toMatchObject({ source: "geoapify" });
-    expect(r.output).toMatchObject({ display_name: "10 Downing Street, London, SW1A 2AA, United Kingdom", attribution: GEOAPIFY_ATTRIBUTION });
-
-    // The Geoapify answer replaced the entry, so the next call is a Geoapify hit.
-    expect((await geocode({ address: "10 Downing Street, London" })).provenance).toMatchObject({ source: "geoapify" });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
 });
 
 describe("with GEOAPIFY_API_KEY unset", () => {

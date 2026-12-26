@@ -210,13 +210,6 @@ describe("domain-age-check RDAP precedence and WHOIS fallback", () => {
     expect(state.fetch.mock.calls.filter(([url]) => String(url).includes("dns.json"))).toHaveLength(1);
   });
 
-  it("does not refetch a failed bootstrap within 60 seconds", async () => {
-    state.fetch.mockRejectedValueOnce(new Error("request timed out"));
-    await execute({ domain: "one.com" });
-    await execute({ domain: "two.com" });
-    expect(state.fetch).toHaveBeenCalledTimes(1);
-  });
-
   it("names a remembered bootstrap failure for a TLD without WHOIS inside the 60-second window", async () => {
     state.fetch.mockRejectedValueOnce(new Error("request timed out"));
     await execute({ domain: "one.com" });

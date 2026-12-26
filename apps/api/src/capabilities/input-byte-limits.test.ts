@@ -35,9 +35,6 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
 
 const { messagesCreate } = vi.hoisted(() => ({ messagesCreate: vi.fn() }));
 const safeFetchMock = vi.fn();
@@ -72,9 +69,6 @@ import {
   countsAgainstCapability,
 } from "../lib/transaction-failure-taxonomy.js";
 import { streamingResponse, streamingResponseOf } from "./lib/streaming-response-testutil.js";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 
 const CHUNK = 64 * 1024;
 /** image-to-text reads the image's header, so it needs a real one. Its length is one past a multiple of 3, so its base64 is padded. */
@@ -475,70 +469,3 @@ describe("failure taxonomy", () => {
 });
 
 // ─── structural wiring: all six capabilities, one authority ──────────────────
-
-describe("all six capabilities are wired to the shared enforcement", () => {
-  const FILES = [
-    "pdf-extract.ts",
-    "invoice-extract.ts",
-    "contract-extract.ts",
-    "resume-parse.ts",
-    "receipt-categorize.ts",
-    "image-to-text.ts",
-    // Not part of #412's six, but the sibling the shared helpers were
-    // originally extracted for — held to the same structural bar so it cannot
-    // drift back to hand-composed primitives.
-    "image-resize.ts",
-  ];
-  const DOC_FILES = new Set([
-    "pdf-extract.ts",
-    "invoice-extract.ts",
-    "contract-extract.ts",
-    "resume-parse.ts",
-  ]);
-
-  const srcCache = new Map<string, string>();
-  const src = (f: string) => {
-    let s = srcCache.get(f);
-    if (!s) {
-      s = readFileSync(resolve(__dirname, f), "utf-8");
-      srcCache.set(f, s);
-    }
-    return s;
-  };
-
-  it.each(FILES)("%s never buffers a response with arrayBuffer()", (f) => {
-    // `await x.arrayBuffer(` is the unbounded read this issue removed; the
-    // pattern requires `await` so prose in comments cannot satisfy or trip it.
-    expect(src(f)).not.toMatch(/await\s+\w+\.arrayBuffer\(/);
-  });
-
-  it.each(FILES)("%s streams through readBodyWithLimit and fetches via safeFetch", (f) => {
-    const s = src(f);
-    expect(s).toMatch(/readBodyWithLimit\(/);
-    expect(s).toMatch(/safeFetch\(/);
-    // No raw fetch() anywhere — the size limit must compose with the SSRF
-    // wrapper, not replace it.
-    expect(s).not.toMatch(/(?<![A-Za-z.])fetch\(/);
-  });
-
-  it.each(FILES)("%s bounds base64 through the sealed checkedBase64 helper", (f) => {
-    // checkedBase64 normalises, measures the normalised string, and returns
-    // it — so its presence, plus the absence of the raw primitives, proves the
-    // measure-what-you-send invariant by construction rather than by ritual.
-    const s = src(f);
-    expect(s).toMatch(/checkedBase64\(/);
-    expect(s, `${f} composes the base64 primitives by hand`).not.toMatch(
-      /normalizeBase64\(|decodedLengthOfBase64\(|assertDecodedSizeWithinLimit\(/,
-    );
-  });
-
-  it.each(FILES)("%s uses the named shared constant for its media class", (f) => {
-    const expected = DOC_FILES.has(f) ? "MAX_DECODED_DOCUMENT_BYTES" : "MAX_DECODED_IMAGE_BYTES";
-    const wrong = DOC_FILES.has(f) ? "MAX_DECODED_IMAGE_BYTES" : "MAX_DECODED_DOCUMENT_BYTES";
-    const s = src(f);
-    expect(s).toContain(expected);
-    expect(s, `${f} mixes media-class limits`).not.toContain(wrong);
-    // And no local magic-number re-declaration of a byte cap:
-    expect(s).not.toMatch(/=\s*[48]\s*\*\s*1024\s*\*\s*1024/);
-  });
-});

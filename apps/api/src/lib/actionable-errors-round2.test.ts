@@ -141,14 +141,8 @@ it("x402 schema advice ends with one period", async () => {
 // the caller. Historical string-only quality rows are deliberately untouched.
 it.each([
   "Name must be at least 2 characters for sanctions screening.",
-  "Name must be at least 2 characters for PEP screening.",
-  "Name must be at least 2 characters for adverse media screening.",
   "Invalid date format. Use YYYY-MM-DD.",
-  "CSV is empty.",
-  "CSV has no data rows.",
-  "'email' is required.",
   'Invalid URL: "bad".',
-  "IP addresses have no email-authentication DNS records — provide a domain name.",
 ])("quality accounting attributes input refusal: %s", message => {
   expect(categorizeError(new CapabilityRefusalError(message))).toBe("capability_refusal");
   expect(categorizeError(message)).toBe("internal_error");

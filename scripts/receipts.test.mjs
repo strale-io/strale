@@ -209,6 +209,8 @@ test("editing a committed receipt in a later commit is caught; an untouched rece
     const findings = findMutatedReceipts(root, new Set(["archive/receipts/2026-09-02-check-smoke.json"]));
     assert.equal(findings.length, 1);
     assert.equal(findings[0].code, "RECEIPT_MUTATED");
+    // The full check surfaces it too.
+    assert.ok(codes(root).includes("RECEIPT_MUTATED"));
   });
 });
 
@@ -261,20 +263,6 @@ test("an edit made inside a merge commit is still caught", () => {
     writeFiles(root, { [path]: JSON.stringify(receiptBody({ summary: { ok: true, n: 2 } }), null, 2) });
     commitAll(root, "merge with a hidden edit");
     assert.deepEqual(findMutatedReceipts(root).map((f) => f.code), ["RECEIPT_MUTATED"]);
-  });
-});
-
-test("full check surfaces RECEIPT_MUTATED end to end", () => {
-  withRepo((root) => {
-    writeFiles(root, {
-      "archive/receipts/2026-09-02-check-smoke.json": JSON.stringify(receiptBody({ summary: { ok: true, n: 1 } }), null, 2),
-    });
-    commitAll(root, "add receipt");
-    writeFiles(root, {
-      "archive/receipts/2026-09-02-check-smoke.json": JSON.stringify(receiptBody({ summary: { ok: true, n: 2 } }), null, 2),
-    });
-    commitAll(root, "tamper with receipt");
-    assert.ok(codes(root).includes("RECEIPT_MUTATED"));
   });
 });
 

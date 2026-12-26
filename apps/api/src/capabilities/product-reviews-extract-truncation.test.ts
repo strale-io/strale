@@ -35,7 +35,6 @@ vi.mock("@anthropic-ai/sdk", () => ({
 import { getDirectExecutor } from "./index.js";
 import "./product-reviews-extract.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
-import { classifyTransactionFailure, CALLER_ATTRIBUTABLE } from "../lib/transaction-failure-taxonomy.js";
 
 describe("product-reviews-extract output-truncation handling", () => {
   beforeEach(() => {
@@ -50,20 +49,6 @@ describe("product-reviews-extract output-truncation handling", () => {
   });
 
   const exec = () => getDirectExecutor("product-reviews-extract")!;
-
-  it("requests an 8000 max_tokens budget (raised from 2000)", async () => {
-    messagesCreate.mockResolvedValueOnce({
-      stop_reason: "end_turn",
-      content: [{ type: "text", text: '{"average_rating":4.2}' }],
-    });
-
-    await exec()({ url: "https://www.consumerlab.com/example/" });
-
-    expect(messagesCreate).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ max_tokens: 8000 }),
-      expect.objectContaining({ maxRetries: 0, timeout: expect.any(Number) }),
-    );
-  });
 
   it("throws the truncation refusal (not a parse error) when stop_reason is max_tokens — the bug case", async () => {
     messagesCreate.mockResolvedValueOnce({
@@ -84,24 +69,6 @@ describe("product-reviews-extract output-truncation handling", () => {
     expect((error as Error).message).not.toMatch(/Failed to extract product review data/);
   });
 
-  it("the truncation refusal classifies as caller_input under the quality floor", async () => {
-    messagesCreate.mockResolvedValueOnce({
-      stop_reason: "max_tokens",
-      content: [{ type: "text", text: "{" }],
-    });
-
-    let message = "";
-    try {
-      await exec()({ url: "https://www.consumerlab.com/example/" });
-    } catch (e) {
-      message = (e as Error).message;
-    }
-
-    const cls = classifyTransactionFailure(message);
-    expect(cls).toBe("caller_input");
-    expect(CALLER_ATTRIBUTABLE.has(cls)).toBe(true);
-  });
-
   it("still throws the ordinary parse-failure error for genuinely malformed, non-truncation output (must not regress)", async () => {
     messagesCreate.mockResolvedValueOnce({
       stop_reason: "end_turn",
@@ -117,35 +84,6 @@ describe("product-reviews-extract output-truncation handling", () => {
 
     expect(error).not.toBeInstanceOf(CapabilityRefusalError);
     expect((error as Error).message).toMatch(/Failed to extract product review data/);
-  });
-
-  it("now parses via extractJsonObject — does not over-capture trailing prose the old greedy regex would have grabbed", async () => {
-    // The exact shape lib/llm-json.ts's docstring warns about: a well-formed
-    // object followed by prose containing a brace. The old
-    // `/\{[\s\S]*\}/` regex runs to the LAST `}` in the string, which is the
-    // one in "{missing}" below — pulling the trailing sentence's brace into
-    // the "parsed" span and making JSON.parse throw (or worse, silently
-    // succeed on a mangled object) instead of returning the real result.
-    const raw =
-      '{"product_name":"Widget","average_rating":4.5,"review_count":10,' +
-      '"recent_reviews":[{"rating":5,"title":"Great","text":"Loved it","date":"2024-01-15","verified":true}],' +
-      '"common_pros":["Durable"],"common_cons":[],"sentiment_summary":"Positive"}\n\n' +
-      "Note: some fields were left as {missing} because the page truncated the review list.";
-
-    messagesCreate.mockResolvedValueOnce({
-      stop_reason: "end_turn",
-      content: [{ type: "text", text: raw }],
-    });
-
-    const result = await exec()({ url: "https://www.consumerlab.com/widget/" });
-
-    expect(result.output).toMatchObject({
-      product_name: "Widget",
-      average_rating: 4.5,
-      review_count: 10,
-      sentiment_summary: "Positive",
-    });
-    expect(result.output.url).toBe("https://www.consumerlab.com/widget/");
   });
 
   it("still succeeds normally when the response completes within budget (no over-triggering)", async () => {

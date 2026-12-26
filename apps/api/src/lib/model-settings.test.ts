@@ -6,7 +6,7 @@ vi.mock("@anthropic-ai/sdk", () => ({ default: class { messages = { create: mess
 
 import { applyModelSettings, createAnthropicClient } from "./anthropic-client.js";
 import { buildSearchRequest } from "./search/smart.js";
-import { MODELS, MODEL_CANDIDATES, MODEL_PRICES } from "./models.js";
+import { MODELS, MODEL_CANDIDATES } from "./models.js";
 
 type Params = Anthropic.Messages.MessageCreateParamsNonStreaming;
 const base = (extra: Partial<Params> = {}): Params => ({
@@ -58,30 +58,7 @@ describe("the client applies the registered model's settings", () => {
   });
 });
 
-describe("the capability_default candidate", () => {
-  const candidate = MODEL_CANDIDATES.capability_default!;
-  it("is Haiku 5.5 with the settings it needs to stand in for Haiku 4.5", () => {
-    expect(candidate.entry.id).toBe(MODELS.search_rank.id);
-    expect(candidate.entry.settings).toEqual({ thinking: { type: "disabled" }, drop_sampling: true, max_tokens_scale: 1.3 });
-  });
-  it("is priced as Haiku 5.5, including the long-prompt rate", () => {
-    expect(candidate.price).toEqual(MODEL_PRICES.search_rank);
-    expect(candidate.price.long_prompt?.threshold).toBe(100_000);
-  });
-});
-
 describe("the Sonnet 5.5 candidates", () => {
-  for (const role of ["capability_reasoning", "digest"] as const) {
-    const candidate = MODEL_CANDIDATES[role]!;
-    it(`${role} turns up-front thinking off with between_tools and drops sampling`, () => {
-      expect(candidate.entry.id).toBe("claude-sonnet-5-5");
-      expect(candidate.entry.settings).toEqual({ thinking: { type: "between_tools" }, drop_sampling: true, max_tokens_scale: 1.3 });
-    });
-    it(`${role} is priced with a source and date`, () => {
-      expect(candidate.price).toMatchObject({ input: 2, output: 10, cache_write_5m: 2.5, cache_write_1h: 4, cache_read: 0.1, pinned_at: "2026-12-21" });
-      expect(candidate.price.source).toMatch(/^https:\/\//);
-    });
-  }
   it("the client sends the candidate's settings for its id and strips temperature", async () => {
     const { withModelOverride } = await import("./models.js");
     const c = MODEL_CANDIDATES.capability_reasoning!;

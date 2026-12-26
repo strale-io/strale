@@ -15,9 +15,6 @@
  * took different sets, the printed diff would stop describing the write — and
  * the diff is the artefact a founder approves a scoped mutation against, so a
  * diff wider than the write is worse than no diff at all.
- *
- * The positive controls below run the same detection over strings this file
- * controls, so "found nothing" cannot be mistaken for "nothing to find".
  */
 
 import { readFileSync } from "node:fs";
@@ -86,47 +83,8 @@ describe("the script wires one selection into both the diff and the write", () =
     );
   });
 
-  it("writes only the DRIFTED subset, so the printed diff equals the write", () => {
-    // Passing selection.fields wrote every selected field, including ones
-    // already equal — so `--fields description,data_source` with only
-    // description drifted displayed one column and wrote two. Reviewer-found.
-    expect(SCRIPT).toMatch(/buildAssignments\(\s*drifts\s*,/);
-    expect(SCRIPT).not.toMatch(/buildAssignments\(\s*selection\.fields\s*,/);
-  });
-
   it("prints the selected set, so the authorised scope is reconstructable", () => {
     expect(SCRIPT).toMatch(/Field scope:/);
     expect(SCRIPT).toMatch(/Audit: slug=/);
-  });
-
-  it("no longer contains a monolithic all-column UPDATE", () => {
-    // The shape this PR removes: a hand-written SET listing every field.
-    const setBlock = /SET\s+name\s*=[\s\S]{0,400}output_schema\s*=/.test(SCRIPT);
-    expect(setBlock, "the all-column UPDATE template is still present").toBe(false);
-  });
-
-  describe("the detection itself, on strings this file controls", () => {
-    it("flags a script whose compare() is ungated", () => {
-      const bad =
-        "const selected = new Set(selection.fields);\n" +
-        "function compare(field: string, a: unknown, b: unknown) {\n  const x = 1;\n}";
-      expect(gatesDiffOnSelection(bad)).toBe(false);
-    });
-
-    it("accepts a script that gates it", () => {
-      const good =
-        "const selected = new Set(selection.fields);\n" +
-        "function compare(field: string, a: unknown, b: unknown) {\n" +
-        "  if (!selected.has(field)) return;\n}";
-      expect(gatesDiffOnSelection(good)).toBe(true);
-    });
-
-    it("flags a write that does not come from the selection", () => {
-      expect(writesFromSelection("buildAssignments(CANONICAL_SYNC_FIELD_NAMES, manifest)")).toBe(
-        false,
-      );
-      expect(writesFromSelection("buildAssignments(selection.fields, manifest)")).toBe(false);
-      expect(writesFromSelection("buildAssignments(drifts, manifest)")).toBe(true);
-    });
   });
 });

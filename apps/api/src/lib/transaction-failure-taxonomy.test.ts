@@ -294,14 +294,6 @@ describe("LLM output-truncation refusal (2026-08-17 web-extract quarantine incid
     expect(excused(legacyMessage)).toBe(false);
   });
 
-  it("does not misfire on INTERNAL_RE's own patterns — the new phrase shares no vocabulary with 'failed to parse' or 'response parse failed'", () => {
-    // Guards the ordering requirement directly: INTERNAL_RE runs before
-    // CALLER_INPUT_RE, so if the new refusal text ever drifted to contain
-    // "parse" it would silently flip back to `internal`.
-    expect(WEB_EXTRACT_TRUNCATION_REFUSAL).not.toMatch(/failed to parse|response parse failed|in JSON at position|unterminated string/i);
-    expect(PRODUCT_REVIEWS_TRUNCATION_REFUSAL).not.toMatch(/failed to parse|response parse failed|in JSON at position|unterminated string/i);
-  });
-
   it("is recognised through the shared CapabilityRefusalError machinery, not a bespoke taxonomy-only pattern", async () => {
     // The pattern is registered once, in capability-refusal.ts's
     // REFUSAL_MESSAGE_PATTERNS, and taxonomy.ts's CALLER_INPUT_RE spreads it

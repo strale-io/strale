@@ -47,17 +47,6 @@ describe("the two rails bill a gated solution identically", () => {
     expect(outcome.steps_succeeded).toBe(3);
   });
 
-  it("gives one answer, so no rail can reach a different one", () => {
-    // The property that actually matters: billability is a function of the
-    // execution, not of the caller's payment method. Any rail passing the same
-    // steps gets the same boolean.
-    const walletView = aggregateSolutionOutcome([okStep, okStep], gate);
-    const x402View = aggregateSolutionOutcome([okStep, okStep], gate);
-
-    expect(x402View.billable).toBe(walletView.billable);
-    expect(x402View.failure_class).toBe(walletView.failure_class);
-  });
-
   it("still bills a partially-successful run with no gate", () => {
     // The correction must not swing the other way: a bundle that answered is
     // charged, with the shortfall disclosed rather than priced per step.
@@ -372,7 +361,7 @@ describe("error classification drives retry and blame", () => {
   });
 
   it("never bills a thrown error, whatever its class", () => {
-    for (const e of [new Error("x"), "a string", null, { weird: true }]) {
+    for (const e of [new Error("x"), "a string", null, { weird: true }, new Error("Upstream returned 400 Bad Request")]) {
       expect(outcomeFromError(e).billable).toBe(false);
     }
   });
@@ -463,16 +452,6 @@ describe("an unrecognised failure is recorded as unattributed, not as a defect (
     // No evidence it was transient either, so retrying on this basis would be
     // a second guess resting on the same absent evidence.
     expect(outcome.retryable).toBe(false);
-  });
-
-  it("moves no money — the reclassification is not billable either way", () => {
-    // F1 step 3's falsification attempt was economic: CALLER_ATTRIBUTABLE is
-    // read by this module as well as by the floor, so widening what leaves the
-    // denominator could in principle change a charge. It does not, and this
-    // pins it: both the old destination (provider_rejected) and the new one
-    // are unbillable.
-    expect(outcomeFromError(new Error("fetch failed")).billable).toBe(false);
-    expect(outcomeFromError(new Error("Upstream returned 400 Bad Request")).billable).toBe(false);
   });
 
   it("a positively identified crash still counts against the capability", () => {

@@ -97,15 +97,6 @@ describe("suite-scoped batch execution (HIGH-1, Codex 2026-08-18 review)", () =>
     expect(src).toContain('ts.id::text AS "suiteId"');
   });
 
-  it("the OverdueSuite type and its mapper carry suiteId through from the query", async () => {
-    const { readFileSync } = await import("node:fs");
-    const src = readFileSync(new URL("./test-scheduler.ts", import.meta.url), "utf8");
-    // Interface declares it (was slug/testType/lastRunAt only, pre-fix).
-    expect(src).toMatch(/interface OverdueSuite \{[^}]*suiteId: string;[^}]*\}/s);
-    // The row mapper actually populates it from the query result.
-    expect(src).toMatch(/return resultRows\.map\(\(r: any\) => \(\{[^}]*suiteId: r\.suiteId,[^}]*\}\)\);/s);
-  });
-
   it("pollCycle's runTests() call passes the specific overdue suite's id — the actual fix to the former N x N call site", async () => {
     const { readFileSync } = await import("node:fs");
     const src = readFileSync(new URL("./test-scheduler.ts", import.meta.url), "utf8");

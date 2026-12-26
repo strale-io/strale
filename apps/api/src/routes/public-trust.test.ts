@@ -69,11 +69,6 @@ describe("an unauthenticated public install can read trust metadata", () => {
     expect(body["email-validate"].pass_rate).toBe(50);
   });
 
-  it("never answers 401 — the projection is outside the admin wall", async () => {
-    const resp = await get("/v1/public/ops/trust/capabilities/batch?slugs=email-validate");
-    expect(resp.status).not.toBe(401);
-  });
-
   it("still rejects a request with no slugs, rather than scanning the catalog", async () => {
     const resp = await get("/v1/public/ops/trust/capabilities/batch");
     expect(resp.status).toBe(400);

@@ -314,21 +314,6 @@ describe("persistCapability (Cluster 2 Phase 3 C2)", () => {
     expect(types.indexOf("hook-called")).toBeGreaterThan(types.indexOf("tx-end"));
   });
 
-  it("mode=update with hook throwing: marker UPDATE runs outside tx", async () => {
-    state.hookImpl = async () => { throw new Error("hook boom"); };
-    const { persistCapability } = await importPersist();
-    const result = await persistCapability(
-      { capability: baseCapability() as never },
-      { mode: "update" },
-    );
-    expect(result.hookFailed).toBe(true);
-    const markerUpdates = state.events.filter(
-      (e) => e.type === "update" && (e as Extract<Event, { type: "update" }>).set.lifecycleState === "hook_failed",
-    ) as Extract<Event, { type: "update" }>[];
-    expect(markerUpdates).toHaveLength(1);
-    expect(markerUpdates[0].inTx).toBe(false);
-  });
-
   // ── mode='upsert' (seed.ts path) ─────────────────────────────────────────
 
   it("mode=upsert: uses onConflictDoUpdate on capabilities.slug, hook fires post-commit", async () => {

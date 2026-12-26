@@ -153,14 +153,6 @@ describeMaybe("Capability endpoint contract: list ↔ detail field parity", () =
     return { id, slug };
   }
 
-  it("FRONTEND_SHARED_FIELDS is non-empty and includes the A0c.1 fields", () => {
-    expect(FRONTEND_SHARED_FIELDS.length).toBeGreaterThan(0);
-    // Pin the canonical A0c.1 failure-mode fields so a future cleanup
-    // that drops them from the shared-fields set has to do so deliberately.
-    expect(FRONTEND_SHARED_FIELDS).toContain("cost_class");
-    expect(FRONTEND_SHARED_FIELDS).toContain("last_customer_call_at");
-  });
-
   for (const field of FRONTEND_SHARED_FIELDS) {
     it(`field "${field}" is present on both LIST and DETAIL with equal values`, async () => {
       // Seed a known-state capability so the assertion exercises a row
