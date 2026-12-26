@@ -1,0 +1,447 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "619a4f9ec3972472fb849b63965f83bace36367e"
+  },
+  "at": "2026-12-24T01:59:22.317Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/lookup-pdf/c-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 9,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 30,
+    "numPassedTests": 28,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798077319350,
+    "success": false
+  },
+  "topic": "topup-amounts-before",
+  "raw": {
+    "numTotalTestSuites": 9,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 30,
+    "numPassedTests": 28,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798077319350,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "topUpBonusCents"
+            ],
+            "fullName": "topUpBonusCents earns nothing below the first tier",
+            "status": "passed",
+            "title": "earns nothing below the first tier",
+            "duration": 6.887032999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "topUpBonusCents"
+            ],
+            "fullName": "topUpBonusCents earns 10% from €100 and 15% from €500",
+            "status": "passed",
+            "title": "earns 10% from €100 and 15% from €500",
+            "duration": 0.3228520000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "topUpBonusCents"
+            ],
+            "fullName": "topUpBonusCents rounds down, so it never exceeds the stated percentage",
+            "status": "passed",
+            "title": "rounds down, so it never exceeds the stated percentage",
+            "duration": 0.18341299999997318,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "topUpBonusCents"
+            ],
+            "fullName": "topUpBonusCents earns nothing for invalid amounts",
+            "status": "passed",
+            "title": "earns nothing for invalid amounts",
+            "duration": 0.1800450000000069,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "topUpBonusCents"
+            ],
+            "fullName": "topUpBonusCents earns nothing while the launch switch is off",
+            "status": "passed",
+            "title": "earns nothing while the launch switch is off",
+            "duration": 0.14299899999997479,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "topUpBonusCents"
+            ],
+            "fullName": "topUpBonusCents defaults to the launch switch, which stays off until the terms wording is approved",
+            "status": "passed",
+            "title": "defaults to the launch switch, which stays off until the terms wording is approved",
+            "duration": 0.11662899999998899,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798077319873,
+        "endTime": 1798077319881.1167,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/lib/topup-bonus.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup creates a Stripe Checkout session with correct amount, currency, user linkage, and exact redirect URLs",
+            "status": "passed",
+            "title": "creates a Stripe Checkout session with correct amount, currency, user linkage, and exact redirect URLs",
+            "duration": 26.662260999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup accepts the suggested amount 1000, once or with auto top-up, and states the bonus the page shows",
+            "status": "passed",
+            "title": "accepts the suggested amount 1000, once or with auto top-up, and states the bonus the page shows",
+            "duration": 4.461950999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup accepts the suggested amount 2500, once or with auto top-up, and states the bonus the page shows",
+            "status": "passed",
+            "title": "accepts the suggested amount 2500, once or with auto top-up, and states the bonus the page shows",
+            "duration": 3.4802219999999124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup accepts the suggested amount 5000, once or with auto top-up, and states the bonus the page shows",
+            "status": "passed",
+            "title": "accepts the suggested amount 5000, once or with auto top-up, and states the bonus the page shows",
+            "duration": 2.92712900000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup accepts the suggested amount 10000, once or with auto top-up, and states the bonus the page shows",
+            "status": "passed",
+            "title": "accepts the suggested amount 10000, once or with auto top-up, and states the bonus the page shows",
+            "duration": 3.115195000000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup accepts the suggested amount 25000, once or with auto top-up, and states the bonus the page shows",
+            "status": "passed",
+            "title": "accepts the suggested amount 25000, once or with auto top-up, and states the bonus the page shows",
+            "duration": 2.6064960000001065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup accepts the suggested amount 50000, once or with auto top-up, and states the bonus the page shows",
+            "status": "passed",
+            "title": "accepts the suggested amount 50000, once or with auto top-up, and states the bonus the page shows",
+            "duration": 2.4857130000000325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup rejects a missing amount_cents with a structured 400",
+            "status": "failed",
+            "title": "rejects a missing amount_cents with a structured 400",
+            "duration": 9.704703000000109,
+            "failureMessages": [
+              "AssertionError: expected [ 1000, 2500, 5000, 10000 ] to deeply equal [ Array(6) ]\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/routes/wallet.test.ts:305:44\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup rejects an amount below the €10 minimum with a structured 400",
+            "status": "passed",
+            "title": "rejects an amount below the €10 minimum with a structured 400",
+            "duration": 1.6179409999999734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup rejects an amount above the €10,000 maximum with a structured 400",
+            "status": "passed",
+            "title": "rejects an amount above the €10,000 maximum with a structured 400",
+            "duration": 1.1822930000000724,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup rejects a non-integer amount_cents with a structured 400",
+            "status": "passed",
+            "title": "rejects a non-integer amount_cents with a structured 400",
+            "duration": 4.282304000000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup returns 401 for a request with no Authorization header, without calling Stripe",
+            "status": "passed",
+            "title": "returns 401 for a request with no Authorization header, without calling Stripe",
+            "duration": 1.2106320000000323,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup — via the real app.ts pipeline (MAJOR 1)"
+            ],
+            "fullName": "POST /v1/wallet/topup — via the real app.ts pipeline (MAJOR 1) a Stripe API failure surfaces via app.ts's real onError as a structured error, not a raw exception",
+            "status": "passed",
+            "title": "a Stripe API failure surfaces via app.ts's real onError as a structured error, not a raw exception",
+            "duration": 3896.1416249999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/balance"
+            ],
+            "fullName": "GET /v1/wallet/balance returns balance_cents as an integer (wire-shape rule), scoped to the authenticated user",
+            "status": "passed",
+            "title": "returns balance_cents as an integer (wire-shape rule), scoped to the authenticated user",
+            "duration": 3.9506439999995564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/balance"
+            ],
+            "fullName": "GET /v1/wallet/balance returns balance_cents 0 when no wallet row exists yet",
+            "status": "passed",
+            "title": "returns balance_cents 0 when no wallet row exists yet",
+            "duration": 1.0551080000004731,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/balance"
+            ],
+            "fullName": "GET /v1/wallet/balance returns 401 without an Authorization header",
+            "status": "passed",
+            "title": "returns 401 without an Authorization header",
+            "duration": 0.8013600000003862,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/transactions"
+            ],
+            "fullName": "GET /v1/wallet/transactions returns the transaction list with integer-cents shape, scoped to the authenticated user's wallet",
+            "status": "passed",
+            "title": "returns the transaction list with integer-cents shape, scoped to the authenticated user's wallet",
+            "duration": 3.794677999999294,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/transactions"
+            ],
+            "fullName": "GET /v1/wallet/transactions caps the result at 100 rows (regression: .limit(100) in the query)",
+            "status": "passed",
+            "title": "caps the result at 100 rows (regression: .limit(100) in the query)",
+            "duration": 13.19455299999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/transactions"
+            ],
+            "fullName": "GET /v1/wallet/transactions returns an empty list when no wallet row exists yet, and does not issue a second query for wallet_transactions",
+            "status": "passed",
+            "title": "returns an empty list when no wallet row exists yet, and does not issue a second query for wallet_transactions",
+            "duration": 20.596083000000363,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/transactions"
+            ],
+            "fullName": "GET /v1/wallet/transactions returns 401 without an Authorization header",
+            "status": "passed",
+            "title": "returns 401 without an Authorization header",
+            "duration": 0.6896799999994982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798077320532,
+        "endTime": 1798077324536.6897,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/routes/wallet.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "GET /v1/pricing range"
+            ],
+            "fullName": "GET /v1/pricing range is derived from servable capabilities only",
+            "status": "passed",
+            "title": "is derived from servable capabilities only",
+            "duration": 565.7393559999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/pricing range"
+            ],
+            "fullName": "GET /v1/pricing range suggests the same top-up amounts as the wallet route",
+            "status": "failed",
+            "title": "suggests the same top-up amounts as the wallet route",
+            "duration": 23.762160999999992,
+            "failureMessages": [
+              "AssertionError: expected [ 10, 25, 50, 100 ] to deeply equal [ 10, 25, 50, 100, 250, 500 ]\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/routes/welcome-pricing.test.ts:32:47\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/pricing range"
+            ],
+            "fullName": "GET /v1/pricing range moves when the catalogue moves",
+            "status": "passed",
+            "title": "moves when the catalogue moves",
+            "duration": 10.122421999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/pricing range"
+            ],
+            "fullName": "GET /v1/pricing range advertises no range rather than a stale one when the catalogue is empty",
+            "status": "passed",
+            "title": "advertises no range rather than a stale one when the catalogue is empty",
+            "duration": 7.901915000000031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798077319858,
+        "endTime": 1798077320464.9019,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/routes/welcome-pricing.test.ts"
+      }
+    ]
+  }
+}

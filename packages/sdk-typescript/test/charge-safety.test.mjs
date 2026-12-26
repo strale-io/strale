@@ -274,3 +274,15 @@ test('an error page that repeats the request headers is quoted without the key',
   assert.match(err.message, /^HTTP 502: /);
   assert.ok(!err.message.includes(KEY), err.message);
 });
+
+test('an API error that repeats the request headers is shown without the key', async (t) => {
+  const { client } = await api(t, (req, res) => {
+    const sent = `Bad header ${req.headers.authorization}`;
+    json(res, 401, { error_code: 'unauthorized', message: sent, details: { fix: sent, seen: [sent] } });
+  });
+  for (const call of [() => client.do(CALL), () => client.doBatch(BATCH), () => client.balance()]) {
+    const err = await caught(call());
+    assert.equal(err.message, 'Bad header Bearer [API key]');
+    assert.ok(!JSON.stringify(err.details).includes(KEY), JSON.stringify(err.details));
+  }
+});

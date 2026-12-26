@@ -1,3 +1,4 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 // ─── Incoterms 2020 — comprehensive algorithmic lookup ─────────────────────
@@ -433,7 +434,41 @@ const INCOTERMS: Record<string, IncotermData> = {
   },
 };
 
+const wordsOf = (text: string) => ` ${text.toLowerCase().split(/[^a-z]+/).filter(Boolean).join(" ")} `;
+
+/**
+ * The one rule a text names: by its full name or its code, alone or inside a
+ * longer text, or by two or more words that stand in no other rule's name. Null
+ * when the text names no rule or more than one; a guess would be a wrong answer.
+ */
+function termNamedIn(text: string): IncotermData | null {
+  const terms = Object.values(INCOTERMS);
+  // Longest name first, and taken out of the text once found: "Delivered at
+  // Place Unloaded" also contains "Delivered at Place".
+  const named = new Set<IncotermData>();
+  let rest = wordsOf(text);
+  for (const term of [...terms].sort((a, b) => b.full_name.length - a.full_name.length)) {
+    const name = wordsOf(term.full_name);
+    if (!rest.includes(name)) continue;
+    named.add(term);
+    rest = rest.split(name).join(" | ");
+  }
+  for (const term of terms) {
+    const code = wordsOf(term.code);
+    if (!rest.includes(code)) continue;
+    named.add(term);
+    rest = rest.split(code).join(" ");
+  }
+  const withPhrase = terms.filter((term) => wordsOf(term.full_name).includes(rest));
+  if (rest.trim().includes(" ") && withPhrase.length === 1) named.add(withPhrase[0]);
+  return named.size === 1 ? [...named][0] : null;
+}
+
 registerCapability("incoterms-explain", async (input: CapabilityInput) => {
+  const given = input.incoterm ?? input.code ?? input.task;
+  if (given != null && typeof given !== "string") {
+    throw inputRefusal("'incoterm' must be text.", "incoterm", "Send 'incoterm' as text, such as FOB.");
+  }
   const raw = ((input.incoterm as string) ?? (input.code as string) ?? (input.task as string) ?? "").trim();
   if (!raw) {
     throw new Error(
@@ -459,13 +494,7 @@ registerCapability("incoterms-explain", async (input: CapabilityInput) => {
     };
   }
 
-  // Try partial/fuzzy match by full name
-  const lowerRaw = raw.toLowerCase();
-  const nameMatch = Object.values(INCOTERMS).find(
-    (t) =>
-      t.full_name.toLowerCase().includes(lowerRaw) ||
-      lowerRaw.includes(t.full_name.toLowerCase()),
-  );
+  const nameMatch = termNamedIn(raw);
 
   if (nameMatch) {
     return {
@@ -481,20 +510,9 @@ registerCapability("incoterms-explain", async (input: CapabilityInput) => {
     };
   }
 
-  // Not found — return available codes
-  return {
-    output: {
-      error: `Unknown Incoterm: "${raw}". Must be one of the 11 Incoterms 2020 rules.`,
-      available_codes: Object.keys(INCOTERMS),
-      available_terms: Object.values(INCOTERMS).map((t) => ({
-        code: t.code,
-        full_name: t.full_name,
-        suitable_for: t.suitable_for,
-      })),
-    },
-    provenance: {
-      source: "algorithmic",
-      fetched_at: new Date().toISOString(),
-    },
-  };
+  throw inputRefusal(
+    "'incoterm' must be one of the 11 Incoterms 2020 rules.",
+    "incoterm",
+    "Send 'incoterm' as one of these codes, or its full name: EXW, FCA, CPT, CIP, DAP, DPU, DDP, FAS, FOB, CFR, CIF.",
+  );
 });

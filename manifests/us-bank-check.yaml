@@ -1,0 +1,223 @@
+slug: us-bank-check
+name: "US Bank Check"
+description: "Check whether a US bank is FDIC insured now, by certificate number or name. For a closed bank: when and how it ended, and its successor."
+search_tags:
+  - FDIC insured bank check
+  - FDIC BankFind
+  - FDIC certificate number lookup
+  - is this bank FDIC insured
+  - failed bank lookup
+  - US bank verification
+  - bank merger successor
+category: validation
+# FDIC BankFind needs no key and publishes no request limit.
+cost_class: free_unlimited
+quota_window: none
+price_cents: 2
+external_cost_cents: 0
+is_free_tier: false
+avg_latency_ms: 500
+input_schema:
+  type: object
+  required: []
+  oneOf:
+    - required: [certificate_number]
+    - required: [bank_name]
+  properties:
+    certificate_number:
+      type: [integer, string]
+      description: "FDIC certificate number, up to six digits (e.g. 628). Not a nine-digit routing number. Send this or bank_name, not both."
+    bank_name:
+      type: string
+      maxLength: 120
+      description: "Bank name (e.g. JPMorgan Chase Bank). Legal, trade and former names are searched; '&' and 'and', N.A. and National Association, St. and Saint, dots and accents make no difference. Latin letters only. Several possible banks come back as a list, not as a verdict."
+    state:
+      type: string
+      description: "Two-letter state or territory of the bank's head office (e.g. OH), only with bank_name. It chooses among insured banks of the same name; insured banks of that name in other states are still shown. Large banks often have their head office in another state than expected."
+output_schema:
+  type: object
+  example:
+    result: bank
+    fdic_insured: false
+    summary: "Silicon Valley Bank closed on 2023-03-10: it failed. It is not an open FDIC-insured bank now. Its successor First-Citizens Bank & Trust Company (certificate 11063, head office in NC) goes by the same or nearly the same name and is insured."
+    bank:
+      certificate_number: 24735
+      name: Silicon Valley Bank
+      status: closed
+      city: Santa Clara
+      state: CA
+      charter_class: State-chartered commercial bank, Federal Reserve member
+      charter_class_code: SM
+      chartered_by: State authority
+      primary_regulator: Federal Reserve
+      established: "1983-10-17"
+      insured_since: "1983-10-17"
+      website: null
+      foreign_bank_branch: false
+      trade_names: []
+      former_names: []
+      ended:
+        date: "2023-03-10"
+        how: failed
+        fdic_term: Failure - Whole Institution
+        successor:
+          certificate_number: 59331
+          name: Deposit Insurance National Bank of Santa Clara
+          fdic_insured: false
+        latest_successor:
+          certificate_number: 11063
+          name: First-Citizens Bank & Trust Company
+          fdic_insured: true
+    candidates: []
+    candidates_total: 0
+    candidates_truncated: false
+    notes:
+      - >-
+        Deposit insurance covers deposits up to the legal limit, not investments. A matching name does not prove that a
+        website, app or caller belongs to the bank: compare the web address and call the bank on a number you already trust.
+    data_as_of: "2026-12-18"
+    attribution: >-
+      Source: Federal Deposit Insurance Corporation (FDIC), BankFind institutions data, public domain. The FDIC does not
+      endorse Strale and has not reviewed this result.
+  properties:
+    result:
+      type: string
+      enum: [bank, candidates, no_match]
+      description: "bank: one bank was identified. candidates: several are possible, or one that does not match exactly. no_match: nothing found, which does not mean uninsured."
+    fdic_insured:
+      type: [boolean, "null"]
+      description: "Whether the identified bank is open and FDIC insured now. Null when no single bank was identified; null never means uninsured."
+    summary: { type: string, description: "The answer in one or two sentences." }
+    bank:
+      type: [object, "null"]
+      description: "The identified bank; null for candidates and no_match."
+      properties:
+        certificate_number: { type: integer }
+        name: { type: string, description: "Legal name." }
+        status:
+          type: string
+          enum: [insured, closed, insurance_ended, not_insured]
+        city: { type: [string, "null"], description: "Head office city." }
+        state: { type: [string, "null"], description: "Head office state." }
+        charter_class: { type: [string, "null"] }
+        charter_class_code: { type: [string, "null"], description: "The FDIC's own class code." }
+        chartered_by: { type: [string, "null"] }
+        primary_regulator: { type: [string, "null"], description: "For a closed bank, its last one." }
+        established: { type: [string, "null"] }
+        insured_since: { type: [string, "null"] }
+        website: { type: [string, "null"], description: "As the bank reported it to the FDIC." }
+        foreign_bank_branch: { type: boolean, description: "True when the record is the US branch of a foreign bank." }
+        trade_names: { type: array, items: { type: string }, description: "The first six the FDIC holds." }
+        former_names: { type: array, items: { type: string } }
+        ended:
+          type: [object, "null"]
+          description: "Null while the bank is open."
+          properties:
+            date: { type: string }
+            how:
+              type: string
+              enum: [failed, resolved_with_government_assistance, merged, closed_voluntarily, insurance_ended, not_stated]
+            fdic_term: { type: [string, "null"], description: "The FDIC's wording for the event, with its obvious typos corrected." }
+            successor: { type: [object, "null"], description: "The institution that directly followed: certificate_number, name, fdic_insured." }
+            latest_successor: { type: [object, "null"], description: "The last one in the chain, in the same form. Null when the FDIC names none." }
+    candidates:
+      type: array
+      description: "At most 25: insured banks first, then the closest names. Each has certificate_number, name, city, state, status, ended_on, how_it_ended, and matched_on, matched_name and match, which say which name matched and how closely."
+      items: { type: object }
+    candidates_total: { type: integer, description: "All possible institutions, listed or not." }
+    candidates_truncated: { type: boolean }
+    notes: { type: array, items: { type: string }, description: "What the answer does not cover." }
+    data_as_of: { type: string, description: "The date of the FDIC's data; it is published weekly." }
+    attribution: { type: string }
+data_source: "FDIC BankFind institutions data (Federal Deposit Insurance Corporation)"
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+# Institutions only: the source record names no person and the field list is an allow-list.
+processes_personal_data: false
+geography: us
+gdpr_art_22_classification: data_lookup
+test_fixtures:
+  known_answer:
+    input:
+      certificate_number: 24735
+    expected_fields:
+      - { field: result, operator: equals, value: bank, reliability: guaranteed }
+      - { field: fdic_insured, operator: equals, value: false, reliability: common }
+      - { field: bank.name, operator: equals, value: Silicon Valley Bank, reliability: common }
+      - { field: bank.ended.date, operator: equals, value: "2023-03-10", reliability: common }
+      - { field: bank.ended.how, operator: equals, value: failed, reliability: common }
+      - { field: candidates, operator: type, value: array, reliability: guaranteed }
+      - { field: data_as_of, operator: not_null, reliability: guaranteed }
+      - { field: attribution, operator: not_null, reliability: guaranteed }
+  health_check_input:
+    certificate_number: 628
+output_field_reliability:
+  result: guaranteed
+  fdic_insured: common
+  summary: guaranteed
+  bank: common
+  candidates: guaranteed
+  candidates_total: guaranteed
+  candidates_truncated: guaranteed
+  notes: guaranteed
+  data_as_of: guaranteed
+  attribution: guaranteed
+limitations:
+  - title: Nothing found does not mean uninsured
+    text: >-
+      A bank can be listed under another legal name, and apps and financial technology companies are not banks
+      themselves. An empty search returns no_match with fdic_insured null, never false.
+    category: accuracy
+    severity: warning
+    workaround: Ask for the bank's legal name or FDIC certificate number.
+  - title: A shared name gives a list, not a verdict
+    text: >-
+      Many US banks share a name, and closed banks stay in the data. Unless exactly one institution has the legal name
+      and no other comes near it, the answer is a list of candidates with the status of each. A state picks an insured
+      bank among its namesakes. A closed bank gets a verdict by name only when no insured bank in any state has that
+      legal, trade or former name, nearly so, or as part of a longer name.
+    category: accuracy
+    severity: info
+    workaround: Send the certificate_number of the right candidate.
+  - title: Very common names need a state
+    text: >-
+      A name such as First National Bank matches thousands of records. The call is refused, uncharged, until a state or
+      another word of the name is added. For such a name with a state, closed banks in other states are not searched, and
+      the answer says so. One bank is named just "Bank" (Iowa) and is found only by its certificate number, 14291.
+    category: coverage
+    severity: info
+  - title: Credit unions are not covered
+    text: >-
+      Credit union deposits are insured by the National Credit Union Administration (NCUA), not by the FDIC, so credit
+      unions are not in this data.
+    category: coverage
+    severity: warning
+    workaround: Look the credit union up at the NCUA.
+  - title: It does not verify a website, account or product
+    text: >-
+      A matching name does not prove that a website or caller belongs to the bank, and not every product sold by an
+      insured bank is an insured deposit. Routing and account numbers are not checked.
+    category: accuracy
+    severity: warning
+  - title: Published weekly, not in real time
+    text: >-
+      The FDIC publishes this data weekly, so a bank that closed in the last days can still show as insured. data_as_of
+      gives the date. Data older than 45 days is refused, uncharged.
+    category: freshness
+    severity: warning
+  - title: How a bank ended is the FDIC's own classification
+    text: >-
+      The end is read from the change code on the institution's record, so some banks on the FDIC's list of failed banks
+      do not read "failed" here (Superior Bank FSB, certificate 32646, reads as resolved with government assistance). A
+      few old records have no code and say not_stated. A successor or latest_successor can be missing. The FDIC's separate
+      history and failures datasets are not used.
+    category: coverage
+    severity: info
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: preferred
+  acquisition_method: direct_api
+  upstream_vendor: FDIC BankFind (Federal Deposit Insurance Corporation)

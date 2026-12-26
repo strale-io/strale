@@ -16,7 +16,8 @@ import { classifyNameMatch } from "../../lib/company-name-match.js";
 const ZEFIX_API = "https://www.zefix.admin.ch/ZefixPublicREST/api/v1";
 
 // Swiss UID: CHE-xxx.xxx.xxx (with or without dashes/dots)
-const UID_RE = /CHE[- ]?\d{3}\.?\d{3}\.?\d{3}/i;
+// A longer number is not a UID with something behind it, so it is not cut down to one.
+const UID_RE = /(?<![A-Z0-9])CHE[- ]?\d{3}\.?\d{3}\.?\d{3}(?!\d|[.-]\d)/i;
 // EHRAID: numeric, typically 5-7 digits
 const EHRAID_RE = /^\d{5,7}$/;
 

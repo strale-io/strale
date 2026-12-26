@@ -36,6 +36,13 @@ vi.mock("../lib/vendor-monthly-cap.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/vendor-monthly-cap.js")>()),
   reserveMonthlyVendorCall: async () => ({ count: 1, windowStart: "2026-12-01T00:00:00.000Z", release: async () => {} }),
 }));
+// The same for OpenFIGI's published rate limit, which also counts in Postgres
+// and refuses the call when it cannot. The limit itself is tested in
+// security-identifier-lookup.test.ts.
+vi.mock("../lib/db-rate-limit.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/db-rate-limit.js")>()),
+  takeUpstreamSlot: async () => ({ allowed: true, retryAfterSeconds: 0 }),
+}));
 vi.mock("dns/promises", () => {
   const offline = async () => {
     net_.attempts++;
@@ -100,7 +107,6 @@ function failingFetch(mode: Mode) {
 const NO_NETWORK: Record<string, string> = {
   "container-track": "the known-answer input fails the ISO 6346 format check before any lookup",
   "email-validate": "the known-answer input fails the address syntax check before any DNS query",
-  "port-lookup": "answers from a static port table",
   "secret-scan": "scans the input text locally",
   "token-count": "counts tokens locally",
   "company-status-check": "delegates to a registry executor that this test does not register",
@@ -170,7 +176,7 @@ const DUMMY_ENV: Record<string, string> = Object.fromEntries(
   [
     "ANTHROPIC_API_KEY", "SERPER_API_KEY", "DILISENSE_API_KEY", "COMPANIES_HOUSE_API_KEY", "BROWSERLESS_API_KEY",
     "ESORTCODE_API_KEY", "GITHUB_TOKEN", "ALCHEMY_API_KEY", "FRANCE_TRAVAIL_CLIENT_SECRET", "FRANCE_TRAVAIL_CLIENT_ID",
-    "USAJOBS_API_KEY", "USAJOBS_USER_AGENT", "OPENREGISTER_API_KEY", "PAGESPEED_API_KEY", "ETHERSCAN_API_KEY",
+    "USAJOBS_API_KEY", "USAJOBS_USER_AGENT", "OPENREGISTER_API_KEY", "ETHERSCAN_API_KEY",
     "SUDREG_CLIENT_SECRET", "SUDREG_CLIENT_ID", "SEC_API_IO_TOKEN", "NTA_HOUJIN_APP_ID", "JUSTIZONLINE_API_KEY",
     "GEMI_API_KEY", "EP_ONLINE_API_KEY", "EINSEARCH_API_KEY", "COURTLISTENER_API_TOKEN", "COBALT_API_KEY", "CBEAPI_KEY",
     "BOLAGSVERKET_CLIENT_SECRET", "BOLAGSVERKET_CLIENT_ID", "BAG_API_KEY", "AVIATIONSTACK_API_KEY", "ABN_LOOKUP_GUID",

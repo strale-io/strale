@@ -1,5 +1,6 @@
 import { createHealthJobsRoute } from "./routes/health-jobs.js";
 import { apiKeysRoute } from "./routes/api-keys.js";
+import { accountRoute } from "./routes/account.js";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { bodyLimit } from "hono/body-limit";
@@ -567,6 +568,7 @@ app.route("/v1", jobsRoute);
 app.route("/v1", monitorsRoute);
 app.route("/v1/auth", authRoute);
 app.route("/v1/api-keys", apiKeysRoute);
+app.route("/v1/account", accountRoute);
 // F-0-002: DB-backed 1/day limit (survives Railway restarts; in-memory
 // would reset on every redeploy, letting an attacker re-signup by timing
 // their burst around a deploy).

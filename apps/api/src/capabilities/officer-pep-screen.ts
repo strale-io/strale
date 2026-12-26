@@ -4,7 +4,7 @@ import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
 import { lookUpAllWithRetry } from "../lib/retry.js";
 import { logError } from "../lib/log.js";
 import { DILISENSE_PEP_LISTS_QUERIED } from "./lib/dilisense-sources.js";
-import { MAX_LISTED_MATCHES, NEVER_A_NAME, hasLegalForm, parseBirthDate } from "./lib/screening-input.js";
+import { MAX_LISTED_MATCHES, isClearlyCompany, mayBeCompany, parseBirthDate } from "./lib/screening-input.js";
 import { readJsonWithLimit } from "../lib/resource-limits.js";
 
 /**
@@ -17,13 +17,16 @@ import { readJsonWithLimit } from "../lib/resource-limits.js";
  * MAX_SCREENED, against the same Dilisense PEP data pep-check uses.
  *
  * What it does with the list, in order:
- * - drops entries the registry marks as an organisation, and names that end
- *   in an unambiguous legal form (a corporate director or auditor). A short
- *   form that is also a surname (SA, AS, AG ...) does not drop a name: a
- *   wasted screen costs less than an unscreened person;
+ * - drops entries the registry marks as an organisation, and names that can
+ *   only be a company's (a corporate director or auditor ending in Ltd, GmbH
+ *   ...), and lists them in skipped. A form that can also be a surname or
+ *   initials (SA, JSC, N.V. ...) or a name all in capitals does not drop an
+ *   entry: a wasted screen costs less than an unscreened person;
  * - strips a trailing " (Role)" and turns "SURNAME, Given" into "Given SURNAME";
  * - drops duplicates (same name, case and accents ignored);
- * - puts directors, board members and managers ahead of other roles;
+ * - puts directors, board members and managers ahead of other roles, and,
+ *   within the same rank, names that may be a company's after the others, so
+ *   corporate directors do not take the places of people;
  * - screens the first MAX_SCREENED and reports every one it left out, and why,
  *   and says in all_people_screened whether anyone was left unscreened.
  *
@@ -53,16 +56,6 @@ function normaliseKey(name: string): string {
   return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 
-/**
- * True when a name ends in a legal form that is never a surname. A 2-3 letter
- * form that is also a family name (SA, AS, AG, SE ...) is left to screening.
- */
-function isClearlyOrganisation(name: string): boolean {
-  if (!hasLegalForm(name)) return false;
-  const last = name.trim().split(/\s+/).pop()!.replace(/,$/, "").replace(/\.$/, "");
-  return !(/^[A-Za-z]{2,3}$/.test(last) && !NEVER_A_NAME.has(last));
-}
-
 /** "SMITH, John Paul" -> "John Paul SMITH". Any other shape is kept as is. */
 function naturalOrder(name: string): string {
   const parts = name.split(",");
@@ -87,13 +80,13 @@ function safeBirthDate(raw: unknown): OfficerEntry["date_of_birth"] {
  */
 export function selectOfficers(raw: unknown[]): { screen: OfficerEntry[]; skipped: SkippedOfficer[]; notReadCount: number } {
   const skipped: SkippedOfficer[] = [];
-  const candidates: Array<OfficerEntry & { priority: number; index: number }> = [];
+  const candidates: Array<OfficerEntry & { priority: number; mayBeCompany: boolean; index: number }> = [];
   // Name key -> birth dates seen ("" for none), and the candidate kept for
   // each. A later entry is the same person when it has a date already seen,
   // or when an undated entry of that name is already screened (a name-only
   // search covers every date). A later undated entry after a dated one is
   // screened too: the dated search was narrower.
-  const seen = new Map<string, Map<string, OfficerEntry & { priority: number; index: number }>>();
+  const seen = new Map<string, Map<string, OfficerEntry & { priority: number; mayBeCompany: boolean; index: number }>>();
 
   raw.slice(0, MAX_INPUT_ENTRIES).forEach((entry, index) => {
     let name = "";
@@ -126,7 +119,7 @@ export function selectOfficers(raw: unknown[]): { screen: OfficerEntry[]; skippe
       if (!role && suffix[1].trim()) role = suffix[1].trim();
       name = name.slice(0, suffix.index).trim();
     }
-    // Checked before reordering too: "Acme, Inc." must not become "Inc. Acme".
+    // Read as a company's name before reordering: "Acme, Inc." is one, "SE, Kim" is a person.
     const asGiven = name.replace(/\s+/g, " ").trim();
     name = naturalOrder(asGiven).replace(/\s+/g, " ").trim();
 
@@ -134,7 +127,7 @@ export function selectOfficers(raw: unknown[]): { screen: OfficerEntry[]; skippe
       skipped.push({ name, role, reason: "no_name" });
       return;
     }
-    if (markedOrg || isClearlyOrganisation(asGiven) || isClearlyOrganisation(name)) {
+    if (markedOrg || isClearlyCompany(asGiven)) {
       skipped.push({ name, role, reason: "organisation" });
       return;
     }
@@ -144,7 +137,10 @@ export function selectOfficers(raw: unknown[]): { screen: OfficerEntry[]; skippe
     const priority = role && PRIORITY_ROLE.test(role) ? 0 : 1;
     const byDate = seen.get(key);
     const kept = byDate?.get(date) ?? byDate?.get("");
+    const couldBeCompany = mayBeCompany(asGiven);
     if (kept) {
+      // "KIM SE" listed again as "Kim Se" is a person's name.
+      if (!couldBeCompany) kept.mayBeCompany = false;
       // Same person listed twice (e.g. director and secretary): keep the
       // higher-priority role so "directors first" still holds.
       if (priority < kept.priority) {
@@ -154,13 +150,13 @@ export function selectOfficers(raw: unknown[]): { screen: OfficerEntry[]; skippe
       skipped.push({ name, role, reason: "duplicate" });
       return;
     }
-    const candidate = { name, role, date_of_birth: birth, priority, index };
+    const candidate = { name, role, date_of_birth: birth, priority, mayBeCompany: couldBeCompany, index };
     if (byDate) byDate.set(date, candidate);
     else seen.set(key, new Map([[date, candidate]]));
     candidates.push(candidate);
   });
 
-  candidates.sort((a, b) => a.priority - b.priority || a.index - b.index);
+  candidates.sort((a, b) => a.priority - b.priority || Number(a.mayBeCompany) - Number(b.mayBeCompany) || a.index - b.index);
   const screen = candidates.slice(0, MAX_SCREENED).map(({ name, role, date_of_birth }) => ({ name, role, date_of_birth }));
   for (const c of candidates.slice(MAX_SCREENED)) skipped.push({ name: c.name, role: c.role, reason: "over_limit" });
   return { screen, skipped, notReadCount: Math.max(0, raw.length - MAX_INPUT_ENTRIES) };

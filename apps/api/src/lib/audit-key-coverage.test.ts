@@ -42,6 +42,7 @@ const BUILDERS: Array<{ file: string; fn: string }> = [
   { file: "lib/do/audit.ts", fn: "buildFullAudit" },
   { file: "lib/do/audit.ts", fn: "buildFailureAudit" },
   { file: "routes/solution-execute.ts", fn: "buildInlineAudit" },
+  { file: "lib/solution-replay.ts", fn: "bundleAnswer" },
   { file: "routes/x402-gateway-v2.ts", fn: "buildX402AuditTrail" },
 ];
 
@@ -102,6 +103,8 @@ const NOT_FAILURE_TEXT: Record<string, string> = {
   error_code: "a closed enum, never free text",
   error_category: "a closed enum from buildFailureProvenance",
   reason: "solution step skip/unavailable text. Deliberately NOT redacted: it is authored copy naming a FIELD (\"vat-validate reported company.name=null\"), and the hostname stripper turns company.name into [service], which reads as though a service were null. Non-leaking today because every producer writes canned strings.",
+  refund_reason: "one of the fixed sentences of aggregateSolutionOutcome, never upstream text",
+  errors: "a list of steps; the failure text of each is under `error`, which is redacted",
   message: "authored gate message from solution_steps.gate_condition, never upstream text",
   error_message_hash: "a digest, not text",
   errorMessage: "a local variable name, not an emitted key",
