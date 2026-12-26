@@ -375,3 +375,50 @@ describe("sepa-xml-validate accepts other ways of writing the same file", () => 
     expect(out).toMatchObject({ valid: true, payment_count: 2_000, total_amount: 2020 });
   });
 });
+
+describe("sepa-xml-validate requires the namespace to name the document's message type", () => {
+  it.each(["camt.053.001.02", "pacs.008.001.02", "", "pain.001.001.3", "pain.001.001.03x", "pain.002.001.03"])("reports the namespace ending %j", async (ending) => {
+    for (const xml of [transfer({ schema: ending }), debit({ schema: ending })]) {
+      const out = await validate(xml);
+      expect(out.valid).toBe(false);
+      expect(paths(out)).toEqual(["Document"]);
+    }
+  });
+});
+
+describe("sepa-xml-validate refuses further malformed XML", () => {
+  it.each<[string, () => string]>([
+    ["a NUL in text", () => remittance("A\u0000B")],
+    ["a control character in text", () => remittance("A\u0001B")],
+    ["a vertical tab in text", () => remittance("A\u000BB")],
+    ["a unit separator in text", () => remittance("A\u001FB")],
+    ["]]> in text", () => remittance("a ]]> b")],
+    ["an undeclared element prefix", () => one().replace("<GrpHdr>", "<q:Foo/><GrpHdr>")],
+    ["an undeclared attribute prefix", () => one().replace("<GrpHdr>", '<GrpHdr q:id="1">')],
+    ["a prefix used after its element closed", () => one().replace("<GrpHdr>", '<a xmlns:q="urn:x"/><q:b/><GrpHdr>')],
+    ["a second XML declaration", () => one().replace("<GrpHdr>", '<?xml version="1.0"?><GrpHdr>')],
+    ["a second XML declaration after the root", () => `${one()}<?xml version="1.0"?>`],
+  ])("%s", async (_name, xml) => {
+    const out = await validate(xml());
+    expect(out.valid).toBe(false);
+    expect(paths(out)).toEqual(["Document"]);
+    expect(out.errors[0]!.message).toMatch(/^Not well-formed XML: .+\.$/);
+  });
+
+  it.each<[string, () => string]>([
+    ["tab, line feed and carriage return in text", () => remittance("a\tb\r\nc")],
+    ["]]> escaped", () => remittance("a ]]&gt; b")],
+    ["declared and built-in prefixes", () => one().replace("<GrpHdr>", '<GrpHdr xml:lang="en" q:id="1" xmlns:q="urn:x"><q:Foo/>')],
+    ["a stylesheet instruction", () => one().replace("<Document", '<?xml-stylesheet href="a.xsl"?><Document')],
+  ])("accepts %s", async (_name, xml) => {
+    const out = await validate(xml());
+    expect(out.errors).toEqual([]);
+    expect(out.valid).toBe(true);
+  });
+
+  it("reads 1 MB of prefixed elements without stalling", async () => {
+    const started = Date.now();
+    await validate(one().replace("<GrpHdr>", `${'<q:a xmlns:q="u"/>'.repeat(55_000)}<GrpHdr>`));
+    expect(Date.now() - started).toBeLessThan(5000);
+  });
+});

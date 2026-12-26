@@ -1,5 +1,6 @@
 // A small XML reader for checking documents: it reads the text once into a tree
-// of elements and rejects what is not well-formed. Names are local (the
+// of elements and rejects what is not well-formed, undeclared prefixes
+// included. Names are local (the
 // namespace prefix is dropped). Comments and processing instructions are
 // skipped, CDATA is text, and DOCTYPE is not accepted.
 
@@ -15,6 +16,7 @@ export class XmlSyntaxError extends Error {}
 
 const NAME = /[A-Za-z_:\u00C0-\uFFFD][-.0-9A-Za-z_:\u00B7\u00C0-\uFFFD]*/y;
 const SPACE = /[ \t\r\n]*/y;
+const NOT_XML_CHAR = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u;
 const PREDEFINED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
 function isXmlChar(code: number): boolean {
@@ -43,6 +45,26 @@ export function parseXmlTree(xml: string, maxDepth: number, tooDeep: () => Error
   let pos = 0;
   let root: XmlElement | undefined;
   const open: Array<{ qualified: string; element: XmlElement }> = [];
+  /** How many open elements declare each namespace prefix. */
+  const declared = new Map<string, number>([["xml", 1]]);
+
+  function declare(element: XmlElement, by: 1 | -1): void {
+    for (const [attribute, value] of element.attributes) {
+      if (!attribute.startsWith("xmlns:") || !value) continue;
+      const prefix = attribute.slice(6);
+      declared.set(prefix, (declared.get(prefix) ?? 0) + by);
+    }
+  }
+
+  /** Called once a start tag is read, so a tag may declare the prefix it uses. */
+  function checkPrefixes(qualified: string, element: XmlElement): void {
+    declare(element, 1);
+    for (const name of [qualified, ...element.attributes.keys()]) {
+      const colon = name.indexOf(":");
+      const prefix = name.slice(0, Math.max(colon, 0));
+      if (prefix && prefix !== "xmlns" && !declared.get(prefix)) throw new XmlSyntaxError(`the prefix of <${shown(name)}> is not declared`);
+    }
+  }
 
   function take(pattern: RegExp): string {
     pattern.lastIndex = pos;
@@ -86,11 +108,14 @@ export function parseXmlTree(xml: string, maxDepth: number, tooDeep: () => Error
       const spaced = take(SPACE) !== "";
       if (xml.startsWith("/>", pos)) {
         pos += 2;
+        checkPrefixes(qualified, element);
+        declare(element, -1);
         return;
       }
       if (xml[pos] === ">") {
         pos++;
         if (open.length >= maxDepth) throw tooDeep();
+        checkPrefixes(qualified, element);
         open.push({ qualified, element });
         return;
       }
@@ -109,11 +134,15 @@ export function parseXmlTree(xml: string, maxDepth: number, tooDeep: () => Error
     }
   }
 
+  if (NOT_XML_CHAR.test(xml)) throw new XmlSyntaxError("there is a character XML does not allow, such as a control character");
+
   while (pos < xml.length) {
     if (xml[pos] !== "<") {
       const next = xml.indexOf("<", pos);
       const end = next === -1 ? xml.length : next;
-      addText(decode(xml.slice(pos, end)));
+      const raw = xml.slice(pos, end);
+      if (raw.includes("]]>")) throw new XmlSyntaxError("']]>' in text must be written as ']]&gt;'");
+      addText(decode(raw));
       pos = end;
     } else if (xml.startsWith("<!--", pos)) {
       pos += 4;
@@ -125,7 +154,9 @@ export function parseXmlTree(xml: string, maxDepth: number, tooDeep: () => Error
       pos += 9;
       addText(upTo("]]>", "a CDATA section"));
     } else if (xml.startsWith("<?", pos)) {
+      const first = pos === 0;
       pos += 2;
+      if (take(NAME).toLowerCase() === "xml" && !first) throw new XmlSyntaxError("an XML declaration is only allowed at the start");
       upTo("?>", "a processing instruction");
     } else if (xml.startsWith("<!", pos)) {
       throw new XmlSyntaxError("DOCTYPE and other declarations are not accepted");
@@ -138,6 +169,7 @@ export function parseXmlTree(xml: string, maxDepth: number, tooDeep: () => Error
       const current = open.pop();
       if (!current) throw new XmlSyntaxError(`</${shown(qualified)}> closes an element that is not open`);
       if (current.qualified !== qualified) throw new XmlSyntaxError(`<${shown(current.qualified)}> is closed by </${shown(qualified)}>`);
+      declare(current.element, -1);
     } else {
       pos++;
       startTag();

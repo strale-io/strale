@@ -197,7 +197,9 @@ function validate(input: CapabilityInput) {
       errors.push({ path: "Document", message: `Missing ${messageType === "pain.001" ? "CstmrCdtTrfInitn" : "CstmrDrctDbtInitn"} under Document.` });
     } else if (transfers.length + debits.length > 1) {
       errors.push({ path: "Document", message: "More than one message element under Document." });
-    } else if (schemaId && namespaceType !== elementType) {
+    } else if (namespace.startsWith("urn:iso:std:iso:20022") && !namespaceType) {
+      errors.push({ path: "Document/@xmlns", message: "The namespace does not name a readable pain.001 or pain.008 version." });
+    } else if (namespaceType && namespaceType !== elementType) {
       errors.push({ path: "Document", message: `The ${initiation.name} element does not belong to the namespace ${schemaId}.` });
     }
     groupHeader = at(initiation, "GrpHdr", "Document", errors);
