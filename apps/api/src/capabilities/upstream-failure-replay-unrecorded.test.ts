@@ -232,7 +232,7 @@ afterAll(() => {
 });
 beforeEach(() => {
   net_.attempts = 0;
-  clockOffset += DAYS_30;
+  clockOffset += HOURS_25;
   Date.now = () => realNow() + clockOffset;
 });
 afterEach(() => {
@@ -246,17 +246,20 @@ afterEach(() => {
  * loading it again for every mode was most of this file's six minutes.
  *
  * What a tool remembers from one mode (robots.txt answers, source cool-downs,
- * open breakers) must not answer for the next, so each test starts 30 days
- * after the one before it and everything remembered has expired. If something
- * still answers instead of the network, net_.attempts is 0 and the test fails.
+ * open breakers) must not answer for the next, so each mode starts 25 hours
+ * after the one before it, when all of that has expired. The clock goes back to
+ * the real time for each tool, so nothing dated looks more than a week old. If
+ * a tool still answers from memory alone, net_.attempts is 0 and the test
+ * fails. Not seen: a tool with several sources that drops one of them for good.
  */
-const DAYS_30 = 30 * 24 * 60 * 60 * 1000;
+const HOURS_25 = 25 * 60 * 60 * 1000;
 const realNow = Date.now;
 let clockOffset = 0;
 let loaded: { slug: string; executor: Awaited<ReturnType<typeof loadExecutor>> } | null = null;
 async function executorFor(slug: string, manifest: ReturnType<typeof loadManifest>) {
   if (loaded?.slug !== slug) {
     vi.resetModules();
+    clockOffset = 0;
     loaded = { slug, executor: await loadExecutor(manifest) };
   }
   if (!loaded.executor) throw new Error(`${slug}: no executor registered`);
