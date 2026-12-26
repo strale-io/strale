@@ -19,7 +19,15 @@
  * of `exact-company-name.ts`.
  */
 
-import { joinInitials, nameRules, readCompanyName, wordsOf, type FoundCompany } from "./exact-company-name.js";
+import {
+  companiesClose,
+  companiesNamed,
+  joinInitials,
+  nameRules,
+  readCompanyName,
+  wordsOf,
+  type FoundCompany,
+} from "./exact-company-name.js";
 import { logWarn } from "./log.js";
 
 export interface SecTickerEntry {
@@ -254,4 +262,12 @@ export async function listedCompanies(name: string, fetchImpl: typeof fetch = fe
     .map((word) => wordIndex?.get(word) ?? [])
     .filter((bucket) => bucket.length <= COMMON_WORD);
   return [...new Set([...(nameIndex?.get(base) ?? []), ...(nameIndex?.get(whole) ?? []), ...sharing.flat()])];
+}
+
+/** The organisations a name could mean, the likeliest first: this name, a close one, and one that holds its words. */
+export function companiesAlike(name: string, companies: readonly FoundCompany[]): FoundCompany[] {
+  const { base } = readCompanyName(name, SEC_NAMES);
+  const holding = companies.filter((c) => ` ${readCompanyName(c.name, SEC_NAMES).whole} `.includes(` ${base} `));
+  const ranked = [...companiesNamed(name, companies, SEC_NAMES), ...companiesClose(name, companies, SEC_NAMES), ...holding];
+  return [...new Map(ranked.map((c) => [c.id, c])).values()].filter((c) => c.organisation);
 }

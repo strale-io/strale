@@ -21,10 +21,13 @@ input_schema:
   properties:
     company_name:
       type: string
-      description: Company name (e.g. Apple Inc, Tesla)
+      description: >-
+        Company name as SEC lists it (e.g. Apple Inc, Tesla); the legal form can be left out. Text in capitals
+        that is no listed company's name is read as a ticker when no other listed company's name is like it.
+        Refused without charge when no listed company or more than one has the name.
     ticker:
       type: string
-      description: Stock ticker (e.g. AAPL, TSLA)
+      description: Stock ticker (e.g. AAPL, TSLA, BRK.B). Matched against tickers only.
     cik:
       type: string
       description: SEC CIK number (10 digits)
