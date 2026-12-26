@@ -129,4 +129,23 @@ describe("structural: the writer no longer reads test results", () => {
   it("it filters to completed executions", () => {
     expect(endpoint).toMatch(/eq\(transactions\.status, "completed"\)/);
   });
+
+  it("the transparency-tag heuristic is gone", () => {
+    // The DEFINITION, not the word. The endpoint's comment names the removed
+    // helper to explain why the null branch exists, and prose about a deleted
+    // mistake is worth keeping — a check that forbids mentioning it would
+    // quietly pressure the next author to delete the explanation instead.
+    expect(endpoint, "heuristicLatency is implemented again").not.toMatch(
+      /function heuristicLatency/,
+    );
+    expect(endpoint).not.toMatch(/case "algorithmic": return 20/);
+    // The tag must not be SELECTED any more — that is the load-bearing part,
+    // and unlike the identifier it cannot appear in a comment by accident.
+    expect(endpoint).not.toMatch(/transparencyTag: capabilities\.transparencyTag/);
+  });
+
+  it("it reports what it skipped rather than writing something", () => {
+    expect(endpoint).toMatch(/skipped/);
+    expect(endpoint).toMatch(/estimate\.value === null/);
+  });
 });

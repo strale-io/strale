@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
 import { GROUPS, indexGroups, loadGuides, parseBlocks, renderInline, resolveGuide, resolveTokens, guidesForCountry, type Block, type Guide } from "../src/lib/guides.ts";
-import { FOLDED, OLD_GUIDES, OLD_LEARN, guideRedirects } from "../src/content/guide-fates.ts";
+import { FOLDED, OLD_GUIDES, OLD_LEARN, PRUNED, guideRedirects } from "../src/content/guide-fates.ts";
 import { COUNTRY_BY_PREFIX } from "../src/content/countries.ts";
 import { loadPreview } from "../src/lib/load-preview.ts";
 import { parseRedirects } from "../src/lib/redirects.ts";
@@ -270,6 +270,16 @@ test("the index lists every guide exactly once, under a group that exists", () =
   const listed = indexGroups().flatMap((g) => g.guides.map((x) => x.slug));
   assert.deepEqual([...listed].sort(), guides.map((g) => g.slug).sort());
   assert.equal(new Set(listed).size, listed.length);
+});
+
+test("the guide set preserves carried guides and includes the new company and filings guides", () => {
+  const old = new Set<string>([...OLD_LEARN, ...OLD_GUIDES]);
+  assert.equal(old.size, 55);
+  assert.equal(Object.keys(PRUNED).length, 7);
+  const carried = [...old].filter((s) => !Object.keys(PRUNED).includes(`/learn/${s}`));
+  // New pages are not legacy URLs and must not be added to OLD_LEARN/OLD_GUIDES.
+  const added = ["belgian-company-lookup-api", "sec-edgar-filings-api", "singapore-company-lookup-api", "page-speed-test-api", "http-to-curl-api", "latvian-company-lookup-api", "doi-lookup-api", "http-security-headers-api", "check-websites-after-deploy", "verify-supplier-registration-vat"];
+  assert.deepEqual([...carried, ...added].sort(), guides.map((g) => g.slug).sort());
 });
 
 test("the VAT guide describes the adapter's empty strings and conditional UK availability", () => {

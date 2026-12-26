@@ -60,6 +60,10 @@ describe("the scheduler reuses a recent probe run", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps the window at 10 minutes — far below ~1,000 probes a day per source", () => {
+    expect(PROBE_REUSE_MS).toBe(10 * 60 * 1000);
+    expect((24 * 60 * 60 * 1000) / PROBE_REUSE_MS).toBeLessThanOrEqual(144);
+  });
 });
 
 describe("explicit runs stay fresh, but never doubled", () => {
