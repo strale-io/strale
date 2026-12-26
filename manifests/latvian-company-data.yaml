@@ -15,10 +15,12 @@ input_schema:
       description: Latvian registration number (11 digits)
     company_name:
       type: string
-      description: Latvian company name (fuzzy match)
+      description: >-
+        Exact registered company name; the legal form (SIA, AS) can be left out. Refused without charge
+        when no company or more than one has it.
     task:
       type: string
-      description: Free-text input — first matching registration number or company name is used
+      description: A registration number or an exact company name. A number found in the text is used first.
 output_schema:
   type: object
   example:

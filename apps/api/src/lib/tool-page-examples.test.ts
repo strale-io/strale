@@ -51,14 +51,14 @@ it("the Latvian guide name search picks a source record without a termination da
   const guide = readFileSync(new URL("../../../web/src/data/guides/latvian-company-lookup-api.md", import.meta.url), "utf8");
   const input = JSON.parse(guide.match(/`(\{"company_name":[^`]+\})`/)![1]!);
   const fetcher = vi.fn(async (url: unknown) => new Response(JSON.stringify({ success: true, result: {
-    records: String(url).includes("e665114a") ? [] : [{ regcode: "00000000001", name: "Synthetic closed company", terminated: "2020-01-01" }, { regcode: "00000000002", name: "Synthetic active company", terminated: null }], total: 0,
+    records: String(url).includes("e665114a") ? [] : [{ regcode: "00000000001", name: "Air Baltic Corporation AS", type: "AS", terminated: "2020-01-01" }, { regcode: "00000000002", name: "Air Baltic Corporation AS", type: "AS", terminated: null }], total: 0,
   } })));
   vi.stubGlobal("fetch", fetcher);
   try {
     const result = await getExecutor("latvian-company-data")!(input);
     const request = new URL(String(fetcher.mock.calls[0]![0]));
-    expect(request.searchParams.get("q")).toBe("Air Baltic");
-    expect(request.searchParams.get("limit")).toBe("10");
+    expect(request.searchParams.get("q")).toBe("Air Baltic Corporation");
+    expect(request.searchParams.get("limit")).toBe("100");
     expect(request.searchParams.has("filters")).toBe(false);
     expect(result.output.reg_number).toBe("00000000002");
   } finally { vi.unstubAllGlobals(); }

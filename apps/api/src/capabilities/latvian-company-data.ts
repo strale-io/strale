@@ -1,5 +1,13 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatLV } from "../lib/vat-derivation.js";
+import {
+  companiesNamed,
+  nameRules,
+  nameWithoutForm,
+  readCompanyName,
+  theCompanyNamed,
+  type FoundCompany,
+} from "../lib/exact-company-name.js";
 import { logWarn } from "../lib/log.js";
 
 /**
@@ -200,18 +208,74 @@ async function lookupByRegcode(regcode: string): Promise<LvRecord> {
   return records[0];
 }
 
+/**
+ * Legal forms at the start or the end of a Latvian company name: the merchant
+ * forms of the Commercial Law (Komerclikums); SE: Regulation (EC) 2157/2001,
+ * article 11; state and municipal capital companies (VAS, VSIA, PSIA); and
+ * associations and foundations (biedrība, nodibinājums). Also without diacritics.
+ */
+const LATVIAN_NAMES = nameRules(
+  [
+    { form: "SIA", written: ["sia", "sabiedrība ar ierobežotu atbildību", "sabiedriba ar ierobezotu atbildibu"] },
+    { form: "AS", written: ["as", "akciju sabiedrība", "akciju sabiedriba"] },
+    { form: "IK", written: ["ik", "individuālais komersants", "individualais komersants"] },
+    { form: "PS", written: ["ps", "pilnsabiedrība", "pilnsabiedriba"] },
+    { form: "KS", written: ["ks", "komandītsabiedrība", "komanditsabiedriba"] },
+    { form: "SE", written: ["se"] },
+    { form: "VAS", written: ["vas", "valsts akciju sabiedrība", "valsts akciju sabiedriba"] },
+    {
+      form: "VSIA",
+      written: ["vsia", "valsts sabiedrība ar ierobežotu atbildību", "valsts sabiedriba ar ierobezotu atbildibu"],
+    },
+    {
+      form: "PSIA",
+      written: ["psia", "pašvaldības sabiedrība ar ierobežotu atbildību", "pasvaldibas sabiedriba ar ierobezotu atbildibu"],
+    },
+    { form: "biedrība", written: ["biedrība", "biedriba"] },
+    { form: "nodibinājums", written: ["nodibinājums", "nodibinajums"] },
+  ],
+  /^(?:s\.?i\.?a\.?|sabiedr[īi]ba ar ierobe[žz]otu atbild[īi]bu|a[./]?s\.?|akciju sabiedr[īi]ba|ik|individu[āa]lais komersants|ps|pilnsabiedr[īi]ba|ks|komand[īi]tsabiedr[īi]ba|se|v\.?a\.?s\.?|v\.?s\.?i\.?a\.?|p\.?s\.?i\.?a\.?|valsts akciju sabiedr[īi]ba|(?:valsts|pa[šs]vald[īi]bas) sabiedr[īi]ba ar ierobe[žz]otu atbild[īi]bu|biedr[īi]ba|nodibin[āa]jums)(?=[\s"'„“”«])/i,
+);
+
+/** A sole trader's or a farm's name can hold a person's name. */
+const isSoleTrader = (record: LvRecord) =>
+  /^(?:IK|IU|ZS|ZVS)$/.test(clean(record.type) ?? "") ||
+  /individu|zemnieku|zvejnieku/i.test(`${record.type_text} ${record.name}`) ||
+  readCompanyName(record.name ?? "", LATVIAN_NAMES).form === "IK";
+
+// The register search is full-text and unranked, so read well past the first hits.
+const NAME_SEARCH_LIMIT = 100;
+
+/**
+ * The one company in the register with this name. Refuses, uncharged, when none
+ * or more than one has it, or when the search could not show every hit.
+ */
 async function lookupByName(name: string): Promise<LvRecord> {
-  const records = await callDatastore(new URLSearchParams({ q: name, limit: "10" }));
-  if (!records.length) {
-    throw new Error(`No Latvian company found matching "${name}".`);
-  }
-  // Prefer entries with no termination date when multiple matches.
-  const sorted = [...records].sort((a, b) => {
-    const aActive = a.terminated ? 1 : 0;
-    const bActive = b.terminated ? 1 : 0;
-    return aActive - bActive;
+  const records = await callDatastore(
+    new URLSearchParams({ q: nameWithoutForm(name, LATVIAN_NAMES), limit: String(NAME_SEARCH_LIMIT) }),
+  );
+  const companies: FoundCompany[] = records.flatMap((r) => {
+    const registered = clean(r.name);
+    if (!registered) return [];
+    const status = r.terminated ? "terminated" : clean(r.closed) ? "closed" : undefined;
+    return [{ id: String(r.regcode), name: registered, organisation: !isSoleTrader(r), ...(status ? { status } : {}) }];
   });
-  return sorted[0];
+  // Of the companies with the name, one still registered is meant over one that is not.
+  const same = companiesNamed(name, companies, LATVIAN_NAMES);
+  const passedOver = new Set(same.some((c) => !c.status) ? same.filter((c) => c.status).map((c) => c.id) : []);
+  const company = theCompanyNamed(
+    name,
+    {
+      companies: companies.filter((c) => !passedOver.has(c.id)),
+      incomplete: records.length < NAME_SEARCH_LIMIT ? null : `only the first ${NAME_SEARCH_LIMIT} search hits were read`,
+    },
+    LATVIAN_NAMES,
+    {
+      country: "Latvian", register: "the Enterprise Register", idField: "reg_number",
+      sendId: "Send 'reg_number' with the 11-digit registration number of the intended company.",
+    },
+  );
+  return records.find((r) => String(r.regcode) === company.id)!;
 }
 
 function toIsoDate(timestamp: string | null): string | null {
