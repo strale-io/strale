@@ -207,6 +207,21 @@ describe("GET /v1/verify/:id — F-A-012 rate limit 10/min per IP", () => {
     expect(body.error_code).toBe("rate_limited");
   });
 
+  it("calls to other public endpoints do not use up the verify or audit limit", async () => {
+    const app = await loadApp();
+    const headers = { "x-forwarded-for": "203.0.113.150" };
+    for (let i = 0; i < 12; i++) {
+      reset();
+      const other = await app.request("/llms.txt", { headers });
+      expect(other.headers.get("x-ratelimit-limit")).toBe("120");
+    }
+    for (const path of [`/v1/verify/${TARGET_TXN.id}`, `/v1/transactions/${TARGET_TXN.id}/verify`, `/v1/audit/${TARGET_TXN.id}`]) {
+      reset();
+      chainShape = "short";
+      expect((await app.request(path, { headers })).status, path).not.toBe(429);
+    }
+  });
+
   it("different IP not affected by another IP's limit", async () => {
     const app = await loadApp();
     // Exhaust IP A

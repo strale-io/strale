@@ -169,7 +169,8 @@ test("the audit answer decides which state the page shows", () => {
   assert.equal((auditOutcome(200, { audit, content_redacted: "yes" }) as { removal: unknown }).removal, null, "only a literal true shows the notice");
   assert.equal(auditOutcome(202, { status: "pending" }).kind, "pending");
   assert.deepEqual(auditOutcome(410, { message: "This audit URL was issued under a pre-F-A-006 format" }), { kind: "expired" }, "the API's message is not carried to the page");
-  for (const status of [400, 401, 403, 429, 500, 503]) assert.equal(auditOutcome(status, { message: "x" }).kind, "unavailable", `${status} is "could not be loaded", not "not found"`);
+  assert.deepEqual(auditOutcome(429, { message: "x" }), { kind: "rate_limited" }, "a full request limit says nothing about the link");
+  for (const status of [400, 401, 403, 500, 503]) assert.equal(auditOutcome(status, { message: "x" }).kind, "unavailable", `${status} is "could not be loaded", not "not found"`);
   assert.equal(auditOutcome(404, null).kind, "not_found");
   assert.equal(auditOutcome(200, { audit: { steps: [] } }).kind, "not_found", "a record with no steps cannot be drawn");
   assert.equal(entityPath({ type: "capability", entity_slug: "vat-validate" }), "/tools/vat-validate");

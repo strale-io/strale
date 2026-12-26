@@ -563,8 +563,9 @@ describe("time and cost", () => {
     const { requests } = await slowCall(16_000, "company");
     const [first, repeat] = requests.filter((r) => !r.web);
     expect(first.limit).toBe(20_000);
-    expect(repeat.at + repeat.limit).toBeLessThanOrEqual(20_000);
-    expect(repeat.limit).toBeLessThan(3_000);
+    // The wait before a repeat is random, from exactly one second up, so the limit is checked against when it went out.
+    expect(repeat.at).toBeGreaterThanOrEqual(17_000);
+    expect(repeat.limit).toBe(20_000 - repeat.at);
   });
 
   it("no repeat is sent when it could not finish", async () => {
