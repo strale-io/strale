@@ -16,24 +16,46 @@ const SUFFIXES: Array<[RegExp, string]> = [
   [/\b(gesellschaft mit beschränkter haftung|gmbh)\b/gi, ""],
   [/\b(aktiengesellschaft|ag)\b/gi, ""],
   [/\b(société anonyme|sa)\b/gi, ""],
-  [/\b(société à responsabilité limitée|sarl|s\.?a\.?r\.?l\.?)\b/gi, ""],
-  [/\b(besloten vennootschap|bv|b\.v\.)\b/gi, ""],
-  [/\b(naamloze vennootschap|nv|n\.v\.)\b/gi, ""],
-  [/\b(sociedad limitada|sl|s\.l\.)\b/gi, ""],
-  [/\b(sociedad anónima|sa|s\.a\.)\b/gi, ""],
-  [/\b(società per azioni|spa|s\.p\.a\.)\b/gi, ""],
-  [/\b(società a responsabilità limitata|srl|s\.r\.l\.)\b/gi, ""],
+  [/\b(société à responsabilité limitée|sarl)\b/gi, ""],
+  [/\b(besloten vennootschap|bv)\b/gi, ""],
+  [/\b(naamloze vennootschap|nv)\b/gi, ""],
+  [/\b(sociedad limitada|sl)\b/gi, ""],
+  [/\b(sociedad anónima|sa)\b/gi, ""],
+  [/\b(società per azioni|spa)\b/gi, ""],
+  [/\b(società a responsabilità limitata|srl)\b/gi, ""],
   [/\b(oy|oyj|ab)\b/gi, ""], // Finnish
   [/\b(pty|proprietary)\b/gi, ""], // Australian
   [/\b(plc|public limited company)\b/gi, ""],
-  [/\b(llc|l\.l\.c\.)\b/gi, ""],
-  [/\b(llp|l\.l\.p\.)\b/gi, ""],
+  [/\b(llc)\b/gi, ""],
+  [/\b(llp)\b/gi, ""],
   [/\b(holding|holdings|group)\b/gi, ""],
   [/\b(international|intl\.?)\b/gi, ""],
 ];
 
+// Legal forms written letter by letter (S.A., S. p. A.). "sas", "sab", "cv",
+// "slu", "sau" and "bvba" are not stripped, but must not be read letter by letter.
+const DOTTED_FORMS = new Set(["sa", "sas", "nv", "bv", "sl", "spa", "srl", "sarl", "llc", "llp", "plc", "gmbh", "sab", "cv", "slu", "sau", "bvba"]);
+// A whole run of single letters with dots, so nothing is cut out of a longer one.
+const LETTER_RUN = /(?<![\p{L}\p{N}.])\p{L}\.(?:\s*\p{L}\.)*(?:\p{L}(?![\p{L}\p{N}.])|(?![\p{L}\p{N}]))/gu;
+// What may follow a legal form: the end, punctuation (a dash included), or another legal form
+// (also after "de", as in "S.A.B. de C.V.").
+const AFTER_FORM = /^\s*(?:$|[,()[\]&/\-–—]|(?:de\s+)?(?:c\.\s*v\.|(?:cv|ab|as|a\/s|aktiebolag|inc|incorporated|corp|corporation|ltd|limited|co|company|gmbh|ag|sa|sarl|bv|nv|sl|spa|srl|oy|oyj|pty|proprietary|plc|llc|llp|holding|holdings|group|international|intl)(?![\p{L}\p{N}])))/u;
+// SARL names no person's initials, so it is joined wherever it stands.
+const DOTTED_SARL = /(?<![\p{L}\p{N}]|(?<![\p{L}\p{N}])\p{L}\.)s(?:\.\s*)?a(?:\.\s*)?r(?:\.\s*)?l(?![\p{L}\p{N}])\.?/gu;
+const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
+
+/** Joins a dotted form after the start of a name. At the start it may be a person's initials (SARL aside). */
+function joinDottedForms(name: string): string {
+  const firstWord = name.search(LETTER_OR_DIGIT);
+  return name.replace(LETTER_RUN, (run: string, at: number) => {
+    const letters = run.replace(/[.\s]/g, "");
+    const isForm = DOTTED_FORMS.has(letters) && at > firstWord && AFTER_FORM.test(name.slice(at + run.length));
+    return isForm ? letters : run;
+  });
+}
+
 function normalize(name: string): { normalized: string; suffixes: string[] } {
-  let result = name.trim().toLowerCase();
+  let result = joinDottedForms(name.trim().toLowerCase().replace(DOTTED_SARL, "sarl "));
   const removed: string[] = [];
 
   for (const [pattern, replacement] of SUFFIXES) {
