@@ -53,6 +53,8 @@ Four files sit directly under `docs/` rather than in a subtree, each linked
 from somewhere that expects that exact path: `api-quickstart.md` and
 `claude-md-snippet.md` (both linked from the root `README.md`),
 `onboarding-improvements.md` (a dated post-mortem), and `x402-listing.md`.
+Also here: `VERIFY.md` (how an agent starts Strale locally and checks it as a
+customer; the wow-core `verify` skill reads it at this path).
 `npm run docs:check` does not track loose files individually — only
 subtrees — so a new loose file at this level is a judgement call for the
 session that adds it: subtree it, or note it here.
