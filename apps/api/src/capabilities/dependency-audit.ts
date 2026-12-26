@@ -18,8 +18,10 @@ import { MAX_FETCHED_API_RESPONSE_BYTES, readJsonWithLimit, ResourceLimitError }
  * network, timeout, unparseable) marks that dependency `unavailable: true`,
  * names the registry in `unavailable_sources`, and still sends the declared
  * version to OSV when there is one. A declared range is checked at its lower
- * bound; a PyPI requirement with no version to use is checked at the latest
- * registry version. Dependencies that cannot reach OSV are marked
+ * bound, or at the bound it does write (`<3`, `==4.2.*`). A PyPI requirement
+ * with no written bound (a bare name, `!=`, a direct URL) is checked at the
+ * latest registry version, and a constrained one is then never counted as up to
+ * date. Dependencies that cannot reach OSV are marked
  * unchecked; when none can be checked the call refuses or throws, unbilled.
  */
 
@@ -415,7 +417,7 @@ function requirementLines(text: string): string[] {
 
 interface Requirement {
   name: string;
-  /** The pinned version, or the lower bound of a range. */
+  /** The pinned version, or else a bound the constraint writes. */
   version: string | null;
   /** What was declared when it does not fix one version. */
   constraint?: string;
@@ -434,15 +436,25 @@ function parseRequirement(line: string): Requirement {
   if (!rest) return { name, version: null, named: true };
   if (rest.startsWith("@")) return { name, version: null, constraint: "@ direct URL", named: true };
   const spec = rest.replace(/^\((.*)\)$/, "$1").trim();
+  // conda writes `name=1.21.0=build`.
+  const conda = spec.match(/^=(\d[A-Za-z0-9.+!_-]*)=[A-Za-z0-9._*-]+$/)?.[1];
+  if (conda) return { name, version: conda, named: true };
   const clauses = spec.split(",").map((clause) => clause.trim());
-  const versionsAfter = (operator: RegExp) =>
-    clauses.flatMap((clause) => clause.match(new RegExp(`^(?:${operator.source})\\s*([A-Za-z0-9.+!_-]+)$`))?.[1] ?? []);
+  const versionsAfter = (operator: string, wildcard = "(?:\\.\\*)?") => {
+    const pattern = new RegExp(`^(?:${operator})\\s*(v?\\d[A-Za-z0-9.+!_-]*?)${wildcard}$`);
+    return clauses.flatMap((clause) => clause.match(pattern)?.[1] ?? []);
+  };
   // A single `=` is not valid, but is written: read it as a pin.
-  const [exact] = versionsAfter(/={1,3}/);
+  const [exact] = versionsAfter("={1,3}", "");
   if (exact) return { name, version: exact, named: true };
-  // The highest lower bound; with none, the version an inclusive upper bound allows.
-  const floors = versionsAfter(/>=|~=/).sort((a, b) => b.localeCompare(a, "en", { numeric: true }));
-  const version = floors[0] ?? versionsAfter(/<=/)[0] ?? null;
+  const highestFirst = (versions: string[]) => versions.sort((a, b) => b.localeCompare(a, "en", { numeric: true }));
+  // The highest floor; else the highest other lower bound; else the tightest upper bound, inclusive before exclusive.
+  const version =
+    highestFirst(versionsAfter(">=|~="))[0] ??
+    highestFirst([...versionsAfter(">"), ...versionsAfter("={1,3}", "\\.\\*")])[0] ??
+    highestFirst(versionsAfter("<=")).at(-1) ??
+    highestFirst(versionsAfter("<")).at(-1) ??
+    null;
   return { name, version, constraint: spec, named: true };
 }
 
@@ -533,7 +545,8 @@ async function auditPypi(requirementsStr: string) {
       dependencies,
       summary: {
         total: deps.length,
-        up_to_date: dependencies.filter((r) => r.checked !== false && !(r as Record<string, unknown>).is_outdated && !(r as Record<string, unknown>).error).length,
+        // A constrained requirement checked at the latest release may not be allowed to install it.
+        up_to_date: dependencies.filter((r) => r.checked !== false && !(r as Record<string, unknown>).is_outdated && !(r as Record<string, unknown>).error && !("declared_constraint" in r && r.current_version === null)).length,
         outdated: outdated.length,
         vulnerable: vulnerable.length,
         unchecked,

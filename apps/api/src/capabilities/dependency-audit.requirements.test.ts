@@ -95,15 +95,49 @@ describe("a range with a lower bound is checked at that bound", () => {
   });
 });
 
-describe("a declaration with no usable bound is checked at the latest version", () => {
+describe("a written bound without a floor is the version checked", () => {
+  it.each([
+    ["django<3", "3", "<3"],
+    ["urllib3<2  # keep below 2", "2", "<2"],
+    ["django>1.11", "1.11", ">1.11"],
+    ["django==4.2.*", "4.2", "==4.2.*"],
+    ["requests==2.*", "2", "==2.*"],
+    ["requests>=2.*", "2", ">=2.*"],
+    ["requests>2.0", "2.0", ">2.0"],
+    ["requests<3,<2.5", "2.5", "<3,<2.5"],
+    ["requests<3,<=2.4", "2.4", "<3,<=2.4"],
+    ["requests<3,>1.0", "1.0", "<3,>1.0"],
+    ["requests==4.2.*,>=4.2.3", "4.2.3", "==4.2.*,>=4.2.3"],
+    ["requests>1.0,~=2.1", "2.1", ">1.0,~=2.1"],
+  ])("for %s", async (line, version, constraint) => {
+    const name = line.match(/^[a-z0-9]+/)![0];
+    advisories = { [`${name}@${version}`]: "GHSA-bound" };
+    const out = await audit(line);
+    expect(sent).toEqual([`${name}@${version}`]);
+    expect(out.dependencies[0]).toMatchObject({ current_version: version, checked_version: version, version_source: "declared", declared_constraint: constraint, vulnerability_count: 1 });
+  });
+
+  it("reads a conda pin with a build string as that version", async () => {
+    const out = await audit("numpy=1.21.0=py39h");
+    expect(sent).toEqual(["numpy@1.21.0"]);
+    expect(out.dependencies[0]).toMatchObject({ current_version: "1.21.0", version_source: "declared" });
+    expect(out.dependencies[0]).not.toHaveProperty("declared_constraint");
+  });
+
+  it("reads a 1 MB run of bounds without stalling", async () => {
+    const started = Date.now();
+    await audit(`requests${"<3,".repeat(350_000)}<2`);
+    expect(Date.now() - started).toBeLessThan(5000);
+    expect(sent).toEqual(["requests@2"]);
+  });
+});
+
+describe("a declaration with no written bound is checked at the latest version", () => {
   it.each([
     ["requests!=2.31.0", "!=2.31.0"],
-    ["requests==2.*", "==2.*"],
-    ["requests>=2.*", ">=2.*"],
-    ["requests>2.0", ">2.0"],
-    ["requests<3  # keep below 3", "<3"],
+    ["requests!=2.*", "!=2.*"],
     ["requests @ https://example.test/requests-2.0.tar.gz", "@ direct URL"],
-  ])("checks the latest version for %s and reports what was declared", async (line, constraint) => {
+  ])("checks the latest version for %s and does not count it as up to date", async (line, constraint) => {
     const out = await audit(line);
     expect(sent).toEqual([`requests@${LATEST}`]);
     expect(out.dependencies[0]).toMatchObject({
@@ -115,6 +149,7 @@ describe("a declaration with no usable bound is checked at the latest version", 
       declared_constraint: constraint,
     });
     expect(out.outdated_count).toBe(0);
+    expect(out.summary.up_to_date).toBe(0);
   });
 
   it("adds no constraint to a bare name", async () => {
@@ -128,8 +163,8 @@ describe("a declaration with no usable bound is checked at the latest version", 
     fetchMock.mockImplementation(async (input: unknown, init?: RequestInit) =>
       String(input).endsWith("/pypi/flask/json") ? json({}, 503) : answer(input, init),
     );
-    const out = await audit("flask<3\nrequests==2.31.0");
-    expect(out.dependencies[0]).toMatchObject({ declared_constraint: "<3", checked: false, unavailable: true });
+    const out = await audit("flask!=3.0\nrequests==2.31.0");
+    expect(out.dependencies[0]).toMatchObject({ declared_constraint: "!=3.0", checked: false, unavailable: true });
     expect(sent).toEqual(["requests@2.31.0"]);
   });
 });
