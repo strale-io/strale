@@ -1,9 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import {
-  parsePhoneNumberFromString,
-  type CountryCode,
-} from "libphonenumber-js";
+import { readPhoneNumber } from "./lib/phone-number.js";
 
 const RESERVED_NUMBER_RANGES = [
   {
@@ -29,28 +26,7 @@ registerCapability("phone-validate", async (input: CapabilityInput) => {
     throw inputRefusal("'phone_number' is required.", "phone_number", "Send 'phone_number' as a phone-number string, including the country calling code or an ISO 2-letter 'country_code' hint.");
   }
 
-  const countryHint = ((input.country_code as string) ?? "").trim().toUpperCase() || undefined;
-
-  const phone = parsePhoneNumberFromString(phoneNumber, countryHint as CountryCode | undefined);
-
-  if (!phone) {
-    return {
-      output: {
-        valid: false,
-        input: phoneNumber,
-        e164: null,
-        national_format: null,
-        international_format: null,
-        country_code: null,
-        country_name: null,
-        phone_type: "unknown",
-        carrier: null,
-        is_possible: false,
-        error: "Could not parse phone number. Provide a country_code hint for numbers without international prefix.",
-      },
-      provenance: { source: "libphonenumber-js", fetched_at: new Date().toISOString() },
-    };
-  }
+  const phone = readPhoneNumber(phoneNumber, input.country_code, "phone_number", "country_code");
 
   const phoneType = phone.getType() ?? "unknown";
   const country = phone.country ?? null;

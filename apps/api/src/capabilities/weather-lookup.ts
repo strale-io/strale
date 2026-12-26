@@ -3,14 +3,13 @@ import { CapabilityRefusalError, inputRefusal } from "../lib/capability-refusal.
 import { GEOAPIFY_ATTRIBUTION, geoapifyPlaces, requireGeoapifyKey, type GeoapifyResult } from "./lib/geoapify.js";
 import {
   currentWeather,
-  isTimeZone,
   MET_NORWAY_ATTRIBUTION,
   MET_NORWAY_SOURCE,
   metForecast,
   summarizeDays,
 } from "./lib/met-norway.js";
 import { ResultCache } from "./lib/result-cache.js";
-import { timeZoneAt } from "./lib/time-zone-at.js";
+import { isTimeZone, timeZoneAt } from "./lib/time-zone-at.js";
 
 // Forecast: MET Norway (lib/met-norway.ts). Place names: Geoapify
 // (lib/geoapify.ts), called only when the caller gives no coordinates. Both

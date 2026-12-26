@@ -81,7 +81,7 @@ describe("the house style is recognised by shape, not by registration", () => {
   const HOUSE_STYLE = [
     // page-speed-test. This one needed a bespoke registered fragment in #434;
     // the house-style rule is what made that entry unnecessary.
-    "'url' must be a page PageSpeed Insights can load. Lighthouse could not fetch https://x.test.",
+    "'url' must be a page Lighthouse can load. It could not load https://x.test: the page may be down.",
     "'strategy' must be 'mobile' or 'desktop'.",
     "'url' must be a page whose HTML is 16.0MB or less.",
     "'target_width' must be 10000px or less (received 40000px).",

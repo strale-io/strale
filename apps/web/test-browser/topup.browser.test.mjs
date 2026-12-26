@@ -21,6 +21,10 @@ const require = createRequire(import.meta.url);
 const { chromium } = process.env.PLAYWRIGHT_PATH ? require(resolve(process.env.PLAYWRIGHT_PATH)) : require("playwright");
 const API = "https://api.strale.io"; // the build's API_BASE (STRALE_API_BASE unset)
 const KEY_STORE = "strale_topup_api_key";
+// The offers' launch switch, read from the source and not from the build: with the switch on, a build
+// without the offers fails the test below instead of quietly skipping the offer tests.
+const OFFERS_LIVE = /const TOPUP_OFFERS_LIVE = 1;/.test(readFileSync(join(web, "../api/src/lib/pricing-constants.ts"), "utf8"));
+const offersOnly = { skip: OFFERS_LIVE ? false : "TOPUP_OFFERS_LIVE is off" };
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon" };
 let server;
@@ -69,8 +73,8 @@ const waitFor = async (fn, ms = 5000) => {
  * A page whose API answers come from `handler({ method, path, key })`, which returns a route.fulfill
  * argument, or a promise of one. Requests are recorded; anything not local and not the API is aborted.
  */
-async function openPage(handler, { storedKey, query = "", clock = false } = {}) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+async function openPage(handler, { storedKey, query = "", clock = false, contextOptions = {} } = {}) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...contextOptions });
   const page = await context.newPage();
   const calls = [];
   const errors = [];
@@ -284,6 +288,89 @@ test("checkout goes to the API's https checkout_url, and nowhere else", async ()
       assert.equal(p.key, "sk_live_k");
       assert.deepEqual(JSON.parse(p.body), { amount_cents: 2500 });
     }
+  } finally {
+    await context.close();
+  }
+});
+
+test("the page offers the bonus and auto top-up exactly when the launch switch is on", () => {
+  const html = readFileSync(join(dist, "topup.html"), "utf8");
+  for (const part of ["data-offers=", "data-bonus-now", "data-auto-enable", "data-auto-setup"]) {
+    assert.equal(html.includes(part), OFFERS_LIVE, `${part} in dist/topup.html (rebuild the site if the switch changed)`);
+  }
+});
+
+test("a suggested amount shows its bonus and is what checkout asks for; auto top-up is one press away", async () => {
+  const { context, page, calls } = await openPage(async ({ path }) => {
+    if (path === "/v1/wallet/balance") return json({ balance_cents: 1234, currency: "EUR" });
+    if (path === "/v1/wallet/transactions") return json({ transactions: [] });
+    if (path === "/v1/wallet/topup") return json({ checkout_url: "https://checkout.stripe.com/c/pay/cs_test_fixture", session_id: "cs_test_fixture" });
+    return json({}, 404);
+  }, { storedKey: "sk_live_k" });
+  try {
+    await page.waitForSelector("[data-amount-card]:not([hidden])");
+    assert.equal(await page.textContent('[data-amount][aria-pressed="true"]'), "€25.00");
+    for (const [cents, bonus] of [[2500, ""], [10000, "€10.00"], [25000, "€25.00"], [50000, "€75.00"]]) {
+      await page.click(`[data-amount="${cents}"]`);
+      assert.equal(await page.getAttribute(`[data-amount="${cents}"]`, "aria-pressed"), "true");
+      if (OFFERS_LIVE) assert.equal(await page.textContent("[data-bonus-now]"), bonus && `This top-up adds ${bonus} bonus credit.`);
+    }
+    if (OFFERS_LIVE) {
+      await page.click("[data-auto-setup]");
+      assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute("data-auto-enable")), true);
+      assert.equal(await page.isChecked("[data-auto-enable]"), false, "the button never switches it on by itself");
+      await page.check("[data-auto-enable]");
+    }
+    await Promise.all([page.waitForURL("https://checkout.stripe.com/**"), page.click("[data-continue]")]);
+    const post = calls.find((c) => c.path === "/v1/wallet/topup");
+    assert.deepEqual(JSON.parse(post.body), { amount_cents: 50000, ...(OFFERS_LIVE ? { auto_topup: { threshold_cents: 1000, amount_cents: 50000 } } : {}) });
+  } finally {
+    await context.close();
+  }
+});
+
+for (const [name, contextOptions] of [
+  ["on a phone, after a tap", { viewport: { width: 375, height: 700 }, hasTouch: true, isMobile: true }],
+  ["with the option already in view", { viewport: { width: 1280, height: 1600 } }],
+  ["with reduced motion", { reducedMotion: "reduce" }],
+]) {
+  test(`"Set up auto top-up" visibly highlights the option for a moment, ${name}`, offersOnly, async () => {
+    const { context, page } = await openPage(async ({ path }) =>
+      path === "/v1/wallet/balance" ? json({ balance_cents: 1234, currency: "EUR" }) : json({ transactions: [] }), { storedKey: "sk_live_k", contextOptions });
+    try {
+      await page.waitForSelector("[data-auto-setup]:not([hidden])");
+      const look = () => page.$eval("[data-auto-option]", (el) => {
+        const { backgroundColor, boxShadow } = getComputedStyle(el);
+        const { top, bottom } = el.getBoundingClientRect();
+        return { painted: `${backgroundColor} ${boxShadow}`, onScreen: top < innerHeight && bottom > 0 };
+      });
+      const idle = (await look()).painted;
+      assert.match(idle, / none$/, "no ring before the press");
+      const height = await page.$eval("[data-auto-option]", (el) => el.offsetHeight);
+      await (contextOptions.hasTouch ? page.tap("[data-auto-setup]") : page.click("[data-auto-setup]"));
+      if (contextOptions.reducedMotion) assert.match((await look()).painted, /^rgb\(/, "shown at once, without a fade");
+      await waitFor(async () => /^rgb\(.* 0px 0px 0px 8px/.test((await look()).painted));
+      assert.equal((await look()).onScreen, true);
+      assert.equal(await page.$eval("[data-auto-option]", (el) => el.offsetHeight), height, "nothing moves");
+      await waitFor(async () => (await look()).painted === idle);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test("auto top-up above its limit is refused on the page, in euros, and nothing is sent", offersOnly, async () => {
+  const { context, page, calls } = await openPage(async ({ path }) =>
+    path === "/v1/wallet/balance" ? json({ balance_cents: 1234, currency: "EUR" }) : json({ transactions: [] }), { storedKey: "sk_live_k" });
+  try {
+    await page.waitForSelector("[data-amount-card]:not([hidden])");
+    await page.fill("#custom-amount", "1500");
+    await page.check("[data-auto-enable]");
+    await page.click("[data-continue]");
+    assert.match(await page.textContent("[data-amount-error] span"), /^Automatic top-up is limited to €1000\.00 at a time\./);
+    assert.equal(calls.some((c) => c.path === "/v1/wallet/topup"), false);
+    await page.uncheck("[data-auto-enable]");
+    assert.equal(await visible(page, "[data-amount-error]"), false, "unticking clears it");
   } finally {
     await context.close();
   }

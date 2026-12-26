@@ -427,6 +427,11 @@ export class Strale {
     let data: unknown;
     try {
       data = await response.json();
+      if (!response.ok) {
+        // An error can repeat what was sent, so the key is taken out of each of its texts.
+        data = JSON.parse(JSON.stringify(data), (_name, value) =>
+          typeof value === "string" ? withoutApiKey(value, this.apiKey) : value);
+      }
     } catch (err) {
       if (charge && isTimeout(err)) throw noClearAnswer(lostAnswer(err, timeoutMs), "timeout_exceeded", 408);
       if (charge) throw noClearAnswer(strangeAnswer(response.status), "execution_failed", response.status);
