@@ -1,6 +1,7 @@
 # How we check Strale as a customer
 
-Used by the wow-core `verify` skill, which holds the method.
+Used by the `verify` skill, which holds the method (`.claude/skills/verify`, the same in `.agents`: a
+copy of wow-core's `skills/verify` at 034f1005; change it there, then copy it again).
 
 ## Start it
 
@@ -25,6 +26,8 @@ env -i PATH="$PATH" HOME="$HOME" node scripts/verify/up.mjs --stop
 - **Ready when:** the script prints "Strale is up" (about 20 s);
   `http://127.0.0.1:3471/health/ready` answers `{"status":"ok","db":"ok"}`; website on
   `http://127.0.0.1:4471`.
+- **Quick look** at the main pages (`docs/verify-pages.json`, about 10 s):
+  `node .claude/skills/verify/scripts/pages.mjs`.
 - **Safe to write because:** the database is created by the script on 127.0.0.1; there is no
   Stripe, mail, model, Browserless or vendor key; and every Node process it starts refuses
   connections off this machine (`[verify] blocked outbound: <host>` in `api.log`).

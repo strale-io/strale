@@ -229,7 +229,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "98ebcd144721772f6ae29bdef0324aad410eb5041be3852a199722faa78509a0",
+      "sha256": "9c33df52ba10cb6eebc72a2310cc38bbd294fbe29c79724f237c21ac1660c666",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -482,6 +482,7 @@
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
+        ".agents/skills/verify/scripts/flows.mjs",
         ".claude/BUILD.md",
         ".claude/DISPATCH.yaml",
         ".claude/PROTOCOL.md",
@@ -494,6 +495,7 @@
         ".claude/scripts/wow-hook.mjs",
         ".claude/settings.json",
         ".claude/skills/go/SKILL.md",
+        ".claude/skills/verify/scripts/flows.mjs",
         ".codex/hooks.json",
         ".githooks/pre-commit",
         ".githooks/pre-merge-commit",
