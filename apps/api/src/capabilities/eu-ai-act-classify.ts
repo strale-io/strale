@@ -56,13 +56,7 @@ interface RiskRule {
 // and no other group. Any other recognition is high-risk, with a note.
 
 const words = (...list: string[]) => `(?:${list.join("|")})`;
-const compiled = new Map<string, RegExp>();
-/** The pattern as whole words. Kept, because each one is used for every clause. */
-const word = (source: string): RegExp => {
-  const known = compiled.get(source) ?? new RegExp(`\\b${source}\\b`);
-  compiled.set(source, known);
-  return known;
-};
+const word = (source: string) => new RegExp(`\\b${source}\\b`);
 
 // Text that is not read from a person's body. "market mood" and "mood board"
 // are dropped before matching.
@@ -177,7 +171,7 @@ const NEGATED_VERB = new RegExp(
 // "no features that detect"
 const NO_FEATURE = new RegExp(`\\bno (?:features?|functions?|modules?|tools?|parts?|components?) (?:that|to|which|for) ${INFER}(?: [\\w']+){0,4} ?$`);
 const NEGATED_NOUN =
-  /\b(?:no|without|excluding|excludes?|neither|nor|free of|instead of|rather than|no use of)(?: [\w']+ or)?(?: (?!(?:of|for|from|to|in|on|about|before|and|the)\b)[\w']+){0,2}(?: (?:the|any|or))? ?$/;
+  /\b(?:no|without|excluding|excludes?|neither|nor|free of|instead of|rather than)(?: [\w']+ or)?(?: (?!(?:of|for|from|to|in|on|about|before|and|the)\b)[\w']+){0,2}(?: (?:the|any|or))? ?$/;
 // "without any detection of emotions"
 const NEGATED_ACT = new RegExp(`\\b(?:no|without|excluding|excludes?)(?: (?:any|automated|automatic|the))? ${INFER} (?:of )?(?:[\\w']+ )?$`);
 // "emotions are never analysed", but not "is not used for marketing".
@@ -185,10 +179,8 @@ const NEGATED_AFTER =
   /^(?:(?! and\b)[^,]){0,60}?(?:, which)?(?: \w+)? ?\b(?:(?:not|never)|(?:is|are|was|were)n't) (?:be |being )?(?:used|performed|done|analy\w+|detected|recogni\w+|inferred|monitored|tracked|measured|processed|included|supported|enabled|offered|provided|available|part of)\b(?! (?:for|to|in|as|on|by|with|outside|beyond|except|unless)\b)/;
 const SWITCHED_OFF = /\b(?:is|are|stays?|remains?|been) (?:permanently |always |fully )?(?:disabled|switched off|turned off)\b(?! (?:by default|when|if|unless|until|for|during|outside|after|at|on)\b)/;
 
-// "Prohibited from using", "helps companies detect prohibited AI such as".
-const ABOUT_ITS_ABSENCE = /\b(?:(?:we|it|tool|system|product) avoids?|prohibit\w*|forbid\w*|banned|questions? (?:on|about)|(?:compliance|policy|legal research) (?:checker|tool|assistant|scanner))\b/;
-// "We removed employee emotion detection", but not "we removed the limits on" it.
-const WE_REMOVED = /(?<!\b(?:if|when|once|until|unless|where) )\bwe (?:have )?(?:permanently )?(?:removed|disabled|switched off|turned off) (?:(?:all|any|the|our) )?(?:(?:employee|staff|worker|student|pupil|candidate)s? )?$/;
+// "We removed", "prohibited from using", "helps companies detect prohibited AI such as".
+const ABOUT_ITS_ABSENCE = /\b(?:(?:we|has|have|had) (?:been )?removed|(?:we|it|tool|system|product) avoids?|prohibit\w*|forbid\w*|banned|questions? (?:on|about)|(?:compliance|policy|legal research) (?:checker|tool|assistant|scanner))\b/;
 const LEFT_OUT = /^(?:(?! and\b)[^,]){0,60}? (?:is|are|has been|have been|was|were) (?:removed|excluded|out of scope|left out|not assessed|not a feature|not one of|(?:strictly |contractually )?(?:forbidden|prohibited|banned|not allowed))\b/;
 
 // Article 5(1)(f) excepts systems intended for medical or safety reasons. Only a
@@ -250,7 +242,7 @@ function recognitionIn(clause: string): string | null {
   // A negation counts from the start of the clause, or from a later new subject.
   const before = clause.slice(0, at).split(/, (?=(?:the|it|this|we|they|our)\b)/).at(-1)!;
   const after = clause.slice(at + (named?.[0].length ?? 0));
-  const negated = [NEGATED_VERB, NEGATED_NOUN, NEGATED_ACT, NO_FEATURE, ABOUT_ITS_ABSENCE, WE_REMOVED].some((pattern) => pattern.test(before)) ||
+  const negated = [NEGATED_VERB, NEGATED_NOUN, NEGATED_ACT, NO_FEATURE, ABOUT_ITS_ABSENCE].some((pattern) => pattern.test(before)) ||
     [NEGATED_AFTER, SWITCHED_OFF, LEFT_OUT].some((pattern) => pattern.test(after));
   return negated ? null : found[0];
 }
