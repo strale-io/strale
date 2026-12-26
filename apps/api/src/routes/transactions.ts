@@ -26,7 +26,7 @@ export const transactionsRoute = new Hono<AppEnv>();
  * x402, which does not use the wallet.
  */
 const CHARGED_CENTS = sql<number | null>`CASE WHEN ${transactions.status} = 'failed' AND ${transactions.paymentMethod} = 'wallet' THEN (
-  SELECT COALESCE(-SUM(${walletTransactions.amountCents}), 0)::int FROM ${walletTransactions}
+  SELECT GREATEST(COALESCE(-SUM(${walletTransactions.amountCents}), 0), 0)::int FROM ${walletTransactions}
    WHERE ${walletTransactions.referenceId} = ${transactions.id} AND ${walletTransactions.type} IN ('purchase', 'refund')
 ) END`;
 const chargedField = (cents: number | null | undefined) => (cents == null ? {} : { charged_cents: cents });

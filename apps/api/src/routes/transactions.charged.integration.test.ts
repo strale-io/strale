@@ -66,6 +66,7 @@ describeMaybe("what a failed call cost, on the transaction endpoints", () => {
       [await call("failed", []), 0],
       [await call("failed", [debit, refund]), 0],
       [await call("failed", [debit]), 15],
+      [await call("failed", [refund]), 0],
       [await call("failed", [], "x402"), undefined],
       [await call("completed", [debit]), undefined],
     ];
