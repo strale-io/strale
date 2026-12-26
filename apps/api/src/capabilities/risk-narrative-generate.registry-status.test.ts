@@ -285,13 +285,13 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     expect(output.risk_level).toBe("critical");
     expect(output.risk_score).toBeGreaterThanOrEqual(90);
   });
-  it("keeps the pre-round-1 aggregate risk for a sanctions-only fallback", async () => {
+  it("a sanctions match alone is critical in the fallback", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     const { output } = await getDirectExecutor("risk-narrative-generate")!({
       check_results: { "sanctions-check": { is_sanctioned: true } }, context: "kyb",
     });
-    expect(output.risk_level).toBe("low");
-    expect(output.risk_score).toBe(25);
+    expect(output.risk_level).toBe("critical");
+    expect(output.risk_score).toBe(90);
     expect(output.flags).toEqual([expect.objectContaining({ severity: "critical", source_check: "sanctions-check" })]);
     expect(output.data_sources_consulted).toEqual(["sanctions-check"]);
   });

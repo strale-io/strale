@@ -302,6 +302,11 @@ function registryFinding(checkName: string, result: any): string {
   return `The ${country} company registry lists this company as ${plainStatus}.`;
 }
 
+/** The checks that report a sanctions match. */
+function sanctionedChecks(checkResults: Record<string, any>): string[] {
+  return Object.keys(checkResults).filter((name) => checkResults[name]?.is_sanctioned === true);
+}
+
 /** Algorithmic fallback when Sonnet is unavailable */
 function algorithmicAssessment(
   checkResults: Record<string, any>,
@@ -312,6 +317,7 @@ function algorithmicAssessment(
   const passed: string[] = [];
   const failed: string[] = [];
   const notChecked: string[] = [];
+  const sanctioned = sanctionedChecks(checkResults);
   const flags: Array<{ severity: string; finding: string; recommendation: string; source_check?: string }> = [];
 
   for (const [checkName, result] of checks) {
@@ -324,7 +330,6 @@ function algorithmicAssessment(
     // - Has real data (company_name, etc.) → passed
     // - Empty/null result → failed
     const isError = result?.error || result?.skipped;
-    const isSanctioned = result?.is_sanctioned === true;
     // officer-pep-screen reports any_pep over the company's officers.
     const isPep = result?.is_pep === true || result?.any_pep === true;
     const isInvalid = result?.valid === false;
@@ -333,7 +338,15 @@ function algorithmicAssessment(
     const legalStatusGap = legalStatusNotChecked(checkName, result);
     const unsettled = isError ? null : unsettledRegisterFinding(checkName, result);
 
-    if (unsettled) {
+    if (sanctioned.includes(checkName)) {
+      failed.push(checkName.replace(/-/g, " "));
+      flags.push({
+        source_check: checkName,
+        severity: "critical",
+        finding: `Sanctions screening returned a positive match`,
+        recommendation: "Do not proceed without compliance review. Verify the match against official sanctions lists.",
+      });
+    } else if (unsettled) {
       failed.push(checkName.replace(/-/g, " "));
       flags.push({ source_check: checkName, ...unsettled });
     } else if (isError) {
@@ -358,14 +371,6 @@ function algorithmicAssessment(
         severity: registryIsTerminal(result) ? "critical" : legalSituation?.severity ?? "high",
         finding: legalSituation?.finding ?? registryFinding(checkName, result),
         recommendation: legalSituation?.recommendation ?? "Review the official registry record before proceeding; this result does not establish an active company.",
-      });
-    } else if (isSanctioned) {
-      failed.push(checkName.replace(/-/g, " "));
-      flags.push({
-        source_check: checkName,
-        severity: "critical",
-        finding: `Sanctions screening returned a positive match`,
-        recommendation: "Do not proceed without compliance review. Verify the match against official sanctions lists.",
       });
     } else if (isPep) {
       // PEP is a flag, not necessarily a failure
@@ -449,6 +454,12 @@ function algorithmicAssessment(
     } else if (riskScore < 75 && flags.some(flag => flag.severity === "high")) {
       riskLevel = "high"; riskScore = 75;
     } else if (riskScore < 50) { riskLevel = "medium"; riskScore = 50; }
+  }
+
+  // A sanctions match is critical however many other checks passed.
+  if (sanctioned.length > 0) {
+    riskLevel = "critical";
+    riskScore = Math.max(90, riskScore);
   }
 
   const contextLabel = context === "kyb" ? "entity verification" : "invoice fraud detection";
@@ -623,10 +634,23 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
       return algorithmicFallback(checkResults, context, "llm_uncited_flag");
     }
 
+    // A sanctions match is critical, whatever the model makes of it. An answer
+    // that rates it lower, or leaves it out, is replaced by the deterministic one.
+    const sanctioned = sanctionedChecks(checkResults);
+    const ratedCritical = answer.risk_level === "critical" &&
+      answer.flags.some((f) => f.severity === "critical" && sanctioned.includes(f.source_check));
+    if (sanctioned.length > 0 && !ratedCritical) {
+      logWarn("risk-narrative-understated-sanctions", "LLM rated a sanctions match below critical; falling back to algorithmic assessment", {
+        risk_level: answer.risk_level,
+        model: r.model,
+      });
+      return algorithmicFallback(checkResults, context, "llm_understated_sanctions_match");
+    }
+
     return {
       output: {
         risk_level: answer.risk_level,
-        risk_score: Math.round(answer.risk_score),
+        risk_score: sanctioned.length > 0 ? Math.max(90, Math.round(answer.risk_score)) : Math.round(answer.risk_score),
         summary: answer.summary,
         flags: answer.flags,
         passed_checks: answer.passed_checks,
