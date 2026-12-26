@@ -149,9 +149,10 @@ function commitResolves(root, ref) {
 }
 
 /**
- * Receipts one pass over history proves untouched: exactly one event, an add
- * whose blob is the blob at HEAD. Everything else (a second event, a rename,
- * a merge-only file, a failed read) is left out, and findMutatedReceipts
+ * Receipts one pass over history proves untouched: every event outside a merge
+ * is an add whose blob is the blob at HEAD. Several adds happen when a branch holds both a
+ * pull request's own commit and its squash on main. Everything else (an edit, a
+ * delete, a rename, a merge-only file, a failed read) is left out, and findMutatedReceipts
  * examines it on its own. Renames are detected across the whole tree, because
  * a receipt renamed in from elsewhere has no add at its own path.
  */
@@ -184,55 +185,58 @@ export function provenUntouchedReceipts(root) {
   }
   const proven = new Set();
   for (const [path, list] of events) {
-    if (list.length === 1 && list[0].status === "A" && list[0].blob === headBlobs.get(path)) proven.add(path);
+    if (list.every((e) => e.status === "A" && e.blob === headBlobs.get(path))) proven.add(path);
   }
   return proven;
 }
 
 /**
- * For every tracked archive/receipts/*.json file, finds the commit that
- * first added it and compares the blob at that commit to the blob at HEAD.
- * A mismatch means the receipt was edited after being committed — the
- * immutability rule broken. A receipt with no introduction commit (new,
- * untracked, or staged-but-uncommitted) is not yet subject to the rule.
+ * For every tracked archive/receipts/*.json file, compares the blob at every
+ * commit that added this path (a merge that brought it in counts) with the
+ * blob at HEAD. A difference means the receipt was edited after being
+ * committed: the immutability rule broken. A receipt that is not in HEAD and
+ * has no such commit (new, or staged but uncommitted) is not yet subject to it.
+ *
+ * No `--follow`: it reads a new receipt that resembles an older one as a copy
+ * of it, and then reports the older file's commit or none at all.
  */
 export function findMutatedReceipts(root, tracked) {
   const findings = [];
   const untouched = provenUntouchedReceipts(root);
+  const blobAt = (rev, path) => gitOutput(root, ["rev-parse", "--verify", "--quiet", `${rev}:${path}`]);
   for (const name of listReceiptFiles(root)) {
     const path = `${RECEIPTS_DIR}/${name}`;
     if (tracked && !tracked.has(path)) continue; // uncommitted new receipt: fine
     if (untouched.has(path)) continue;
 
-    let introShas;
+    let headBlob = null;
     try {
-      introShas = gitOutput(root, ["log", "--diff-filter=A", "--follow", "--format=%H", "--reverse", "--", path])
-        .split("\n")
-        .filter(Boolean);
+      headBlob = blobAt("HEAD", path);
     } catch {
-      introShas = [];
+      // Not in HEAD, or HEAD is unborn: decided below by whether it was ever added.
     }
-    if (introShas.length === 0) continue; // never committed: fine
-
-    const introSha = introShas[0];
-    let introBlob;
-    let headBlob;
     try {
-      introBlob = gitOutput(root, ["rev-parse", `${introSha}:${path}`]);
-      headBlob = gitOutput(root, ["rev-parse", `HEAD:${path}`]);
+      const adds = commitResolves(root, "HEAD")
+        ? gitOutput(root, ["log", "-m", "--full-history", "--no-renames", "--diff-filter=A", "--format=%H", "--reverse", "HEAD", "--", path])
+            .split("\n")
+            .filter(Boolean)
+        : [];
+      if (adds.length === 0 && headBlob === null) continue; // never committed: fine
+      if (adds.length === 0) throw new Error("it is in HEAD, but no commit adds it");
+      if (headBlob === null) throw new Error("it was committed before and is not in HEAD");
+      const other = adds.find((sha) => blobAt(sha, path) !== headBlob);
+      if (other) {
+        findings.push({
+          code: "RECEIPT_MUTATED",
+          file: path,
+          detail: `content at HEAD differs from the content in ${other.slice(0, 12)}, a commit that added it — receipts are never edited; write a new one instead`,
+        });
+      }
     } catch (err) {
       findings.push({
         code: "RECEIPT_HISTORY_UNREADABLE",
         file: path,
         detail: `could not read git history for this receipt: ${err.message}`,
-      });
-      continue;
-    }
-    if (introBlob !== headBlob) {
-      findings.push({
-        code: "RECEIPT_MUTATED",
-        file: path,
-        detail: `content at HEAD differs from the content in ${introSha.slice(0, 12)}, the commit that first added it — receipts are never edited; write a new one instead`,
       });
     }
   }

@@ -113,6 +113,8 @@ output_field_reliability:
   # the strict-missing sentinel was correctly firing because the key didn't
   # exist on the happy path; the manifest was wrong to declare it guaranteed.
   auto_fixed_output: common
+  # Only given when there are more than 200 errors.
+  errors_note: rare
 limitations:
   - title: Factual correctness is not checked
     text: Checks output structure and format only. It does not verify that the content is factually correct.
