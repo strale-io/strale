@@ -83,6 +83,11 @@ flagship (DEC-20261023-B).
 9. **Fix root causes.** Never bend a test, fixture, threshold or allowlist to make something
    look healthy.
 10. **If Git is unavailable, stop** and fix that first.
+11. **Finish the job.** Deliver the result, not instructions for getting it. If a tool fails, find
+    out why and try another supported route before calling the work blocked. Never work around an
+    access control or a refusal. A command that ran is not proof: open the result and check it.
+    Collect questions into one message and keep working meanwhile. End with what you did, where it
+    is, how you checked it and what is left.
 
 ## Before you do this, read that
 
