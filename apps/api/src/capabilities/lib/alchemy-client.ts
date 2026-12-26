@@ -3,12 +3,15 @@
  *
  * Rebuilt 2026-09-11 onto Alchemy after the vendor-terms audit took these
  * capabilities off Etherscan's free API, whose terms forbid commercial use
- * (docs/security/2026-09-10-vendor-terms-audit-batch-2.md). Alchemy's terms
- * bar reselling access to Alchemy itself, not using it as the backend of a
- * product: its services may not be resold "except as integrated with its own
- * offerings that provide additional functionality to its end users". Every
- * caller here returns its own answer (a balance, fee tiers, a wallet's age),
- * never Alchemy access.
+ * (docs/security/2026-09-10-vendor-terms-audit-batch-2.md). Every caller here
+ * returns its own answer (a balance, fee tiers, a wallet's age), never Alchemy
+ * access.
+ *
+ * Terms: the clauses that apply to a paid service built on Alchemy are quoted
+ * in the Alchemy row of lib/vendor-terms.data.json (Terms of Service 3.0, read
+ * 2026-12-23). Whether they cover this use is being confirmed in writing
+ * (docs/company/DECISION-QUEUE.md DQ-53). A sentence quoted here until
+ * 2026-12-23 is not in that version.
  *
  * Chains (2026-09-11): one key serves every network enabled on its Alchemy
  * app; a chain not enabled there answers HTTP 403 (seen in production the day
@@ -69,16 +72,6 @@ function alchemyUrl(chain: Chain): string {
   const key = process.env.ALCHEMY_API_KEY;
   if (!key) throw new Error(NO_LICENSED_ETH_RPC);
   return `https://${chain.host}.g.alchemy.com/v2/${key}`;
-}
-
-/** A 0x-prefixed 20-byte address, or a refusal. */
-export function requireAddress(raw: unknown, field: string): string {
-  const address = typeof raw === "string" ? raw.trim() : "";
-  if (!address) throw new Error(`'${field}' is required. Provide an Ethereum address (0x...).`);
-  if (!/^0x[a-fA-F0-9]{40}$/.test(address)) {
-    throw new Error(`'${field}' must be an Ethereum address (0x followed by 40 hex characters).`);
-  }
-  return address;
 }
 
 /**

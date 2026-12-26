@@ -283,6 +283,9 @@ describe("barcode-lookup negative: both databases saying 'none' keeps the exact 
     expect(out).toEqual({
       barcode: CODE,
       found: false,
+      product_name: null,
+      brand: null,
+      nutrition: null,
       message: `No product found for barcode ${CODE}. The product may not be in the database.`,
     });
   });

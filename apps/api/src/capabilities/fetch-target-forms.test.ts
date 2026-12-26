@@ -8,8 +8,12 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { safeFetchMock, fetchMock } = vi.hoisted(() => ({ safeFetchMock: vi.fn(), fetchMock: vi.fn() }));
+const { safeFetchMock, fetchMock, measureMock } = vi.hoisted(() => ({ safeFetchMock: vi.fn(), fetchMock: vi.fn(), measureMock: vi.fn() }));
 
+vi.mock("./lib/lighthouse/engine.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./lib/lighthouse/engine.js")>()),
+  measureWithLighthouse: measureMock,
+}));
 vi.mock("../lib/safe-fetch.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/safe-fetch.js")>()),
   safeFetch: safeFetchMock,
@@ -47,6 +51,7 @@ const html = () =>
 beforeEach(() => {
   safeFetchMock.mockReset();
   fetchMock.mockReset();
+  measureMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
 });
 
@@ -68,22 +73,28 @@ describe.each([
 });
 
 describe("page-speed-test", () => {
-  it("sends a bare domain starting with 'http' to Google as https://", async () => {
-    fetchMock.mockResolvedValue(new Response(JSON.stringify({ lighthouseResult: { categories: {}, audits: {} } }), { status: 200 }));
+  beforeEach(() => {
+    vi.stubEnv("BROWSERLESS_URL", "http://browser.test:3000");
+    vi.stubEnv("BROWSERLESS_API_KEY", "test");
+    return () => vi.unstubAllEnvs();
+  });
+
+  it("measures a bare domain starting with 'http' as https://", async () => {
+    safeFetchMock.mockImplementation(async () => html());
+    measureMock.mockRejectedValue(new Error("stop here"));
     await getDirectExecutor("page-speed-test")!({ url: "httpbin.org" }).catch(() => undefined);
-    const called = String(fetchMock.mock.calls[0][0]);
-    expect(decodeURIComponent(called)).toContain("url=https://httpbin.org&");
+    expect(measureMock.mock.calls[0]![0]).toMatchObject({ url: "https://httpbin.org" });
   });
 
   it.each(["ERRORED_DOCUMENT_REQUEST", "DNS_FAILURE"])(
     "reads %s from Lighthouse as the caller's page not loading, not as our fault",
     async (code) => {
-      fetchMock.mockResolvedValue(new Response(JSON.stringify({ error: { message: `Lighthouse returned error: ${code}.` } }), { status: 400 }));
+      safeFetchMock.mockImplementation(async () => html());
+      measureMock.mockResolvedValue({ lighthouseVersion: "13.9.1", chromeVersion: "121", score: null, runtimeErrorCode: code, warnings: [], audits: {} });
       const err = await getDirectExecutor("page-speed-test")!({ url: "https://example.com" }).then(
         () => { throw new Error("expected a failure"); },
         (e: unknown) => e as Error,
       );
-      expect(classifyTransactionFailure(err.message)).not.toBe("unclassified");
       expect(classifyTransactionFailure(err.message)).toBe("caller_input");
     },
   );

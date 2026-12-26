@@ -1,0 +1,114 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "18277fc805a98682c8caf2391962a8a3af2a42e1"
+  },
+  "at": "2026-12-23T20:03:57.674Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/d2/mut.json"
+  },
+  "summary": {
+    "mutation_checks": 10,
+    "caught": 10,
+    "ok": true
+  },
+  "topic": "bundle-answers-review-1-mutations",
+  "raw": {
+    "summary": {
+      "mutation_checks": 10,
+      "caught": 10,
+      "ok": true
+    },
+    "inputs": {
+      "tests": [
+        "apps/api/src/routes/bundle-subject.billing.integration.test.ts",
+        "apps/api/src/lib/solution-step-basis.test.ts",
+        "apps/api/src/lib/execution-outcome.test.ts",
+        "apps/api/src/lib/solution-executor-retry.test.ts"
+      ]
+    },
+    "raw": [
+      {
+        "mutation": "wallet rail drops the basis",
+        "file": "apps/api/src/routes/solution-execute.ts",
+        "caught": true,
+        "tests": [
+          "Tests  4 failed | 16 passed (20)"
+        ]
+      },
+      {
+        "mutation": "x402 rail drops the basis",
+        "file": "apps/api/src/routes/x402-gateway-v2.ts",
+        "caught": true,
+        "tests": [
+          "Tests  3 failed | 17 passed (20)"
+        ]
+      },
+      {
+        "mutation": "the basis is dropped before the assessment",
+        "file": "apps/api/src/lib/execution-outcome.ts",
+        "caught": true,
+        "tests": [
+          "Tests  7 failed | 72 passed (79)"
+        ]
+      },
+      {
+        "mutation": "a step without a value is not reported",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  2 failed | 18 passed (20)"
+        ]
+      },
+      {
+        "mutation": "it is reported behind a failed step too",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  1 failed | 19 passed (20)"
+        ]
+      },
+      {
+        "mutation": "a step with no value at all is reported",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  3 failed | 48 passed (51)"
+        ]
+      },
+      {
+        "mutation": "the audit counts it as failed",
+        "file": "apps/api/src/routes/solution-execute.ts",
+        "caught": true,
+        "tests": [
+          "Tests  2 failed | 18 passed (20)"
+        ]
+      },
+      {
+        "mutation": "a step with no value at all gets another reason",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  2 failed | 49 passed (51)"
+        ]
+      },
+      {
+        "mutation": "the executor does not log unsorted inputs",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  1 failed | 16 passed (17)"
+        ]
+      },
+      {
+        "mutation": "unsorted inputs are logged on every run",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  2 failed | 46 passed (48)"
+        ]
+      }
+    ]
+  }
+}

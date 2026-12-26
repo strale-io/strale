@@ -330,7 +330,9 @@ describe("a rendered route with no plain tier looks at the site plainly first", 
   it("an ordinary page passes, and so does a plain 5xx (the render may still work)", async () => {
     await expect(assertPlainPreflightAllowed(PAGE)).resolves.toBe(200);
     pageResponse = () => html("server error", 502);
-    await expect(assertPlainPreflightAllowed(PAGE)).resolves.toBe(502);
+    const onAnswer = vi.fn();
+    await expect(assertPlainPreflightAllowed(PAGE, { onAnswer })).resolves.toBe(502);
+    expect(onAnswer).toHaveBeenCalledWith(502, expect.stringContaining("text/html"));
   });
 
   it("a transport failure is left to the rendered route (timeout, DNS, TLS, parser, dual-stack, a long chain)", async () => {

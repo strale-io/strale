@@ -112,7 +112,11 @@ function gbNotices(out: Record<string, unknown>, companyNumber: string): Insolve
 // The BODACC API (Opendatasoft v2.1) rejects limit > 100 with HTTP 400, verified 2026-10-26.
 const BODACC_WINDOW = 100;
 
-/** BODACC collective-proceedings announcements (fr-bodacc-lookup, FR). */
+/**
+ * BODACC collective-proceedings announcements (fr-bodacc-lookup, FR). The lookup
+ * asks for the newest one separately, so it is known even when 100 newer
+ * announcements of other kinds push it out of the list.
+ */
 function frNotices(out: Record<string, unknown>): { notices: InsolvencyNotice[]; truncated: boolean } {
   const notices = asArray(out.announcements)
     .map(asRecord)
@@ -122,6 +126,10 @@ function frNotices(out: Record<string, unknown>): { notices: InsolvencyNotice[];
       type: str(asRecord(a.judgment).nature) ?? str(a.family_label) ?? "collective proceeding",
       source_url: str(a.url),
     }));
+  if (notices.length === 0 && (out.has_insolvency_filing === true || out.most_recent_insolvency)) {
+    const newest = asRecord(out.most_recent_insolvency);
+    notices.push({ date: str(newest.date), type: str(newest.judgment_nature) ?? "collective proceeding", source_url: str(newest.url) });
+  }
   const total = typeof out.total_announcements === "number" ? out.total_announcements : 0;
   return { notices, truncated: total > BODACC_WINDOW };
 }
@@ -155,6 +163,16 @@ function seNotices(registryOut: Record<string, unknown>): InsolvencyNotice[] {
     notices.push({ date, type, source_url: "https://gw.api.bolagsverket.se/vardefulla-datamangder/v1/organisationer" });
   }
   return notices;
+}
+
+/** The open proceedings latvian-company-data read, or null when the insolvency register gave no usable answer or the officers contradict its silence. */
+function lvNotices(registryOut: Record<string, unknown>, sourceUrl: string | null): InsolvencyNotice[] | null {
+  if (registryOut.insolvency_register_unavailable !== false || registryOut.insolvency_unconfirmed_reason !== null || !Array.isArray(registryOut.register_entries)) return null;
+  // Liquidations and suspensions are listed there too; they show in the status, not here.
+  return registryOut.register_entries
+    .map(asRecord)
+    .filter((entry) => entry.register === "insolvency")
+    .map((entry) => ({ date: str(entry.since), type: str(entry.type) ?? "INSOLVENCY", source_url: sourceUrl }));
 }
 
 /** Singapore's executor names the field entity_name; the others use company_name. */
@@ -266,7 +284,7 @@ export async function runCompanyStatusCheck(input: CapabilityInput, deps: Compos
   }
   const rawIdentifier = typeof input.identifier === "string" ? input.identifier.trim() : (numeric ?? "");
   const identifier = rawIdentifier === "" ? null : route.normalise_identifier(rawIdentifier);
-  if (identifier === null) {
+  if (identifier === null || route.follows_rule?.(identifier) === false) {
     throw new CapabilityRefusalError(`'identifier' must be ${route.identifier_help} for ${route.iso}.`);
   }
 
@@ -303,6 +321,11 @@ export async function runCompanyStatusCheck(input: CapabilityInput, deps: Compos
       checked: false,
       reason: `No official insolvency source is connected for ${route.iso}.`,
     };
+  } else if (route.iso === "LV") {
+    const notices = lvNotices(registryOut, str(registryResult?.provenance.insolvency_source_url));
+    insolvency = notices
+      ? { checked: true, source: route.insolvency.name, notices_found: notices.length, notices }
+      : { checked: false, reason: str(registryOut.insolvency_unconfirmed_reason) ?? str(registryOut.status_reason) ?? "The Latvian insolvency register gave no usable answer on this call." };
   } else if (route.insolvency.kind === "same_record") {
     // swedish-company-data keeps only the proceedings list and drops Bolagsverket's per-block
     // `fel` (failed to load) marker, so an empty list cannot be told from a block that failed.
@@ -343,7 +366,7 @@ export async function runCompanyStatusCheck(input: CapabilityInput, deps: Compos
       source: route.insolvency.name,
       notices_found: notices.length,
       notices,
-      ...(truncated ? { window_note: `Only the ${BODACC_WINDOW} most recent BODACC announcements for this company were read.` } : {}),
+      ...(truncated ? { window_note: `Only the ${BODACC_WINDOW} most recent BODACC announcements for this company were read, and its newest collective-proceedings announcement if older. Other older notices are not listed.` } : {}),
     };
   }
 
@@ -362,6 +385,9 @@ export async function runCompanyStatusCheck(input: CapabilityInput, deps: Compos
     output: {
       status,
       registry_status_raw: normalised.registry_status_raw,
+      // The registry tool's own words on the status: why it is unknown, or what it leaves out.
+      status_reason: str(registryOut.status_reason),
+      status_note: str(registryOut.status_note),
       company_name: registryName(registryOut),
       registry: { name: route.registry.name, slug: route.registry.slug },
       identifier,

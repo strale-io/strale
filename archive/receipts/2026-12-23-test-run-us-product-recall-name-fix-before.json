@@ -1,0 +1,1021 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "138652d3e9feab9dd12889255f9a09c62b844bef"
+  },
+  "at": "2026-12-23T22:09:08.447Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/claude-us-product-recall-name-fix/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 72,
+    "numPassedTests": 25,
+    "numFailedTests": 47,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798063732958,
+    "success": false
+  },
+  "topic": "us-product-recall-name-fix-before",
+  "raw": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 72,
+    "numPassedTests": 25,
+    "numFailedTests": 47,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798063732958,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] IKEA North America Services, LLC finds recall 10371",
+            "status": "failed",
+            "title": "[success] IKEA North America Services, LLC finds recall 10371",
+            "duration": 8.139766999999893,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /IKEA\\ North\\ America\\ Services\\,\\ LLC/iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] IKEA of Sweden AB finds recall 7779",
+            "status": "failed",
+            "title": "[success] IKEA of Sweden AB finds recall 7779",
+            "duration": 0.9108169999999518,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /IKEA\\ of\\ Sweden\\ AB/iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Peloton Interactive, Inc. finds recall 10467",
+            "status": "failed",
+            "title": "[success] Peloton Interactive, Inc. finds recall 10467",
+            "duration": 1.2827970000000732,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Peloton\\ Interactive\\,\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Black and Decker (U.S.) Inc. finds recall 1719",
+            "status": "failed",
+            "title": "[success] Black and Decker (U.S.) Inc. finds recall 1719",
+            "duration": 0.5036989999998696,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Black\\ and\\ Decker\\ \\(U\\.S\\.\\)\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Stanley Black and Decker, Inc. finds recall 10035",
+            "status": "failed",
+            "title": "[success] Stanley Black and Decker, Inc. finds recall 10035",
+            "duration": 0.39302600000019083,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Stanley\\ Black\\ and\\ Decker\\,\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] LG Electronics USA, Inc. finds recall 10152",
+            "status": "failed",
+            "title": "[success] LG Electronics USA, Inc. finds recall 10152",
+            "duration": 0.38203500000008717,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /LG\\ Electronics\\ USA\\,\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Nestle USA, Inc. finds recall 9899",
+            "status": "failed",
+            "title": "[success] Nestle USA, Inc. finds recall 9899",
+            "duration": 0.34974399999987327,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Nestle\\ USA\\,\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Nestlé Waters North America Inc. finds recall 6504",
+            "status": "failed",
+            "title": "[success] Nestlé Waters North America Inc. finds recall 6504",
+            "duration": 0.4007560000000012,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Nestl\\é\\ Waters\\ North\\ America\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] JCPenney finds recall 9074",
+            "status": "failed",
+            "title": "[success] JCPenney finds recall 9074",
+            "duration": 24.780621999999994,
+            "failureMessages": [
+              "AssertionError: expected [] to include 9074\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:71:46\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] J.C. Penney Company, Inc. finds recall 9074",
+            "status": "failed",
+            "title": "[success] J.C. Penney Company, Inc. finds recall 9074",
+            "duration": 0.582262000000128,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /J\\.C\\.\\ Penney\\ Company\\,\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] JC Penney finds recall 9074",
+            "status": "failed",
+            "title": "[success] JC Penney finds recall 9074",
+            "duration": 0.4103860000000168,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /JC\\ Penney/iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Walmart Inc. finds recall 11009",
+            "status": "failed",
+            "title": "[success] Walmart Inc. finds recall 11009",
+            "duration": 0.3019449999999324,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Walmart\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Walmart Inc. finds recall 2422",
+            "status": "failed",
+            "title": "[success] Walmart Inc. finds recall 2422",
+            "duration": 0.2430139999999028,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Walmart\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Wal-Mart Stores, Inc. finds recall 11009",
+            "status": "failed",
+            "title": "[success] Wal-Mart Stores, Inc. finds recall 11009",
+            "duration": 2.9607240000000274,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Wal\\-Mart\\ Stores\\,\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Kohl’s, Inc. finds recall 10256",
+            "status": "failed",
+            "title": "[success] Kohl’s, Inc. finds recall 10256",
+            "duration": 0.3713069999998879,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Kohl\\’s\\,\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Kohls finds recall 10256",
+            "status": "failed",
+            "title": "[success] Kohls finds recall 10256",
+            "duration": 1.4590789999999743,
+            "failureMessages": [
+              "AssertionError: expected [] to include 10256\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:71:46\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Cervelo USA Inc. finds recall 9393",
+            "status": "failed",
+            "title": "[success] Cervelo USA Inc. finds recall 9393",
+            "duration": 0.34323300000005474,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Cervelo\\ USA\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Lands’ End, Inc. finds recall 6352",
+            "status": "failed",
+            "title": "[success] Lands’ End, Inc. finds recall 6352",
+            "duration": 0.29702899999983856,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Lands\\’\\ End\\,\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] LL Bean finds recall 6550",
+            "status": "failed",
+            "title": "[success] LL Bean finds recall 6550",
+            "duration": 14.915935999999874,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /LL\\ Bean/iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] L. L. Bean Inc finds recall 6550",
+            "status": "failed",
+            "title": "[success] L. L. Bean Inc finds recall 6550",
+            "duration": 0.3997229999999945,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /L\\.\\ L\\.\\ Bean\\ Inc/iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Graco Children's Products Inc. finds recall 1867",
+            "status": "failed",
+            "title": "[success] Graco Children's Products Inc. finds recall 1867",
+            "duration": 0.2597849999999653,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Graco\\ Children\\'s\\ Products\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Shark Ninja Operating LLC finds recall 10257",
+            "status": "failed",
+            "title": "[success] Shark Ninja Operating LLC finds recall 10257",
+            "duration": 0.2203509999999369,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Shark\\ Ninja\\ Operating\\ LLC/iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Johnson and Johnson finds recall 4880",
+            "status": "failed",
+            "title": "[success] Johnson and Johnson finds recall 4880",
+            "duration": 0.18326699999988705,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Johnson\\ and\\ Johnson/iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Polaris Industries Inc. finds recall 10455",
+            "status": "failed",
+            "title": "[success] Polaris Industries Inc. finds recall 10455",
+            "duration": 0.2183719999998175,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Polaris\\ Industries\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] looks beyond the manufacturer field, which half of the recalls leave empty",
+            "status": "failed",
+            "title": "[success] looks beyond the manufacturer field, which half of the recalls leave empty",
+            "duration": 0.3055979999999181,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Peloton\\ Interactive\\,\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] reads a company that is only listed among the sellers, as in recalls from late 2026",
+            "status": "failed",
+            "title": "[success] reads a company that is only listed among the sellers, as in recalls from late 2026",
+            "duration": 0.23472199999991972,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Vuly\\ Play\\ Group/iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names lists recalls that only name the company as a shop last, and says so",
+            "status": "failed",
+            "title": "lists recalls that only name the company as a shop last, and says so",
+            "duration": 0.21923000000015236,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Kohl\\'s\\,\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names marks recalls that hold only the shorter name",
+            "status": "failed",
+            "title": "marks recalls that hold only the shorter name",
+            "duration": 0.28161199999999553,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Polaris\\ Industries\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names does not take part of a word or a town for the company",
+            "status": "failed",
+            "title": "does not take part of a word or a town for the company",
+            "duration": 5.227331000000049,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Hasbro\\,\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads IKEA of Sweden AB as [\"IKEA of Sweden\",\"IKEA\"]",
+            "status": "passed",
+            "title": "reads IKEA of Sweden AB as [\"IKEA of Sweden\",\"IKEA\"]",
+            "duration": 2.732394000000113,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Yamaha Motor Corporation, U.S.A. as [\"Yamaha Motor\",\"Yamaha\"]",
+            "status": "passed",
+            "title": "reads Yamaha Motor Corporation, U.S.A. as [\"Yamaha Motor\",\"Yamaha\"]",
+            "duration": 4.45381099999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads S.C. Johnson and Son, Inc. as [\"S.C. Johnson and Son\",\"S.C. Johnson\"]",
+            "status": "passed",
+            "title": "reads S.C. Johnson and Son, Inc. as [\"S.C. Johnson and Son\",\"S.C. Johnson\"]",
+            "duration": 0.2874010000000453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Miele & Cie. KG as [\"Miele\"]",
+            "status": "passed",
+            "title": "reads Miele & Cie. KG as [\"Miele\"]",
+            "duration": 0.19632000000001426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Beko A.Ş. as [\"Beko\"]",
+            "status": "passed",
+            "title": "reads Beko A.Ş. as [\"Beko\"]",
+            "duration": 1.167263999999932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Pirelli S.p.A. as [\"Pirelli\"]",
+            "status": "passed",
+            "title": "reads Pirelli S.p.A. as [\"Pirelli\"]",
+            "duration": 0.24295100000017555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Ocean Spa as [\"Ocean Spa\"]",
+            "status": "passed",
+            "title": "reads Ocean Spa as [\"Ocean Spa\"]",
+            "duration": 0.1525179999998727,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Toys \"R\" Us, Inc. as [\"Toys R Us\"]",
+            "status": "passed",
+            "title": "reads Toys \"R\" Us, Inc. as [\"Toys R Us\"]",
+            "duration": 0.15785700000014913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Toys R Us as [\"Toys R Us\"]",
+            "status": "passed",
+            "title": "reads Toys R Us as [\"Toys R Us\"]",
+            "duration": 0.10005400000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads The Limited, Inc. as [\"Limited\"]",
+            "status": "passed",
+            "title": "reads The Limited, Inc. as [\"Limited\"]",
+            "duration": 0.1262179999998807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads General Motors LLC as [\"General Motors\"]",
+            "status": "passed",
+            "title": "reads General Motors LLC as [\"General Motors\"]",
+            "duration": 0.12496399999963614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads American Standard Brands as [\"American Standard Brands\"]",
+            "status": "passed",
+            "title": "reads American Standard Brands as [\"American Standard Brands\"]",
+            "duration": 0.08927200000016455,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Outdoor Products as [\"Outdoor Products\"]",
+            "status": "passed",
+            "title": "reads Outdoor Products as [\"Outdoor Products\"]",
+            "duration": 0.08303999999998268,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Bank of America as [\"Bank of America\"]",
+            "status": "passed",
+            "title": "reads Bank of America as [\"Bank of America\"]",
+            "duration": 0.08284499999990658,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Shanxi Yugao E-Commerce Co., Ltd., dba BAYUE-AC, of China as [\"BAYUE-AC\"]",
+            "status": "passed",
+            "title": "reads Shanxi Yugao E-Commerce Co., Ltd., dba BAYUE-AC, of China as [\"BAYUE-AC\"]",
+            "duration": 0.0834540000000743,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Acme Tools Co. Ltd. of Shenzhen, China as [\"Acme Tools\",\"Acme\"]",
+            "status": "passed",
+            "title": "reads Acme Tools Co. Ltd. of Shenzhen, China as [\"Acme Tools\",\"Acme\"]",
+            "duration": 0.08646399999997811,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names fetches with a pattern that is never narrower than the comparison",
+            "status": "passed",
+            "title": "fetches with a pattern that is never narrower than the comparison",
+            "duration": 69.06911300000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names keeps the letters of the short name 3M together",
+            "status": "passed",
+            "title": "keeps the letters of the short name 3M together",
+            "duration": 0.2973660000002383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names keeps the letters of the short name HP together",
+            "status": "passed",
+            "title": "keeps the letters of the short name HP together",
+            "duration": 0.14805399999977453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names keeps the letters of the short name AT&T together",
+            "status": "passed",
+            "title": "keeps the letters of the short name AT&T together",
+            "duration": 0.07225700000026336,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names keeps the letters of the short name H & M together",
+            "status": "passed",
+            "title": "keeps the letters of the short name H & M together",
+            "duration": 0.06198499999982232,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names keeps the letters of the short name E-Z-GO together",
+            "status": "passed",
+            "title": "keeps the letters of the short name E-Z-GO together",
+            "duration": 0.10174599999982092,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names keeps the letters of the short name K2 together",
+            "status": "passed",
+            "title": "keeps the letters of the short name K2 together",
+            "duration": 0.05845500000032189,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names never passes the caller's own wildcards on",
+            "status": "passed",
+            "title": "never passes the caller's own wildcards on",
+            "duration": 0.15951099999983853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "empty answers"
+            ],
+            "fullName": "empty answers [not-found] says what was searched, and never that there are no recalls",
+            "status": "failed",
+            "title": "[not-found] says what was searched, and never that there are no recalls",
+            "duration": 0.4787900000001173,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Qwzx\\ Nonesuch\\ Ltd/iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "empty answers"
+            ],
+            "fullName": "empty answers [not-found] a company sent as 'query' is told which field to use",
+            "status": "failed",
+            "title": "[not-found] a company sent as 'query' is told which field to use",
+            "duration": 2.557996000000003,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /IKEA\\ of\\ Sweden\\ AB/iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:26:63\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:26:49)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.ts:64:26\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/index.ts:81:138"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "empty answers"
+            ],
+            "fullName": "empty answers [upstream-failure] an empty answer is not believed when a known recall does not come back",
+            "status": "failed",
+            "title": "[upstream-failure] an empty answer is not believed when a known recall does not come back",
+            "duration": 16.77312299999994,
+            "failureMessages": [
+              "Error: promise resolved \"{ query: { text: null, …(3) }, …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:165:48\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "title search"
+            ],
+            "fullName": "title search [success] ignores accents, apostrophes and '&' or 'and', and still finds part of a word",
+            "status": "failed",
+            "title": "[success] ignores accents, apostrophes and '&' or 'and', and still finds part of a word",
+            "duration": 1.432166000000052,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 9393, 1615 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:172:50\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "title search"
+            ],
+            "fullName": "title search combines a title phrase with a company in one request",
+            "status": "failed",
+            "title": "combines a title phrase with a company in one request",
+            "duration": 0.4244709999998122,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /power\\ bank/iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:26:63\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:26:49)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.ts:64:26\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/index.ts:81:138"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "title search"
+            ],
+            "fullName": "title search gives the full count when it lists only 25, newest first",
+            "status": "failed",
+            "title": "gives the full count when it lists only 25, newest first",
+            "duration": 11.918182999999772,
+            "failureMessages": [
+              "AssertionError: expected { query: { text: 'test', …(3) }, …(2) } to match object { result_count: 25, …(2) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:188:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers [upstream-failure] its error record",
+            "status": "failed",
+            "title": "[upstream-failure] its error record",
+            "duration": 0.7212399999998524,
+            "failureMessages": [
+              "TypeError: .toMatch() expects to receive a string, but got undefined\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1293:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:206:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers [upstream-failure] an object instead of a list",
+            "status": "failed",
+            "title": "[upstream-failure] an object instead of a list",
+            "duration": 4.6397689999998875,
+            "failureMessages": [
+              "TypeError: .toMatch() expects to receive a string, but got undefined\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1293:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:206:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers [upstream-failure] a web page",
+            "status": "failed",
+            "title": "[upstream-failure] a web page",
+            "duration": 1.531677999999829,
+            "failureMessages": [
+              "AssertionError: expected 'Unexpected token \\'<\\', \"<html>\" is n…' to match /^Upstream unavailable: CPSC/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:206:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers [upstream-failure] HTTP 503",
+            "status": "failed",
+            "title": "[upstream-failure] HTTP 503",
+            "duration": 0.55475400000023,
+            "failureMessages": [
+              "AssertionError: expected 'CPSC recalls API returned HTTP 503.' to match /^Upstream unavailable: CPSC/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:206:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers [upstream-failure] one failed field out of five",
+            "status": "failed",
+            "title": "[upstream-failure] one failed field out of five",
+            "duration": 0.6549669999999423,
+            "failureMessages": [
+              "TypeError: .toMatch() expects to receive a string, but got undefined\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1293:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:206:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers refuses {} before calling the source",
+            "status": "passed",
+            "title": "refuses {} before calling the source",
+            "duration": 6.989519999999629,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers refuses {\"manufacturer\":12} before calling the source",
+            "status": "failed",
+            "title": "refuses {\"manufacturer\":12} before calling the source",
+            "duration": 1.60043799999994,
+            "failureMessages": [
+              "AssertionError: expected 'input.manufacturer?.trim is not a fun…' to contain '\\'manufacturer\\' must be a string'\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:220:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers refuses {\"manufacturer\":\"&\"} before calling the source",
+            "status": "failed",
+            "title": "refuses {\"manufacturer\":\"&\"} before calling the source",
+            "duration": 9.635009999999966,
+            "failureMessages": [
+              "AssertionError: expected 'Invalid regular expression: /\\&/iu: I…' to contain 'with at least two Latin letters'\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:220:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers refuses {\"manufacturer\":\"株式会社\"} before calling the source",
+            "status": "failed",
+            "title": "refuses {\"manufacturer\":\"株式会社\"} before calling the source",
+            "duration": 1.667065999999977,
+            "failureMessages": [
+              "AssertionError: expected 'Invalid regular expression: /\\株\\式\\会\\社…' to contain 'with at least two Latin letters'\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:220:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers refuses {\"query\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"} before calling the source",
+            "status": "failed",
+            "title": "refuses {\"query\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"} before calling the source",
+            "duration": 1.041421999999784,
+            "failureMessages": [
+              "AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:220:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers refuses {\"query\":\"tent\",\"date_from\":\"2026-02-31\"} before calling the source",
+            "status": "failed",
+            "title": "refuses {\"query\":\"tent\",\"date_from\":\"2026-02-31\"} before calling the source",
+            "duration": 0.7499080000002323,
+            "failureMessages": [
+              "AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:220:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers refuses {\"query\":\"tent\",\"date_from\":\"2026-02-01\",\"date_to\":\"2026-01-01\"} before calling the source",
+            "status": "failed",
+            "title": "refuses {\"query\":\"tent\",\"date_from\":\"2026-02-01\",\"date_to\":\"2026-01-01\"} before calling the source",
+            "duration": 0.5435179999999491,
+            "failureMessages": [
+              "AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:220:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the manifest example is what the tool returns",
+            "status": "failed",
+            "title": "the manifest example is what the tool returns",
+            "duration": 7.819402000000082,
+            "failureMessages": [
+              "SyntaxError: Invalid regular expression: /Peloton\\ Interactive\\,\\ Inc\\./iu: Invalid escape\n    at new RegExp (<anonymous>)\n    at like (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:18:33)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:85\n    at Array.some (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:68\n    at Array.filter (<anonymous>)\n    at answer (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:27:39)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:40:57\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:35:90\n    at Mock (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/spy/dist/index.js:332:34)"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798063735193,
+        "endTime": 1798063735411.8193,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts"
+      }
+    ]
+  }
+}

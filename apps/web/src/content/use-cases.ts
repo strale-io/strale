@@ -149,7 +149,7 @@ export const USE_CASES: UseCase[] = [
         slug: "phone-validate",
         does: "Checks the phone number and returns it in international format, with its country and type.",
         input: { phone_number: "+46701740605" },
-        output: { valid: true, e164: "+46701740605", country_code: "SE", phone_type: "mobile" },
+        output: { valid: true, e164: "+46701740605", country_code: "SE", phone_type: "MOBILE" },
       },
       {
         slug: "iban-validate",

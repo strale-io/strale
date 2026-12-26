@@ -75,4 +75,4 @@ data_access:
   acquisition_method: vendor_api
   upstream_vendor: alchemy
   checks: pending
-  checks_note: "Pending: Alchemy's terms (quoted in capabilities/lib/alchemy-client.ts and the 2026-09-10 audit) permit use as a product backend integrated with additional functionality; that judgement is not recorded per tool in vendor-terms.ts."
+  checks_note: "Pending: Alchemy's terms (version 3.0, quoted in the Alchemy row of apps/api/src/lib/vendor-terms.data.json) were read on 2026-12-23 and written confirmation that they cover this use is being requested (DECISION-QUEUE.md DQ-53)."

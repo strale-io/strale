@@ -17,53 +17,39 @@ input_schema:
 output_schema:
   type: object
   example:
-    error: 'Unknown Incoterm: "test". Must be one of the 11 Incoterms 2020 rules.'
-    available_codes:
-      - EXW
-      - FCA
-      - CPT
-      - CIP
-      - DAP
-      - DPU
-      - DDP
-      - FAS
-      - FOB
-      - CFR
-      - CIF
-    available_terms:
-      - code: EXW
-        full_name: Ex Works
-        suitable_for: any
-      - code: FCA
-        full_name: Free Carrier
-        suitable_for: any
-      - code: CPT
-        full_name: Carriage Paid To
-        suitable_for: any
-      - code: CIP
-        full_name: Carriage and Insurance Paid To
-        suitable_for: any
-      - code: DAP
-        full_name: Delivered at Place
-        suitable_for: any
-      - code: DPU
-        full_name: Delivered at Place Unloaded
-        suitable_for: any
-      - code: DDP
-        full_name: Delivered Duty Paid
-        suitable_for: any
-      - code: FAS
-        full_name: Free Alongside Ship
-        suitable_for: sea_and_inland_waterway_only
-      - code: FOB
-        full_name: Free On Board
-        suitable_for: sea_and_inland_waterway_only
-      - code: CFR
-        full_name: Cost and Freight
-        suitable_for: sea_and_inland_waterway_only
-      - code: CIF
-        full_name: Cost, Insurance and Freight
-        suitable_for: sea_and_inland_waterway_only
+    incoterm:
+      code: EXW
+      full_name: Ex Works
+      description: >-
+        Seller makes goods available at their premises or another named place (works, factory, warehouse). This is the
+        minimum obligation for the seller. The buyer bears all costs and risks from the seller's premises to the final
+        destination.
+      seller_obligations:
+        - Make goods available at the named place (seller's premises or other agreed location)
+        - Package and mark the goods as required for transport
+        - Provide commercial invoice and assist buyer with export formalities if requested
+        - Notify the buyer that goods are ready for collection
+        - Bear all costs until goods are placed at the buyer's disposal
+        - Provide any information the buyer needs for insurance or transport arrangements
+      buyer_obligations:
+        - Take delivery of goods at the named place
+        - Bear all costs from the point of delivery, including loading onto the collecting vehicle
+        - Arrange and pay for export clearance, transit, and import formalities
+        - Arrange and pay for all transport from the named place to the destination
+        - Bear all risks of loss or damage from the point of delivery
+        - Arrange and pay for any inspection required by export/import authorities
+        - Pay any duties, taxes, and charges related to export and import
+      risk_transfer_point: When goods are placed at buyer's disposal at the named place (seller's premises)
+      cost_transfer_point: At the named place (seller's premises); buyer bears all subsequent costs
+      suitable_for: any
+      insurance_required: false
+      common_use_cases:
+        - Domestic transactions where buyer has strong logistics capabilities
+        - When buyer wants maximum control over the supply chain
+        - Collection from factory/warehouse by buyer's own transport
+        - Often used when buyer has preferential freight rates
+    version: Incoterms 2020
+    published_by: International Chamber of Commerce (ICC)
   properties:
     incoterm:
       type: object
@@ -71,12 +57,6 @@ output_schema:
       type: string
     published_by:
       type: string
-    error:
-      type: string
-    available_codes:
-      type: array
-    available_terms:
-      type: array
 data_source: Algorithmic (ICC Incoterms 2020 rule database)
 data_source_type: computed
 transparency_tag: algorithmic
@@ -101,9 +81,6 @@ output_field_reliability:
   incoterm: guaranteed
   version: guaranteed
   published_by: guaranteed
-  error: rare
-  available_codes: rare
-  available_terms: rare
 limitations:
   - title: Contract changes and local customs are not considered
     text: Fixed summary of Incoterms 2020 checked against ICC's public overview on 2026-12-23, not the paid rule text — does not account for contractual modifications or local trade customs
