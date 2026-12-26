@@ -260,10 +260,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
+        id: node
         with:
           node-version: "22"
           cache: npm
-      - run: npm ci
+      # Saved by image-boot-smoke; without an exact match, npm ci runs.
+      - name: Restore installed packages
+        id: modules
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            node_modules
+            apps/api/node_modules
+            packages/*/node_modules
+          key: modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', 'apps/api/package.json', 'packages/*/package.json') }}
+      - if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci
       # apps/api imports from strale-mcp/tools; app.ts cannot load without it.
       - run: npm --workspace=packages/mcp-server run build
       # BEFORE any write. `drizzle-kit push --force` is itself a write and
@@ -349,11 +361,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
+        id: node
         with:
           node-version: "22"
           cache: npm
-      - run: npm ci
+      # The installed packages, exactly as `npm ci` left them, keyed on the
+      # lockfile, every workspace manifest and the Node version. No partial
+      # match is accepted: anything else installs from scratch. This job is the
+      # one that also saves them, because it is the only one that always runs on
+      # main, and pull requests can only reuse caches saved on main.
+      - name: Restore installed packages
+        id: modules
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            node_modules
+            apps/api/node_modules
+            packages/*/node_modules
+          key: modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', 'apps/api/package.json', 'packages/*/package.json') }}
+      - if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci
+      # Right after the install, before any later step can write into them.
+      - if: steps.modules.outputs.cache-hit != 'true'
+        name: Save installed packages
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            node_modules
+            apps/api/node_modules
+            packages/*/node_modules
+          key: ${{ steps.modules.outputs.cache-primary-key }}
       - uses: docker/setup-buildx-action@v3
+        with:
+          # The runner is thrown away after the job; removing the builder first
+          # only takes time.
+          cleanup: false
       # Real Dockerfile, loaded into Actions' Docker daemon. Layer cache keeps
       # unchanged dependency/build layers between runs (target: <6 min).
       - name: Build production image
@@ -440,10 +482,22 @@ jobs:
           # history, closure-register removal checks); a shallow clone has no such ref.
           fetch-depth: 0
       - uses: actions/setup-node@v4
+        id: node
         with:
           node-version: "22"
           cache: npm
-      - run: npm ci
+      # Saved by image-boot-smoke; without an exact match, npm ci runs.
+      - name: Restore installed packages
+        id: modules
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            node_modules
+            apps/api/node_modules
+            packages/*/node_modules
+          key: modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', 'apps/api/package.json', 'packages/*/package.json') }}
+      - if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci
       # apps/api imports from `strale-mcp/tools`, which resolves to
       # packages/mcp-server/dist/tools.js(+.d.ts). The Dockerfile builds
       # the MCP server before the API for exactly this reason; CI must
@@ -911,10 +965,22 @@ jobs:
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v4
+        id: node
         with:
           node-version: "22"
           cache: npm
-      - run: npm ci
+      # Saved by image-boot-smoke; without an exact match, npm ci runs.
+      - name: Restore installed packages
+        id: modules
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            node_modules
+            apps/api/node_modules
+            packages/*/node_modules
+          key: modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', 'apps/api/package.json', 'packages/*/package.json') }}
+      - if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci
       # apps/api imports from strale-mcp/tools.
       - run: npm --workspace=packages/mcp-server run build
       - run: node scripts/ci/run-without-docs-reads.mjs npm run test:code --workspace=apps/api -- --shard=${{ matrix.shard }}/2
