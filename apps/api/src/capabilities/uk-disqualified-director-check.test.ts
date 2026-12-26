@@ -10,6 +10,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { getDirectExecutor } from "./index.js";
+import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import "./uk-disqualified-director-check.js";
 
 const BASE = "https://api.company-information.service.gov.uk";
@@ -99,6 +100,32 @@ describe("uk-disqualified-director-check — companies and people", () => {
 
     expect(detail).toMatchObject({ found: true, officer_id: "corporate/CompanyId1" });
     expect(asked).toEqual([COMPANY]);
+  });
+
+  it("reads a web link, a capital letter and a trailing slash, and refuses what is not an id", async () => {
+    for (const officer_id of [
+      `https://find-and-update.company-information.service.gov.uk${COMPANY}`,
+      "Corporate/CompanyId1",
+      "corporate/CompanyId1/",
+    ]) {
+      asked.length = 0;
+      expect(await run({ officer_id })).toMatchObject({ found: true, officer_id: "corporate/CompanyId1" });
+      expect(asked).toEqual([COMPANY]);
+    }
+
+    asked.length = 0;
+    for (const officer_id of [
+      "corporate/",
+      "https://example.com/officers/CompanyId1",
+      "officers/CompanyId1",
+      `${COMPANY}?page=2`,
+    ]) {
+      const error = await run({ officer_id }).then(() => null, (e: unknown) => e);
+      expect(String(error)).toMatch(/'officer_id' must be /);
+      // The caller's mistake, so it must not count against the tool's health.
+      expect(isCapabilityRefusal(error)).toBe(true);
+    }
+    expect(asked).toEqual([]);
   });
 
   it("says no record for a bare id only after both addresses said so", async () => {

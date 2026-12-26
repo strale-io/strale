@@ -63,10 +63,18 @@ registerCapability("uk-disqualified-director-check", async (input: CapabilityInp
 
   if (officerId) {
     // ─── Detail mode ──────────────────────────────────────────────────────
-    // Takes a search result's officer_id or the register's full link.
-    const ref = officerId.replace(/^\/?(disqualified-officers\/)?/, "");
-    const statedKind = /^(natural|corporate)\//.exec(ref)?.[1];
-    const bareId = statedKind ? ref.slice(statedKind.length + 1) : ref;
+    // Takes a search result's officer_id or the register's link to a record,
+    // with or without "https://host" in front. Anything else is refused: asked
+    // as a bare id it would 404 at both addresses and read as "no record".
+    const ref = officerId
+      .replace(/^(https?:\/\/[^/]+(?=\/disqualified-officers\/))?\/?(disqualified-officers\/)?/i, "")
+      .replace(/\/+$/, "");
+    const prefix = /^(natural|corporate)(\/|$)/i.exec(ref);
+    const statedKind = prefix?.[1].toLowerCase();
+    const bareId = ref.slice(prefix?.[0].length ?? 0);
+    if (!bareId || /[/:?#%\s]/.test(bareId)) {
+      throw new Error("'officer_id' must be an officer_id from search, or the register's link to a disqualification record.");
+    }
     const lookUp = (kind: string) =>
       fetch(`${CH_API}/disqualified-officers/${kind}/${encodeURIComponent(bareId)}`, {
         headers: { Authorization: authHeader(apiKey), Accept: "application/json" },
