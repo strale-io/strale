@@ -29,6 +29,10 @@ import { outcomeFromError, outcomeFromOutput } from "../lib/execution-outcome.js
 import { getDeactivatedCapabilities } from "./auto-register.js";
 
 const net_: { attempts: number; dnsCode: string; mode: Mode } = { attempts: 0, dnsCode: "ENOTFOUND", mode: "http_503" };
+// Every upstream here fails on every attempt, so the pauses before a retry only
+// add waiting. The retries still run. Timeout guards use their own timers, and
+// lib/sleep.test.ts holds the length of each pause.
+vi.mock("../lib/sleep.js", () => ({ sleep: async () => {} }));
 // Cobalt's monthly cap (lib/vendor-monthly-cap.ts) counts in Postgres; there is
 // none here, so grant a slot and let the executor reach the network it is
 // tested against. The cap itself is tested in vendor-monthly-cap.test.ts.
