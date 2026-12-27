@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { pickByName } from "../lib/company-name-match.js";
 import { UpstreamUnavailableError, fetchUnavailable } from "../lib/upstream-result.js";
 
 /**
@@ -47,7 +48,7 @@ registerCapability("insolvency-check", async (input: CapabilityInput) => {
     // If no company number, search for the company first
     let number = companyNumber;
     if (!number && companyName) {
-      const searchUrl = `https://api.company-information.service.gov.uk/search/companies?q=${encodeURIComponent(companyName)}&items_per_page=1`;
+      const searchUrl = `https://api.company-information.service.gov.uk/search/companies?q=${encodeURIComponent(companyName)}&items_per_page=20`;
       const searchRes = await chFetch("Companies House search API", searchUrl, {
         headers: {
           Authorization: `Basic ${Buffer.from(chKey + ":").toString("base64")}`,
@@ -60,7 +61,15 @@ registerCapability("insolvency-check", async (input: CapabilityInput) => {
       // on a 429 or 5xx (2026-11-06 swallowed-failures audit, row 3).
       if (!searchRes.ok) throw companiesHouseFailure("search", searchRes.status);
       const searchData = (await searchRes.json()) as any;
-      number = searchData.items?.[0]?.company_number;
+      const items: any[] = searchData.items ?? [];
+      // Companies House does not rank by identity: choose by name, or refuse.
+      if (items.length > 0) {
+        number = pickByName(companyName, items, (i) => i.title, (i) => i.company_number, {
+          subjectLabel: "UK Companies House",
+          idField: "company_number",
+          disambiguationHint: "Provide the Companies House number (8 digits) to disambiguate.",
+        }).id;
+      }
     }
 
     if (!number) {
