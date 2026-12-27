@@ -80,8 +80,7 @@ describeMaybe("GET /v1/audit/:id for a bundle run", () => {
         complianceHashState: "complete",
       })
       .returning({ id: transactions.id });
-    const expiresAt = Math.floor(Date.now() / 1000) + 3600;
-    const token = generateAuditToken(txn.id, expiresAt);
+    const { token, expiresAt } = generateAuditToken(txn.id);
     const res = await app.request(`/v1/audit/${txn.id}?token=${token}&expires_at=${expiresAt}`);
     return { status: res.status, body: await res.json() };
   }
