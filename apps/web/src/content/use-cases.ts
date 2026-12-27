@@ -69,7 +69,7 @@ export const USE_CASES: UseCase[] = [
     title: "Research the web",
     headline: "Ask a question. Your agent comes back with the answer, the source and the papers behind it.",
     line: "Search the web, turn the best page into clean text, and look up the scholarly papers it cites.",
-    lead: "A research agent needs three things: a search engine, a way to read what it finds, and the literature. Strale gives it all three through the connection it already has, paid per call.",
+    lead: "A research agent needs three things: a search engine, a way to read what it finds, and the papers it cites. Strale gives it all three through the connection it already has, paid per call.",
     scenario: "Someone asks the agent what the research says about large language models in education.",
     outcome: "The agent answers from a page it actually read, and cites a paper it can link to.",
     steps: [
@@ -88,8 +88,8 @@ export const USE_CASES: UseCase[] = [
       {
         slug: "paper-details",
         does: "Looks up the paper behind a claim by its DOI, with its authors, citation count and open-access status.",
-        input: { doi: "10.1038/s41586-020-2649-2" },
-        fields: ["title", "publication_year", "venue", "authors", "cited_by_count", "is_open_access"],
+        input: { doi: "10.5555/12345678" },
+        output: { doi: "https://doi.org/10.5555/12345678", title: "Large language models in the classroom", publication_year: 2025, venue: "Example Journal of Education", authors: [{ name: "A. Example" }], cited_by_count: 48, is_open_access: true },
       },
     ],
     art: "search-web",
