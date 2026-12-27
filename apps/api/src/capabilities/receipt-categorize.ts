@@ -10,6 +10,7 @@ import {
   readBodyWithLimit,
 } from "../lib/resource-limits.js";
 import { messageText } from "../lib/llm-response.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("receipt-categorize", async (input: CapabilityInput) => {
   const imageUrl = (input.image_url as string)?.trim() ?? (input.url as string)?.trim();
@@ -60,7 +61,7 @@ registerCapability("receipt-categorize", async (input: CapabilityInput) => {
       ],
     });
   } else {
-    messages.push({ role: "user", content: `${EXTRACT_PROMPT}\n\nReceipt text:\n${text!.slice(0, 5000)}` });
+    messages.push({ role: "user", content: `${EXTRACT_PROMPT}\n\nReceipt text:\n${wholeText(text!, 5000, "text", "the receipt text")}` });
   }
 
   const r = await client.messages.create({

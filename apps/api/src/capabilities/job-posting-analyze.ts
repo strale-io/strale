@@ -6,12 +6,15 @@ import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { readPageHtml, ResourceLimitError } from "../lib/resource-limits.js";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { toFetchUrl } from "../lib/target-input.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("job-posting-analyze", async (input: CapabilityInput) => {
   const url = (input.url as string)?.trim();
   let text = (input.text as string)?.trim();
 
   if (!url && !text) throw new Error("'url' or 'text' is required.");
+  // Only the caller's own text is here; a fetched page is cut below.
+  if (text) wholeText(text, 8000, "text", "the job posting");
 
   // Fetch job posting if URL provided
   if (url && !text) {

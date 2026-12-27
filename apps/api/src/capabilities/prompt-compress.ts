@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("prompt-compress", async (input: CapabilityInput) => {
   const promptText = ((input.prompt_text as string) ?? (input.prompt as string) ?? (input.task as string) ?? "").trim();
@@ -27,7 +28,7 @@ registerCapability("prompt-compress", async (input: CapabilityInput) => {
     prompt: `Compress the following prompt to be ~${targetReduction}% shorter while preserving ALL semantic meaning and instructions. Return ONLY valid JSON.
 
 Original prompt:
-${promptText.slice(0, 8000)}
+${wholeText(promptText, 8000, "prompt_text", "the prompt")}
 
 Return JSON:
 {
