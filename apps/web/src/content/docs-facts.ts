@@ -32,6 +32,8 @@ export const DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const DO_DEFAULT_TIME
 export const MAX_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const DO_MAX_TIMEOUT_SECONDS\s*=\s*(\d+)/, "DO_MAX_TIMEOUT_SECONDS");
 /** page-speed-test's longer default. */
 export const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS");
+/** translate's longer default. */
+export const TRANSLATE_DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const TRANSLATE_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "TRANSLATE_DEFAULT_TIMEOUT_SECONDS");
 /** The one tool with a longer default and a minimum budget (us-company-data-cobalt). */
 export const COBALT_DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const COBALT_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "COBALT_DEFAULT_TIMEOUT_SECONDS");
 export const COBALT_MIN_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const COBALT_MIN_TIMEOUT_SECONDS\s*=\s*(\d+)/, "COBALT_MIN_TIMEOUT_SECONDS");

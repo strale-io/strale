@@ -42,6 +42,12 @@ export const PAGE_SPEED_TIMEOUT_ADVICE =
 export const PAGE_SPEED_RUNS_PER_CALLER = 3;
 
 /**
+ * translate's POST /v1/do default, its x402 budget, and the longest its model
+ * request may take. apps/web's docs read it by name.
+ */
+export const TRANSLATE_DEFAULT_TIMEOUT_SECONDS = 50;
+
+/**
  * Tools whose answer routinely takes longer than the 30-second default.
  * Values stay inside DO_MAX_TIMEOUT_SECONDS.
  *
@@ -55,10 +61,13 @@ export const PAGE_SPEED_RUNS_PER_CALLER = 3;
  *   that were coming (failure digest 2026-12-15 to 12-21: 18 calls). 50, not
  *   60: the SDKs and many MCP clients stop waiting at 60 seconds, and a report
  *   that lands after the caller has left is still charged.
+ * - translate: a translation that uses its whole output budget (4,000 tokens)
+ *   can take longer than 30 seconds to write. 50 for the reason above.
  */
 const LONGER_DEFAULT_SECONDS: ReadonlyMap<string, number> = new Map([
   ["us-company-data-cobalt", COBALT_DEFAULT_TIMEOUT_SECONDS],
   ["page-speed-test", PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS],
+  ["translate", TRANSLATE_DEFAULT_TIMEOUT_SECONDS],
 ]);
 
 /** The default budget for `slug` when the caller sends no timeout_seconds. */
@@ -86,6 +95,7 @@ export function doTimeoutSeconds(requested: number | undefined, slug: string | n
 const X402_CALL_BUDGET_SECONDS: ReadonlyMap<string, number> = new Map([
   ["us-company-data-cobalt", COBALT_MAX_BUDGET_SECONDS],
   ["page-speed-test", PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS],
+  ["translate", TRANSLATE_DEFAULT_TIMEOUT_SECONDS],
 ]);
 
 /** The one budget for a whole x402 call of `slug`, in ms, or null for none. */

@@ -51,8 +51,8 @@ beforeEach(() => {
 });
 
 it("an item without timeout_seconds gets the tool's own default, as on POST /v1/do", async () => {
-  // The only two tools with a longer default; both refuse less than 40 seconds.
-  for (const [slug, seconds] of [["vat-validate", 30], ["page-speed-test", 50], ["us-company-data-cobalt", 60]] as const) {
+  // The three tools with a longer default.
+  for (const [slug, seconds] of [["vat-validate", 30], ["page-speed-test", 50], ["translate", 50], ["us-company-data-cobalt", 60]] as const) {
     expect((await post(slug, 1)).status).toBe(200);
     expect(itemSeconds(), slug).toBe(seconds);
   }
