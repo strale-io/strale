@@ -57,26 +57,10 @@ function uniqueNames(names: string[]): string[] {
   });
 }
 
-/** Numbers and booleans, but text wherever reading a number would lose digits. */
+/** Numbers and booleans, but text for leading zeros and for whole parts too long to hold exactly. */
 function typed(val: string): unknown {
-  if (/^-?\d+(\.\d+)?$/.test(val)) return /^-?0\d/.test(val) || !keepsValue(val) ? val : Number(val);
+  if (/^-?\d+(\.\d+)?$/.test(val)) return /^-?0\d/.test(val) || !Number.isSafeInteger(Math.trunc(Number(val))) ? val : Number(val);
   if (val.toLowerCase() === "true") return true;
   if (val.toLowerCase() === "false") return false;
   return val;
-}
-
-function keepsValue(val: string): boolean {
-  const n = Number(val);
-  if (!val.includes(".")) return Number.isSafeInteger(n);
-  // By hand: /0+$/ takes quadratic time on a long run of zeros.
-  let end = val.length;
-  while (val[end - 1] === "0") end--;
-  if (val[end - 1] === ".") end--;
-  const written = val.slice(0, end);
-  if (String(n) === written) return true;
-  // Up to 15 significant digits survive a double; String() may only spell them differently.
-  const digits = written.replace("-", "").replace(".", "");
-  let first = 0;
-  while (digits[first] === "0") first++;
-  return Number.isFinite(n) && digits.length - first <= 15 && (n !== 0 || first === digits.length);
 }

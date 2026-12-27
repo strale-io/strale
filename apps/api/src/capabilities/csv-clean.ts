@@ -1,11 +1,17 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { detectDelimiter, parseCsv } from "../lib/csv.js";
+import { withinOneCall } from "../lib/time-limit.js";
 
 /** Cells added to fill short rows; a wide header on many short rows multiplies. */
 const MAX_PADDED_CELLS = 2_000_000;
 
-registerCapability("csv-clean", async (input: CapabilityInput) => {
+registerCapability("csv-clean", async (input: CapabilityInput) => withinOneCall(
+  () => clean(input),
+  () => inputRefusal("'csv' must be a table that can be cleaned in one call.", "csv", "Send 'csv' in smaller parts."),
+));
+
+function clean(input: CapabilityInput) {
   const raw = ((input.csv as string) ?? (input.data as string) ?? (input.task as string) ?? "").trim();
   if (!raw) throw inputRefusal("'csv' is required. Provide a CSV string to clean.", "csv", "Send 'csv' as a CSV string with at least one non-empty row.");
 
@@ -94,16 +100,27 @@ registerCapability("csv-clean", async (input: CapabilityInput) => {
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };
-});
+}
 
-/** The header's delimiter; below a title line, that of the first line that has one. */
+/**
+ * The header's delimiter. A line above the header is a title: it has none, or
+ * one that the line below lacks or that most of the next rows do not use.
+ */
 function delimiterOf(csv: string): string {
+  let first: string | null = null;
   let at = 0;
   for (let line = 0; line < 5; line++) {
-    const found = detectDelimiter(csv.slice(at));
-    if (found) return found;
+    const rest = csv.slice(at);
+    const found = detectDelimiter(rest);
+    if (found) {
+      first ??= found;
+      const { rows, blank } = parseCsv(rest, found, 6);
+      const below = rows.filter((_, i) => !blank[i]).slice(1);
+      const using = below.filter((r) => r.length > 1).length;
+      if (below.length === 0 || (below[0]!.length > 1 && using * 2 >= below.length)) return found;
+    }
     at = csv.indexOf("\n", at) + 1;
     if (at === 0) break;
   }
-  return ",";
+  return first ?? ",";
 }

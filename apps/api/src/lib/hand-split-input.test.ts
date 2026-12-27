@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const DIR = resolve(import.meta.dirname, "../capabilities");
-const TAKES = /\binput\.(csv|csv_string|yaml|spec|openapi_spec|workflow)\b/;
+const TAKES = /\binput\.(csv|csv_string|yaml|spec|openapi_spec|workflow|data)\b/;
 const SPLITS_LINES = /\.split\(\s*(["'`]|\/)[^)]{0,12}\\n/;
 
 describe("caller CSV and YAML", () => {
@@ -17,7 +17,7 @@ describe("caller CSV and YAML", () => {
     .filter((f) => TAKES.test(readFileSync(resolve(DIR, f), "utf8")));
 
   it("is looked for in the tools that take it", () => {
-    expect(takers).toEqual(expect.arrayContaining(["csv-clean.ts", "csv-to-json.ts", "openapi-validate.ts", "workflow-security-audit.ts"]));
+    expect(takers).toEqual(expect.arrayContaining(["csv-clean.ts", "csv-to-json.ts", "openapi-validate.ts", "schema-infer.ts", "workflow-security-audit.ts"]));
   });
 
   it("is never split into lines by hand", () => {
