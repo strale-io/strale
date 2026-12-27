@@ -10,7 +10,7 @@ already, so the changes aim at what they named as misleading or slow:
 - Nothing in `AGENTS.md` said that a live price is in the database, not in the manifest.
 - `npm run typecheck` failed on a fresh checkout until the TypeScript SDK was built.
 - `npm run migrations:check -- --update` rewrote lines it should not touch.
-- Comments named a function and a hosting state that no longer exist, and credited a job with a refund it does not make.
+- Comments named a function and a hosting state that no longer exist, and credited a job with failing stuck calls, which it does not do.
 
 The last three are pull requests of their own, labelled AGENT ERGONOMICS.
 
