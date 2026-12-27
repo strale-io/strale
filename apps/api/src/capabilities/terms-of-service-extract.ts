@@ -10,6 +10,7 @@ import {
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { toFetchUrl } from "../lib/target-input.js";
+import { policyLinks } from "./lib/policy-links.js";
 
 // ─── Terms of Service extraction — Browserless + Claude ──────────────────────
 
@@ -23,6 +24,11 @@ const TOS_PATHS = [
   "/legal/tos",
 ];
 
+const TERMS_WORDS = new Set(["terms", "tos", "legal", "termsofservice", "termsofuse", "termsandconditions"]);
+
+/** A whole word, so "photos", "custos" and "/protos/" are not terms links. */
+const hasTermsWord = (value: string) => value.toLowerCase().split(/[^\p{L}\p{N}]+/u).some((word) => TERMS_WORDS.has(word));
+
 /** Try to find a ToS page by checking common paths and scanning the page for links. */
 async function findTosPage(baseUrl: string): Promise<{ url: string; text: string }> {
   const parsedUrl = new URL(baseUrl);
@@ -33,22 +39,11 @@ async function findTosPage(baseUrl: string): Promise<{ url: string; text: string
   const mainText = htmlToText(mainHtml);
 
   // Look for links to terms pages in the HTML
-  const linkRegex = /<a[^>]*href=["']([^"']*(?:terms|tos|legal)[^"']*)["'][^>]*>/gi;
-  const foundLinks: string[] = [];
-  let match: RegExpExecArray | null;
-  while ((match = linkRegex.exec(mainHtml)) !== null) {
-    foundLinks.push(match[1]);
-  }
+  const foundLinks = policyLinks(mainHtml, baseUrl, (address, text) =>
+    hasTermsWord(address.pathname + address.hash) || hasTermsWord(text));
 
   // Try found links first (most likely to be the actual ToS page)
-  for (const link of foundLinks) {
-    let fullUrl: string;
-    try {
-      fullUrl = link.startsWith("http") ? link : new URL(link, origin).href;
-    } catch {
-      continue;
-    }
-
+  for (const fullUrl of foundLinks) {
     // Skip if same as base URL
     if (fullUrl === baseUrl) continue;
 

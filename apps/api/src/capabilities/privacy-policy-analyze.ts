@@ -10,6 +10,7 @@ import {
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { toFetchUrl } from "../lib/target-input.js";
+import { policyLinks } from "./lib/policy-links.js";
 
 // ─── Privacy Policy analysis — Browserless + Claude ──────────────────────────
 
@@ -24,6 +25,8 @@ const PRIVACY_PATHS = [
   "/data-privacy",
 ];
 
+const PRIVACY_LINK = /privacy|datenschutz|integritet|confidentialite/i;
+
 /** Try to find a privacy policy page by checking common paths and scanning for links. */
 async function findPrivacyPage(baseUrl: string): Promise<{ url: string; text: string }> {
   const parsedUrl = new URL(baseUrl);
@@ -34,22 +37,10 @@ async function findPrivacyPage(baseUrl: string): Promise<{ url: string; text: st
   const mainText = htmlToText(mainHtml);
 
   // Look for links to privacy pages in the HTML
-  const linkRegex = /<a[^>]*href=["']([^"']*(?:privacy|datenschutz|integritet|confidentialite)[^"']*)["'][^>]*>/gi;
-  const foundLinks: string[] = [];
-  let match: RegExpExecArray | null;
-  while ((match = linkRegex.exec(mainHtml)) !== null) {
-    foundLinks.push(match[1]);
-  }
+  const foundLinks = policyLinks(mainHtml, baseUrl, (address) => PRIVACY_LINK.test(address.href));
 
   // Try found links first
-  for (const link of foundLinks) {
-    let fullUrl: string;
-    try {
-      fullUrl = link.startsWith("http") ? link : new URL(link, origin).href;
-    } catch {
-      continue;
-    }
-
+  for (const fullUrl of foundLinks) {
     if (fullUrl === baseUrl) continue;
 
     try {
