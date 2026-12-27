@@ -1,10 +1,9 @@
-import { printJson } from "../lib/json-shape.js";
 import { createAnthropicClient } from "../lib/anthropic-client.js";
 import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
-import { wholeText } from "./lib/whole-text.js";
+import { wholeJson } from "./lib/whole-text.js";
 
 // F-0-006 Bucket D: user URL is passed to Claude as prose for mock
 // generation. Claude does not fetch the URL. No network egress from our
@@ -21,7 +20,7 @@ registerCapability("api-mock-response", async (input: CapabilityInput) => {
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
 
   const schemaSection = responseSchema
-    ? `Response schema:\n${wholeText(printJson(responseSchema), 3000, "response_schema", "the schema as JSON")}`
+    ? `Response schema:\n${wholeJson(responseSchema, 3000, "response_schema")}`
     : "No schema provided — generate a plausible response based on the URL pattern.";
 
   const client = createAnthropicClient({ apiKey });

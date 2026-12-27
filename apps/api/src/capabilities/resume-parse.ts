@@ -85,7 +85,7 @@ registerCapability("resume-parse", async (input: CapabilityInput) => {
       });
     }
   } else {
-    messages.push({ role: "user", content: `${EXTRACT_PROMPT}\n\nResume text:\n${wholeText(text!, 10000, "text", "the resume text")}` });
+    messages.push({ role: "user", content: `${EXTRACT_PROMPT}\n\nResume text:\n${wholeText(text!, 100000, "text", "the resume text")}` });
   }
 
   const r = await client.messages.create({

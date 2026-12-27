@@ -32,7 +32,7 @@ registerCapability("code-review", async (input: CapabilityInput) => {
 Language: ${language}
 
 \`\`\`
-${wholeText(code, 8000, "code", "the code")}
+${wholeText(code, 30000, "code", "the code")}
 \`\`\`
 
 Return JSON:

@@ -23,7 +23,7 @@ registerCapability("error-explain", async (input: CapabilityInput) => {
     prompt: `Explain this error and suggest fixes. Return ONLY valid JSON.
 
 Error:
-${wholeText(error, 3000, "error", "the error text")}${language ? `\nLanguage/Framework: ${language}` : ""}${context ? `\nContext: ${context}` : ""}
+${wholeText(error, 10000, "error", "the error text")}${language ? `\nLanguage/Framework: ${language}` : ""}${context ? `\nContext: ${context}` : ""}
 
 Return JSON:
 {

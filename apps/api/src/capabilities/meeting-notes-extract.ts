@@ -21,7 +21,7 @@ registerCapability("meeting-notes-extract", async (input: CapabilityInput) => {
 
 Transcript:
 """
-${wholeText(transcript, 12000, "transcript", "the transcript")}
+${wholeText(transcript, 50000, "transcript", "the transcript")}
 """
 
 Return JSON:

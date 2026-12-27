@@ -82,7 +82,7 @@ registerCapability("contract-extract", async (input: CapabilityInput) => {
       });
     }
   } else {
-    messages.push({ role: "user", content: `${EXTRACT_PROMPT}\n\nContract text:\n${wholeText(text!, 12000, "text", "the contract text")}` });
+    messages.push({ role: "user", content: `${EXTRACT_PROMPT}\n\nContract text:\n${wholeText(text!, 100000, "text", "the contract text")}` });
   }
 
   const r = await client.messages.create({

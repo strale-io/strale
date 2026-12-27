@@ -22,7 +22,7 @@ registerCapability("commit-message-generate", async (input: CapabilityInput) => 
     prompt: `Generate a git commit message for these changes. Style: ${style}. Return ONLY valid JSON.
 
 Changes:
-${wholeText(diff, 5000, "diff", "the diff")}
+${wholeText(diff, 15000, "diff", "the diff")}
 
 Return JSON:
 {

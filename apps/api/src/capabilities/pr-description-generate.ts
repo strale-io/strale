@@ -22,7 +22,7 @@ registerCapability("pr-description-generate", async (input: CapabilityInput) => 
     prompt: `Generate a pull request description for these changes. Return ONLY valid JSON.
 ${title ? `\nPR Title: ${title}` : ""}
 Changes:
-${wholeText(diff, 5000, "diff", "the diff")}
+${wholeText(diff, 15000, "diff", "the diff")}
 
 Return JSON:
 {

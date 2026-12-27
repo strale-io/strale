@@ -20,7 +20,7 @@ registerCapability("agent-trace-analyze", async (input: CapabilityInput) => {
     prompt: `Analyze this AI agent execution trace/log and diagnose failures. Return ONLY valid JSON.
 
 Trace:
-${wholeText(trace, 12000, "trace", "the trace")}
+${wholeText(trace, 40000, "trace", "the trace")}
 
 Return JSON:
 {

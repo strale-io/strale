@@ -70,31 +70,31 @@ const schema = (length: number) => ({ a: text(length - JSON.stringify({ a: "" },
 
 type Case = [slug: string, field: string, limit: number, other?: Record<string, unknown>];
 const CASES: Case[] = [
-  ["agent-trace-analyze", "trace", 12_000],
+  ["agent-trace-analyze", "trace", 40_000],
   ["api-docs-generate", "openapi_spec", 10_000],
   ["api-docs-generate", "endpoint_description", 5_000],
   ["changelog-generate", "raw_log", 10_000],
   ["classify-text", "text", 10_000],
   ["code-convert", "code", 5_000, { to_language: "go" }],
-  ["code-review", "code", 8_000],
-  ["commit-message-generate", "diff", 5_000],
-  ["contract-extract", "text", 12_000],
+  ["code-review", "code", 30_000],
+  ["commit-message-generate", "diff", 15_000],
+  ["contract-extract", "text", 100_000],
   ["curl-to-code", "curl_command", 3_000],
   ["docstring-generate", "code", 5_000],
   ["env-template-generate", "code", 6_000],
   ["env-template-generate", "project_description", 3_000],
-  ["error-explain", "error", 3_000],
+  ["error-explain", "error", 10_000],
   ["job-posting-analyze", "text", 8_000],
   ["jsdoc-generate", "code", 5_000],
-  ["meeting-notes-extract", "transcript", 12_000],
+  ["meeting-notes-extract", "transcript", 50_000],
   ["openapi-generate", "description", 6_000],
   ["pii-redact", "text", 100_000],
-  ["pr-description-generate", "diff", 5_000],
+  ["pr-description-generate", "diff", 15_000],
   ["prompt-compress", "prompt_text", 8_000],
   ["readme-generate", "project_description", 4_000],
   ["receipt-categorize", "text", 5_000],
   ["release-notes-generate", "commits", 5_000],
-  ["resume-parse", "text", 10_000],
+  ["resume-parse", "text", 100_000],
   ["schema-migration-generate", "current_schema", 4_000, { desired_schema: "b" }],
   ["schema-migration-generate", "desired_schema", 4_000, { current_schema: "b" }],
   ["sentiment-analyze", "text", 10_000],
@@ -138,8 +138,16 @@ describe.each([
     expect(prompt()).toContain(JSON.stringify(schema(3_000), null, 2));
   });
 
+  it("sends a schema compact when only that fits", async () => {
+    const value = { items: Array.from({ length: 150 }, (_, i) => ({ id: i })) };
+    expect(JSON.stringify(value, null, 2).length).toBeGreaterThan(3_000);
+    await run(slug, { ...other, [field]: value });
+    expect(prompt()).toContain(JSON.stringify(value));
+  });
+
   it("refuses one character more before any model call", async () => {
-    const error = await refusal(slug, { ...other, [field]: schema(3_001) });
+    const value = { a: text(3_001 - JSON.stringify({ a: "" }).length) };
+    const error = await refusal(slug, { ...other, [field]: value });
     expect(error.details?.field).toBe(field);
   });
 });
@@ -202,7 +210,8 @@ describe("context-window-optimize 'documents'", () => {
 /**
  * A literal cut of 1,000 or more in a capability is how this fault is written.
  * Text the caller sent goes through `wholeText` (lib/whole-text.ts). The files
- * below cut something else; the number is how many such cuts each holds.
+ * below cut something else; the number is how many such cuts each holds. A cut
+ * at a named constant is not seen: most of those shorten lists or output.
  */
 const CUTS: Record<string, [count: number, what: string]> = {
   "annual-report-extract.ts": [1, "fetched report page, marked [Content truncated]; off sale"],
@@ -249,7 +258,7 @@ describe("literal cuts in capability sources", () => {
     for (const file of readdirSync(root, { recursive: true, encoding: "utf8" })) {
       if (!file.endsWith(".ts") || file.endsWith(".test.ts")) continue;
       const source = readFileSync(new URL(file, root), "utf8");
-      const cuts = [...source.matchAll(/\.(?:slice|substring)\(\s*0\s*,\s*(\d[\d_]*)\s*\)/g)]
+      const cuts = [...source.matchAll(/\.(?:slice|substring|substr)\(\s*0\s*,\s*(\d[\d_]*(?:e\d+)?)\s*,?\s*\)/g)]
         .filter((m) => Number(m[1].replaceAll("_", "")) >= 1000);
       if (cuts.length) found[file.replaceAll("\\", "/")] = cuts.length;
     }

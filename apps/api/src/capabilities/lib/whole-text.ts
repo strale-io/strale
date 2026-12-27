@@ -1,4 +1,5 @@
 import { inputRefusal } from "../../lib/capability-refusal.js";
+import { printJson } from "../../lib/json-shape.js";
 
 /**
  * A caller's text, read whole or refused: cutting it would sell an answer about
@@ -9,10 +10,16 @@ export function wholeText(value: string, maxChars: number, field: string, what: 
   const length = value.trim().length;
   if (length > maxChars) {
     throw inputRefusal(
-      `'${field}' must be ${maxChars} characters or less, and ${what} sent is ${length}. Split it and send one part per call.`,
+      `'${field}' must be ${maxChars} characters or less, and ${what} sent is ${length}. Shorten it, or send the part you need.`,
       field,
-      `Send '${field}' in parts of ${maxChars} characters or less, one part per call.`,
+      `Send '${field}' with ${maxChars} characters or less: shorten it, or send only the part you need.`,
     );
   }
   return value.length > maxChars ? value.trim() : value;
+}
+
+/** A caller's object as JSON, indented when that fits and compact when only that does. */
+export function wholeJson(value: unknown, maxChars: number, field: string): string {
+  const indented = printJson(value);
+  return indented.length <= maxChars ? indented : wholeText(JSON.stringify(value), maxChars, field, "the JSON");
 }
