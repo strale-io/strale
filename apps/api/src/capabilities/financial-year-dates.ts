@@ -1,4 +1,6 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { resolveCountryAlpha2 } from "./lib/iso-3166.js";
 
 // ─── Financial year dates lookup — pure algorithmic ─────────────────────────
 // Returns fiscal year dates and filing deadlines for 40+ countries.
@@ -577,11 +579,6 @@ const FISCAL_YEAR_DATA: Record<string, FiscalYearInfo> = {
 };
 
 // ISO 3166-1 alpha-2 to common name mapping for the lookup
-const COUNTRY_NAME_MAP: Record<string, string> = {};
-for (const [code, info] of Object.entries(FISCAL_YEAR_DATA)) {
-  COUNTRY_NAME_MAP[info.country_name.toUpperCase()] = code;
-}
-
 registerCapability("financial-year-dates", async (input: CapabilityInput) => {
   let rawCountry =
     (input.country_code as string) ??
@@ -597,33 +594,17 @@ registerCapability("financial-year-dates", async (input: CapabilityInput) => {
 
   const cleaned = rawCountry.trim();
 
-  // Try as country code first (2 letters)
-  let code = cleaned.toUpperCase();
-  if (code.length !== 2 || !FISCAL_YEAR_DATA[code]) {
-    // Try matching by country name
-    const nameKey = cleaned.toUpperCase();
-    const found = COUNTRY_NAME_MAP[nameKey];
-    if (found) {
-      code = found;
-    } else {
-      // Fuzzy match: check if input contains or is contained by a country name
-      const match = Object.entries(COUNTRY_NAME_MAP).find(
-        ([name]) =>
-          name.includes(nameKey) || nameKey.includes(name),
-      );
-      if (match) {
-        code = match[1];
-      }
-    }
-  }
-
-  const data = FISCAL_YEAR_DATA[code];
+  // A whole name or a code, never part of one: "Oman" is not Romania.
+  const code = resolveCountryAlpha2(cleaned.replace(/^the\s+/i, ""));
+  const data = code !== null && Object.hasOwn(FISCAL_YEAR_DATA, code) ? FISCAL_YEAR_DATA[code] : null;
   if (!data) {
     const supported = Object.entries(FISCAL_YEAR_DATA)
       .map(([c, info]) => `${c} (${info.country_name})`)
       .join(", ");
-    throw new Error(
-      `Country '${cleaned}' not found. Supported countries: ${supported}`,
+    throw inputRefusal(
+      `Country '${cleaned.slice(0, 80)}' is not supported. Supported countries: ${supported}`,
+      "country_code",
+      "Send 'country_code' as the 2-letter code or the full name of one supported country.",
     );
   }
 

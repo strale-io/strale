@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { resolveCountryAlpha2 } from "./lib/iso-3166.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 
 // Shipping cost estimate — algorithmic based on published rate guides
@@ -132,7 +133,11 @@ function normalizeCountryCode(input: string): string {
     JAPAN: "JP", CHINA: "CN", INDIA: "IN", BRAZIL: "BR",
   };
   const upper = input.trim().toUpperCase();
-  return map[upper] ?? upper.slice(0, 2);
+  if (map[upper]) return map[upper];
+  if (/^[A-Z]{2}$/.test(upper)) return upper;
+  // Anything else unknown stays as written. Its first two letters are often
+  // another country's code ("Singapore" is not SI).
+  return resolveCountryAlpha2(upper.replace(/^THE\s+/, "")) ?? upper;
 }
 
 registerCapability("shipping-cost-estimate", async (input: CapabilityInput) => {
