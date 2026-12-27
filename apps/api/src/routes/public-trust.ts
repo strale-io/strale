@@ -74,10 +74,29 @@ const untested = (): PublicTrustEntry => ({
 });
 
 /**
+ * Each given suite's newest result, one index probe per suite: sorting every
+ * stored result of the suites to find those rows made callers wait.
+ */
+export function latestSuiteResultsQuery(suiteIds: string[]) {
+  return sql`
+    SELECT ts.id AS test_suite_id, latest.passed, latest.executed_at
+    FROM test_suites ts
+    CROSS JOIN LATERAL (
+      SELECT passed, executed_at
+      FROM test_results
+      WHERE test_suite_id = ts.id
+      ORDER BY executed_at DESC
+      LIMIT 1
+    ) latest
+    WHERE ts.id IN (${sql.join(suiteIds.map((id) => sql`${id}`), sql`, `)})
+  `;
+}
+
+/**
  * Latest result per active suite, aggregated per capability slug.
  *
- * "Latest" means the newest executed_at, the same as in the per-slug public
- * tests handler (internal-tests.ts).
+ * "Latest" means what it means to the per-slug public tests handler
+ * (internal-tests.ts): the suite's result with the newest executed_at.
  */
 async function capabilityTrust(slugs: string[]): Promise<Map<string, PublicTrustEntry>> {
   const out = new Map<string, PublicTrustEntry>();
@@ -93,24 +112,11 @@ async function capabilityTrust(slugs: string[]): Promise<Map<string, PublicTrust
   if (suites.length === 0) return out;
 
   const suiteIds = suites.map((s) => s.id);
-  // One index probe per suite. DISTINCT ON over the same suites reads every
-  // result they ever had, and that history grows each day.
   const rows = await db.execute<{
     test_suite_id: string;
     passed: boolean;
     executed_at: string | Date;
-  }>(sql`
-    SELECT s.id AS test_suite_id, latest.passed, latest.executed_at
-    FROM test_suites s
-    CROSS JOIN LATERAL (
-      SELECT passed, executed_at
-      FROM test_results
-      WHERE test_suite_id = s.id
-      ORDER BY executed_at DESC
-      LIMIT 1
-    ) latest
-    WHERE s.id IN (${sql.join(suiteIds.map((id) => sql`${id}`), sql`, `)})
-  `);
+  }>(latestSuiteResultsQuery(suiteIds));
   const list = (Array.isArray(rows) ? rows : (rows as any)?.rows ?? []) as Array<{
     test_suite_id: string;
     passed: boolean;

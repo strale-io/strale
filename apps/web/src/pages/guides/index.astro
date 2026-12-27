@@ -1,12 +1,13 @@
 ---
 // Guides index (SITE-STRUCTURE.md page 11): every guide, grouped by the job it does. The list is
 // the guide files in src/data/guides/ (lib/guides.ts indexGroups), so a guide cannot be left
-// off this page.
+// off this page, except while a tool it needs is paused (publishedGuides).
 import DocsNav from "../../components/DocsNav.astro";
-import { indexGroups, plainText } from "../../lib/guides.ts";
+import { indexGroups, plainText, publishedGuides } from "../../lib/guides.ts";
+import { getSiteData } from "../../lib/site-data.ts";
 import { plural } from "../../lib/format.ts";
 
-const groups = indexGroups();
+const groups = indexGroups(publishedGuides(await getSiteData()));
 const total = groups.reduce((n, g) => n + g.guides.length, 0);
 const toc = groups.map((g) => ({ id: g.id, label: g.label }));
 const jsonLd = [

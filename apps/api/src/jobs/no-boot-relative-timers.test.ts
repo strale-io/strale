@@ -36,7 +36,9 @@ const EXEMPT: Record<string, string> = {
   // tick for no gain.
   "reservation-reconciler.ts": "60s tick loop — restart costs one tick",
   "settlement-reconciler.ts": "60s tick loop — restart costs one tick",
-  "integrity-hash-retry.ts": "30s tick loop — restart costs one tick",
+  "integrity-hash-retry.ts":
+    "30s tick loop — restart costs one tick. Its 10-minute full stuck-deferred sweep is timed " +
+    "in memory, but runs on the first working tick after boot, so a restart only brings it forward",
   "async-jobs.ts": "60s tick loop (job callbacks, file purge) — restart costs one tick",
   "auto-topup.ts": "60s tick loop (auto top-up charges) — restart costs one tick",
   "paid-monitors.ts":
