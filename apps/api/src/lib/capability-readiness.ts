@@ -16,7 +16,7 @@
  * affects `ready` (Stage D = true) or is warn-only (Stage A = false).
  */
 
-import { eq, and } from "drizzle-orm";
+import { eq, and, count } from "drizzle-orm";
 import { getDb, type Database } from "../db/index.js";
 import { capabilities, capabilityLimitations, testSuites } from "../db/schema.js";
 import { getExecutor } from "../capabilities/index.js";
@@ -118,25 +118,62 @@ export async function checkReadiness(slug: string, handle?: Database): Promise<R
   const cached = handle ? undefined : getCached(slug);
   if (cached) return cached;
 
+  const db = handle ?? getDb();
+
+  const [row] = await db
+    .select(READINESS_COLUMNS)
+    .from(capabilities)
+    .where(eq(capabilities.slug, slug))
+    .limit(1);
+
+  let testSuiteCount = 0;
+  let limitationCount = 0;
+  if (row) {
+    const suites = await db
+      .select({ id: testSuites.id })
+      .from(testSuites)
+      .where(eq(testSuites.capabilitySlug, slug));
+    testSuiteCount = suites.length;
+
+    const lims = await db
+      .select({ id: capabilityLimitations.id })
+      .from(capabilityLimitations)
+      .where(
+        and(
+          eq(capabilityLimitations.capabilitySlug, slug),
+          eq(capabilityLimitations.active, true),
+        ),
+      );
+    limitationCount = lims.length;
+  }
+
+  const result = assessReadiness(slug, row, testSuiteCount, limitationCount);
+  if (!handle) setCache(slug, result);
+  return result;
+}
+
+const READINESS_COLUMNS = {
+  isActive: capabilities.isActive,
+  avgLatencyMs: capabilities.avgLatencyMs,
+  transparencyTag: capabilities.transparencyTag,
+  inputSchema: capabilities.inputSchema,
+  outputSchema: capabilities.outputSchema,
+  outputFieldReliability: capabilities.outputFieldReliability,
+};
+
+type ReadinessRow = Pick<typeof capabilities.$inferSelect, keyof typeof READINESS_COLUMNS>;
+
+/** The verdict, from what the database holds for one slug. Reads nothing. */
+function assessReadiness(
+  slug: string,
+  row: ReadinessRow | undefined,
+  testSuiteCount: number,
+  limitationCount: number,
+): ReadinessCheck {
   const deactivated = getDeactivatedCapabilities();
   const isDeactivated = deactivated.has(slug);
 
   const hasExecutor = !!getExecutor(slug);
-
-  const db = handle ?? getDb();
-
-  const [row] = await db
-    .select({
-      isActive: capabilities.isActive,
-      avgLatencyMs: capabilities.avgLatencyMs,
-      transparencyTag: capabilities.transparencyTag,
-      inputSchema: capabilities.inputSchema,
-      outputSchema: capabilities.outputSchema,
-      outputFieldReliability: capabilities.outputFieldReliability,
-    })
-    .from(capabilities)
-    .where(eq(capabilities.slug, slug))
-    .limit(1);
 
   const hasDbRow = !!row;
   const isActive = row?.isActive ?? false;
@@ -144,15 +181,6 @@ export async function checkReadiness(slug: string, handle?: Database): Promise<R
   const hasTransparency = !!row?.transparencyTag;
   const hasInputSchema = hasProperties(row?.inputSchema);
   const hasOutputSchema = hasProperties(row?.outputSchema);
-
-  let testSuiteCount = 0;
-  if (hasDbRow) {
-    const suites = await db
-      .select({ id: testSuites.id })
-      .from(testSuites)
-      .where(eq(testSuites.capabilitySlug, slug));
-    testSuiteCount = suites.length;
-  }
 
   // DEC-20260423-B: reliability coverage + limitations presence
   const reliabilityRaw = row?.outputFieldReliability as Record<string, string> | null | undefined;
@@ -167,19 +195,6 @@ export async function checkReadiness(slug: string, handle?: Database): Promise<R
     && reliabilityKeys.length > 0
     && reliabilityMissingFields.length === 0;
 
-  let limitationCount = 0;
-  if (hasDbRow) {
-    const lims = await db
-      .select({ id: capabilityLimitations.id })
-      .from(capabilityLimitations)
-      .where(
-        and(
-          eq(capabilityLimitations.capabilitySlug, slug),
-          eq(capabilityLimitations.active, true),
-        ),
-      );
-    limitationCount = lims.length;
-  }
   const hasLimitations = limitationCount > 0;
 
   const issues: string[] = [];
@@ -221,7 +236,7 @@ export async function checkReadiness(slug: string, handle?: Database): Promise<R
     (BLOCKING_GATE_FIELDS.limitations ? hasLimitations : true) &&
     !isDeactivated;
 
-  const result: ReadinessCheck = {
+  return {
     slug,
     ready,
     deactivated: isDeactivated,
@@ -244,9 +259,6 @@ export async function checkReadiness(slug: string, handle?: Database): Promise<R
     },
     issues,
   };
-
-  if (!handle) setCache(slug, result);
-  return result;
 }
 
 export async function isReady(slug: string): Promise<boolean> {
@@ -254,6 +266,7 @@ export async function isReady(slug: string): Promise<boolean> {
   return check.ready;
 }
 
+/** checkReadiness for every capability, from a few queries instead of three each. */
 export async function checkAllReadiness(): Promise<Map<string, ReadinessCheck>> {
   const db = getDb();
 
@@ -270,8 +283,42 @@ export async function checkAllReadiness(): Promise<Map<string, ReadinessCheck>> 
   }
 
   const results = new Map<string, ReadinessCheck>();
+  const unchecked: string[] = [];
   for (const slug of [...allSlugs].sort()) {
-    results.set(slug, await checkReadiness(slug));
+    const cached = getCached(slug);
+    // Set here even when unchecked, so the map keeps slug order.
+    results.set(slug, cached!);
+    if (!cached) unchecked.push(slug);
+  }
+  if (unchecked.length === 0) return results;
+
+  // Read for all capabilities at once: most of them are unchecked together.
+  const [capRows, suiteCounts, limitationCounts] = await Promise.all([
+    db.select({ slug: capabilities.slug, ...READINESS_COLUMNS }).from(capabilities),
+    db
+      .select({ slug: testSuites.capabilitySlug, n: count() })
+      .from(testSuites)
+      .groupBy(testSuites.capabilitySlug),
+    db
+      .select({ slug: capabilityLimitations.capabilitySlug, n: count() })
+      .from(capabilityLimitations)
+      .where(eq(capabilityLimitations.active, true))
+      .groupBy(capabilityLimitations.capabilitySlug),
+  ]);
+  const rows = new Map(capRows.map((r) => [r.slug, r]));
+  const suites = new Map(suiteCounts.map((r) => [r.slug, r.n]));
+  const limitations = new Map(limitationCounts.map((r) => [r.slug, r.n]));
+
+  for (const slug of unchecked) {
+    const row = rows.get(slug);
+    const check = assessReadiness(
+      slug,
+      row,
+      row ? (suites.get(slug) ?? 0) : 0,
+      row ? (limitations.get(slug) ?? 0) : 0,
+    );
+    setCache(slug, check);
+    results.set(slug, check);
   }
 
   return results;
