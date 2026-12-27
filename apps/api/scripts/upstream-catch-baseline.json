@@ -476,12 +476,6 @@
       "line": 227
     },
     {
-      "file": "apps/api/src/capabilities/openapi-validate.ts",
-      "fingerprint": "08570200a651824c5a2984f93a1e645b1a6747b3837a39130732870267182b65",
-      "count": 1,
-      "line": 23
-    },
-    {
       "file": "apps/api/src/capabilities/package-docs.ts",
       "fingerprint": "442299372a150c465e2d9d5c583bd9f3d2a373148e7b3d5294e74f6ea0e00c4a",
       "count": 1,
