@@ -7,6 +7,8 @@ import { httpUnavailable, UpstreamUnavailableError } from "../lib/upstream-resul
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { logWarn } from "../lib/log.js";
 import { toFetchUrl } from "../lib/target-input.js";
+import { HEADINGS, livePage, openTags, textOf } from "./lib/html-tags.js";
+import { blockContent } from "./lib/strip-tags.js";
 
 const ROBOTS = "robots.txt";
 
@@ -29,9 +31,15 @@ registerCapability("seo-audit", async (input: CapabilityInput) => {
 
   const checks: Record<string, unknown> = {};
 
+  const live = livePage(html);
+  const tags = openTags(live, "meta", "img", "link", "a");
+  const named = (name: string) => tags.filter((t) => t.name === name);
+  /** The first non-empty content of a meta tag with this name or property. */
+  const metaContent = (attribute: string, key: string) =>
+    named("meta").find((t) => t.attr(attribute)?.toLowerCase() === key && t.attr("content"))?.attr("content") ?? null;
+
   // Title tag
-  const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  const title = titleMatch ? titleMatch[1].trim() : null;
+  const title = blockContent(live.html, "title")?.trim() || null;
   checks.title = {
     present: !!title,
     value: title,
@@ -40,9 +48,7 @@ registerCapability("seo-audit", async (input: CapabilityInput) => {
   };
 
   // Meta description
-  const descMatch = html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)/i)
-    ?? html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*name=["']description["']/i);
-  const desc = descMatch ? descMatch[1].trim() : null;
+  const desc = metaContent("name", "description");
   checks.meta_description = {
     present: !!desc,
     value: desc,
@@ -50,34 +56,31 @@ registerCapability("seo-audit", async (input: CapabilityInput) => {
     optimal: desc ? desc.length >= 120 && desc.length <= 160 : false,
   };
 
-  // H1 structure
-  const h1Matches = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/gi) ?? [];
-  const h1Texts = h1Matches.map((m) => m.replace(/<[^>]+>/g, "").trim());
+  // H1 structure and heading hierarchy
+  const headingTags = openTags(live, ...HEADINGS);
+  const headings = headingTags.map((t) => ({ level: Number(t.name[1]), text: textOf(t.inner()) }));
+  const h1Texts = headings.filter((h) => h.level === 1).map((h) => h.text);
   checks.h1 = { count: h1Texts.length, values: h1Texts, optimal: h1Texts.length === 1 };
+  checks.heading_hierarchy = {
+    count: headings.length,
+    structure: headings.slice(0, 20).map((h) => ({ level: h.level, text: h.text.slice(0, 100) })),
+  };
 
-  // Heading hierarchy
-  const headings: Array<{ level: number; text: string }> = [];
-  const headingRegex = /<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi;
-  let hMatch: RegExpExecArray | null;
-  while ((hMatch = headingRegex.exec(html)) !== null) {
-    headings.push({ level: Number(hMatch[1]), text: hMatch[2].replace(/<[^>]+>/g, "").trim().slice(0, 100) });
-  }
-  checks.heading_hierarchy = { count: headings.length, structure: headings.slice(0, 20) };
-
-  // Image alt tags
-  const imgMatches = html.match(/<img[^>]*>/gi) ?? [];
-  const imgWithAlt = imgMatches.filter((m) => /alt=["'][^"']+/i.test(m)).length;
-  const imgWithoutAlt = imgMatches.length - imgWithAlt;
-  checks.images = { total: imgMatches.length, with_alt: imgWithAlt, without_alt: imgWithoutAlt };
+  // Image alt tags. alt="" is the correct way to mark a decorative image.
+  const images = named("img");
+  const imgWithAlt = images.filter((t) => t.attr("alt") !== undefined).length;
+  const imgWithoutAlt = images.length - imgWithAlt;
+  checks.images = { total: images.length, with_alt: imgWithAlt, without_alt: imgWithoutAlt };
 
   // Canonical URL
-  const canonicalMatch = html.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)/i);
-  checks.canonical = { present: !!canonicalMatch, url: canonicalMatch?.[1] ?? null };
+  const canonical = named("link")
+    .find((t) => t.attr("rel")?.toLowerCase().split(/\s+/).includes("canonical") && t.attr("href"))?.attr("href") ?? null;
+  checks.canonical = { present: !!canonical, url: canonical };
 
   // Open Graph tags
-  const ogTitle = html.match(/<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']+)/i);
-  const ogDesc = html.match(/<meta[^>]*property=["']og:description["'][^>]*content=["']([^"']+)/i);
-  const ogImage = html.match(/<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']+)/i);
+  const ogTitle = metaContent("property", "og:title");
+  const ogDesc = metaContent("property", "og:description");
+  const ogImage = metaContent("property", "og:image");
   checks.open_graph = {
     title: !!ogTitle, description: !!ogDesc, image: !!ogImage,
     complete: !!(ogTitle && ogDesc && ogImage),
@@ -89,13 +92,12 @@ registerCapability("seo-audit", async (input: CapabilityInput) => {
 
   // Internal vs external links
   const domain = new URL(fullUrl).hostname;
-  const linkRegex = /<a[^>]*href=["']([^"'#]+)/gi;
   let internal = 0, external = 0;
-  let linkMatch: RegExpExecArray | null;
-  while ((linkMatch = linkRegex.exec(html)) !== null) {
-    // An href that does not parse as a URL is skipped.
-    if (!URL.canParse(linkMatch[1], fullUrl)) continue;
-    const linkUrl = new URL(linkMatch[1], fullUrl);
+  for (const anchor of named("a")) {
+    const href = anchor.attr("href");
+    // "#x" only points inside this page; an href that does not parse as a URL is skipped.
+    if (!href || href.startsWith("#") || !URL.canParse(href, fullUrl)) continue;
+    const linkUrl = new URL(href, fullUrl);
     if (linkUrl.hostname === domain) internal++;
     else external++;
   }

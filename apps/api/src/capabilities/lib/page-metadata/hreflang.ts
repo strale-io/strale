@@ -2,8 +2,8 @@
  * The language and region alternates a page states in its link tags. States
  * facts about the tags only: the alternates are not fetched.
  */
-import { parseFragment } from "parse5";
-import { tagAttributes, tagEnd } from "../../../lib/company-enrich/structured-metadata.js";
+import { tagAttributes } from "../../../lib/company-enrich/structured-metadata.js";
+import { decoded, eachTag } from "../html-tags.js";
 import type { Reading } from "./breaks.js";
 import type { PageText } from "./head-values.js";
 import { ISO_15924, ISO_3166_1, ISO_639_1 } from "./language-codes.js";
@@ -11,6 +11,7 @@ import { ISO_15924, ISO_3166_1, ISO_639_1 } from "./language-codes.js";
 /** Most hreflang tags read, and most alternates returned. */
 export const HREFLANG_TAG_LIMIT = 5_000;
 export const ALTERNATE_LIMIT = 500;
+/** eachTag's default. */
 const TAG_LENGTH_LIMIT = 8 * 1024;
 export const ADDRESS_LIMIT = 2_048;
 const CODE_LIMIT = 100;
@@ -64,39 +65,6 @@ function comparable(address: string | null, base?: string): string | null {
   const url = new URL(address, base);
   url.hash = "";
   return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
-}
-
-/** An attribute's value as a browser reads it, every kind of character reference included. */
-function decoded(value: string): string {
-  if (!value.includes("&")) return value.trim();
-  const [element] = parseFragment(`<i a="${value.replaceAll('"', "&quot;")}">`).childNodes;
-  return (element && "attrs" in element ? element.attrs[0]?.value ?? value : value).trim();
-}
-
-/** Runs `visit` on each opening tag. A tag that does not end within the limit goes to `skipped`. */
-function* eachTag(
-  { html, lower }: PageText,
-  name: string,
-  visit: (tag: string, start: number) => boolean | void,
-  skipped: (start: number) => void = () => {},
-): Reading<void> {
-  yield;
-  let cursor = 0;
-  for (let count = 1; ; count++) {
-    if (count % 200 === 0) yield;
-    const start = lower.indexOf(name, cursor);
-    if (start < 0) return;
-    cursor = start + name.length;
-    if (!/[\s/>]/.test(lower[cursor] ?? "")) continue;
-    const end = tagEnd(html, start, TAG_LENGTH_LIMIT);
-    if (end < 0) {
-      cursor = start + TAG_LENGTH_LIMIT;
-      skipped(start);
-      continue;
-    }
-    cursor = end + 1;
-    if (visit(html.slice(start, end + 1), start) === true) return;
-  }
 }
 
 const relOf = (attributes: Map<string, string>) => (attributes.get("rel") ?? "").toLowerCase().split(/\s+/);

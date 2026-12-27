@@ -536,12 +536,6 @@
       "line": 78
     },
     {
-      "file": "apps/api/src/capabilities/privacy-policy-analyze.ts",
-      "fingerprint": "d6a5b153810e93c7e32accaed80918aa782cf7ab74aa72c74f549f0f7634a741",
-      "count": 1,
-      "line": 48
-    },
-    {
       "file": "apps/api/src/capabilities/product-reviews-extract.ts",
       "fingerprint": "204d9f399fec94587285417898f5fa30f2e428964942947793a28d3c06d0b80c",
       "count": 1,
@@ -624,12 +618,6 @@
       "fingerprint": "b85465469f6ea6e9dc13f436f2a36476b8755c6d9a64b61ea70ae511293e62aa",
       "count": 1,
       "line": 78
-    },
-    {
-      "file": "apps/api/src/capabilities/terms-of-service-extract.ts",
-      "fingerprint": "d6a5b153810e93c7e32accaed80918aa782cf7ab74aa72c74f549f0f7634a741",
-      "count": 1,
-      "line": 47
     },
     {
       "file": "apps/api/src/capabilities/tron-address-validate.ts",
