@@ -9,8 +9,8 @@
  * AND the over-capture bug lib/llm-json.ts's docstring warns about (the
  * regex runs to the LAST `}` in the string). translate accepts unbounded
  * input text (no length cap in the executor), so a long source text can
- * plausibly produce a long-enough translation to exceed the 2000-token
- * output budget.
+ * plausibly produce a long-enough translation to exceed the output
+ * budget (2000 tokens then, 4000 since 2026-12-27).
  *
  * Mocking pattern follows web-extract-truncation.test.ts: mock
  * @anthropic-ai/sdk directly (translate makes no other network calls).
@@ -43,7 +43,7 @@ describe("translate output-truncation handling", () => {
 
   const exec = () => getDirectExecutor("translate")!;
 
-  it("requests a 2000 max_tokens budget", async () => {
+  it("requests a 4000 max_tokens budget", async () => {
     messagesCreate.mockResolvedValueOnce({
       stop_reason: "end_turn",
       content: [{ type: "text", text: '{"translated_text":"hej","source_language":"English","target_language":"Swedish","confidence":"high"}' }],
@@ -52,7 +52,7 @@ describe("translate output-truncation handling", () => {
     await exec()({ text: "hello", target_language: "Swedish" });
 
     expect(messagesCreate).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ max_tokens: 2000 }),
+      expect.objectContaining({ max_tokens: 4000 }),
       expect.objectContaining({ maxRetries: 0, timeout: expect.any(Number) }),
     );
   });
