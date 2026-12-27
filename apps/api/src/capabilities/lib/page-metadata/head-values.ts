@@ -8,9 +8,12 @@
  * head-values.test.ts keeps the old expressions and compares the two on
  * generated pages.
  *
- * Quirks kept on purpose: a value ends at either quote character, attributes
- * must be quoted, tags inside comments are read, and a tag's region ends at
- * its first ">" even inside a quoted value.
+ * Two quirks were corrected: a value ends at its own quote (not at either
+ * quote character), and unquoted values are read.
+ *
+ * Quirks kept on purpose: tags inside comments are read, spaces around "="
+ * hide a value, and a tag's region ends at its first ">" even inside a quoted
+ * value.
  */
 import type { Reading } from "./breaks.js";
 import { asciiLowerCase } from "../../../lib/company-enrich/structured-metadata.js";
@@ -60,18 +63,40 @@ export function resolveUrl(href: string, base: string): string {
   return URL.canParse(href, base) ? new URL(href, base).href : href;
 }
 
-/** Position of the next quote of either kind, or -1. Stops at the first one. */
-function nextQuote(text: string, from: number): number {
-  const quote = /["']/g;
-  quote.lastIndex = from;
-  return quote.exec(text)?.index ?? -1;
+/** An attribute in a tag's region: a quoted value is consumed, so nothing is found inside it. */
+const ATTRIBUTE = /(?<=[\s"'/])([^\s"'>/=]+)(?:(\s*=\s*)(?:"[^"]*"|'[^']*'|(["'])|([^\s"'>][^\s>]*)))?/g;
+
+/** The attributes of a region written without quotes, directly after "=". */
+function* unquotedIn(region: string): Generator<{ name: string; at: number; from: number; end: number }> {
+  for (const match of region.matchAll(ATTRIBUTE)) {
+    const [whole, name, equals, unclosed, value] = match;
+    // The region stops inside a quoted value: the rest of it is that value.
+    if (unclosed) return;
+    if (equals !== "=" || value === undefined) continue;
+    const end = match.index + whole.length;
+    yield { name: name!.toLowerCase(), at: match.index, from: end - value.length, end };
+  }
 }
 
-/** The value starting at `from`, up to either quote or the end of the page. */
-function valueAt(html: string, from: number): string {
-  const end = nextQuote(html, from);
-  return html.slice(from, end < 0 ? html.length : end);
+/** A value's place: from its first character to the quote or space that ends it, -1 when the quote never closes. */
+interface Value { at: number; from: number; end: number }
+
+/** The values of `attribute` written in [start, end), quoted or not, in order. */
+function valuesIn(html: string, lower: string, start: number, end: number, attribute: string): Value[] {
+  const region = lower.slice(start, end);
+  const values: Value[] = [];
+  for (const match of region.matchAll(new RegExp(`${attribute}=(["'])`, "g"))) {
+    const from = start + match.index + match[0].length;
+    const quote = match[1]!;
+    if (from < html.length && html[from] !== quote) values.push({ at: start + match.index, from, end: html.indexOf(quote, from) });
+  }
+  for (const found of unquotedIn(region)) {
+    if (found.name.endsWith(attribute)) values.push({ at: start + found.at, from: start + found.from, end: start + found.end });
+  }
+  return values.sort((a, b) => a.at - b.at);
 }
+
+const textAt = (html: string, { from, end }: Value) => html.slice(from, end < 0 ? html.length : end);
 
 /** Regions read, or keys found, between two places where the reading can pause. */
 const PAUSE_EVERY = 500;
@@ -122,18 +147,26 @@ function* readKeyedValues(
   const keyFirst = new Map<string, string>();
   const valueFirst = new Map<string, string>();
   const wanted = new Set(fields.values());
-  const valueStart = new RegExp(`${valueAttribute}=["']`, "g");
   // The lookahead leaves the value unread, so keys written inside one another are all seen.
-  const keyStart = new RegExp(`(${keyAttributes})=["'](?=([^"'>]{1,24})["'])`, "g");
+  const keyStart = new RegExp(`(${keyAttributes})=(["'])(?=([^"'>]{1,24})\\2)`, "g");
+  const keyName = new RegExp(`(?:${keyAttributes})$`);
 
   /** Every wanted key of the page, in order. A key never holds a ">", so none crosses the end of a tag. */
   const allKeys: Array<{ field: string; start: number; end: number }> = [];
   let matched = 0;
   for (const match of lower.matchAll(keyStart)) {
     if (++matched % PAUSE_EVERY === 0) yield;
-    const field = fields.get(`${match[1]}|${match[2]}`);
-    if (field) allKeys.push({ field, start: match.index, end: match.index + match[0].length + match[2]!.length + 1 });
+    const field = fields.get(`${match[1]}|${match[3]}`);
+    if (field) allKeys.push({ field, start: match.index, end: match.index + match[0].length + match[3]!.length + 1 });
   }
+  yield* eachRegion(lower, tag, (start, end) => {
+    for (const found of unquotedIn(lower.slice(start, end))) {
+      const attribute = keyName.exec(found.name)?.[0];
+      const field = attribute && fields.get(`${attribute}|${lower.slice(start + found.from, start + found.end)}`);
+      if (field) allKeys.push({ field, start: start + found.at, end: start + found.end });
+    }
+  });
+  allKeys.sort((a, b) => a.start - b.start);
   if (allKeys.length === 0) return { keyFirst, valueFirst };
 
   /** First end and last start of every wanted key in a stretch of the page. */
@@ -149,23 +182,17 @@ function* readKeyedValues(
   };
 
   yield* eachRegion(lower, tag, (start, end) => {
-    const values: Array<{ at: number; from: number }> = [];
-    for (const match of lower.slice(start, end).matchAll(valueStart)) {
-      const at = start + match.index;
-      const from = at + match[0].length;
-      const first = html[from];
-      if (first !== undefined && first !== '"' && first !== "'") values.push({ at, from });
-    }
+    const values = valuesIn(html, lower, start, end, valueAttribute);
     const last = values.at(-1);
     if (!last) return;
     const keys = keysIn(start, end);
     for (const [field, key] of keys) {
-      if (!keyFirst.has(field) && key.firstEnd <= last.at) keyFirst.set(field, valueAt(html, last.from));
+      if (!keyFirst.has(field) && key.firstEnd <= last.at) keyFirst.set(field, textAt(html, last));
     }
 
     // The value came first. The last one may run past this tag's first ">".
-    const lastEnd = nextQuote(html, last.from);
-    if (lastEnd >= end) {
+    const lastEnd = last.end;
+    if (lastEnd > end) {
       const close = lower.indexOf(">", lastEnd + 1);
       for (const field of keysIn(lastEnd + 1, close < 0 ? lower.length : close).keys()) {
         if (!valueFirst.has(field)) valueFirst.set(field, html.slice(last.from, lastEnd));
@@ -174,7 +201,7 @@ function* readKeyedValues(
     for (const [field, key] of keys) {
       if (valueFirst.has(field)) continue;
       for (let i = values.length - 1; i >= 0; i--) {
-        const valueEnd = nextQuote(html, values[i]!.from);
+        const valueEnd = values[i]!.end;
         if (valueEnd >= 0 && valueEnd < key.lastStart) {
           valueFirst.set(field, html.slice(values[i]!.from, valueEnd));
           break;
@@ -196,13 +223,9 @@ function readTitle({ html, lower }: PageText): string | null {
 function* readLanguage({ html, lower }: PageText): Reading<string | null> {
   let language: string | null = null;
   yield* eachRegion(lower, "<html", (start, end) => {
-    let from = -1;
-    for (const match of lower.slice(start, end).matchAll(/lang=["']/g)) {
-      const at = start + match.index + match[0].length;
-      if (html[at] !== undefined && html[at] !== '"' && html[at] !== "'") from = at;
-    }
-    if (from < 0) return;
-    language = valueAt(html, from);
+    const value = valuesIn(html, lower, start, end, "lang").at(-1);
+    if (!value) return;
+    language = textAt(html, value);
     return true;
   });
   return language;
@@ -213,20 +236,31 @@ function* readFeeds({ html, lower }: PageText, base: string, limitsReached: stri
   let cut = false;
   yield* eachRegion(lower, "<link", (start, end, closed) => {
     if (!closed) return;
-    const type = [...lower.slice(start, end).matchAll(/type=["']application\/(?:rss|atom)\+xml["']/g)].at(-1);
-    if (!type) return;
+    const region = lower.slice(start, end);
+    const quoted = [...region.matchAll(/type=(["'])application\/(rss|atom)\+xml\1/g)].at(-1);
+    const bare = [...unquotedIn(region)]
+      .filter((a) => a.name.endsWith("type") && /^application\/(?:rss|atom)\+xml$/.test(region.slice(a.from, a.end))).at(-1);
+    if (!quoted && !bare) return;
     const tag = html.slice(start, end + 1);
-    const href = tag.match(/href=["']([^"']+)/i);
+    // As written: "ATOM" has always been reported as rss.
+    const type = bare && (!quoted || bare.at > quoted.index)
+      ? tag.slice(bare.from, bare.end)
+      : tag.slice(quoted!.index, quoted!.index + quoted![0].length);
+    const first = (name: string) => {
+      const value = valuesIn(html, lower, start, end, name)[0];
+      return value && tag.slice(value.from - start, value.end < 0 || value.end > end ? tag.length : value.end - start);
+    };
+    const href = first("href");
     if (!href) return;
     if (feeds.length === FEED_LIMIT) {
       limitsReached.push(`feeds: only the first ${FEED_LIMIT} are returned.`);
       return true;
     }
-    const title = tag.match(/title=["']([^"']+)/i)?.[1];
-    const url = resolveUrl(href[1]!, base);
+    const title = first("title");
+    const url = resolveUrl(href, base);
     if (url.length > VALUE_LIMIT || (title ?? "").length > VALUE_LIMIT) cut = true;
     feeds.push({
-      type: tag.slice(type.index, type.index + type[0].length).includes("atom") ? "atom" : "rss",
+      type: type.includes("atom") ? "atom" : "rss",
       url: url.slice(0, VALUE_LIMIT),
       title: title === undefined ? null : decodeEntities(title.slice(0, VALUE_LIMIT)),
     });
@@ -282,7 +316,7 @@ export function* jsonLdTexts({ html, lower }: PageText): Generator<string> {
     const open = lower.indexOf(">", start);
     if (open < 0) return;
     cursor = open + 1;
-    if (!/type=["']application\/ld\+json["']/.test(lower.slice(start, open))) continue;
+    if (!/type=(?:(["'])application\/ld\+json\1|application\/ld\+json(?![^\s>]))/.test(lower.slice(start, open))) continue;
     const close = lower.indexOf("</script>", open + 1);
     if (close < 0) return;
     yield html.slice(open + 1, close);

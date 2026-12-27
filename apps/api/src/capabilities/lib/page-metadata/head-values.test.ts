@@ -58,6 +58,20 @@ function oldJsonLdTexts(html: string): string[] {
   return [...html.matchAll(regex)].map((m) => m[1]!);
 }
 
+// ── Where the answers differ from the old reader's, on purpose ───────────────
+// 1. A quoted value ends at its own quote, not at either quote character:
+//    "Petter's shop" was returned as "Petter".
+// 2. A value written without quotes is read; it was returned as missing.
+/** True when the page holds either case, so the two readers need not agree. */
+function correctedCase(html: string): boolean {
+  const attribute = "(?:name|property|rel|content|href|lang|type|title)=";
+  if (new RegExp(`${attribute}(?![\\s"'>])`, "i").test(html)) return true;
+  return [...html.matchAll(new RegExp(`${attribute}(["'])`, "gi"))].some((match) => {
+    const ending = /["']/.exec(html.slice(match.index + match[0].length));
+    return ending !== null && ending[0] !== match[1];
+  });
+}
+
 /** Small seeded generator, so a failure can be repeated. */
 function random(seed: number): () => number {
   return () => {
@@ -83,13 +97,15 @@ const PIECES = [
 ];
 
 describe("the long-standing fields", () => {
-  it("equal the old reader's on 100,000 generated pages", { timeout: 120_000 }, () => {
+  it("equal the old reader's on the generated pages without those two cases", { timeout: 120_000 }, () => {
     const next = random(20261224);
-    let withValue = 0;
-    for (let i = 0; i < 100_000; i++) {
+    let [withValue, compared] = [0, 0];
+    for (let i = 0; i < 200_000; i++) {
       const length = 2 + Math.floor(next() * 28);
       let html = "";
       for (let j = 0; j < length; j++) html += PIECES[Math.floor(next() * PIECES.length)] + (next() < 0.4 ? " " : "");
+      if (correctedCase(html)) continue;
+      compared += 1;
       const expected = oldReader(html, BASE);
       const actual = readHeadValues(pageText(html), BASE, []);
       if (JSON.stringify(actual) !== JSON.stringify(expected)) expect({ html, ...actual }).toEqual({ html, ...expected });
@@ -98,6 +114,7 @@ describe("the long-standing fields", () => {
       if (expected.description || expected.og.title || expected.canonical_url || expected.favicon || expected.feeds.length) withValue += 1;
     }
     // The comparison means nothing if the generated pages rarely hold a value.
+    expect(compared).toBeGreaterThan(60_000);
     expect(withValue).toBeGreaterThan(5_000);
   });
 
@@ -106,11 +123,27 @@ describe("the long-standing fields", () => {
     ["value first", '<meta content="A page" name="description">'],
     ["value first with a > inside", '<meta content="a > b" property="og:title"><meta property="og:title" content="">'],
     ["commented out", '<!-- <meta name="description" content="Old"> -->'],
-    ["cut at an apostrophe", '<meta name="description" content="It\'s here">'],
     ["canonical with href first", '<link href="https://example.com/" rel="canonical">'],
     ["unclosed value", '<meta name="description" content="runs on'],
   ])("equal the old reader's: %s", (_name, html) => {
     expect(readHeadValues(pageText(html), BASE, [])).toEqual(oldReader(html, BASE));
+  });
+});
+
+describe("the two corrected quirks", () => {
+  it.each([
+    ["an apostrophe inside double quotes", `<meta name="description" content="Petter's shop">`, "Petter's shop", "Petter"],
+    ["value first", `<meta content='The "best"' name=description>`, 'The "best"', null],
+    ["unquoted", `<meta name=description content=Shop>`, "Shop", null],
+  ])("%s", (_name, html, now, before) => {
+    expect(readHeadValues(pageText(html), BASE, []).description).toBe(now);
+    expect(oldReader(html, BASE).description).toBe(before);
+  });
+
+  it("does not take an attribute written inside a quoted value for an unquoted one", () => {
+    const html = `<link rel="canonical" href="/go?x=1 href=/evil"><meta name="description" content="see content=no">`;
+    const values = readHeadValues(pageText(html), BASE, []);
+    expect([values.canonical_url, values.description]).toEqual(["/go?x=1 href=/evil", "see content=no"]);
   });
 });
 
@@ -143,6 +176,8 @@ describe("limits", () => {
     ["names with no value", '<meta name="description" '],
     ["value and name pairs in one tag", 'content="a" name="robots" '],
     ["link tags", '<link rel="icon" '],
+    ["unquoted values that never end", "content=a"],
+    ["unquoted names inside one another", "name=x/"],
   ])("reads 2 MiB of %s in well under a second", (_name, piece) => {
     const page = `<meta ${piece.repeat(Math.ceil((2 * 1024 * 1024) / piece.length))}`;
     const started = performance.now();
