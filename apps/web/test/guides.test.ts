@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
-import { GROUPS, indexGroups, loadGuides, parseBlocks, renderInline, resolveGuide, resolveTokens, guidesForCountry, type Block, type Guide } from "../src/lib/guides.ts";
+import { GROUPS, indexGroups, loadGuides, parseBlocks, publishedGuides, renderInline, resolveGuide, resolveTokens, guidesForCountry, type Block, type Guide } from "../src/lib/guides.ts";
 import { FOLDED, OLD_GUIDES, OLD_LEARN, PRUNED, guideRedirects } from "../src/content/guide-fates.ts";
 import { COUNTRY_BY_PREFIX } from "../src/content/countries.ts";
 import { loadPreview } from "../src/lib/load-preview.ts";
@@ -71,6 +71,29 @@ test("a token that names a tool the catalogue lacks, or a free tool priced, fail
   assert.throws(() => resolveTokens("{{price:iban-validate}}", d, "t"), /free tool/);
   assert.match(resolveTokens("{{cost:iban-validate}} {{price:vat-validate}}", d, "t"), /^free €0\.02$/);
   assert.throws(() => resolveTokens("{{fact:nope}}", d, "t"), /unknown fact/);
+});
+
+test("while a tool is paused, guides that need it are left out, the rest lose its row, and all of them resolve", () => {
+  const d = previewData();
+  const live = (...paused: string[]) => ({ ...d, mode: "live" as const, capabilities: d.capabilities.filter((c) => !paused.includes(c.slug)) });
+  assert.equal(publishedGuides(live()).length, guides.length);
+  for (const tool of new Set(guides.flatMap((g) => g.tools))) {
+    const published = publishedGuides(live(tool));
+    for (const g of guides) if (g.tools[0] === tool) assert.ok(!published.includes(g), `${g.slug} needs ${tool}`);
+    for (const g of published) assert.deepEqual(resolveGuide(g, live(tool)).toolRows.map((r) => r.slug), g.tools.filter((s) => s !== tool), `${g.slug} without ${tool}`);
+  }
+  // The DOI guide only recommends paper-details; it stays. Its own tool, or one its code calls, takes a guide down.
+  const has = (slug: string, paused: string) => publishedGuides(live(paused)).some((g) => g.slug === slug);
+  assert.ok(has("doi-lookup-api", "paper-details"));
+  assert.ok(!has("doi-lookup-api", "doi-resolve"));
+  assert.ok(!has("aml-screening-agent-workflow", "adverse-media-check"));
+});
+
+test("a guide that names a tool that does not exist still fails a live build", () => {
+  const g = { ...guides[0], tools: [...guides[0].tools, "no-such-tool"] };
+  const d = { ...previewData(), mode: "live" as const };
+  assert.deepEqual(publishedGuides(d, [g]), [g]);
+  assert.throws(() => resolveGuide(g, d), /tool "no-such-tool" is not a visible tool/);
 });
 
 test("every tool a guide names, and every /tools/ link in its text, is a tool the site builds a page for", () => {

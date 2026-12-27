@@ -165,6 +165,20 @@ export function failingJobs(data) {
   return data.jobs;
 }
 
+/** The newest finished Cloudflare Pages build of the website. Pages reports a build as a check run on
+ * the commit main was at, both for a merge and for the daily rebuild, and only some commits have one.
+ * Its "in progress" runs are never completed, so only finished ones count. Null: none found. */
+export async function websiteBuild(github, repo) {
+  const { data: commits } = await github.rest.repos.listCommits({ ...repo, sha: 'main', per_page: 40, request: { timeout: 10_000 } });
+  for (const { sha } of commits) {
+    const { data } = await github.rest.checks.listForRef({ ...repo, ref: sha, check_name: 'Cloudflare Pages', filter: 'all', per_page: 100, request: { timeout: 10_000 } });
+    const [newest] = data.check_runs.filter((r) => ['success', 'failure', 'timed_out'].includes(r.conclusion))
+      .sort((x, y) => y.started_at.localeCompare(x.started_at));
+    if (newest) return { ok: newest.conclusion === 'success', sha, url: newest.details_url };
+  }
+  return null;
+}
+
 export async function production(github, context, read = json, options = {}) {
   const now = options.now ?? new Date();
   const knownFailures = validateKnownFailures(options.knownFailures ?? loadKnownFailures(now), now);
@@ -176,6 +190,11 @@ export async function production(github, context, read = json, options = {}) {
     const health = await read('https://api.strale.io/health');
     signals.push({ id: 'http-health', ok: health.status === 'ok' });
   } catch { signals.push({ id: 'http-health', ok: false }); }
+  try {
+    const build = await websiteBuild(github, context.repo);
+    if (build) signals.push({ id: 'website-build', ok: build.ok,
+      detail: `The newest website build (commit ${build.sha}) ${build.ok ? 'succeeded' : 'failed, so strale.io shows an older version and no website change goes live until a build succeeds'}. Build log: ${build.url}` });
+  } catch (error) { console.warn(`Website build not checked: ${error.message}`); }
   try {
     const jobs = failingJobs(await read('https://api.strale.io/health/jobs'));
     signals.push({ id: 'job-inventory', ok: true }, ...jobs);
@@ -208,7 +227,7 @@ export async function production(github, context, read = json, options = {}) {
     if (!signal.ok && !active) unacknowledged.push(signal.id);
     return {
       ...signal, blocksRun: !active, label: 'production-watch', run: context.runId, threshold: 2,
-      body: `${signal.id}: ${signal.ok ? 'fresh' : 'unavailable or stale'}. Check /health and /health/jobs.`,
+      body: signal.detail ?? `${signal.id}: ${signal.ok ? 'fresh' : 'unavailable or stale'}. Check /health and /health/jobs.`,
     };
   });
   const red = await report(github, context.repo, reported);

@@ -10,7 +10,9 @@
 //   {{name:slug}}    the tool's name
 //   {{fact:free_limit|retention_days|pii_days|free_tools}}   platform facts (free_tools: linked names)
 //
-// A token for a tool the catalogue does not list fails the build, naming the guide.
+// A token for a tool that does not exist fails the build, naming the guide. A tool that exists but is
+// paused does not: a guide that cannot work without it is left out until it returns
+// (publishedGuides), and any other guide only loses its row in the tools table.
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
@@ -18,6 +20,7 @@ import { REPO_ROOT, tools as allTools } from "./site-data.ts";
 import { FREE_TIER_MONTHLY_LIMIT } from "./code-facts.ts";
 import { formatEur } from "./format.ts";
 import { escapeHtml } from "./highlight.ts";
+import { pausedSlugs } from "./off-sale.ts";
 import type { SiteData } from "./types.ts";
 
 export const GUIDES_DIR = resolve(REPO_ROOT, "apps/web/src/data/guides");
@@ -210,6 +213,21 @@ export function guidesForCountry(iso: string, guides: Guide[] = loadGuides()): G
   return guides.filter((g) => g.countries.includes(iso));
 }
 
+/** Whether a guide only works with this tool: its main tool, one a {{token}} names, or one its code calls. */
+function needs(g: Guide, tool: string): boolean {
+  if (g.tools[0] === tool) return true;
+  const text = JSON.stringify([g.summary, g.steps, g.sections]);
+  if ([...text.matchAll(TOKEN)].some((m) => m[1] !== "fact" && m[2] === tool)) return true;
+  const inCode = new RegExp(`(?<![\\w-])${tool}(?![\\w-])`);
+  return g.tools.includes(tool) && g.sections.some((s) => s.blocks.some((b) => b.kind === "code" && b.panels.some((p) => inCode.test(p.code))));
+}
+
+/** The guides to build now: all of them, except those that need a tool that is paused. */
+export function publishedGuides(d: SiteData, guides: Guide[] = loadGuides()): Guide[] {
+  const paused = [...pausedSlugs(d).tools];
+  return guides.filter((g) => !paused.some((t) => needs(g, t)));
+}
+
 // ---------- resolving tokens against the catalogue ----------
 
 export interface ToolRow {
@@ -284,7 +302,8 @@ export function resolveGuide(g: Guide, d: SiteData): ResolvedGuide {
   const where = `guide "${g.slug}"`;
   const f = (s: string) => resolveTokens(s, d, where);
   const bySlug = new Map(allTools(d).map((t) => [t.slug, t]));
-  const toolRows = g.tools.map((slug) => {
+  const paused = pausedSlugs(d).tools;
+  const toolRows = g.tools.filter((slug) => !paused.has(slug)).map((slug) => {
     const t = bySlug.get(slug);
     if (!t) throw new Error(`${where}: tool "${slug}" is not a visible tool in the catalogue`);
     return { slug, name: t.name, free: t.free, priceCents: t.price_cents };

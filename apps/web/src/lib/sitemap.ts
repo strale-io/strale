@@ -5,8 +5,8 @@
 // and the sitemap lists nothing. Every page also carries a noindex meta in that mode (Base.astro).
 import { tools } from "./site-data.ts";
 import { countryRows } from "./company-data.ts";
-import { USE_CASES } from "../content/use-cases.ts";
-import { loadGuides } from "./guides.ts";
+import { publishedUseCases } from "../content/use-cases.ts";
+import { publishedGuides } from "./guides.ts";
 import type { SiteData } from "./types.ts";
 
 /** Hand-written pages that are built and indexable. Each is src/pages/<path>.astro (or <path>/index.astro). */
@@ -27,8 +27,8 @@ export function pagePaths(d: SiteData): string[] {
     ...tools(d).map((t) => `/tools/${t.slug}`),
     ...d.solutions.map((s) => `/solutions/${s.slug}`),
     ...countryRows(d).map((c) => `/company-data/${c.path}`),
-    ...USE_CASES.map((u) => `/use-cases/${u.slug}`),
-    ...loadGuides().map((g) => `/guides/${g.slug}`),
+    ...publishedUseCases(d).map((u) => `/use-cases/${u.slug}`),
+    ...publishedGuides(d).map((g) => `/guides/${g.slug}`),
   ].sort();
   return [...STATIC_PATHS, ...generated];
 }

@@ -228,6 +228,25 @@ test('an acknowledgement covers only its exact job id', async () => {
   );
 });
 
+test('a failed website build alarms on the second run, a commit without a build is passed over, and the next good build closes it', async () => {
+  const { github, issues } = fakeGithub();
+  const run = (conclusion, started_at) => ({ conclusion, started_at, details_url: 'https://dash.example/build' });
+  const builds = { [a]: [], [b]: [run('success', '2026-12-27T10:00:00Z'), run('failure', '2026-12-27T18:31:45Z'), run(null, '2026-12-27T18:32:00Z')] };
+  github.rest.repos = { listCommits: async () => ({ data: [{ sha: a }, { sha: b }] }) };
+  github.rest.checks = { listForRef: async ({ ref, check_name }) => {
+    assert.equal(check_name, 'Cloudflare Pages');
+    return { data: { check_runs: builds[ref] } };
+  } };
+  const read = productionRead();
+  await production(github, { repo: {}, runId: 1 }, read, knownFailureOptions([]));
+  await assert.rejects(production(github, { repo: {}, runId: 2 }, read, knownFailureOptions([])), /website-build/);
+  const issue = issues.find((i) => i.title === '[production-watch] website-build');
+  assert.match(issue.body, new RegExp(`commit ${b}.*https://dash.example/build`, 's'));
+  builds[a] = [run('success', '2026-12-27T18:56:46Z')];
+  await production(github, { repo: {}, runId: 3 }, read, knownFailureOptions([]));
+  assert.equal(issue.state, 'closed');
+});
+
 test('a failing issue listing alarms once as job-inventory instead of resetting itself', async () => {
   const { github, issues } = fakeGithub();
   const listing = github.paginate;

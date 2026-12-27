@@ -6,6 +6,7 @@ on:
 permissions:
   contents: read
   issues: write
+  checks: read
 concurrency:
   group: production-watch
   cancel-in-progress: false
