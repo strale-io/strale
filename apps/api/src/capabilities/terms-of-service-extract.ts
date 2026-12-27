@@ -27,6 +27,8 @@ const TOS_PATHS = [
 // "tos" and "legal" only as whole words ("photos", "custos"); "terms" also at
 // either end of one ("termsconditions", "generalterms"), but not in "midterms".
 const TERMS_WORD = /^(?:tos|legal(?:es|notice)?|mentionslegales)$|^terms|(?<!mid)terms$/;
+// "For legal teams" is not a link to the terms; "Legal" and "Legal notice" are.
+const LEGAL_ASIDE = /^(?!legal(?: \w+)?$)(?!.*(?:terms|\btos\b)).*\blegal\b/i;
 const hasTermsWord = (value: string) => value.toLowerCase().split(/[^\p{L}\p{N}]+/u).some((word) => TERMS_WORD.test(word));
 
 /** Try to find a ToS page by checking common paths and scanning the page for links. */
@@ -42,7 +44,7 @@ async function findTosPage(baseUrl: string): Promise<{ url: string; text: string
   // sentence that mentions terms is usually about something else).
   const [foundLinks = []] = policyLinks(mainHtml, baseUrl,
     (where) => hasTermsWord(where),
-    (_where, text) => text.length <= 40 && hasTermsWord(text));
+    (_where, text) => text.length <= 40 && hasTermsWord(text) && !LEGAL_ASIDE.test(text));
 
   // Try found links first (most likely to be the actual ToS page)
   for (const fullUrl of foundLinks) {

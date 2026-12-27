@@ -237,28 +237,28 @@ describe("terms-of-service-extract: the address before the link's text", () => {
     expect(await follows(`<a href=/customers/acme>${OTHERS[2]![1]}</a>`)).toBe("https://site.test/terms");
   });
 
+  it.each([["For legal teams", "https://site.test/terms"], ["Legal", "https://site.test/p/17"], ["Legal notice", "https://site.test/p/17"]])(
+    "with the link text %j alone reads %s",
+    async (text, expected) => {
+      expect(await follows(`<a href=/p/17>${text}</a>`)).toBe(expected);
+    },
+  );
+
   it("takes the site's own link, found by text, over a partner's address", async () => {
     expect(await follows(`<a href=https://partner.example/terms>Partner</a><a href=/p/17>Terms</a>`))
       .toBe("https://site.test/p/17");
   });
 });
 
-describe("privacy-policy-analyze: the address that is the policy", () => {
-  const long = `<p>${"clause ".repeat(100)}</p>`;
-  const follows = async (...hrefs: string[]) => {
-    serve = (url) => (url === "https://group.test/" ? hrefs.map((h) => `<a href="${h}">x</a>`).join("") : long);
-    return (await run("privacy-policy-analyze", { url: "https://group.test/" })).source_url as string;
-  };
-
-  it.each(["https://legal.group.test/privacy", "/privacy.html", "/legal/privacy-policy-eu", "/de/datenschutz/"])(
-    "takes %s over an earlier address that only contains the word",
-    async (policy) => {
-      expect(await follows("/privacy-center-login", policy)).toBe(new URL(policy, "https://group.test/").href);
-    },
-  );
-
-  it("goes by page order among addresses that only contain the word", async () => {
-    expect(await follows("/privacy-center-login", "/about-privacy-matters")).toBe("https://group.test/privacy-center-login");
+describe("privacy-policy-analyze: page order", () => {
+  it.each([
+    ["/privacy-notice", "/careers/candidate-privacy-policy"],
+    ["/privacy-statement", "/applicant-privacy-policy"],
+    ["/datenschutzerklaerung", "/karriere/datenschutz"],
+    ["/privacy-notice", "/blog/new-privacy-policy-rules"],
+  ])("takes %s over the later %s", async (policy, later) => {
+    serve = (url) => (url === "https://group.test/" ? `<a href=${policy}>x</a><a href=${later}>x</a>` : `<p>${"clause ".repeat(100)}</p>`);
+    expect((await run("privacy-policy-analyze", { url: "https://group.test/" })).source_url).toBe(`https://group.test${policy}`);
   });
 });
 
