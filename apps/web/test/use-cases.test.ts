@@ -65,8 +65,16 @@ test("a bundled check missing from a live catalogue fails the build, naming the 
 
 test("a published-example field the tool does not publish fails the build", () => {
   const d = previewData();
-  const capabilities = d.capabilities.map((c) => (c.slug === "academic-paper-search" ? { ...c, output_schema: { ...c.output_schema, example: { query: "x" } } } : c));
-  assert.throws(() => resolveUseCases({ ...d, capabilities }), /"academic-paper-search"'s published example has no papers, returned/);
+  const capabilities = d.capabilities.map((c) => (c.slug === "paper-details" ? { ...c, output_schema: { ...c.output_schema, example: { title: "x" } } } : c));
+  // Every step has an illustrative output today, so give one a list of published fields for this test.
+  const step = USE_CASES.flatMap((u) => u.steps).find((s) => s.slug === "paper-details")!;
+  const { output } = step;
+  try {
+    Object.assign(step, { output: undefined, fields: ["title", "venue", "authors"] });
+    assert.throws(() => resolveUseCases({ ...d, capabilities }), /"paper-details"'s published example has no venue, authors/);
+  } finally {
+    Object.assign(step, { output, fields: undefined });
+  }
 });
 
 test("an illustrative field the tool's schema does not have fails the build", () => {

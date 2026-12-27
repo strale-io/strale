@@ -54,7 +54,7 @@ export const toolPages: Partial<Record<string, ToolPage>> = {
       "Citation count is Crossref's, not a consensus figure": { title: "Citation counts depend on the source", text: "referenced_by_count uses Crossref’s count or DataCite’s citationCount when supplied. It can be null, and counts from different indexes need not agree. This lookup does not return citing works.", workaround: "Keep registration_agency alongside the count. Use the source’s own record to check its coverage before comparing figures." },
     },
     guide: { href: "/guides/doi-lookup-api", label: "Look up DOI metadata and handle missing fields" },
-    nextTools: [{ slug: "academic-paper-search", label: "Search for a publication when you do not have its DOI" }],
+    nextTools: [{ slug: "paper-details", label: "Get a paper’s open-access status, topics and institutions from its DOI" }],
   },
   "header-security-check": {
     title: "HTTP Security Headers API — check presence and missing headers",
