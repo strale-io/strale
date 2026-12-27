@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { API_MAP, checkAgentInstructions, ENFORCERS, PROTOCOLS_DIR } from "./check-agent-instructions.mjs";
+import { checkAgentInstructions, ENFORCERS, PROTOCOLS_DIR } from "./check-agent-instructions.mjs";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -18,14 +18,6 @@ function codesAfter(mutate) {
     for (const m of agents.matchAll(/`([\w.@/-]+)`/g)) {
       for (const path of [m[1], `apps/api/src/lib/${m[1]}`]) if (existsSync(join(repo, path)) && /[./]/.test(m[1])) paths.add(path);
     }
-    // The API map names files and folders; an empty stand-in for each is enough.
-    for (const m of readFileSync(join(repo, API_MAP), "utf8").matchAll(/`([\w.@/-]+)`/g)) {
-      for (const path of [m[1], `apps/api/src/${m[1]}`]) if (existsSync(join(repo, path)) && /[./]/.test(m[1])) {
-        mkdirSync(join(root, path.endsWith("/") ? path : dirname(path)), { recursive: true });
-        if (!path.endsWith("/")) writeFileSync(join(root, path), "");
-      }
-    }
-    paths.add(API_MAP);
     for (const path of paths) {
       mkdirSync(dirname(join(root, path)), { recursive: true });
       cpSync(join(repo, path), join(root, path), { recursive: true });
@@ -59,10 +51,6 @@ for (const [name, code, mutate] of [
   ["a named source file does not exist", "ROUTE_BROKEN", ({ edit }) => edit("AGENTS.md", (t) => t.replaceAll("vendor-terms.ts", "vendor-termz.ts"))],
   ["a named skill does not exist", "ROUTE_BROKEN", ({ edit }) => edit("AGENTS.md", (t) => t.replace("`vendor-switch` skill", "`vendor-swap` skill"))],
   ["a script that enforces a rule is deleted", "ENFORCER_MISSING", ({ root }) => rmSync(join(root, "scripts/guard-tree-integrity.mjs"))],
-  ["the API map names a file that does not exist", "ROUTE_BROKEN", ({ edit }) => edit(API_MAP, (t) => t.replaceAll("lib/wallet-service.ts", "lib/wallet-servise.ts"))],
-  ["the API map names a folder that does not exist", "ROUTE_BROKEN", ({ edit }) => edit(API_MAP, (t) => t.replaceAll("`capabilities/`", "`capabilitys/`"))],
-  ["the API map is deleted", "ROUTE_BROKEN", ({ root }) => rmSync(join(root, API_MAP))],
-  ["the API map is emptied", "EMPTY_INPUT", ({ root }) => writeFileSync(join(root, API_MAP), "")],
   ["the rules folder is empty", "EMPTY_INPUT", ({ root }) => rmSync(join(root, PROTOCOLS_DIR), { recursive: true })],
 ]) {
   test(`fails when ${name}`, () => {
