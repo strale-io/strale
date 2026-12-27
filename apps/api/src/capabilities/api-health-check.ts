@@ -1,4 +1,7 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
+import { ErrorList, MAX_LISTED } from "../lib/error-list.js";
+import { compileSchema, type Finding, type SchemaCheck } from "../lib/json-schema-check.js";
+import { withTimeLimit } from "../lib/time-limit.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { discardBody, safeFetch, unfollowedRedirect, type HopRequest } from "../lib/safe-fetch.js";
 import { toFetchUrl } from "../lib/target-input.js";
@@ -17,7 +20,9 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   const method = readMethod(input.method);
   const body = input.body;
   const expectedStatus = (input.expected_status as number) ?? undefined;
-  const expectedSchema = (input.expected_schema as Record<string, unknown>) ?? undefined;
+  const expectedSchema = input.expected_schema === "" ? undefined : input.expected_schema ?? undefined;
+  // Read now, so that a schema that cannot be applied costs the endpoint no call.
+  const checkBody = expectedSchema === undefined ? null : withTimeLimit(() => compileSchema(expectedSchema, "expected_schema"), uncheckable);
   const timeoutRaw = input.timeout ?? 10000;
   if (typeof timeoutRaw !== "number" || !Number.isFinite(timeoutRaw) || timeoutRaw < 100 || timeoutRaw > 30000) {
     throw inputRefusal(
@@ -160,8 +165,8 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   // Basic schema validation if provided
   let schemaValid: boolean | null = null;
   let schemaErrors: string[] = [];
-  if (expectedSchema && typeof responseBody === "object" && responseBody !== null) {
-    const result = basicSchemaCheck(responseBody, expectedSchema);
+  if (checkBody && typeof responseBody === "object" && responseBody !== null) {
+    const result = schemaCheck(responseBody, checkBody);
     schemaValid = result.valid;
     schemaErrors = result.errors;
   }
@@ -185,7 +190,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
         redirects_to: redirectsTo,
         note: "The endpoint redirects to another address, and the body was not sent on. is_healthy is about the redirect only."
           + (sameTarget(redirectsTo, fullUrl) ? "" : " To check that address, send it as 'url'.")
-          + (expectedSchema && schemaValid === null ? " The answer was not checked against 'expected_schema'." : ""),
+          + (checkBody && schemaValid === null ? " The answer was not checked against 'expected_schema'." : ""),
       }),
     },
     provenance: { source: "http-request", fetched_at: new Date().toISOString() },
@@ -205,37 +210,23 @@ function sameTarget(a: string, b: string): boolean {
   return x.href === y.href;
 }
 
-function basicSchemaCheck(data: unknown, schema: Record<string, unknown>): { valid: boolean; errors: string[] } {
-  const errors: string[] = [];
+const uncheckable = () => inputRefusal("'expected_schema' must be a schema that can be checked in one call.", "expected_schema", "Send 'expected_schema' with simpler patterns, without repeats inside repeats, or with less nesting.");
 
-  if (schema.type) {
-    const actualType = Array.isArray(data) ? "array" : typeof data;
-    if (actualType !== schema.type) {
-      errors.push(`Expected type ${schema.type}, got ${actualType}`);
-    }
-  }
+function schemaCheck(data: unknown, check: SchemaCheck): { valid: boolean; errors: string[] } {
+  const found = new ErrorList();
+  const errors = withTimeLimit(() => {
+    // ErrorList counts and caps; this tool gives each finding as one sentence.
+    check(data, (f) => found.add(f.path, () => sentence(f)));
+    return found.listed.map((e) => e.message);
+  }, uncheckable);
+  if (found.count > MAX_LISTED) errors.push(`Lists the first ${MAX_LISTED} of ${found.count} errors.`);
+  return { valid: found.count === 0, errors };
+}
 
-  if (schema.required && Array.isArray(schema.required) && typeof data === "object" && data !== null) {
-    for (const key of schema.required) {
-      if (!(key as string in (data as Record<string, unknown>))) {
-        errors.push(`Missing required field: ${key}`);
-      }
-    }
-  }
-
-  if (schema.properties && typeof data === "object" && data !== null) {
-    for (const [key, propSchema] of Object.entries(schema.properties as Record<string, Record<string, unknown>>)) {
-      if (key in (data as Record<string, unknown>)) {
-        const val = (data as Record<string, unknown>)[key];
-        if (propSchema.type) {
-          const actualType = Array.isArray(val) ? "array" : val === null ? "null" : typeof val;
-          if (actualType !== propSchema.type) {
-            errors.push(`Field '${key}': expected ${propSchema.type}, got ${actualType}`);
-          }
-        }
-      }
-    }
-  }
-
-  return { valid: errors.length === 0, errors };
+function sentence(f: Finding): string {
+  const field = f.path.slice(2);
+  if (f.keyword === "required") return `Missing required field: ${field}`;
+  if (f.keyword !== "type") return field ? `Field '${field}': ${f.message()}` : f.message();
+  const actual = f.received() === "integer" ? "number" : f.received();
+  return field ? `Field '${field}': expected ${f.expected()}, got ${actual}` : `Expected type ${f.expected()}, got ${actual}`;
 }
