@@ -307,7 +307,9 @@ test("the record page shows the real execution status, not a fixed Completed", a
   const { resultLabel } = await import("../src/lib/audit-record.ts");
   const { metaDescription } = await import("../src/lib/format.ts");
   assert.deepEqual(resultLabel(true, "completed"), { text: "Completed", ok: true });
-  assert.deepEqual(resultLabel(false, "completed"), { text: "All steps completed", ok: true });
+  assert.deepEqual(resultLabel(false, "completed", { steps_recorded: 3, steps_completed: 3 }), { text: "All steps completed", ok: true });
+  assert.deepEqual(resultLabel(false, "completed", { steps_recorded: 3, steps_completed: 2 }), { text: "Partly completed: 2 of 3 steps", ok: false });
+  assert.deepEqual(resultLabel(false, "completed", { steps_recorded: null, steps_completed: null }), { text: "Step results not available", ok: false });
   assert.deepEqual(resultLabel(true, "failed"), { text: "Failed", ok: false });
   assert.equal(resultLabel(true, null).ok, false, "no status recorded claims nothing");
   const page = readFileSync(resolve(repo, "apps/web/src/scripts/audit.ts"), "utf8");

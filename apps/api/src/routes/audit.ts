@@ -69,6 +69,10 @@ interface AuditStep {
   // audit_trail.steps[].latencyMs when present; OMITTED entirely when not,
   // rather than synthesised.
   latency_ms?: number;
+  // Bundles only: what the stored trail says this step did in this run.
+  // Omitted when the row holds no step results, and for single tools, whose
+  // result is the transaction status.
+  status?: "completed" | "failed" | "skipped" | "unavailable";
   schema_valid: boolean;
 }
 
@@ -80,10 +84,16 @@ interface AuditRecord {
   timestamp_start: string;
   timestamp_end: string;
   latency_s: number;
-  sources_checked: number;
+  // Null for a bundle whose step results are not stored: nothing is known.
+  sources_checked: number | null;
   ai_involvement: string;
   ai_steps_count: number;
   total_steps: number;
+  // Bundles only. The transaction row says "completed" when any step worked,
+  // so these say how many did. Null when the row holds no step results
+  // (x402 runs, content removed after 90 days) and for single tools.
+  steps_recorded: number | null;
+  steps_completed: number | null;
   jurisdiction: string;
   processing_location: string;
   schema_validated: boolean;
@@ -235,6 +245,23 @@ export function extractStoredStepLatencies(
   return out;
 }
 
+const STEP_STATUSES = ["completed", "failed", "skipped", "unavailable"] as const;
+type StepStatus = (typeof STEP_STATUSES)[number];
+
+/** Each step's result as the bundle run stored it, or null when none is stored. */
+export function extractStoredStepStatuses(auditTrail: unknown): Map<string, StepStatus> | null {
+  const steps = (auditTrail as { steps?: unknown } | null | undefined)?.steps;
+  if (!Array.isArray(steps) || steps.length === 0) return null;
+  const out = new Map<string, StepStatus>();
+  for (const s of steps as Partial<StoredSolutionStep>[]) {
+    if (typeof s?.capabilitySlug !== "string") return null;
+    const status = STEP_STATUSES.find((known) => known === s.status);
+    if (!status) return null;
+    out.set(s.capabilitySlug, status);
+  }
+  return out;
+}
+
 function composeAuditRecord(args: {
   transactionId: string;
   createdAt: Date;
@@ -271,15 +298,17 @@ function composeAuditRecord(args: {
   // synthesised. The hash protects what was stored; what we don't know,
   // we don't fabricate.
   const stepLatencies = extractStoredStepLatencies(auditTrail, latencyMs);
-  const hasStoredTimings = stepLatencies.size > 0;
+  const isBundle = profile.entity_type === "solution";
+  const stepStatuses = isBundle ? extractStoredStepStatuses(auditTrail) : null;
+  const stepsCompleted = stepStatuses
+    ? [...stepStatuses.values()].filter((s) => s === "completed").length
+    : null;
 
   const steps: AuditStep[] = profile.data_sources.map((src, i) => {
     // For solutions: look up by capability slug. For capabilities (single
     // step): the map carries one key, "__single".
-    const slugKey = profile.entity_type === "solution"
-      ? src.source_name ?? src.name
-      : "__single";
-    const storedMs = stepLatencies.get(slugKey);
+    const storedMs = stepLatencies.get(isBundle ? src.slug : "__single");
+    const stepStatus = stepStatuses?.get(src.slug);
 
     const step: AuditStep = {
       step: i + 1,
@@ -292,9 +321,13 @@ function composeAuditRecord(args: {
         "Public API",
       transparency: src.transparency === "algorithmic" ? "algorithmic" : "llm_assisted",
       transparency_description: transparencyDescription(src.transparency),
-      schema_valid: status === "completed" && src.schema_validated,
+      schema_valid:
+        status === "completed" && src.schema_validated && (!isBundle || stepStatus === "completed"),
     };
-    if (typeof storedMs === "number") {
+    if (stepStatus) step.status = stepStatus;
+    // A step that never ran is stored with 0 ms, which is not a measurement.
+    const neverRan = storedMs === 0 && (stepStatus === "skipped" || stepStatus === "unavailable");
+    if (typeof storedMs === "number" && !neverRan) {
       step.latency_ms = storedMs;
     }
     return step;
@@ -305,9 +338,8 @@ function composeAuditRecord(args: {
     .digest("hex")
     .slice(0, 16)}...`;
 
-  const schemaPassed = status === "completed"
-    ? profile.data_sources.filter((s) => s.schema_validated).length
-    : 0;
+  const schemaPassed = steps.filter((s) => s.schema_valid).length;
+  const hasStoredTimings = steps.some((s) => s.latency_ms !== undefined);
 
   // CCO #1: source labelling. "stored" when both jurisdiction and per-step
   // timings come from auditTrail; "derived" when neither does (legacy rows);
@@ -332,16 +364,21 @@ function composeAuditRecord(args: {
     timestamp_start: createdAt.toISOString(),
     timestamp_end: completed.toISOString(),
     latency_s: latencyS,
-    sources_checked: profile.total_steps,
+    sources_checked: isBundle ? stepsCompleted : profile.total_steps,
     ai_involvement: aiInvolvementLabel(profile.ai_involvement, profile.ai_steps_count, profile.total_steps),
     ai_steps_count: profile.ai_steps_count,
     total_steps: profile.total_steps,
+    steps_recorded: stepStatuses?.size ?? null,
+    steps_completed: stepsCompleted,
     // CCO #1: stored values preferred over derived. Stored values come from
     // buildFullAudit/buildInlineAudit at execution time and are hash-protected.
     // The profile fallback covers legacy rows that predate those builders.
     jurisdiction: storedDataJurisdiction ?? profile.jurisdiction,
     processing_location: profile.processing_location,
-    schema_validated: status === "completed" && profile.schema_validated,
+    schema_validated:
+      status === "completed" && profile.schema_validated && (!isBundle ||
+        // The stored count too: a step that failed may have left the bundle since.
+        (schemaPassed === steps.length && stepsCompleted === stepStatuses?.size)),
     schema_steps_passed: schemaPassed,
     input_fingerprint: inputFingerprint,
     compliance_refs: mapComplianceRefs(profile),
@@ -567,10 +604,11 @@ auditRoute.get("/:transactionId", async (c) => {
     const stepRows = await db.execute(sql`
       SELECT BOOL_OR(c.processes_personal_data) AS any_pii,
              COALESCE(ARRAY_AGG(DISTINCT cat) FILTER (WHERE cat IS NOT NULL), '{}'::text[]) AS categories
-      FROM solution_steps ss
+      FROM solutions s
+      JOIN solution_steps ss ON ss.solution_id = s.id
       JOIN capabilities c ON c.slug = ss.capability_slug
       LEFT JOIN UNNEST(COALESCE(c.personal_data_categories, '{}'::text[])) AS cat ON TRUE
-      WHERE ss.solution_slug = ${txn.solutionSlug}
+      WHERE s.slug = ${txn.solutionSlug}
     `);
     const stepData = (Array.isArray(stepRows) ? stepRows : (stepRows as { rows?: unknown[] })?.rows ?? [])[0] as
       | { any_pii: boolean | null; categories: string[] | null }
