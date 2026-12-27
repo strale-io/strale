@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { cbsRegionFilter, readCbsRows } from "./lib/cbs-opendata.js";
+import { cbsMember, cbsRegionFilter, readCbsRows } from "./lib/cbs-opendata.js";
 
 /**
  * Dutch WOZ property tax assessment values via CBS OpenData.
@@ -59,9 +59,9 @@ registerCapability("nl-woz-value", async (input: CapabilityInput) => {
   }
 
   // Fetch WOZ data from CBS dataset 85036NED
-  const allRows = (await readCbsRows("85036NED", { filter: cbsRegionFilter(resolvedCode), timeoutMs: 10000 })).filter(
-    (r) => r.GemiddeldeWOZWaardeVanWoningen_1 != null,
-  );
+  const series = await readCbsRows("85036NED", { filter: cbsRegionFilter(resolvedCode), timeoutMs: 10000 });
+  // All homes; the table also has a series each for owner-occupied and rented homes.
+  const allRows = cbsMember(series, "Eigendom", "T001132").filter((r) => r.GemiddeldeWOZWaardeVanWoningen_1 != null);
   const rows = allRows.slice(0, 10);
 
   if (rows.length === 0) {

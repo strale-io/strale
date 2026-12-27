@@ -1,6 +1,6 @@
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { cbsRegionFilter, readCbsRows } from "./lib/cbs-opendata.js";
+import { cbsMember, cbsRegionFilter, readCbsRows } from "./lib/cbs-opendata.js";
 
 /**
  * Dutch housing stock statistics via CBS OpenData.
@@ -75,7 +75,9 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
   const salePricesUnavailable = prices instanceof UpstreamUnavailableError;
   const housingStockUnavailable = stock instanceof UpstreamUnavailableError;
   const salePrices = prices instanceof UpstreamUnavailableError ? [] : prices.filter((r) => r.GemiddeldeVerkoopprijs_1 != null).slice(0, 5);
-  const housingStock = stock instanceof UpstreamUnavailableError ? [] : stock.filter((r) => r.Woningvoorraad_1 != null).slice(0, 3);
+  const housingStock = stock instanceof UpstreamUnavailableError ? []
+    // Occupied and empty homes together; the table also has a series for each.
+    : cbsMember(stock, "StatusVanBewoning", "T001235").filter((r) => r.TotaleWoningvoorraad_1 != null).slice(0, 3);
 
   if (salePrices.length === 0 && housingStock.length === 0) {
     // A leg that answered non-2xx is an upstream failure, not "no data": never
@@ -116,9 +118,9 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
       housing_stock: stockData
         ? {
             year: parseYear(stockData.Perioden),
-            total_dwellings: stockData.Woningvoorraad_1 != null ? Number(stockData.Woningvoorraad_1) : null,
+            total_dwellings: stockData.TotaleWoningvoorraad_1 != null ? Number(stockData.TotaleWoningvoorraad_1) : null,
             owner_occupied: stockData.Koopwoningen_2 != null ? Number(stockData.Koopwoningen_2) : null,
-            rental: stockData.Huurwoningen_3 != null ? Number(stockData.Huurwoningen_3) : null,
+            rental: stockData.TotaalHuurwoningen_3 != null ? Number(stockData.TotaalHuurwoningen_3) : null,
           }
         : null,
       sale_prices_unavailable: salePricesUnavailable,
