@@ -17,7 +17,8 @@ function data(mode: "live" | "manifests"): SiteData {
   const p = loadPreview(repo);
   return {
     mode, source: "test", loaded_at: "", facts: p.facts, capabilities: p.capabilities,
-    solutions: [{ slug: "kyb-essentials-se", name: "KYB", capabilities: [] }] as any,
+    // invoice-verify-uk is a step of a use case, which is left out while that bundle is not on sale.
+    solutions: ["kyb-essentials-se", "invoice-verify-uk"].map((slug) => ({ slug, name: "KYB", capabilities: [] })) as any,
     x402: p.x402, trust: new Map(), manifests: new Map(), limitations: p.limitations, solutionLimitations: new Map(),
   };
 }

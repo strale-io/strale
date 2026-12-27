@@ -2,7 +2,7 @@
 // Use cases (SITE-STRUCTURE.md page 7): one card per job, each with a one-line
 // description and the tools it uses. The jobs, their tools and their copy are
 // editorial (src/content/use-cases.ts); every tool, price and count is read from
-// the catalogue at build time, and a slug the catalogue lacks fails the build.
+// the catalogue at build time, and a use case whose tool is paused is left out.
 import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
 import artLibrary from "../../assets/illustrations/tool-library.webp";

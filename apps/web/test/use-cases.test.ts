@@ -52,15 +52,45 @@ test("a free tool counts as free in the cost per run", () => {
   for (const s of checking.steps) assert.equal(s.priceCents, free.has(s.slug) ? 0 : d.capabilities.find((c) => c.slug === s.slug)!.price_cents, s.slug);
 });
 
-test("a tool missing from the catalogue fails the build, naming the slug", () => {
+test("a tool missing from the repository's catalogue fails the preview build, naming the slug", () => {
   const d = previewData();
   const gone = { ...d, capabilities: d.capabilities.filter((c) => c.slug !== "google-search") };
   assert.throws(() => resolveUseCases(gone), /tool "google-search" is not a visible tool/);
 });
 
-test("a bundled check missing from a live catalogue fails the build, naming the slug", () => {
-  const live: SiteData = { ...previewData(), mode: "live", source: "test" };
-  assert.throws(() => resolveUseCases(live), /bundled check "(invoice-verify-uk|kyb-complete-uk)" is not in the live catalogue/);
+/** A live catalogue with every tool and the two bundled checks the use cases name, minus the paused ones. */
+function liveData(...paused: string[]): SiteData {
+  const d = previewData();
+  const solutions = ["invoice-verify-uk", "kyb-complete-uk"].map((slug) => ({ slug, name: slug, price_cents: 150, capabilities: ["sanctions-check"] })) as unknown as SiteData["solutions"];
+  return { ...d, mode: "live", source: "test", capabilities: d.capabilities.filter((c) => !paused.includes(c.slug)), solutions: solutions.filter((s) => !paused.includes(s.slug)) };
+}
+const slugs = (d: SiteData) => resolveUseCases(d).map((u) => u.slug);
+
+test("a paused tool leaves out only the use cases that call it, and the site still builds", () => {
+  assert.equal(slugs(liveData()).length, USE_CASES.length);
+  for (const step of new Set(USE_CASES.flatMap((u) => u.steps).filter((s) => !s.bundle).map((s) => s.slug))) {
+    assert.deepEqual(slugs(liveData(step)), USE_CASES.filter((u) => !u.steps.some((s) => s.slug === step)).map((u) => u.slug), step);
+  }
+});
+
+test("a paused bundled check leaves out the use case with that step, and only the one-call offer elsewhere", () => {
+  assert.deepEqual(slugs(liveData("invoice-verify-uk")), USE_CASES.map((u) => u.slug).filter((s) => s !== "invoice-issuer"));
+  const onboarding = resolveUseCases(liveData("kyb-complete-uk")).find((u) => u.slug === "onboarding")!;
+  assert.equal(onboarding.oneCall, null);
+  assert.equal(onboarding.steps.length, 3);
+});
+
+test("a slug that does not exist still fails a live build, naming the slug", () => {
+  const toolStep = USE_CASES[0].steps[0], bundleStep = USE_CASES.flatMap((u) => u.steps).find((s) => s.bundle)!;
+  for (const [step, message] of [[toolStep, /tool "no-such-slug" is not a visible tool/], [bundleStep, /bundled check "no-such-slug" is not in the live catalogue/]] as const) {
+    const { slug } = step;
+    try {
+      step.slug = "no-such-slug";
+      assert.throws(() => resolveUseCases(liveData()), message);
+    } finally {
+      step.slug = slug;
+    }
+  }
 });
 
 test("a published-example field the tool does not publish fails the build", () => {
