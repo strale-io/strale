@@ -3,7 +3,7 @@ const contract = JSON.parse(readFileSync(new URL("../../apps/api/src/lib/job-wat
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { docsOnly, briefsChanged } from './classify.mjs';
-import { waitForDeploy, failingJobs, report, json, production, deploy, validateKnownFailures } from './watch.mjs';
+import { waitForDeploy, failingJobs, report, json, production, deploy, validateKnownFailures, website } from './watch.mjs';
 import { mayRetry, retry } from './retry.mjs';
 import { checkStartup } from './package-probe.mjs';
 
@@ -174,7 +174,7 @@ test('an expired acknowledgement makes production red and is named', async () =>
 });
 
 test('health and inventory signals cannot be acknowledged', () => {
-  for (const id of ['http-health', 'job-inventory']) {
+  for (const id of ['http-health', 'job-inventory', 'website-build']) {
     assert.throws(() => validateKnownFailures([{ ...eeAcknowledgement, id }], acknowledgementNow), /cannot be acknowledged/);
   }
 });
@@ -228,22 +228,32 @@ test('an acknowledgement covers only its exact job id', async () => {
   );
 });
 
-test('a failed website build alarms on the second run, a commit without a build is passed over, and the next good build closes it', async () => {
+test('a failed website build alarms at once, survives a failed reading, and the next good build closes it', async () => {
   const { github, issues } = fakeGithub();
   const run = (conclusion, started_at) => ({ conclusion, started_at, details_url: 'https://dash.example/build' });
+  // Main's newest commit has no build; the one before failed after an earlier success.
   const builds = { [a]: [], [b]: [run('success', '2026-12-27T10:00:00Z'), run('failure', '2026-12-27T18:31:45Z'), run(null, '2026-12-27T18:32:00Z')] };
-  github.rest.repos = { listCommits: async () => ({ data: [{ sha: a }, { sha: b }] }) };
+  let readable = true;
+  github.rest.repos = { listCommits: async () => { if (!readable) throw new Error('HTTP 502'); return { data: [{ sha: a }, { sha: b }] }; } };
   github.rest.checks = { listForRef: async ({ ref, check_name }) => {
     assert.equal(check_name, 'Cloudflare Pages');
     return { data: { check_runs: builds[ref] } };
   } };
-  const read = productionRead();
-  await production(github, { repo: {}, runId: 1 }, read, knownFailureOptions([]));
-  await assert.rejects(production(github, { repo: {}, runId: 2 }, read, knownFailureOptions([])), /website-build/);
+  const watch = (runId) => production(github, { repo: {}, runId }, productionRead(), knownFailureOptions([]));
+  await assert.rejects(website(github, { repo: {}, runId: 1 }), new RegExp(`failed on ${b}`));
   const issue = issues.find((i) => i.title === '[production-watch] website-build');
-  assert.match(issue.body, new RegExp(`commit ${b}.*https://dash.example/build`, 's'));
+  const detail = new RegExp(`commit ${b}.*https://dash.example/build`, 's');
+  assert.match(issue.body, detail);
+  await assert.rejects(watch(2), /website-build/);
+  readable = false;
+  await watch(3);
+  assert.equal(issue.state, 'open');
+  assert.match(issue.body, detail);
+  readable = true;
   builds[a] = [run('success', '2026-12-27T18:56:46Z')];
-  await production(github, { repo: {}, runId: 3 }, read, knownFailureOptions([]));
+  await website(github, { repo: {}, runId: 4 });
+  assert.equal(issue.state, 'closed');
+  await watch(5);
   assert.equal(issue.state, 'closed');
 });
 

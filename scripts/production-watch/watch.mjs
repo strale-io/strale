@@ -15,7 +15,7 @@ export function validateKnownFailures(entries, now = new Date()) {
     const prefix = `Invalid known failure at index ${index}`;
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error(`${prefix}: expected an object`);
     if (typeof entry.id !== 'string' || !JOB_ID.test(entry.id)) throw new Error(`${prefix}: invalid id`);
-    if (entry.id === 'http-health' || entry.id === 'job-inventory') throw new Error(`${prefix}: ${entry.id} cannot be acknowledged`);
+    if (['http-health', 'job-inventory', 'website-build'].includes(entry.id)) throw new Error(`${prefix}: ${entry.id} cannot be acknowledged`);
     if (ids.has(entry.id)) throw new Error(`${prefix}: duplicate id ${entry.id}`);
     if (!Number.isInteger(entry.issue) || entry.issue <= 0) throw new Error(`${prefix}: issue must be a positive integer`);
     if (typeof entry.reason !== 'string' || !entry.reason.trim() || entry.reason.length > 200) throw new Error(`${prefix}: reason must contain 1-200 characters`);
@@ -179,6 +179,17 @@ export async function websiteBuild(github, repo) {
   return null;
 }
 
+/** A finished build that failed is a fact, not a flaky probe, so one reading is enough to alarm. */
+const websiteSignal = (build, run) => ({ label: 'production-watch', id: 'website-build', ok: build.ok, run, threshold: 1,
+  body: `The newest website build (commit ${build.sha}) ${build.ok ? 'succeeded' : 'failed, so strale.io shows an older version and no website change goes live until a build succeeds'}. Build log: ${build.url}` });
+
+/** Runs when Cloudflare Pages reports a build. The scheduled watch reads the same, in case that event is missed. */
+export async function website(github, context) {
+  const build = await websiteBuild(github, context.repo);
+  if (!build) throw new Error('No finished website build found on main');
+  if (await report(github, context.repo, websiteSignal(build, context.runId))) throw new Error(`The website build failed on ${build.sha}`);
+}
+
 export async function production(github, context, read = json, options = {}) {
   const now = options.now ?? new Date();
   const knownFailures = validateKnownFailures(options.knownFailures ?? loadKnownFailures(now), now);
@@ -192,8 +203,7 @@ export async function production(github, context, read = json, options = {}) {
   } catch { signals.push({ id: 'http-health', ok: false }); }
   try {
     const build = await websiteBuild(github, context.repo);
-    if (build) signals.push({ id: 'website-build', ok: build.ok,
-      detail: `The newest website build (commit ${build.sha}) ${build.ok ? 'succeeded' : 'failed, so strale.io shows an older version and no website change goes live until a build succeeds'}. Build log: ${build.url}` });
+    if (build) signals.push(websiteSignal(build, context.runId));
   } catch (error) { console.warn(`Website build not checked: ${error.message}`); }
   try {
     const jobs = failingJobs(await read('https://api.strale.io/health/jobs'));
@@ -202,7 +212,8 @@ export async function production(github, context, read = json, options = {}) {
     const issues = await github.paginate(github.rest.issues.listForRepo, { ...context.repo, state: 'open', creator: 'github-actions[bot]', per_page: 100 });
     for (const issue of issues) {
       const id = /^\[production-watch\] ([a-z][a-z0-9-]+)$/.exec(issue.title)?.[1];
-      if (issue.state === 'open' && id && !signals.some((s) => s.id === id)) signals.push({ id, ok: false });
+      // Only its own reading may change the website alarm: without one it stays as it is.
+      if (issue.state === 'open' && id && id !== 'website-build' && !signals.some((s) => s.id === id)) signals.push({ id, ok: false });
     }
   } catch {
     // The issue listing can fail after the inventory was read and marked ok;
@@ -225,14 +236,15 @@ export async function production(github, context, read = json, options = {}) {
     }
     if (!signal.ok && acknowledgement && !active) expired.push(`${signal.id} (${acknowledgement.expires})`);
     if (!signal.ok && !active) unacknowledged.push(signal.id);
+    if (signal.id === 'website-build') return signal;
     return {
       ...signal, blocksRun: !active, label: 'production-watch', run: context.runId, threshold: 2,
-      body: signal.detail ?? `${signal.id}: ${signal.ok ? 'fresh' : 'unavailable or stale'}. Check /health and /health/jobs.`,
+      body: `${signal.id}: ${signal.ok ? 'fresh' : 'unavailable or stale'}. Check /health and /health/jobs.`,
     };
   });
   const red = await report(github, context.repo, reported);
   if (red) {
     const detail = expired.length ? ` Expired acknowledgement: ${expired.join(', ')}.` : '';
-    throw new Error(`Production probe failed twice consecutively: ${unacknowledged.join(', ')}.${detail}`);
+    throw new Error(`Production probe failed (health and jobs: twice consecutively): ${unacknowledged.join(', ')}.${detail}`);
   }
 }

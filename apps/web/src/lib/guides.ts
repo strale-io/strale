@@ -218,14 +218,18 @@ function needs(g: Guide, tool: string): boolean {
   if (g.tools[0] === tool) return true;
   const text = JSON.stringify([g.summary, g.steps, g.sections]);
   if ([...text.matchAll(TOKEN)].some((m) => m[1] !== "fact" && m[2] === tool)) return true;
-  const inCode = new RegExp(`(?<![\\w-])${tool}(?![\\w-])`);
-  return g.tools.includes(tool) && g.sections.some((s) => s.blocks.some((b) => b.kind === "code" && b.panels.some((p) => inCode.test(p.code))));
+  return g.tools.includes(tool) && codeNames(g, tool);
 }
 
-/** The guides to build now: all of them, except those that need a tool that is paused. */
+function codeNames(g: Guide, slug: string): boolean {
+  const name = new RegExp(`(?<![\\w-])${slug}(?![\\w-])`);
+  return g.sections.some((s) => s.blocks.some((b) => b.kind === "code" && b.panels.some((p) => name.test(p.code))));
+}
+
+/** The guides to build now: all of them, except those that need a tool, or call a bundled check, that is paused. */
 export function publishedGuides(d: SiteData, guides: Guide[] = loadGuides()): Guide[] {
-  const paused = [...pausedSlugs(d).tools];
-  return guides.filter((g) => !paused.some((t) => needs(g, t)));
+  const paused = pausedSlugs(d);
+  return guides.filter((g) => ![...paused.tools].some((t) => needs(g, t)) && ![...paused.bundles].some((b) => codeNames(g, b)));
 }
 
 // ---------- resolving tokens against the catalogue ----------

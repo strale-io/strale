@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
 import { GROUPS, indexGroups, loadGuides, parseBlocks, publishedGuides, renderInline, resolveGuide, resolveTokens, guidesForCountry, type Block, type Guide } from "../src/lib/guides.ts";
+import { knownBundles } from "../src/lib/off-sale.ts";
 import { FOLDED, OLD_GUIDES, OLD_LEARN, PRUNED, guideRedirects } from "../src/content/guide-fates.ts";
 import { COUNTRY_BY_PREFIX } from "../src/content/countries.ts";
 import { loadPreview } from "../src/lib/load-preview.ts";
@@ -75,7 +76,8 @@ test("a token that names a tool the catalogue lacks, or a free tool priced, fail
 
 test("while a tool is paused, guides that need it are left out, the rest lose its row, and all of them resolve", () => {
   const d = previewData();
-  const live = (...paused: string[]) => ({ ...d, mode: "live" as const, capabilities: d.capabilities.filter((c) => !paused.includes(c.slug)) });
+  const bundles = knownBundles().map((slug) => ({ slug })) as unknown as typeof d.solutions;
+  const live = (...paused: string[]) => ({ ...d, mode: "live" as const, capabilities: d.capabilities.filter((c) => !paused.includes(c.slug)), solutions: bundles.filter((s) => !paused.includes(s.slug)) });
   assert.equal(publishedGuides(live()).length, guides.length);
   for (const tool of new Set(guides.flatMap((g) => g.tools))) {
     const published = publishedGuides(live(tool));
@@ -87,6 +89,9 @@ test("while a tool is paused, guides that need it are left out, the rest lose it
   assert.ok(has("doi-lookup-api", "paper-details"));
   assert.ok(!has("doi-lookup-api", "doi-resolve"));
   assert.ok(!has("aml-screening-agent-workflow", "adverse-media-check"));
+  // So does a bundled check its code calls.
+  assert.ok(!has("multi-step-due-diligence-agent", "kyb-complete-uk"));
+  assert.equal(publishedGuides(live("kyb-complete-uk")).length, guides.length - 1);
 });
 
 test("a guide that names a tool that does not exist still fails a live build", () => {
