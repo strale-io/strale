@@ -34,7 +34,9 @@
  * `IF NOT EXISTS` / `WHERE` for idempotency, register it in `BLOCKS`
  * below, declare its run policy in `src/startup-migrations/run-policy.ts`
  * ("every_boot" unless it provably qualifies as "once"), ledger it
- * (`npm run migrations:check -- --update`), ship a
+ * (`npm run migrations:check -- --update`, then name it by hand in
+ * `known_overlaps` for each column it prints), add it to the pinned block list
+ * AND the pinned highest number in `startup-migrations.test.ts`, ship a
  * regression test that asserts both shape (the SQL
  * has the idempotency markers) and behaviour (a second invocation
  * with the same input is a no-op).

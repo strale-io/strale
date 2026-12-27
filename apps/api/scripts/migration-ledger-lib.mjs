@@ -411,6 +411,17 @@ function computeFileBlocks(root, file) {
 }
 
 /**
+ * The ledger file's own text form. The file keeps every non-ASCII character as
+ * a \\uXXXX escape, so plain JSON.stringify would rewrite lines of blocks that
+ * did not change.
+ */
+export function serializeLedger(ledger) {
+  const json = JSON.stringify(ledger, null, 2)
+    .replace(/[^\x00-\x7f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+  return `${json}\n`;
+}
+
+/**
  * The full check: a block whose hash differs from its ledger row (edited
  * without a new block id), a block with no ledger row, a ledger row whose
  * block no longer exists in the file, and two blocks whose columns_written

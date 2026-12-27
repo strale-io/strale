@@ -11,7 +11,7 @@
 //
 // Usage:
 //   node apps/api/scripts/check-migration-ledger.mjs [--json]
-//   node apps/api/scripts/check-migration-ledger.mjs --update   (append rows for new blocks only; never rewrites an existing row; never touches known_overlaps)
+//   node apps/api/scripts/check-migration-ledger.mjs --update   (append rows for new blocks only; never rewrites an existing row; never touches known_overlaps; prints what is still to do by hand)
 //
 // Wired at the repo root as `npm run migrations:check` (mirrors models:check).
 import { writeFileSync } from "node:fs";
@@ -25,6 +25,7 @@ import {
   LEDGER_PATH,
   loadLedger,
   repoRootFrom,
+  serializeLedger,
   SOURCE_PATH,
 } from "./migration-ledger-lib.mjs";
 
@@ -55,7 +56,7 @@ function runUpdate(root) {
     added.push(row);
   }
 
-  writeFileSync(resolve(root, LEDGER_PATH), `${JSON.stringify(ledger, null, 2)}\n`, "utf8");
+  writeFileSync(resolve(root, LEDGER_PATH), serializeLedger(ledger), "utf8");
   return added;
 }
 
@@ -72,6 +73,12 @@ if (isDirectInvocation(import.meta.url)) {
       console.log(`${LEDGER_PATH}: no new blocks to add`);
     } else {
       console.log(`${LEDGER_PATH}: added ${added.length} block${added.length === 1 ? "" : "s"}: ${added.map((b) => `${b.id} (${b.function})`).join(", ")}`);
+    }
+    // What --update leaves to a person: overlaps to judge, unregistered blocks.
+    const left = checkLedger(root).findings;
+    if (!json && left.length > 0) {
+      console.log("still to do:");
+      for (const f of left) console.log(`  ${f.code} ${f.block}: ${f.detail}`);
     }
     process.exit(0);
   }
