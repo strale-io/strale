@@ -412,7 +412,7 @@ function computeFileBlocks(root, file) {
 
 /**
  * The ledger file's own text form. The file keeps every non-ASCII character as
- * a \\uXXXX escape, so plain JSON.stringify would rewrite lines of blocks that
+ * a \uXXXX escape, so plain JSON.stringify would rewrite lines of blocks that
  * did not change.
  */
 export function serializeLedger(ledger) {

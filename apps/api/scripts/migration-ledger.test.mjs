@@ -388,7 +388,7 @@ test("--update writes the real ledger back byte for byte when no block is new", 
   const root = repoRootFrom(import.meta.url);
   const onDisk = readFileSync(join(root, LEDGER_PATH), "utf8").replace(/\r\n/g, "\n");
   assert.ok(/\\u[0-9a-f]{4}/.test(onDisk), "the ledger holds escaped characters");
-  assert.equal(serializeLedger(loadLedger(root)), onDisk);
+  assert.equal(serializeLedger(loadLedger(root)), onDisk, "a hand edit is not in the file's own form: npm run migrations:check -- --update rewrites it");
 });
 
 test("--update accepts an uncommitted appended block beyond HEAD's source length", () => {

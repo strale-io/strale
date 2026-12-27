@@ -74,11 +74,15 @@ if (isDirectInvocation(import.meta.url)) {
     } else {
       console.log(`${LEDGER_PATH}: added ${added.length} block${added.length === 1 ? "" : "s"}: ${added.map((b) => `${b.id} (${b.function})`).join(", ")}`);
     }
-    // What --update leaves to a person: overlaps to judge, unregistered blocks.
+    // What --update leaves to a person. The check cannot see a block that is
+    // missing from BLOCKS, so that step is always named after an addition.
     const left = checkLedger(root).findings;
-    if (!json && left.length > 0) {
+    if (!json && (added.length > 0 || left.length > 0)) {
       console.log("still to do:");
       for (const f of left) console.log(`  ${f.code} ${f.block}: ${f.detail}`);
+      if (added.length > 0) {
+        console.log("  Not checked here: each new block must be in BLOCKS (src/lib/startup-migrations.ts), or it never runs. The other places are in that file's header.");
+      }
     }
     process.exit(0);
   }
