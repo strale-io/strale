@@ -578,7 +578,6 @@ const FISCAL_YEAR_DATA: Record<string, FiscalYearInfo> = {
   },
 };
 
-// ISO 3166-1 alpha-2 to common name mapping for the lookup
 registerCapability("financial-year-dates", async (input: CapabilityInput) => {
   let rawCountry =
     (input.country_code as string) ??
