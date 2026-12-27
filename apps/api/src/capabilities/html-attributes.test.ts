@@ -206,8 +206,59 @@ describe("terms-of-service-extract: links it must still follow", () => {
     expect(await follows(href, text)).toBe(new URL(href, "https://site.test/").href);
   });
 
+  it.each(["/mentions-legales", "/legalnotice"])("%s", async (href) => {
+    expect(await follows(href, "x")).toBe(`https://site.test${href}`);
+  });
+
   it.each(["/determstrings", "/midterms-results", "/photos"])("not %s", async (href) => {
     expect(await follows(href, "x")).toBe("https://site.test/terms");
+  });
+});
+
+describe("terms-of-service-extract: the address before the link's text", () => {
+  const long = `<p>${"clause ".repeat(100)}</p>`;
+  const follows = async (home: string) => {
+    serve = (url) => (url === "https://site.test/" ? home : long);
+    return (await run("terms-of-service-extract")).source_url as string;
+  };
+  const OTHERS = [
+    ["/blog/db", "We compare three in terms of speed and price"],
+    ["/solutions/law-firms", "For legal teams"],
+    ["/customers/acme", "How Acme's legal department saves 10 hours a week"],
+    ["/loans", "Flexible loan terms from 3.9%"],
+  ];
+
+  it.each(OTHERS)("takes the footer's link over %s", async (href, text) => {
+    expect(await follows(`<a href=${href}>${text}</a><footer><a href=/terms-of-service>Terms</a></footer>`))
+      .toBe("https://site.test/terms-of-service");
+  });
+
+  it("does not go by a long link text when no address matches", async () => {
+    expect(await follows(`<a href=/customers/acme>${OTHERS[2]![1]}</a>`)).toBe("https://site.test/terms");
+  });
+
+  it("takes the site's own link, found by text, over a partner's address", async () => {
+    expect(await follows(`<a href=https://partner.example/terms>Partner</a><a href=/p/17>Terms</a>`))
+      .toBe("https://site.test/p/17");
+  });
+});
+
+describe("privacy-policy-analyze: the address that is the policy", () => {
+  const long = `<p>${"clause ".repeat(100)}</p>`;
+  const follows = async (...hrefs: string[]) => {
+    serve = (url) => (url === "https://group.test/" ? hrefs.map((h) => `<a href="${h}">x</a>`).join("") : long);
+    return (await run("privacy-policy-analyze", { url: "https://group.test/" })).source_url as string;
+  };
+
+  it.each(["https://legal.group.test/privacy", "/privacy.html", "/legal/privacy-policy-eu", "/de/datenschutz/"])(
+    "takes %s over an earlier address that only contains the word",
+    async (policy) => {
+      expect(await follows("/privacy-center-login", policy)).toBe(new URL(policy, "https://group.test/").href);
+    },
+  );
+
+  it("goes by page order among addresses that only contain the word", async () => {
+    expect(await follows("/privacy-center-login", "/about-privacy-matters")).toBe("https://group.test/privacy-center-login");
   });
 });
 

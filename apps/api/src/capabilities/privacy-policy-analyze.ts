@@ -26,6 +26,8 @@ const PRIVACY_PATHS = [
 ];
 
 const PRIVACY_LINK = /privacy|datenschutz|integritet|confidentialite/i;
+// An address that names the policy itself, not merely one that contains the word ("/privacy-center-login").
+const POLICY_ADDRESS = /privacy[-_]?policy|\/(?:privacy|datenschutz|integritet|confidentialite)(?:\.\w+)?\/?(?:[?#]|$)/i;
 
 /** Try to find a privacy policy page by checking common paths and scanning for links. */
 async function findPrivacyPage(baseUrl: string): Promise<{ url: string; text: string }> {
@@ -37,7 +39,9 @@ async function findPrivacyPage(baseUrl: string): Promise<{ url: string; text: st
   const mainText = htmlToText(mainHtml);
 
   // Look for links to privacy pages in the HTML
-  const foundLinks = policyLinks(mainHtml, baseUrl, (where) => PRIVACY_LINK.test(where));
+  const foundLinks = policyLinks(mainHtml, baseUrl,
+    (where) => POLICY_ADDRESS.test(where),
+    (where) => PRIVACY_LINK.test(where)).flat();
 
   // Try found links first
   for (const fullUrl of foundLinks) {
