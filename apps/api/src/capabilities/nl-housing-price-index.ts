@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { readCbsRows } from "./lib/cbs-opendata.js";
 
 /**
  * Dutch housing price index and average sale prices via CBS OpenData.
@@ -11,24 +12,14 @@ registerCapability("nl-housing-price-index", async (input: CapabilityInput) => {
   const months = Math.min(Math.max(Number(input.months ?? 12), 1), 60);
 
   // Fetch housing price index from CBS dataset 85773NED
-  // CBS OData may not support $orderby reliably, so fetch more and sort client-side
-  const resp = await fetch(
-    `https://opendata.cbs.nl/ODataApi/OData/85773NED/TypedDataSet?$format=json`,
-    { signal: AbortSignal.timeout(15000) },
+  // The table mixes months ("2024MM01") with quarters and years; only months belong in the series.
+  const monthly = (await readCbsRows("85773NED", { timeoutMs: 15000 })).filter((r) =>
+    String(r.Perioden).includes("MM"),
   );
-
-  if (!resp.ok) {
-    throw new Error(`CBS OpenData returned HTTP ${resp.status}.`);
-  }
-
-  const data = (await resp.json()) as Record<string, unknown>;
-  const allRows = (data.value ?? []) as Array<Record<string, unknown>>;
-  // Sort by period descending (format: "2024MM01")
-  allRows.sort((a, b) => String(b.Perioden ?? "").localeCompare(String(a.Perioden ?? "")));
-  const rows = allRows.slice(0, months);
+  const rows = year ? monthly.filter((r) => String(r.Perioden).startsWith(String(year))).slice(0, months) : monthly.slice(0, months);
 
   if (rows.length === 0) {
-    throw new Error("No housing price data returned from CBS.");
+    throw new Error(year ? `No data found for year ${year}.` : "No housing price data returned from CBS.");
   }
 
   // Parse period: "2024MM01" → { year: 2024, month: 1 }
@@ -39,19 +30,10 @@ registerCapability("nl-housing-price-index", async (input: CapabilityInput) => {
     return { year: y, month: m, label: `${y}-${String(m).padStart(2, "0")}` };
   };
 
-  // Filter by year if specified
-  const filtered = year
-    ? rows.filter((r) => String(r.Perioden).startsWith(String(year)))
-    : rows;
-
-  if (filtered.length === 0) {
-    throw new Error(`No data found for year ${year}.`);
-  }
-
-  const latest = filtered[0];
+  const latest = rows[0];
   const latestPeriod = parsePeriod(latest.Perioden);
 
-  const timeSeries = filtered.map((r) => {
+  const timeSeries = rows.map((r) => {
     const period = parsePeriod(r.Perioden);
     return {
       period: period.label,
