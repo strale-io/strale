@@ -117,6 +117,7 @@ const NEAR: Array<[asked: string, other: string]> = [
   ["Example Ltd", "EXAMPLE PLC"],
   ["Example s.r.o.", "EXAMPLE a.s."],
   ["Phase 1 Homes", "PHASE 2 HOMES LTD"],
+  ["1.5 Ventures", "15 VENTURES LTD"],
 ];
 /** The same company, written another way. */
 const SAME: Array<[asked: string, registered: string]> = [
@@ -369,4 +370,11 @@ describe("protocol-tvl-lookup by name", () => {
     list([["Curve DEX Extra", "curve-extra"], ["Curve DEX", "curve"], ["Uniswap V3", "uni-three"]]);
     expect((await run("protocol-tvl-lookup", { protocol: sent })).output.name).toBe(name);
   });
+});
+
+it("reads a very long name without holding up the server", async () => {
+  const { sameName } = await import("../lib/legal-forms.js");
+  const started = performance.now();
+  sameName(`a ${"b ".repeat(200_000)}zz`, `EXAMPLE ${". ".repeat(200_000)}LTD`);
+  expect(performance.now() - started).toBeLessThan(2_000);
 });

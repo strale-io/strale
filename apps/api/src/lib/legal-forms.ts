@@ -53,7 +53,7 @@ const SPELLINGS = LEGAL_FORMS.flatMap((spellings) =>
 /** A name apart from its legal form, so that the two can be compared separately. */
 export function readName(name: string) {
   // "a. s." and "S A" at the end are one form written with spaces.
-  const joined = name.trim().replace(/(?<=[\s,])\p{L}\.?(?:\s\p{L}\.?)+$/u, (form) => form.replace(/\s/g, ""));
+  const joined = name.trim().replace(/(?<=[\s,])\p{L}\.?(?:\s\p{L}\.?){1,5}$/u, (form) => form.replace(/\s/g, ""));
   const words = joined.split(/\s+/).filter((w) => nameWord(w) !== "publ");
   const keys = words.map(nameWord);
   const sits = (form: string[], at: number) => form.every((w, i) => keys[at + i] === w);
@@ -112,7 +112,9 @@ export function sameName(asked: string, found: string): boolean {
   const b = parts(found);
   if (a.kind && b.kind && a.kind !== b.kind) return false;
   // "JD Wetherspoon" and "J D WETHERSPOON", "Sainsburys" and "SAINSBURY'S".
-  if (compact(a.plain) === compact(b.plain)) return true;
+  // Numbers must be the same ones: "1.5 Ventures" is not 15 VENTURES.
+  const numbers = (text: string) => (text.match(/\d+/g) ?? []).join();
+  if (compact(a.plain) === compact(b.plain) && numbers(a.plain) === numbers(b.plain)) return true;
   if (a.marks !== b.marks) return false;
   return classifyNameMatch(a.plain, b.plain).match_confidence === "exact";
 }
