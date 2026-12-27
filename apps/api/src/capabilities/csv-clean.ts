@@ -1,5 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { detectDelimiter, parseCsv } from "../lib/csv.js";
 
 /** Cells added to fill short rows; a wide header on many short rows multiplies. */
 const MAX_PADDED_CELLS = 2_000_000;
@@ -20,15 +21,15 @@ registerCapability("csv-clean", async (input: CapabilityInput) => {
   // Normalize line endings
   csv = csv.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
 
-  // Detect delimiter
-  const firstLines = csv.split("\n").slice(0, 5);
-  const delimiter = detectDelimiter(firstLines);
+  const delimiter = delimiterOf(csv);
   if (delimiter !== ",") {
     issuesFixed.push(`Detected delimiter: '${delimiter}' (converted to comma)`);
   }
 
   // Parse rows respecting quoted fields
-  const rows = parseCSV(csv, delimiter);
+  const { rows } = parseCsv(csv, delimiter);
+  // A last line of empty fields is dropped without being counted.
+  if (rows.at(-1)?.every((f) => f === "")) rows.pop();
 
   if (rows.length === 0) throw inputRefusal("CSV has no data rows.", "csv", "Send 'csv' with at least one non-empty CSV row.");
 
@@ -95,75 +96,14 @@ registerCapability("csv-clean", async (input: CapabilityInput) => {
   };
 });
 
-function detectDelimiter(lines: string[]): string {
-  const candidates = [",", ";", "\t", "|"];
-  let best = ",";
-  let bestScore = 0;
-
-  for (const delim of candidates) {
-    const counts = lines.map((l) => {
-      // Count occurrences outside quotes
-      let count = 0;
-      let inQuote = false;
-      for (const ch of l) {
-        if (ch === '"') inQuote = !inQuote;
-        else if (ch === delim && !inQuote) count++;
-      }
-      return count;
-    });
-    // Good delimiter: consistent count across lines, and count > 0
-    const nonZero = counts.filter((c) => c > 0);
-    if (nonZero.length === 0) continue;
-    const consistent = new Set(nonZero).size === 1;
-    const score = nonZero[0] * (consistent ? 2 : 1) * nonZero.length;
-    if (score > bestScore) {
-      bestScore = score;
-      best = delim;
-    }
+/** The header's delimiter; below a title line, that of the first line that has one. */
+function delimiterOf(csv: string): string {
+  let at = 0;
+  for (let line = 0; line < 5; line++) {
+    const found = detectDelimiter(csv.slice(at));
+    if (found) return found;
+    at = csv.indexOf("\n", at) + 1;
+    if (at === 0) break;
   }
-  return best;
-}
-
-function parseCSV(csv: string, delimiter: string): string[][] {
-  const rows: string[][] = [];
-  let currentRow: string[] = [];
-  let currentField = "";
-  let inQuote = false;
-
-  for (let i = 0; i < csv.length; i++) {
-    const ch = csv[i];
-    if (inQuote) {
-      if (ch === '"') {
-        if (csv[i + 1] === '"') {
-          currentField += '"';
-          i++;
-        } else {
-          inQuote = false;
-        }
-      } else {
-        currentField += ch;
-      }
-    } else {
-      if (ch === '"') {
-        inQuote = true;
-      } else if (ch === delimiter) {
-        currentRow.push(currentField);
-        currentField = "";
-      } else if (ch === "\n") {
-        currentRow.push(currentField);
-        rows.push(currentRow);
-        currentRow = [];
-        currentField = "";
-      } else {
-        currentField += ch;
-      }
-    }
-  }
-  // Last field/row
-  currentRow.push(currentField);
-  if (currentRow.some((f) => f !== "")) {
-    rows.push(currentRow);
-  }
-
-  return rows;
+  return ",";
 }
