@@ -106,15 +106,42 @@ registerCapability("resume-parse", async (input: CapabilityInput) => {
   if (!parsedOutput) throw new Error("Failed to parse resume.");
 
   return {
-    output: parsedOutput,
+    // Only a name that was returned: adding the key would hide a missing one, and
+    // would make a bare {"error": ...} reply look like an answer worth charging for.
+    output: "name" in parsedOutput ? { ...parsedOutput, name: candidateName(parsedOutput.name) } : parsedOutput,
     provenance: { source: "claude-haiku", fetched_at: new Date().toISOString() },
   };
 });
 
+/** What a model or a template writes where a name should be. */
+const NO_NAME = new RegExp(
+  "^(?:" +
+    "n/?a|none|null|unknown|unnamed|unspecified|anonymous|anonymi[sz]ed|redacted|confidential|not applicable" +
+    "|(?:(?:your|full|candidate|candidate's|applicant|first|last) ?)*name(?: here| withheld| redacted| unknown| missing)?" +
+    "|no (?:candidate )?name(?: (?:provided|available|specified|given|stated|found|mentioned))?" +
+    "|(?:(?:candidate |full )?name )?(?:is )?not (?:provided|available|specified|given|stated|found|mentioned|disclosed)" +
+  ")$",
+  "i",
+);
+
+/**
+ * The candidate's name, or null when the text holds none. hr-candidate-screen
+ * screens this name and charges for it, so a placeholder must not pass as one.
+ */
+export function candidateName(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const name = value.trim();
+  const letters = name.match(/\p{L}/gu)?.length ?? 0;
+  if (letters < 2) return null;
+  // No placeholder is this long, and trimming a very long run of dots is slow.
+  if (name.length > 100) return name;
+  return NO_NAME.test(name.replace(/^[\s[(<]+|[\s\])>.]+$/g, "")) ? null : name;
+}
+
 const EXTRACT_PROMPT = `Extract structured data from this resume/CV. Return ONLY valid JSON.
 
 {
-  "name": "full name",
+  "name": "full name, or null if the text gives none",
   "email": "email or null",
   "phone": "phone or null",
   "location": "location or null",
