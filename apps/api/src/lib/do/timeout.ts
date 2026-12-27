@@ -41,7 +41,10 @@ export const PAGE_SPEED_TIMEOUT_ADVICE =
 /** How many page-speed-tests one caller may have running at once; the rest wait or are refused as busy. */
 export const PAGE_SPEED_RUNS_PER_CALLER = 3;
 
-/** translate's POST /v1/do default; apps/web's docs read it by name. */
+/**
+ * translate's POST /v1/do default, its x402 budget, and the longest its model
+ * request may take. apps/web's docs read it by name.
+ */
 export const TRANSLATE_DEFAULT_TIMEOUT_SECONDS = 50;
 
 /**
@@ -92,6 +95,7 @@ export function doTimeoutSeconds(requested: number | undefined, slug: string | n
 const X402_CALL_BUDGET_SECONDS: ReadonlyMap<string, number> = new Map([
   ["us-company-data-cobalt", COBALT_MAX_BUDGET_SECONDS],
   ["page-speed-test", PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS],
+  ["translate", TRANSLATE_DEFAULT_TIMEOUT_SECONDS],
 ]);
 
 /** The one budget for a whole x402 call of `slug`, in ms, or null for none. */

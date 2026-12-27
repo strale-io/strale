@@ -26,6 +26,8 @@ vi.mock("@anthropic-ai/sdk", () => ({
   },
 }));
 
+import { setCostDeadline, withCallCost } from "../lib/call-cost.js";
+import { defaultTimeoutSeconds, x402CallBudgetMs } from "../lib/do/timeout.js";
 import { getDirectExecutor } from "./index.js";
 import "./translate.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
@@ -55,6 +57,27 @@ describe("translate output-truncation handling", () => {
       expect.objectContaining({ max_tokens: 4000 }),
       expect.objectContaining({ maxRetries: 0, timeout: expect.any(Number) }),
     );
+  });
+
+  it("the model request gets the whole budget of the call, not the client's 30 seconds", async () => {
+    messagesCreate.mockResolvedValue({
+      stop_reason: "end_turn",
+      content: [{ type: "text", text: '{"translated_text":"hej"}' }],
+    });
+    const requestTimeout = () => (messagesCreate.mock.calls.at(-1)![1] as { timeout: number }).timeout;
+
+    // No deadline: the tool's own limit. A deadline: what is left of it.
+    await exec()({ text: "hello", target_language: "Swedish" });
+    expect(requestTimeout()).toBe(50_000);
+    await withCallCost(async () => {
+      setCostDeadline(20_000);
+      await exec()({ text: "hello", target_language: "Swedish" });
+    });
+    expect(requestTimeout()).toBeLessThanOrEqual(20_000);
+
+    // Both rails give the call that long; on x402 the retry shares it.
+    expect(defaultTimeoutSeconds("translate")).toBe(50);
+    expect(x402CallBudgetMs("translate")).toBe(50_000);
   });
 
   it("throws the truncation refusal (not a parse error) when stop_reason is max_tokens — the bug case", async () => {
