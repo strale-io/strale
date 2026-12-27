@@ -70,11 +70,12 @@ export function exampleFailure(schema: Record<string, unknown> | undefined, valu
       }
       try {
         validate = ajv.compile(schema);
-      } catch (error) {
-        validate = unavailable(error);
-      } finally {
         // Two different schemas may declare the same $id.
         ajv.removeSchema(schema);
+      } catch (error) {
+        validate = unavailable(error);
+        // Ajv keeps what it read of a failed schema, its $id included.
+        ajv = newAjv();
       }
       validators.set(key, validate);
     }

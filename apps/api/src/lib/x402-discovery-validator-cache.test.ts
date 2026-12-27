@@ -33,6 +33,11 @@ describe("x402 discovery validator cache", () => {
     expect(exampleFailure({ $id: "repaired-later", type: "object" }, {})).toBeUndefined();
   });
 
+  it("keeps judging other schemas after one that claims Ajv's own meta-schema $id", () => {
+    expect(exampleFailure({ $id: "http://json-schema.org/draft-07/schema", type: "object" }, {})).toContain("schema validation unavailable");
+    expect(exampleFailure({ type: "object", title: "after the claim" }, {})).toBeUndefined();
+  });
+
   it("starts a new Ajv instance when the cache is full", () => {
     const compile = vi.spyOn(Ajv.prototype, "compile");
     for (let i = 0; i <= 2048; i++) exampleFailure({ type: "object", title: `full ${i}` }, {});
