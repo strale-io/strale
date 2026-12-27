@@ -43,6 +43,13 @@ describe("openapi-validate reads YAML", () => {
     });
   }
 
+  it("an evenly indented spec, with blank lines and a BOM before it", async () => {
+    const indented = YAML.replace(/^/gm, "    ");
+    for (const text of [indented, `\uFEFF\n  \n${indented}\n\n`, `\uFEFF${indented}`]) {
+      expect(await run(text)).toMatchObject({ valid: true, endpoint_count: 2 });
+    }
+  });
+
   it("swagger: 2.0, which YAML reads as a number", async () => {
     const out = await run("swagger: 2.0\ninfo:\n  title: T\n  version: 1.0\npaths: {}\ndefinitions:\n  A: {}\n");
     expect(out).toMatchObject({ valid: true, version_detected: "2.0", schema_count: 1 });
@@ -95,7 +102,7 @@ describe("openapi-validate reads YAML", () => {
     for (const spec of bombs) {
       const started = performance.now();
       await run(spec).catch((e) => expect(e).toBeInstanceOf(CapabilityRefusalError));
-      expect(performance.now() - started).toBeLessThan(8_000);
+      expect(performance.now() - started).toBeLessThan(3_000);
     }
   }, 60_000);
 

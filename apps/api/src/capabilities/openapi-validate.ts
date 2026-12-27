@@ -46,7 +46,8 @@ function validate(input: CapabilityInput) {
   const raw = input.spec ?? input.task ?? "";
   let spec: string;
   if (typeof raw === "string") {
-    spec = raw.trim();
+    // Not trim(): the first line's indent is part of an evenly indented YAML document.
+    spec = raw.replace(/^\uFEFF/, "").replace(/^\s*[\r\n]/, "").trimEnd();
   } else if (typeof raw === "object" && raw !== null && !Array.isArray(raw)) {
     // A caller that already parsed the spec: validate the object directly.
     spec = JSON.stringify(raw);
