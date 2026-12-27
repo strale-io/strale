@@ -154,7 +154,7 @@ vi.mock("../lib/progressive-unlock.js", async (importOriginal) => ({
   checkProgressiveUnlock: vi.fn(async () => ({ unlocked: false })),
   recordUnlockProgress: vi.fn(async () => undefined),
 }));
-vi.mock("../lib/milestones.js", () => ({ checkMilestone: vi.fn() }));
+vi.mock("../lib/milestones.js", () => ({ recordMilestone: vi.fn() }));
 vi.mock("../lib/activation-hook.js", () => ({ onFirstTransaction: vi.fn().mockResolvedValue(undefined) }));
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
