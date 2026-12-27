@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { cbsRegionFilter, readCbsRows } from "./lib/cbs-opendata.js";
 
 /**
  * Dutch WOZ property tax assessment values via CBS OpenData.
@@ -50,7 +51,7 @@ registerCapability("nl-woz-value", async (input: CapabilityInput) => {
     );
   }
 
-  const resolvedCode = gmCode || CITY_TO_GM[city];
+  const resolvedCode = gmCode || (Object.hasOwn(CITY_TO_GM, city) ? CITY_TO_GM[city] : "");
   if (!resolvedCode) {
     throw new Error(
       `Municipality '${city}' not found in lookup table. Try using the CBS municipality code (e.g. 'GM0363' for Amsterdam). See https://opendata.cbs.nl for municipality codes.`,
@@ -58,22 +59,9 @@ registerCapability("nl-woz-value", async (input: CapabilityInput) => {
   }
 
   // Fetch WOZ data from CBS dataset 85036NED
-  const filter = encodeURIComponent(`startswith(RegioS,'${resolvedCode}')`);
-  const resp = await fetch(
-    `https://opendata.cbs.nl/ODataApi/OData/85036NED/TypedDataSet?$filter=${filter}&$top=20&$format=json`,
-    { signal: AbortSignal.timeout(10000) },
-  );
-
-  if (!resp.ok) {
-    throw new Error(`CBS OpenData returned HTTP ${resp.status}.`);
-  }
-
-  const data = (await resp.json()) as Record<string, unknown>;
-  const allRows = ((data.value ?? []) as Array<Record<string, unknown>>).filter(
+  const allRows = (await readCbsRows("85036NED", { filter: cbsRegionFilter(resolvedCode), timeoutMs: 10000 })).filter(
     (r) => r.GemiddeldeWOZWaardeVanWoningen_1 != null,
   );
-  // Sort by period descending (CBS OData may not honor $orderby)
-  allRows.sort((a, b) => String(b.Perioden ?? "").localeCompare(String(a.Perioden ?? "")));
   const rows = allRows.slice(0, 10);
 
   if (rows.length === 0) {
