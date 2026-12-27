@@ -11,14 +11,13 @@ import { fileURLToPath } from 'node:url';
 
 const SERVER = fileURLToPath(new URL('../dist/server.js', import.meta.url));
 
-/** `hang` and `drop` are path prefixes that never answer, or lose the connection. */
-async function fakeApi(t, { hang = [], drop = [] } = {}) {
+/** `hang` lists path prefixes that never answer. */
+async function fakeApi(t, { hang = [] } = {}) {
   const seen = [];
   const server = http.createServer((req, res) => {
     const path = req.url.split('?')[0];
     seen.push(`${req.method} ${path}`);
     if (hang.some((p) => path.startsWith(p))) return;
-    if (drop.some((p) => path.startsWith(p))) return req.socket.destroy();
     const body = path === '/v1/capabilities'
       ? { capabilities: [{ slug: 'vat-validate', name: 'VAT', description: 'Check a VAT number', category: 'validation', price_cents: 2, is_free_tier: false, input_schema: null, output_schema: null }] }
       : path === '/v1/solutions' ? { solutions: [] } : {};
@@ -31,9 +30,9 @@ async function fakeApi(t, { hang = [], drop = [] } = {}) {
   return { url: `http://127.0.0.1:${server.address().port}`, seen };
 }
 
-function start(t, api, { env = {}, nodeArgs = [] } = {}) {
-  const child = spawn(process.execPath, [...nodeArgs, SERVER], {
-    env: { PATH: process.env.PATH, STRALE_BASE_URL: api.url, ...env },
+function start(t, api) {
+  const child = spawn(process.execPath, [SERVER], {
+    env: { PATH: process.env.PATH, STRALE_BASE_URL: api.url },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   t.after(() => child.kill('SIGKILL'));
