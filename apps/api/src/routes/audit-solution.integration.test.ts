@@ -12,7 +12,7 @@ import postgres from "postgres";
 import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
-import { capabilities, solutions, solutionSteps, transactions } from "../db/schema.js";
+import { capabilities, solutions, solutionSteps, testResults, testSuites, transactions } from "../db/schema.js";
 
 if (process.env.DATABASE_URL_TEST) {
   process.env.FRONTEND_URL ??= "https://strale.io";
@@ -66,7 +66,7 @@ describeMaybe("GET /v1/audit/:id for a bundle run", () => {
     );
   }
 
-  async function openAuditLink(solutionSlug: string) {
+  async function openAuditLink(solutionSlug: string, stepStatuses?: Record<string, string>) {
     const [txn] = await db
       .insert(transactions)
       .values({
@@ -78,6 +78,13 @@ describeMaybe("GET /v1/audit/:id for a bundle run", () => {
         completedAt: new Date(),
         transparencyMarker: "algorithmic",
         complianceHashState: "complete",
+        dataJurisdiction: "EU",
+        // The shape solution-execute.ts stores.
+        auditTrail: stepStatuses && {
+          steps: Object.entries(stepStatuses).map(([capabilitySlug, status], index) => ({
+            index, capabilitySlug, status, latencyMs: 10 + index, error: null,
+          })),
+        },
       })
       .returning({ id: transactions.id });
     const { token, expiresAt } = generateAuditToken(txn.id);
@@ -100,10 +107,20 @@ describeMaybe("GET /v1/audit/:id for a bundle run", () => {
       transparencyTag: "algorithmic",
     };
     await db.insert(capabilities).values([
-      { ...common, slug: cap.plain, name: cap.plain, processesPersonalData: false, personalDataCategories: [] },
+      { ...common, slug: cap.plain, name: cap.plain, dataSource: "Plain source", processesPersonalData: false, personalDataCategories: [] },
       { ...common, slug: cap.email, name: cap.email, processesPersonalData: true, personalDataCategories: ["email"] },
       { ...common, slug: cap.phone, name: cap.phone, processesPersonalData: true, personalDataCategories: ["phone", "email"] },
     ]);
+    // A passing latest test result per tool, which is what schema_valid reads.
+    const suites = await db
+      .insert(testSuites)
+      .values(Object.values(cap).map((slug) => ({
+        capabilitySlug: slug, testName: slug, testType: "schema_check", input: {}, validationRules: {}, active: false,
+      })))
+      .returning({ id: testSuites.id, slug: testSuites.capabilitySlug });
+    await db.insert(testResults).values(suites.map((suite) => ({
+      testSuiteId: suite.id, capabilitySlug: suite.slug, passed: true, responseTimeMs: 1,
+    })));
     await seedSolution(withPersonalData, [cap.plain, cap.email, cap.phone]);
     await seedSolution(withoutPersonalData, [cap.plain]);
   }, 120_000);
@@ -112,6 +129,8 @@ describeMaybe("GET /v1/audit/:id for a bundle run", () => {
     const slugs = [withPersonalData, withoutPersonalData];
     await db.delete(transactions).where(inArray(transactions.solutionSlug, slugs));
     await db.delete(solutions).where(inArray(solutions.slug, slugs)); // steps cascade
+    await db.delete(testResults).where(inArray(testResults.capabilitySlug, Object.values(cap)));
+    await db.delete(testSuites).where(inArray(testSuites.capabilitySlug, Object.values(cap)));
     await db.delete(capabilities).where(inArray(capabilities.slug, Object.values(cap)));
     await client.end();
   });
@@ -128,5 +147,27 @@ describeMaybe("GET /v1/audit/:id for a bundle run", () => {
     expect(status).toBe(200);
     expect(body.audit.personal_data_processed).toBe(false);
     expect(body.audit.personal_data_categories).toEqual([]);
+  });
+
+  it("says which steps completed when only part of the run did", async () => {
+    const { body } = await openAuditLink(withPersonalData, {
+      [cap.plain]: "completed",
+      [cap.email]: "failed",
+      [cap.phone]: "skipped",
+    });
+    // The row itself says completed: one step worked.
+    expect(body.transaction_status).toBe("completed");
+    expect(body.audit).toMatchObject({ steps_recorded: 3, steps_completed: 1, sources_checked: 1, schema_validated: false, source: "stored" });
+    expect(body.audit.steps.map((s: { status?: string }) => s.status)).toEqual(["completed", "failed", "skipped"]);
+    expect(body.audit.steps.map((s: { latency_ms?: number }) => s.latency_ms)).toEqual([10, 11, undefined]);
+    // Every tool's own schema check is green, so only the step's result can hold these back.
+    expect(body.audit.steps.map((s: { schema_valid: boolean }) => s.schema_valid)).toEqual([true, false, false]);
+    expect(body.audit.schema_steps_passed).toBe(1);
+  });
+
+  it("claims nothing about steps when their results are not stored", async () => {
+    const { body } = await openAuditLink(withPersonalData);
+    expect(body.audit).toMatchObject({ steps_recorded: null, steps_completed: null, sources_checked: null, schema_steps_passed: 0, schema_validated: false, source: "hybrid" });
+    expect(body.audit.steps.every((s: { status?: string }) => s.status === undefined)).toBe(true);
   });
 });
