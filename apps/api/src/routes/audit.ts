@@ -326,7 +326,8 @@ function composeAuditRecord(args: {
     };
     if (stepStatus) step.status = stepStatus;
     // A step that never ran is stored with 0 ms, which is not a measurement.
-    if (typeof storedMs === "number" && stepStatus !== "skipped") {
+    const neverRan = storedMs === 0 && (stepStatus === "skipped" || stepStatus === "unavailable");
+    if (typeof storedMs === "number" && !neverRan) {
       step.latency_ms = storedMs;
     }
     return step;
@@ -375,7 +376,9 @@ function composeAuditRecord(args: {
     jurisdiction: storedDataJurisdiction ?? profile.jurisdiction,
     processing_location: profile.processing_location,
     schema_validated:
-      status === "completed" && profile.schema_validated && (!isBundle || schemaPassed === steps.length),
+      status === "completed" && profile.schema_validated && (!isBundle ||
+        // The stored count too: a step that failed may have left the bundle since.
+        (schemaPassed === steps.length && stepsCompleted === stepStatuses?.size)),
     schema_steps_passed: schemaPassed,
     input_fingerprint: inputFingerprint,
     compliance_refs: mapComplianceRefs(profile),

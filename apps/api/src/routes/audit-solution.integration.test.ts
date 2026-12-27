@@ -82,7 +82,8 @@ describeMaybe("GET /v1/audit/:id for a bundle run", () => {
         // The shape solution-execute.ts stores.
         auditTrail: stepStatuses && {
           steps: Object.entries(stepStatuses).map(([capabilitySlug, status], index) => ({
-            index, capabilitySlug, status, latencyMs: 10 + index, error: null,
+            index, capabilitySlug, status, error: null,
+            latencyMs: status === "completed" || status === "failed" ? 10 + index : 0,
           })),
         },
       })
@@ -163,6 +164,16 @@ describeMaybe("GET /v1/audit/:id for a bundle run", () => {
     // Every tool's own schema check is green, so only the step's result can hold these back.
     expect(body.audit.steps.map((s: { schema_valid: boolean }) => s.schema_valid)).toEqual([true, false, false]);
     expect(body.audit.schema_steps_passed).toBe(1);
+  });
+
+  it("counts a failed step that has since left the bundle, and shows no time for one that never ran", async () => {
+    const left = await openAuditLink(withoutPersonalData, { [cap.plain]: "completed", "left-the-bundle": "failed" });
+    expect(left.body.audit).toMatchObject({ steps_recorded: 2, steps_completed: 1, schema_steps_passed: 1, schema_validated: false });
+    const whole = await openAuditLink(withoutPersonalData, { [cap.plain]: "completed" });
+    expect(whole.body.audit).toMatchObject({ steps_recorded: 1, steps_completed: 1, schema_validated: true });
+    const { body } = await openAuditLink(withoutPersonalData, { [cap.plain]: "unavailable" });
+    expect(body.audit.steps[0]).toMatchObject({ status: "unavailable", schema_valid: false });
+    expect(body.audit.steps[0]).not.toHaveProperty("latency_ms");
   });
 
   it("claims nothing about steps when their results are not stored", async () => {
