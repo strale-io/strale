@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 // A comprehensive README (installation, usage, API docs, contributing) is the
 // output regardless of how short the input description is, so the output
@@ -39,7 +40,7 @@ registerCapability("readme-generate", async (input: CapabilityInput) => {
     prompt: `Generate a comprehensive README.md for this project. Return ONLY valid JSON.
 
 ${name ? `Project Name: ${name}\n` : ""}${techStack ? `Tech Stack: ${techStack}\n` : ""}Description:
-${project.slice(0, 4000)}
+${wholeText(project, 4000, "project_description", "the description")}
 
 Return JSON:
 {

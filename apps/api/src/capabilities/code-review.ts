@@ -4,6 +4,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { messageText } from "../lib/llm-response.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("code-review", async (input: CapabilityInput) => {
   const code = ((input.code as string) ?? (input.task as string) ?? "").trim();
@@ -31,7 +32,7 @@ registerCapability("code-review", async (input: CapabilityInput) => {
 Language: ${language}
 
 \`\`\`
-${code.slice(0, 8000)}
+${wholeText(code, 8000, "code", "the code")}
 \`\`\`
 
 Return JSON:

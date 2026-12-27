@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("meeting-notes-extract", async (input: CapabilityInput) => {
   const transcript = ((input.transcript as string) ?? (input.text as string) ?? (input.task as string) ?? "").trim();
@@ -20,7 +21,7 @@ registerCapability("meeting-notes-extract", async (input: CapabilityInput) => {
 
 Transcript:
 """
-${transcript.slice(0, 12000)}
+${wholeText(transcript, 12000, "transcript", "the transcript")}
 """
 
 Return JSON:

@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("error-explain", async (input: CapabilityInput) => {
   const error = ((input.error as string) ?? (input.error_message as string) ?? (input.task as string) ?? "").trim();
@@ -22,7 +23,7 @@ registerCapability("error-explain", async (input: CapabilityInput) => {
     prompt: `Explain this error and suggest fixes. Return ONLY valid JSON.
 
 Error:
-${error.slice(0, 3000)}${language ? `\nLanguage/Framework: ${language}` : ""}${context ? `\nContext: ${context}` : ""}
+${wholeText(error, 3000, "error", "the error text")}${language ? `\nLanguage/Framework: ${language}` : ""}${context ? `\nContext: ${context}` : ""}
 
 Return JSON:
 {

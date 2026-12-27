@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("sql-optimize", async (input: CapabilityInput) => {
   const sql = ((input.sql as string) ?? (input.query as string) ?? (input.task as string) ?? "").trim();
@@ -14,7 +15,7 @@ registerCapability("sql-optimize", async (input: CapabilityInput) => {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
 
-  const schemaSection = tableSchema ? `\nTable schema:\n${tableSchema.slice(0, 4000)}` : "";
+  const schemaSection = tableSchema ? `\nTable schema:\n${wholeText(tableSchema, 4000, "table_schema", "the table schema")}` : "";
 
   const client = createAnthropicClient({ apiKey });
   const output = await extractJsonWithLlm({
@@ -24,7 +25,7 @@ registerCapability("sql-optimize", async (input: CapabilityInput) => {
     prompt: `Optimize this SQL query for performance. Dialect: ${dialect}. Return ONLY valid JSON.
 
 Original SQL:
-${sql.slice(0, 5000)}${schemaSection}
+${wholeText(sql, 5000, "sql", "the SQL")}${schemaSection}
 
 Return JSON:
 {

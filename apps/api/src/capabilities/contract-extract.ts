@@ -10,6 +10,7 @@ import {
   readBodyWithLimit,
 } from "../lib/resource-limits.js";
 import { messageText } from "../lib/llm-response.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("contract-extract", async (input: CapabilityInput) => {
   const pdfUrl = (input.pdf_url as string)?.trim() ?? (input.url as string)?.trim();
@@ -81,7 +82,7 @@ registerCapability("contract-extract", async (input: CapabilityInput) => {
       });
     }
   } else {
-    messages.push({ role: "user", content: `${EXTRACT_PROMPT}\n\nContract text:\n${text!.slice(0, 12000)}` });
+    messages.push({ role: "user", content: `${EXTRACT_PROMPT}\n\nContract text:\n${wholeText(text!, 12000, "text", "the contract text")}` });
   }
 
   const r = await client.messages.create({

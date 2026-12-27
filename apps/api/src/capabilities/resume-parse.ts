@@ -10,6 +10,7 @@ import {
   readBodyWithLimit,
 } from "../lib/resource-limits.js";
 import { messageText } from "../lib/llm-response.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("resume-parse", async (input: CapabilityInput) => {
   const pdfUrl = (input.pdf_url as string)?.trim() ?? (input.url as string)?.trim();
@@ -84,7 +85,7 @@ registerCapability("resume-parse", async (input: CapabilityInput) => {
       });
     }
   } else {
-    messages.push({ role: "user", content: `${EXTRACT_PROMPT}\n\nResume text:\n${text!.slice(0, 10000)}` });
+    messages.push({ role: "user", content: `${EXTRACT_PROMPT}\n\nResume text:\n${wholeText(text!, 10000, "text", "the resume text")}` });
   }
 
   const r = await client.messages.create({
