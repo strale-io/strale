@@ -234,7 +234,7 @@ doRoute.post(
     acceptLanguage: c.req.header("accept-language")?.split(",")[0]?.trim() ?? null,
     // Fingerprint fallback for rate limiting when IP is undetectable.
     // Hash of UA + Accept-Language + Origin/Referer — not unique but
-    // stable enough for conservative rate limiting (3/day cap).
+    // stable enough for conservative limits (lib/free-tier-allowance.ts).
     fingerprintHash: (() => {
       const ua = c.req.header("user-agent") ?? "";
       const lang = c.req.header("accept-language") ?? "";
@@ -629,7 +629,8 @@ doRoute.post(
   // ── 3b. Hourly spend cap fast-fail (DEC-21) — authenticated only ───────
   // Cert-audit C8: this is the cheap pre-check that catches the obvious
   // over-budget case without holding any locks. The authoritative check
-  // runs INSIDE the wallet-locked transaction (executeWithSpendCapCheck)
+  // runs INSIDE the wallet-locked transaction (spendCapWouldExceed,
+  // lib/do/idempotency.ts)
   // so concurrent requests can't each pass the pre-check and collectively
   // blow the cap. Race window: two requests arrive milliseconds apart,
   // both read SUM=950, both pass `950+50 ≤ 1000`, and both proceed to

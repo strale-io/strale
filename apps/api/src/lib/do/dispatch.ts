@@ -156,9 +156,9 @@ export async function executeWithRetry(
 // Cert-audit C7 follow-up: hard wall-clock timeout for the async executor
 // path. Even if a capability skips AbortSignal on its fetch (or hangs in a
 // CPU loop), the watchdog forces the promise chain to reject so the catch
-// block runs the refund + mark-failed path. The stuck-deferred sweep
-// (integrity-hash-retry) is a janitor that runs at 30-min cadence — this
-// is the closer-fitting bound that cuts off the executor in real time.
+// block runs the refund + mark-failed path. jobs/reservation-reconciler.ts
+// only recovers a charge once its reservation is 15 minutes old — this is
+// the closer-fitting bound that cuts off the executor in real time.
 // Override per-cap or globally with EXEC_HARD_TIMEOUT_MS env.
 const EXEC_HARD_TIMEOUT_MS = parseInt(process.env.EXEC_HARD_TIMEOUT_MS ?? "300000", 10);
 
@@ -294,6 +294,11 @@ type ExecuteFreeTierOptions = {
   timeoutMs?: number;
 };
 
+/**
+ * A call with no account: a free tool, a tool unlocked for this caller, or a
+ * call paid by x402 (POST /v1/do with a payment header). Paid x402 calls settle
+ * in here, so this is not only the free path.
+ */
 export async function executeFreeTier({ c, db, capability, executor, executionInput, outputSchema, freshness, timeoutMs }: ExecuteFreeTierOptions) {
   const startTime = Date.now();
   const marker = getTransparencyMarker(capability.transparencyTag);
@@ -914,7 +919,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
       // Cert-audit C8: authoritative spend-cap re-check INSIDE the wallet-
       // locked tx. Concurrent requests for this user serialize on the wallet
       // FOR UPDATE lock, so the SUM here reflects every previously-committed
-      // debit. Pre-check at line 698 is a fast-fail; this is the closer.
+      // debit. The pre-check in routes/do.ts is a fast-fail; this is the closer.
       if (user.maxSpendPerHourCents != null) {
         const capCheck = await spendCapWouldExceed(
           tx,
@@ -1448,8 +1453,8 @@ export async function executeAsync({ c, db, user, capability, executor, executio
   // Cert-audit Y-6: wrap with trackBackgroundTask so SIGTERM drains
   // this promise before the HTTP server / DB pool tear down. Without
   // tracking, a Railway redeploy in the middle of a 12-second
-  // executor would kill it mid-write, leaving the row in `executing`
-  // for the 30-min janitor sweep and stranding the optimistic debit.
+  // executor would kill it mid-write, leaving the row in `executing` and the
+  // debit held until jobs/reservation-reconciler.ts refunds it (15 min).
   trackBackgroundTask(
     `async-exec:${capability.slug}:${transactionId}`,
     executeInBackground({
@@ -1571,10 +1576,9 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
 
     // Cert-audit C7: hard timeout on the executor. Without this, an executor
     // that hangs (no AbortSignal on its fetch, infinite CPU loop, deadlock)
-    // would leave the row in 'deferred' until the integrity-hash-retry
-    // janitor flips it to 'failed' 30 min later — and would never refund
-    // the optimistic debit. The race forces the catch block to run when
-    // the wall-clock budget is up.
+    // would leave the row open and the debit held until
+    // jobs/reservation-reconciler.ts refunds it (15 min). The race forces the
+    // catch block to run when the wall-clock budget is up.
     const capResult = await executeWithHardTimeout(
       executeWithRetry(executor, executionInput, capability, actor),
       EXEC_HARD_TIMEOUT_MS,

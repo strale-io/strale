@@ -164,7 +164,7 @@ it("auxiliary grace expires one interval plus five minutes after the persistent 
   expect(jobFreshness(new Map(), now, 10000, epoch, new Set(["retention"])).find((j) => j.id === "retention")?.ok).toBe(false);
 });
 
-it("grants boot grace only to the five memory timers and stops after a success", async () => {
+it("grants boot grace only to the memory timers and stops after a success", async () => {
   const { MEMORY_FIRST_TICK } = await import("../lib/job-heartbeats.js");
   for (const [id, delay] of Object.entries(MEMORY_FIRST_TICK)) {
     const limit = JOB_INTERVALS[id] * 3 + delay;
