@@ -11,7 +11,7 @@ changes aim at what they named as misleading or slow:
   `apps/api/README.md`, whose paths are checked by `npm run instructions:check`.
 - `npm run typecheck` failed on a fresh checkout until the TypeScript SDK was built.
 - `npm run migrations:check -- --update` rewrote lines it should not touch.
-- Comments named a function, a recovery job and a hosting state that no longer exist.
+- Comments named a function and a hosting state that no longer exist, and credited a job with a refund it does not make.
 
 The last three are pull requests of their own, labelled AGENT ERGONOMICS. Before and after figures
 are in the pull requests.
