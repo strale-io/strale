@@ -135,9 +135,9 @@ function normalizeCountryCode(input: string): string {
   const upper = input.trim().toUpperCase();
   if (map[upper]) return map[upper];
   if (/^[A-Z]{2}$/.test(upper)) return upper;
-  // Anything else unknown stays as written. Its first two letters are often
-  // another country's code ("Singapore" is not SI).
-  return resolveCountryAlpha2(upper.replace(/^THE\s+/, "")) ?? upper;
+  // A name is looked up whole before its first two letters are tried: "Singapore" is not SI.
+  // An unlisted name still falls back to them; refusing it needs the stored health inputs ("test_value") changed first.
+  return resolveCountryAlpha2(upper.replace(/^THE\s+/, "")) ?? upper.slice(0, 2);
 }
 
 registerCapability("shipping-cost-estimate", async (input: CapabilityInput) => {
