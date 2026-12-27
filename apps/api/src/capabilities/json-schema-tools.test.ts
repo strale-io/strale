@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Ajv } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
 import { afterEach, describe, expect, it, vi } from "vitest";
 const dns = vi.hoisted(() => ({ resolve4: vi.fn(), resolve6: vi.fn() }));
 vi.mock("dns/promises", () => ({ default: dns }));
@@ -141,6 +142,7 @@ describe("a schema that cannot be applied is refused, unbilled", () => {
     ["a $ref to nothing", { $ref: "#/$defs/none" }, "points to nothing"],
     ["a $ref to a built-in name", { $ref: "#/constructor" }, "points to nothing"],
     ["a $ref under a nested $id", { properties: { a: { $id: "urn:a", $defs: { b: {} }, $ref: "#/$defs/b" } } }, "'$id'"],
+    ["a $ref into a subschema with its own $id", { $defs: { o: { $id: "https://x/o", $defs: { t: { type: "string" }, u: { $ref: "#/$defs/t" } } }, t: { type: "integer" } }, $ref: "#/$defs/o/$defs/u" }, "'$id'"],
     ["a $ref to itself", { $ref: "#" }, "leads back to itself"],
     ["$refs in a circle", { $defs: { a: { anyOf: [{ $ref: "#/$defs/b" }] }, b: { $ref: "#/$defs/a" } }, $ref: "#/$defs/a" }, "leads back to itself"],
     ["$dynamicRef", { $dynamicRef: "#a" }, "'$dynamicRef'"],
@@ -166,6 +168,12 @@ describe("a schema that cannot be applied is refused, unbilled", () => {
     expect(fetched).toEqual([]);
   });
 
+  it("a schema sent as text: the fix says to send an object", async () => {
+    const text = '{"type":"string"}';
+    for (const [field, call] of [["schema", validate], ["expected_schema", llm], ["expected_schema", tool], ["expected_schema", api]] as const) {
+      await expect(call("a", text)).rejects.toMatchObject({ isCapabilityRefusal: true, details: { field, fix: expect.stringMatching(/as a JSON object, not as text/) } });
+    }
+  });
   it("annotations and unknown words pass", async () => {
     const schema = { $schema: "https://json-schema.org/draft/2020-12/schema", $id: "urn:x", $comment: "c", title: "t", default: 1, examples: [1], "x-ui": {}, format: "int32", unevaluatedProperties: true, $defs: { unused: { $dynamicRef: "#a" } } };
     expect(await validate({ a: 1 }, schema)).toMatchObject({ valid: true });
@@ -273,8 +281,29 @@ describe("the same verdict as ajv", () => {
     expect(pairs).toBeGreaterThan(150);
   });
 
+  /** Values on which ajv-formats and we should agree, per format. */
+  const FORMAT_TABLE: Record<string, string[]> = {
+    email: ["a@b.se", "a.b+c@example.co.uk", "a", "a@", "@b.se", "a b@c.se", "a@b@c.se"],
+    uri: ["https://x.se/a?b=1#c", "http://x", "mailto:a@b.se", "postgres://u:p@host:5432/db", "urn:isbn:0451450523", "s3://bucket/key", "x", "/a/b", "a/b:c", "//host/a", "https://x y", "mailto: a@b.se", ""],
+    date: ["2026-12-27", "2028-02-29", "2026-02-29", "2026-02-30", "2026-13-01", "2026-00-10", "12/27/2026", "room 5", "2026", "2026-1-2", "2026-12-27T00:00:00Z"],
+    "date-time": ["2026-12-27T10:00:00Z", "2026-12-27t10:00:00.25+01:00", "2026-02-30T10:00:00Z", "2026-12-27T24:00:00Z", "2026-12-27T10:00:00", "2026-12-27", "room 5"],
+    uuid: ["123e4567-e89b-12d3-a456-426614174000", "123E4567-E89B-12D3-A456-426614174000", "123e4567e89b12d3a456426614174000", "123"],
+    ipv4: ["0.0.0.0", "255.255.255.255", "256.0.0.1", "1.2.3", "1.2.3.4.5"],
+    ipv6: ["::1", "::", "2001:db8::8a2e:370:7334", "::ffff:10.0.0.1", "1.2.3.4", "1::2::3", "g::1"],
+    hostname: ["localhost", "a-b.example.com", "a.b.", "-a.com", "a-.com", "a..com", "a_b.com", "a b"],
+  };
+  it.each(Object.entries(FORMAT_TABLE))("on format %s", async (format, values) => {
+    const ajv = new Ajv2020({ ...OPTIONS, validateFormats: true });
+    addFormats.default(ajv);
+    const judge = ajv.compile({ format });
+    const differences: string[] = [];
+    for (const data of values) if ((await weSay({ format }, data)) !== judge(data)) differences.push(data);
+    expect(differences).toEqual([]);
+  });
+
   /** Where we differ on purpose. Also: we refuse what the list above names, and formats are asserted. */
   it.each<[string, object, unknown, boolean]>([
+    ["an email address needs a dot in its domain; ajv-formats takes a@b", { format: "email" }, "a@b", false],
     ["0.3 is a multiple of 0.1; ajv divides in binary", { multipleOf: 0.1 }, 0.3, true],
     ["draft-04 wrote exclusiveMinimum as true", { minimum: 2, exclusiveMinimum: true }, 2, false],
     ["draft-04 wrote exclusiveMaximum as true", { maximum: 2, exclusiveMaximum: true }, 2, false],

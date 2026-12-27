@@ -9,7 +9,7 @@ registerCapability("json-schema-validate", async (input: CapabilityInput) => {
   const schema = input.schema;
 
   if (data === undefined) throw new Error("'data' is required.");
-  if (typeof schema !== "boolean" && (!schema || typeof schema !== "object")) throw new Error("'schema' is required. Provide a JSON Schema object.");
+  if (schema === undefined || schema === null || schema === "") throw new Error("'schema' is required. Provide a JSON Schema object.");
 
   const errors = new ErrorList();
   withTimeLimit(

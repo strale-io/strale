@@ -45,6 +45,8 @@ const COUNTS = ["minLength", "maxLength", "minItems", "maxItems", "minContains",
 
 const isObject = (value: unknown): value is Node => typeof value === "object" && value !== null && !Array.isArray(value);
 const isStrings = (value: unknown) => Array.isArray(value) && value.every((v) => typeof v === "string");
+/** An "$id" of its own gives a subschema another base, against which its references read. */
+const hasOwnBase = (node: unknown) => isObject(node) && typeof node.$id === "string" && !node.$id.startsWith("#");
 const json = (value: unknown) => shorten(JSON.stringify(value) ?? String(value));
 /** A text as it is, anything else as JSON. */
 export const plain = (value: unknown): string => (typeof value === "string" ? value : String(JSON.stringify(value)));
@@ -64,6 +66,10 @@ export function compileSchema(schema: unknown, field: string): SchemaCheck {
     );
   };
 
+  if (typeof schema === "string") {
+    throw inputRefusal(`'${field}' must be a JSON Schema object, not text.`, field, `Send '${field}' as a JSON object, not as text that holds one.`);
+  }
+
   // Draft-07 and earlier ignore what stands next to "$ref".
   const version = isObject(schema) && typeof schema.$schema === "string" ? schema.$schema : "";
   const refAlone = /draft-0[467]/.test(version);
@@ -82,6 +88,8 @@ export function compileSchema(schema: unknown, field: string): SchemaCheck {
     patterns.set(source, regex ?? refuse(`${json(source)} is not a regular expression`, path));
   };
 
+  const refuseNestedBase = (path: string) => refuse("'$ref' under a nested '$id' is a keyword this tool cannot follow,", path);
+
   const resolve = (ref: string, path: string): Schema => {
     if (ref !== "#" && !ref.startsWith("#/")) refuse(`'$ref' ${json(ref)} (another document or an anchor) is a keyword value this tool cannot follow,`, path);
     let target: unknown = schema;
@@ -93,6 +101,8 @@ export function compileSchema(schema: unknown, field: string): SchemaCheck {
         // degraded-ok: no upstream here; a lone "%" is taken as written.
       }
       key = key.replaceAll("~1", "/").replaceAll("~0", "~");
+      // The target may hold references of its own, which would be read against the wrong base.
+      if (target !== schema && hasOwnBase(target)) refuseNestedBase(path);
       if (typeof target !== "object" || target === null || !Object.hasOwn(target, key)) refuse(`'$ref' ${json(ref)} points to nothing`, path);
       target = (target as Node)[key];
     }
@@ -109,12 +119,12 @@ export function compileSchema(schema: unknown, field: string): SchemaCheck {
     const must = (keyword: string, ok: (value: unknown) => boolean, what: string) => {
       if (Object.hasOwn(s, keyword) && !ok(s[keyword])) refuse(`'${keyword}' must be ${what}, not ${json(s[keyword])},`, `${path}/${keyword}`);
     };
-    const nested = ownBase || (path !== "#" && typeof s.$id === "string" && !s.$id.startsWith("#"));
+    const nested = ownBase || (path !== "#" && hasOwnBase(s));
 
     if (Object.hasOwn(s, "$ref")) {
       must("$ref", (v) => typeof v === "string", "a string");
       const ref = s.$ref as string;
-      if (nested) refuse("'$ref' under a nested '$id' is a keyword this tool cannot follow,", path);
+      if (nested) refuseNestedBase(path);
       if (!targets.has(ref)) {
         const target = resolve(ref, path);
         targets.set(ref, target);
@@ -406,8 +416,9 @@ function isMultiple(value: number, divisor: number): boolean {
 /** The formats that are checked; any other is an annotation. None of the expressions can backtrack far. */
 const FORMATS: Record<string, { ok: (text: string) => boolean; message: string }> = {
   email: { ok: isEmail, message: "Invalid email format" },
-  uri: { ok: (text) => /^https?:\/\/./.test(text), message: "Invalid URI format" },
-  date: { ok: (text) => !Number.isNaN(Date.parse(text)), message: "Invalid date format" },
+  // Any absolute URI: a scheme, then something, with no spaces.
+  uri: { ok: (text) => /^[a-z][a-z0-9+.-]*:\S+$/i.test(text), message: "Invalid URI format" },
+  date: { ok: isDate, message: "Invalid date format" },
   "date-time": { ok: isDateTime, message: "Invalid date-time format" },
   uuid: { ok: (text) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(text), message: "Invalid uuid format" },
   ipv4: { ok: (text) => /^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/.test(text), message: "Invalid ipv4 format" },
@@ -424,13 +435,21 @@ function isEmail(text: string): boolean {
   return dot !== -1 && dot < domain.length - 1;
 }
 
+/** A day of the calendar, written "2026-12-27". */
+function isDate(text: string): boolean {
+  const parts = /^(\d{4})-(\d\d)-(\d\d)$/.exec(text);
+  if (!parts) return false;
+  const [year, month, day] = parts.slice(1).map(Number);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  return days !== undefined && day >= 1 && day <= days;
+}
+
 function isDateTime(text: string): boolean {
   const parts = /^(\d{4})-(\d\d)-(\d\d)[Tt](\d\d):(\d\d):(\d\d)(?:\.\d+)?(?:[Zz]|[+-](\d\d):(\d\d))$/.exec(text);
   if (!parts) return false;
-  const [year, month, day, hour, minute, second, offsetHour = 0, offsetMinute = 0] = parts.slice(1).map((p) => (p === undefined ? undefined : Number(p))) as number[];
-  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
-  return days !== undefined && day >= 1 && day <= days && hour <= 23 && minute <= 59 && second <= 60 && offsetHour <= 23 && offsetMinute <= 59;
+  const [hour, minute, second, offsetHour = 0, offsetMinute = 0] = parts.slice(4).map((p) => (p === undefined ? undefined : Number(p))) as number[];
+  return isDate(text.slice(0, 10)) && hour <= 23 && minute <= 59 && second <= 60 && offsetHour <= 23 && offsetMinute <= 59;
 }
 
 function isHostname(text: string): boolean {
