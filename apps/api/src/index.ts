@@ -229,8 +229,9 @@ async function main() {
   // rather than capturing it here — and because a job registering against a
   // stopped coordinator would look scheduled and never run.
   //
-  // The only boot-relative timer that long-period jobs depend on (sub-hour
-  // loops keep their own: EXEMPT in jobs/no-boot-relative-timers.test.ts). It
+  // One of two boot-relative timers that long-period work depends on; the other
+  // is the test scheduler's 60 s poll, whose long tasks take their due times from
+  // `job_schedule` too (EXEMPT in jobs/no-boot-relative-timers.test.ts). It
   // deliberately holds no business fact: it only asks `job_schedule` what is
   // due. Every cadence it acts on survives the restart that resets it.
   const { initializeHeartbeatGrace } = await import("./lib/job-heartbeats.js");

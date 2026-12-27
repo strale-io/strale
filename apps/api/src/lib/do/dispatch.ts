@@ -295,9 +295,9 @@ type ExecuteFreeTierOptions = {
 };
 
 /**
- * A call with no account: an anonymous free tool, or a call paid by x402
- * (POST /v1/do with a payment header). Paid x402 calls settle in here, so this
- * is not only the free path.
+ * A call with no account: a free tool, a tool unlocked for this caller, or a
+ * call paid by x402 (POST /v1/do with a payment header). Paid x402 calls settle
+ * in here, so this is not only the free path.
  */
 export async function executeFreeTier({ c, db, capability, executor, executionInput, outputSchema, freshness, timeoutMs }: ExecuteFreeTierOptions) {
   const startTime = Date.now();
