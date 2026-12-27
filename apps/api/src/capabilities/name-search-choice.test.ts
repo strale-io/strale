@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDirectExecutor, type CapabilityInput } from "./index.js";
-import { isCapabilityRefusal, CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { isCapabilityRefusal, isRefusalMessage, CapabilityRefusalError } from "../lib/capability-refusal.js";
 import "./insolvency-check.js";
 import "./gleif-l2-ubo-lookup.js";
 import "./gleif-l2-children-lookup.js";
@@ -69,6 +69,8 @@ describe("insolvency-check by name", () => {
   it("refuses a name that is only close, naming the closest company", async () => {
     companiesHouse([["EXAMPLE BAKERY SERVICES LTD", "11111111"]]);
     const err = await refusal(slug, { company_name: "Example Bakery Ltd", ...extra });
+    expect(err.message).toMatch(/^No confident /);
+    expect(isRefusalMessage(err.message)).toBe(true);
     expect(err.details?.candidates?.map((c) => c.id)).toEqual(["11111111"]);
     expect(asked).toHaveLength(1);
   });
@@ -77,6 +79,31 @@ describe("insolvency-check by name", () => {
     companiesHouse([["EXAMPLE BAKERY LIMITED", "11111111"], ["EXAMPLE BAKERY LTD", "22222222"]]);
     const err = await refusal(slug, { company_name: "Example Bakery Ltd", ...extra });
     expect(err.details?.candidates?.map((c) => [c.id, c.id_field])).toEqual([["11111111", "company_number"], ["22222222", "company_number"]]);
+  });
+});
+
+describe("insolvency-check by the name as registered", () => {
+  const checked = async (company_name: string) => (await run("insolvency-check", { company_name, country_code: "GB" })).output.company_number;
+
+  it.each([
+    ["Thomas Cook Group plc", "THOMAS COOK GROUP PLC", "THOMAS COOK LIMITED"],
+    ["Example Holdings P.L.C.", "EXAMPLE HOLDINGS PUBLIC LIMITED COMPANY", "EXAMPLE LIMITED"],
+    ["Marks & Spencer plc", "MARKS AND SPENCER P.L.C.", "MARKS AND SPENCER (NORTHERN) LIMITED"],
+  ])("takes %j for %j beside a sibling", async (sent, registered, sibling) => {
+    companiesHouse([[sibling, "11111111"], [registered, "22222222"]]);
+    expect(await checked(sent)).toBe("22222222");
+  });
+
+  it("takes Marks & Spencer for the only hit", async () => {
+    companiesHouse([["MARKS AND SPENCER P.L.C.", "22222222"]]);
+    expect(await checked("Marks & Spencer plc")).toBe("22222222");
+  });
+
+  it("refuses two companies registered under literally that name", async () => {
+    companiesHouse([["EXAMPLE GROUP PLC", "11111111"], ["Example Group P.L.C.", "22222222"], ["EXAMPLE LIMITED", "33333333"]]);
+    const err = await refusal("insolvency-check", { company_name: "Example Group plc", country_code: "GB" });
+    expect(err.message).toMatch(/^Ambiguous /);
+    expect(err.details?.candidates?.map((c) => c.id)).toEqual(["11111111", "22222222"]);
   });
 });
 
@@ -186,6 +213,37 @@ describe.each(["gleif-l2-ubo-lookup", "gleif-l2-children-lookup"])("%s by name",
     gleif([{ lei: lei("A"), name: "Muster GmbH" }], { total: 300 });
     expect(await chosen("Muster GmbH")).toBe(lei("A"));
     expect(asked[0]).toContain("page[size]=50");
+  });
+
+  it.each([
+    ["SANOFI", "SANOFI", ["SANOFI LIMITED", "SANOFI S.R.L."]],
+    ["DECATHLON", "DECATHLON", ["Decathlon GmbH"]],
+    ["DANONE", "DANONE", ["DANONE LIMITED", "Danone SA"]],
+    ["Ford Motor Company", "FORD MOTOR COMPANY", ["FORD MOTOR COMPANY LIMITED"]],
+  ])("answers %j with the entity of literally that name", async (askedFor, registered, others) => {
+    const rest = others.map((name, i) => ({ lei: lei("DEF"[i]), name }));
+    gleif([...rest, { lei: lei("A"), name: registered }]);
+    expect(await chosen(askedFor)).toBe(lei("A"));
+  });
+
+  it.each([
+    ["Muster UG", "Muster UG (haftungsbeschränkt)"],
+    ["Ryanair DAC", "RYANAIR DESIGNATED ACTIVITY COMPANY"],
+    ["Marks & Spencer plc", "MARKS AND SPENCER P.L.C."],
+    ["Glovo SLU", "GLOVO, S.L.U."],
+    ["CD Projekt SA", "CD PROJEKT SPÓŁKA AKCYJNA"],
+    ["Allegro", "ALLEGRO SP. Z O.O."],
+  ])("finds %j stored as %j", async (askedFor, stored) => {
+    gleif([{ lei: lei("C"), name: stored }]);
+    expect(await chosen(askedFor)).toBe(lei("C"));
+  });
+
+  it.each([
+    ["only loosely of that name", "Muster", { name: "Muster GmbH" }],
+    ["inactive", "Muster GmbH", { name: "Muster GmbH", status: "INACTIVE" }],
+  ])("refuses as too broad a cut list whose one match is %s", async (_what, askedFor, found) => {
+    gleif([{ lei: lei("A"), ...found }], { total: 300 });
+    expect((await refusal(slug, { company_name: askedFor })).message).toMatch(/^Ambiguous .*300/);
   });
 
   it("says, as before, when GLEIF has nothing of that name", async () => {

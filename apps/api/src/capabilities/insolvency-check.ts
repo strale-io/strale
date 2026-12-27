@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { nameCandidateRefusal, pickByName } from "../lib/company-name-match.js";
+import { literalMatches } from "../lib/legal-forms.js";
 import { UpstreamUnavailableError, fetchUnavailable } from "../lib/upstream-result.js";
 
 /**
@@ -63,7 +64,18 @@ registerCapability("insolvency-check", async (input: CapabilityInput) => {
       const searchData = (await searchRes.json()) as any;
       const items: any[] = searchData.items ?? [];
       // Companies House does not rank by identity: choose by name, or refuse.
-      if (items.length > 0) {
+      // The registered name as written wins before the looser comparison, which drops "plc" and "Group".
+      const literal = literalMatches(companyName, items, (i) => i.title);
+      if (literal.length > 1) {
+        const listing = literal.slice(0, 5).map((i) => `${i.title} (${i.company_number})`).join("; ");
+        throw nameCandidateRefusal(
+          `Ambiguous UK Companies House name "${companyName}": ${literal.length} distinct registered entities have it: ${listing}. Provide the Companies House number (8 digits) to disambiguate.`,
+          "company_number",
+          literal.map((i) => ({ name: i.title, id: i.company_number, match: "exact" })),
+        );
+      }
+      number = literal[0]?.company_number;
+      if (!number && items.length > 0) {
         const picked = pickByName(companyName, items, (i) => i.title, (i) => i.company_number, {
           subjectLabel: "UK Companies House",
           idField: "company_number",
@@ -72,7 +84,7 @@ registerCapability("insolvency-check", async (input: CapabilityInput) => {
         // A close name is another company until the caller says otherwise: "no insolvency" about it would mislead.
         if (picked.matchConfidence !== "exact") {
           throw nameCandidateRefusal(
-            `No exact UK Companies House match for "${companyName}". The closest is ${picked.matchedName} (${picked.id}). Provide the Companies House number (8 digits) to check it.`,
+            `No confident UK Companies House match for "${companyName}". The closest is ${picked.matchedName} (${picked.id}). Provide the Companies House number (8 digits) to check it.`,
             "company_number",
             [{ name: picked.matchedName, id: picked.id, match: "close" }],
           );

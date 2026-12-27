@@ -1,6 +1,7 @@
 import { STRALE_REGISTRY_USER_AGENT } from "../../lib/user-agent.js";
 import { CapabilityRefusalError, inputRefusal } from "../../lib/capability-refusal.js";
-import { classifyNameMatch, foldDiacritics, nameCandidateRefusal } from "../../lib/company-name-match.js";
+import { classifyNameMatch, nameCandidateRefusal } from "../../lib/company-name-match.js";
+import { literalMatches, nameWord, readName } from "../../lib/legal-forms.js";
 import { readJsonWithLimit } from "../../lib/resource-limits.js";
 
 /** Shared, keyless GLEIF transport. Callers interpret HTTP and JSON:API errors. */
@@ -28,78 +29,23 @@ export function sentLei(value: unknown): string {
   );
 }
 
-/** A legal form as written short, then written out. GLEIF stores either. */
-const LEGAL_FORMS: string[][] = [
-  ["GmbH", "Gesellschaft mit beschränkter Haftung"],
-  ["AG", "Aktiengesellschaft"],
-  ["KG", "Kommanditgesellschaft"],
-  ["KGaA", "Kommanditgesellschaft auf Aktien"],
-  ["OHG", "Offene Handelsgesellschaft"],
-  ["eG", "eingetragene Genossenschaft"],
-  ["UG", "Unternehmergesellschaft"],
-  ["SE"],
-  ["AB", "Aktiebolag", "Aktiebolaget"],
-  ["AS", "Aksjeselskap"],
-  ["ASA", "Allmennaksjeselskap"],
-  ["A/S", "Aktieselskab"],
-  ["ApS", "Anpartsselskab"],
-  ["Oy", "Osakeyhtiö"],
-  ["Oyj", "Julkinen osakeyhtiö"],
-  ["B.V.", "Besloten Vennootschap"],
-  ["N.V.", "Naamloze Vennootschap"],
-  ["SA", "Société Anonyme", "Sociedad Anónima"],
-  ["SAS", "Société par Actions Simplifiée"],
-  ["SARL", "Société à Responsabilité Limitée"],
-  ["S.p.A.", "Società per Azioni"],
-  ["S.r.l.", "Società a responsabilità limitata"],
-  ["S.L.", "Sociedad Limitada"],
-  ["Ltd", "Limited"],
-  ["PLC", "Public Limited Company"],
-  ["LLC", "Limited Liability Company"],
-  ["Inc", "Incorporated"],
-  ["Corp", "Corporation"],
-];
-/** Forms that also open a name: "Aktiebolaget Exempel". */
-const LEADING_FORMS = new Set(["AB", "AS", "A/S"]);
-
-const word = (w: string) => foldDiacritics(w.toLowerCase()).replace(/[^\p{L}\p{N}/]/gu, "");
-
-const SPELLINGS = LEGAL_FORMS.flatMap((spellings) =>
-  spellings.map((s) => ({ short: spellings[0], long: spellings[1], written: s, words: s.split(" ").map(word) })),
-).sort((a, b) => b.words.length - a.words.length);
-
-/** A name apart from its legal form, so that the two can be compared separately. */
-function readName(name: string) {
-  const words = name.trim().split(/\s+/).filter((w) => word(w) !== "publ");
-  const keys = words.map(word);
-  const sits = (form: string[], at: number) => form.every((w, i) => keys[at + i] === w);
-  for (const atStart of [false, true]) {
-    for (const form of SPELLINGS) {
-      const rest = words.length - form.words.length;
-      if (rest < 1 || (atStart && !LEADING_FORMS.has(form.short)) || !sits(form.words, atStart ? 0 : rest)) continue;
-      const stem = (atStart ? words.slice(form.words.length) : words.slice(0, rest)).join(" ");
-      return { stem, form };
-    }
-  }
-  return { stem: words.join(" "), form: undefined };
-}
-
 /** "Holding" and "Group" are dropped by the shared name comparison, but name another entity of a group. */
-const groupWords = (name: string) => name.split(/\s+/).map(word).filter((w) => /^(holdings?|group)$/.test(w)).sort().join();
+const groupWords = (name: string) => name.split(/\s+/).map(nameWord).filter((w) => /^(holdings?|group)$/.test(w)).sort().join();
 
 function sameName(asked: string, found: string): boolean {
   const a = readName(asked);
   const b = readName(found);
   if (a.form && b.form && a.form.short !== b.form.short) return false;
   if (groupWords(a.stem) !== groupWords(b.stem)) return false;
-  return classifyNameMatch(a.stem, b.stem).match_confidence === "exact";
+  return classifyNameMatch(a.stem.replace(/&/g, " and "), b.stem.replace(/&/g, " and ")).match_confidence === "exact";
 }
 
 const PAGE_SIZE = 50;
 
 /**
- * The LEI of the one entity with the name asked for. An entity under that legal
- * name goes before one under an alternative-language name, and an active one
+ * The LEI of the one entity with the name asked for. A name as written goes
+ * before a looser match, an entity under that legal name goes before one under
+ * an alternative-language name, and an active one
  * before an inactive one. Anything else is refused.
  */
 export async function findLeiByName(name: string, jurisdiction?: string): Promise<string> {
@@ -123,21 +69,26 @@ export async function findLeiByName(name: string, jurisdiction?: string): Promis
   const entity = (r: any) => r?.attributes?.entity ?? {};
   const legalName = (r: any): string => entity(r).legalName?.name ?? "";
   // Previous and trading names are left out: they can belong to someone else today.
-  const alternativeName = (r: any): string | undefined =>
-    (entity(r).otherNames ?? []).find(
-      (n: any) => n?.type === "ALTERNATIVE_LANGUAGE_LEGAL_NAME" && sameName(name, n.name ?? ""),
-    )?.name;
+  const alternativeNames = (r: any): string[] =>
+    (entity(r).otherNames ?? [])
+      .filter((n: any) => n?.type === "ALTERNATIVE_LANGUAGE_LEGAL_NAME")
+      .map((n: any) => n.name ?? "");
 
-  let matches = records.filter((r) => sameName(name, legalName(r))).map((r) => ({ r, name: legalName(r) }));
-  if (matches.length === 0) {
-    matches = records.flatMap((r) => {
-      const alternative = alternativeName(r);
-      return alternative ? [{ r, name: alternative }] : [];
-    });
-  }
+  // The names as written come first; the looser comparison only where none is.
+  const choose = (named: Array<{ r: any; name: string }>) => {
+    const literal = literalMatches(name, named, (m) => m.name);
+    if (literal.length > 0) return { matches: literal, literal: true };
+    return { matches: named.filter((m) => sameName(name, m.name)), literal: false };
+  };
+  let chosen = choose(records.map((r) => ({ r, name: legalName(r) })));
+  if (chosen.matches.length === 0) chosen = choose(records.flatMap((r) => alternativeNames(r).map((n) => ({ r, name: n }))));
+  // One record can answer to two of its alternative names.
+  const matches = [...new Map(chosen.matches.map((m) => [m.r.attributes.lei, m])).values()];
 
+  // A cut list may hide others, so only an active entity of literally that name is taken from it.
+  const settled = matches.length === 1 && chosen.literal && entity(matches[0].r).status === "ACTIVE";
   const total = Math.max(...pages.map((p) => p.total));
-  if (matches.length !== 1 && pages.some((p) => p.total > p.records.length)) {
+  if (!settled && pages.some((p) => p.total > p.records.length)) {
     throw new CapabilityRefusalError(
       `Ambiguous LEI name "${name}": GLEIF has ${total} records for this search, too many to tell which is meant. ` +
         "Provide the 20-character 'lei', or the full registered name and a 'jurisdiction'.",
