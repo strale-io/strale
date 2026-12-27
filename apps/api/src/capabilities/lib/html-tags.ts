@@ -21,6 +21,8 @@ export interface HtmlTag {
   name: string;
   /** The value with entities decoded, "" for an attribute without one, undefined when absent. */
   attr(name: string): string | undefined;
+  /** The value of the first attribute whose name ends so, as "data-src" ends in "src". */
+  attrEndingIn(suffix: string): string | undefined;
   /** For <a> and headings: the markup up to the closing tag, or to the next tag of the same kind. */
   inner(): string;
   /** The text from the end of the tag to the next "<". */
@@ -65,10 +67,10 @@ export function decoded(value: string): string {
   return (element && "attrs" in element ? element.attrs[0]?.value ?? value : value).trim();
 }
 
-function attributeOf(tag: string, wanted: string): string | undefined {
+function attributeOf(tag: string, wanted: (name: string) => boolean): string | undefined {
   if (!tag.includes(" ") && !tag.includes("\n") && !tag.includes("\t") && !tag.includes("/")) return undefined;
   for (const [, name, raw = ""] of tag.matchAll(ATTRIBUTE)) {
-    if (name!.toLowerCase() !== wanted) continue;
+    if (!wanted(name!.toLowerCase())) continue;
     return decoded(raw.startsWith('"') || raw.startsWith("'") ? raw.slice(1, -1) : raw);
   }
   return undefined;
@@ -115,7 +117,8 @@ export function openTags(page: PageText, ...names: string[]): HtmlTag[] {
     const after = start + tag.length;
     return {
       name,
-      attr: (attribute) => attributeOf(tag, attribute),
+      attr: (attribute) => attributeOf(tag, (n) => n === attribute),
+      attrEndingIn: (suffix) => attributeOf(tag, (n) => n.endsWith(suffix)),
       // Bounded by the next tag asked for, so all the inner texts together are no longer than the page.
       inner: () => {
         const next = found[i + 1]?.start;

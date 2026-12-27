@@ -75,8 +75,9 @@ registerCapability("company-tech-stack", async (input: CapabilityInput) => {
   const signals: string[] = [];
 
   const tags = openTags(livePage(html), "script", "link", "meta");
+  // A deferred loader keeps the address in "data-src" and the like.
   const values = (name: string, attribute: string) =>
-    tags.filter((t) => t.name === name).flatMap((t) => t.attr(attribute) || []);
+    tags.filter((t) => t.name === name).flatMap((t) => t.attr(attribute) || t.attrEndingIn(attribute) || []);
 
   // Script sources
   signals.push(...values("script", "src").slice(0, 30));

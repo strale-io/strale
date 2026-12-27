@@ -17,9 +17,17 @@ const NOTICE_HOSTS = new Set(["google.com", "www.google.com", "policies.google.c
 
 const siteOf = (host: string) => getDomain(host, { allowPrivateDomains: true }) ?? host;
 
-/** Absolute addresses of the matching links, in page order. */
-export function policyLinks(html: string, pageUrl: string, matches: (address: URL, text: string) => boolean): string[] {
-  const site = siteOf(new URL(pageUrl).hostname);
+const withoutWww = (host: string) => host.replace(/^www\./, "");
+
+/**
+ * Absolute addresses of the matching links, in page order. `matches` is given
+ * the part of the address that can tell pages apart: path, query and fragment,
+ * and the host only when it is not the page's own, so that on privacy.example
+ * not every link is a privacy link.
+ */
+export function policyLinks(html: string, pageUrl: string, matches: (where: string, text: string) => boolean): string[] {
+  const pageHost = new URL(pageUrl).hostname;
+  const site = siteOf(pageHost);
   const own = new Set<string>();
   const elsewhere = new Set<string>();
   for (const tag of openTags(livePage(html), "a")) {
@@ -27,7 +35,9 @@ export function policyLinks(html: string, pageUrl: string, matches: (address: UR
     if (!href || href.startsWith("#") || !URL.canParse(href, pageUrl)) continue;
     const address = new URL(href, pageUrl);
     if (address.protocol !== "http:" && address.protocol !== "https:") continue;
-    if (!matches(address, textOf(tag.inner(), " "))) continue;
+    const host = withoutWww(address.hostname) === withoutWww(pageHost) ? "" : address.hostname;
+    const where = host + address.pathname + address.search + address.hash;
+    if (!matches(where, textOf(tag.inner(), " "))) continue;
     const linkSite = siteOf(address.hostname);
     if (linkSite === site) own.add(address.href);
     else if (!NOTICE_DOMAINS.has(linkSite) && !NOTICE_HOSTS.has(address.hostname)) elsewhere.add(address.href);

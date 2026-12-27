@@ -128,6 +128,17 @@ describe("company-tech-stack", () => {
   });
 });
 
+describe("company-tech-stack: deferred addresses", () => {
+  it("keeps data-src and data-href, and prefers the plain attribute", async () => {
+    page(`<script data-src="https://widget.ai.test/w.js"></script><script data-src=/lazy.js src=/real.js></script>
+      <link rel=stylesheet data-href=/d.css>`);
+    await run("company-tech-stack", { domain: "site.test" });
+    const prompt = extractJsonWithLlm.mock.calls[0]![0].prompt as string;
+    const sample = prompt.slice(prompt.indexOf("Script/link sources"), prompt.indexOf("HTML excerpt"));
+    expect(sample.trim().split("\n").slice(1)).toEqual(["https://widget.ai.test/w.js", "/real.js", "/d.css"]);
+  });
+});
+
 describe.each([
   ["terms-of-service-extract", "terms"],
   ["privacy-policy-analyze", "privacy"],
@@ -164,6 +175,39 @@ describe("terms-of-service-extract", () => {
       ? `<a href=/photos>Photos</a><a href=/custos>Custos</a><a href=/protos/a>a</a><a href="/p/17">Terms of <b>use</b></a>`
       : long);
     expect((await run("terms-of-service-extract")).source_url).toBe("https://site.test/p/17");
+  });
+});
+
+describe("a site whose own domain carries the word", () => {
+  const long = `<p>${"clause ".repeat(100)}</p>`;
+  it.each([
+    ["privacy-policy-analyze", "privacy.test", "/legal/privacy-policy"],
+    ["terms-of-service-extract", "terms.test", "/legal/terms"],
+  ])("%s on %s reads the policy, not the first link", async (slug, host, path) => {
+    const home = `https://${host}/`;
+    serve = (url) => (url === home ? `<a href="/">Home</a><a href="/pricing">p</a><a href="${path}">x</a>` : long);
+    expect((await run(slug, { url: home })).source_url).toBe(`https://${host}${path}`);
+  });
+});
+
+describe("terms-of-service-extract: links it must still follow", () => {
+  const long = `<p>${"clause ".repeat(100)}</p>`;
+  const follows = async (href: string, text: string) => {
+    serve = (url) => (url === "https://site.test/" ? `<a href="${href}">${text}</a>` : long);
+    return (await run("terms-of-service-extract")).source_url as string;
+  };
+
+  it.each([
+    ["/index.php?page=terms", "Villkor"],
+    ["https://terms.site.test/", "T&amp;C"],
+    ["/termsconditions", "Conditions"],
+    ["/generalterms.html", "Conditions of sale"],
+  ])("%s", async (href, text) => {
+    expect(await follows(href, text)).toBe(new URL(href, "https://site.test/").href);
+  });
+
+  it.each(["/determstrings", "/midterms-results", "/photos"])("not %s", async (href) => {
+    expect(await follows(href, "x")).toBe("https://site.test/terms");
   });
 });
 

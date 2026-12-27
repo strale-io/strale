@@ -37,7 +37,7 @@ async function findPrivacyPage(baseUrl: string): Promise<{ url: string; text: st
   const mainText = htmlToText(mainHtml);
 
   // Look for links to privacy pages in the HTML
-  const foundLinks = policyLinks(mainHtml, baseUrl, (address) => PRIVACY_LINK.test(address.href));
+  const foundLinks = policyLinks(mainHtml, baseUrl, (where) => PRIVACY_LINK.test(where));
 
   // Try found links first
   for (const fullUrl of foundLinks) {
