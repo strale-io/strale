@@ -74,8 +74,8 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
 
   const salePricesUnavailable = prices instanceof UpstreamUnavailableError;
   const housingStockUnavailable = stock instanceof UpstreamUnavailableError;
-  const salePrices = prices instanceof UpstreamUnavailableError ? [] : prices.slice(0, 5);
-  const housingStock = stock instanceof UpstreamUnavailableError ? [] : stock.slice(0, 3);
+  const salePrices = prices instanceof UpstreamUnavailableError ? [] : prices.filter((r) => r.GemiddeldeVerkoopprijs_1 != null).slice(0, 5);
+  const housingStock = stock instanceof UpstreamUnavailableError ? [] : stock.filter((r) => r.Woningvoorraad_1 != null).slice(0, 3);
 
   if (salePrices.length === 0 && housingStock.length === 0) {
     // A leg that answered non-2xx is an upstream failure, not "no data": never
@@ -94,13 +94,11 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
   // Parse sale price data
   const parseYear = (p: unknown): number => parseInt(String(p).slice(0, 4), 10);
 
-  const priceHistory = salePrices
-    .filter((r) => r.GemiddeldeVerkoopprijs_1 != null)
-    .map((r) => ({
-      year: parseYear(r.Perioden),
-      average_sale_price_eur: Number(r.GemiddeldeVerkoopprijs_1),
-      homes_sold: r.AantalVerkopen_2 != null ? Number(r.AantalVerkopen_2) : null,
-    }));
+  const priceHistory = salePrices.map((r) => ({
+    year: parseYear(r.Perioden),
+    average_sale_price_eur: Number(r.GemiddeldeVerkoopprijs_1),
+    homes_sold: r.AantalVerkopen_2 != null ? Number(r.AantalVerkopen_2) : null,
+  }));
 
   // Parse housing stock data
   const stockData = housingStock.length > 0 ? housingStock[0] : null;

@@ -99,8 +99,25 @@ describe("a series that cannot be read to the end fails (unbilled)", () => {
 
 it.each(["nl-housing-stats", "nl-woz-value"])("%s refuses a code that is not a CBS region code, without a request", async (slug) => {
   const fetchMock = stubCbs();
-  for (const input of [{ gm_code: "GM" }, { gm_code: "') or 1 eq 1 or ('" }, { city: "constructor" }]) {
+  for (const input of [{ gm_code: "GM" }, { gm_code: "GM03" }, { gm_code: "') or 1 eq 1 or ('" }, { city: "constructor" }]) {
     await expect(run(slug, input)).rejects.toThrow(/gm_code|not found/);
   }
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it("nl-housing-stats skips a newest year that CBS has not filled in", async () => {
+  stubCbs();
+  const last = sales.length - 1;
+  const [price, dwellings] = [sales[last].GemiddeldeVerkoopprijs_1, stock[last].Woningvoorraad_1];
+  sales[last].GemiddeldeVerkoopprijs_1 = null;
+  stock[last].Woningvoorraad_1 = null;
+  try {
+    const { output } = await run("nl-housing-stats", { city: "Amsterdam" });
+    expect(output.sale_prices.latest_year).toBe(2023);
+    expect(output.sale_prices.history).toHaveLength(5);
+    expect(output.housing_stock).toMatchObject({ year: 2023, total_dwellings: 2023 });
+  } finally {
+    sales[last].GemiddeldeVerkoopprijs_1 = price;
+    stock[last].Woningvoorraad_1 = dwellings;
+  }
 });

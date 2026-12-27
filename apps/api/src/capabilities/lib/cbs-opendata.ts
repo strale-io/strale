@@ -16,7 +16,7 @@ export type CbsRow = Record<string, unknown>;
 
 /** A region code such as GM0363. Anything else would be read as a prefix or as OData syntax. */
 export function cbsRegionFilter(code: string): string {
-  if (!/^[A-Z]{2}\d{2}(\d{2})?$/.test(code)) {
+  if (!/^(GM\d{4}|(?!GM)[A-Z]{2}\d{2})$/.test(code)) {
     throw inputRefusal(
       "'gm_code' must be a CBS region code such as GM0363 (Amsterdam).",
       "gm_code",
