@@ -5,14 +5,17 @@ import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotoc
 import { json, report } from './watch.mjs';
 
 export function checkStartup(stderr, capabilities, solutions) {
-  const match = /Loaded (\d+) capabilities, (\d+) solutions, (\d+) cap trust, (\d+) sol trust from https:\/\/api\.strale\.io/.exec(stderr);
+  // strale-mcp up to 0.2.13 also fetched trust data at startup and reported how
+  // much it got; later versions do not fetch it, so those counts are optional.
+  const match = /Loaded (\d+) capabilities, (\d+) solutions(?:, (\d+) cap trust, (\d+) sol trust)? from https:\/\/api\.strale\.io/.exec(stderr);
   if (!match) throw new Error('Published package emitted no startup contract');
-  const counts = match.slice(1).map(Number);
-  if (counts.some((n) => n <= 0) || counts[0] !== capabilities || counts[1] !== solutions || counts[2] !== capabilities || counts[3] !== solutions) throw new Error(`Package/catalog contract mismatch: capabilities=${counts[0]}, cap trust=${counts[2]}, catalogue capabilities=${capabilities}; solutions=${counts[1]}, sol trust=${counts[3]}, catalogue solutions=${solutions}`);
+  const counts = match.slice(1).filter((n) => n !== undefined).map(Number);
+  const [caps, sols, capTrust = caps, solTrust = sols] = counts;
+  if (counts.some((n) => n <= 0) || caps !== capabilities || sols !== solutions || capTrust !== capabilities || solTrust !== solutions) throw new Error(`Package/catalog contract mismatch: capabilities=${caps}, cap trust=${match[3] ?? 'not reported'}, catalogue capabilities=${capabilities}; solutions=${sols}, sol trust=${match[4] ?? 'not reported'}, catalogue solutions=${solutions}`);
   // Known-good output is allowlisted. Every other package diagnostic fails,
   // including any new logged-and-continued degradation we do not know yet.
   const unknown = stderr.split('\n').filter((line) => line.includes('[strale'))
-    .filter((line) => !/\[strale-mcp\] (Loaded \d+ capabilities, \d+ solutions, \d+ cap trust, \d+ sol trust from https:\/\/api\.strale\.io|Server running on stdio \((?:6 meta-tools, )?\d+ capabilities, \d+ solutions\))$/.test(line.trim()));
+    .filter((line) => !/\[strale-mcp\] (Loaded \d+ capabilities, \d+ solutions(?:, \d+ cap trust, \d+ sol trust)? from https:\/\/api\.strale\.io|Server running on stdio \((?:6 meta-tools, )?\d+ capabilities, \d+ solutions\))$/.test(line.trim()));
   if (unknown.length) throw new Error('Published package logged a degradation');
   return counts;
 }

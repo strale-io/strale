@@ -9,8 +9,6 @@ import type { Capability, Solution } from "strale-mcp/tools";
 const mocks = vi.hoisted(() => ({
   fetchCapabilities: vi.fn(),
   fetchSolutions: vi.fn(),
-  fetchTrustBatch: vi.fn(async () => new Map()),
-  fetchSolutionTrust: vi.fn(async () => new Map()),
   /** The first slug of the catalogue each request was served with. */
   served: [] as (string | undefined)[],
 }));
@@ -19,8 +17,6 @@ vi.mock("strale-mcp/tools", async (importOriginal) => ({
   ...(await importOriginal<typeof import("strale-mcp/tools")>()),
   fetchCapabilities: mocks.fetchCapabilities,
   fetchSolutions: mocks.fetchSolutions,
-  fetchTrustBatch: mocks.fetchTrustBatch,
-  fetchSolutionTrust: mocks.fetchSolutionTrust,
   registerStraleTools: (_server: unknown, capabilities: Capability[], _solutions: Solution[]) => {
     mocks.served.push(capabilities[0]?.slug);
   },
@@ -60,8 +56,6 @@ beforeEach(async () => {
   mocks.served.length = 0;
   mocks.fetchCapabilities.mockReset().mockResolvedValue(catalogue("first"));
   mocks.fetchSolutions.mockReset().mockResolvedValue([]);
-  mocks.fetchTrustBatch.mockClear();
-  mocks.fetchSolutionTrust.mockClear();
   route = await import("./mcp.js");
 });
 
@@ -70,15 +64,13 @@ afterEach(() => {
 });
 
 describe("hosted MCP catalogue", () => {
-  it("is not loaded on import, and warming it fetches no trust data", async () => {
+  it("is not loaded on import, only when warmed or asked for", async () => {
     expect(mocks.fetchCapabilities).not.toHaveBeenCalled();
 
     await route.warmMcpCatalog();
 
     expect(await request()).toBe("first");
     expect(mocks.fetchCapabilities).toHaveBeenCalledTimes(1);
-    expect(mocks.fetchTrustBatch).not.toHaveBeenCalled();
-    expect(mocks.fetchSolutionTrust).not.toHaveBeenCalled();
   });
 
   it("answers callers with the old copy while one shared reload runs", async () => {

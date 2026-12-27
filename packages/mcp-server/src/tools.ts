@@ -73,15 +73,6 @@ export interface JsonSchemaProperty {
   enum?: string[];
 }
 
-export interface TrustBatchEntry {
-  badge: string | null;
-}
-
-export interface SolutionTrustEntry {
-  badge: string | null;
-  badge_label: string | null;
-}
-
 /**
  * MCP funnel telemetry — fired on auth-or-payment rejections a tool
  * surfaces to the caller. Optional and side-effect-free from this
@@ -843,66 +834,6 @@ export async function fetchSolutions(baseUrl: string): Promise<Solution[]> {
   }));
 }
 
-export async function fetchTrustBatch(
-  baseUrl: string,
-  slugs: string[],
-): Promise<Map<string, TrustBatchEntry>> {
-  const map = new Map<string, TrustBatchEntry>();
-  // Chunk into batches of 50
-  for (let i = 0; i < slugs.length; i += 50) {
-    const chunk = slugs.slice(i, i + 50);
-    const param = chunk.join(",");
-    try {
-      const resp = await straleGet<Record<string, TrustBatchEntry>>(
-        `/v1/public/ops/trust/capabilities/batch?slugs=${encodeURIComponent(param)}`,
-        { baseUrl, apiKey: "" },
-      );
-      for (const [slug, entry] of Object.entries(resp)) {
-        map.set(slug, entry);
-      }
-    } catch (err) {
-      console.error(
-        `[strale-mcp] Failed to fetch trust batch: ${err instanceof Error ? err.message : err}`,
-      );
-    }
-  }
-  return map;
-}
-
-export async function fetchSolutionTrust(
-  baseUrl: string,
-  solutionSlugs: string[],
-): Promise<Map<string, SolutionTrustEntry>> {
-  const map = new Map<string, SolutionTrustEntry>();
-  // Batched, like the capability path. This previously issued one request per
-  // solution -- 104 on a cold start -- against a route that no longer exists.
-  for (let i = 0; i < solutionSlugs.length; i += 50) {
-    const chunk = solutionSlugs.slice(i, i + 50);
-    try {
-      const resp = await straleGet<Record<string, { badge?: string | null; badge_label?: string | null }>>(
-        `/v1/public/ops/trust/solutions/batch?slugs=${encodeURIComponent(chunk.join(","))}`,
-        { baseUrl, apiKey: "" },
-      );
-      for (const [slug, entry] of Object.entries(resp)) {
-        map.set(slug, {
-          badge: entry.badge ?? null,
-          badge_label: entry.badge_label ?? null,
-        });
-      }
-    } catch (err) {
-      console.error(
-        `[strale-mcp] Failed to fetch solution trust batch: ${err instanceof Error ? err.message : err}`,
-      );
-    }
-  }
-  if (map.size < solutionSlugs.length) {
-    console.error(
-      `[strale-mcp] Solution trust: fetched ${map.size}/${solutionSlugs.length}`,
-    );
-  }
-  return map;
-}
-
 /** Keep discovery pricing identical in typeahead and local fallback results. */
 function searchPricing(
   type: "capability" | "solution",
@@ -945,8 +876,6 @@ export function registerStraleTools(
   capabilities: Capability[],
   solutions: Solution[],
   opts: StraleClientOptions,
-  trustData?: Map<string, TrustBatchEntry>,
-  solutionTrustData?: Map<string, SolutionTrustEntry>,
 ): void {
   opts = { ...opts, apiKey: (opts.apiKey ?? "").trim() };
   // strale_execute looks categories up in the full list, so an excluded slug
