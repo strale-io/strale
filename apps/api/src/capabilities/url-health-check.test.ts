@@ -119,6 +119,10 @@ describe("url-health-check", () => {
     ["lookup failing for now", fetchFailed({ code: "EAI_AGAIN" }), "its host name could not be looked up for now", true],
     ["expired certificate", fetchFailed({ code: "CERT_HAS_EXPIRED" }), "its certificate was not accepted (CERT_HAS_EXPIRED)", false],
     ["self-signed certificate", fetchFailed({ code: "DEPTH_ZERO_SELF_SIGNED_CERT" }), "its certificate was not accepted", false],
+    ["incomplete certificate chain", fetchFailed({ code: "UNABLE_TO_VERIFY_LEAF_SIGNATURE" }), "its certificate was not accepted", false],
+    ["certificate for another name", fetchFailed({ code: "ERR_TLS_CERT_ALTNAME_INVALID" }), "its certificate was not accepted", false],
+    ["https to a plain http port", fetchFailed({ code: "ERR_SSL_WRONG_VERSION_NUMBER" }), "a secure connection could not be set up", false],
+    ["not HTTP, with a code", fetchFailed({ code: "HPE_INVALID_CONSTANT" }), "URL did not answer with a valid HTTP response", false],
     ["not HTTP, no code", fetchFailed({}), "URL did not answer with a valid HTTP response", false],
     ["timeout", new DOMException("The operation was aborted due to timeout", "TimeoutError"), "URL did not answer (timeout). Send a larger 'timeout'", false],
   ])("a site that cannot be reached fails unbilled, says why and does not count against the tool: %s", async (_name, thrown, words, retryable) => {

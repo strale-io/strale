@@ -5,11 +5,15 @@ import { toFetchUrl } from "../lib/target-input.js";
 import { targetUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { assertSendable, couldNotAsk, refusalFor } from "./lib/site-probe.js";
 
+/** Codes that say the site's certificate was judged and not accepted, in OpenSSL's and Node's words. */
+const CERTIFICATE_CODE = /CERT|SIGNED|ISSUER|LEAF_SIGNATURE|INVALID_CA|INVALID_PURPOSE|HOSTNAME_MISMATCH/;
+
 /**
  * A URL that cannot be reached is a failed, unbilled call, as the guide
  * check-websites-after-deploy promises, and the error says why: fetch itself
- * says only "fetch failed". None of these counts against the tool, because one
- * caller's broken sites must not suspend it for everyone. A timeout is not
+ * says only "fetch failed". A site's failure never counts against the tool,
+ * because one caller's broken sites must not suspend it for everyone; only
+ * Strale's own machine having no connection to give does. A timeout is not
  * retried: a second wait would use up the call's time and lose the reason.
  */
 function notReached(url: string, err: unknown): Error {
@@ -24,8 +28,9 @@ function notReached(url: string, err: unknown): Error {
   if (!(known instanceof UpstreamUnavailableError) || known === err) return known;
   const why = (detail: string) => new UpstreamUnavailableError(site, detail, { code: known.code, retryable: false, targetFault: true, cause: err });
   if (known.code === "timeout") return why("URL did not answer (timeout). Send a larger 'timeout' (up to 30000 milliseconds) if the site is slow.");
-  if (known.code === null) return why("URL did not answer with a valid HTTP response.");
-  if (/CERT|SIGNED|ISSUER|^ERR_(?:TLS|SSL)/.test(known.code)) return why(`URL did not answer over a trusted HTTPS connection: its certificate was not accepted (${known.code}).`);
+  if (known.code === null || known.code.startsWith("HPE_")) return why("URL did not answer with a valid HTTP response.");
+  if (CERTIFICATE_CODE.test(known.code)) return why(`URL did not answer over a trusted HTTPS connection: its certificate was not accepted (${known.code}).`);
+  if (/^ERR_(?:SSL|TLS)|^EPROTO$/.test(known.code)) return why(`URL did not answer over HTTPS: a secure connection could not be set up (${known.code}). Check that this address and port serve HTTPS.`);
   return known;
 }
 
