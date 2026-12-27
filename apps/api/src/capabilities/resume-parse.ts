@@ -106,13 +106,23 @@ registerCapability("resume-parse", async (input: CapabilityInput) => {
   if (!parsedOutput) throw new Error("Failed to parse resume.");
 
   return {
-    output: { ...parsedOutput, name: candidateName(parsedOutput.name) },
+    // Only a name that was returned: adding the key would hide a missing one, and
+    // would make a bare {"error": ...} reply look like an answer worth charging for.
+    output: "name" in parsedOutput ? { ...parsedOutput, name: candidateName(parsedOutput.name) } : parsedOutput,
     provenance: { source: "claude-haiku", fetched_at: new Date().toISOString() },
   };
 });
 
 /** What a model or a template writes where a name should be. */
-const NO_NAME = /^(n\/?a|none|null|unknown|anonymous|anonymi[sz]ed|redacted|full name|(name )?not (provided|available|specified|given|stated|found|mentioned))$/i;
+const NO_NAME = new RegExp(
+  "^(?:" +
+    "n/?a|none|null|unknown|unnamed|unspecified|anonymous|anonymi[sz]ed|redacted|confidential|not applicable" +
+    "|(?:(?:your|full|candidate|candidate's|applicant|first|last) ?)*name(?: here| withheld| redacted| unknown| missing)?" +
+    "|no (?:candidate )?name(?: (?:provided|available|specified|given|stated|found|mentioned))?" +
+    "|(?:(?:candidate |full )?name )?(?:is )?not (?:provided|available|specified|given|stated|found|mentioned|disclosed)" +
+  ")$",
+  "i",
+);
 
 /**
  * The candidate's name, or null when the text holds none. hr-candidate-screen

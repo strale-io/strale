@@ -1,5 +1,6 @@
 /** hr-candidate-screen screens and charges for the name read here, so only a real one may come out. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { assertBillableOutput } from "../lib/execution-outcome.js";
 
 const create = vi.hoisted(() => vi.fn());
 vi.mock("../lib/anthropic-client.js", () => ({ createAnthropicClient: () => ({ messages: { create } }) }));
@@ -16,15 +17,23 @@ beforeEach(() => { process.env.ANTHROPIC_API_KEY ??= "test-key-never-sent"; });
 describe("the candidate name", () => {
   it.each([
     "N/A", "n/a", "NA", "-", "—", "J", "J.", "\u200b", "", "  ", "Unknown", "[Not provided]", "Name not provided", "Not specified.",
-    "Anonymous", "Full Name", "(redacted)", null, undefined, [], ["Jane Smith"], { first: "Jane" }, 7,
+    "Anonymous", "Full Name", "(redacted)", "No name provided", "No name", "Not applicable", "Candidate Name",
+    "[Your Name]", "Name", "Unnamed", "Unspecified", "Name withheld", "Confidential", "Candidate's name", "First Last Name", null, [], ["Jane Smith"], { first: "Jane" }, 7,
   ])("is null for %j", async (name) => {
     expect(await parse({ name, skills: ["Java"] })).toEqual({ name: null, skills: ["Java"] });
   });
 
   it.each([
-    "Jane Smith", "Bo Li", "Ng", "王伟", "Åsa Öberg", "Nadia N/A-Karim", "J. R. R. Tolkien", "O'Neil", "Unknown Mortal", "Nona Null", "Ana", "محمد علي",
+    "Jane Smith", "Bo Li", "Ng", "王伟", "Åsa Öberg", "Nadia N/A-Karim", "J. R. R. Tolkien", "O'Neil", "Unknown Mortal", "Nona Null", "Jennifer Null", "Noname Jane", "Na Li", "Ana", "محمد علي",
   ])("stays %s", async (name) => {
     expect((await parse({ name: ` ${name} ` })).name).toBe(name);
+  });
+
+  it("is not added when the reply has none, so a refused read stays a failure and is not charged", async () => {
+    const refused = await parse({ error: "This is not a resume" });
+    expect(refused).toEqual({ error: "This is not a resume" });
+    expect(() => assertBillableOutput("resume-parse", refused)).toThrow();
+    expect(await parse({ skills: ["Java"] })).toEqual({ skills: ["Java"] });
   });
 
   it("may be left out: the prompt offers null, so a resume without one invites no placeholder", async () => {
