@@ -30,6 +30,9 @@ vi.mock("../lib/url-validator.js", () => ({
 
 import { getDirectExecutor } from "./index.js";
 import "./url-health-check.js";
+import { isUserInputError } from "../lib/circuit-breaker.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { outcomeFromError } from "../lib/execution-outcome.js";
 
 describe("url-health-check", () => {
   let fetchMock: ReturnType<typeof vi.fn>;
@@ -103,5 +106,26 @@ describe("url-health-check", () => {
     expect(output.status_code).toBe(200);
     expect(output.redirect_chain).toEqual([]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  // The guide check-websites-after-deploy promises a failed, unbilled item.
+  it.each([
+    ["ENOTFOUND", "its host name does not resolve", false],
+    ["ECONNREFUSED", "(ECONNREFUSED)", true],
+    ["CERT_HAS_EXPIRED", "(CERT_HAS_EXPIRED)", true],
+  ])("a site that cannot be reached (%s) fails unbilled and says why", async (code, words, retryable) => {
+    fetchMock.mockRejectedValue(Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error("x"), { code }) }));
+    for (const follow_redirects of [true, false]) {
+      const err = await getDirectExecutor("url-health-check")!({ url: "https://example.test/", follow_redirects }).then(
+        () => { throw new Error("expected a failure"); },
+        (e: Error) => e,
+      );
+      expect(err).toBeInstanceOf(UpstreamUnavailableError);
+      expect(err.message).toContain(words);
+      expect((err as UpstreamUnavailableError).retryable).toBe(retryable);
+      // The site's failure: one broken site must not suspend the tool for everyone.
+      expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "target", counts_against_capability: false });
+      expect(isUserInputError(err.message)).toBe(true);
+    }
   });
 });

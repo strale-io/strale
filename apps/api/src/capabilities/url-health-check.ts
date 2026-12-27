@@ -2,6 +2,14 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { validateUrl } from "../lib/url-validator.js";
 import { safeFetch } from "../lib/safe-fetch.js";
 import { toFetchUrl } from "../lib/target-input.js";
+import { targetUnavailable } from "../lib/upstream-result.js";
+
+/**
+ * A URL that cannot be reached is a failed, unbilled call, as the guide
+ * check-websites-after-deploy promises. The error says why: fetch itself
+ * says only "fetch failed".
+ */
+const notReached = (url: string, err: unknown) => targetUnavailable(`website ${new URL(url).hostname}`, err);
 
 registerCapability("url-health-check", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
@@ -46,7 +54,7 @@ registerCapability("url-health-check", async (input: CapabilityInput) => {
         returnOnRedirectCap: true,
         signal: AbortSignal.timeout(timeout),
         headers: { "User-Agent": "Strale/1.0 (health-check; admin@strale.io)" },
-      });
+      }).catch((err: unknown) => { throw notReached(currentUrl, err); });
 
       statusCode = response.status;
       contentType = response.headers.get("content-type");
@@ -81,7 +89,7 @@ registerCapability("url-health-check", async (input: CapabilityInput) => {
       returnOnRedirectCap: true,
       signal: AbortSignal.timeout(timeout),
       headers: { "User-Agent": "Strale/1.0 (health-check; admin@strale.io)" },
-    });
+    }).catch((err: unknown) => { throw notReached(fullUrl, err); });
     responseTimeMs = Date.now() - start;
     statusCode = response.status;
     contentType = response.headers.get("content-type");
