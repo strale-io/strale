@@ -214,12 +214,12 @@ The first three need no API key. Running a KYB or Invoice bundle needs one.
 ### Example
 
 ```
-Agent: strale_search(query: "swedish company")
-→ Returns: swedish-company-data | price shown in results | Required: org_number (string)
+Agent: strale_search(query: "uk company")
+→ Returns: uk-company-data | price shown in results | Input: company_number or company_name (string)
 
-Agent: strale_execute(slug: "swedish-company-data", inputs: { org_number: "556703-7485" })
-→ Returns: { output: { company_name: "Spotify AB", org_number: "556703-7485", ... }, price_cents: <catalogue price>, latency_ms: 2340,
-             provenance: { source: "Bolagsverket Värdefulla datamängder API", fetched_at: "2026-08-30T12:00:00Z" } }
+Agent: strale_execute(slug: "uk-company-data", inputs: { company_number: "00445790" })
+→ Returns: { output: { company_name: "TESCO PLC", company_number: "00445790", status: "active", ... },
+             price_cents: <catalogue price>, latency_ms: ..., provenance: { source: "api.company-information.service.gov.uk", fetched_at: "..." } }
 ```
 
 ## Development
