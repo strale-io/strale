@@ -106,15 +106,29 @@ registerCapability("resume-parse", async (input: CapabilityInput) => {
   if (!parsedOutput) throw new Error("Failed to parse resume.");
 
   return {
-    output: parsedOutput,
+    output: { ...parsedOutput, name: candidateName(parsedOutput.name) },
     provenance: { source: "claude-haiku", fetched_at: new Date().toISOString() },
   };
 });
 
+/** What a model or a template writes where a name should be. */
+const NO_NAME = /^(n\/?a|none|null|unknown|anonymous|anonymi[sz]ed|redacted|full name|(name )?not (provided|available|specified|given|stated|found|mentioned))$/i;
+
+/**
+ * The candidate's name, or null when the text holds none. hr-candidate-screen
+ * screens this name and charges for it, so a placeholder must not pass as one.
+ */
+export function candidateName(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const name = value.trim();
+  const letters = name.match(/\p{L}/gu)?.length ?? 0;
+  return letters < 2 || NO_NAME.test(name.replace(/^[\s[(<]+|[\s\])>.]+$/g, "")) ? null : name;
+}
+
 const EXTRACT_PROMPT = `Extract structured data from this resume/CV. Return ONLY valid JSON.
 
 {
-  "name": "full name",
+  "name": "full name, or null if the text gives none",
   "email": "email or null",
   "phone": "phone or null",
   "location": "location or null",
