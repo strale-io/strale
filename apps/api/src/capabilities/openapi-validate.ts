@@ -4,9 +4,9 @@ import { withinOneCall } from "../lib/time-limit.js";
 import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
-const MAX_SPEC_BYTES = 2 * 1024 * 1024;
-/** Ordinary specs take 0.6 s at 1 MB and 1.5 s at 2 MB; this stops the ones built to be slow. */
-const TIME_LIMIT_MS = 3_000;
+const MAX_SPEC_BYTES = 1024 * 1024;
+/** Reading blocks every other request. Ordinary specs take 0.6 s at 1 MB; this stops the ones built to be slow. */
+const TIME_LIMIT_MS = 1_500;
 
 const METHODS = ["get", "post", "put", "patch", "delete", "options", "head", "trace"];
 
@@ -59,7 +59,7 @@ function validate(input: CapabilityInput) {
 
   const bytes = Buffer.byteLength(spec, "utf8");
   if (bytes > MAX_SPEC_BYTES) {
-    throw inputRefusal(`'spec' must be 2 MB or less; received ${Math.ceil(bytes / 1024)} KB.`, "spec", "Send 'spec' as a smaller document, or one part of it at a time.");
+    throw inputRefusal(`'spec' must be 1 MB or less; received ${Math.ceil(bytes / 1024)} KB.`, "spec", "Send 'spec' as a smaller document, or one part of it at a time.");
   }
   const parsed = readSpec(spec);
 

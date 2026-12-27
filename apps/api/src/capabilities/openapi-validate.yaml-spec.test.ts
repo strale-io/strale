@@ -99,7 +99,7 @@ describe("openapi-validate reads YAML", () => {
     }
   }, 60_000);
 
-  it("refuses a spec over 2 MB", async () => {
-    await refused(`openapi: 3.0.0\n# ${"a".repeat(2 * 1024 * 1024)}\n`, /2 MB or less/);
+  it("refuses a spec over 1 MB", async () => {
+    await refused(`openapi: 3.0.0\n# ${"a".repeat(1024 * 1024)}\n`, /1 MB or less/);
   });
 });
