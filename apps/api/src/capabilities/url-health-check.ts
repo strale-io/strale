@@ -2,14 +2,32 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { validateUrl } from "../lib/url-validator.js";
 import { safeFetch } from "../lib/safe-fetch.js";
 import { toFetchUrl } from "../lib/target-input.js";
-import { targetUnavailable } from "../lib/upstream-result.js";
+import { targetUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { assertSendable, couldNotAsk, refusalFor } from "./lib/site-probe.js";
 
 /**
  * A URL that cannot be reached is a failed, unbilled call, as the guide
- * check-websites-after-deploy promises. The error says why: fetch itself
- * says only "fetch failed".
+ * check-websites-after-deploy promises, and the error says why: fetch itself
+ * says only "fetch failed". None of these counts against the tool, because one
+ * caller's broken sites must not suspend it for everyone. A timeout is not
+ * retried: a second wait would use up the call's time and lose the reason.
  */
-const notReached = (url: string, err: unknown) => targetUnavailable(`website ${new URL(url).hostname}`, err);
+function notReached(url: string, err: unknown): Error {
+  const refusal = refusalFor(err);
+  if (refusal) return refusal;
+  const site = `website ${new URL(url).hostname}`;
+  const unasked = couldNotAsk(err);
+  if (unasked) {
+    return new UpstreamUnavailableError(site, unasked.detail, { code: unasked.code, targetFault: !unasked.ours, retryable: unasked.retryable, cause: err });
+  }
+  const known = targetUnavailable(site, err);
+  if (!(known instanceof UpstreamUnavailableError) || known === err) return known;
+  const why = (detail: string) => new UpstreamUnavailableError(site, detail, { code: known.code, retryable: false, targetFault: true, cause: err });
+  if (known.code === "timeout") return why("URL did not answer (timeout). Send a larger 'timeout' (up to 30000 milliseconds) if the site is slow.");
+  if (known.code === null) return why("URL did not answer with a valid HTTP response.");
+  if (/CERT|SIGNED|ISSUER|^ERR_(?:TLS|SSL)/.test(known.code)) return why(`URL did not answer over a trusted HTTPS connection: its certificate was not accepted (${known.code}).`);
+  return known;
+}
 
 registerCapability("url-health-check", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
@@ -17,6 +35,7 @@ registerCapability("url-health-check", async (input: CapabilityInput) => {
 
   const fullUrl = toFetchUrl(url);
   await validateUrl(fullUrl);
+  assertSendable(fullUrl);
   const followRedirects = input.follow_redirects !== false;
   const timeout = Math.min((input.timeout as number) ?? 10000, 30000);
 
