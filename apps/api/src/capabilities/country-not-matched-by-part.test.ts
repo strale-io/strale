@@ -1,7 +1,7 @@
 /** A country is a code, a whole name or a listed alias, never part of a name. */
 import { describe, expect, it } from "vitest";
 import { getDirectExecutor } from "./index.js";
-import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { isCapabilityRefusal, isRefusalMessage } from "../lib/capability-refusal.js";
 import "./financial-year-dates.js";
 import "./shipping-cost-estimate.js";
 
@@ -34,15 +34,17 @@ describe("financial-year-dates", () => {
   });
 
   it.each([["UK", "GB"], ["USA", "US"], ["The Netherlands", "NL"], ["Great Britain", "GB"], ["SWE", "SE"],
-    ["United States of America", "US"], ["Republic of Ireland", "IE"], ["People's Republic of China", "CN"], ["Kingdom of Sweden", "SE"]])("answers the alias %s", async (alias, code) => {
+    ["United States of America", "US"], ["Republic of Ireland", "IE"], ["People's Republic of China", "CN"], ["Kingdom of Sweden", "SE"], ["People’s Republic of China", "CN"],
+    ["DE (Germany)", "DE"], ["Germany (DE)", "DE"], ["Netherlands, The", "NL"], ["Republic of Korea", "KR"]])("answers the alias %s", async (alias, code) => {
     expect(await dates(alias)).toBe(code);
   });
 
-  it.each(["Oman", "IS", "Iceland", "IR", "Iran", "NI", "EL", "Korea", "Sweden AB", "a", "constructor", "toString", "__proto__"])(
+  it.each(["Oman", "IS", "Iceland", "IR", "Iran", "NI", "EL", "Korea", "Republic of China", "DE (Oman)", "Sweden AB", "a", "constructor", "toString", "__proto__"])(
     "refuses %s, listing what is supported",
     async (value) => {
       const error = await dates(value).catch((e: unknown) => e);
       expect(isCapabilityRefusal(error), String(error)).toBe(true);
+      expect(isRefusalMessage((error as Error).message)).toBe(true);
       expect((error as Error).message).toContain("SE (Sweden)");
     },
   );

@@ -594,14 +594,17 @@ registerCapability("financial-year-dates", async (input: CapabilityInput) => {
   const cleaned = rawCountry.trim();
 
   // A whole name or a code, never part of one: "Oman" is not Romania.
-  const code = resolveCountryAlpha2(cleaned.replace(/^the\s+/i, ""));
+  // The refusal below writes "DE (Germany)", so both halves are read, and must agree.
+  const parts = /^([^()]+)\(([^()]+)\)$/.exec(cleaned)?.slice(1) ?? [cleaned];
+  const codes = parts.map((part) => resolveCountryAlpha2(part.trim().replace(/^the\s+/i, "")));
+  const code = codes.every((c) => c === codes[0]) ? codes[0] : null;
   const data = code !== null && Object.hasOwn(FISCAL_YEAR_DATA, code) ? FISCAL_YEAR_DATA[code] : null;
   if (!data) {
     const supported = Object.entries(FISCAL_YEAR_DATA)
       .map(([c, info]) => `${c} (${info.country_name})`)
       .join(", ");
     throw inputRefusal(
-      `Country '${cleaned.slice(0, 80)}' is not supported. Supported countries: ${supported}`,
+      `'country_code' must be one of the supported countries, and '${cleaned.slice(0, 80)}' is not. Supported countries: ${supported}`,
       "country_code",
       "Send 'country_code' as the 2-letter code or the full name of one supported country.",
     );

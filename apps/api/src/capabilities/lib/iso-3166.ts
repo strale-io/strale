@@ -392,6 +392,7 @@ function foldName(name: string): string {
   return name
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
+    .replace(/\u2019/g, "'")
     .toLowerCase()
     .trim();
 }
@@ -462,6 +463,32 @@ const ALIASES: Record<string, string> = {
   "people's republic of china": "CN",
   "kingdom of saudi arabia": "SA",
   "hong kong sar": "HK",
+  "hong kong, china": "HK",
+  "netherlands, the": "NL",
+  "kingdom of belgium": "BE",
+  "republic of austria": "AT",
+  "republic of singapore": "SG",
+  "republic of india": "IN",
+  "republic of south africa": "ZA",
+  "commonwealth of australia": "AU",
+  "grand duchy of luxembourg": "LU",
+  "state of israel": "IL",
+  "portuguese republic": "PT",
+  "hellenic republic": "GR",
+  "slovak republic": "SK",
+  "republic of bulgaria": "BG",
+  "republic of croatia": "HR",
+  "republic of slovenia": "SI",
+  "republic of estonia": "EE",
+  "republic of latvia": "LV",
+  "republic of lithuania": "LT",
+  "republic of malta": "MT",
+  "republic of cyprus": "CY",
+  "republic of korea": "KR",
+  "republic of indonesia": "ID",
+  "kingdom of thailand": "TH",
+  "federative republic of brazil": "BR",
+  "united mexican states": "MX",
   "congo-kinshasa": "CD",
   drc: "CD",
   "congo-brazzaville": "CG",
