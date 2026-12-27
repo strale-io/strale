@@ -24,9 +24,18 @@ export interface DiscoveryMetadata {
   outputOmission?: string;
 }
 
-const ajv = new Ajv({ strict: false, allErrors: true, validateFormats: true });
-addFormats(ajv);
-const validators = new WeakMap<object, ValidateFunction>();
+function newAjv(): Ajv {
+  const instance = new Ajv({ strict: false, allErrors: true, validateFormats: true });
+  addFormats(instance);
+  return instance;
+}
+// Ajv keeps every function it has compiled for the life of the instance, and
+// removeSchema does not free it. The x402 catalogue refresh and every 402 hand
+// us new objects for the same schemas, so compiled validators are cached by
+// content. A full cache starts a new instance, which releases the old code.
+let ajv = newAjv();
+const validators = new Map<string, ValidateFunction>();
+const MAX_VALIDATORS = 2048;
 function unsupportedFormat(value: unknown): string | undefined {
   if (!value || typeof value !== "object") return undefined;
   const node = value as Record<string, unknown>;
@@ -51,12 +60,17 @@ export function exampleFailure(schema: Record<string, unknown> | undefined, valu
   try {
     const unsupported = unsupportedFormat(schema);
     if (unsupported) return unsupported;
-    let validate = validators.get(schema);
+    const key = JSON.stringify(schema);
+    let validate = validators.get(key);
     if (!validate) {
+      if (validators.size >= MAX_VALIDATORS) {
+        validators.clear();
+        ajv = newAjv();
+      }
       validate = ajv.compile(schema);
-      // Ajv otherwise strongly retains a new DB schema on every cache refresh.
+      // Two different schemas may declare the same $id.
       ajv.removeSchema(schema);
-      validators.set(schema, validate);
+      validators.set(key, validate);
     }
     return validate(value) ? undefined : ajv.errorsText(validate.errors, { separator: "; " });
   } catch (error) {
