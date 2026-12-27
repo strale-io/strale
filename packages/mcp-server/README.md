@@ -149,7 +149,7 @@ Before your agent pays for any external API call, use `paid-api-preflight` to ve
 | `strale_ping` | No | Checks the MCP server is running. Returns server status, tool count, and the capability and solution counts loaded at start. It makes no API call, so it does not show the API is reachable right now. |
 | `strale_getting_started` | No | Onboarding guide. Returns free capabilities available without an API key, usage steps, and signup link. |
 | `strale_search` | No | Search capabilities and bundles by keyword or category. Returns input fields where available, geography, the price per call in `price_cents` (free-tier capabilities shown as 0; `null` only when the price is unknown, which does not mean free) and an explicit `is_free_tier` flag for capabilities. |
-| `strale_execute` | No* | Execute any capability or solution by slug. Returns output data, cost, latency, and data provenance; a solution returns its per-step results. Takes an optional `idempotency_key`, only for a retry. *Free-tier capabilities work without an API key; solutions need an API key or an x402 payment. |
+| `strale_execute` | No* | Execute any capability or solution by slug. Returns output data, cost, latency, and data provenance; a solution returns its per-step results. Takes an optional `idempotency_key` for retries (see [When no clear answer comes back](#when-no-clear-answer-comes-back)). *Free-tier capabilities work without an API key; solutions need an API key or an x402 payment. |
 | `strale_execute_batch` | Yes | Runs one paid capability over up to 100 inputs in one request, with one quote. Every input is validated first; completed items are charged, failed and unstarted items are not. Takes `max_total_price_cents`, an optional `idempotency_key` and `dry_run`. Not offered by the Claude connector. |
 | `strale_methodology` | No | Explains testing modes, source context and transaction retrieval. |
 | `strale_trust_profile` | No | Reads current public test results for a tool or bundle: badge, tested flag, recent pass rate and last-tested time where available. Use the catalogue for inputs, limitations and sources. |
@@ -162,7 +162,9 @@ Search uses the same pricing fields for ordinary search, category filters and lo
 
 ### When no clear answer comes back
 
-After a timeout, a lost connection or an answer that does not come from Strale, such as a gateway error, a paid call may still have run and been charged. `strale_execute` and `strale_execute_batch` then return an error with an `idempotency_key`. Call the same tool again with the same inputs and that key to collect the result without a second charge. A key works for 90 days, or until you delete the transaction or close the account. If the original call is still running, the answer is `request_in_progress`: wait two seconds and repeat. A slow tool is paid for up front and answers `executing` with the same kind of key: repeat the call with it after a few seconds to get the result.
+When the connection to Strale is lost, or the answer does not come from Strale, such as a gateway error, a paid call may still have run and been charged. `strale_execute` and `strale_execute_batch` then return an error with an `idempotency_key`. Call the same tool again with the same inputs and that key to collect the result without a second charge. A key works for 90 days, or until you delete the transaction or close the account. If the original call is still running, the answer is `request_in_progress`: wait two seconds and repeat. A slow tool is paid for up front and answers `executing` with the same kind of key: repeat the call with it after a few seconds to get the result.
+
+If your MCP client stops waiting first, it never sees that error or its key. Many clients give up after about 60 seconds, and a bundle or a batch can take longer. If your code makes the calls, send your own new, unique `idempotency_key` with each paid call and repeat the call with the same inputs and key. A new key, or none, starts a new charged call. Use each key for one call only: with the same inputs it returns the earlier result, not a fresh check.
 
 ## Trust Data
 
@@ -176,14 +178,14 @@ Strale offers available solutions that chain multiple capabilities:
 - **KYB Complete** (available countries) — Full compliance: registry, PEP, adverse media, digital presence + risk narrative. From €2.50.
 - **Invoice Verify** (available countries) — Fraud detection: company verify, payment validation, sender analysis + risk narrative. From €2.50.
 
-The exact price differs by country; `strale_search` returns it in `price_cents`.
+The exact price differs by country; `strale_search` returns it in `price_cents`. The default limit is €2.00 per call, so set `max_price_cents` for a bundle that costs more.
 
 ```
-Agent: strale_search(query: "kyb essentials sweden")
-→ Returns: kyb-essentials-se | €1.50 | 4 checks
+Agent: strale_search(query: "kyb essentials united kingdom")
+→ Returns: kyb-essentials-uk | €1.50 | 4 checks
 
-Agent: strale_execute(slug: "kyb-essentials-se", inputs: { org_number: "5591674668" })
-→ Returns: { output: { solution_slug: "kyb-essentials-se", status: "completed", steps: { ... }, step_count: 4 },
+Agent: strale_execute(slug: "kyb-essentials-uk", inputs: { company_number: "00445790" })
+→ Returns: { output: { solution_slug: "kyb-essentials-uk", status: "completed", steps: { ... }, step_count: 4 },
              price_cents: 150, transaction_id: "..." }
 ```
 
@@ -194,9 +196,9 @@ After connecting, ask your agent:
 - "Use Strale to validate the email hello@example.com"
 - "Use Strale to check the DNS records for github.com"
 - "Search Strale for KYB solutions"
-- "Run a full compliance check on a Swedish company"
+- "Run a KYB check on a UK company"
 
-These use free capabilities — no API key needed (KYB/Invoice solutions require an API key).
+The first three need no API key. Running a KYB or Invoice bundle needs one.
 
 ## Usage Workflow
 
@@ -212,12 +214,12 @@ These use free capabilities — no API key needed (KYB/Invoice solutions require
 ### Example
 
 ```
-Agent: strale_search(query: "swedish company")
-→ Returns: swedish-company-data | price shown in results | Required: company_name (string)
+Agent: strale_search(query: "uk company")
+→ Returns: uk-company-data | price shown in results | Input: company_number or company_name (string)
 
-Agent: strale_execute(slug: "swedish-company-data", inputs: { company_name: "Spotify AB" })
-→ Returns: { output: { org_number: "5568401925", ... }, price_cents: <catalogue price>, latency_ms: 2340,
-             provenance: { source: "Bolagsverket Värdefulla datamängder API", fetched_at: "2026-08-30T12:00:00Z" } }
+Agent: strale_execute(slug: "uk-company-data", inputs: { company_number: "00445790" })
+→ Returns: { output: { company_name: "TESCO PLC", company_number: "00445790", status: "active", ... },
+             price_cents: <catalogue price>, latency_ms: ..., provenance: { source: "api.company-information.service.gov.uk", fetched_at: "..." } }
 ```
 
 ## Development
