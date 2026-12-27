@@ -29,6 +29,13 @@ describe("the candidate name", () => {
     expect((await parse({ name: ` ${name} ` })).name).toBe(name);
   });
 
+  it("reads a very long value without stalling", async () => {
+    const long = `ab${".".repeat(64_000)}c`;
+    const started = performance.now();
+    expect((await parse({ name: long })).name).toBe(long);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
   it("is not added when the reply has none, so a refused read stays a failure and is not charged", async () => {
     const refused = await parse({ error: "This is not a resume" });
     expect(refused).toEqual({ error: "This is not a resume" });

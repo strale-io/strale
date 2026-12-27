@@ -132,7 +132,10 @@ export function candidateName(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const name = value.trim();
   const letters = name.match(/\p{L}/gu)?.length ?? 0;
-  return letters < 2 || NO_NAME.test(name.replace(/^[\s[(<]+|[\s\])>.]+$/g, "")) ? null : name;
+  if (letters < 2) return null;
+  // No placeholder is this long, and trimming a very long run of dots is slow.
+  if (name.length > 100) return name;
+  return NO_NAME.test(name.replace(/^[\s[(<]+|[\s\])>.]+$/g, "")) ? null : name;
 }
 
 const EXTRACT_PROMPT = `Extract structured data from this resume/CV. Return ONLY valid JSON.
