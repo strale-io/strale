@@ -14,6 +14,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PROTOCOLS_DIR = "docs/governance/protocols";
+export const API_MAP = "apps/api/README.md";
+export const MIN_MAPPED = 30;
 
 // Always-enforced protocols: the decision id and its file must share a map row.
 // Add a pair here when a new one is adopted.
@@ -93,6 +95,16 @@ export function checkAgentInstructions(root) {
     if (named.has(name) || !(/\.(md|ts|mjs|json|ya?ml)$/.test(name) || /^(apps|archive|config|design|docs|handoff|packages|scripts|\.claude|\.agents)\//.test(name))) continue;
     if (![name, `${PROTOCOLS_DIR}/${name}`, `apps/api/src/lib/${name}`].some((p) => existsSync(resolve(root, p)))) add("ROUTE_BROKEN", "AGENTS.md", `${name} does not exist`);
   }
+  // The map of the API: paths there start in apps/api/src or at the root.
+  const map = read(API_MAP);
+  if (map == null) add("ROUTE_BROKEN", API_MAP, "file does not exist");
+  let mapped = 0;
+  for (const m of (map ?? "").matchAll(/`([\w.@/-]+)`/g)) {
+    if (!/\.(md|ts|mjs|json|ya?ml)$/.test(m[1]) && !/^[\w-]+(\/[\w-]+)*\/$/.test(m[1])) continue;
+    mapped += 1;
+    if (![m[1], `apps/api/src/${m[1]}`].some((p) => existsSync(resolve(root, p)))) add("ROUTE_BROKEN", API_MAP, `${m[1]} does not exist`);
+  }
+  if (map != null && mapped < MIN_MAPPED) add("EMPTY_INPUT", API_MAP, `names ${mapped} paths, expected at least ${MIN_MAPPED}`);
   for (const m of agents.matchAll(/`([\w-]+)` skill\b/g)) {
     for (const dir of [".claude/skills", ".agents/skills"]) {
       if (!existsSync(resolve(root, dir, m[1], "SKILL.md"))) add("ROUTE_BROKEN", "AGENTS.md", `skill ${m[1]} is missing from ${dir}`);
