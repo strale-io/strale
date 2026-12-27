@@ -413,11 +413,17 @@ agentCardRoute.get("/", async (c) => {
 
   // Conditional request support (304 Not Modified)
   const ifNoneMatch = c.req.header("If-None-Match");
-  if (ifNoneMatch && ifNoneMatch === `"${etag}"`) {
+  // Weak comparison over a list: the compressed 200 carries W/"...". The 304
+  // repeats the validator the caller holds.
+  const held = ifNoneMatch
+    ?.split(",")
+    .map((tag) => tag.trim())
+    .find((tag) => tag.replace(/^W\//, "") === `"${etag}"`);
+  if (held) {
     return new Response(null, {
       status: 304,
       headers: {
-        ETag: `"${etag}"`,
+        ETag: held,
         "Cache-Control": "public, max-age=3600",
       },
     });
