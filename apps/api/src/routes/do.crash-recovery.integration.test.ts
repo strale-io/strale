@@ -7,11 +7,10 @@
  * catch — OOM, SIGKILL, a Railway container replacement — the refund never
  * fires and the charge is stranded.
  *
- * `lib/shutdown.ts` documents this, and says the 30-minute integrity-hash
- * janitor flips such rows to `failed`. It does not: that job only ever writes
- * `compliance_hash_state`, never `transactions.status`. Nothing in the
- * codebase transitions a stale `executing` row, and nothing refunds it.
- * Production currently holds 11 such rows, the oldest from 2026-04-07.
+ * When this was written, nothing in the codebase moved a stale `executing` row
+ * on or refunded it: the 30-minute integrity-hash job only ever writes
+ * `compliance_hash_state`, never `transactions.status`. Now
+ * `jobs/reservation-reconciler.ts` does both.
  *
  * These tests kill a real child process running the real route, then assert
  * what survives.
