@@ -57,3 +57,12 @@ export async function readCbsRows(table: string, options: { filter?: string; tim
   }
   throw new UpstreamUnavailableError("CBS OpenData", `table ${table} is longer than ${MAX_PAGES} pages, so its newest rows could not be read.`, { retryable: false });
 }
+
+/**
+ * The rows of one member of a further dimension, normally its total. A table
+ * split by, say, ownership holds a row per member for every year, so rows taken
+ * without this compare different groups with each other. Codes come padded.
+ */
+export function cbsMember(rows: CbsRow[], dimension: string, code: string): CbsRow[] {
+  return rows.filter((r) => String(r[dimension] ?? "").trim() === code);
+}

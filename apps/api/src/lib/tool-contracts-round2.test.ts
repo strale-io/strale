@@ -110,7 +110,7 @@ describe("6: a failed upstream leg is marked, never silent", () => {
       const ok = price ? priceOk : stockOk;
       const body = price
         ? { value: [{ Perioden: "2024JJ00", GemiddeldeVerkoopprijs_1: 500000, AantalVerkopen_2: 900 }] }
-        : { value: [{ Perioden: "2024JJ00", Woningvoorraad_1: 480000, Koopwoningen_2: 190000, Huurwoningen_3: 290000 }] };
+        : { value: [{ Perioden: "2024JJ00", StatusVanBewoning: "T001235", TotaleWoningvoorraad_1: 480000, Koopwoningen_2: 190000, TotaalHuurwoningen_3: 290000 }] };
       return new Response(JSON.stringify(ok ? body : {}), { status: ok ? 200 : 503 });
     });
   const run = () => getExecutor("nl-housing-stats")!({ city: "Amsterdam" }) as Promise<{ output: Record<string, any> }>;

@@ -14,8 +14,14 @@ const run = (slug: string, input: Row) => getDirectExecutor(slug)!(input) as Pro
 const YEARS = Array.from({ length: 30 }, (_, i) => 1995 + i); // oldest first, as CBS sends them
 
 const sales: Row[] = YEARS.map((y) => ({ RegioS: "GM0363    ", Perioden: `${y}JJ00`, GemiddeldeVerkoopprijs_1: y, AantalVerkopen_2: 1 }));
-const stock: Row[] = YEARS.map((y) => ({ RegioS: "GM0363    ", Perioden: `${y}JJ00`, Woningvoorraad_1: y, Koopwoningen_2: 1, Huurwoningen_3: 1 }));
-const woz: Row[] = YEARS.map((y) => ({ RegioS: "GM0363    ", Perioden: `${y}JJ00`, GemiddeldeWOZWaardeVanWoningen_1: y }));
+// These two tables hold a series per member of a further dimension, one after the other, the total first.
+const stock: Row[] = [["T001235", 1], ["A028725", 100], ["A028726", 200]].flatMap(([StatusVanBewoning, times]) =>
+  YEARS.map((y) => ({
+    RegioS: "GM0363    ", StatusVanBewoning, Perioden: `${y}JJ00`,
+    TotaleWoningvoorraad_1: y * (times as number), Koopwoningen_2: 1, TotaalHuurwoningen_3: 2,
+  })));
+const woz: Row[] = [["T001132", 1], ["1014800", 100], ["A047047  ", 200]].flatMap(([Eigendom, times]) =>
+  YEARS.map((y) => ({ RegioS: "GM0363    ", Eigendom, Perioden: `${y}JJ00`, GemiddeldeWOZWaardeVanWoningen_1: y * (times as number) })));
 const index: Row[] = YEARS.flatMap((y) => [
   ...Array.from({ length: 12 }, (_, m) => ({ Perioden: `${y}MM${String(m + 1).padStart(2, "0")}`, PrijsindexVerkoopprijzen_1: y })),
   { Perioden: `${y}KW04`, PrijsindexVerkoopprijzen_1: 1 },
@@ -45,20 +51,21 @@ function stubCbs(pageSize = Infinity) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe.each([["in one answer", Infinity], ["over several pages", 7]])("CBS series %s", (_label, pageSize) => {
+describe.each([["in one answer", Infinity], ["over several pages", 11]])("CBS series %s", (_label, pageSize) => {
   it("nl-housing-stats reports the newest years", async () => {
     stubCbs(pageSize as number);
     const { output } = await run("nl-housing-stats", { city: "Amsterdam" });
     expect(output.sale_prices.latest_year).toBe(2024);
     expect(output.sale_prices.history.map((h: Row) => h.year)).toEqual([2024, 2023, 2022, 2021, 2020]);
-    expect(output.housing_stock.year).toBe(2024);
+    expect(output.housing_stock).toEqual({ year: 2024, total_dwellings: 2024, owner_occupied: 1, rental: 2 });
     expect(output).toMatchObject({ sale_prices_unavailable: false, housing_stock_unavailable: false });
   });
 
   it("nl-woz-value reports the newest years", async () => {
     stubCbs(pageSize as number);
     const { output } = await run("nl-woz-value", { city: "Amsterdam" });
-    expect(output).toMatchObject({ latest_year: 2024, previous_year: 2023, average_woz_value_eur: 2_024_000 });
+    expect(output).toMatchObject({ latest_year: 2024, previous_year: 2023, average_woz_value_eur: 2_024_000, previous_woz_value_eur: 2_023_000 });
+    expect(output.trend.map((t: Row) => t.year)).toEqual([2024, 2023, 2022, 2021, 2020]);
   });
 
   it("nl-housing-price-index reports the newest months", async () => {
@@ -107,10 +114,10 @@ it.each(["nl-housing-stats", "nl-woz-value"])("%s refuses a code that is not a C
 
 it("nl-housing-stats skips a newest year that CBS has not filled in", async () => {
   stubCbs();
-  const last = sales.length - 1;
-  const [price, dwellings] = [sales[last].GemiddeldeVerkoopprijs_1, stock[last].Woningvoorraad_1];
+  const last = YEARS.length - 1; // the newest year of the total, which stands first in `stock`
+  const [price, dwellings] = [sales[last].GemiddeldeVerkoopprijs_1, stock[last].TotaleWoningvoorraad_1];
   sales[last].GemiddeldeVerkoopprijs_1 = null;
-  stock[last].Woningvoorraad_1 = null;
+  stock[last].TotaleWoningvoorraad_1 = null;
   try {
     const { output } = await run("nl-housing-stats", { city: "Amsterdam" });
     expect(output.sale_prices.latest_year).toBe(2023);
@@ -118,6 +125,6 @@ it("nl-housing-stats skips a newest year that CBS has not filled in", async () =
     expect(output.housing_stock).toMatchObject({ year: 2023, total_dwellings: 2023 });
   } finally {
     sales[last].GemiddeldeVerkoopprijs_1 = price;
-    stock[last].Woningvoorraad_1 = dwellings;
+    stock[last].TotaleWoningvoorraad_1 = dwellings;
   }
 });
