@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { resolveCountryAlpha2 } from "./lib/iso-3166.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 
 // Shipping cost estimate — algorithmic based on published rate guides
@@ -132,7 +133,11 @@ function normalizeCountryCode(input: string): string {
     JAPAN: "JP", CHINA: "CN", INDIA: "IN", BRAZIL: "BR",
   };
   const upper = input.trim().toUpperCase();
-  return map[upper] ?? upper.slice(0, 2);
+  if (map[upper]) return map[upper];
+  if (/^[A-Z]{2}$/.test(upper)) return upper;
+  // A name is looked up whole before its first two letters are tried: "Singapore" is not SI.
+  // An unlisted name still falls back to them; refusing it needs the stored health inputs ("test_value") changed first.
+  return resolveCountryAlpha2(upper.replace(/^THE\s+/, "")) ?? upper.slice(0, 2);
 }
 
 registerCapability("shipping-cost-estimate", async (input: CapabilityInput) => {
