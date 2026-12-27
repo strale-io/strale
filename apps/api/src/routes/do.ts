@@ -234,7 +234,7 @@ doRoute.post(
     acceptLanguage: c.req.header("accept-language")?.split(",")[0]?.trim() ?? null,
     // Fingerprint fallback for rate limiting when IP is undetectable.
     // Hash of UA + Accept-Language + Origin/Referer — not unique but
-    // stable enough for conservative rate limiting (3/day cap).
+    // stable enough for conservative limits (lib/free-tier-allowance.ts).
     fingerprintHash: (() => {
       const ua = c.req.header("user-agent") ?? "";
       const lang = c.req.header("accept-language") ?? "";
