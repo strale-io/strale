@@ -116,6 +116,7 @@ const NEAR: Array<[asked: string, other: string]> = [
   ["Carillion Holdings Ltd", "CARILLION PLC"],
   ["Example Ltd", "EXAMPLE PLC"],
   ["Example s.r.o.", "EXAMPLE a.s."],
+  ["Phase 1 Homes", "PHASE 2 HOMES LTD"],
 ];
 /** The same company, written another way. */
 const SAME: Array<[asked: string, registered: string]> = [
@@ -125,6 +126,13 @@ const SAME: Array<[asked: string, registered: string]> = [
   ["Novo Nordisk AS", "NOVO NORDISK A/S"],
   ["J. Smith Builders", "J SMITH BUILDERS LTD"],
   ["Skoda Auto", "ŠKODA AUTO s.r.o."],
+  ["CEZ", "ČEZ, a. s."],
+  ["CEZ a.s.", "ČEZ, a. s."],
+  ["Iberdrola SA", "IBERDROLA, S. A."],
+  ["Repsol", "REPSOL S A"],
+  ["JD Wetherspoon", "J D WETHERSPOON PLC"],
+  ["W H Smith", "WH SMITH PLC"],
+  ["Sainsburys Supermarkets", "SAINSBURY'S SUPERMARKETS LTD"],
 ];
 
 describe("insolvency-check and names that are only near", () => {
