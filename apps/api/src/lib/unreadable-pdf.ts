@@ -19,7 +19,7 @@ export function unreadablePdfRefusal(err: unknown, field: "url" | "base64"): Err
     return inputRefusal(`'${field}' must be a PDF of at most ${pages} pages.`, field, `${send} a PDF with fewer pages, for example only the part you need.`);
   }
   if (/prompt is too long/i.test(message)) {
-    return inputRefusal(`'${field}' must be a PDF with less text; this one is too long to read in one call.`, field, `${send} a shorter PDF, for example only the pages you need.`);
+    return inputRefusal(`'${field}' must be a PDF with less text; this one is too long to read in one call.`, field, `${send} a shorter PDF, for example only the pages you need, and keep 'extract' to a few sentences.`);
   }
   if (/password protected/i.test(message)) {
     return inputRefusal(`'${field}' must be a PDF without a password.`, field, `${send} a copy of the PDF that opens without a password.`);
