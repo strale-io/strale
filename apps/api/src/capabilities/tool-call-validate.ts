@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
+import { compileSchema, plain, type Finding } from "../lib/json-schema-check.js";
 import { withinOneCall } from "../lib/time-limit.js";
 
 registerCapability("tool-call-validate", async (input: CapabilityInput) => withinOneCall(
@@ -14,29 +15,18 @@ function validate(input: CapabilityInput) {
 
   if (!toolName) throw new Error("'tool_name' is required.");
   if (toolInput === undefined) throw new Error("'tool_input' (JSON object) is required.");
-  if (!expectedSchema) throw new Error("'expected_schema' (JSON Schema) is required.");
+  if (!expectedSchema && typeof expectedSchema !== "boolean") throw new Error("'expected_schema' (JSON Schema) is required.");
+
+  const check = compileSchema(expectedSchema, "expected_schema");
+
+  const corrections: Record<string, unknown> = {};
+  const correctedInput = JSON.parse(JSON.stringify(toolInput)); // deep clone
+
+  // Repair first, so that the errors are about what is left after repair.
+  repair(correctedInput, expectedSchema, "#", corrections);
 
   const errors: Array<{ path: string; message: string; expected: string; received: string }> = [];
-  const corrections: Record<string, unknown> = {};
-  let correctedInput = JSON.parse(JSON.stringify(toolInput)); // deep clone
-
-  // Validate and attempt auto-fix
-  validateAndFix(correctedInput, expectedSchema, "#", errors, corrections);
-
-  // Check required fields
-  if (expectedSchema.required && Array.isArray(expectedSchema.required)) {
-    const obj = toolInput as Record<string, unknown>;
-    for (const key of expectedSchema.required as string[]) {
-      if (!(key in obj)) {
-        errors.push({
-          path: `#/${key}`,
-          message: `Required field '${key}' is missing`,
-          expected: "present",
-          received: "missing",
-        });
-      }
-    }
-  }
+  check(correctedInput, (f) => errors.push(asError(f)));
 
   const hasCorrections = Object.keys(corrections).length > 0;
 
@@ -53,91 +43,51 @@ function validate(input: CapabilityInput) {
   };
 }
 
-function validateAndFix(
-  data: unknown,
-  schema: Record<string, unknown>,
-  path: string,
-  errors: Array<{ path: string; message: string; expected: string; received: string }>,
-  corrections: Record<string, unknown>,
-): void {
-  if (!schema.properties || typeof data !== "object" || data === null) return;
+/** The words this tool has always used for a wrong type; every other rule in the checker's. */
+function asError(f: Finding) {
+  const error = { path: f.path, message: f.message(), expected: f.expected(), received: f.received() };
+  if (f.keyword === "required") error.message = `Required field '${f.key}' is missing`;
+  if (f.keyword === "enum") error.message = `Value must be one of: ${f.allowed!.map(plain).join(", ")}`;
+  if (f.keyword === "type") {
+    if (error.expected === "integer" && error.received === "number") error.received = "float";
+    else if (error.received === "integer") error.received = "number";
+    error.message = `Expected ${error.expected}`;
+  }
+  return error;
+}
+
+/** Changes common type mismatches in place, along `properties`. The checker judges the result. */
+function repair(data: unknown, schema: unknown, path: string, corrections: Record<string, unknown>): void {
+  const props = (schema as { properties?: Record<string, { type?: unknown; properties?: unknown }> }).properties;
+  if (!props || typeof data !== "object" || data === null) return;
   const obj = data as Record<string, unknown>;
-  const props = schema.properties as Record<string, Record<string, unknown>>;
 
   for (const [key, propSchema] of Object.entries(props)) {
-    if (!(key in obj)) continue;
+    if (!Object.hasOwn(obj, key)) continue;
     const value = obj[key];
-    const expectedType = propSchema.type as string | undefined;
-    if (!expectedType) continue;
-
-    const actualType = Array.isArray(value) ? "array" : value === null ? "null" : typeof value;
-
-    if (expectedType === "number" || expectedType === "integer") {
-      if (typeof value === "string") {
-        const num = Number(value);
-        if (!isNaN(num)) {
-          obj[key] = expectedType === "integer" ? Math.floor(num) : num;
-          corrections[`${path}/${key}`] = `string "${value}" → number ${obj[key]}`;
-          continue;
-        }
-      }
-      if (actualType !== "number") {
-        errors.push({ path: `${path}/${key}`, message: `Expected ${expectedType}`, expected: expectedType, received: actualType });
-      } else if (expectedType === "integer" && !Number.isInteger(value)) {
-        errors.push({ path: `${path}/${key}`, message: "Expected integer", expected: "integer", received: "float" });
-      }
-    } else if (expectedType === "string") {
-      if (typeof value === "number" || typeof value === "boolean") {
-        obj[key] = String(value);
-        corrections[`${path}/${key}`] = `${actualType} ${JSON.stringify(value)} → string "${obj[key]}"`;
-        continue;
-      }
-      if (actualType !== "string") {
-        errors.push({ path: `${path}/${key}`, message: "Expected string", expected: "string", received: actualType });
-      }
-    } else if (expectedType === "boolean") {
-      if (value === "true" || value === 1) {
-        obj[key] = true;
-        corrections[`${path}/${key}`] = `${actualType} ${JSON.stringify(value)} → boolean true`;
-        continue;
-      }
-      if (value === "false" || value === 0) {
-        obj[key] = false;
-        corrections[`${path}/${key}`] = `${actualType} ${JSON.stringify(value)} → boolean false`;
-        continue;
-      }
-      if (actualType !== "boolean") {
-        errors.push({ path: `${path}/${key}`, message: "Expected boolean", expected: "boolean", received: actualType });
-      }
-    } else if (expectedType === "array") {
-      if (!Array.isArray(value)) {
-        // Wrap single value in array
-        if (value !== null && value !== undefined) {
-          obj[key] = [value];
-          corrections[`${path}/${key}`] = `${actualType} wrapped in array`;
-          continue;
-        }
-        errors.push({ path: `${path}/${key}`, message: "Expected array", expected: "array", received: actualType });
-      }
-    } else if (expectedType !== actualType) {
-      errors.push({ path: `${path}/${key}`, message: `Expected ${expectedType}`, expected: expectedType, received: actualType });
-    }
-
-    // Enum check
-    if (propSchema.enum && Array.isArray(propSchema.enum)) {
-      if (!(propSchema.enum as unknown[]).includes(obj[key])) {
-        errors.push({
-          path: `${path}/${key}`,
-          message: `Value must be one of: ${(propSchema.enum as unknown[]).join(", ")}`,
-          expected: (propSchema.enum as unknown[]).join("|"),
-          received: String(obj[key]),
-        });
-      }
-    }
-
-    // Recurse into nested objects
-    if (propSchema.properties && typeof obj[key] === "object" && obj[key] !== null && !Array.isArray(obj[key])) {
-      validateAndFix(obj[key], propSchema as Record<string, unknown>, `${path}/${key}`, errors, corrections);
+    const fixed = repaired(value, propSchema.type);
+    if (fixed) {
+      obj[key] = fixed.value;
+      corrections[`${path}/${key}`] = fixed.note;
+    } else {
+      repair(value, propSchema, `${path}/${key}`, corrections);
     }
   }
+}
+
+function repaired(value: unknown, type: unknown): { value: unknown; note: string } | null {
+  const from = Array.isArray(value) ? "array" : value === null ? "null" : typeof value;
+  if ((type === "number" || type === "integer") && typeof value === "string" && value.trim() !== "") {
+    const num = Number(value);
+    // Nothing is rounded or lost: "5.9" is no integer, and a longer number than a double holds stays text.
+    const exact = Number.isFinite(num) && (Number.isInteger(num) ? Number.isSafeInteger(num) : type === "number");
+    return exact ? { value: num, note: `string "${value}" → number ${num}` } : null;
+  }
+  if (type === "string" && (typeof value === "number" || typeof value === "boolean")) {
+    return { value: String(value), note: `${from} ${JSON.stringify(value)} → string "${value}"` };
+  }
+  if (type === "boolean" && (value === "true" || value === 1)) return { value: true, note: `${from} ${JSON.stringify(value)} → boolean true` };
+  if (type === "boolean" && (value === "false" || value === 0)) return { value: false, note: `${from} ${JSON.stringify(value)} → boolean false` };
+  if (type === "array" && !Array.isArray(value) && value !== null) return { value: [value], note: `${from} wrapped in array` };
+  return null;
 }
