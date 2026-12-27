@@ -88,17 +88,17 @@ describeMaybe("catalogue test counts against disposable Postgres", () => {
       // Temporary copies hide the real tables by name, so the plan is made for
       // exactly these rows: 500 suites with 100 results each.
       const explained = await client.begin(async (tx) => {
-        await tx`CREATE TEMP TABLE test_suites (LIKE public.test_suites INCLUDING DEFAULTS INCLUDING INDEXES) ON COMMIT DROP`;
-        await tx`CREATE TEMP TABLE test_results (LIKE public.test_results INCLUDING DEFAULTS INCLUDING INDEXES) ON COMMIT DROP`;
-        await tx`
+        await tx.unsafe(`CREATE TEMP TABLE test_suites (LIKE public.test_suites INCLUDING DEFAULTS INCLUDING INDEXES) ON COMMIT DROP`);
+        await tx.unsafe(`CREATE TEMP TABLE test_results (LIKE public.test_results INCLUDING DEFAULTS INCLUDING INDEXES) ON COMMIT DROP`);
+        await tx.unsafe(`
           INSERT INTO test_suites (capability_slug, test_name, test_type, input, validation_rules)
-          SELECT 'plan-slug', 'plan-' || n, 'known_answer', '{}', '{}' FROM generate_series(1, 500) AS n`;
-        await tx`
+          SELECT 'plan-slug', 'plan-' || n, 'known_answer', '{}', '{}' FROM generate_series(1, 500) AS n`);
+        await tx.unsafe(`
           INSERT INTO test_results (test_suite_id, capability_slug, passed, response_time_ms, executed_at)
           SELECT s.id, s.capability_slug, true, 1, now() - n * interval '1 hour'
-            FROM test_suites s, generate_series(1, 100) AS n`;
-        await tx`ANALYZE test_suites`;
-        await tx`ANALYZE test_results`;
+            FROM test_suites s, generate_series(1, 100) AS n`);
+        await tx.unsafe(`ANALYZE test_suites`);
+        await tx.unsafe(`ANALYZE test_results`);
         return tx.unsafe(`EXPLAIN (ANALYZE, FORMAT JSON) ${query.sql}`, query.params as string[]);
       });
 
