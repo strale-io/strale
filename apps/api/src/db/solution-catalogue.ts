@@ -1986,6 +1986,13 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { text: "$input.resume_text" },
+        // The sanctions and PEP checks need this name. Without the gate, a valid
+        // email address alone charged the full price for a screening nobody got.
+        gateCondition: {
+          field: "name",
+          equals: null,
+          reason: "The resume gave us no candidate name, so the sanctions and PEP checks could not run. You were not charged.",
+        },
       },
       {
         capabilitySlug: "email-validate",

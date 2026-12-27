@@ -156,4 +156,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0193_repricePepCheck: { policy: "once", reason: "moves one price, guarded on the exact old value, and ledgered (0193_repricePepCheck); a re-run must not undo a later price change, back to the old value included" },
   runMigration0195_recallSearchReadsACopy: { policy: "once", reason: "one row's freshness class, guarded on the old class; a re-run must not undo a later change" },
   runMigration0197_pauseSwedishBundles: { policy: "once", reason: "takes four named bundles off sale and is ledgered (0197_pauseSwedishBundles); a re-run must not pause them again after a later block has put them back" },
+  runMigration0205_hrScreenNameGate: { policy: "once", reason: "sets one gate on a step that has none and is ledgered (0205_hrScreenNameGate); a re-run must not put back a gate that was removed or changed later" },
 };

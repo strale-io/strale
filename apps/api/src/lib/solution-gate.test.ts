@@ -79,6 +79,12 @@ describe("gateTrips", () => {
     expect(gateTrips({ is_up: "false" }, gate)).toBe(false);
   });
 
+  it("a gate on null asks for a value: missing, null and blank text trip it, any other value does not", () => {
+    const named = { field: "name", equals: null };
+    for (const out of [{}, { name: null }, { name: "" }, { name: "  " }]) expect(gateTrips(out, named)).toBe(true);
+    for (const name of ["Jane Smith", 0, false, []]) expect(gateTrips({ name }, named)).toBe(false);
+  });
+
   it("handles non-object outputs without throwing", () => {
     for (const out of [null, undefined, "string", 42, [1, 2]]) {
       expect(gateTrips(out, gate)).toBe(false);
@@ -87,9 +93,9 @@ describe("gateTrips", () => {
 });
 
 describe("the catalogue's use of gates", () => {
-  it("gates page-seo-check and website-launch-check on reachability, and nothing else yet", () => {
+  it("gates page-seo-check and website-launch-check on reachability, hr-candidate-screen on a name, and nothing else yet", () => {
     const gated = SOLUTIONS.filter((s) => s.steps.some((st) => st.gateCondition));
-    expect(gated.map((s) => s.slug)).toEqual(["page-seo-check", "website-launch-check"]);
+    expect(gated.map((s) => s.slug)).toEqual(["hr-candidate-screen", "page-seo-check", "website-launch-check"]);
 
     const step = SOLUTIONS.find((s) => s.slug === "page-seo-check")!.steps
       .find((st) => st.gateCondition)!;
