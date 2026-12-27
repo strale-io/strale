@@ -467,16 +467,24 @@ describeMaybe("integrity hash chain admission", () => {
       expect(await stateOf(later)).toBe("deferred");
     }, 120_000);
 
-    it("the every-tick query can use the status index", async () => {
+    it("the every-tick query is found through the status index", async () => {
       const { stuckDeferredQuery } = await import("./integrity-hash-retry.js");
       const query = stuckDeferredQuery(db, new Date(), false).toSQL();
       expect(query.sql).toContain(`"status" = 'executing'`);
 
+      // The test table is nearly empty, so there the planner may pick any index.
+      // A temporary copy, which hides the real table by name, gives it enough
+      // finished rows to choose the way it does on a large table.
       const plan = await client.begin(async (tx) => {
-        await tx`SET LOCAL enable_seqscan = off`;
+        await tx`CREATE TEMP TABLE transactions (LIKE public.transactions INCLUDING DEFAULTS INCLUDING INDEXES) ON COMMIT DROP`;
+        await tx`
+          INSERT INTO transactions (capability_id, status, compliance_hash_state, input, price_cents, created_at)
+          SELECT gen_random_uuid(), 'completed', 'complete', '{}', 10, now() - n * interval '1 minute'
+            FROM generate_series(1, 5000) AS n`;
+        await tx`ANALYZE transactions`;
         return tx.unsafe(`EXPLAIN ${query.sql}`, query.params as string[]);
       });
-      expect(JSON.stringify(plan)).toContain("transactions_status_idx");
+      expect(JSON.stringify(plan)).toMatch(/Index Cond: \(\(status\)::text = 'executing'/);
     }, 120_000);
   });
 });
