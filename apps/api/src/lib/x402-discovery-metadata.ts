@@ -32,9 +32,10 @@ function newAjv(): Ajv {
 // Ajv keeps every function it has compiled for the life of the instance, and
 // removeSchema does not free it. The x402 catalogue refresh and every 402 hand
 // us new objects for the same schemas, so compiled validators are cached by
-// content. A full cache starts a new instance, which releases the old code.
+// content, failed compiles included. A full cache starts a new instance, which
+// releases the old code.
 let ajv = newAjv();
-const validators = new Map<string, ValidateFunction>();
+const validators = new Map<string, ValidateFunction | string>();
 const MAX_VALIDATORS = 2048;
 function unsupportedFormat(value: unknown): string | undefined {
   if (!value || typeof value !== "object") return undefined;
@@ -62,20 +63,29 @@ export function exampleFailure(schema: Record<string, unknown> | undefined, valu
     if (unsupported) return unsupported;
     const key = JSON.stringify(schema);
     let validate = validators.get(key);
-    if (!validate) {
+    if (validate === undefined) {
       if (validators.size >= MAX_VALIDATORS) {
         validators.clear();
         ajv = newAjv();
       }
-      validate = ajv.compile(schema);
-      // Two different schemas may declare the same $id.
-      ajv.removeSchema(schema);
+      try {
+        validate = ajv.compile(schema);
+      } catch (error) {
+        validate = unavailable(error);
+      } finally {
+        // Two different schemas may declare the same $id.
+        ajv.removeSchema(schema);
+      }
       validators.set(key, validate);
     }
+    if (typeof validate === "string") return validate;
     return validate(value) ? undefined : ajv.errorsText(validate.errors, { separator: "; " });
   } catch (error) {
-    return `schema validation unavailable: ${error instanceof Error ? error.message : String(error)}`;
+    return unavailable(error);
   }
+}
+function unavailable(error: unknown): string {
+  return `schema validation unavailable: ${error instanceof Error ? error.message : String(error)}`;
 }
 
 /** Pure, conservative public-example screen. Public company/VAT IDs are allowed;
