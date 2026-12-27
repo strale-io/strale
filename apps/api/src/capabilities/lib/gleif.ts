@@ -1,7 +1,7 @@
 import { STRALE_REGISTRY_USER_AGENT } from "../../lib/user-agent.js";
 import { CapabilityRefusalError, inputRefusal } from "../../lib/capability-refusal.js";
 import { nameCandidateRefusal } from "../../lib/company-name-match.js";
-import { literalMatches, sameName, searchSpellings } from "../../lib/legal-forms.js";
+import { literalMatches, refuseLongName, sameName, searchSpellings } from "../../lib/legal-forms.js";
 import { readJsonWithLimit } from "../../lib/resource-limits.js";
 
 /** Shared, keyless GLEIF transport. Callers interpret HTTP and JSON:API errors. */
@@ -38,6 +38,7 @@ const PAGE_SIZE = 50;
  * before an inactive one. Anything else is refused.
  */
 export async function findLeiByName(name: string, jurisdiction?: string): Promise<string> {
+  refuseLongName(name);
   // GLEIF matches the words as stored, so the legal form is also searched in its other spellings.
   const spellings = searchSpellings(name);
 

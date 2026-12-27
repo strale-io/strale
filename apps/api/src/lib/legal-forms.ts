@@ -1,4 +1,5 @@
 /** The legal forms in their short and long spellings, and names compared as written. */
+import { inputRefusal } from "./capability-refusal.js";
 import { classifyNameMatch, foldDiacritics } from "./company-name-match.js";
 
 /** A legal form as written short, then written out. GLEIF stores either. */
@@ -125,4 +126,16 @@ export function searchSpellings(name: string): string[] {
   if (!form) return [name];
   const other = form.written === form.short ? form.long : form.short;
   return [name, ...[other, NORDIC_TWIN[form.short]].filter(Boolean).map((f) => `${stem} ${f}`)];
+}
+
+const MAX_NAME_LENGTH = 300;
+
+/** Refuses a name no register holds, before the work that grows with its length. */
+export function refuseLongName(name: string): void {
+  if (name.length <= MAX_NAME_LENGTH) return;
+  throw inputRefusal(
+    `'company_name' must be ${MAX_NAME_LENGTH} characters or less; received ${name.length}.`,
+    "company_name",
+    "Send 'company_name' as the company's name alone.",
+  );
 }

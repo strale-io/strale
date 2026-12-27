@@ -1,6 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { classifyNameMatch, nameCandidateRefusal, pickByName } from "../lib/company-name-match.js";
-import { literalMatches, sameName } from "../lib/legal-forms.js";
+import { literalMatches, refuseLongName, sameName } from "../lib/legal-forms.js";
 import { UpstreamUnavailableError, fetchUnavailable } from "../lib/upstream-result.js";
 
 /**
@@ -49,6 +49,7 @@ registerCapability("insolvency-check", async (input: CapabilityInput) => {
     // If no company number, search for the company first
     let number = companyNumber;
     if (!number && companyName) {
+      refuseLongName(companyName);
       const searchUrl = `https://api.company-information.service.gov.uk/search/companies?q=${encodeURIComponent(companyName)}&items_per_page=20`;
       const searchRes = await chFetch("Companies House search API", searchUrl, {
         headers: {

@@ -378,3 +378,12 @@ it("reads a very long name without holding up the server", async () => {
   sameName(`a ${"b ".repeat(200_000)}zz`, `EXAMPLE ${". ".repeat(200_000)}LTD`);
   expect(performance.now() - started).toBeLessThan(2_000);
 });
+
+it.each(["insolvency-check", "gleif-l2-ubo-lookup", "gleif-l2-children-lookup"])("%s refuses an overlong name at once, without a request", async (slug) => {
+  serve(() => json({}));
+  const started = performance.now();
+  const err = await refusal(slug, { company_name: "a\u0301\u0316".repeat(300_000), country_code: "GB" });
+  expect(performance.now() - started).toBeLessThan(500);
+  expect(err.message).toContain("300 characters or less");
+  expect(asked).toEqual([]);
+});
