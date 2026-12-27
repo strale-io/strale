@@ -18,7 +18,7 @@ import { assertBillableOutput, outcomeFromError, outcomeFromOutput, shouldCountA
 import { fireAndForget } from "../fire-and-forget.js";
 import { computeServedFree, recordAnonymousInvocation } from "../invocation-facts.js";
 import { logError, logWarn } from "../log.js";
-import { checkMilestone } from "../milestones.js";
+import { recordMilestone } from "../milestones.js";
 import { inputForPersistence } from "../never-persist-inputs.js";
 import { persistCallCost } from "../persist-call-cost.js";
 import { buildFailureProvenance, getProcessingJurisdictions } from "../provenance-builder.js";
@@ -1137,17 +1137,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
       output: result.output,
       outputSchema,
     });
-    // Check transaction milestones (fire-and-forget)
-    fireAndForget(
-      async () => {
-        const res: any = await db.execute(
-          sql`SELECT COUNT(*)::text AS count FROM transactions WHERE status = 'completed' AND created_at >= DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC')`,
-        );
-        const rows = Array.isArray(res) ? res : res?.rows ?? [];
-        checkMilestone(Number(rows[0]?.count ?? 0));
-      },
-      { label: "milestone-check" },
-    );
+    recordMilestone(db);
     // Activation hook: detect first successful call (sync paid)
     fireAndForget(
       async () => {
@@ -1684,17 +1674,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
     // F-0-009 Stage 2: row already has compliance_hash_state = 'pending'
     // by column default; retry worker fills it in.
 
-    // Check transaction milestones (fire-and-forget)
-    fireAndForget(
-      async () => {
-        const res: any = await db.execute(
-          sql`SELECT COUNT(*)::text AS count FROM transactions WHERE status = 'completed' AND created_at >= DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC')`,
-        );
-        const rows = Array.isArray(res) ? res : res?.rows ?? [];
-        checkMilestone(Number(rows[0]?.count ?? 0));
-      },
-      { label: "milestone-check" },
-    );
+    recordMilestone(db);
   } catch (err) {
     const latencyMs = Date.now() - startTime;
     const errorMessage =
