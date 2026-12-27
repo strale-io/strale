@@ -10,6 +10,7 @@ import {
   readBodyWithLimit,
 } from "../lib/resource-limits.js";
 import { messageText } from "../lib/llm-response.js";
+import { CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("resume-parse", async (input: CapabilityInput) => {
@@ -90,10 +91,16 @@ registerCapability("resume-parse", async (input: CapabilityInput) => {
 
   const r = await client.messages.create({
     model: MODELS.capability_default.id,
-    max_tokens: 2000,
+    max_tokens: 4000,
     messages,
   });
 
+  // Cut off mid-JSON: the input was too much for one answer, not a fault of ours.
+  if (r.stop_reason === "max_tokens") {
+    throw new CapabilityRefusalError(
+      "Extraction result too large for one call: the output exceeded the per-call budget before completing. Send a shorter resume.",
+    );
+  }
   const responseText = messageText(r).trim();
   const parsedOutput = extractJsonObject(responseText);
   if (!parsedOutput) throw new Error("Failed to parse resume.");

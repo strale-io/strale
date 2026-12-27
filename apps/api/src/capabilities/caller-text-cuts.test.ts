@@ -81,7 +81,7 @@ const CASES: Case[] = [
   ["contract-extract", "text", 100_000],
   ["curl-to-code", "curl_command", 3_000],
   ["docstring-generate", "code", 5_000],
-  ["env-template-generate", "code", 6_000],
+  ["env-template-generate", "code", 30_000],
   ["env-template-generate", "project_description", 3_000],
   ["error-explain", "error", 10_000],
   ["job-posting-analyze", "text", 8_000],
@@ -159,6 +159,12 @@ describe("job-posting-analyze from a URL", () => {
     expect(prompt()).toContain("b".repeat(8_000));
     expect(prompt()).not.toContain("b".repeat(8_001));
   });
+});
+
+it.each(["contract-extract", "resume-parse"])("%s refuses, unbilled, when the answer about a long text is cut off", async (slug) => {
+  create.mockResolvedValue({ stop_reason: "max_tokens", content: [{ type: "text", text: '{"name": "A' }] });
+  const error = await run(slug, { text: text(50_000) }).then(() => null, (e: unknown) => e);
+  expect(error).toBeInstanceOf(CapabilityRefusalError);
 });
 
 describe("classify-text 'categories'", () => {

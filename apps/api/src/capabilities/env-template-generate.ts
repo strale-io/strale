@@ -33,7 +33,7 @@ registerCapability("env-template-generate", async (input: CapabilityInput) => {
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
 
   const sourceContext = code
-    ? `Source code (env vars found: ${uniqueVars.map((v) => v.name).join(", ")}):\n${wholeText(code, 6000, "code", "the code")}`
+    ? `Source code (env vars found: ${uniqueVars.map((v) => v.name).join(", ")}):\n${wholeText(code, 30000, "code", "the code")}`
     : `Project description:\n${wholeText(projectDescription, 3000, "project_description", "the description")}`;
 
   const client = createAnthropicClient({ apiKey });
