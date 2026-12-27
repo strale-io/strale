@@ -8,9 +8,8 @@
  * fires and the charge is stranded.
  *
  * When this was written, nothing in the codebase moved a stale `executing` row
- * on or refunded it: the 30-minute integrity-hash job only ever writes
- * `compliance_hash_state`, never `transactions.status`. Now
- * `jobs/reservation-reconciler.ts` does both.
+ * on or refunded it: the integrity-hash job never writes `transactions.status`.
+ * Now `jobs/reservation-reconciler.ts` does both.
  *
  * These tests kill a real child process running the real route, then assert
  * what survives.
