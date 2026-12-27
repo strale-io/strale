@@ -17,8 +17,6 @@ vi.mock("strale-mcp/tools", async importOriginal => ({
   ...await importOriginal<typeof import("strale-mcp/tools")>(),
   fetchCapabilities: vi.fn(async () => []),
   fetchSolutions: vi.fn(async () => []),
-  fetchTrustBatch: vi.fn(async () => new Map()),
-  fetchSolutionTrust: vi.fn(async () => new Map()),
 }));
 vi.mock("../db/index.js", async () => {
   const { capabilities, solutions } = await import("../db/schema.js");

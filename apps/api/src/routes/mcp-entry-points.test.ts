@@ -35,8 +35,6 @@ vi.mock("strale-mcp/tools", async (importOriginal) => ({
   ...(await importOriginal<typeof import("strale-mcp/tools")>()),
   fetchCapabilities: vi.fn(async () => CATALOG),
   fetchSolutions: vi.fn(async () => []),
-  fetchTrustBatch: vi.fn(async () => new Map()),
-  fetchSolutionTrust: vi.fn(async () => new Map()),
 }));
 
 import { mcpRoute } from "./mcp.js";

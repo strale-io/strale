@@ -20,7 +20,7 @@ npm install -g strale-mcp
 
 **Meta-tools only**: Instead of registering the entire catalogue as individual tools (which exceeds limits in ChatGPT, Cursor, and Copilot), the server exposes a compact set of discovery and execution tools. Agents discover capabilities via `strale_search`, then execute via `strale_execute`.
 
-At startup, the server fetches the capability catalog, solutions, and trust data from the Strale API and caches them for search.
+At startup, the server fetches the capability catalog and solutions from the Strale API and caches them for search.
 
 ## Setup
 
@@ -232,7 +232,7 @@ npm run dev --workspace=packages/mcp-server
 
 ## How it works
 
-1. Server starts and fetches capabilities, solutions, and trust data from the Strale API
+1. Server starts and fetches capabilities and solutions from the Strale API
 2. The meta-tools are registered: ping, getting_started, search, execute, execute_batch, methodology, trust_profile, balance, transaction
 3. Agents use `strale_search` to discover capabilities with input requirements and pricing
 4. `strale_execute` sends `POST /v1/do` with `capability_slug` and `inputs` for a capability, and `POST /v1/solutions/{slug}/execute` with `inputs` for a solution

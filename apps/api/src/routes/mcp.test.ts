@@ -15,8 +15,6 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("strale-mcp/tools", () => ({
   fetchCapabilities: vi.fn().mockResolvedValue([]),
   fetchSolutions: vi.fn().mockResolvedValue([]),
-  fetchTrustBatch: vi.fn().mockResolvedValue(new Map()),
-  fetchSolutionTrust: vi.fn().mockResolvedValue(new Map()),
   registerStraleTools: vi.fn(),
 }));
 

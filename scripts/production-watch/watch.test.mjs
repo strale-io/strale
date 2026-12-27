@@ -102,6 +102,11 @@ test('published startup contract requires nonzero catalog-consistent counts and 
   assert.deepEqual(checkStartup(startup, 10, 2), [10, 2, 10, 2]);
   for (const text of ['', startup.replace('10 cap trust', '0 cap trust'), startup + '\n[strale-mcp] Warning: continuing', startup + '\n[strale_search] falling back']) assert.throws(() => checkStartup(text, 10, 2));
   assert.throws(() => checkStartup(startup, 11, 2));
+  // strale-mcp after 0.2.13 no longer fetches trust data, so reports no trust counts.
+  const noTrust = startup.replace(', 10 cap trust, 2 sol trust', '');
+  assert.deepEqual(checkStartup(noTrust, 10, 2), [10, 2]);
+  assert.throws(() => checkStartup(noTrust, 11, 2));
+  assert.throws(() => checkStartup(noTrust.replace('10 capabilities, 2 solutions from', '0 capabilities, 2 solutions from'), 0, 2));
   // strale-mcp after 0.2.9 dropped the stale tool count from the running line.
   assert.deepEqual(checkStartup(startup.replace('(6 meta-tools, ', '('), 10, 2), [10, 2, 10, 2]);
 });
@@ -302,10 +307,10 @@ test('a hanging probe is bounded by the remaining deploy budget', async () => {
 });
 
 test('published artefact probe calls a real free search, validates output and cleans isolation', async () => {
-  const { probe, checkSearch } = await import('./package-probe.mjs');
+  const { probe, checkSearch, checkTrust } = await import('./package-probe.mjs');
   const { PassThrough } = await import('node:stream');
   const { existsSync } = await import('node:fs');
-  let params; let searched = false; let closed = false;
+  let params; let closed = false; let refuse; const calls = [];
   class Transport {
     stderr = new PassThrough();
     constructor(options) { params = options; }
@@ -315,16 +320,27 @@ test('published artefact probe calls a real free search, validates output and cl
     async connect(transport) { transport.stderr.write(startup); }
     async listTools() { return { tools: [{}] }; }
     async callTool(call) {
-      assert.equal(call.name, 'strale_search'); searched = true;
-      return { content: [{ type: 'text', text: '{"results":[{"slug":"example"}]}' }] };
+      calls.push(call);
+      if (call.name === 'strale_search') return { content: [{ type: 'text', text: '{"results":[{"slug":"example"}]}' }] };
+      if (call.arguments.type === refuse) return { isError: true, content: [{ type: 'text', text: 'Failed to fetch trust profile: HTTP 401' }] };
+      return { content: [{ type: 'text', text: '{"badge":"tested"}' }] };
     }
     async close() {}
   }
-  const result = await probe({ Transport, ClientClass, read: async (url) => url.endsWith('capabilities') ? { capabilities: Array(10).fill({}) } : { solutions: Array(2).fill({}) } });
+  const options = { Transport, ClientClass, read: async (url) => url.endsWith('capabilities') ? { capabilities: Array(10).fill({ slug: 'a-tool' }) } : { solutions: Array(2).fill({ slug: 'a-bundle' }) } };
+  const result = await probe(options);
   assert.deepEqual(params.args, ['-y', 'strale-mcp@latest']);
   assert.notEqual(params.cwd, process.cwd());
   assert.equal(existsSync(params.cwd), false);
-  assert.ok(searched && closed); assert.deepEqual(result.counts, [10, 2, 10, 2]);
+  assert.ok(closed); assert.deepEqual(result.counts, [10, 2, 10, 2]);
+  assert.deepEqual(calls, [
+    { name: 'strale_search', arguments: { query: 'company' } },
+    { name: 'strale_trust_profile', arguments: { slug: 'a-tool', type: 'capability' } },
+    { name: 'strale_trust_profile', arguments: { slug: 'a-bundle', type: 'solution' } },
+  ]);
+  // The trust routes answered 401 unnoticed for 3.5 months; either one must fail the probe.
+  for (refuse of ['capability', 'solution']) await assert.rejects(probe(options), new RegExp(`trust profile failed for ${refuse} .*HTTP 401`));
+  assert.throws(() => checkTrust({}, 'capability', 'a-tool'), /no answer/);
   for (const search of [{ isError: true }, {}, { content: [] }, { content: [{ type: 'text', text: '{"results":[]}' }] }]) assert.throws(() => checkSearch(search));
   await assert.rejects(probe({ read: async () => ({}) }), /Empty live catalog/);
 });
@@ -429,7 +445,7 @@ test('MCP retries install/connect once but never retries a contract failure', as
       async callTool() { return { content: [{ type: 'text', text: '{"results":[{}]}' }] }; }
       async close() {}
     }
-    const options = { Transport, ClientClass, read: async (url) => url.endsWith('capabilities') ? { capabilities: Array(10).fill({}) } : { solutions: Array(2).fill({}) } };
+    const options = { Transport, ClientClass, read: async (url) => url.endsWith('capabilities') ? { capabilities: Array(10).fill({ slug: 'a-tool' }) } : { solutions: Array(2).fill({ slug: 'a-bundle' }) } };
     if (failContract) await assert.rejects(probe(options), /no tools/);
     else assert.deepEqual((await probe(options)).counts, [10, 2, 10, 2]);
     assert.equal(connects, failContract ? 1 : 2);
