@@ -1,5 +1,5 @@
 /** The legal forms in their short and long spellings, and names compared as written. */
-import { foldDiacritics } from "./company-name-match.js";
+import { classifyNameMatch, foldDiacritics } from "./company-name-match.js";
 
 /** A legal form as written short, then written out. GLEIF stores either. */
 const LEGAL_FORMS: string[][] = [
@@ -32,11 +32,17 @@ const LEGAL_FORMS: string[][] = [
   ["Ltd", "Limited"],
   ["PLC", "Public Limited Company"],
   ["LLC", "Limited Liability Company"],
+  ["LLP", "Limited Liability Partnership"],
+  ["LP", "Limited Partnership"],
+  ["e.V.", "eingetragener Verein"],
   ["Inc", "Incorporated"],
   ["Corp", "Corporation"],
 ];
 /** Forms that also open a name: "Aktiebolaget Exempel". */
 const LEADING_FORMS = new Set(["AB", "AS", "A/S"]);
+/** Norway writes AS and Denmark A/S; either is typed for the other. */
+const NORDIC_TWIN: Record<string, string> = { AS: "A/S", "A/S": "AS" };
+const formKey = (short: string) => (short === "A/S" ? "AS" : short);
 
 export const nameWord = (w: string) => foldDiacritics(w.toLowerCase()).replace(/[^\p{L}\p{N}/]/gu, "");
 
@@ -68,11 +74,49 @@ const compact = (text: string) => foldDiacritics(text.toLowerCase()).replace(/&/
  */
 function literalKey(name: string): string {
   const { stem, form } = readName(name);
-  return `${compact(stem)}|${form?.short ?? ""}`;
+  return `${compact(stem)}|${form ? formKey(form.short) : ""}`;
 }
 
 /** The candidates whose name is literally the one asked for. These go before any looser comparison. */
 export function literalMatches<T>(asked: string, candidates: T[], getName: (c: T) => string | null | undefined): T[] {
   const key = literalKey(asked);
   return candidates.filter((c) => literalKey(getName(c) ?? "") === key);
+}
+
+/** A legal form the table does not list, written as an abbreviation: "s.r.o.", "K/S". */
+const ABBREVIATION = /^(?:\p{L}\.){2,}$|^\p{L}\/\p{L}$/u;
+
+/** The parts of a name that have to agree before two spellings are one company. */
+function parts(name: string) {
+  const { stem, form } = readName(name);
+  const words = stem.split(/\s+/);
+  let kind = form && formKey(form.short);
+  if (!kind && words.length > 1 && ABBREVIATION.test(words[words.length - 1])) kind = compact(words.pop()!);
+  const plain = words.join(" ").replace(/&/g, " and ");
+  // The loose comparison drops these, but each names another company: "Holding" and
+  // "Group" another entity of a group, one letter or digit another name ("Fund V").
+  const groupWords = words.map(nameWord).filter((w) => /^(holdings?|group)$/.test(w)).sort().join();
+  const singles = foldDiacritics(plain.toLowerCase()).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length === 1).sort().join();
+  return { plain, kind, marks: `${groupWords}|${singles}` };
+}
+
+/**
+ * Whether the two names are one company's. Two different legal forms are two
+ * companies; a name without a form may be any one of them, so a caller with
+ * several candidates still has to refuse.
+ */
+export function sameName(asked: string, found: string): boolean {
+  const a = parts(asked);
+  const b = parts(found);
+  if (a.kind && b.kind && a.kind !== b.kind) return false;
+  if (a.marks !== b.marks) return false;
+  return classifyNameMatch(a.plain, b.plain).match_confidence === "exact";
+}
+
+/** The name as sent, and with its legal form in the other ways a source may store it. */
+export function searchSpellings(name: string): string[] {
+  const { stem, form } = readName(name);
+  if (!form) return [name];
+  const other = form.written === form.short ? form.long : form.short;
+  return [name, ...[other, NORDIC_TWIN[form.short]].filter(Boolean).map((f) => `${stem} ${f}`)];
 }

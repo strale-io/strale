@@ -107,6 +107,49 @@ describe("insolvency-check by the name as registered", () => {
   });
 });
 
+/** Another company's name that the loose comparison reads as the one asked for. */
+const NEAR: Array<[asked: string, other: string]> = [
+  ["Phase 1 Homes Ltd", "PHASE 2 HOMES LTD"],
+  ["J Smith Builders Ltd", "P SMITH BUILDERS LTD"],
+  ["A Smith Ltd", "B SMITH LIMITED"],
+  ["Fund I LP", "Fund V LP"],
+  ["Carillion Holdings Ltd", "CARILLION PLC"],
+  ["Example Ltd", "EXAMPLE PLC"],
+  ["Example s.r.o.", "EXAMPLE a.s."],
+];
+/** The same company, written another way. */
+const SAME: Array<[asked: string, registered: string]> = [
+  ["Marks & Spencer", "MARKS AND SPENCER P.L.C."],
+  ["Smith & Jones", "SMITH AND JONES LIMITED"],
+  ["Deloitte", "DELOITTE LLP"],
+  ["Novo Nordisk AS", "NOVO NORDISK A/S"],
+  ["J. Smith Builders", "J SMITH BUILDERS LTD"],
+  ["Skoda Auto", "ŠKODA AUTO s.r.o."],
+];
+
+describe("insolvency-check and names that are only near", () => {
+  const input = (company_name: string) => ({ company_name, country_code: "GB" });
+
+  it.each(NEAR)("does not answer %j with %j", async (sent, other) => {
+    companiesHouse([[other, "11111111"]]);
+    const err = await refusal("insolvency-check", input(sent));
+    expect(err.message).toMatch(/^No confident /);
+    expect(asked).toHaveLength(1);
+  });
+
+  it.each(SAME)("answers %j with %j, the only hit", async (sent, registered) => {
+    companiesHouse([[registered, "22222222"]]);
+    expect((await run("insolvency-check", input(sent))).output.company_number).toBe("22222222");
+  });
+
+  it("refuses a name without a legal form that two forms carry", async () => {
+    companiesHouse([["EXAMPLE PLC", "11111111"], ["EXAMPLE LTD", "22222222"]]);
+    const err = await refusal("insolvency-check", input("Example"));
+    expect(err.message).toMatch(/^Ambiguous /);
+    expect(err.details?.candidates?.map((c) => c.id)).toEqual(["11111111", "22222222"]);
+  });
+});
+
 // ─── GLEIF ───────────────────────────────────────────────────────────────────
 
 type Entity = { lei: string; name: string; status?: string; otherNames?: Array<{ name: string; type: string }> };
@@ -166,6 +209,25 @@ describe.each(["gleif-l2-ubo-lookup", "gleif-l2-children-lookup"])("%s by name",
     ["Esempio S.p.A.", "ESEMPIO SOCIETA' PER AZIONI"],
   ])("finds %j stored as %j", async (askedFor, stored) => {
     gleif([{ lei: lei("C"), name: stored }]);
+    expect(await chosen(askedFor)).toBe(lei("C"));
+  });
+
+  it.each(NEAR)("does not answer %j with %j", async (askedFor, other) => {
+    gleif([{ lei: lei("A"), name: other }]);
+    expect((await refusal(slug, { company_name: askedFor })).message).toMatch(/^No confident LEI match/);
+  });
+
+  it.each(SAME)("answers %j with %j, the only record", async (askedFor, stored) => {
+    gleif([{ lei: lei("C"), name: stored }]);
+    expect(await chosen(askedFor)).toBe(lei("C"));
+  });
+
+  it.each([
+    ["Novo Nordisk AS", "NOVO NORDISK A/S"],
+    ["Novo Nordisk A/S", "NOVO NORDISK AS"],
+  ])("searches %j in the other Nordic spelling too", async (askedFor, stored) => {
+    const entity = { lei: lei("C"), name: stored };
+    gleif([entity], { search: (name) => (name.toUpperCase() === stored ? [entity] : []) });
     expect(await chosen(askedFor)).toBe(lei("C"));
   });
 

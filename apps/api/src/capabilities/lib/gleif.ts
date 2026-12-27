@@ -1,7 +1,7 @@
 import { STRALE_REGISTRY_USER_AGENT } from "../../lib/user-agent.js";
 import { CapabilityRefusalError, inputRefusal } from "../../lib/capability-refusal.js";
-import { classifyNameMatch, nameCandidateRefusal } from "../../lib/company-name-match.js";
-import { literalMatches, nameWord, readName } from "../../lib/legal-forms.js";
+import { nameCandidateRefusal } from "../../lib/company-name-match.js";
+import { literalMatches, sameName, searchSpellings } from "../../lib/legal-forms.js";
 import { readJsonWithLimit } from "../../lib/resource-limits.js";
 
 /** Shared, keyless GLEIF transport. Callers interpret HTTP and JSON:API errors. */
@@ -29,17 +29,6 @@ export function sentLei(value: unknown): string {
   );
 }
 
-/** "Holding" and "Group" are dropped by the shared name comparison, but name another entity of a group. */
-const groupWords = (name: string) => name.split(/\s+/).map(nameWord).filter((w) => /^(holdings?|group)$/.test(w)).sort().join();
-
-function sameName(asked: string, found: string): boolean {
-  const a = readName(asked);
-  const b = readName(found);
-  if (a.form && b.form && a.form.short !== b.form.short) return false;
-  if (groupWords(a.stem) !== groupWords(b.stem)) return false;
-  return classifyNameMatch(a.stem.replace(/&/g, " and "), b.stem.replace(/&/g, " and ")).match_confidence === "exact";
-}
-
 const PAGE_SIZE = 50;
 
 /**
@@ -49,10 +38,8 @@ const PAGE_SIZE = 50;
  * before an inactive one. Anything else is refused.
  */
 export async function findLeiByName(name: string, jurisdiction?: string): Promise<string> {
-  // GLEIF matches the words as stored, so the legal form is also searched in its other spelling.
-  const { stem, form } = readName(name);
-  const other = form && (form.written === form.short ? form.long : form.short);
-  const spellings = [name, ...(other ? [`${stem} ${other}`] : [])];
+  // GLEIF matches the words as stored, so the legal form is also searched in its other spellings.
+  const spellings = searchSpellings(name);
 
   const pages = await Promise.all(spellings.map(async (spelling) => {
     let url = `/lei-records?filter[entity.legalName]=${encodeURIComponent(spelling)}&page[size]=${PAGE_SIZE}`;

@@ -1,6 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { nameCandidateRefusal, pickByName } from "../lib/company-name-match.js";
-import { literalMatches } from "../lib/legal-forms.js";
+import { classifyNameMatch, nameCandidateRefusal, pickByName } from "../lib/company-name-match.js";
+import { literalMatches, sameName } from "../lib/legal-forms.js";
 import { UpstreamUnavailableError, fetchUnavailable } from "../lib/upstream-result.js";
 
 /**
@@ -64,32 +64,33 @@ registerCapability("insolvency-check", async (input: CapabilityInput) => {
       const searchData = (await searchRes.json()) as any;
       const items: any[] = searchData.items ?? [];
       // Companies House does not rank by identity: choose by name, or refuse.
-      // The registered name as written wins before the looser comparison, which drops "plc" and "Group".
+      // The registered name as written wins before the looser rule.
       const literal = literalMatches(companyName, items, (i) => i.title);
-      if (literal.length > 1) {
-        const listing = literal.slice(0, 5).map((i) => `${i.title} (${i.company_number})`).join("; ");
+      const matches = literal.length > 0 ? literal : items.filter((i) => sameName(companyName, i.title ?? ""));
+      if (matches.length > 1) {
+        const listing = matches.slice(0, 5).map((i) => `${i.title} (${i.company_number})`).join("; ");
         throw nameCandidateRefusal(
-          `Ambiguous UK Companies House name "${companyName}": ${literal.length} distinct registered entities have it: ${listing}. Provide the Companies House number (8 digits) to disambiguate.`,
+          `Ambiguous UK Companies House name "${companyName}": ${matches.length} distinct registered entities have it: ${listing}. Provide the Companies House number (8 digits) to disambiguate.`,
           "company_number",
-          literal.map((i) => ({ name: i.title, id: i.company_number, match: "exact" })),
+          matches.map((i) => ({ name: i.title, id: i.company_number, match: "exact" })),
         );
       }
-      number = literal[0]?.company_number;
+      number = matches[0]?.company_number;
       if (!number && items.length > 0) {
-        const picked = pickByName(companyName, items, (i) => i.title, (i) => i.company_number, {
-          subjectLabel: "UK Companies House",
-          idField: "company_number",
-          disambiguationHint: "Provide the Companies House number (8 digits) to disambiguate.",
-        });
-        // A close name is another company until the caller says otherwise: "no insolvency" about it would mislead.
-        if (picked.matchConfidence !== "exact") {
+        // A near name is another company until the caller says otherwise: "no insolvency" about it would mislead.
+        const near = items.filter((i) => classifyNameMatch(companyName, i.title ?? "").match_confidence !== "low");
+        if (near.length > 0) {
           throw nameCandidateRefusal(
-            `No confident UK Companies House match for "${companyName}". The closest is ${picked.matchedName} (${picked.id}). Provide the Companies House number (8 digits) to check it.`,
+            `No confident UK Companies House match for "${companyName}". The closest is ${near[0].title} (${near[0].company_number}). Provide the Companies House number (8 digits) to check it.`,
             "company_number",
-            [{ name: picked.matchedName, id: picked.id, match: "close" }],
+            near.map((i) => ({ name: i.title, id: i.company_number, match: "close" })),
           );
         }
-        number = picked.id;
+        // Nothing near: this refuses, naming what the search did return.
+        pickByName(companyName, items, (i) => i.title, (i) => i.company_number, {
+          subjectLabel: "UK Companies House",
+          disambiguationHint: "Provide the Companies House number (8 digits) to disambiguate.",
+        });
       }
     }
 
