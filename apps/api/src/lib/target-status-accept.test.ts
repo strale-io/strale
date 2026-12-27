@@ -127,6 +127,7 @@ const EXPECTED_CALLS: Record<string, number> = {
   "social-post-generate.ts": 1,
   "tech-stack-detect.ts": 1,
   "uptime-check.ts": 1,
+  "url-health-check.ts": 2,
   "url-to-markdown.ts": 1,
   "url-to-text.ts": 1,
   "website-carbon-estimate.ts": 1,
