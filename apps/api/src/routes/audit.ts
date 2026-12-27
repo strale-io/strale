@@ -567,10 +567,11 @@ auditRoute.get("/:transactionId", async (c) => {
     const stepRows = await db.execute(sql`
       SELECT BOOL_OR(c.processes_personal_data) AS any_pii,
              COALESCE(ARRAY_AGG(DISTINCT cat) FILTER (WHERE cat IS NOT NULL), '{}'::text[]) AS categories
-      FROM solution_steps ss
+      FROM solutions s
+      JOIN solution_steps ss ON ss.solution_id = s.id
       JOIN capabilities c ON c.slug = ss.capability_slug
       LEFT JOIN UNNEST(COALESCE(c.personal_data_categories, '{}'::text[])) AS cat ON TRUE
-      WHERE ss.solution_slug = ${txn.solutionSlug}
+      WHERE s.slug = ${txn.solutionSlug}
     `);
     const stepData = (Array.isArray(stepRows) ? stepRows : (stepRows as { rows?: unknown[] })?.rows ?? [])[0] as
       | { any_pii: boolean | null; categories: string[] | null }
