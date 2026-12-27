@@ -1,5 +1,4 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { pickByName } from "../lib/company-name-match.js";
 import { ukCompanyNumberFrom } from "../lib/uk-company-number.js";
 
 // Reuses Companies House API — same free key as uk-company-data
@@ -24,7 +23,7 @@ registerCapability("uk-companies-house-officers", async (input: CapabilityInput)
 
   // If not a company number, search for it
   if (!companyNumber) {
-    const searchUrl = `${API}/search/companies?q=${encodeURIComponent(raw)}&items_per_page=20`;
+    const searchUrl = `${API}/search/companies?q=${encodeURIComponent(raw)}&items_per_page=1`;
     const sr = await fetch(searchUrl, {
       headers: { Accept: "application/json", Authorization: authHeader(key) },
       signal: AbortSignal.timeout(10000),
@@ -32,11 +31,7 @@ registerCapability("uk-companies-house-officers", async (input: CapabilityInput)
     if (!sr.ok) throw new Error(`Companies House search returned HTTP ${sr.status}`);
     const sd = (await sr.json()) as any;
     if (!sd?.items?.length) throw new Error(`No UK company found matching "${raw}".`);
-    companyNumber = pickByName(raw, sd.items as any[], (i) => i.title, (i) => i.company_number, {
-      subjectLabel: "UK Companies House",
-      idField: "company_number",
-      disambiguationHint: "Provide the Companies House number (8 digits) to disambiguate.",
-    }).id;
+    companyNumber = sd.items[0].company_number as string;
   }
 
   // Fetch officers

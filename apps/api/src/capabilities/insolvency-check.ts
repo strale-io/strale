@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { pickByName } from "../lib/company-name-match.js";
+import { nameCandidateRefusal, pickByName } from "../lib/company-name-match.js";
 import { UpstreamUnavailableError, fetchUnavailable } from "../lib/upstream-result.js";
 
 /**
@@ -64,11 +64,20 @@ registerCapability("insolvency-check", async (input: CapabilityInput) => {
       const items: any[] = searchData.items ?? [];
       // Companies House does not rank by identity: choose by name, or refuse.
       if (items.length > 0) {
-        number = pickByName(companyName, items, (i) => i.title, (i) => i.company_number, {
+        const picked = pickByName(companyName, items, (i) => i.title, (i) => i.company_number, {
           subjectLabel: "UK Companies House",
           idField: "company_number",
           disambiguationHint: "Provide the Companies House number (8 digits) to disambiguate.",
-        }).id;
+        });
+        // A close name is another company until the caller says otherwise: "no insolvency" about it would mislead.
+        if (picked.matchConfidence !== "exact") {
+          throw nameCandidateRefusal(
+            `No exact UK Companies House match for "${companyName}". The closest is ${picked.matchedName} (${picked.id}). Provide the Companies House number (8 digits) to check it.`,
+            "company_number",
+            [{ name: picked.matchedName, id: picked.id, match: "close" }],
+          );
+        }
+        number = picked.id;
       }
     }
 

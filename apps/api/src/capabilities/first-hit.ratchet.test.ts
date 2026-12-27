@@ -3,9 +3,10 @@
  * anything else, that the first hit is the company asked for. Ask for a page and
  * choose (`pickByName`, lib/company-name-match.ts), or refuse.
  *
- * ALLOWED holds the requests for one record that are not a choice by name, with
- * the number of them in each file and why. It sees only a literal 1 in the
- * request; taking `[0]` of a page is not checked here.
+ * ALLOWED holds the requests for one record that are not a choice by name (and
+ * one known fault with its own fix), with the number of them in each file and
+ * why. It sees only a literal 1 in the request; taking `[0]` of a page is not
+ * checked here.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -25,6 +26,7 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
   "latvian-company-data.ts": { count: 1, why: "exact filter on the registration code" },
   "singapore-company-data.ts": { count: 1, why: "exact filter on the UEN, and the record is checked against it" },
   "slovenian-company-data.ts": { count: 1, why: "exact filter on the registration number" },
+  "uk-companies-house-officers.ts": { count: 1, why: "a real fault, fixed by draft #1365: drop this line when that merges" },
   "uk-planning-constraints-check.ts": { count: 1, why: "a council's record count; the one record only confirms the count" },
   "lib/geoapify.ts": { count: 1, why: "geocoding an address: a place, not a company, and Geoapify ranks by match" },
 };

@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDirectExecutor, type CapabilityInput } from "./index.js";
 import { isCapabilityRefusal, CapabilityRefusalError } from "../lib/capability-refusal.js";
 import "./insolvency-check.js";
-import "./uk-companies-house-officers.js";
 import "./gleif-l2-ubo-lookup.js";
 import "./gleif-l2-children-lookup.js";
 import "./protocol-tvl-lookup.js";
@@ -47,14 +46,13 @@ const companiesHouse = (hits: Array<[title: string, number: string]>) =>
       return json({ items: hits.slice(0, Number(url.searchParams.get("items_per_page"))).map(([title, company_number]) => ({ title, company_number })) });
     }
     if (url.pathname.endsWith("/insolvency")) return json({}, 404);
-    if (url.pathname.endsWith("/officers")) return json({ items: [] });
     return json({ company_status: "active" });
   });
 
-describe.each([
-  ["insolvency-check", { country_code: "GB" }],
-  ["uk-companies-house-officers", {}],
-])("%s by name", (slug, extra) => {
+describe("insolvency-check by name", () => {
+  const slug = "insolvency-check";
+  const extra = { country_code: "GB" };
+
   it("answers about the company asked for when another is ranked first", async () => {
     companiesHouse([["EXAMPLE BAKERY SERVICES LTD", "11111111"], ["EXAMPLE BAKERY LIMITED", "22222222"]]);
     const { output } = await run(slug, { company_name: "Example Bakery Ltd", ...extra });
@@ -65,6 +63,13 @@ describe.each([
     companiesHouse([["NORTHERN WIDGETS LTD", "11111111"]]);
     const err = await refusal(slug, { company_name: "Example Bakery Ltd", ...extra });
     expect(err.message).toMatch(/^No confident /);
+    expect(asked).toHaveLength(1);
+  });
+
+  it("refuses a name that is only close, naming the closest company", async () => {
+    companiesHouse([["EXAMPLE BAKERY SERVICES LTD", "11111111"]]);
+    const err = await refusal(slug, { company_name: "Example Bakery Ltd", ...extra });
+    expect(err.details?.candidates?.map((c) => c.id)).toEqual(["11111111"]);
     expect(asked).toHaveLength(1);
   });
 
