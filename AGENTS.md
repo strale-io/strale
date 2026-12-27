@@ -13,11 +13,14 @@ flagship (DEC-20261023-B).
   wallet top-ups, x402 USDC on Base, Railway (US East), self-hosted Chromium.
 - **Layout:** `apps/api` (API, capabilities, database), `apps/web` (strale.io),
   `packages/*` (published SDKs, MCP server, framework packages), `manifests/*.yaml`
-  (one per capability).
+  (one per capability). A live tool's price is in the database: change it with a startup
+  migration, not only its manifest (`apps/api/src/lib/capability-field-authority.ts`).
+  `archive/` holds old records and 168 MB of test output: leave it out of searches
+  (`rg --no-ignore` reads it).
 - **What to work on:** `docs/plan/PLAN.md` is the one plan. Program files are records.
 - **Commands** (Node 22, from the root): `npm ci`, then `npm --workspace=packages/mcp-server run build`
   or the API will not load. One test: `cd apps/api && npx vitest run src/lib/<file>.test.ts`.
-  Types: `npm run typecheck`. App: `npm run dev` in `apps/api` (port 3000). Install `apps/web` separately.
+  Types: `npm run typecheck`. App: `npm run dev` in `apps/api` (port 3000); all of Strale on test data, Linux: `docs/VERIFY.md`. Install `apps/web` separately.
 - **Counts, vendors and free-tier facts** come from `GET /v1/platform/facts` or the
   database, never from prose. Stripe is live in production.
 
