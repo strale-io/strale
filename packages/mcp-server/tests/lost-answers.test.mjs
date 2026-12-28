@@ -108,6 +108,14 @@ test('a key the caller sends is always used',async t=>{
   assert.deepEqual(charged.map(c=>c.key).slice(1),['k-1']);
 });
 
+test('the quote of a dry run never answers the batch itself',async t=>{
+  const {charged,call,givesUp}=await connect(t,slow(300,n=>({batch_id:`b-${n}`,status:'completed',results:[]})));
+  const [tool,args]=calls['a batch'];
+  await givesUp(tool,{...args,dry_run:true});
+  assert.match(text(await call(tool,args)),/b-2/);
+  assert.equal(charged.length,2);
+});
+
 test('an unseen answer that charged nothing is not kept',async t=>{
   const {charged,call,givesUp}=await connect(t,async({n,json})=>{
     if(n>1)return json(200,result(n));
@@ -139,23 +147,77 @@ test('without an API key nothing is kept',async t=>{
   assert.equal(charged.length,2);
 });
 
+const say=text=>({content:[{type:'text',text}]});
+/** Runs one call that the client leaves before its answer. */
+async function unseen(ask,id,run){
+  const client=new AbortController();
+  const answer=ask(id,client.signal,run);
+  client.abort();
+  return answer;
+}
+
 test('an unseen answer is kept for 10 minutes',async t=>{
   t.mock.timers.enable({apis:['setTimeout']});
   for(const [minutes,runs] of [[9,1],[10,2]]){
     const ask=createLostAnswers();
     let n=0;
-    const run=async()=>({content:[{type:'text',text:String(++n)}]});
-    await ask('id',AbortSignal.abort(),run);
+    const run=async()=>say(String(++n));
+    await unseen(ask,'id',run);
     t.mock.timers.tick(minutes*60_000);
     await ask('id',undefined,run);
     assert.equal(n,runs);
   }
 });
 
+test('running calls are never dropped, and the last 500 unseen answers are kept',async()=>{
+  const ask=createLostAnswers();
+  const ran=[];
+  let open;
+  const gate=new Promise(r=>{open=r;});
+  const run=i=>async()=>{ran.push(i);await gate;return say(`${i}`);};
+  const ids=Array.from({length:501},(_,i)=>i);
+  const first=ids.map(i=>unseen(ask,`${i}`,run(i)));
+  const second=ids.map(i=>unseen(ask,`${i}`,run(i)));
+  await new Promise(r=>setImmediate(r));
+  assert.equal(ran.length,501);
+  open();
+  await Promise.all([...first,...second]);
+  for(const i of ids.slice(1))await ask(`${i}`,undefined,run(i));
+  assert.equal(ran.length,501);
+  await ask('0',undefined,run(0));
+  assert.equal(ran.length,502);
+});
+
+test('a client that left twice, the second time after waiting for the first call, still finds the answer',async()=>{
+  const ask=createLostAnswers();
+  let n=0;
+  const run=async()=>say(String(++n));
+  await unseen(ask,'id',run);
+  await unseen(ask,'id',run);
+  await ask('id',undefined,run);
+  assert.equal(n,1);
+});
+
+test('a client that left while it waited for a call that failed does not start a new one',async()=>{
+  const ask=createLostAnswers();
+  let n=0;
+  const run=async()=>{n++;await sleep(20);return {...say('Error (execution_failed): You were not charged.'),isError:true};};
+  const answers=await Promise.all([unseen(ask,'id',run),unseen(ask,'id',run),unseen(ask,'id',run)]);
+  assert.equal(n,1);
+  assert.match(answers[2].content[0].text,/cancelled before it started\. Nothing was charged/);
+});
+
+test('an output that has its own idempotency_key field is still an ordinary answer',async()=>{
+  const ask=createLostAnswers();
+  const run=async()=>say(JSON.stringify({output:{idempotency_key:'x'}}));
+  await unseen(ask,'id',run);
+  assert.match(text(await ask('id',undefined,run)),SHARED);
+});
+
 test('a call that throws is not kept, for the caller or for one that waited with it',async()=>{
   const ask=createLostAnswers();
   let n=0;
-  const run=async()=>{if(++n===1)throw new Error('broken');return {content:[{type:'text',text:'ok'}]};};
+  const run=async()=>{if(++n===1)throw new Error('broken');return say('ok');};
   const [first,second]=await Promise.allSettled([ask('id',undefined,run),ask('id',undefined,run)]);
   assert.equal(first.reason?.message,'broken');
   assert.equal(second.value.content[0].text,'ok');

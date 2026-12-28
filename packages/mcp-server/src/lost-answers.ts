@@ -15,7 +15,8 @@ export type LostAnswers = (
 ) => Promise<ToolResult>;
 
 const KEEP_MS = 10 * 60_000;
-const MAX_CALLS = 50;
+/** Unseen answers kept at most. A running call is never dropped. */
+const MAX_KEPT = 500;
 const NOTHING_CHARGED_AGAIN =
   "This is the answer to an identical call that was still running or whose answer was not received. Nothing was charged again. For a fresh result, make the same call once more: that is a new, charged call.";
 
@@ -28,15 +29,24 @@ export function callId(tool: string, slug: string, inputs: unknown): string {
   );
 }
 
-const givesKey = (result: ToolResult) => result.content.some((c) => c.text.includes('"idempotency_key"'));
+const givesKey = (result: ToolResult) => {
+  try {
+    return JSON.parse(result.content[0].text).idempotency_key != null;
+  } catch {
+    return false;
+  }
+};
 // An error for a call that can have been charged always gives its key (postCharged).
 const chargedNothing = (result: ToolResult) => result.isError === true && !givesKey(result);
 
 /** `signal` is the request's own: it is aborted when the client stops waiting. */
 export function createLostAnswers(): LostAnswers {
   const calls = new Map<string, Promise<ToolResult>>();
+  const kept = new Set<string>();
   const forget = (id: string, call: Promise<ToolResult> | undefined) => {
-    if (calls.get(id) === call) calls.delete(id);
+    if (calls.get(id) !== call) return;
+    calls.delete(id);
+    kept.delete(id);
   };
 
   return async (id, signal, run) => {
@@ -52,17 +62,27 @@ export function createLostAnswers(): LostAnswers {
       forget(id, earlier);
     }
 
+    // The client left while it waited for the earlier call: start nothing it would pay for.
+    if (signal?.aborted) {
+      return { content: [{ type: "text", text: "The call was cancelled before it started. Nothing was charged." }], isError: true };
+    }
+
     const call = run();
     calls.set(id, call);
-    if (calls.size > MAX_CALLS) calls.delete(calls.keys().next().value!);
     let keep = false;
     try {
       const result = await call;
       keep = signal?.aborted === true && !chargedNothing(result);
       return result;
     } finally {
-      if (keep) setTimeout(forget, KEEP_MS, id, call).unref();
-      else forget(id, call);
+      if (keep) {
+        kept.add(id);
+        const [oldest] = kept;
+        if (kept.size > MAX_KEPT) forget(oldest, calls.get(oldest));
+        setTimeout(forget, KEEP_MS, id, call).unref();
+      } else {
+        forget(id, call);
+      }
     }
   };
 }
