@@ -22,5 +22,6 @@ Known limit: customers who signed up before 2026-12-28 accepted the earlier word
 
 After the deploy: check strale.io/terms (section 11, date) and strale.io/pricing#price-changes.
 
-Open: section 2 says material changes to a tool, removals included, "are communicated under Section 11",
-and section 11 no longer describes a notice for that. New wording is Petter's.
+Section 2 pointed to section 11 for notice of changed or removed tools, which section 11 no longer
+describes. Petter approved the replacement on 2026-12-28 ("Use that sentence"): "We may add, change,
+or remove capabilities at any time. The catalog shows what is currently available."
