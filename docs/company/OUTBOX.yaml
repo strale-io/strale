@@ -61,7 +61,7 @@ threads:
     sent: 2026-10-27
     sent_by: petter (drafted by session)
     follow_up_by: 2026-11-20
-    status: awaiting_reply
+    status: closed
     replied: 2026-11-06 (sent by Petter); tech-stack fixes live, re-run of that category invited
     reply_2: >-
       2026-11-14 17:32 CET (Junk Email). Tech stack re-run found technologies on 19 of 20 sites and
@@ -99,6 +99,10 @@ threads:
       The remaining EUR 10 was granted by Petter on 2026-12-19 (reason
       benchmark-credit-2026-12-19-b, after the cap rose to EUR 50 in PR 1126), so the
       account holds the full EUR 30. Watch the inbox (Junk included) for their run results.
+    reply_6: >-
+      2026-12-27 17:24 CET (Inbox), read 2026-12-28. They stopped the benchmark on 2026-12-12, so no
+      results will come, and they no longer use the account or its credit. They offer a listing for
+      companies on dedicated servers; Strale runs on Railway, so it does not apply. No reply needed.
     reply: 2026-10-27 18:23 CET (inbox). They kept email and phone calls on the Cached lists (no syntax-and-domain category exists) and kept the scores, but added a "What it checks" column naming exactly what our calls test. Company enrichment and tech stack were rerun over x402 (company enrichment Data 33, Performance 14; tech stack Data 56, Performance 66). They asked whether the lists look right and invited us to a provider WhatsApp group. No reply needed to close the thread; the low company-enrichment score is a product follow-up in the 2026-10-28 operating record.
   - id: probe402-refusals
     to: zach@probe402.com
@@ -242,6 +246,9 @@ threads:
     follow_up_by: 2027-01-08
     status: awaiting_reply
     note: Written 2026-10-31 by the morning run. The server's outbound address is not stated; add it from Railway if RIK asks. Do not route around the block in the meantime (DEC-20261023-A).
+    acknowledged: >-
+      2026-12-28 07:54 CET, automatic receipt from info@rik.ee; they will answer when they can. The
+      import has worked since 2026-12-26, so nothing waits on the answer.
     updated: >-
       2026-11-17. Address checked: the open-data site (avaandmed.ariregister.rik.ee, "Help information
       on open data") names info@rik.ee. Since strale-io/strale#1089 (live 2026-11-17) the job sends

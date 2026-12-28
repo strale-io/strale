@@ -17,3 +17,7 @@ Sweep of 26 December, about 08:15 CET: o11 answered the listing questions and as
 response. The reply is a draft in Outlook, and OUTBOX.yaml has the row. The other new mail was four cold
 pitches in Junk and one in the Inbox, no reply needed. Nothing has been sent since 24 December: the
 OpenRegister question and the EUIPO letter are still drafts.
+
+Sweep of 28 December, about 08:15 CET: Datacircle has stopped its benchmark, so no results will come and
+the row is closed. The Estonian register sent an automatic receipt. Bolagsverket has not answered. The
+drafts to o11, OpenRegister and EUIPO are still not sent.
