@@ -10,6 +10,7 @@ import Base from "../layouts/Base.astro";
 import { getSiteData, tools as allTools } from "../lib/site-data";
 import { formatEur, formatUsd, plural } from "../lib/format";
 import { JOB_GROUPS } from "../content/jobs";
+import { PRICE_CHANGES } from "../content/price-changes";
 import { MAX_PRICE_CAP_CENTS, FREE_TIER_MONTHLY_LIMIT, MIN_TOPUP_CENTS } from "../lib/code-facts";
 import artBalance from "../assets/illustrations/pay-balance.webp";
 import artWallet from "../assets/illustrations/pay-wallet.webp";
@@ -157,6 +158,19 @@ const span = (r: { lo: number; hi: number } | null, fmt: (n: number) => string) 
         <ul class="chip-row" role="list">
           {free.map((t) => <li><a class="tool-chip" href={`/tools/${t.slug}`}>{t.name}</a></li>)}
         </ul>
+      </div>
+    </section>
+  )}
+
+  {PRICE_CHANGES.length > 0 && (
+    <section class="section" id="price-changes" aria-label="Price changes">
+      <div class="container stack-loose">
+        {PRICE_CHANGES.map((change) => (
+          <div class="stack">
+            <h2 class="t-section">Price changes from {change.from}</h2>
+            {change.lines.map((line) => <p><strong>{line.name}:</strong> {line.text}</p>)}
+          </div>
+        ))}
       </div>
     </section>
   )}
