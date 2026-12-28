@@ -6,8 +6,9 @@
  * Both dates are the same now: one start for every account. To give the
  * accounts that exist at the start a later one, change only
  * EARLIER_ACCOUNTS_LIMITED_FROM, before that day comes. The texts are built from
- * the dates. Prose copies are in docs/api-quickstart.md, docs/claude-connector.md
- * and README.md; free-calls-start.docs.test.ts fails until they match.
+ * the dates. Copies are in docs/api-quickstart.md, docs/claude-connector.md,
+ * README.md and packages/mcp-server/src/tools.ts; free-calls-start.docs.test.ts
+ * fails until they match.
  *
  * No imports: apps/web reads this file too.
  */
@@ -43,6 +44,10 @@ export function limitStartSentence({ live, earlierAccounts }: StartDates = DATES
 
 /** The one sentence the pricing page, the docs and the API's own descriptions carry. */
 export const LIMIT_START_SENTENCE = limitStartSentence();
+
+/** That sentence until every account's start is past, then "": for texts written per request (the hosted MCP server). */
+export const limitStartNotice = (now: Date, dates: StartDates = DATES): string =>
+  now.getTime() < Date.parse(dates.earlierAccounts) ? limitStartSentence(dates) : "";
 
 /** What an account is told in `free_calls` and in the wallet emails before its start. */
 export const limitStartNote = (startsAt: string): string =>

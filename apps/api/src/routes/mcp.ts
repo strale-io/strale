@@ -16,6 +16,7 @@
 import { Hono } from "hono";
 import { rateLimitByIp } from "../lib/rate-limit.js";
 import { accountFreeCallLimitOn } from "../lib/account-free-calls.js";
+import { limitStartNotice } from "../lib/free-calls-start.js";
 import { recordDiscoveryHit, type HeaderReader } from "../lib/attribution.js";
 import { log, logError } from "../lib/log.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -335,12 +336,12 @@ async function handleStatelessRequest(
   entry?: EntryPoint,
   connector = false,
 ): Promise<Response> {
-  const accountLimitOff = !accountFreeCallLimitOn();
+  const accountLimit = { accountLimitOff: !accountFreeCallLimitOn(), accountLimitStart: limitStartNotice(new Date()) };
   const server = new McpServer(
     { name: entry?.serverName ?? "strale", version: readPackageVersion() },
     // Only the broad server gets the instructions: they name tools the
     // connector and the narrow entry points do not register.
-    { capabilities: { tools: {} }, ...(entry || connector ? {} : { instructions: straleMcpInstructions(accountLimitOff) }) },
+    { capabilities: { tools: {} }, ...(entry || connector ? {} : { instructions: straleMcpInstructions(accountLimit) }) },
   );
 
   const { capabilities, solutions } = await getCatalog();
@@ -361,7 +362,7 @@ async function handleStatelessRequest(
     version: readPackageVersion(),
     src: venueSrc,
     connector,
-    accountLimitOff,
+    ...accountLimit,
     // Listed only when POST /v1/web3-assurance is switched on.
     web3Assurance: web3AssuranceEnabled(),
     onFunnelEvent: (event: McpFunnelEvent) => {

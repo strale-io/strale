@@ -381,7 +381,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "b07625b9e8f0d94dc54ab105c8157377f7312b92cd3cd248ed3ecec4ae94fa53",
+      "sha256": "2e47f7820da6c69899b036904c1b8894fb1a7f585355bb32f733e5529f4d6041",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",

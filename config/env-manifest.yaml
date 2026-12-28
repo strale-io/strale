@@ -1109,7 +1109,7 @@
   set_in:
     - railway
 - name: STRALE_ACCOUNT_FREE_CALL_LIMIT
-  purpose: "Kill switch for the monthly allowance of free calls per account (DEC-20261224-A, lib/account-free-calls.ts), read on every call. \"off\" makes free-tier tools free for every API key again, and the API's texts then name no account limit. Unset (the default) or any other value keeps the limit on."
+  purpose: "Kill switch for the monthly allowance of free calls per account (DEC-20261224-A, lib/account-free-calls.ts), read on every call. \"off\", \"false\" or \"0\" (any case) makes free-tier tools free for every API key again, and the API's texts then name no account limit. Unset (the default) or any other value keeps the limit on."
   provider: internal
   holder: petter
   cost_class: none

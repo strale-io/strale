@@ -16,8 +16,8 @@ He was answering a proposal with these rules, so they are the decision:
   refused. x402 is unchanged.
 - It starts on 1 January 2027 (00:00 UTC) for every account. Until then no
   account's calls to free tools are counted or charged, and counting starts at
-  zero. The proposal said "when it is live"; Petter's start date, passed on by
-  the coordinating session on 2026-12-28, replaces that.
+  zero. The proposal said "when it is live"; Petter's start date of 2026-12-28
+  replaces that (see "Start date").
 - The pricing page changes in the same release.
 
 ## What it amends
@@ -51,13 +51,31 @@ Nothing here rewrites either decision's text.
 The number is `STATIC_FACTS.free_tier_monthly_limit`, the same fact that sets
 the limit without a key. The code is `apps/api/src/lib/account-free-calls.ts`.
 
-**Switch.** `STRALE_ACCOUNT_FREE_CALL_LIMIT=off` in Railway makes free tools
+**Switch.** `STRALE_ACCOUNT_FREE_CALL_LIMIT=off` in Railway (`false` and `0`
+count as off too, in any case) makes free tools
 free for every account again, without a release. Unset means the limit is on.
 While it is off, the API's answers and its own descriptions (OpenAPI, llms.txt,
 SKILL.md, the agent and MCP cards, the hosted MCP server) name no account limit.
 The website and the published packages keep their text until their next release.
 
-**Start date.** `LIMIT_LIVE_AT` and `EARLIER_ACCOUNTS_LIMITED_FROM` in
+## Start date
+
+Decided by Petter on 2026-12-28, as quoted by the coordinating session:
+
+- **"implement it from 1st jan. no need for the 30 days notice this time."**
+- He was then told that section 11 of our Terms promises 30 days' notice of
+  material changes, pricing included. He answered **"Keep 1 January"**.
+- On an email to customers: **"skip the customer email. we can't send email for
+  every little change. we should rather update our terms."**
+- He then approved new wording for section 11 and a price-change notice on the
+  pricing page: **"Put both live"**. Both come in a separate change, to be live
+  before 1 January. This change does not edit the Terms.
+
+Existing customers signed up under the earlier wording of section 11, which
+says that such changes are "communicated by email at least 30 days before they
+take effect". This start gives them less than 30 days, and no email.
+
+`LIMIT_LIVE_AT` and `EARLIER_ACCOUNTS_LIMITED_FROM` in
 `apps/api/src/lib/free-calls-start.ts` hold the start for new accounts and for
 those created before it. They are equal, so there is one start. A later second
 date moves the existing accounts alone.

@@ -51,11 +51,12 @@ export interface FreeCalls {
 }
 
 /**
- * On unless STRALE_ACCOUNT_FREE_CALL_LIMIT is "off": then free tools are free
- * for accounts without a count, as they were before this limit. Read per call.
+ * On unless STRALE_ACCOUNT_FREE_CALL_LIMIT is off, false or 0, in any case and
+ * with spaces around it: then free tools are free for accounts without a count,
+ * as they were before this limit. Read per call.
  */
 export function accountFreeCallLimitOn(): boolean {
-  return process.env.STRALE_ACCOUNT_FREE_CALL_LIMIT !== "off";
+  return !["off", "false", "0"].includes((process.env.STRALE_ACCOUNT_FREE_CALL_LIMIT ?? "").trim().toLowerCase());
 }
 
 /** A description's text on the account allowance, followed by when it starts. With the switch off there is no limit to state. */

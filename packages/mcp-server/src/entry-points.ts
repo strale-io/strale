@@ -24,6 +24,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
+  accountLimitText,
   buildInputSchema,
   executeCapability,
   IDEMPOTENCY_KEY_INPUT,
@@ -140,7 +141,7 @@ export function registerEntryPointTools(
     if (!cap) continue;
 
     const description = cap.is_free_tier
-      ? `${cap.description} Free without an API key, within a monthly per-IP allowance (see GET /v1/platform/facts). ${entryOpts.accountLimitOff ? "With an API key there is no monthly limit." : `With an API key the allowance is per account; each call after it costs ${formatPrice(cap.price_cents)} and needs max_price_cents.`}`
+      ? `${cap.description} Free without an API key, within a monthly per-IP allowance (see GET /v1/platform/facts). ${accountLimitText(entryOpts, `With an API key the allowance is per account; each call after it costs ${formatPrice(cap.price_cents)} and needs max_price_cents.`, "With an API key there is no monthly limit.")}`
       : `${cap.description} Paid: ${formatPrice(cap.price_cents)} per call, debited from the wallet of the API key sent in the Authorization header. Without a key it returns the x402 pay-per-call endpoint for this capability instead of a result.`;
 
     server.registerTool(

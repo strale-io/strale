@@ -12,7 +12,7 @@ import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
-import { LIMIT_LIVE_AT, limitStartNote, type StartDates } from "../lib/free-calls-start.js";
+import { limitStartNote, type StartDates } from "../lib/free-calls-start.js";
 import { STATIC_FACTS } from "../lib/platform-facts.js";
 import {
   users,
@@ -53,8 +53,11 @@ vi.mock("../lib/account-free-calls.js", async (original) => {
   };
 });
 // When the limit starts. Past in most tests, so they do not depend on the day
-// they run; undefined means the dates in the code.
+// they run. No test here reads the dates in the code (account-free-calls.pglite.test.ts
+// names those), so moving one does not break this file.
 const STARTED: StartDates = { live: "2026-01-01T00:00:00.000Z", earlierAccounts: "2026-01-01T00:00:00.000Z" };
+const JANUARY = "2027-01-01T00:00:00.000Z";
+const ONE_DATE: StartDates = { live: JANUARY, earlierAccounts: JANUARY };
 const start = vi.hoisted(() => ({ dates: undefined as StartDates | undefined }));
 vi.mock("../lib/free-calls-start.js", async (original) => {
   const real = await original<typeof import("../lib/free-calls-start.js")>();
@@ -208,7 +211,6 @@ describeMaybe("an account's monthly free calls", () => {
   });
 
   describe("when the limit starts", () => {
-    const JANUARY = LIMIT_LIVE_AT;
     const FEBRUARY = "2027-02-01T00:00:00.000Z";
     const at = (iso: string, ms = 0) => new Date(Date.parse(iso) + ms);
     const created = (when: Date) => db.update(users).set({ createdAt: when }).where(eq(users.id, userId));
@@ -243,10 +245,10 @@ describeMaybe("an account's monthly free calls", () => {
     }
 
     describe.each([
-      ["the dates in the code", undefined],
+      ["one date for every account", ONE_DATE],
       ["existing accounts moved to a later date", { live: JANUARY, earlierAccounts: FEBRUARY }],
     ])("%s", (_name, dates) => {
-      const earlier = dates?.earlierAccounts ?? JANUARY;
+      const earlier = dates.earlierAccounts;
       beforeEach(async () => {
         start.dates = dates;
         await created(at(JANUARY, -86_400_000));
@@ -272,14 +274,14 @@ describeMaybe("an account's monthly free calls", () => {
     });
 
     it("no account is limited before the start, whatever its creation date says", async () => {
-      start.dates = undefined;
+      start.dates = ONE_DATE;
       await created(at(JANUARY));
       setClock(at(JANUARY, -1000));
       await neitherCountedNorCharged(JANUARY);
     });
 
     it("a paid tool costs its price before the start", async () => {
-      start.dates = undefined;
+      start.dates = ONE_DATE;
       setClock(at(JANUARY, -1000));
       expect((await call({ capability_slug: paid })).body).toMatchObject({ result: { price_cents: PRICE } });
     });
@@ -724,7 +726,7 @@ describeMaybe("an account's monthly free calls", () => {
     ["an account created before the start", "2026-05-01T00:00:00.000Z"],
     ["an account created after it", "2027-01-15T00:00:00.000Z"],
   ])("switched off: %s has free calls again and is told of no limit", async (_name, createdAt) => {
-    start.dates = undefined;
+    start.dates = ONE_DATE;
     setClock(new Date("2027-01-20T12:00:00.000Z"));
     await db.update(users).set({ createdAt: new Date(createdAt) }).where(eq(users.id, userId));
     await setUsed(LIMIT);

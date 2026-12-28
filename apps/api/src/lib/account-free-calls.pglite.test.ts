@@ -10,9 +10,10 @@ import { Hono } from "hono";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { log } from "./log.js";
 import { realSchemaDb, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
-import { EARLIER_ACCOUNTS_LIMITED_FROM, LIMIT_LIVE_AT, LIMIT_START_SENTENCE, limitStartSentence, limitStartsAt } from "./free-calls-start.js";
+import { EARLIER_ACCOUNTS_LIMITED_FROM, LIMIT_LIVE_AT, LIMIT_START_SENTENCE, limitStartNotice, limitStartSentence, limitStartsAt } from "./free-calls-start.js";
 import {
   freeCalls,
+  accountFreeCallLimitOn,
   freeCallsBeforeStart,
   isMeteredFreeTool,
   priceAboveMaximum,
@@ -127,6 +128,8 @@ describe("when the limit starts", () => {
     expect(limitStartsAt(NaN, dates)).toBe(FEBRUARY);
     expect(limitStartsAt(at(JANUARY).getTime(), dates)).toBe(JANUARY);
     expect(limitStartSentence(dates)).toBe("For accounts created before 1 January 2027 (UTC), the limit starts on 1 February 2027 (UTC); until then their calls to free tools are not counted or charged.");
+    expect(limitStartNotice(at(FEBRUARY, -1), dates)).toBe(limitStartSentence(dates));
+    expect(limitStartNotice(at(FEBRUARY), dates)).toBe("");
   });
 
   it("is a midnight UTC, because the texts give only the day, and never earlier for earlier accounts", () => {
@@ -155,6 +158,16 @@ describe("what a caller is told", () => {
     expect(isMeteredFreeTool({ ...tool, priceCents: 0 })).toBe(false);
     vi.stubEnv("STRALE_ACCOUNT_FREE_CALL_LIMIT", "off");
     expect(isMeteredFreeTool(tool)).toBe(false);
+  });
+
+  it.each(["off", "OFF", " Off ", "false", "False", "0"])("the switch reads %j as off", (value) => {
+    vi.stubEnv("STRALE_ACCOUNT_FREE_CALL_LIMIT", value);
+    expect(accountFreeCallLimitOn()).toBe(false);
+  });
+
+  it.each([undefined, "", "on", "true", "1", "offline"])("the switch leaves the limit on for %j", (value) => {
+    vi.stubEnv("STRALE_ACCOUNT_FREE_CALL_LIMIT", value);
+    expect(accountFreeCallLimitOn()).toBe(true);
   });
 
   it("refuses only when the maximum is below the price", () => {
