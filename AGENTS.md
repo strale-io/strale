@@ -111,7 +111,7 @@ its steps are mandatory even when the request doesn't mention them.
 | Switch a vendor | `vendor-switch` skill |
 | Add a health probe or paid upstream call, or schedule a test | `TEST_INFRASTRUCTURE_COST_PRINCIPLES.md` |
 | Work on test scheduling, free tier, x402 or KYB solutions | `CAPABILITIES_AND_QUALITY.md` |
-| Change pricing, search, the website, positioning or payments | current entries in `docs/decisions/ACTIVE.md`; before a price rise or free-tier cut, `apps/web/src/content/price-changes.ts` |
+| Change pricing, search, the website, positioning, payments | current entries in `docs/decisions/ACTIVE.md`; before a price rise or free-call cut, `apps/web/src/content/price-changes.ts` |
 | Return money, scores or dates from an endpoint | `WIRE_SHAPE_TRUST_ENDPOINTS.md` |
 | Change a fact shown in several places | `DRIFT_PREVENTION_SURFACES.md`, `CROSS_REPO_UPDATES.md` |
 | Change startup migrations or cite evidence | `EVIDENCE_RECEIPTS_MIGRATION_LEDGER.md` |
