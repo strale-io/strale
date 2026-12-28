@@ -43,7 +43,10 @@ import { resolveSinkConfig } from "./log-sink.js";
 // ─── Static facts (compile-time constants) ──────────────────────────────────
 
 export const STATIC_FACTS = {
-  /** Anonymous allowance per IP, calendar month in UTC (DEC-20261027-B). */
+  /**
+   * Free calls per calendar month in UTC: per IP without a key (DEC-20261027-B),
+   * then refused; per account with a key (DEC-20261224-A), then the tool's price.
+   */
   free_tier_monthly_limit: 300,
   /**
    * The canonical vendor for each compliance capability category
