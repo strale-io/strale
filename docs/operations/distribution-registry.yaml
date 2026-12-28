@@ -64,10 +64,10 @@ surfaces:
     kind: registry-listing
     target: registry.modelcontextprotocol.io
     status: listed
-    status_date: 2026-12-23
+    status_date: 2026-12-28
     evidence: https://registry.modelcontextprotocol.io/v0/servers?search=strale
     notes: >-
-      strale 0.2.13 is isLatest (published 2026-12-19) and matches server.json
+      strale 0.3.0 is isLatest (published 2026-12-28) and matches server.json
       and packages/mcp-server/package.json. Old versions 0.1.1 to 0.2.4 stay
       readable with retired claims; published versions cannot be edited.
       Previously: 0.2.4 was latest, as of 2026-09-11.
@@ -491,10 +491,10 @@ surfaces:
     kind: package
     target: npm
     status: published
-    status_date: 2026-12-23
+    status_date: 2026-12-28
     evidence: https://www.npmjs.com/package/strale-mcp
     notes: >-
-      Serves 0.2.13, the same version as the repository.
+      Serves 0.3.0, the same version as the repository.
 
   - id: pkg-semantic-kernel-strale
     surface: strale-semantic-kernel
