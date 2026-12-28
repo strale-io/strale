@@ -15,14 +15,20 @@ input_schema:
       description: Unique Entity Number (e.g. 197200078R)
     company_name:
       type: string
-      description: Singapore entity name (fuzzy match, prefer exact substring)
+      description: >-
+        Registered name, with or without the legal form (Pte Ltd, LLP). One company with a near name can be returned, marked
+        match_confidence high. Refused when no company or more than one matches. A UEN sent here is looked up as a UEN.
+        At most 300 characters.
     task:
       type: string
-      description: Free-text input — first matching UEN or entity name is used
+      description: >-
+        A UEN, a text that contains one, or an entity name. The first UEN in the text is looked up. Without a UEN, the whole
+        text is searched for as a name, by the rules of company_name. At most 300 characters.
 output_schema:
   type: object
   example:
     entity_name: SINGAPORE AIRLINES LIMITED
+    company_name: SINGAPORE AIRLINES LIMITED
     uen: 197200078R
     entity_type: Local Company
     status: Registered
@@ -36,6 +42,18 @@ output_schema:
   properties:
     company_name:
       type: string
+      description: >-
+        The registered name, same as entity_name. Left out when a name search found a company with another name
+        than the one sent, or when more than one company can have that name. A missing legal form such as Pte Ltd
+        does not count as another name.
+    match_confidence:
+      type: string
+      enum:
+        - exact
+        - high
+      description: >-
+        Only set for a name search. "exact": the company has the name that was sent, give or take a left-out legal form.
+        "high": it has a near name, such as DBS GROUP HOLDINGS LTD for "DBS Group", so check that it is the one you intended.
     vat_number:
       type:
         - string
@@ -122,6 +140,9 @@ test_fixtures:
     uen: 197200078R
 output_field_reliability:
   entity_name: guaranteed
+  company_name: common
+  # Only set for a name search, never for a UEN lookup, as in uk-company-data.
+  match_confidence: rare
   uen: guaranteed
   entity_type: guaranteed
   status: guaranteed
@@ -146,6 +167,12 @@ limitations:
       the API response until the next monthly refresh.
     category: freshness
     severity: warning
+  - title: Former names are not in the data
+    text: >-
+      The dataset holds one name for each entity and no former names. A search for a name the company no longer uses does not
+      find it. Look it up by UEN instead.
+    category: coverage
+    severity: info
   - title: Directors, owners and financials are not included
     text: >-
       This capability returns the structured register record only. Directors, shareholders, beneficial owners, share

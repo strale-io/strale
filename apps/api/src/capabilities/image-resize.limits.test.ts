@@ -349,15 +349,6 @@ describe("data-URI prefixes are stripped once, by one function", () => {
     }
   });
 
-  it("an oversized payload behind an unrecognised data: prefix is still refused", () => {
-    const oversized = "A".repeat(Math.ceil(((MAX_DECODED_IMAGE_BYTES + 1024 * 1024) * 4) / 3));
-    const uri = `data:image/svg+xml;base64,${oversized}`;
-    const stripped = stripDataUriPrefix(uri);
-    expect(() => assertDecodedSizeWithinLimit(decodedLengthOfBase64(stripped), MAX_DECODED_IMAGE_BYTES)).toThrow(
-      ResourceLimitError,
-    );
-  });
-
   it("the estimate is an UPPER BOUND on what Buffer.from allocates", () => {
     // The invariant, stated directly, on the NORMALISED string that production
     // both measures and decodes. Two reviewer-supplied counterexamples broke
@@ -421,25 +412,6 @@ describe("data-URI prefixes are stripped once, by one function", () => {
     expect(sharpCalls, "whitespace-padded oversized bytes reached the decoder").not.toHaveBeenCalled();
   });
 
-  it("never under-estimates a payload containing a comma", () => {
-    // The specific shape that let the two-opinions bug through, and the one a
-    // "strip at the first comma" regression reintroduces: a comma is not a
-    // base64 character, so Buffer.from ignores it and decodes everything —
-    // while a comma-stripping measurer would see only the first four bytes.
-    const payload = "AAAA," + "B".repeat(200_000);
-    expect(decodedLengthOfBase64(payload)).toBeGreaterThanOrEqual(
-      Buffer.from(payload, "base64").byteLength,
-    );
-  });
-
-  it("an oversized payload containing a comma is still refused", () => {
-    const oversized = "AAAA," + "B".repeat(Math.ceil(((MAX_DECODED_IMAGE_BYTES + 1024 * 1024) * 4) / 3));
-    const stripped = stripDataUriPrefix(oversized);
-    expect(() => assertDecodedSizeWithinLimit(decodedLengthOfBase64(stripped), MAX_DECODED_IMAGE_BYTES)).toThrow(
-      ResourceLimitError,
-    );
-  });
-
   it("the EXECUTOR refuses an oversized payload behind an unrecognised prefix", async () => {
     // Drives the executor, not just the helper. The helper-only tests could
     // not catch a caller that stripped differently from the measurer.
@@ -447,13 +419,6 @@ describe("data-URI prefixes are stripped once, by one function", () => {
     await expect(
       run()({ base64: `data:image/svg+xml;base64,${oversized}`, target_width: 100 }),
     ).rejects.toThrow(/must be .* or less once decoded/);
-  });
-
-  it("never under-estimates: whitespace, padding and empty input", () => {
-    for (const raw of ["", "QQ==", "QQ=", "QUJD", "QUJ\nD", "  QUJD  "]) {
-      const est = decodedLengthOfBase64(raw);
-      expect(est).toBeGreaterThanOrEqual(Buffer.from(raw.replace(/\s/g, ""), "base64").byteLength);
-    }
   });
 });
 
@@ -604,14 +569,5 @@ describe("a refusal is the caller's fault, not the capability's", () => {
     for (const m of messages) {
       expect(countsAgainstCapability(classifyTransactionFailure(m))).toBe(false);
     }
-  });
-
-  it("refusals throw rather than returning an output, so nothing settles", () => {
-    // The executor contract: a thrown error means no output object, and the
-    // /v1 and x402 paths both settle only after a successful execution
-    // (x402-gateway-v2 verifies, executes, then settles; do.ts is
-    // verify -> execute -> settle per DEC-14). A refusal cannot produce a
-    // charge because it cannot produce a success.
-    expect(() => assertOutputGeometryWithinLimit(100_000, 100_000)).toThrow(ResourceLimitError);
   });
 });

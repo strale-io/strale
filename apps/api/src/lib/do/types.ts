@@ -17,7 +17,11 @@ export type CapabilityInfo = {
   // derivation was replaced by computeServedFree(). The field was already
   // selected before WP9 and is used to choose an execution path.
   isFreeTier: boolean;
-  /** The input fields the tool declares: a failure message may only name a host from those. */
+  /**
+   * The input the tool declares. A failure message may only name a host from its
+   * fields, and a failure on inputs outside it does not count against the tool
+   * (AttributedCall in execution-outcome.ts).
+   */
   inputSchema: unknown;
   dataUpdateCycleDays: number | null;
   datasetLastUpdated: Date | null;

@@ -7,14 +7,15 @@ import { targetUnavailable } from "../lib/upstream-result.js";
 import { UrlValidationError } from "../lib/url-validator.js";
 import { toFetchUrl } from "../lib/target-input.js";
 
-// Constants from the Sustainable Web Design model / Website Carbon methodology
-const ENERGY_PER_GB_KWH = 0.81; // kWh per GB transferred
-const CARBON_PER_KWH_GRAMS = 442; // grams CO2 per kWh (global grid average)
-const BYTES_PER_GB = 1024 * 1024 * 1024;
-const MEDIAN_PAGE_SIZE_BYTES = 2.3 * 1024 * 1024; // ~2.3 MB median page size (2024)
+// Sustainable Web Design Model v4: sustainablewebdesign.org/estimating-digital-emissions/
+// Operational 0.055 + 0.059 + 0.080 and embodied 0.012 + 0.013 + 0.081 kWh/GB, for data
+// centres, networks and user devices. A GB is 10^9 bytes there.
+export const SWDM_CHECKED_ON = "2026-12-24";
+const ENERGY_PER_GB_KWH = 0.194 + 0.106;
+const CARBON_PER_KWH_GRAMS = 494; // world average, Ember
+// Highest grams per view for each rating: sustainablewebdesign.org/digital-carbon-ratings/
+const RATINGS: [number, string][] = [[0.04, "A+"], [0.079, "A"], [0.145, "B"], [0.209, "C"], [0.278, "D"], [0.359, "E"]];
 const DEFAULT_MONTHLY_VIEWS = 10_000;
-const RETURNING_VISITOR_RATIO = 0.25; // 25% returning visitors
-const RETURNING_DATA_FACTOR = 0.02; // returning visitors transfer ~2% of data (caching)
 
 registerCapability("website-carbon-estimate", async (input: CapabilityInput) => {
   const rawUrl = ((input.url as string) ?? (input.task as string) ?? "").trim();
@@ -57,98 +58,69 @@ registerCapability("website-carbon-estimate", async (input: CapabilityInput) => 
   // deliberately does NOT use the 4/8 MiB input caps: heavy pages are exactly
   // what a carbon estimator exists to measure, so the stop is a generous work
   // bound, not an input limit.
-  let transferSizeBytes: number;
+  let pageBytes: number;
   try {
-    transferSizeBytes = await countBodyBytes(resp, MAX_MEASURED_TRANSFER_BYTES, "url", "a page transferring");
+    pageBytes = await countBodyBytes(resp, MAX_MEASURED_TRANSFER_BYTES, "url", "a page transferring");
   } catch (err) {
     // The connection dropped or timed out mid-body. The size cap is a refusal.
     if (isCapabilityRefusal(err)) throw err;
     throw targetUnavailable(site, err);
   }
-  const transferSizeKb = Math.round(transferSizeBytes / 1024);
-
   // Response headers
   const transferEncoding =
     resp.headers.get("content-encoding") ??
     resp.headers.get("transfer-encoding") ??
     "none";
 
-  // CO2 calculation using Sustainable Web Design model
-  // Energy per page view = (transfer size in GB) * (energy per GB)
-  const energyPerView = (transferSizeBytes / BYTES_PER_GB) * ENERGY_PER_GB_KWH;
+  // The model counts bytes on the wire. The body read here is unpacked, so a
+  // compressed page's own size is known only from its Content-Length.
+  const contentEncoding = resp.headers.get("content-encoding");
+  const compressed = contentEncoding !== null && contentEncoding.toLowerCase() !== "identity";
+  const contentLength = Number(resp.headers.get("content-length") ?? "");
+  const transferredBytes = !compressed ? pageBytes : contentLength > 0 ? contentLength : null;
+  const countedBytes = transferredBytes ?? pageBytes;
 
-  // Adjust for returning visitors:
-  // new visitor energy = full page load
-  // returning visitor energy = full * RETURNING_DATA_FACTOR (cached)
-  const newVisitorRatio = 1 - RETURNING_VISITOR_RATIO;
-  const adjustedEnergy =
-    energyPerView * newVisitorRatio +
-    energyPerView * RETURNING_DATA_FACTOR * RETURNING_VISITOR_RATIO;
-
-  // CO2 grams per page view
-  const co2GramsPerView = adjustedEnergy * CARBON_PER_KWH_GRAMS;
-
-  // Annual CO2 at default monthly views
+  const co2GramsPerView = (countedBytes / 1e9) * ENERGY_PER_GB_KWH * CARBON_PER_KWH_GRAMS;
   const annualViews = DEFAULT_MONTHLY_VIEWS * 12;
   const annualCo2Kg = (co2GramsPerView * annualViews) / 1000;
+  const rating = RATINGS.find(([limit]) => co2GramsPerView <= limit)?.[1] ?? "F";
 
-  // "Cleaner than" percentage based on median page size
-  // If this page is smaller than median, it's cleaner than a proportion of sites
-  let cleanerThanPercent: number;
-  if (transferSizeBytes <= 0) {
-    cleanerThanPercent = 100;
-  } else if (transferSizeBytes >= MEDIAN_PAGE_SIZE_BYTES * 3) {
-    cleanerThanPercent = 0;
-  } else {
-    // Simple linear model: median = 50th percentile
-    // Smaller pages → higher percentile
-    cleanerThanPercent = Math.round(
-      Math.min(100, Math.max(0, (1 - transferSizeBytes / (MEDIAN_PAGE_SIZE_BYTES * 2)) * 100)),
-    );
+  const notes = [
+    "Only the HTML document was measured. Images, scripts, styles and fonts are not counted, so the whole page emits more and can have a lower rating.",
+    `The yearly figure assumes ${annualViews.toLocaleString("en-US")} views, each without a browser cache.`,
+  ];
+  if (transferredBytes === null) {
+    notes.push("The server did not say how large the compressed document is, so its unpacked size was used, which is larger.");
   }
 
-  // Rating based on CO2 per page view
-  let rating: string;
-  if (co2GramsPerView < 0.1) rating = "A";
-  else if (co2GramsPerView < 0.3) rating = "B";
-  else if (co2GramsPerView < 0.5) rating = "C";
-  else if (co2GramsPerView < 1.0) rating = "D";
-  else rating = "F";
-
-  // Recommendations
   const recommendations: string[] = [];
-  if (transferSizeBytes > 3 * 1024 * 1024) {
-    recommendations.push("Page exceeds 3MB. Optimize images, minify CSS/JS, and remove unused resources.");
+  if (countedBytes > 500_000) {
+    recommendations.push("The HTML document is over 500 KB. Move images, styles, scripts and data out of it.");
   }
-  if (transferSizeBytes > 1 * 1024 * 1024) {
-    recommendations.push("Consider lazy-loading images and deferring non-critical JavaScript.");
-  }
-  if (transferEncoding === "none") {
+  if (!compressed) {
     recommendations.push("Enable gzip or Brotli compression on your server to reduce transfer size.");
   }
-  if (co2GramsPerView >= 0.5) {
-    recommendations.push("Consider switching to a green hosting provider powered by renewable energy.");
-  }
-  if (transferSizeBytes > 500 * 1024) {
-    recommendations.push("Use modern image formats (WebP, AVIF) to reduce image payload.");
-  }
   if (recommendations.length === 0) {
-    recommendations.push("This page is already lightweight. Maintain current optimization practices.");
+    recommendations.push("The HTML document is small and compressed. Check the size of images and scripts next.");
   }
 
   return {
     output: {
       url,
-      page_size_bytes: transferSizeBytes,
-      page_size_kb: transferSizeKb,
+      page_size_bytes: pageBytes,
+      page_size_kb: Math.round(pageBytes / 1024),
+      transferred_bytes: transferredBytes,
+      measured: "html_document",
       co2_grams_per_view: +co2GramsPerView.toFixed(4),
-      cleaner_than_percent: cleanerThanPercent,
+      cleaner_than_percent: null,
       green_hosting: "unknown" as const,
       annual_co2_kg: +annualCo2Kg.toFixed(2),
+      annual_views_assumed: annualViews,
       annual_co2_kg_custom: null,
       rating,
       transfer_encoding: transferEncoding,
-      methodology: "Website Carbon / Sustainable Web Design model",
+      methodology: "Sustainable Web Design Model v4",
+      notes,
       recommendations,
     },
     provenance: { source: "page-analysis", fetched_at: new Date().toISOString() },

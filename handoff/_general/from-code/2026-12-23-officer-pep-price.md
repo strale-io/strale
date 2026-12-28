@@ -1,6 +1,8 @@
 Intent: raise officer-pep-screen from €0.25 to €0.60, because one call can make five charged supplier lookups and the old price did not reflect that. Within the founder's standing yes for prices from €0.02 to €1.00 (AGENTS.md rule 2, DEC-20260815-A).
 
-**Order.** #1304 (block 0193) is merged. This lands after #1309. The price assumes at most five charged lookups per call; without #1309 a momentary vendor failure can still make it nine.
+**Start: 1 January 2027, for every account.** The block runs when the API boots and reads no date, so the merge is the start: merge on 1 January 2027 itself, not before 00:00 UTC (01:00 Stockholm). #1304 (block 0193) and #1309 are merged.
+
+**Way back.** Branch `claude/officer-pep-price-back` (no pull request yet) holds startup block 0207 (ledger M147), which sets 60 back to 25 once, with the seven component sums and the manifest. To use it: merge main into the branch, open the pull request, get it reviewed and merge it. A revert of this change alone does not move the live price.
 
 **What changed.** Startup block 0194 (ledger M134) sets `capabilities.price_cents` to 60 for officer-pep-screen, once, and only while it is still 25. The manifest and the strale-capabilities snapshot (source only, not published) say the same. No example, guide or price cap naming this tool was found. The tool is not on sale over x402 today; once it is, its x402 price follows `price_cents`.
 

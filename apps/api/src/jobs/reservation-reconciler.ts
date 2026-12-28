@@ -108,7 +108,7 @@ export async function runReservationReconcilerOnce(): Promise<ReconcileSummary> 
       const outcome = await db.transaction(async (tx) => {
         // Lock ordering: `transactions` FIRST, then `wallet_reservations`.
         //
-        // The success path in do.ts updates the transaction row and then
+        // The success path in lib/do/dispatch.ts updates the transaction row and then
         // captures, so taking the two row locks in the opposite order here
         // would be a textbook ABBA deadlock. Postgres would abort one side;
         // if it chose the execution, a call that SUCCEEDED would be recorded

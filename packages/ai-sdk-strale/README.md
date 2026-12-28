@@ -79,6 +79,13 @@ plus `fix` when the API gives one, so the model can recover. A solution whose
 steps all failed, or that a precondition stopped, is `ok: false`. Network errors,
 timeouts and cancellations are thrown to the AI SDK as tool errors.
 
+Every call with an API key carries an idempotency key. When it is unclear whether
+a call was charged (a timeout, a lost connection, a gateway error), the error or
+result has that `idempotency_key` and says so. The model can call `strale_execute`
+again with the same inputs and that key to collect the result without a second
+charge. This works for 90 days, or until you delete the transaction or close the
+account. x402 payments have no such key.
+
 On the x402 route, the tool's output fields come back under `output` and the
 payment and provenance details under `meta`.
 
@@ -96,8 +103,9 @@ payment and provenance details under `meta`.
 ## Limits
 
 - Tools that run longer than a few seconds return `status: "executing"` with a
-  `transaction_id`. Fetch the result from `GET /v1/transactions/{id}` with the
-  same key; this package does not poll.
+  `transaction_id` and an `idempotency_key`, and are already paid for. Call
+  `strale_execute` again with that key, or fetch the result from
+  `GET /v1/transactions/{id}`; this package does not poll.
 - `strale_search` makes one extra request per result to fetch its input schema.
 
 Every request sends the header `X-Strale-Client: strale-ai-sdk/<version>`, so

@@ -1,0 +1,41 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "7be776dffb6ddc5227b76bff023f1e235c7f3000"
+  },
+  "at": "2026-12-23T18:13:28.070Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/new-tool-gate/fb4-raw.json"
+  },
+  "summary": {
+    "tests": 113,
+    "passed": 95,
+    "failed": 18,
+    "command": "node --test scripts/check-new-tools.test.mjs",
+    "note": "the same tests with the scripts as reviewed (61263ef7)"
+  },
+  "topic": "new-tool-gate-paid-fail-before",
+  "raw": {
+    "failed_tests": [
+      "refused: a plain request to a metered vendor's host, called free",
+      "refused: a plain request to a paid provider's host, called free",
+      "refused: a paid provider that lists the tool, called free",
+      "refused: a shared client that guards a paid call, called free",
+      "refused: a metered vendor whose id is a variable",
+      "refused: a metered vendor called under another name",
+      "refused: no answer on personal data",
+      "refused: an empty answer on personal data",
+      "refused: kinds of personal data beside the answer no",
+      "refused: new URL() with a path that replaces the base's",
+      "refused: new URL() with a path that climbs out of the base's",
+      "refused: new URL() on a new URL()",
+      "refused: a written address that climbs out of the covered path",
+      "refused: a pathname set to another path",
+      "refused: a pathname set to something not written",
+      "refused: a program that is started",
+      "refused: a program started in a shared file",
+      "refused: a client from one of our own packages"
+    ]
+  }
+}

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mkdtempSync, readFileSync, rmSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { tmpdir } from "node:os";
+import { parse as parseYaml } from "yaml";
 // The workflow client runs on GitHub's Node runtime, with transport injected here.
 // @ts-expect-error plain Node workflow script
 import {
@@ -171,13 +172,33 @@ describe("onboarding workflow client", () => {
   it("pins workflow actions to commit SHAs", () => {
     const workflow = readFileSync(resolve(import.meta.dirname, "../../../../.github/workflows/onboard-capability.yml"), "utf8");
     const actions = [...workflow.matchAll(/uses: (actions\/[^\s]+)/g)].map(m => m[1]);
-    expect(actions).toHaveLength(2);
+    expect(actions).toHaveLength(4);
     for (const action of actions) expect(action).toMatch(/@[a-f0-9]{40}$/);
-    expect(workflow.match(/# v4/g)).toHaveLength(2);
+    expect(workflow.match(/# v4/g)).toHaveLength(4);
     expect(workflow).toContain("options: [onboard, backfill, limitations]");
     expect(workflow).toContain("workflow_dispatch:");
     expect(workflow).toContain("if: github.ref == 'refs/heads/main'");
     expect(workflow).toContain("environment: production-onboarding");
+  });
+  it("checks a new tool's conditions before the database step, away from the run secret", () => {
+    const { jobs } = parseYaml(readFileSync(resolve(import.meta.dirname, "../../../../.github/workflows/onboard-capability.yml"), "utf8"));
+    const gate = jobs["new-tool-conditions"];
+    const step = gate.steps.find((s: { run?: string }) => s.run?.includes("check-new-tools.mjs"));
+    expect(step.run).toBe('node scripts/check-new-tools.mjs --onboarding "$INPUT_SLUGS"');
+    expect(step.env).toEqual({ INPUT_SLUGS: "${{ inputs.slug }}" });
+    // Every step runs except for limitation text, and nothing lets a failure through.
+    for (const s of gate.steps) {
+      expect(s.if).toBe("inputs.mode != 'limitations'");
+      expect(s["continue-on-error"]).toBeUndefined();
+    }
+    expect(gate["continue-on-error"]).toBeUndefined();
+    expect(gate.steps.find((s: { uses?: string }) => s.uses?.startsWith("actions/checkout")).with["fetch-depth"]).toBe(0);
+    expect(gate.environment).toBeUndefined();
+    expect(JSON.stringify(gate)).not.toContain("secrets.");
+    // A failed job this one needs stops it, unless its own condition says always() or the like.
+    expect(jobs.onboard.needs).toBe("new-tool-conditions");
+    expect(jobs.onboard.if).toBe("github.ref == 'refs/heads/main'");
+    expect(jobs.onboard.steps.some((s: { run?: string }) => s.run === "node .github/scripts/onboard-capability.mjs")).toBe(true);
   });
   it("keeps the accepted run id when polling fails", async () => {
     const id = "12345678-1234-1234-1234-123456789abc";

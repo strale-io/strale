@@ -1,0 +1,125 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "5b7d692883e091431b301308d967fd44f9526d0f"
+  },
+  "at": "2026-12-23T20:23:26.381Z",
+  "inputs": {
+    "source": "named test files run against the client and server code at 3d085029"
+  },
+  "summary": {
+    "numTotalTests": 170,
+    "numPassedTests": 113,
+    "numFailedTests": 57,
+    "numPendingTests": 0,
+    "note": "The charge-safety tests of each package (node.test.js for n8n), run against the client code at commit 3d085029. For apps/api the old answer to a repeated bundle key was moved unchanged from routes/solution-execute.ts into the function that the new test calls. In packages/langchain a local server counts one charge for each new key."
+  },
+  "topic": "client-charge-safety-2-key-line-and-bundle-fail-before",
+  "raw": {
+    "numTotalTests": 170,
+    "numPassedTests": 113,
+    "numFailedTests": 57,
+    "numPendingTests": 0,
+    "note": "The charge-safety tests of each package (node.test.js for n8n), run against the client code at commit 3d085029. For apps/api the old answer to a repeated bundle key was moved unchanged from routes/solution-execute.ts into the function that the new test calls. In packages/langchain a local server counts one charge for each new key.",
+    "packages": {
+      "packages/langchain": {
+        "numTotalTests": 39,
+        "numPassedTests": 10,
+        "numFailedTests": 29,
+        "numPendingTests": 0,
+        "failed": [
+          "a repeat is charged once, with the key line written with the key in double quotes",
+          "a repeat is charged once, with the key line written with the key in single quotes",
+          "a repeat is charged once, with the key line written with the key in backticks",
+          "a repeat is charged once, with the key line written with the key in angle brackets",
+          "a repeat is charged once, with the key line written with a full stop after the key",
+          "a repeat is charged once, with the key line written with the line in double quotes",
+          "a repeat is charged once, with the key line written with the line in single quotes",
+          "a repeat is charged once, with the key line written with the line in backticks",
+          "a repeat is charged once, with the key line written with the line in angle brackets",
+          "a repeat is charged once, with the key line written with an equals sign",
+          "a repeat is charged once, with the key line written with as in JSON",
+          "a repeat is charged once, with the key line written with as in JSON, with a comma",
+          "a repeat is charged once, with the key line written with a capital letter",
+          "a repeat is charged once, with the key line written with words",
+          "a repeat is charged once, with the key line written with the header name",
+          "a repeat is charged once, with the key line written with bold",
+          "a repeat is charged once, with the key line written with a list item",
+          "a repeat is charged once, with the key line written with the key in capitals",
+          "a repeat is charged once, with the key line written with the line twice",
+          "a repeat that cannot be read is not sent: no separator",
+          "a repeat that cannot be read is not sent: a cut-off key",
+          "a repeat that cannot be read is not sent: a key that is not ours",
+          "a repeat that cannot be read is not sent: the placeholder",
+          "a repeat that cannot be read is not sent: no key",
+          "a repeat that cannot be read is not sent: text after the key",
+          "a repeat that cannot be read is not sent: two different keys",
+          "a repeat that cannot be read is not sent: a JSON object",
+          "the description shows the line as it is to be written, and its example key is refused",
+          "a new task that only mentions the words is told how to be sent, and can be collected"
+        ]
+      },
+      "packages/cli": {
+        "numTotalTests": 25,
+        "numPassedTests": 24,
+        "numFailedTests": 1,
+        "numPendingTests": 0,
+        "failed": [
+          "a recorded failure is an error, also when the caller gave no key"
+        ]
+      },
+      "packages/n8n-nodes-strale": {
+        "numTotalTests": 60,
+        "numPassedTests": 49,
+        "numFailedTests": 11,
+        "numPendingTests": 0,
+        "failed": [
+          "the key field reads the key in Idempotency Key: k-1",
+          "the key field reads the key in idempotency_key=k-1",
+          "the key field reads the key in \"Idempotency Key: k-1\"",
+          "the key field reads the key in `k-1`",
+          "the key field reads the key in k-1.",
+          "the key field refuses k 1 without sending",
+          "the key field refuses my key k-1 without sending",
+          "the key field refuses Idempotency Key: without sending",
+          "the key field refuses Idempotency Key k-1 without sending",
+          "the key field refuses \"\" without sending",
+          "the key field says that a key belongs to one item"
+        ]
+      },
+      "packages/zapier-strale": {
+        "numTotalTests": 36,
+        "numPassedTests": 26,
+        "numFailedTests": 10,
+        "numPendingTests": 0,
+        "failed": [
+          "reads the key in Idempotency Key: k-1",
+          "reads the key in idempotency_key=k-1",
+          "reads the key in \"Idempotency Key: k-1\"",
+          "reads the key in `k-1`",
+          "reads the key in k-1.",
+          "refuses k 1 without sending",
+          "refuses my key k-1 without sending",
+          "refuses Idempotency Key: without sending",
+          "refuses Idempotency Key k-1 without sending",
+          "refuses \"\" without sending"
+        ]
+      },
+      "apps/api (solution-replay.test.ts, idempotency.test.ts)": {
+        "numTotalTests": 10,
+        "numPassedTests": 4,
+        "numFailedTests": 6,
+        "numPendingTests": 0,
+        "failed": [
+          "says that a stopped bundle was stopped and not charged",
+          "still says so when the bundle's definition has changed since",
+          "calls a run with a failed step partial and names the step",
+          "says that a run without a usable step was not charged, and why",
+          "says that a refunded run with some output was not charged, and why",
+          "gives the recorded error of a run that broke off before it had steps"
+        ]
+      }
+    }
+  }
+}

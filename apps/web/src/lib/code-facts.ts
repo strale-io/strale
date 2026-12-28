@@ -26,6 +26,13 @@ export const FREE_TIER_MONTHLY_LIMIT = (() => {
 })();
 /** Smallest wallet top-up, in EUR cents (apps/api/src/lib/pricing-constants.ts). */
 export const MIN_TOPUP_CENTS = constant("apps/api/src/lib/pricing-constants.ts", "MIN_TOPUP_CENTS");
+/** Suggested top-up amounts, in EUR cents, smallest first (apps/api/src/lib/pricing-constants.ts). */
+export const SUGGESTED_TOPUP_CENTS = (() => {
+  const file = "apps/api/src/lib/pricing-constants.ts";
+  const m = readFileSync(resolve(REPO_ROOT, file), "utf8").match(/const SUGGESTED_TOPUP_CENTS\s*=\s*\[([\d_,\s]+)\]/);
+  if (!m) throw new Error(`apps/web expected SUGGESTED_TOPUP_CENTS as a list of numbers in ${file}; update src/lib/code-facts.ts if it moved`);
+  return m[1].split(",").map((s) => s.trim()).filter(Boolean).map((s) => Number(s.replace(/_/g, "")));
+})();
 /** Largest single wallet top-up, in EUR cents (apps/api/src/routes/wallet.ts validates POST /v1/wallet/topup against it). */
 export const MAX_TOPUP_CENTS = constant("apps/api/src/routes/wallet.ts", "MAX_TOPUP_CENTS");
 /**
@@ -62,3 +69,4 @@ export const TOPUP_BONUS_TIERS = [
 ] as const;
 /** Auto top-up limits (apps/api/src/lib/auto-topup.ts). */
 export const AUTO_TOPUP_MAX_CHARGES_PER_DAY = constant("apps/api/src/lib/auto-topup.ts", "AUTO_TOPUP_MAX_CHARGES_PER_DAY");
+export const AUTO_TOPUP_MAX_AMOUNT_CENTS = constant("apps/api/src/lib/auto-topup.ts", "AUTO_TOPUP_MAX_AMOUNT_CENTS");

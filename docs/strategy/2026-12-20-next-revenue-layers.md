@@ -27,7 +27,9 @@ Status: **decided 2026-12-20.** Petter answered in session: "1) go with your rec
      €0.02–€1.00 band.
 
   Kept: the current channels, measured weekly. Company data stays the
-  flagship but waits for a buyer.
+  flagship but waits for a buyer. (Amended 2026-12-23 by DEC-20261223-A: a new
+  tool that meets its conditions no longer waits. See
+  `2026-12-23-new-tools-standing-approval.md`.)
 
 ## What the data said (week of 14–19 December)
 

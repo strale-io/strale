@@ -3,7 +3,7 @@
 
 slug: marketplace-fee-calculate
 name: "Marketplace Fee Calculator"
-description: "Work out seller fees on Amazon, eBay, Etsy and Shopify. Returns total fees, net revenue and the breakdown."
+description: "Work out US seller fees on Amazon, eBay, Etsy and Shopify. Returns total fees, net revenue and the breakdown."
 category: utility
 cost_class: free_unlimited
 quota_window: none
@@ -17,8 +17,13 @@ input_schema:
   properties:
     category:
       type: string
+      description: Kind of goods, such as books, electronics, jewelry or watches. Amazon and eBay have rates per category
     sale_price:
       type: number
+      description: Price in US dollars
+    currency:
+      type: string
+      description: USD only. The fees are those of the US marketplaces
     marketplace:
       type: string
       description: amazon/ebay/etsy/shopify
@@ -39,8 +44,13 @@ output_schema:
     fee_percent: 8
     marketplace: amazon
     net_revenue: 92
+    rate_basis: category
+    fees_checked_on: null
     breakdown_notes:
       - "Referral fee: 8.0% of sale price"
+      - >-
+        Amazon's rates here have not been compared with Amazon's current fee schedule, which also has rates that depend
+        on the price in some categories
       - Professional seller plan ($39.99/month not included in per-item calculation)
       - FBA fulfillment fees not included (varies by size/weight)
   properties:
@@ -52,6 +62,33 @@ output_schema:
       type: number
     net_revenue:
       type: number
+    rate_basis:
+      type: string
+      description: >-
+        category when the marketplace has a rate for the category you sent, general when its rate for other goods is
+        used, flat when it has one rate for everything
+    fees_checked_on:
+      type:
+        - string
+        - "null"
+      description: Date the fees were compared with the marketplace's published fees. Null for Amazon and Etsy, whose pages could not be read
+    breakdown_notes:
+      type: array
+      items:
+        type: string
+      description: The rates used and the fees that are left out
+    marketplace:
+      type: string
+    category:
+      type:
+        - string
+        - "null"
+      description: The category you sent. Null when you sent none
+    sale_price:
+      type: number
+    currency:
+      type: string
+      description: Always USD
 data_source: "Algorithmic (marketplace fee structures: Amazon, eBay, Etsy, Shopify)"
 data_source_type: computed
 transparency_tag: algorithmic
@@ -108,14 +145,28 @@ output_field_reliability:
   total_fees: guaranteed
   fee_percent: guaranteed
   net_revenue: guaranteed
+  rate_basis: guaranteed
+  fees_checked_on: guaranteed
+  breakdown_notes: guaranteed
+  marketplace: guaranteed
+  category: common
+  sale_price: guaranteed
+  currency: guaranteed
 limitations:
-  - title: Actual fees vary by category and seller tier
+  - title: Amazon rates are not checked
     text: >-
-      Fee structures based on AI knowledge — marketplaces update fees periodically and actual fees depend on seller tier
-      and category
-    category: freshness
+      Amazon's rates have not been compared with Amazon's current fee schedule, and rates that depend on the price are
+      left out. fees_checked_on is null for Amazon and for Etsy, whose fee page could not be read either
+    category: accuracy
+    severity: warning
+    workaround: Check Amazon's own referral fee schedule before a pricing decision.
+  - title: Basic selling fees in the US only
+    text: >-
+      Covers the basic US fees for one item at the price you send. Subscriptions, advertising, fulfilment, cross-border
+      fees and fees on shipping and sales tax are not included
+    category: coverage
     severity: info
-    workaround: Verify calculated fees against the marketplace's current seller fee schedule before pricing decisions
+    workaround: See breakdown_notes for what is left out for each marketplace.
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

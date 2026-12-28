@@ -47,6 +47,13 @@ export async function spendCapWouldExceed(
   requestedCents: number,
   capCents: number,
 ): Promise<{ spent: number } | null> {
+  const spent = await accountHourlySpend(tx, userId);
+  if (spent + requestedCents > capCents) return { spent };
+  return null;
+}
+
+/** What the account's hourly limit counts: the rolling hour's paid calls and the batch items held but not started. */
+export async function accountHourlySpend(tx: any, userId: string): Promise<number> {
   const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
   const [row] = await tx
     .select({ total: sql<string>`COALESCE(SUM(price_cents), 0)::text` })
@@ -73,13 +80,11 @@ export async function spendCapWouldExceed(
         isNull(walletReservations.transactionId),
       ),
     );
-  const spent = Number(row?.total ?? 0) + Number(held?.total ?? 0);
-  if (spent + requestedCents > capCents) return { spent };
-  return null;
+  return Number(row?.total ?? 0) + Number(held?.total ?? 0);
 }
 
 export async function replaySyncRequest(c: Context<AppEnv>, db: any, existing: any, fingerprint: string, capabilitySlug: string | undefined, userId: string) {
-    if (existing && (existing.solutionSlug != null || existing.deletedAt != null || !isReplayable(existing.idempotencyFingerprint, fingerprint))) {
+    if (existing && (existing.solutionSlug != null || existing.toolRunForBundle || existing.deletedAt != null || !isReplayable(existing.idempotencyFingerprint, fingerprint))) {
       // The dangerous case, and the reason this package exists. Pre-WP6 this
       // path returned the EARLIER call's output while echoing the slug the
       // caller had just asked for — an answer to someone else's question,

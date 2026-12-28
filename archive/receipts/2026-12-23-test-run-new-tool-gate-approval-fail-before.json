@@ -1,0 +1,52 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "f80829faae125b61e543191028ee0c8478170ac6"
+  },
+  "at": "2026-12-23T17:03:03.891Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/new-tool-gate/fb3-raw.json"
+  },
+  "summary": {
+    "tests": 95,
+    "passed": 66,
+    "failed": 29,
+    "command": "node --test scripts/check-new-tools.test.mjs",
+    "note": "the same tests with the scripts as reviewed (f80829fa). 21 of the failures are the new wording of the reviewer line"
+  },
+  "topic": "new-tool-gate-approval-fail-before",
+  "raw": {
+    "failed_tests": [
+      "refused: a path the terms record does not cover",
+      "refused: a host written without the path the terms record covers",
+      "refused: an import that is no file",
+      "refused: a metered vendor called free",
+      "refused: a metered vendor without a stated cost",
+      "refused: the AI model called free",
+      "refused: the AI model without a stated cost",
+      "a tool with personal data, or a screening output, is marked as needing Petter's yes",
+      "an address nobody wrote down needs a sentence for the reviewer: fetch(input.url)",
+      "an address nobody wrote down needs a sentence for the reviewer: a destructured input",
+      "an address nobody wrote down needs a sentence for the reviewer: a checked and renamed input",
+      "an address nobody wrote down needs a sentence for the reviewer: a helper that is given the input",
+      "an address nobody wrote down needs a sentence for the reviewer: scheme + input",
+      "an address nobody wrote down needs a sentence for the reviewer: template with input",
+      "an address nobody wrote down needs a sentence for the reviewer: part of a host + input",
+      "an address nobody wrote down needs a sentence for the reviewer: a host that goes on into an expression",
+      "an address nobody wrote down needs a sentence for the reviewer: a base the input can replace",
+      "an address nobody wrote down needs a sentence for the reviewer: configuration",
+      "an address nobody wrote down needs a sentence for the reviewer: configuration with a written default",
+      "an address nobody wrote down needs a sentence for the reviewer: a link taken from an answer",
+      "an address nobody wrote down needs a sentence for the reviewer: a paid vendor call to another address",
+      "an address nobody wrote down needs a sentence for the reviewer: a page rendered for the caller",
+      "an address nobody wrote down needs a sentence for the reviewer: a socket",
+      "an address nobody wrote down needs a sentence for the reviewer: https.request with a host from the caller",
+      "an address nobody wrote down needs a sentence for the reviewer: https.request under another name",
+      "an address nobody wrote down needs a sentence for the reviewer: a host set from the input",
+      "an address nobody wrote down needs a sentence for the reviewer: a default the caller overrides",
+      "an address nobody wrote down needs a sentence for the reviewer: a parameter that is changed",
+      "an address nobody wrote down needs a sentence for the reviewer: a generator"
+    ]
+  }
+}

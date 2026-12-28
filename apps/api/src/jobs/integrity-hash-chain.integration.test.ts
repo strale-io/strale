@@ -21,7 +21,7 @@
  * branch test fail.
  */
 
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -173,24 +173,6 @@ describeMaybe("integrity hash chain admission", () => {
     const [row] = await chainRows([id]);
     expect(row!.integrityHash).toBeNull();
     expect(row!.state).toBe("pending");
-  }, 120_000);
-
-  it("PINS BUG: nothing prevents two rows sharing a parent", async () => {
-    // The structural gap, independent of how it is reached: `previous_hash`
-    // has no unique constraint, so a branch is representable and no job looks
-    // for one. Asserted against the live schema rather than by reasoning about
-    // it — if WP7 adds the constraint, this fails and must be updated.
-    const indexes = await db.execute(
-      `SELECT indexdef FROM pg_indexes WHERE tablename = 'transactions'`,
-    );
-    const defs = (Array.isArray(indexes) ? indexes : (indexes as any).rows ?? []) as {
-      indexdef: string;
-    }[];
-
-    const guardsPreviousHash = defs.some(
-      (d) => /unique/i.test(d.indexdef) && /previous_hash/i.test(d.indexdef),
-    );
-    expect(guardsPreviousHash).toBe(false);
   }, 120_000);
 
   it("head selection and batch threading agree (WP7 inverts the WP1 pin)", async () => {
@@ -396,4 +378,113 @@ describeMaybe("integrity hash chain admission", () => {
     const backdatedRow = rows.find((r) => r.id === backdated)!;
     expect(await getPreviousHash()).toBe(backdatedRow.integrityHash);
   }, 120_000);
+
+  describe("stuck-deferred sweep", () => {
+    const STUCK_AGE = 31 * 60_000;
+    const realNow = Date.now.bind(Date);
+    let skew = 0;
+
+    beforeAll(() => {
+      vi.spyOn(Date, "now").mockImplementation(() => realNow() + skew);
+    });
+    afterAll(() => {
+      vi.mocked(Date.now).mockRestore();
+    });
+
+    /** Past the interval, so the next working tick does a full sweep. */
+    const passInterval = () => {
+      skew += 10 * 60_000 + 1_000;
+    };
+
+    async function insertDeferred(status: "executing" | "completed"): Promise<string> {
+      const id = randomUUID();
+      createdTxnIds.push(id);
+      await db.insert(transactions).values({
+        id,
+        userId,
+        capabilityId,
+        status,
+        input: {},
+        priceCents: 10,
+        createdAt: new Date(realNow() - STUCK_AGE),
+        completedAt: status === "completed" ? new Date(realNow() - STUCK_AGE) : null,
+        complianceHashState: "deferred",
+      });
+      return id;
+    }
+
+    /** The sweep only runs on a tick that has pending rows to chain. */
+    async function workingTick() {
+      // insertCompleted reads the skewed clock; the receipt sweep reads the
+      // database's, so the row has to be old by real time.
+      await insertCompleted({
+        createdAgoMs: OLDER_THAN_GRACE + skew,
+        completedAgoMs: OLDER_THAN_GRACE + skew,
+      });
+      await runOnce();
+    }
+
+    const stateOf = async (id: string) => (await chainRows([id]))[0]!.state;
+
+    it("flips an executing row on any tick, a finished one only once per interval", async () => {
+      passInterval();
+      const first = await insertDeferred("completed");
+      await workingTick();
+      expect(await stateOf(first)).toBe("failed");
+
+      const executing = await insertDeferred("executing");
+      const finished = await insertDeferred("completed");
+      await workingTick();
+      expect(await stateOf(executing)).toBe("failed");
+      expect(await stateOf(finished)).toBe("deferred");
+
+      passInterval();
+      await workingTick();
+      expect(await stateOf(finished)).toBe("failed");
+    }, 120_000);
+
+    it("does not advance the clock on a lost lock or an empty queue", async () => {
+      passInterval();
+      const finished = await insertDeferred("completed");
+
+      // Empty queue: the tick returns before the sweep.
+      await runOnce();
+      expect(await stateOf(finished)).toBe("deferred");
+
+      // Lock held elsewhere: the tick does nothing.
+      await client.begin(async (holder) => {
+        await holder`SELECT pg_advisory_xact_lock(20260417)`;
+        await workingTick();
+      });
+      expect(await stateOf(finished)).toBe("deferred");
+
+      await workingTick();
+      expect(await stateOf(finished)).toBe("failed");
+
+      // And that tick did advance it.
+      const later = await insertDeferred("completed");
+      await workingTick();
+      expect(await stateOf(later)).toBe("deferred");
+    }, 120_000);
+
+    it("the every-tick query is found through the status index", async () => {
+      const { stuckDeferredQuery } = await import("./integrity-hash-retry.js");
+      const query = stuckDeferredQuery(db, new Date(), false).toSQL();
+      expect(query.sql).toContain(`"status" = 'executing'`);
+
+      // The test table is nearly empty, so there the planner may pick any index.
+      // A temporary copy, which hides the real table by name, gives it enough
+      // finished rows to choose the way it does on a large table.
+      const plan = await client.begin(async (tx) => {
+        await tx`CREATE TEMP TABLE transactions (LIKE public.transactions INCLUDING DEFAULTS INCLUDING INDEXES) ON COMMIT DROP`;
+        await tx`
+          INSERT INTO transactions (capability_id, status, compliance_hash_state, input, price_cents, created_at)
+          SELECT gen_random_uuid(), 'completed', 'complete', '{}', 10, now() - n * interval '1 minute'
+            FROM generate_series(1, 5000) AS n`;
+        await tx`ANALYZE transactions`;
+        return tx.unsafe(`EXPLAIN ${query.sql}`, query.params as string[]);
+      });
+      expect(JSON.stringify(plan)).toMatch(/Index Cond: \(\(status\)::text = 'executing'/);
+    }, 120_000);
+  });
 });

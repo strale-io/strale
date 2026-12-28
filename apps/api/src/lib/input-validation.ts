@@ -9,33 +9,52 @@ const ajv = new Ajv({ strict: false, allErrors: false, validateFormats: true });
 const validators = new Map<string, ValidateFunction | null>();
 const MAX_SCHEMAS = 2048;
 
+/**
+ * Whether `inputs` fit `schema`: true, false, or null when there is no usable
+ * schema to judge by. For attribution only: it refuses nothing, reports no
+ * mismatch and ignores INPUT_VALIDATION_MODE.
+ */
+export function inputsMatchSchema(schema: unknown, inputs: unknown): boolean | null {
+  if (!schema || typeof schema !== "object") return null;
+  const key = JSON.stringify(schema);
+  try {
+    const validate = validatorFor(key, schema);
+    return validate ? validate(inputs) === true : null;
+  } catch (err) {
+    // Same handling as the dispatch check: a validator that throws is unusable.
+    validators.set(key, null);
+    logWarn("input-schema-compile-failed", "Capability input schema could not be used for attribution", {});
+    return null;
+  }
+}
+
+/** The compiled validator, cached; null when the schema is known not to compile. Throws on the first failed compile. */
+function validatorFor(key: string, schema: object): ValidateFunction | null {
+  if (validators.has(key)) return validators.get(key)!;
+  if (validators.size >= MAX_SCHEMAS) {
+    const oldest = validators.keys().next().value!;
+    const previous = validators.get(oldest);
+    if (previous) ajv.removeSchema(previous.schema);
+    validators.delete(oldest);
+  }
+  // Cache failure before compiling so malformed schemas never recompile per request.
+  validators.set(key, null);
+  const validate = ajv.compile(schema);
+  validators.set(key, validate);
+  return validate;
+}
+
 export function validateDispatchInput(slug: string, rail: string, schema: unknown, inputs: unknown) {
   if (!schema || typeof schema !== "object") return undefined;
   const key = JSON.stringify(schema);
-  let validate = validators.get(key);
+  let validate: ValidateFunction | null;
   try {
-    if (!validators.has(key)) {
-      if (validators.size >= MAX_SCHEMAS) {
-        const oldest = validators.keys().next().value!;
-        const previous = validators.get(oldest);
-        if (previous) ajv.removeSchema(previous.schema);
-        validators.delete(oldest);
-      }
-      // Cache failure before compiling so malformed schemas never recompile per request.
-      validators.set(key, null);
-      try {
-        validate = ajv.compile(schema);
-        validators.set(key, validate);
-      } catch (err) {
-        logWarn("input-schema-compile-failed", "Capability input schema could not be compiled", { slug, rail });
-        return unavailable();
-      }
-    }
+    validate = validatorFor(key, schema);
     if (!validate) return unavailable();
     if (validate(inputs)) return undefined;
   } catch (err) {
     validators.set(key, null);
-    logWarn("input-schema-compile-failed", "Capability input schema could not be validated", { slug, rail });
+    logWarn("input-schema-compile-failed", "Capability input schema could not be compiled or used", { slug, rail });
     return unavailable();
   }
   // instancePath is a JSON pointer; Ajv message/params may include caller values.

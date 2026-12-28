@@ -37,7 +37,7 @@ import postgres from "postgres";
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { randomUUID } from "node:crypto";
 
-import { capabilitiesRoute } from "./capabilities.js";
+import { capabilitiesRoute, __resetCapabilityListCacheForTests } from "./capabilities.js";
 import { transactions, users, capabilities } from "../db/schema.js";
 
 // WP1: validate the target is a throwaway loopback database and point the
@@ -240,6 +240,10 @@ describeMaybe("GET /v1/capabilities (LIST) — cost_class + last_customer_call_a
 
   afterAll(async () => {
     await client.end({ timeout: 2 });
+  });
+
+  beforeEach(() => {
+    __resetCapabilityListCacheForTests();
   });
 
   afterEach(async () => {

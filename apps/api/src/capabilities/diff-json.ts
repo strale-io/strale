@@ -1,6 +1,13 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { withinOneCall } from "../lib/time-limit.js";
 
-registerCapability("diff-json", async (input: CapabilityInput) => {
+registerCapability("diff-json", async (input: CapabilityInput) => withinOneCall(
+  () => compare(input),
+  () => inputRefusal("'after' must be JSON that can be compared with 'before' in one call.", "after", "Send 'after' and 'before' in smaller parts, with less nesting or shorter names."),
+));
+
+function compare(input: CapabilityInput) {
   const before = input.before;
   const after = input.after;
 
@@ -28,7 +35,7 @@ registerCapability("diff-json", async (input: CapabilityInput) => {
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };
-});
+}
 
 function diffObjects(
   before: unknown,

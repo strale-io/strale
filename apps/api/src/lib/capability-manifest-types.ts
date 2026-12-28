@@ -163,6 +163,17 @@ export interface Manifest {
   // Initial latency seed; test runner overwrites once it has measured data.
   // Db-canonical per FIELD_CATEGORIES — manifest only seeds, never authority.
   avg_latency_ms?: number | null;
+  // Phrases a buyer would search for. Seeds the row on create; tuned in the
+  // database afterwards. Required for new tools (`npm run new-tools:check`).
+  search_tags?: string[];
+  // What one call costs us in vendor fees at most, in euro cents. Read by
+  // `npm run new-tools:check`; not written to the capabilities row.
+  external_cost_cents?: number;
+  // Where a request goes when its address is not written in the code (the page
+  // the caller names, a link in an answer), and why that is allowed. Read by
+  // `npm run new-tools:check` and the reviewer; not written to the row. A new
+  // tool that fetches a page the caller names needs Petter's yes (DEC-20261223-A).
+  upstream_note?: string;
   // SA.2b (F-A-003, F-A-009): per-capability PII classification.
   // Required for all new capabilities onboarded post-SA.2b.b.
   processes_personal_data?: boolean;

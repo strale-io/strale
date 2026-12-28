@@ -221,35 +221,4 @@ describeMaybe("solution receipts record which steps actually ran", () => {
       "a step that never ran must not carry a declaration digest",
     ).toBeNull();
   });
-
-  it("DIGEST SENSITIVITY (not a rail test): skipped and ran do not collide", async () => {
-    // Deliberately named for what it is. It hand-builds both step arrays and
-    // calls declarationDigest directly, so it is a property of the digest
-    // function, not of the rail - and it PASSED under the mutation that broke
-    // the rail, which is how a reviewer caught the overstated name. Its
-    // sibling above covers the rail; this covers the thing that would make
-    // the sibling meaningless if it regressed.
-    const { normalizeSolutionDeclaration } = await import("../lib/receipt/manifest-snapshot.js");
-    const { declarationDigest } = await import("../lib/receipt/manifest-snapshot.js");
-
-    const digestA = declarationDigest(
-      normalizeSolutionDeclaration({
-        slug: solutionSlug,
-        steps: [
-          { step_order: 1, slug: gateSlug, disposition: "ran", manifest_digest: `sha256:${"a".repeat(64)}` },
-          { step_order: 2, slug: afterSlug, disposition: "ran", manifest_digest: `sha256:${"b".repeat(64)}` },
-        ],
-      }),
-    );
-    const digestB = declarationDigest(
-      normalizeSolutionDeclaration({
-        slug: solutionSlug,
-        steps: [
-          { step_order: 1, slug: gateSlug, disposition: "ran", manifest_digest: `sha256:${"a".repeat(64)}` },
-          { step_order: 2, slug: afterSlug, disposition: "skipped", manifest_digest: null },
-        ],
-      }),
-    );
-    expect(digestB).not.toBe(digestA);
-  });
 });

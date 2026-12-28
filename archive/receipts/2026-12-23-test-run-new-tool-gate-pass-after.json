@@ -1,0 +1,20 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "f53c557d1c0bfce47ade466e5c46e8212e598d44"
+  },
+  "at": "2026-12-23T11:51:32.408Z",
+  "inputs": "node --test scripts/check-new-tools.test.mjs scripts/verify-tool-live.test.mjs scripts/claims.test.mjs",
+  "summary": {
+    "tests": 82,
+    "passed": 82,
+    "failed": 0
+  },
+  "topic": "new-tool-gate-pass-after",
+  "raw": {
+    "command": "node --test scripts/check-new-tools.test.mjs scripts/verify-tool-live.test.mjs scripts/claims.test.mjs",
+    "note": "with the gate and the wider claims scan",
+    "failed_tests": []
+  }
+}

@@ -1,0 +1,365 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "0c47ad3465f860a380db8852396c89cb242d12f4"
+  },
+  "at": "2026-12-23T15:44:38.197Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/claude-new-tools-us-1/b191-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 24,
+    "numPassedTests": 18,
+    "numFailedTests": 6,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798040126859,
+    "success": false
+  },
+  "topic": "block-0191-fail-before",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 24,
+    "numPassedTests": 18,
+    "numFailedTests": 6,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798040126859,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check is registered as every_boot (a waiting return is not completion)",
+            "status": "passed",
+            "title": "is registered as every_boot (a waiting return is not completion)",
+            "duration": 3.129272000000128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check lists at the manifest price",
+            "status": "passed",
+            "title": "lists at the manifest price",
+            "duration": 1.6337720000001354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check is needed: five suites paced as free_quota cannot reach the promotion job's result floor in its seven days",
+            "status": "passed",
+            "title": "is needed: five suites paced as free_quota cannot reach the promotion job's result floor in its seven days",
+            "duration": 0.7651420000001963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits until onboarded, then lists once with its event, touches no other row, and binds no Date or Buffer",
+            "status": "failed",
+            "title": "waits until onboarded, then lists once with its event, touches no other row, and binds no Date or Buffer",
+            "duration": 6935.156566000001,
+            "failureMessages": [
+              "AssertionError: expected { …(4) } to match object { rows_affected: +0, …(1) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/startup-migration-0191.pglite.test.ts:160:27\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the onboarding hook failed, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the onboarding hook failed, and lists once that is put right",
+            "duration": 4753.568002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the price differs from the manifest, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the price differs from the manifest, and lists once that is put right",
+            "duration": 3924.387166999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when no executor is registered, and lists once that is put right",
+            "status": "failed",
+            "title": "waits with no ledger row when no executor is registered, and lists once that is put right",
+            "duration": 3595.4846979999966,
+            "failureMessages": [
+              "AssertionError: expected { …(4) } to match object { rows_affected: +0, …(1) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/startup-migration-0191.pglite.test.ts:236:27\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when latency is missing, and lists once that is put right",
+            "status": "failed",
+            "title": "waits with no ledger row when latency is missing, and lists once that is put right",
+            "duration": 4257.649162999998,
+            "failureMessages": [
+              "AssertionError: expected { …(4) } to match object { rows_affected: +0, …(1) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/startup-migration-0191.pglite.test.ts:236:27\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the transparency tag is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the transparency tag is missing, and lists once that is put right",
+            "duration": 3819.974746,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the input schema has no properties, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the input schema has no properties, and lists once that is put right",
+            "duration": 3737.386287000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when reliability is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when reliability is missing, and lists once that is put right",
+            "duration": 3781.62328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when one output field has no reliability, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when one output field has no reliability, and lists once that is put right",
+            "duration": 3843.6215220000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when there is no active limitation, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when there is no active limitation, and lists once that is put right",
+            "duration": 5266.338763,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when a suite is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when a suite is missing, and lists once that is put right",
+            "duration": 3905.029276000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when a suite has never run, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when a suite has never run, and lists once that is put right",
+            "duration": 2531.144094000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the latest known answer failed, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the latest known answer failed, and lists once that is put right",
+            "duration": 2273.3208739999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the results are stale, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the results are stale, and lists once that is put right",
+            "duration": 2144.078407000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row while no record names it, and lists once the real register permits it",
+            "status": "failed",
+            "title": "waits with no ledger row while no record names it, and lists once the real register permits it",
+            "duration": 2314.4315309999947,
+            "failureMessages": [
+              "AssertionError: expected { …(4) } to match object { rows_affected: +0, …(1) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/startup-migration-0191.pglite.test.ts:254:37\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row while its record is unverified, and lists once the real register permits it",
+            "status": "failed",
+            "title": "waits with no ledger row while its record is unverified, and lists once the real register permits it",
+            "duration": 3267.416416,
+            "failureMessages": [
+              "AssertionError: expected { …(4) } to match object { rows_affected: +0, …(1) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/startup-migration-0191.pglite.test.ts:254:37\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row while its record is prohibited, and lists once the real register permits it",
+            "status": "failed",
+            "title": "waits with no ledger row while its record is prohibited, and lists once the real register permits it",
+            "duration": 3004.372188999987,
+            "failureMessages": [
+              "AssertionError: expected { …(4) } to match object { rows_affected: +0, …(1) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/startup-migration-0191.pglite.test.ts:254:37\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is already listed untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is already listed untouched, and records the ledger",
+            "duration": 2530.1470770000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is suspended untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is suspended untouched, and records the ledger",
+            "duration": 2277.986785000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is inactive untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is inactive untouched, and records the ledger",
+            "duration": 2332.7868060000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is deactivated with a reason untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is deactivated with a reason untouched, and records the ledger",
+            "duration": 2634.8662329999934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798040134857,
+        "endTime": 1798040207993.8662,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/startup-migration-0191.pglite.test.ts"
+      }
+    ]
+  }
+}

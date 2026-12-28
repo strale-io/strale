@@ -2,8 +2,23 @@ import { afterEach, expect, it, vi } from "vitest";
 import { Ajv } from "ajv";
 vi.mock("./log.js", () => ({ logWarn: vi.fn() }));
 import { logWarn } from "./log.js";
-import { validateDispatchInput } from "./input-validation.js";
+import { inputsMatchSchema, validateDispatchInput } from "./input-validation.js";
 afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); });
+it.each(["", "enforce"])("says whether inputs match the schema, reporting nothing, in mode %j", mode => {
+  vi.stubEnv("INPUT_VALIDATION_MODE", mode);
+  const schema = { type: "object", required: ["name"], properties: { name: { type: "string" } } };
+  expect(inputsMatchSchema(schema, { name: "a" })).toBe(true);
+  expect(inputsMatchSchema(schema, { name: 1 })).toBe(false);
+  expect(inputsMatchSchema(schema, {})).toBe(false);
+  expect(logWarn).not.toHaveBeenCalled();
+});
+it("has no opinion without a usable schema, and compiles a broken one once", () => {
+  const compile = vi.spyOn(Ajv.prototype, "compile");
+  try {
+    for (const schema of [null, undefined, "text", { type: "no-such-type" }, { type: "no-such-type" }]) expect(inputsMatchSchema(schema, { a: 1 })).toBeNull();
+    expect(compile).toHaveBeenCalledTimes(1);
+  } finally { compile.mockRestore(); }
+});
 it("H6 compiles equal schemas once, without coercing input", () => {
   const compile = vi.spyOn(Ajv.prototype, "compile");
   const schema = { type: "object", properties: { cached_unique: { type: "integer" } } };

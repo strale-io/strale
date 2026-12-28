@@ -1,0 +1,52 @@
+{
+  "kind": "sweep",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "7be776dffb6ddc5227b76bff023f1e235c7f3000"
+  },
+  "at": "2026-12-23T18:13:28.716Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/new-tool-gate/sw4-raw.json"
+  },
+  "summary": {
+    "tools": 362,
+    "meet_all": 0
+  },
+  "topic": "new-tool-gate-paid-existing",
+  "raw": {
+    "tools": 362,
+    "meet_all": 0,
+    "fail_condition": {
+      "TERMS": 286,
+      "TESTS": 362,
+      "WEBSITE": 43,
+      "TEXT": 360,
+      "PRICE": 133
+    },
+    "fail_code": {
+      "PRICE.COST_UNKNOWN": 123,
+      "PRICE.FREE_TOOL": 11,
+      "TERMS.CHECKS_PENDING": 108,
+      "TERMS.COMPUTED_CALLS_OUT": 4,
+      "TERMS.NOT_ON_TERMS_RECORD": 5,
+      "TERMS.NO_DATA_ACCESS": 28,
+      "TERMS.NO_DECIDING_QUOTE": 56,
+      "TERMS.NO_EXECUTOR": 1,
+      "TERMS.NO_TERMS_RECORD": 230,
+      "TERMS.NO_UPSTREAM_NOTE": 77,
+      "TERMS.RESALE_NOT_PERMITTED": 12,
+      "TERMS.STARTS_A_PROGRAM": 2,
+      "TESTS.COST_CLASS_WRONG": 10,
+      "TESTS.NO_COST_CLASS": 11,
+      "TESTS.NO_KNOWN_ANSWER": 22,
+      "TESTS.NO_TEST_FILE": 290,
+      "TESTS.PAID_NOT_PROBED": 10,
+      "TESTS.TEST_CASES_MISSING": 72,
+      "TEXT.PACKAGED_CATALOGUE": 65,
+      "TEXT.PACKAGE_RELEASE": 51,
+      "TEXT.SEARCH_TERMS": 359,
+      "WEBSITE.DEACTIVATED": 42,
+      "WEBSITE.HIDDEN": 1
+    }
+  }
+}

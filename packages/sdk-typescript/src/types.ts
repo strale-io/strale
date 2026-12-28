@@ -32,7 +32,11 @@ export interface DoRequest {
   timeout_seconds?: number;
   /** If true, returns what would execute without charging */
   dry_run?: boolean;
-  /** Idempotency key for safe retries */
+  /**
+   * Idempotency key for safe retries. Leave it out for a new call: the client
+   * makes one, and an error that leaves the charge unclear returns it in
+   * `details.idempotency_key`.
+   */
   idempotency_key?: string;
 }
 
@@ -86,7 +90,7 @@ export interface DoBatchRequest {
   timeout_seconds?: number;
   /** If true, validates and quotes without reserving or running anything */
   dry_run?: boolean;
-  /** One key for the whole batch; a retry returns the recorded results */
+  /** One key for the whole batch; a retry returns the recorded results. Made by the client when left out. */
   idempotency_key?: string;
 }
 

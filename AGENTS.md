@@ -10,10 +10,17 @@ API key or a wallet over x402. Official-source company and compliance data is th
 flagship (DEC-20261023-B).
 
 - **Stack:** Node.js, TypeScript, Hono, PostgreSQL with Drizzle, Stripe Checkout for
-  wallet top-ups, x402 USDC on Base, Railway (US East), Browserless.io.
+  wallet top-ups, x402 USDC on Base, Railway (US East), self-hosted Chromium.
 - **Layout:** `apps/api` (API, capabilities, database), `apps/web` (strale.io),
   `packages/*` (published SDKs, MCP server, framework packages), `manifests/*.yaml`
-  (one per capability).
+  (one per capability). A live tool's price is in the database: change it with a startup
+  migration, not only its manifest (`apps/api/src/lib/capability-field-authority.ts`).
+  `archive/` holds old records and 168 MB of test output: leave it out of searches
+  (`rg --no-ignore` reads it).
+- **What to work on:** `docs/plan/PLAN.md` is the one plan. Program files are records.
+- **Commands** (Node 22, from the root): `npm ci`, then `npm --workspace=packages/mcp-server run build`
+  or the API will not load. One test: `cd apps/api && npx vitest run src/lib/<file>.test.ts`.
+  Types: `npm run typecheck`. App: `npm run dev` in `apps/api` (port 3000); all of Strale on test data, Linux: `docs/VERIFY.md`. Install `apps/web` separately.
 - **Counts, vendors and free-tier facts** come from `GET /v1/platform/facts` or the
   database, never from prose. Stripe is live in production.
 
@@ -27,14 +34,21 @@ flagship (DEC-20261023-B).
      pass, turning services on or off, prices within €0.02–€1.00, refunds, retries,
      quarantine, promotion, delisting (never a service that earns money), and spending
      within €50 a week.
+   - **It also covers adding a new tool** (DEC-20261223-A) when the source is official or
+     licensed and its checked terms allow resale, it has relevant tests, the website shows
+     it, and its external text and description are updated (or listed as waiting for a
+     release). It costs at least €0.02 and more than a call costs us, with no upper limit,
+     and brings no new fixed cost. `npm run new-tools:check` must pass. Free tools and tools
+     that fetch a page or host the caller names still need Petter's yes. What else stays Petter's:
+     `docs/strategy/2026-12-23-new-tools-standing-approval.md`.
    - **Only Petter decides:** spending beyond that or any new recurring cost; anything
      legally binding, vendor and licence commitments included; switching off something that
      earns money; one-way or outward-facing public acts (publishing packages, directory
-     submissions, vendor contact, social posts); prices outside the band; new public claims;
-     any change to a claim a regulator would read, weakening or withdrawing it included;
-     new capabilities outside an approved plan; compliance data services under
-     DEC-20260428-B; legal or grey-zone judgment. DEC-20261027-B and DEC-20261027-C grant
-     limited exceptions.
+     submissions, vendor contact, social posts); prices outside the band (those new
+     tools excepted); new public claims; any change to a claim a regulator would read,
+     weakening or withdrawing it included; new capabilities outside an approved plan or
+     DEC-20261223-A; compliance data services under DEC-20260428-B; legal or grey-zone
+     judgment. DEC-20261027-B and DEC-20261027-C grant limited exceptions.
    - **If you have investigated and it is still unclear whose decision it is, it is his.**
      Treat it as `approval_required`; silence is never a yes. The charter and the decisions win over this summary.
    - Being right is not permission. An `approval_required` item stays in his queue until
@@ -62,7 +76,7 @@ flagship (DEC-20261023-B).
 7. **Many sessions share this checkout.**
    - Edit files only in your own worktree. Never switch branches in the main folder.
    - Never use `git stash`: every worktree shares it.
-   - Run `npm install` in each worktree; never link `node_modules`. Remove worktrees with
+   - Run `npm ci` in each worktree; never link `node_modules`. Remove worktrees with
      `git worktree remove`, never `rm -rf`.
    - If committed files suddenly vanish, run `node scripts/guard-tree-integrity.mjs` before
      diagnosing anything else.
@@ -72,6 +86,11 @@ flagship (DEC-20261023-B).
 9. **Fix root causes.** Never bend a test, fixture, threshold or allowlist to make something
    look healthy.
 10. **If Git is unavailable, stop** and fix that first.
+11. **Finish the job.** Deliver the result, not instructions for getting it. If a tool fails, find
+    out why and try another supported route before calling the work blocked. Never work around an
+    access control or a refusal. A command that ran is not proof: open the result and check it.
+    Collect questions into one message and keep working meanwhile. End with what you did, where it
+    is, how you checked it and what is left.
 
 ## Before you do this, read that
 
@@ -106,7 +125,7 @@ its steps are mandatory even when the request doesn't mention them.
 | Start or close a session, or read or write Notion | `NOTION_AND_SESSION_CLOSE.md` |
 | File a report or add a file at the repo root | `REPORT_FILING.md` |
 | Look up a decision | `docs/decisions/ACTIVE.md`; full text is where the entry points, or in Notion's Decisions DB (`docs/decisions/records/` holds inactive copies) |
-| Supersede or contradict a decision | the Contradiction Protocol in `.claude/PROTOCOL.md`, and `NOTION_AND_SESSION_CLOSE.md` |
+| Supersede or contradict a decision | the Contradiction Protocol in `NOTION_AND_SESSION_CLOSE.md` |
 | Do the daily run or write the CEO brief | `docs/company/DAILY-RUN.md` |
 
 ## How a session runs
@@ -117,13 +136,16 @@ its steps are mandatory even when the request doesn't mention them.
    `docs/programs/<program>/tracks.yaml`. Claude Code prints this at the start; Codex runs
    `npm run handoff:orient`.
 2. **Work** in a worktree named `strale-wt-<track>`, on a `type/kebab-name` branch cut from
-   `origin/main`.
+   `origin/main`. A cloud session has its own clone: use the branch it was given.
 3. **Review.** Changes get the independent review `REVIEW.md` requires for their tier, in a
    separate context. The same provider is fine. Record `GO at <sha>, rounds: <n>` in the
    pull request.
-4. **Ship.** The session that opens a pull request merges it once review and checks pass,
-   then confirms the result in production before calling it shipped. Codex builder lanes
-   never merge.
+4. **Ship.** Run `npm run preflight` before you push code: under a minute, and it catches most of what fails in CI.
+   The session that opens a pull request merges it once review and checks pass,
+   then confirms the result in production before calling it shipped. In a Claude cloud session
+   `gh pr` fails (GraphQL is blocked): use `gh api` REST. After the review GO, queue the merge with
+   `gh api -X PUT repos/strale-io/strale/pulls/<n>/ccr/auto_merge -f merge_method=squash`.
+   Codex builder lanes never merge.
 5. **Close.** `npm run handoff:check` must pass: work committed and pushed, merged branches
    gone, and code changes matched by an updated `next_action` or a note in
    `handoff/_general/from-code/`. Codex runs this itself before finishing. Never delete

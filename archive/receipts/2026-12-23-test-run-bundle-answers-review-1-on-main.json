@@ -1,0 +1,313 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "18277fc805a98682c8caf2391962a8a3af2a42e1"
+  },
+  "at": "2026-12-23T20:03:57.862Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/d2/main.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 20,
+    "numPassedTests": 2,
+    "numFailedTests": 3,
+    "numPendingTests": 15,
+    "numTodoTests": 0,
+    "startTime": 1798056216642,
+    "success": false
+  },
+  "topic": "bundle-answers-review-1-on-main",
+  "raw": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 20,
+    "numPassedTests": 2,
+    "numFailedTests": 3,
+    "numPendingTests": 15,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798056216642,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'invoice-process'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'invoice-process' wallet: costs nothing when every check on what was sent failed",
+            "status": "skipped",
+            "title": "wallet: costs nothing when every check on what was sent failed",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'invoice-process'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'invoice-process' x402: settles nothing when every check on what was sent failed",
+            "status": "skipped",
+            "title": "x402: settles nothing when every check on what was sent failed",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'invoice-process'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'invoice-process' both rails charge the full price as before when one check answered",
+            "status": "skipped",
+            "title": "both rails charge the full price as before when one check answered",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'nl-property-check'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'nl-property-check' wallet: costs nothing when every check on what was sent failed",
+            "status": "skipped",
+            "title": "wallet: costs nothing when every check on what was sent failed",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'nl-property-check'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'nl-property-check' x402: settles nothing when every check on what was sent failed",
+            "status": "skipped",
+            "title": "x402: settles nothing when every check on what was sent failed",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'nl-property-check'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'nl-property-check' both rails charge the full price as before when one check answered",
+            "status": "skipped",
+            "title": "both rails charge the full price as before when one check answered",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'gdpr-audit'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'gdpr-audit' wallet: costs nothing when every check on what was sent failed",
+            "status": "skipped",
+            "title": "wallet: costs nothing when every check on what was sent failed",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'gdpr-audit'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'gdpr-audit' x402: settles nothing when every check on what was sent failed",
+            "status": "skipped",
+            "title": "x402: settles nothing when every check on what was sent failed",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'gdpr-audit'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'gdpr-audit' both rails charge the full price as before when one check answered",
+            "status": "skipped",
+            "title": "both rails charge the full price as before when one check answered",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'sepa-readiness'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'sepa-readiness' wallet: costs nothing when every check on what was sent failed",
+            "status": "skipped",
+            "title": "wallet: costs nothing when every check on what was sent failed",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'sepa-readiness'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'sepa-readiness' x402: settles nothing when every check on what was sent failed",
+            "status": "skipped",
+            "title": "x402: settles nothing when every check on what was sent failed",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'sepa-readiness'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'sepa-readiness' both rails charge the full price as before when one check answered",
+            "status": "skipped",
+            "title": "both rails charge the full price as before when one check answered",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent invoice-process converts the amount and currency on the invoice, and nothing when one is missing",
+            "status": "skipped",
+            "title": "invoice-process converts the amount and currency on the invoice, and nothing when one is missing",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent a summary does not run on general information, and runs on a check's answer",
+            "status": "skipped",
+            "title": "a summary does not run on general information, and runs on a check's answer",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent sepa-readiness quotes no rate when the currency is left out for EUR",
+            "status": "skipped",
+            "title": "sepa-readiness quotes no rate when the currency is left out for EUR",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "a step that an earlier one gave no value for"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent a step that an earlier one gave no value for repo-health-check is partial, says why, and costs what it did",
+            "status": "failed",
+            "title": "repo-health-check is partial, says why, and costs what it did",
+            "duration": 159.69523200000003,
+            "failureMessages": [
+              "AssertionError: expected { …(8) } to match object { status: 'partial', …(3) }\n(10 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:262:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "a step that an earlier one gave no value for"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent a step that an earlier one gave no value for dependency-risk-check is partial, says why, and costs what it did",
+            "status": "failed",
+            "title": "dependency-risk-check is partial, says why, and costs what it did",
+            "duration": 51.66719100000046,
+            "failureMessages": [
+              "AssertionError: expected { …(8) } to match object { status: 'partial', …(3) }\n(8 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:262:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "a step that an earlier one gave no value for"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent a step that an earlier one gave no value for the run is completed when the earlier step gave the value",
+            "status": "passed",
+            "title": "the run is completed when the earlier step gave the value",
+            "duration": 46.059268999999404,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "a step that an earlier one gave no value for"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent a step that an earlier one gave no value for a failed earlier step is listed once, not again for each step behind it",
+            "status": "failed",
+            "title": "a failed earlier step is listed once, not again for each step behind it",
+            "duration": 46.47947999999997,
+            "failureMessages": [
+              "AssertionError: expected { …(10) } to match object { status: 'failed', …(2) }\n(14 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:288:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "a step that an earlier one gave no value for"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent a step that an earlier one gave no value for a KYB run without a VAT number keeps its status, price and step list on both rails",
+            "status": "passed",
+            "title": "a KYB run without a VAT number keeps its status, price and step list on both rails",
+            "duration": 509.7918959999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798056220744,
+        "endTime": 1798056221557.792,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts"
+      }
+    ]
+  }
+}

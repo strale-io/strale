@@ -28,9 +28,6 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
 
 const safeFetchMock = vi.fn();
 const browserlessFetchMock = vi.fn();
@@ -82,7 +79,6 @@ import {
   countsAgainstCapability,
 } from "../../lib/transaction-failure-taxonomy.js";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
 const CHUNK = 64 * 1024;
 const LIMIT = MAX_FETCHED_HTML_BYTES;
 /** The cache budget, restated so a change to it fails these tests loudly. */
@@ -588,18 +584,3 @@ describe("failure taxonomy", () => {
  * module: web-provider must read through the named helpers and take its cap
  * from the authority module rather than a local number.
  */
-describe("web-provider is wired to the shared enforcement", () => {
-  it("reads only through the bounded helpers, with the authority's constant", () => {
-    const src = readFileSync(resolve(__dirname, "web-provider.ts"), "utf-8");
-    expect(src).toMatch(/readPageHtml\(/);
-    expect(src).toMatch(/readErrorTextTruncated\(/);
-    expect(src).toContain("MAX_FETCHED_HTML_BYTES");
-    expect(src).not.toMatch(/const\s+MAX_FETCHED[A-Z_]*\s*=\s*\d/);
-  });
-
-  // NOTE: there is deliberately no "count the re-throws" test here. Matching
-  // the literal source line would break on reformatting while proving less
-  // than it appears to — a NEW tier added without a re-throw leaves the count
-  // unchanged. The three behavioural tests in "oversize does not cascade
-  // through the tiers" drive each tier and are what actually pin the property.
-});

@@ -15,6 +15,24 @@
 import { readFileSync } from "node:fs";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import {
+  cleanApiKey,
+  FAILED_BEFORE,
+  idempotencyKeyFor,
+  errorOnRetry,
+  isAlreadyRunning,
+  isFailedReplay,
+  lostAnswer,
+  mayHaveBeenCharged,
+  neverSent,
+  notCharged,
+  nothingWasSent,
+  saysWhatHappened,
+  strangeAnswer,
+  withoutApiKey,
+  stillRunning,
+} from "./charge-safety.js";
+import { callId, type LostAnswers } from "./lost-answers.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -54,15 +72,6 @@ export interface JsonSchemaProperty {
   type?: string;
   description?: string;
   enum?: string[];
-}
-
-export interface TrustBatchEntry {
-  badge: string | null;
-}
-
-export interface SolutionTrustEntry {
-  badge: string | null;
-  badge_label: string | null;
 }
 
 /**
@@ -123,6 +132,8 @@ export interface StraleClientOptions {
    * cannot know it and leaves the tool out.
    */
   web3Assurance?: boolean;
+  /** Set by a process that serves one account: see lost-answers.ts. */
+  lostAnswers?: LostAnswers;
 }
 
 // Crypto tools the connector leaves out: every web3 tool plus the crypto
@@ -214,18 +225,20 @@ export async function straleGet<T>(
     // Channel attribution: identifies the MCP rail on the API side.
     "X-Strale-Client": STRALE_CLIENT_ID,
   };
-  if (opts.apiKey) {
-    headers.Authorization = `Bearer ${opts.apiKey}`;
+  const apiKey = cleanApiKey(opts.apiKey);
+  if (apiKey) {
+    headers.Authorization = `Bearer ${apiKey}`;
   }
 
   const resp = await fetch(`${opts.baseUrl}${path}`, { headers });
   if (!resp.ok) {
     const text = await resp.text().catch(() => "");
-    throw new Error(`Strale API ${resp.status}: ${text.slice(0, 200)}`);
+    throw new Error(`Strale API ${resp.status}: ${withoutApiKey(text, apiKey).slice(0, 200)}`);
   }
   return resp.json() as Promise<T>;
 }
 
+/** An answer that is not JSON, or that was cut off, comes back as `{}`: check it with saysWhatHappened. */
 export async function stralePost<T>(
   path: string,
   body: Record<string, unknown>,
@@ -239,8 +252,9 @@ export async function stralePost<T>(
     // Channel attribution: identifies the MCP rail on the API side.
     "X-Strale-Client": STRALE_CLIENT_ID,
   };
-  if (opts.apiKey) {
-    headers.Authorization = `Bearer ${opts.apiKey}`;
+  const apiKey = cleanApiKey(opts.apiKey);
+  if (apiKey) {
+    headers.Authorization = `Bearer ${apiKey}`;
   }
   if (opts.clientIp) {
     headers["X-Forwarded-For"] = opts.clientIp;
@@ -252,9 +266,13 @@ export async function stralePost<T>(
     method: "POST",
     headers,
     body: JSON.stringify(body),
+    // A redirect that is followed can fail after the call ran (see neverSent).
+    redirect: "manual",
   });
 
-  const data = (await resp.json().catch(() => ({}))) as T;
+  // An error can repeat what was sent, so the key is taken out of each of its texts.
+  const clean = (_name: string, value: unknown) => typeof value === "string" ? withoutApiKey(value, apiKey) : value;
+  const data = (await resp.text().then((text) => JSON.parse(text, resp.ok ? undefined : clean)).catch(() => ({}))) as T;
   return { data, status: resp.status };
 }
 
@@ -412,6 +430,79 @@ export function closestSlugs(input: string, candidates: readonly string[], limit
 
 // ─── Capability execution ───────────────────────────────────────────────────
 
+/** Input for a retry, on every tool that runs a capability. */
+export const IDEMPOTENCY_KEY_INPUT = z
+  .string()
+  .max(255)
+  .optional()
+  .describe(
+    "Only for a retry: the idempotency_key that an earlier call returned. With the same inputs, within 90 days, it returns that call's result without a second charge. Leave it out for a new call.",
+  );
+
+/**
+ * Send a call that can be charged. The answer comes back only when it says
+ * what happened to the call; otherwise `failure` tells the caller whether
+ * anything was sent and gives the key that collects the result.
+ */
+async function postCharged(
+  path: string,
+  body: Record<string, unknown>,
+  opts: StraleClientOptions,
+  call: { tool: string; idempotencyKey?: string; dryRun?: boolean },
+): Promise<
+  // `key` is set when the call can be charged. `retryNote` follows an error met by a retry.
+  { data: Record<string, unknown>; status: number; key?: string; retryNote?: string } | { failure: ToolResult }
+> {
+  // Without an account there is no wallet to charge, and the API ignores the key.
+  // With one, a tool the catalogue calls free counts too: the catalogue is
+  // cached, and the tool may have a price by now.
+  const chargeable = Boolean(opts.apiKey) && !call.dryRun;
+  const again = `Call ${call.tool} again`;
+  let key: string;
+  try {
+    key = idempotencyKeyFor(call.idempotencyKey);
+  } catch (err) {
+    return { failure: toolError(JSON.stringify({ error: (err as Error).message })) };
+  }
+  const unclear = (what: string): { failure: ToolResult } => ({
+    failure: toolError(JSON.stringify(
+      chargeable ? { error: mayHaveBeenCharged(what, again), idempotency_key: key } : { error: notCharged(what) },
+    )),
+  });
+  try {
+    const answer = await stralePost<Record<string, unknown>>(
+      path, body, opts, opts.apiKey ? { "Idempotency-Key": key } : undefined,
+    );
+    if (!saysWhatHappened(answer.status, answer.data)) return unclear(strangeAnswer(answer.status));
+    if (!chargeable) return answer;
+    const code = answer.data.error_code;
+    const keepsKey = call.idempotencyKey != null || isAlreadyRunning(code);
+    const retry = keepsKey && typeof code === "string" ? errorOnRetry(code, answer.data.details, again) : null;
+    if (retry?.replaces) {
+      return { failure: toolError(JSON.stringify({ error_code: code, error: retry.note, idempotency_key: key })) };
+    }
+    return { ...answer, key, ...(retry ? { retryNote: `\n${retry.note} idempotency_key: ${key}` } : {}) };
+  } catch (err) {
+    if (!neverSent(err)) return unclear(lostAnswer(err));
+    const repeated = chargeable && call.idempotencyKey != null;
+    return {
+      failure: toolError(JSON.stringify({
+        error: nothingWasSent(err, repeated, again),
+        ...(repeated ? { idempotency_key: key } : {}),
+      })),
+    };
+  }
+}
+
+/** `opts` with a clean API key, or the reason it cannot be used. */
+function withCleanKey(opts: StraleClientOptions): { opts: StraleClientOptions } | { refused: ToolResult } {
+  try {
+    return { opts: { ...opts, apiKey: cleanApiKey(opts.apiKey) } };
+  } catch (err) {
+    return { refused: toolError(JSON.stringify({ error: (err as Error).message })) };
+  }
+}
+
 /**
  * `context` lets a caller other than strale_execute (the narrow entry points
  * in entry-points.ts) label its funnel events with its own tool name and
@@ -420,10 +511,13 @@ export function closestSlugs(input: string, candidates: readonly string[], limit
 export async function executeCapability(
   slug: string,
   inputs: Record<string, unknown>,
-  opts: StraleClientOptions,
+  options: StraleClientOptions,
   capabilities?: Capability[],
-  context?: { tool?: string; nextSteps?: string[]; isSolution?: boolean },
+  context?: { tool?: string; nextSteps?: string[]; isSolution?: boolean; idempotencyKey?: string },
 ): Promise<ToolResult> {
+  const checked = withCleanKey(options);
+  if ("refused" in checked) return checked.refused;
+  const { opts } = checked;
   const tool = context?.tool ?? "strale_execute";
   // Determine if this is a free-tier capability
   const cap = capabilities?.find((c) => c.slug === slug);
@@ -478,16 +572,18 @@ export async function executeCapability(
     }
   }
 
-  // A bundle runs at its own route: POST /v1/do answers a solution slug with
-  // 400 "is a solution" (apps/api/src/routes/do.ts unknownSlugAnswer).
+  // A bundle runs at its own route, which answers with its status and steps.
+  // POST /v1/do runs one too, but only for an API key with an Idempotency-Key.
   const isSolution = context?.isSolution === true;
-  const { data, status } = isSolution
-    ? await stralePost<Record<string, unknown>>(
+  const call = { tool, idempotencyKey: context?.idempotencyKey };
+  const answer = isSolution
+    ? await postCharged(
         `/v1/solutions/${encodeURIComponent(slug)}/execute`,
         { inputs, max_price_cents: opts.maxPriceCents },
         opts,
+        call,
       )
-    : await stralePost<Record<string, unknown>>(
+    : await postCharged(
         "/v1/do",
         {
           capability_slug: slug,
@@ -495,10 +591,14 @@ export async function executeCapability(
           max_price_cents: opts.maxPriceCents,
         },
         opts,
+        call,
       );
+  if ("failure" in answer) return answer.failure;
+  const { data, status, key, retryNote } = answer;
 
-  // Without a loaded catalogue a bundle slug reaches /v1/do, which names it
-  // as a solution and charges nothing. Run it at the bundle route instead.
+  // Without a loaded catalogue a bundle slug reaches /v1/do. Where that does not
+  // run it (no API key, or an API from before it did), it names the slug as a
+  // solution and charges nothing. Run it at the bundle route instead.
   if (
     !isSolution &&
     status === 400 &&
@@ -515,10 +615,15 @@ export async function executeCapability(
           type: "text",
           text: JSON.stringify({
             status: "executing",
-            message: `Capability '${slug}' is running asynchronously.`,
+            message: key
+              ? stillRunning(!isSolution && isFreeTier ? "The call is still running." : undefined, `Call ${tool} again`)
+              : `Capability '${slug}' is running asynchronously.`,
+            ...(key ? { idempotency_key: key } : {}),
             transaction_id: txId,
             poll_url: `${publicOrigin(opts)}/v1/transactions/${txId}`,
-            note: "Poll the transaction endpoint until status is 'completed' or 'failed'.",
+            note: key
+              ? "The transaction endpoint shows the result too, with the same API key."
+              : "Poll the transaction endpoint until status is 'completed' or 'failed'.",
           }),
         },
       ],
@@ -578,8 +683,11 @@ export async function executeCapability(
       errorText += `\nDetails: ${JSON.stringify(details)}`;
     }
 
-    return toolError(errorText);
+    return toolError(errorText + (retryNote ?? ""));
   }
+
+  // A repeated key returns the recorded answer, also when that was a failure.
+  if (isFailedReplay(data)) return toolError(JSON.stringify({ error: FAILED_BEFORE }));
 
   // ── Success ──
   // Support both new nested (result/meta) and legacy flat response shapes
@@ -645,9 +753,12 @@ export async function executeBatch(
     idempotency_key?: string;
     dry_run?: boolean;
   },
-  opts: StraleClientOptions,
+  options: StraleClientOptions,
 ): Promise<ToolResult> {
   const tool = "strale_execute_batch";
+  const checked = withCleanKey(options);
+  if ("refused" in checked) return checked.refused;
+  const { opts } = checked;
   if (!opts.apiKey) {
     emitFunnelEvent(opts, { type: "auth_rejected", tool, slug: args.slug });
     return toolError(JSON.stringify({
@@ -658,7 +769,7 @@ export async function executeBatch(
     }));
   }
 
-  const { data, status } = await stralePost<Record<string, unknown>>(
+  const answer = await postCharged(
     "/v1/do/batch",
     {
       capability_slug: args.slug,
@@ -667,8 +778,10 @@ export async function executeBatch(
       ...(args.dry_run ? { dry_run: true } : {}),
     },
     opts,
-    args.idempotency_key ? { "Idempotency-Key": args.idempotency_key } : undefined,
+    { tool, idempotencyKey: args.idempotency_key, dryRun: args.dry_run === true },
   );
+  if ("failure" in answer) return answer.failure;
+  const { data, status, retryNote } = answer;
 
   if (status === 429) emitFunnelEvent(opts, { type: "rate_limited", tool, slug: args.slug });
 
@@ -685,7 +798,7 @@ export async function executeBatch(
     if (typeof details?.fix === "string" && details.fix.trim()) errorText += `\nFix: ${details.fix}`;
     if (errorCode === "insufficient_balance") errorText += `\n\nTop up your wallet at: ${TOPUP_PAGE_URL}`;
     if (details) errorText += `\nDetails: ${JSON.stringify(details)}`;
-    return toolError(errorText);
+    return toolError(errorText + (retryNote ?? ""));
   }
 
   // The API's body is already the answer: status, per-item results in input
@@ -722,66 +835,6 @@ export async function fetchSolutions(baseUrl: string): Promise<Solution[]> {
     transparency_tag: ((s.transparency_tag ?? s.transparencyTag) as string) ?? null,
     search_tags: (s.search_tags ?? s.searchTags) as string[] | undefined,
   }));
-}
-
-export async function fetchTrustBatch(
-  baseUrl: string,
-  slugs: string[],
-): Promise<Map<string, TrustBatchEntry>> {
-  const map = new Map<string, TrustBatchEntry>();
-  // Chunk into batches of 50
-  for (let i = 0; i < slugs.length; i += 50) {
-    const chunk = slugs.slice(i, i + 50);
-    const param = chunk.join(",");
-    try {
-      const resp = await straleGet<Record<string, TrustBatchEntry>>(
-        `/v1/public/ops/trust/capabilities/batch?slugs=${encodeURIComponent(param)}`,
-        { baseUrl, apiKey: "" },
-      );
-      for (const [slug, entry] of Object.entries(resp)) {
-        map.set(slug, entry);
-      }
-    } catch (err) {
-      console.error(
-        `[strale-mcp] Failed to fetch trust batch: ${err instanceof Error ? err.message : err}`,
-      );
-    }
-  }
-  return map;
-}
-
-export async function fetchSolutionTrust(
-  baseUrl: string,
-  solutionSlugs: string[],
-): Promise<Map<string, SolutionTrustEntry>> {
-  const map = new Map<string, SolutionTrustEntry>();
-  // Batched, like the capability path. This previously issued one request per
-  // solution -- 104 on a cold start -- against a route that no longer exists.
-  for (let i = 0; i < solutionSlugs.length; i += 50) {
-    const chunk = solutionSlugs.slice(i, i + 50);
-    try {
-      const resp = await straleGet<Record<string, { badge?: string | null; badge_label?: string | null }>>(
-        `/v1/public/ops/trust/solutions/batch?slugs=${encodeURIComponent(chunk.join(","))}`,
-        { baseUrl, apiKey: "" },
-      );
-      for (const [slug, entry] of Object.entries(resp)) {
-        map.set(slug, {
-          badge: entry.badge ?? null,
-          badge_label: entry.badge_label ?? null,
-        });
-      }
-    } catch (err) {
-      console.error(
-        `[strale-mcp] Failed to fetch solution trust batch: ${err instanceof Error ? err.message : err}`,
-      );
-    }
-  }
-  if (map.size < solutionSlugs.length) {
-    console.error(
-      `[strale-mcp] Solution trust: fetched ${map.size}/${solutionSlugs.length}`,
-    );
-  }
-  return map;
 }
 
 /** Keep discovery pricing identical in typeahead and local fallback results. */
@@ -826,9 +879,8 @@ export function registerStraleTools(
   capabilities: Capability[],
   solutions: Solution[],
   opts: StraleClientOptions,
-  trustData?: Map<string, TrustBatchEntry>,
-  solutionTrustData?: Map<string, SolutionTrustEntry>,
 ): void {
+  opts = { ...opts, apiKey: (opts.apiKey ?? "").trim() };
   // strale_execute looks categories up in the full list, so an excluded slug
   // is refused by category even though search no longer shows it.
   const allCapabilities = capabilities;
@@ -1022,9 +1074,10 @@ export function registerStraleTools(
           .describe(
             "Maximum price in EUR cents. Default: 200 (€2.00). Execution fails if capability costs more.",
           ),
+        idempotency_key: IDEMPOTENCY_KEY_INPUT,
       }),
     },
-    async ({ slug, inputs, max_price_cents }) => {
+    async ({ slug, inputs, max_price_cents, idempotency_key }, extra) => {
       if (excludedSolutionSlugs.has(slug)) {
         return toolError(JSON.stringify({ error: `'${slug}' is not available in this connector.`, details: { fix: CONNECTOR_UNAVAILABLE_FIX } }));
       }
@@ -1048,13 +1101,17 @@ export function registerStraleTools(
           },
         }));
       }
-      return executeCapability(
+      const run = () => executeCapability(
         slug,
         inputs as Record<string, unknown>,
         { ...opts, maxPriceCents: max_price_cents ?? opts.maxPriceCents },
         allCapabilities,
-        isSolution ? { isSolution } : undefined,
+        { isSolution, idempotencyKey: idempotency_key },
       );
+      // A call with its own key is safe to repeat; without an account nothing is charged.
+      return opts.lostAnswers && opts.apiKey && idempotency_key == null
+        ? opts.lostAnswers(callId("strale_execute", slug, inputs), extra?.signal, run)
+        : run();
     },
   );
 
@@ -1087,8 +1144,12 @@ export function registerStraleTools(
           dry_run: z.boolean().optional().describe("Validate and quote without reserving or charging anything."),
         }),
       },
-      async ({ slug, inputs, max_total_price_cents, idempotency_key, dry_run }) =>
-        executeBatch({ slug, inputs: inputs as Record<string, unknown>[], max_total_price_cents, idempotency_key, dry_run }, opts),
+      async ({ slug, inputs, max_total_price_cents, idempotency_key, dry_run }, extra) => {
+        const run = () => executeBatch({ slug, inputs: inputs as Record<string, unknown>[], max_total_price_cents, idempotency_key, dry_run }, opts);
+        return opts.lostAnswers && opts.apiKey && idempotency_key == null && !dry_run
+          ? opts.lostAnswers(callId("strale_execute_batch", slug, inputs), extra?.signal, run)
+          : run();
+      },
     );
   }
 
@@ -1505,7 +1566,7 @@ Public methodology: https://strale.io/security`;
             content: [
               {
                 type: "text" as const,
-                text: `Failed to fetch trust profile: HTTP ${resp.status} — ${text.slice(0, 200)}`,
+                text: `Failed to fetch trust profile: HTTP ${resp.status} — ${withoutApiKey(text, opts.apiKey).slice(0, 200)}`,
               },
             ],
           };
@@ -1573,9 +1634,10 @@ Public methodology: https://strale.io/security`;
       // Build headers — include API key if available, but don't require it
       // Anonymous free-tier lookups return redacted metadata only.
       const headers: Record<string, string> = { Accept: "application/json" };
-      if (opts.apiKey) headers.Authorization = `Bearer ${opts.apiKey}`;
 
       try {
+        const apiKey = cleanApiKey(opts.apiKey);
+        if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
         const resp = await fetch(
           `${opts.baseUrl}/v1/transactions/${encodeURIComponent(transaction_id)}`,
           {
@@ -1618,7 +1680,7 @@ Public methodology: https://strale.io/security`;
             content: [
               {
                 type: "text" as const,
-                text: `Error fetching transaction: HTTP ${resp.status} — ${text.slice(0, 200)}`,
+                text: `Error fetching transaction: HTTP ${resp.status} — ${withoutApiKey(text, opts.apiKey).slice(0, 200)}`,
               },
             ],
           };
@@ -1709,6 +1771,10 @@ Public methodology: https://strale.io/security`;
           input as Record<string, unknown>,
           { baseUrl: opts.baseUrl, apiKey: opts.apiKey },
         );
+        // This endpoint does not charge, so an answer that was cut off is only an error.
+        if (status < 400 && Object.keys(data ?? {}).length === 0) {
+          return toolError(`Failed to call Web3 Assurance: ${notCharged(strangeAnswer(status))}`);
+        }
         if (status >= 400) {
           return {
           isError: true,

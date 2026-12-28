@@ -12,6 +12,60 @@ Authority: `CAPABILITY_ONBOARDING.md` (DEC-20260320-B) and
 and they disagree, they win; fix this file. The reviewer's checklist is in the
 root `REVIEW.md`.
 
+## A new tool: what must be true (DEC-20261223-A)
+
+Petter's standing approval of 2026-12-23 covers a new tool, company data
+included, when all of this holds. `npm run new-tools:check -- --slug <slug>`
+checks it, and CI refuses a new manifest that fails. Anything outside it needs
+Petter's own yes, and the check has no override: a tool he approves separately
+needs a reviewed change to the check.
+
+| Condition | What the check wants | What you still have to judge |
+|---|---|---|
+| Terms | Every host the executor reaches has a row in `apps/api/src/lib/vendor-terms.data.json` with `resale: permitted`, `terms_url`, `accessed`, `deciding_quote` (the sentence that allows resale, in the vendor's words) and the slug under `capabilities`. A request whose address is not written in the code needs `upstream_note` in the manifest | That the sentence really allows resale, that the source is official or licensed, that `upstream_note` is true and does not describe a page the caller names, and the requests the check cannot see (below) |
+| Tests | `apps/api/src/capabilities/<slug>.test.ts` with test titles tagged `[success]`, `[not-found]` and `[upstream-failure]` (computed tools: `[success]` and `[bad-input]`, plus `[upstream-failure]` if it calls a model); a known answer; a `cost_class`, a paid one if a vendor that charges is called (below); for a paid source, a health probe that costs nothing | That the tests would fail if the tool broke |
+| Website | The category or slug is placed in `apps/web/src/content/jobs.ts`; a `<country>-company-data` tool has its country in `countries.ts`; the tool is not hidden or deactivated. The page and lists come from the live API at the next daily rebuild; hand-written copy in `tool-pages.ts` is optional | Whether the tool deserves its own page copy |
+| External text | `name`, `description` (50 to 160 characters) and at least three `search_tags`, all passing `npm run claims:check`; a row in `docs/release/pending-tool-releases.yaml` | That the text is true and says what a buyer would search for |
+| Price | `price_cents` of at least 2 and above `external_cost_cents`, with no ceiling; a tool that calls a vendor that charges must state `external_cost_cents` | That the stated cost is the most one call can cost |
+
+Every web address written in the tool's code counts as a source, wherever it
+stands. If one is only text for the reader, such as a licence link, add it to
+`NOT_REQUESTED` in `scripts/new-tool-upstreams.mjs` with the reason. If a request
+goes to an address the code does not write out (the page the caller names, a link
+in an answer), say where it goes and why that is allowed in one sentence:
+`upstream_note: "..."` in the manifest. The check prints it for the reviewer. If
+it is a page or host the caller names, the tool is outside the standing approval:
+it needs Petter's own yes before it merges, even though the check passes.
+
+The check knows that a vendor charges when it is called through
+`meteredVendorFetch` (write the vendor id out as text), its terms record has
+`metered_id`, `apps/api/src/lib/dependency-manifest.ts` marks it `tier: "paid"`,
+a file the tool reaches calls `assertPaidCallAllowed`, or it is the AI model.
+Add a new paid vendor to those before you use it.
+
+It also refuses `child_process`, imports from our own published packages, a path
+outside the one the terms record covers (`new URL("/x", BASE)` and `u.pathname`
+included), and a manifest where `processes_personal_data` is missing, or is
+`false` while `personal_data_categories` is filled in.
+
+**The reviewer of a new tool looks for what the check does not see:** a paid
+vendor the check does not know; code run in a worker thread; a helper
+picked from a map; `fetch` injected or handed on as a value, or `http` loaded with
+`import()`; an address changed after it was made (`list.push`, `options.url =`);
+an address inside a request body, such as a page a vendor fetches for us;
+`"https://a.example" + x` or `BASE + "../x"`; a host written without `https://` in a request made
+with axios or another client the check does not know; a module whose name is
+computed; where a host redirects; DNS, WHOIS, raw sockets and
+client libraries with their own connection; and any new `NOT_REQUESTED` line.
+
+Outside the standing approval, whatever the check says: sanctions-type lists,
+bulk screening data and other DEC-20260428-B builds, any new fixed cost,
+sign-ups, accepting terms, contracts, never-lane sources, and classifying
+personal data (`approval_required` in `docs/company/CHARTER.md`), free tools, and
+tools that fetch a page or host the caller names. A tool that only computes its
+answer, with no outside source, is inside. Petter also still approves each run of
+the `production-onboarding` environment.
+
 ## 0. Before writing code
 
 - Read the onboarding spec: Notion page `32467c87-082c-819a-a731-d8a5f7237b33`
@@ -21,8 +75,9 @@ root `REVIEW.md`.
   checks, or never. A "never" source stops here. Check that the host is **not**
   in `PROHIBITED_UPSTREAM_HOSTS` (`apps/api/src/lib/vendor-terms.ts`, the list
   of banned hosts) or `tos-blocklist.ts`. Record the terms verdict, meaning what
-  permits per-call access or resale, with a link. The manifest has no field for
-  it yet, so put it in a `limitations` entry (category `coverage`).
+  permits per-call access or resale, with a link, in a `limitations` entry
+  (category `coverage`). Declare the lane and method in the manifest's
+  `data_access` block (step 2).
   For a new vendor, also add it to `config/vendors.yaml`. That register is a
   shadow only until M4; the Notion Vendor Roster is still the authority.
 - If the slug is in `DEACTIVATED` in `apps/api/src/capabilities/auto-register.ts`,
@@ -52,13 +107,25 @@ Start from `docs/governance/protocols/MANIFEST_TEMPLATE.md`. Required:
 
 - `slug`, `name`, `description` (50–160 chars), `category`
 - `input_schema`, `output_schema`
-- `price_cents`, inside the €0.02–€1.00 band of DEC-20260302-A (outside it is
-  Petter's call)
+- `price_cents`: for a new tool, at least 2 and above what a call costs us, with
+  no ceiling (DEC-20261223-A). Repricing an existing tool outside the
+  €0.02–€1.00 band of DEC-20260302-A is Petter's call
+- `search_tags`: phrases a buyer would type. They are written to the database
+  when the tool is created and tuned there afterwards
 - `data_source`, `data_source_type`, `transparency_tag`, `freshness_category`
 - `maintenance_class`: the gate refuses a manifest without it, and its error
   names the allowed values (`VALID_MAINTENANCE_CLASSES`)
 - `test_fixtures.health_check_input`
 - at least one honest `limitations` entry
+- `data_access`: `lane` (`preferred`, `allowed_with_checks`, or
+  `not_applicable` when nothing is fetched), `acquisition_method`, and
+  `upstream_vendor` when a vendor sits in the path. On `allowed_with_checks`,
+  also `checks: recorded | pending`. `recorded` needs a `checks_note` with
+  the evidence: what is fetched, whose terms were checked (a file or decision
+  id), and how blocks are honoured. Without that evidence, write `pending`.
+  Values and meanings are in `apps/api/src/lib/data-access.ts`, and
+  `data-access-manifests.test.ts` fails without the block. The executor still sets its own method and vendor on any path
+  that differs from this default, such as a fallback vendor.
 
 Set `gdpr_art_22_classification` for screening or risk-synthesis output. The
 description is a public claim: it must pass `npm run claims:check` and contain
@@ -129,15 +196,40 @@ node apps/api/scripts/check-identity-fixture-shape.mjs --strict
 node apps/api/scripts/check-tier-coverage.mjs --strict
 node apps/api/scripts/check-cost-class-coherence.mjs
 npm run claims:check && npm run env:check
+npm run vendor-terms:check && npm run new-tools:check
 ```
 
 ## 6. Ship
 
+- Before asking for the production run, run
+  `npm run new-tools:check -- --slug <slug>` on current `main`. The pull-request
+  check only sees a tool in the pull request that adds it, so a later one can
+  remove its price, tests or terms record. The onboarding workflow repeats the
+  check before it touches the database, and skips tools older than the check.
 - Dark launch (DEC-20260812-A): the capability stays invisible and off x402
   until its first green week. Do not flip `visible` or `x402_enabled` in the
   same PR.
 - Check whether the frontend `llms.txt` needs a change. A new category does;
   a new slug in an existing category does not.
+- After launch, once the site has rebuilt (daily, 03:17 UTC), run
+  `npm run tool:verify-live -- <slug>`. It reads the API and x402 catalogues,
+  the tool's page, the tool list, the sitemap, `llms-full.txt` and MCP search,
+  compares price and description with the manifest, and spends nothing. The tool
+  is not finished until every line says ok.
+- Package and directory texts do **not** update by themselves. They go in the
+  next batch, which Petter releases. Waiting packages are listed in
+  `docs/release/pending-tool-releases.yaml` (by folder name under `packages/`);
+  directories are listed in `docs/operations/distribution-registry.yaml`:
+  - npm: `strale-capabilities`, a copy of the whole catalogue, always;
+    `mcp-server` when the tool joins a scoped server; `zapier-strale` when it
+    joins a Zapier action (regenerate its schemas too); any other package that
+    names the tool.
+  - PyPI: `sdk-python` and the Python framework packages, only when one names
+    the tool.
+  - Directories that hold their own copy of our text (Glama, Smithery, the
+    official MCP registry, Docker's MCP catalogue, x402 indexes and the rest of
+    `docs/operations/distribution-registry.yaml`): only when the listing text
+    names tools or categories that have changed.
 - Report at session end: the readiness result, any steps the prompt did not
   mention, and any step you could not complete, with the reason.
 

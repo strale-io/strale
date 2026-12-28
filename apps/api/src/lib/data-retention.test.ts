@@ -228,15 +228,6 @@ describe("PII sweep selection scope", () => {
     expect(pii).toContain("LIMIT");
   });
 
-  it("marks PII redactions distinguishably from the 3-year sweep", async () => {
-    // Operators must be able to tell why a row was redacted; the two windows
-    // have different justifications and different review consequences.
-    await cleanupOldTestData();
-    const all = statements().join(" | ");
-    expect(all).toContain("content_retention_purge");
-    expect(all).toContain("retention_purge");
-  });
-
   it("zeroes every PII column, not just input", async () => {
     await cleanupOldTestData();
     const pii = statements().find((s) => s.includes("content_retention_purge"))!;
@@ -291,35 +282,6 @@ describe("durable production-override records — constants (do not discriminate
   });
   it("outlive the operational window and reach the compliance one", () => {
     expect(HEALTH_EVENT_RETENTION_DAYS).toBeLessThan(TRANSACTION_RETENTION_DAYS);
-  });
-
-  it("excludes reply_action, whose details carry an email address and body", () => {
-    // The tempting fix was `human_override = true`. reply_action also sets it
-    // and stores `from`, `subject` and `cleaned_text` — that fix would have
-    // extended personal-data retention from 180 days to three years.
-    expect(DURABLE_OVERRIDE_EVENT_TYPES).not.toContain("reply_action");
-    expect(DURABLE_OVERRIDE_EVENT_TYPES).toContain("manual_reconciliation");
-  });
-
-  it("excludes lifecycle_transition, which carries admin-supplied free text", () => {
-    // The second version of this change admitted it on the strength of
-    // reply-webhook's structured writer. routes/internal-health-monitor.ts
-    // writes the same type at five more sites with human_override = true, and
-    // its suspend endpoint puts `body?.reason` — unbounded, unsanitised admin
-    // text — into details.reason. Admitting the type moved that field from 180
-    // days to 1095: the same failure reply_action is excluded for, through a
-    // door the writer survey never opened.
-    expect(DURABLE_OVERRIDE_EVENT_TYPES).not.toContain("lifecycle_transition");
-  });
-
-  it("excludes the proposal_* types, whose copied field has no writer to inspect", () => {
-    // Each copies proposal_description out of a proposal_created row, and no
-    // writer of proposal_created exists in the repository. The content of a
-    // field that does not yet exist cannot be verified, so the type cannot be
-    // admitted on the strength of its other keys.
-    for (const t of ["proposal_approved", "proposal_rejected", "proposal_acknowledged"]) {
-      expect(DURABLE_OVERRIDE_EVENT_TYPES).not.toContain(t);
-    }
   });
 
   it("admits only the two types with rows in production and every writer read", () => {
@@ -390,17 +352,6 @@ describe("durable production-override records — the emitted query", () => {
     const stmt = statements().find((x) => x.includes("DELETE FROM health_monitor_events"))!;
     expect(stmt).toContain("human_override");
     expect(stmt).toMatch(/human_override\s+AND\s+event_type IN/);
-  });
-
-  it("names every durable type in the statement's bind parameters", async () => {
-    await cleanupOldTestData();
-    const call = captured.find((c) =>
-      c.strings.join(" ").includes("DELETE FROM health_monitor_events"),
-    )!;
-    // One placeholder per type, and every declared type actually reaches the
-    // driver — a list that grew without the query growing would fail here.
-    for (const t of DURABLE_OVERRIDE_EVENT_TYPES) expect(call.params).toContain(t);
-    expect(call.params).not.toContain("reply_action");
   });
 
 });

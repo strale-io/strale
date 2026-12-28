@@ -1,6 +1,7 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
+import { lookUpAllWithRetry } from "../lib/retry.js";
 import { logError } from "../lib/log.js";
 import { DILISENSE_SANCTIONS_LISTS_QUERIED } from "./lib/dilisense-sources.js";
 import { MAX_LISTED_MATCHES, parseBirthDate, screenAs, type ScreenAs } from "./lib/screening-input.js";
@@ -69,8 +70,9 @@ registerCapability("sanctions-check", async (input: CapabilityInput) => {
 
   try {
     // Both sides must answer: a screen that silently covered half the name
-    // space would read as a clean result. One failure fails the call (no charge).
-    const answers = await Promise.all(sides.map(async (side) => ({ side, records: await query(side) })));
+    // space would read as a clean result. A transient failure repeats that one
+    // side; a side that still fails fails the call (no charge).
+    const answers = await lookUpAllWithRetry(sides, async (side) => ({ side, records: await query(side) }), "sanctions-check");
 
     // Merge the two sides. Records within one side are never collapsed (two
     // listed people can share a name on one list); across sides, the same

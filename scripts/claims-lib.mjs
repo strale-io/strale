@@ -183,8 +183,8 @@ export function compileMatcher(row) {
   return new RegExp(escaped, "i");
 }
 
-/** Every manifest description under manifests/*.yaml, as { file, text }. */
-function loadManifestDescriptions(root) {
+/** The text each manifest puts in front of buyers (name, description, search terms), as { file, text }. */
+function loadManifestText(root) {
   const dir = resolve(root, MANIFESTS_DIR);
   if (!existsSync(dir)) return [];
   const out = [];
@@ -193,9 +193,9 @@ function loadManifestDescriptions(root) {
     const rel = `${MANIFESTS_DIR}/${name}`;
     try {
       const doc = parseYaml(readFileSync(resolve(root, rel), "utf8"));
-      if (doc && typeof doc.description === "string") {
-        out.push({ file: rel, text: doc.description });
-      }
+      const text = [doc?.name, doc?.description, ...(Array.isArray(doc?.search_tags) ? doc.search_tags : [])]
+        .filter((part) => typeof part === "string").join("\n");
+      if (text) out.push({ file: rel, text });
     } catch {
       // A malformed manifest is a different check's job (validate-capability.ts); skip here.
     }
@@ -272,7 +272,7 @@ export function loadAllSurfaces(root) {
     ...loadReadmeTargets(root),
     ...loadPackageReadmes(root),
     ...loadSourceSurfaces(root),
-    ...loadManifestDescriptions(root),
+    ...loadManifestText(root),
     ...loadPlatformFacts(root),
     ...loadWebSource(root),
     ...loadFrontendLlmsTxt(root),
@@ -286,7 +286,7 @@ export function assertClaimInputs(root) {
   requireInputs(loadReadmeTargets(root), "claims: root README surfaces");
   requireInputs(loadPackageReadmes(root), "claims: packages/* metadata and READMEs");
   requireInputs(loadSourceSurfaces(root), "claims: source surfaces");
-  requireInputs(loadManifestDescriptions(root), "claims: manifest descriptions");
+  requireInputs(loadManifestText(root), "claims: manifest descriptions");
   requireInputs(loadPlatformFacts(root), "claims: platform facts");
 }
 

@@ -1,0 +1,78 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "d3cad69dcbe4072a224b47eac9c0f86aec5cc0f7"
+  },
+  "at": "2026-12-23T18:04:37.027Z",
+  "inputs": {
+    "source": "node --test and pytest, the charge-safety tests with the sources of c09db38f"
+  },
+  "summary": {
+    "numTotalTests": 140,
+    "numPassedTests": 113,
+    "numFailedTests": 27,
+    "tests": "the charge-safety tests of each package",
+    "code": "the sources at commit c09db38f, before the fixes for odd answers",
+    "note": "One failure in each package comes only from the new wording of the message for a call that is still running."
+  },
+  "topic": "client-charge-safety-odd-answers-fail-before",
+  "raw": {
+    "numTotalTests": 140,
+    "numPassedTests": 113,
+    "numFailedTests": 27,
+    "tests": "the charge-safety tests of each package",
+    "code": "the sources at commit c09db38f, before the fixes for odd answers",
+    "note": "One failure in each package comes only from the new wording of the message for a call that is still running.",
+    "packages": {
+      "packages/mcp-server": {
+        "numTotalTests": 46,
+        "numPassedTests": 39,
+        "numFailedTests": 7,
+        "failed": [
+          "strale_execute: after a redirect to http://127.0.0.1:1/, the caller gets the key and is told of a possible charge",
+          "strale_execute_batch: after a redirect to http://127.0.0.1:1/, the caller gets the key and is told of a possible charge",
+          "strale_execute: after a redirect to http:foo, the caller gets the key and is told of a possible charge",
+          "strale_execute: after a redirect to http://[::1, the caller gets the key and is told of a possible charge",
+          "strale_execute_batch: after a redirect to http://[::1, the caller gets the key and is told of a possible charge",
+          "a slow tool is paid for once and its result collected with the returned key",
+          "a new call that is already running gives the key"
+        ]
+      },
+      "packages/sdk-typescript": {
+        "numTotalTests": 41,
+        "numPassedTests": 31,
+        "numFailedTests": 10,
+        "failed": [
+          "do: after a redirect to http://127.0.0.1:1/, the error carries the key and warns of a charge",
+          "doBatch: after a redirect to http://127.0.0.1:1/, the error carries the key and warns of a charge",
+          "do: after a redirect to http:foo, the error carries the key and warns of a charge",
+          "doBatch: after a redirect to http:foo, the error carries the key and warns of a charge",
+          "do: after a redirect to mailto:a, the error carries the key and warns of a charge",
+          "doBatch: after a redirect to mailto:a, the error carries the key and warns of a charge",
+          "do: after a redirect to http://[::1, the error carries the key and warns of a charge",
+          "doBatch: after a redirect to http://[::1, the error carries the key and warns of a charge",
+          "a new call that is already running gives the key",
+          "a retry while the call runs, or with other inputs, points back to the same key"
+        ]
+      },
+      "packages/sdk-python": {
+        "numTotalTests": 53,
+        "numPassedTests": 43,
+        "numFailedTests": 10,
+        "failed": [
+          "test_an_unclear_answer_gives_the_key_and_warns_of_a_charge[a redirect to no address]",
+          "test_an_unclear_answer_gives_the_key_and_warns_of_a_charge[a redirect to a bad host name]",
+          "test_an_address_that_cannot_be_used_is_not_called_charged[http://xn--]",
+          "test_a_new_call_that_is_already_running_gives_the_key[None]",
+          "test_a_new_call_that_is_already_running_gives_the_key[soon]",
+          "test_a_new_call_that_is_already_running_gives_the_key[details2]",
+          "test_an_accepted_call_whose_lookup_fails_still_gives_the_key[answer2]",
+          "test_an_accepted_call_whose_lookup_fails_still_gives_the_key[answer3]",
+          "test_an_accepted_call_whose_lookup_fails_still_gives_the_key[answer4]",
+          "test_a_retry_that_conflicts_points_back_to_the_same_key[request_in_progress-The call with this idempotency_key is still running. Call again]"
+        ]
+      }
+    }
+  }
+}

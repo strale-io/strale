@@ -35,15 +35,14 @@ import { setCostDeadline, noteUnknownCost, withCallCost } from "../call-cost.js"
 import { sortKeysDeep } from "../canonical/jcs.js";
 import { refusalDetails } from "../capability-refusal.js";
 import { sourceBlockDetails } from "../site-access.js";
-import { checkCircuitBreaker, recordFailure, recordSuccess } from "../circuit-breaker.js";
+import { recordFailedCall, recordServedAnswer } from "../answer-health.js";
+import { checkCircuitBreaker } from "../circuit-breaker.js";
 import { EUR_USD_RATE } from "../currency.js";
 import { apiError, type ApiError } from "../errors.js";
-import { assertBillableOutput, shouldCountAgainstCapability } from "../execution-outcome.js";
-import { fireAndForget } from "../fire-and-forget.js";
+import { assertBillableOutput } from "../execution-outcome.js";
 import { validateDispatchInput } from "../input-validation.js";
 import { logError } from "../log.js";
 import { inputForFingerprint, inputForPersistence } from "../never-persist-inputs.js";
-import { recordPiggybackResult } from "../piggyback-monitor.js";
 import { buildFailureProvenance, getProcessingJurisdictions } from "../provenance-builder.js";
 import { recordQuality } from "../quality-capture.js";
 import { deployCommitOrNull } from "../receipt/deploy-identity.js";
@@ -62,6 +61,7 @@ import {
 } from "./dispatch.js";
 import { spendCapWouldExceed } from "./idempotency.js";
 import type { CapabilityInfo } from "./types.js";
+import { PAGE_SPEED_MIN_TIMEOUT_SECONDS, PAGE_SPEED_RUNS_PER_CALLER } from "./timeout.js";
 import { envelopeKeysIn } from "./envelope-keys.js";
 import { assertNoFilesOffAsyncPath } from "../jobs/files.js";
 
@@ -86,6 +86,27 @@ export const BATCH_MIN_ITEM_START_MS = 5_000;
  * 10 requests/second per key; it does not share that bucket.
  */
 export const BATCH_ITEMS_PER_MINUTE = 300;
+
+/**
+ * Tools with their own limit on how many calls one caller may have running,
+ * and a least time they start with. Without these a batch would have its own
+ * items refused as busy or as having too little time.
+ */
+const TOOL_LIMITS: ReadonlyMap<string, { concurrency: number; minStartMs: number }> = new Map([
+  ["page-speed-test", { concurrency: PAGE_SPEED_RUNS_PER_CALLER, minStartMs: PAGE_SPEED_MIN_TIMEOUT_SECONDS * 1000 }],
+]);
+
+/**
+ * How a batch of `slug` runs, and how many items it may carry. For a tool with
+ * limits of its own that is the number that all get a whole run even when each
+ * uses its full time; 0 when an item's time is under the tool's least.
+ */
+export function batchLimits(slug: string, itemTimeoutMs: number): { concurrency: number; minStartMs: number; maxItems: number } {
+  const own = TOOL_LIMITS.get(slug);
+  if (!own) return { concurrency: BATCH_CONCURRENCY, minStartMs: BATCH_MIN_ITEM_START_MS, maxItems: BATCH_MAX_ITEMS };
+  const rounds = itemTimeoutMs < own.minStartMs ? 0 : 1 + Math.floor((BATCH_TIME_BUDGET_MS - own.minStartMs) / itemTimeoutMs);
+  return { ...own, maxItems: rounds * own.concurrency };
+}
 
 export type BatchUser = { id: string; maxSpendPerHourCents?: number | null };
 
@@ -286,6 +307,7 @@ interface RunContext {
   outputSchema: Record<string, unknown>;
   itemTimeoutMs: number;
   batchDeadline: number;
+  limits: ReturnType<typeof batchLimits>;
 }
 
 /**
@@ -313,7 +335,7 @@ async function releaseUnstarted(db: ReturnType<typeof getDb>, reservationId: str
 async function runItem(ctx: RunContext, index: number, input: Record<string, unknown>, reservationId: string): Promise<BatchItemResult> {
   const { db, user, capability, executor } = ctx;
 
-  if (ctx.batchDeadline - Date.now() < BATCH_MIN_ITEM_START_MS) {
+  if (ctx.batchDeadline - Date.now() < ctx.limits.minStartMs) {
     await releaseUnstarted(db, reservationId, "batch time budget exhausted before the item started");
     return notRun(index);
   }
@@ -416,8 +438,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
     });
 
     await settleItemReceipt(transactionId);
-    if (!timedOut && shouldCountAgainstCapability(err)) {
-      fireAndForget(() => recordFailure(capability.slug, errorMessage), { label: "circuit-breaker-record-failure", context: { slug: capability.slug } });
+    if (!timedOut && recordFailedCall(capability.slug, err, { inputSchema: capability.inputSchema, inputs: input })) {
       recordQuality({ transactionId, responseTimeMs: latencyMs, output: null, outputSchema: ctx.outputSchema, error: errorMessage });
     }
     return {
@@ -435,14 +456,8 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
   // Charged and committed. Everything below is bookkeeping and runs outside
   // the try, so a fault here can never report a charged item as free.
   await settleItemReceipt(transactionId);
-  fireAndForget(() => recordSuccess(capability.slug), { label: "circuit-breaker-record-success", context: { slug: capability.slug } });
+  recordServedAnswer({ slug: capability.slug, output: completed.output, outputSchema: ctx.outputSchema, latencyMs: completed.latencyMs });
   recordQuality({ transactionId, responseTimeMs: completed.latencyMs, output: completed.output, outputSchema: ctx.outputSchema });
-  if (completed.output) {
-    fireAndForget(
-      () => recordPiggybackResult(capability.slug, completed.output, ctx.outputSchema, completed.latencyMs),
-      { label: "piggyback-record", context: { slug: capability.slug } },
-    );
-  }
   return {
     index, status: "completed", transaction_id: transactionId, price_cents: capability.priceCents,
     latency_ms: completed.latencyMs, output: completed.output, provenance: completed.provenance,
@@ -450,19 +465,20 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
 }
 
 /**
- * Run every item with at most BATCH_CONCURRENCY in flight and return results
+ * Run every item with at most BATCH_CONCURRENCY (or the tool's own limit) in flight and return results
  * in input order. One item's failure — including a database error settling it
  * — never stops the others; such an item's hold stays open for the reconciler,
  * and the caller is told the item's outcome is unknown rather than charged.
  */
-export async function runBatch(params: Omit<RunContext, "batchDeadline"> & {
+export async function runBatch(params: Omit<RunContext, "batchDeadline" | "limits"> & {
   inputs: Record<string, unknown>[];
   reservationIds: string[];
   batchId: string;
   /** Test seam; the route always uses BATCH_TIME_BUDGET_MS. */
   timeBudgetMs?: number;
 }): Promise<BatchItemResult[]> {
-  const ctx: RunContext = { ...params, batchDeadline: Date.now() + (params.timeBudgetMs ?? BATCH_TIME_BUDGET_MS) };
+  const limits = batchLimits(params.capability.slug, params.itemTimeoutMs);
+  const ctx: RunContext = { ...params, limits, batchDeadline: Date.now() + (params.timeBudgetMs ?? BATCH_TIME_BUDGET_MS) };
   const results: BatchItemResult[] = new Array(params.inputs.length);
   let next = 0;
   const worker = async () => {
@@ -486,7 +502,7 @@ export async function runBatch(params: Omit<RunContext, "batchDeadline"> & {
       }
     }
   };
-  await Promise.all(Array.from({ length: Math.min(BATCH_CONCURRENCY, params.inputs.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(limits.concurrency, params.inputs.length) }, worker));
   return results;
 }
 

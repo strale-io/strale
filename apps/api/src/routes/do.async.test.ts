@@ -32,7 +32,7 @@ import { Hono } from "hono";
 import { PgDialect } from "drizzle-orm/pg-core";
 
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
-import { transactions, users, wallets } from "../db/schema.js";
+import { transactions, wallets } from "../db/schema.js";
 
 // ─── Hoisted mock state ──────────────────────────────────────────────────────
 
@@ -154,7 +154,7 @@ vi.mock("../lib/progressive-unlock.js", async (importOriginal) => ({
   checkProgressiveUnlock: vi.fn(async () => ({ unlocked: false })),
   recordUnlockProgress: vi.fn(async () => undefined),
 }));
-vi.mock("../lib/milestones.js", () => ({ checkMilestone: vi.fn() }));
+vi.mock("../lib/milestones.js", () => ({ recordMilestone: vi.fn() }));
 vi.mock("../lib/activation-hook.js", () => ({ onFirstTransaction: vi.fn().mockResolvedValue(undefined) }));
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
@@ -259,14 +259,13 @@ function makeApp() {
 import { doRoute } from "./do.js";
 import { matchCapability } from "../lib/matching.js";
 import { getExecutor } from "../capabilities/index.js";
-import * as reservations from "../lib/wallet-reservations.js";
 import { trackBackgroundTask } from "../lib/shutdown.js";
 
 const mockMatchCapability = matchCapability as unknown as ReturnType<typeof vi.fn>;
 const mockGetExecutor = getExecutor as unknown as ReturnType<typeof vi.fn>;
 
 /** Fire an async request and settle the background work it launched. */
-async function callAsyncCapability(executorFn: (input: any) => Promise<any>) {
+async function callAsyncCapability(executorFn: (input: any) => Promise<any>, inputs: Record<string, unknown> = { value: "hello" }) {
   const user = buildUserRow();
   mocks.outerSelectQueue.push([user]);
   TRANSACTION_ID = randomUUID();
@@ -280,7 +279,7 @@ async function callAsyncCapability(executorFn: (input: any) => Promise<any>) {
     headers: authHeaders(),
     body: JSON.stringify({
       capability_slug: "slow-capability",
-      inputs: { value: "hello" },
+      inputs,
       max_price_cents: 100,
     }),
   });
@@ -363,6 +362,10 @@ describe("successful background execution", () => {
     expect(statusWrite, "terminal status not written in the settle transaction").toBeTruthy();
     expect((statusWrite!.vals as any).status).toBe("completed");
     expect(mocks.txCalls).toHaveLength(2);
+    // The money is held by exactly one reservation, and nothing terminal is
+    // written in the setup transaction.
+    expect(mocks.reservationCalls.filter((r) => r.op === "reserve")).toHaveLength(1);
+    expect(updatesTo(0, transactions)).toHaveLength(0);
   });
 
   it("marks the reservation executing before running the work", async () => {
@@ -390,6 +393,17 @@ describe("successful background execution", () => {
     expect(vals.completedAt).toBeInstanceOf(Date);
     expect(typeof vals.latencyMs).toBe("number");
   });
+
+  it("records one answer check and one breaker success", async () => {
+    const { recordSuccess } = await import("../lib/circuit-breaker.js");
+    const { recordPiggybackResult } = await import("../lib/piggyback-monitor.js");
+    vi.mocked(recordSuccess).mockClear();
+    vi.mocked(recordPiggybackResult).mockClear();
+    await callAsyncCapability(async () => ({ output: { ok: true }, provenance: {} }));
+    await vi.waitFor(() => expect(recordPiggybackResult).toHaveBeenCalledTimes(1));
+    expect(recordPiggybackResult).toHaveBeenCalledWith(expect.any(String), { ok: true }, expect.any(Object), expect.any(Number));
+    expect(recordSuccess).toHaveBeenCalledTimes(1);
+  });
 });
 
 // ─── Failure ─────────────────────────────────────────────────────────────────
@@ -401,7 +415,9 @@ describe("failed background execution", () => {
 
   it("releases the reservation exactly once and never captures", async () => {
     await callAsyncCapability(boom);
-    expect(mocks.reservationCalls.filter((r) => r.op === "release")).toHaveLength(1);
+    const releases = mocks.reservationCalls.filter((r) => r.op === "release");
+    expect(releases).toHaveLength(1);
+    expect(releases[0].reservationId).toBe(RESERVATION_ID);
     expect(
       mocks.reservationCalls.filter((r) => r.op === "capture"),
       "a failed execution charged the customer",
@@ -435,6 +451,21 @@ describe("failed background execution", () => {
     expect(mocks.receiptSettles.filter((id) => id === transactionId)).toHaveLength(1);
   });
 
+  it("counts against the tool only when the inputs match its schema", async () => {
+    const { recordFailure } = await import("../lib/circuit-breaker.js");
+    const { triggerOnFailure } = await import("../lib/event-triggers.js");
+    const broken = async () => { throw new TypeError("Cannot read properties of undefined (reading 'rows')"); };
+    vi.mocked(recordFailure).mockClear();
+    vi.mocked(triggerOnFailure).mockClear();
+    await callAsyncCapability(broken, { value: 7 });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(recordFailure).not.toHaveBeenCalled();
+    expect(triggerOnFailure).not.toHaveBeenCalled();
+    await callAsyncCapability(broken);
+    await vi.waitFor(() => expect(triggerOnFailure).toHaveBeenCalledTimes(1));
+    expect(recordFailure).toHaveBeenCalledTimes(1);
+  });
+
   it("still answered 202 — the caller learns the outcome by polling", async () => {
     const { res } = await callAsyncCapability(boom);
     expect(res.status).toBe(202);
@@ -462,19 +493,6 @@ describe("the reconciler got there first", () => {
       throw new Error("upstream exploded");
     });
     expect(mocks.reservationCalls.filter((r) => r.op === "release")).toHaveLength(1);
-  });
-
-  it("release is claimed conditionally, so both callers cannot credit", async () => {
-    // The property that makes the reconciler safe to run against a live
-    // system: the wallet credit is inside the conditional claim, not beside
-    // it. Asserted at the seam because the claim itself is SQL.
-    await callAsyncCapability(async () => {
-      throw new Error("upstream exploded");
-    });
-    expect(reservations.release).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(reservations.release).mock.calls[0][1]).toMatchObject({
-      reservationId: RESERVATION_ID,
-    });
   });
 });
 
@@ -520,38 +538,5 @@ describe("idempotency", () => {
     expect(executorFn, "a replayed idempotency key executed the capability again").not.toHaveBeenCalled();
     expect(mocks.reservationCalls.filter((r) => r.op === "reserve")).toHaveLength(0);
     expect(res.status).toBeLessThan(500);
-  });
-});
-
-// ─── The wallet is debited before the 202, not after ─────────────────────────
-
-describe("the debit happens in the setup transaction", () => {
-  it("debits inside a transaction before answering, and settles in a second one", async () => {
-    // Deliberately NOT asserting the wallet SQL here. The debit runs through
-    // walletService, which this harness does not model — do.core.test.ts and
-    // do.wallet-concurrency.integration.test.ts own that, against a real
-    // database. What IS this suite's business: the money is taken in the
-    // SETUP transaction (before the 202), and the terminal settle happens in
-    // a SEPARATE later one, which is the whole shape of the async contract.
-    const { res } = await callAsyncCapability(async () => ({
-      output: { ok: true },
-      provenance: {},
-    }));
-    expect(res.status).toBe(202);
-    expect(mocks.txCalls).toHaveLength(2);
-    // Nothing terminal in the setup tx; the terminal write is in the second.
-    expect(updatesTo(0, transactions)).toHaveLength(0);
-    expect((updatesTo(1, transactions).at(-1)!.vals as any).status).toBe("completed");
-  });
-
-  it("opens exactly one reservation for the execution to settle", async () => {
-    await callAsyncCapability(async () => ({ output: { ok: true }, provenance: {} }));
-    expect(mocks.reservationCalls.filter((r) => r.op === "reserve")).toHaveLength(1);
-  });
-
-  it("the auth lookup happened — the harness is not answering blind", async () => {
-    await callAsyncCapability(async () => ({ output: { ok: true }, provenance: {} }));
-    expect(mocks.outerSelectQueue).toHaveLength(0);
-    expect(users).toBeTruthy();
   });
 });

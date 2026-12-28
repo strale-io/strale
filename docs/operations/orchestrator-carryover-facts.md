@@ -437,7 +437,7 @@ from the sha, push. `gh pr merge` refuses "head branch is not up to date" -> `gh
 
 **Repo auto-merge is enabled (2026-09-04), `delete_branch_on_merge` is true.** After the independent review PASSes and findings are pushed: `gh pr merge <n> --auto --squash`.
 A failed flaky job blocks auto-merge silently; when a PR sits BLOCKED longer than one CI cycle run `gh pr checks` and `gh run rerun --failed` (known flake
-`codex-backlog.test.mjs` ENOTEMPTY teardown race). Verified 2026-10-31: `gh api repos/strale-io/strale --jq .allow_auto_merge` returns true.
+`codex-backlog.test.mjs` ENOTEMPTY teardown race). Verified 2026-10-31: `gh api repos/strale-io/strale --jq .allow_auto_merge` returns true. Re-run only the newest commit's run: since 2026-12-24 a pull request keeps one CI run at a time, so re-running an older one cancels the current one.
 
 **Verify against `origin/main`, then against open PRs.** 2026-05-13 a "did #89 ship" report was produced from a worktree on a stale feature branch and labelled "partially
 executed" when the deletion had fully shipped. Compare `git rev-parse HEAD` and `origin/main`; `git log --oneline HEAD..origin/main -- <path>`. Also `gh pr list --state open
@@ -487,9 +487,9 @@ calls.
 
 ## 7. CI and checks
 
-**Run the whole CI `check` job locally in one non-aborting pass.** It is ~47 steps under `bash -e` and stops at the first failure, hiding the rest (2026-09-05: three pushes,
+**Run the whole CI `gates` job locally in one non-aborting pass** (`check` until 2026-12-24; the apps/api suite is now the `api-tests` job). It is ~47 steps under `bash -e` and stops at the first failure, hiding the rest (2026-09-05: three pushes,
 each fixing the one gate CI surfaced: `lint:no-unguarded-user-fetch`, `check-cost-class-coherence`, `generate-archive-index --check`). Extract the commands with `awk '/^
-check:/{f=1} f && /^  [a-z-]+:/ && !/^  check:/{f=0} f' .github/workflows/ci.yml | grep -E "^\s+(- )?run: " | sed 's/^\s*- run: //;s/^\s*run: //'`. Derive the list every time
+gates:/{f=1} f && /^  [a-z-]+:/ && !/^  gates:/{f=0} f' .github/workflows/ci.yml | grep -E "^\s+(- )?run: " | sed 's/^\s*- run: //;s/^\s*run: //'`. Derive the list every time
 (a hand-kept runner fell behind twice; main adds `vendors:*`, `scheduled:*`, `distribution:*`, `candidates:test`) and merge `origin/main` first. Local-vs-CI disagreements:
 `npm run typecheck` fails on a phantom missing module until `packages/mcp-server` and `packages/sdk-typescript` are built (CI builds them as steps 1-2); generated files need
 `context:generate` and `archive:index` re-run after adding receipts, handoffs or manifests. Also in CI: `guard-production-write- access.mjs` refuses any textual reference to

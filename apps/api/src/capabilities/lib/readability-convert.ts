@@ -15,6 +15,10 @@
  * the caller gets HtmlTooComplexError, a non-billable refusal. When every
  * worker is busy, a bounded queue holds further pages; a full queue is
  * refused at once rather than piling up.
+ *
+ * A worker is not stopped while it is still loading its imports: on Node 22
+ * that can end the whole process, not just the worker. ConverterThread holds
+ * that rule for every path that stops one.
  */
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -71,6 +75,12 @@ export const CONVERSION_LIMITS = {
   maxQueueWaitMs: 13_000,
   /** How long a stopped worker may take to exit before its slot is freed anyway. */
   exitWatchdogMs: 5_000,
+  /**
+   * How long to wait for a worker that must stop to finish loading first. A
+   * load takes about a second; past this it is stopped anyway, because with
+   * one worker a load that never ends would refuse every page until a restart.
+   */
+  loadWaitMs: 30_000,
   /** Refusal period after this caller makes the converter hit a resource limit. */
   callerCooldownMs: 30_000,
   /** Suggested delay before retrying a converter-busy refusal. */
@@ -104,6 +114,7 @@ export class ConversionCallerCooldownError extends ResourceLimitError {
 }
 
 type Reply =
+  | { ready: true } // sent once, when the worker has loaded its imports
   | { id: number; ok: true; result: ReadabilityResult }
   | { id: number; ok: false; tooComplex: boolean; message: string };
 
@@ -199,25 +210,97 @@ function tooComplex(message: string): HtmlTooComplexError {
 }
 
 /**
+ * A worker thread that is only told to stop once it has loaded its imports
+ * (see the file comment), or after loadWaitMs if it never does.
+ */
+class ConverterThread {
+  /** "ending": it failed or exited while loading, so there is nothing to stop. */
+  private state: "loading" | "loaded" | "ending" = "loading";
+  private waiting: Array<(stopped: Promise<unknown>) => void> = [];
+  private loadTimer: NodeJS.Timeout | null = null;
+  private readonly exited: Promise<void>;
+
+  constructor(readonly worker: Worker) {
+    worker.on("message", (reply: Reply) => {
+      if ("ready" in reply) this.settle("loaded");
+    });
+    worker.on("error", () => this.settle("ending"));
+    this.exited = new Promise((resolve) => {
+      worker.on("exit", () => {
+        this.settle("ending");
+        resolve();
+      });
+    });
+  }
+
+  get loading(): boolean {
+    return this.state === "loading";
+  }
+
+  /**
+   * Stops the worker, at once if it has loaded and otherwise when it has.
+   * `onStopping` runs at that moment, with a promise for the worker's exit.
+   */
+  stop(onStopping: (stopped: Promise<unknown>) => void): void {
+    if (this.state !== "loading") {
+      onStopping(this.end());
+      return;
+    }
+    this.waiting.push(onStopping);
+    // Not unref'd: the process stays up until the worker can be stopped.
+    this.loadTimer ??= setTimeout(() => {
+      logWarn(
+        "readability-worker-load-timeout",
+        `worker did not finish loading within ${CONVERSION_LIMITS.loadWaitMs} ms of being due to stop; stopping it anyway`
+      );
+      this.settle("loaded");
+    }, CONVERSION_LIMITS.loadWaitMs);
+  }
+
+  private settle(state: "loaded" | "ending"): void {
+    if (this.state !== "loading") return;
+    this.state = state;
+    if (this.loadTimer) clearTimeout(this.loadTimer);
+    this.loadTimer = null;
+    const waiting = this.waiting.splice(0);
+    if (waiting.length === 0) return;
+    const stopped = this.end();
+    for (const onStopping of waiting) onStopping(stopped);
+  }
+
+  private end(): Promise<unknown> {
+    return this.state === "ending" ? this.exited : this.worker.terminate();
+  }
+}
+
+/**
  * One worker and the job it runs. The slot is busy from the moment a job
  * starts until the job is answered AND, if the worker was stopped or died,
  * until that worker has exited: a replacement never runs beside a worker that
  * is still releasing its heap (fifth R1 review, finding 4).
  */
 class Slot {
-  private worker: Worker | null = null;
+  private thread: ConverterThread | null = null;
   job: Job | null = null;
   /** True while a stopped or dying worker has not exited yet. */
   private closing = false;
   private timer: NodeJS.Timeout | null = null;
 
-  constructor(private readonly onFree: () => void) {}
+  constructor(
+    private readonly onFree: () => void,
+    private readonly onHeld: () => void
+  ) {}
 
   get busy(): boolean {
     return this.job !== null || this.closing;
   }
 
-  private spawn(): Worker {
+  /** True while a worker that must stop is still loading: no page can start soon. */
+  get held(): boolean {
+    return this.closing && this.thread !== null && this.thread.loading;
+  }
+
+  private spawn(): ConverterThread {
     const w = workerFactory({
       resourceLimits: {
         maxOldGenerationSizeMb: CONVERSION_LIMITS.maxOldGenerationSizeMb,
@@ -225,9 +308,11 @@ class Slot {
       },
     });
     w.unref(); // an idle converter never keeps the process alive
+    const thread = new ConverterThread(w);
     w.on("message", (reply: Reply) => {
+      if ("ready" in reply) return; // ConverterThread's
       const job = this.job;
-      if (this.worker !== w || !job || reply.id !== job.id) return;
+      if (this.thread !== thread || !job || reply.id !== job.id) return;
       this.answered();
       releaseCaller(job);
       if (reply.ok) job.resolve(reply.result);
@@ -242,9 +327,9 @@ class Slot {
     // A worker error (heap limit, crash) fails its job at once; the slot
     // stays busy until the worker has exited.
     w.on("error", (err: unknown) => {
-      if (this.worker !== w) return;
+      if (this.thread !== thread) return;
       this.closing = true;
-      this.watchExit(w);
+      this.watchExit(thread);
       const job = this.job;
       if (!job) return;
       this.answered();
@@ -273,8 +358,8 @@ class Slot {
       }
     });
     w.on("exit", (code) => {
-      if (this.worker !== w) return;
-      this.worker = null;
+      if (this.thread !== thread) return;
+      this.thread = null;
       this.closing = false;
       const job = this.job;
       if (job) {
@@ -288,14 +373,14 @@ class Slot {
       }
       this.onFree();
     });
-    return w;
+    return thread;
   }
 
   run(job: Job): void {
     // A worker that cannot start fails this job only; the slot stays free.
-    if (!this.worker) {
+    if (!this.thread) {
       try {
-        this.worker = this.spawn();
+        this.thread = this.spawn();
       } catch (err) {
         // The log keeps the detail (a file path, in production); the caller
         // gets a plain message.
@@ -312,26 +397,37 @@ class Slot {
       }
     }
     this.job = job;
-    const w = this.worker;
+    const thread = this.thread;
     this.timer = setTimeout(() => {
       // Answer the caller now; the slot frees when the worker has exited.
       this.closing = true;
       const j = this.job;
       this.answered();
-      if (j) releaseCaller(j, true);
-      j?.reject(
-        tooComplex(
-          new HtmlTooComplexError(
-            `conversion did not finish within ${
-              CONVERSION_LIMITS.timeoutMs / 1000
-            } s`
-          ).message
-        )
-      );
-      void w.terminate();
-      this.watchExit(w);
+      if (thread.loading) {
+        // The worker never got to the page, so the page is not to blame: a
+        // busy refusal, and no cooldown for the caller.
+        logWarn(
+          "readability-worker-slow-load",
+          `worker still loading after ${CONVERSION_LIMITS.timeoutMs} ms; it is stopped once loaded`
+        );
+        if (j) releaseCaller(j);
+        j?.reject(new ConversionBusyError());
+      } else {
+        if (j) releaseCaller(j, true);
+        j?.reject(
+          tooComplex(
+            new HtmlTooComplexError(
+              `conversion did not finish within ${
+                CONVERSION_LIMITS.timeoutMs / 1000
+              } s`
+            ).message
+          )
+        );
+      }
+      thread.stop(() => this.watchExit(thread));
+      if (this.held) this.onHeld();
     }, CONVERSION_LIMITS.timeoutMs);
-    w.postMessage({
+    thread.worker.postMessage({
       id: job.id,
       html: job.html,
       url: job.url,
@@ -344,14 +440,14 @@ class Slot {
    * Node always emits "exit", but with one worker a lost event would refuse
    * every page until a restart, so this is the backstop (sixth R1 review).
    */
-  private watchExit(w: Worker): void {
+  private watchExit(thread: ConverterThread): void {
     const timer = setTimeout(() => {
-      if (this.worker !== w || !this.closing) return;
+      if (this.thread !== thread || !this.closing) return;
       logWarn(
         "readability-worker-exit-timeout",
         `worker did not exit within ${CONVERSION_LIMITS.exitWatchdogMs} ms; freeing its slot`
       );
-      this.worker = null;
+      this.thread = null;
       this.closing = false;
       this.onFree();
     }, CONVERSION_LIMITS.exitWatchdogMs);
@@ -366,17 +462,20 @@ class Slot {
   }
 
   async stop(): Promise<void> {
-    const w = this.worker;
+    const thread = this.thread;
     const job = this.job;
     this.answered();
-    this.worker = null;
+    this.thread = null;
     this.closing = false;
     if (job) releaseCaller(job);
     job?.reject(new ConversionBusyError());
-    // Bounded: a worker that never exits must not hang shutdown.
-    if (w) {
+    // Bounded: a worker that never loads or never exits must not hang the caller.
+    if (thread) {
+      const stopped = await new Promise<{ exit: Promise<unknown> }>((resolve) =>
+        thread.stop((exit) => resolve({ exit }))
+      );
       await Promise.race([
-        w.terminate(),
+        stopped.exit,
         new Promise((resolve) =>
           setTimeout(resolve, CONVERSION_LIMITS.exitWatchdogMs).unref()
         ),
@@ -428,13 +527,32 @@ function dispatch(): void {
 
 function ensureSlots(): void {
   while (slots.length < CONVERSION_LIMITS.workers)
-    slots.push(new Slot(() => setImmediate(dispatch)));
+    slots.push(new Slot(() => setImmediate(dispatch), refuseQueueIfHeld));
+}
+
+/** True while every converter waits for a worker to finish loading before stopping it. */
+function converterHeld(): boolean {
+  return slots.length > 0 && slots.every((slot) => slot.held);
+}
+
+/** Queued pages get their answer now rather than wait out a hold. */
+function refuseQueueIfHeld(): void {
+  if (converterHeld()) refuseQueue();
+}
+
+function refuseQueue(): void {
+  for (const job of queue.splice(0)) {
+    if (job.queueTimer) clearTimeout(job.queueTimer);
+    releaseCaller(job);
+    job.reject(new ConversionBusyError());
+  }
 }
 
 /**
  * Convert HTML to clean Markdown with Readability + Turndown, in a worker.
  * Rejects with HtmlTooComplexError past a limit, ConversionBusyError when the
- * queue is full; both are non-billable refusals.
+ * queue is full or the worker has not loaded in time; both are non-billable
+ * refusals.
  */
 export async function htmlToCleanMarkdown(
   html: string,
@@ -447,6 +565,7 @@ export async function htmlToCleanMarkdown(
   try {
     ensureSlots();
     assertConverterAvailableForCaller();
+    if (converterHeld()) throw new ConversionBusyError();
     const callerKey = currentCallerKey();
     if (queue.length >= CONVERSION_LIMITS.maxQueued) admitOrRefuse(callerKey);
     const input = boundInput(html);
@@ -542,13 +661,14 @@ export function boundInput(html: string): string {
   return html.slice(0, cut);
 }
 
-/** Stops every converter (tests, shutdown). Queued pages are refused. */
+/**
+ * Stops every converter; queued pages are refused. For tests and scripts: the
+ * API's shutdown does not call it, and could not wait for it (at most
+ * loadWaitMs plus exitWatchdogMs, 35 s, against 25 s in lib/shutdown.ts).
+ * Await it before converting again, or a new worker starts beside the old one.
+ */
 export async function stopConversionWorkers(): Promise<void> {
-  for (const job of queue.splice(0)) {
-    if (job.queueTimer) clearTimeout(job.queueTimer);
-    releaseCaller(job);
-    job.reject(new ConversionBusyError());
-  }
+  refuseQueue();
   const old = slots;
   slots = [];
   await Promise.all(old.map((s) => s.stop()));

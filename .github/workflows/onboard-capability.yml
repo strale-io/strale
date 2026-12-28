@@ -25,7 +25,32 @@ concurrency:
   group: production-onboarding
   cancel-in-progress: false
 jobs:
+  # DEC-20261223-A: a tool added after the new-tool check landed must still meet
+  # its conditions here, because a later pull request can remove one. Its own
+  # job, so installing packages never shares a machine with the run secret.
+  # Limitation text is synced for tools that are already live, so it is let through.
+  new-tool-conditions:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: inputs.mode != 'limitations'
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: inputs.mode != 'limitations'
+        with:
+          node-version: "22"
+      - if: inputs.mode != 'limitations'
+        run: npm ci
+      - name: Check the conditions for new tools
+        if: inputs.mode != 'limitations'
+        env:
+          INPUT_SLUGS: ${{ inputs.slug }}
+        run: node scripts/check-new-tools.mjs --onboarding "$INPUT_SLUGS"
   onboard:
+    needs: new-tool-conditions
     if: github.ref == 'refs/heads/main'
     environment: production-onboarding
     runs-on: ubuntu-latest
