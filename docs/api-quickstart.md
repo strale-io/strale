@@ -4,6 +4,8 @@
 
 These capabilities work without signup or authentication. The anonymous per-IP allowance resets each calendar month (UTC); read `static.free_tier_monthly_limit` from `GET https://api.strale.io/v1/platform/facts` for the current number. An hourly anti-abuse guard also applies.
 
+With an API key the same number of calls a month is free per account, shared by all free capabilities. After that each call costs the capability's price, and is refused uncharged if `max_price_cents` is lower. `free_calls` in the answer and in `GET /v1/wallet/balance` shows how many are left. A failed call does not count. The monthly limit for accounts starts on 1 January 2027 (UTC). Until then calls to free tools with an API key are not counted or charged.
+
 ### Validate an email
 
 ```bash
@@ -226,7 +228,7 @@ under the old limit. Additional keys cannot read or change it.
 
 Last-used timestamps update at most once a minute per key across replicas.
 Revocation/cap updates serialize with reservations on the wallet row lock; a
-call reserved before revocation can finish and capture its reserved amount. Free calls have no debit.
+call reserved before revocation can finish and capture its reserved amount. Free calls have no debit. A call to a free tool after the account's monthly free calls are used up is a paid call: it counts towards these caps.
 
 Additional keys are spending keys: they can execute capabilities/solutions and
 read balances, transactions and results, but cannot manage the account. Creating,
@@ -341,7 +343,7 @@ only after success. `wallet_balance_cents` in the success response is the
 ledger balance after capture, including concurrent wallet changes.
 
 `timeout_seconds` is documented as an integer and defaults to 30, unless a tool
-needs longer (`page-speed-test` defaults to 50 and refuses a budget under 40, without charge; `us-company-data-cobalt`
+needs longer (`page-speed-test` defaults to 50 and refuses a budget under 40, without charge; `translate` defaults to 50; `us-company-data-cobalt`
 defaults to 60, and refuses a budget under 40 before its lookup, without charge); a value you send always
 wins. Your HTTP client's own timeout must exceed the server's budget (65 seconds
 covers the 60-second maximum): a call you stop waiting for still runs, and is

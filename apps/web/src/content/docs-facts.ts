@@ -32,6 +32,8 @@ export const DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const DO_DEFAULT_TIME
 export const MAX_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const DO_MAX_TIMEOUT_SECONDS\s*=\s*(\d+)/, "DO_MAX_TIMEOUT_SECONDS");
 /** page-speed-test's longer default. */
 export const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS");
+/** translate's longer default. */
+export const TRANSLATE_DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const TRANSLATE_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "TRANSLATE_DEFAULT_TIMEOUT_SECONDS");
 /** The one tool with a longer default and a minimum budget (us-company-data-cobalt). */
 export const COBALT_DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const COBALT_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "COBALT_DEFAULT_TIMEOUT_SECONDS");
 export const COBALT_MIN_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const COBALT_MIN_TIMEOUT_SECONDS\s*=\s*(\d+)/, "COBALT_MIN_TIMEOUT_SECONDS");
@@ -41,7 +43,7 @@ export const ASYNC_THRESHOLD_SECONDS = grab("apps/api/src/lib/execution-routing.
 export const HOURLY_SPEND_CAP_CENTS = grab("apps/api/src/db/schema.ts", /max_spend_per_hour_cents"\)\s*\.notNull\(\)\s*\.default\((\d+)\)/, "the default hourly spend limit");
 
 /** The price ceiling the MCP server sends when a strale_execute call sets none, in EUR cents (packages/mcp-server/src/server.ts). */
-export const MCP_DEFAULT_MAX_PRICE_CENTS = grab("packages/mcp-server/src/server.ts", /STRALE_MAX_PRICE_CENTS \?\? "(\d+)"/, "the STRALE_MAX_PRICE_CENTS default");
+export const MCP_DEFAULT_MAX_PRICE_CENTS = grab("packages/mcp-server/src/server.ts", /DEFAULT_MAX_PRICE_CENTS = "(\d+)"/, "the STRALE_MAX_PRICE_CENTS default");
 
 /** The catalogue slugs a narrow MCP server registers as tools, in its order (packages/mcp-server/src/entry-points.ts). */
 export function narrowServerSlugs(id: string): string[] {

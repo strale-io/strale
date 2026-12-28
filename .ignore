@@ -1,0 +1,4 @@
+# Read by ripgrep, and so by the search tools of coding agents. Not by Git.
+# Stored test output, one file per run (168 MB): one word here returns megabytes
+# of old results. To search it anyway: rg --no-ignore <text> archive/receipts
+archive/receipts/*.json

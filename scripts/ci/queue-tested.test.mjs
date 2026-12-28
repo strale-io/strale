@@ -75,6 +75,7 @@ test('ci.yml skips a job only on a proven repeat, and keeps the image build that
     assert.ok([job.needs].flat().includes('classify'), `${name} must wait for classify`);
     assert.equal(job.if.includes(skip), name !== 'image-boot-smoke', name);
   }
-  // Branch protection requires this job, and a skipped job counts as passed.
-  assert.equal(jobs['integration-db'].if, `needs.classify.outputs.docs_only == 'false' && ${skip}`);
+  // Branch protection requires integration-db, and a skipped job counts as passed.
+  assert.equal(jobs['integration-db'].if, `\${{ !cancelled() && ${skip} }}`);
+  assert.equal(jobs['db-tests'].if, `needs.classify.outputs.docs_only == 'false' && ${skip}`);
 });

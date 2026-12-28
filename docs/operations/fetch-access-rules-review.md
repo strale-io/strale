@@ -79,7 +79,7 @@ matter. Neither is worth changing on a guess.
 - **page-speed-test** read two more Lighthouse "the page did not load" codes as
   our fault. They are the caller's page.
 - **Timeouts.** Nothing in the code looks too tight for the tools above (15 s
-  page fetches, 60 s PageSpeed). No change without the digest's timeout
+  page fetches, 50 s for a page speed run). No change without the digest's timeout
   signatures.
 
 What this PR cannot tell you: how many of the 376 blocked calls are robots.txt,

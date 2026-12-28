@@ -203,8 +203,13 @@ degradation is exactly what CI cannot see and what a user will never report,
 because it does not look like a crash.
 
 Record the observed values, not "looks fine". For `strale-mcp` the contract is
-the startup line: capability count, solution count, capability trust count,
-solution trust count -- all four non-zero and consistent with the catalog.
+the startup line -- capability count and solution count, both non-zero and
+consistent with the catalog -- plus one `strale_trust_profile` call for a
+capability and one for a solution, both answering without an error. (Up to
+0.2.13 the startup line also carried two trust counts; later versions do not
+read trust data at startup, so the two calls replace them.)
+`scripts/production-watch/package-probe.mjs` runs all of this against
+`strale-mcp@latest`.
 
 `n8n-nodes-strale` has no startup line; it is a library n8n loads. Its contract,
 checked against the published tarball (`npm pack n8n-nodes-strale@<version>`,

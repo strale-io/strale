@@ -51,6 +51,41 @@ test('the api suite is split completely: every shard of the total runs', () => {
   assert.deepEqual(shard, Array.from({ length: total }, (_, i) => i + 1));
 });
 
+test('the database lane is split completely: every shard of the total runs', () => {
+  const { matrix } = jobs['db-tests'].strategy;
+  const { shard } = matrix;
+  // No include or exclude, which could take a shard away again.
+  assert.deepEqual(Object.keys(matrix), ['shard']);
+  const step = jobs['db-tests'].steps.find((s) => (s.run ?? '').includes('integration.test.ts'));
+  assert.equal(step.if, undefined);
+  assert.equal(step['continue-on-error'], undefined);
+  // Without it, a missing database skips every suite and the job stays green.
+  assert.equal(step.env.STRALE_REQUIRE_INTEGRATION_DB, '1');
+  const total = Number(step.run.match(/^npx vitest run --no-file-parallelism integration\.test\.ts --shard=\$\{\{ matrix\.shard \}\}\/(\d+)$/)[1]);
+  assert.deepEqual(shard, Array.from({ length: total }, (_, i) => i + 1));
+});
+
+test('integration-db reads the real result of the database shards, and does nothing else', () => {
+  const job = jobs['integration-db'];
+  assert.deepEqual([...job.needs].sort(), ['classify', 'db-tests']);
+  assert.equal(job.steps.length, 1);
+  assert.equal(job.steps[0].if, undefined);
+  assert.equal(job.steps[0]['continue-on-error'], undefined);
+  assert.equal(job['continue-on-error'], undefined);
+  assert.equal(jobs['db-tests']['continue-on-error'], undefined);
+  assert.deepEqual(job.steps[0].env, {
+    CLASSIFY_RESULT: '${{ needs.classify.result }}',
+    DOCS_ONLY: '${{ needs.classify.outputs.docs_only }}',
+    DB_TESTS_RESULT: '${{ needs.db-tests.result }}',
+  });
+  const results = ['success', 'failure', 'cancelled', 'skipped', ''];
+  for (const docs of ['true', 'false', '']) for (const classify of results) for (const db of results) {
+    const run = spawnSync('bash', ['-c', job.steps[0].run], { env: { ...process.env, CLASSIFY_RESULT: classify, DOCS_ONLY: docs, DB_TESTS_RESULT: db } });
+    const allowed = classify === 'success' && (db === 'success' || (db === 'skipped' && docs === 'true'));
+    assert.equal(run.status, allowed ? 0 : 1, `docs=${docs} classify=${classify} db=${db}`);
+  }
+});
+
 test('only a newer push to the same pull request cancels a run', () => {
   assert.equal(concurrency['cancel-in-progress'], true);
   // Main and merge-queue runs fall through to the run id, which is unique.

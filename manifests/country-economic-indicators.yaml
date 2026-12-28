@@ -124,8 +124,8 @@ limitations:
   - title: Some indicator/country/year combinations have no data
     text: >-
       Smaller economies and territories often have gaps in specific series (especially labour and FDI
-      indicators). An indicator with value:null and an unavailable_reason means the World Bank has no
-      observation for that country/period — not that the value is zero.
+      indicators). An indicator with value:null has an unavailable_reason: the World Bank has no observation
+      for that country/period, or its API failed for that indicator. It never means that the value is zero.
     category: coverage
     severity: warning
   - title: Only 10 selected indicators are supported

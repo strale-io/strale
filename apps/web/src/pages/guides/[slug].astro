@@ -8,10 +8,10 @@ import CodeBlock from "../../components/CodeBlock.astro";
 import { getSiteData } from "../../lib/site-data.ts";
 import { countryRows } from "../../lib/company-data.ts";
 import { formatEur } from "../../lib/format.ts";
-import { loadGuides, resolveGuide, renderInline, plainText, faqPairs, GROUPS } from "../../lib/guides.ts";
+import { loadGuides, publishedGuides, resolveGuide, renderInline, plainText, faqPairs, GROUPS } from "../../lib/guides.ts";
 
-export function getStaticPaths() {
-  return loadGuides().map((g) => ({ params: { slug: g.slug }, props: { slug: g.slug } }));
+export async function getStaticPaths() {
+  return publishedGuides(await getSiteData()).map((g) => ({ params: { slug: g.slug }, props: { slug: g.slug } }));
 }
 
 const { slug } = Astro.props as { slug: string };

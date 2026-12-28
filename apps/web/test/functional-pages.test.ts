@@ -169,7 +169,8 @@ test("the audit answer decides which state the page shows", () => {
   assert.equal((auditOutcome(200, { audit, content_redacted: "yes" }) as { removal: unknown }).removal, null, "only a literal true shows the notice");
   assert.equal(auditOutcome(202, { status: "pending" }).kind, "pending");
   assert.deepEqual(auditOutcome(410, { message: "This audit URL was issued under a pre-F-A-006 format" }), { kind: "expired" }, "the API's message is not carried to the page");
-  for (const status of [400, 401, 403, 429, 500, 503]) assert.equal(auditOutcome(status, { message: "x" }).kind, "unavailable", `${status} is "could not be loaded", not "not found"`);
+  assert.deepEqual(auditOutcome(429, { message: "x" }), { kind: "rate_limited" }, "a full request limit says nothing about the link");
+  for (const status of [400, 401, 403, 500, 503]) assert.equal(auditOutcome(status, { message: "x" }).kind, "unavailable", `${status} is "could not be loaded", not "not found"`);
   assert.equal(auditOutcome(404, null).kind, "not_found");
   assert.equal(auditOutcome(200, { audit: { steps: [] } }).kind, "not_found", "a record with no steps cannot be drawn");
   assert.equal(entityPath({ type: "capability", entity_slug: "vat-validate" }), "/tools/vat-validate");
@@ -306,7 +307,9 @@ test("the record page shows the real execution status, not a fixed Completed", a
   const { resultLabel } = await import("../src/lib/audit-record.ts");
   const { metaDescription } = await import("../src/lib/format.ts");
   assert.deepEqual(resultLabel(true, "completed"), { text: "Completed", ok: true });
-  assert.deepEqual(resultLabel(false, "completed"), { text: "All steps completed", ok: true });
+  assert.deepEqual(resultLabel(false, "completed", { steps_recorded: 3, steps_completed: 3 }), { text: "All steps completed", ok: true });
+  assert.deepEqual(resultLabel(false, "completed", { steps_recorded: 3, steps_completed: 2 }), { text: "Partly completed: 2 of 3 steps", ok: false });
+  assert.deepEqual(resultLabel(false, "completed", { steps_recorded: null, steps_completed: null }), { text: "Step results not available", ok: false });
   assert.deepEqual(resultLabel(true, "failed"), { text: "Failed", ok: false });
   assert.equal(resultLabel(true, null).ok, false, "no status recorded claims nothing");
   const page = readFileSync(resolve(repo, "apps/web/src/scripts/audit.ts"), "utf8");

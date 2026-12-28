@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "85c9451b7f8088d4b7be627ac555e449548c791b324df0a9ab20d61fab0db570",
+      "sha256": "88cd32063c30d89268a7ea52dd7cc9cee26debc222d0c52d500344934eada15d",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -148,12 +148,11 @@
     {
       "path": ".claude/PROTOCOL.md",
       "owner_area": "claude-workflow",
-      "sha256": "17653d50954b5ee328ec81b4c62ccb9959bb0f7acaca7a74bec96737a6fd9f11",
+      "sha256": "a0a4ed22610b441f9f73018a33ed12b3ab3debc7c706f367bb33d9fc40c9f79f",
       "detected_references": [
         ".claude/BUILD.md",
         ".claude/DISPATCH.yaml",
         ".claude/RUNBOOK.md",
-        "AGENTS.md",
         "docs/strategy/2026-08-31-notion-consumer-migration-inventory.md",
         "docs/strategy/2026-10-23-way-of-working-review.md",
         "scripts/m2-closure-register-lib.mjs"
@@ -229,7 +228,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "98ebcd144721772f6ae29bdef0324aad410eb5041be3852a199722faa78509a0",
+      "sha256": "bc71e928762cd660c048da50a9b2b07739a4e3918d91aa1289abbfbb714ecd0a",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -258,7 +257,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "4944185976ac00857f41a4e03143850f48d68053da1ae1263b0cf5e3b3b4bbfa",
+      "sha256": "1bd295884716b8a34efc2869fc7e00c0335a18cd74b98ff25153b56fc08815bc",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -382,7 +381,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "128a973d22165787a3cae3aea463d3973b81d1489e3918968bf9d8816205b85e",
+      "sha256": "2e47f7820da6c69899b036904c1b8894fb1a7f585355bb32f733e5529f4d6041",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
@@ -482,6 +481,7 @@
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
+        ".agents/skills/verify/scripts/flows.mjs",
         ".claude/BUILD.md",
         ".claude/DISPATCH.yaml",
         ".claude/PROTOCOL.md",
@@ -491,9 +491,11 @@
         ".claude/commands/end-session.md",
         ".claude/hooks/handoff-session-start.mjs",
         ".claude/hooks/handoff-stop.mjs",
+        ".claude/lane.json",
         ".claude/scripts/wow-hook.mjs",
         ".claude/settings.json",
         ".claude/skills/go/SKILL.md",
+        ".claude/skills/verify/scripts/flows.mjs",
         ".codex/hooks.json",
         ".githooks/pre-commit",
         ".githooks/pre-merge-commit",

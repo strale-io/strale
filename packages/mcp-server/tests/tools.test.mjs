@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {registerStraleTools,stralePost,executeBatch,TOPUP_PAGE_URL,readPackageVersion,mentionsSignupUrl,closestSlugs,STRALE_MCP_INSTRUCTIONS} from '../dist/tools.js';
+import {registerStraleTools,maxPriceChosen,stralePost,executeBatch,TOPUP_PAGE_URL,readPackageVersion,mentionsSignupUrl,closestSlugs,STRALE_MCP_INSTRUCTIONS} from '../dist/tools.js';
 import {readFileSync} from 'node:fs';
 test('every shared tool has a title and complete safety annotations',()=>{
   const tools=[];
@@ -128,4 +128,25 @@ test('strale_web3_assurance is listed only when the endpoint is switched on, and
   const conn=list({connector:true,web3Assurance:true});
   assert.equal(JSON.parse((await conn.strale_ping.h()).content[0].text).tools_registered,Object.keys(conn).length);
   assert.doesNotMatch(off.strale_ping.c.description,/API is reachable\./);
+});
+test('a free tool with a key is never paid for under a default maximum, and its answer keeps free_calls',async t=>{
+  const handlers={};
+  const caps=[{slug:'iban-validate',name:'I',description:'i',category:'validation',price_cents:3,is_free_tier:true,input_schema:null,output_schema:null},{slug:'vat-validate',name:'V',description:'v',category:'validation',price_cents:2,is_free_tier:false,input_schema:null,output_schema:null}];
+  const sent=[];
+  const freeCalls={monthly_limit:10,used:4,remaining:6,resets_at:'2027-01-01T00:00:00.000Z'};
+  t.mock.method(globalThis,'fetch',async(_url,init)=>{sent.push(JSON.parse(init.body).max_price_cents);return Response.json({result:{transaction_id:'t',status:'completed',price_cents:0,output:{ok:true}},meta:{},free_calls:freeCalls});});
+  const run=async(options,slug,args={})=>{
+    registerStraleTools({registerTool:(name,_c,h)=>{handlers[name]=h;}},caps,[],{baseUrl:'https://example.test',apiKey:'k',maxPriceCents:200,...options});
+    return handlers.strale_execute({slug,inputs:{},...args});
+  };
+  const answer=await run({},'iban-validate');
+  await run({},'iban-validate',{max_price_cents:3});
+  await run({maxPriceCents:50,maxPriceSetByUser:true},'iban-validate');
+  await run({},'vat-validate');
+  await run({apiKey:''},'iban-validate');
+  assert.deepEqual(sent,[1,3,50,200,200]);
+  assert.match(answer.content.map(c=>c.text).join('\n'),/"free_calls":\s*\{\s*"monthly_limit":\s*10/);
+});
+test('only a STRALE_MAX_PRICE_CENTS other than the default counts as a maximum somebody chose',()=>{
+  assert.deepEqual([undefined,'',' ','200',' 200 ','50','2000'].map(v=>maxPriceChosen(v,'200')),[false,false,false,false,false,true,true]);
 });

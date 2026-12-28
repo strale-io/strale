@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("code-convert", async (input: CapabilityInput) => {
   const code = ((input.code as string) ?? (input.source_code as string) ?? (input.task as string) ?? "").trim();
@@ -23,7 +24,7 @@ registerCapability("code-convert", async (input: CapabilityInput) => {
     prompt: `Convert this code${fromLang ? ` from ${fromLang}` : ""} to ${toLang}. Use idiomatic ${toLang} patterns. Return ONLY valid JSON.
 
 Source code:
-${code.slice(0, 5000)}
+${wholeText(code, 5000, "code", "the code")}
 
 Return JSON:
 {

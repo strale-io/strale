@@ -34,7 +34,9 @@
  * `IF NOT EXISTS` / `WHERE` for idempotency, register it in `BLOCKS`
  * below, declare its run policy in `src/startup-migrations/run-policy.ts`
  * ("every_boot" unless it provably qualifies as "once"), ledger it
- * (`npm run migrations:check -- --update`), ship a
+ * (`npm run migrations:check -- --update`, then name it by hand in
+ * `known_overlaps` for each column it prints), add it to the pinned block list
+ * AND the pinned highest number in `startup-migrations.test.ts`, ship a
  * regression test that asserts both shape (the SQL
  * has the idempotency markers) and behaviour (a second invocation
  * with the same input is a no-op).
@@ -177,6 +179,7 @@ import { runMigration0191_listUsMedicalDeviceCheck } from "../startup-migrations
 import { runMigration0193_repricePepCheck } from "../startup-migrations/blocks/0193-reprice-pep-check.js";
 import { runMigration0195_recallSearchReadsACopy } from "../startup-migrations/blocks/0195-recall-search-reads-a-copy.js";
 import { runMigration0197_pauseSwedishBundles } from "../startup-migrations/blocks/0197-pause-swedish-bundles.js";
+import { runMigration0205_hrScreenNameGate } from "../startup-migrations/blocks/0205-hr-screen-name-gate.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -313,6 +316,7 @@ export * from "../startup-migrations/blocks/0191-list-us-medical-device-check.js
 export * from "../startup-migrations/blocks/0193-reprice-pep-check.js";
 export * from "../startup-migrations/blocks/0195-recall-search-reads-a-copy.js";
 export * from "../startup-migrations/blocks/0197-pause-swedish-bundles.js";
+export * from "../startup-migrations/blocks/0205-hr-screen-name-gate.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -452,6 +456,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0193_repricePepCheck,
   runMigration0195_recallSearchReadsACopy,
   runMigration0197_pauseSwedishBundles,
+  runMigration0205_hrScreenNameGate,
 ];
 
 /**

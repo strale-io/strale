@@ -10,6 +10,9 @@
 #   - slug: example-tool
 #     needs: [strale-capabilities]
 tools:
+  # Not new: its description names CPI inflation and the unemployment rate since 2026-12-25.
+  - slug: country-economic-indicators
+    needs: [strale-capabilities]
   - slug: citation-graph
     needs: [strale-capabilities]
   # Held until the founder answers its personal-data classification.

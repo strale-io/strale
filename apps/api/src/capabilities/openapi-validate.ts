@@ -1,11 +1,53 @@
-import { CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { CapabilityRefusalError, inputRefusal } from "../lib/capability-refusal.js";
+import { loadYaml, SECOND_DOCUMENT, yamlReason } from "../lib/safe-yaml.js";
+import { withinOneCall } from "../lib/time-limit.js";
+import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
-registerCapability("openapi-validate", async (input: CapabilityInput) => {
+const MAX_SPEC_BYTES = 1024 * 1024;
+/** Reading blocks every other request. Ordinary specs take 0.6 s at 1 MB; this stops the ones built to be slow. */
+const TIME_LIMIT_MS = 1_500;
+
+const METHODS = ["get", "post", "put", "patch", "delete", "options", "head", "trace"];
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+registerCapability("openapi-validate", async (input: CapabilityInput) => withinOneCall(
+  () => validate(input),
+  () => inputRefusal("'spec' must be a document that can be validated in one call.", "spec", "Send 'spec' as a smaller document, or split it by path."),
+  TIME_LIMIT_MS,
+));
+
+/** JSON, else YAML. */
+function readSpec(spec: string): Record<string, unknown> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(spec);
+  } catch {
+    // degraded-ok: text that is not JSON is read as YAML, which refuses what it cannot read.
+    try {
+      // `yaml` does not treat a lone CR as a line break.
+      parsed = loadYaml(spec.replace(/\r\n?/g, "\n"));
+    } catch (e) {
+      if (e instanceof Error && e.message === SECOND_DOCUMENT) {
+        throw inputRefusal("'spec' must be a single YAML document.", "spec", "Send 'spec' as one OpenAPI document in JSON or YAML.");
+      }
+      const prefix = "'spec' must be valid JSON or YAML. ";
+      const message = prefix + yamlReason(e);
+      // The reason quotes the document; a word in it must not read as our failure.
+      throw inputRefusal(classifyTransactionFailure(message) === "caller_input" ? message : `${prefix}The document could not be parsed.`, "spec", "Send 'spec' as one OpenAPI document in JSON or YAML.");
+    }
+  }
+  if (!isObject(parsed)) throw inputRefusal("'spec' must be an OpenAPI document, which is an object.", "spec", "Send 'spec' as one OpenAPI document in JSON or YAML.");
+  return parsed;
+}
+
+function validate(input: CapabilityInput) {
   const raw = input.spec ?? input.task ?? "";
   let spec: string;
   if (typeof raw === "string") {
-    spec = raw.trim();
+    // Not trim(): the first line's indent is part of an evenly indented YAML document.
+    spec = raw.replace(/^\uFEFF/, "").replace(/^\s*[\r\n]/, "").trimEnd();
   } else if (typeof raw === "object" && raw !== null && !Array.isArray(raw)) {
     // A caller that already parsed the spec: validate the object directly.
     spec = JSON.stringify(raw);
@@ -16,32 +58,25 @@ registerCapability("openapi-validate", async (input: CapabilityInput) => {
   }
   if (!spec) throw new Error("'spec' (OpenAPI JSON or YAML string) is required.");
 
-  // Try to parse as JSON first
-  let parsed: Record<string, unknown>;
-  try {
-    parsed = JSON.parse(spec);
-  } catch {
-    // Basic YAML parsing for key fields
-    parsed = {};
-    const lines = spec.split("\n");
-    for (const line of lines) {
-      const match = line.match(/^(\w+):\s*(.+)/);
-      if (match) parsed[match[1]] = match[2].replace(/^['"]|['"]$/g, "");
-    }
-    if (!parsed.openapi && !parsed.swagger) {
-      throw new Error("Could not parse spec as JSON or YAML. Please provide valid OpenAPI spec.");
-    }
+  const bytes = Buffer.byteLength(spec, "utf8");
+  if (bytes > MAX_SPEC_BYTES) {
+    throw inputRefusal(`'spec' must be 1 MB or less; received ${Math.ceil(bytes / 1024)} KB.`, "spec", "Send 'spec' as a smaller document, or one part of it at a time.");
   }
+  const parsed = readSpec(spec);
 
   const errors: Array<{ path: string; message: string; severity: string }> = [];
   const warnings: Array<{ path: string; message: string }> = [];
 
   // Detect version
-  const version = (parsed.openapi as string) ?? (parsed.swagger as string) ?? "unknown";
+  // YAML reads `swagger: 2.0` as the number 2, so a whole number gets its ".0" back.
+  const declared = parsed.openapi ?? parsed.swagger;
+  const version = typeof declared === "string" ? declared
+    : typeof declared === "number" ? (Number.isInteger(declared) ? declared.toFixed(1) : String(declared))
+    : "unknown";
   const isV3 = version.startsWith("3");
 
   // Check required top-level fields
-  if (!parsed.openapi && !parsed.swagger) {
+  if (version === "unknown" || version === "") {
     errors.push({ path: "/", message: "Missing 'openapi' or 'swagger' version field", severity: "error" });
   }
   if (!parsed.info) {
@@ -52,7 +87,9 @@ registerCapability("openapi-validate", async (input: CapabilityInput) => {
     if (!info.version) errors.push({ path: "/info/version", message: "Missing required 'info.version'", severity: "error" });
   }
 
-  if (!parsed.paths && isV3) {
+  // 3.1 allows a document that only holds components or webhooks.
+  const pathsOptional = version.startsWith("3.1") && Boolean(parsed.components || parsed.webhooks);
+  if (!parsed.paths && isV3 && !pathsOptional) {
     errors.push({ path: "/paths", message: "Missing 'paths' object", severity: "error" });
   }
 
@@ -65,9 +102,9 @@ registerCapability("openapi-validate", async (input: CapabilityInput) => {
     for (const [path, methods] of Object.entries(paths)) {
       if (typeof methods !== "object" || methods === null) continue;
       for (const [method, operation] of Object.entries(methods)) {
-        if (!["get", "post", "put", "patch", "delete", "options", "head"].includes(method)) continue;
+        if (!METHODS.includes(method)) continue;
         endpointCount++;
-        const op = operation as Record<string, unknown>;
+        const op = isObject(operation) ? operation : {};
 
         // Check each operation
         if (!op.responses) {
@@ -111,4 +148,4 @@ registerCapability("openapi-validate", async (input: CapabilityInput) => {
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };
-});
+}

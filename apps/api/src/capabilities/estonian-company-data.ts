@@ -10,6 +10,7 @@ import {
   readJsonWithLimit,
 } from "../lib/resource-limits.js";
 import { discardBody } from "../lib/safe-fetch.js";
+import { noteUnknownEeRole, representingRoleGroup } from "../lib/ee-register-roles.js";
 import { STRALE_USER_AGENT, asSourceBlocked, isBlockStatus, siteAccessRefusal } from "../lib/site-access.js";
 
 // Estonian company data via ariregister.rik.ee — FREE, no auth
@@ -27,21 +28,6 @@ interface LegalRepresentative {
   start_date: string | null;
 }
 
-// RIK role-code → semantic group. Forward-compat: any code not listed
-// maps to "other". Kept conservative — only the well-known governance
-// codes are explicitly tagged.
-const ROLE_GROUPS: Record<string, string> = {
-  JUHL: "management_board",
-  NOOK: "supervisory_council",
-  PROK: "procuration",
-  LIK: "liquidation",
-  PR: "management_board",
-};
-
-function deriveRoleGroup(roleCode: string): string {
-  return ROLE_GROUPS[roleCode] ?? "other";
-}
-
 function shapeName(personType: string, firstName: string | null, lastName: string | null): string {
   // For legal-entity directors (personType === "J") the business name
   // lands in last_name (upstream field `nimi_arinimi` is polymorphic).
@@ -51,9 +37,10 @@ function shapeName(personType: string, firstName: string | null, lastName: strin
 
 async function fetchLegalRepresentatives(regCode: string): Promise<{
   representatives: LegalRepresentative[];
-  lastSyncedAt: Date | null;
+  otherRoles: number;
+  oldestReadAt: Date | null;
 }> {
-  if (!regCode) return { representatives: [], lastSyncedAt: null };
+  if (!regCode) return { representatives: [], otherRoles: 0, oldestReadAt: null };
   const db = getDb();
   const rows = await db
     .select({
@@ -68,29 +55,34 @@ async function fetchLegalRepresentatives(regCode: string): Promise<{
     .from(eeDirectors)
     .where(and(eq(eeDirectors.entityRegCode, regCode), isNull(eeDirectors.endDate)));
   const reps: LegalRepresentative[] = [];
-  let maxSynced: Date | null = null;
+  let otherRoles = 0;
+  let oldestReadAt: Date | null = null;
   for (const r of rows) {
     const name = shapeName(r.personType, r.firstName, r.lastName);
     if (!name) continue;
+    if (!oldestReadAt || r.lastSyncedAt < oldestReadAt) oldestReadAt = r.lastSyncedAt;
+    const roleGroup = representingRoleGroup(r.roleCode);
+    if (!roleGroup) {
+      noteUnknownEeRole(r.roleCode, r.roleText);
+      otherRoles++;
+      continue;
+    }
     reps.push({
       type: r.personType === "J" ? "organisation" : "person",
       name,
       role: r.roleText,
       role_code: r.roleCode,
-      role_group: deriveRoleGroup(r.roleCode),
+      role_group: roleGroup,
       // Always null in practice — RIK redacts DOB upstream since Nov 2024.
       // Field kept for canonical-shape parity with NO/CZ.
       date_of_birth: null,
       start_date: r.startDate ? String(r.startDate) : null,
     });
-    if (r.lastSyncedAt && (!maxSynced || r.lastSyncedAt > maxSynced)) {
-      maxSynced = r.lastSyncedAt;
-    }
   }
-  return { representatives: reps, lastSyncedAt: maxSynced };
+  return { representatives: reps, otherRoles, oldestReadAt };
 }
 
-async function readSyncTimestamp(): Promise<Date | null> {
+async function readLastCompletedImport(): Promise<Date | null> {
   const db = getDb();
   const rows = await db
     .select({ lastSuccessAt: eeDirectorsSync.lastSuccessAt })
@@ -101,39 +93,60 @@ async function readSyncTimestamp(): Promise<Date | null> {
 }
 
 /**
- * Why `legal_representatives` holds what it holds. An empty list has two very
- * different meanings: the company has none on file, or we hold no copy of the
- * dataset at all. Only a completed ingest (`lastSyncedAt`) can tell them apart,
- * and a caller must never read our missing copy as a fact about the company.
+ * Why `legal_representatives` holds what it holds. An empty list has different
+ * meanings: the company has no entry, its entries are all in roles that do not
+ * represent it, or our copy of the file is not complete. Only a completed import
+ * can tell the first from the last, and a caller must never read our missing
+ * copy as a fact about the company.
+ *
+ * A row that a later, interrupted import did not reach stays in the answer until
+ * an import completes and removes what the file no longer has. So the date given
+ * is that of the last completed import, or, before the first one, the oldest
+ * date on which the returned company's rows were read.
  */
 export function legalRepresentativesReason(
   count: number,
-  lastSyncedAt: Date | null,
+  lastCompletedAt: Date | null,
   cacheError: string | null,
+  otherRoles = 0,
+  oldestReadAt: Date | null = null,
 ): string {
   if (cacheError) {
     return `ee_directors cache query failed (${cacheError}); tier_1 data unaffected.`;
   }
+  const importNote = lastCompletedAt
+    ? `Last cache refresh: ${lastCompletedAt.toISOString()}.`
+    : `No import of the file has completed yet${oldestReadAt ? `; these entries were read on or after ${oldestReadAt.toISOString()}` : ""}, ` +
+      "so entries may be missing or out of date.";
   if (count > 0) {
-    const syncedNote = lastSyncedAt ? ` Last cache refresh: ${lastSyncedAt.toISOString()}.` : "";
     return (
       "Legal representatives sourced from RIK Ariregister Open Data " +
       "(ettevotja_rekvisiidid__kaardile_kantud_isikud, CC BY 4.0). " +
+      "Only roles that represent the company are returned. This service does " +
+      "not return the register's rules on acting alone or jointly. " +
       "Personal ID codes (isikukood) and date of birth are redacted by RIK " +
-      "upstream since 2024-11-01 — fields kept null for canonical-shape parity." +
-      syncedNote
+      "upstream since 2024-11-01 — fields kept null for canonical-shape parity. " +
+      importNote
     );
   }
-  if (!lastSyncedAt) {
+  if (otherRoles > 0) {
     return (
-      "Legal representatives are unavailable from this service: the RIK Ariregister " +
-      "open-data file has not been loaded. An empty list here says nothing about " +
+      `The register's open-data file lists ${otherRoles} active ${otherRoles === 1 ? "entry" : "entries"} for this ` +
+      "registry code, none in a role that this service returns as representing the company. " +
+      "This does not mean that the company has no representatives; check the register directly. " +
+      importNote
+    );
+  }
+  if (!lastCompletedAt) {
+    return (
+      "Legal representatives are unavailable from this service: no import of the RIK Ariregister " +
+      "open-data file has completed. An empty list here says nothing about " +
       "whether this company has representatives; check the register directly."
     );
   }
   return (
-    "ee_directors cache returned no active representatives for this registry code " +
-    `(newly registered entity or all directors resigned). Last cache refresh: ${lastSyncedAt.toISOString()}.`
+    "The register's open-data file lists no active representative for this registry code and does not say why. " +
+    importNote
   );
 }
 
@@ -301,14 +314,18 @@ registerCapability("estonian-company-data", async (input: CapabilityInput) => {
   // ingest tick), the query returns empty and we surface that explicitly
   // via tier_2_available_reason rather than silently dropping the field.
   let legalReps: LegalRepresentative[] = [];
-  let lastSyncedAt: Date | null = null;
+  let otherRoles = 0;
+  let oldestReadAt: Date | null = null;
+  let lastCompletedAt: Date | null = null;
   let cacheError: string | null = null;
   try {
+    lastCompletedAt = await readLastCompletedImport();
     const result = await fetchLegalRepresentatives(regCodeForRef);
     legalReps = result.representatives;
-    lastSyncedAt = result.lastSyncedAt ?? (await readSyncTimestamp());
+    otherRoles = result.otherRoles;
+    oldestReadAt = result.oldestReadAt;
   } catch (err) {
-    // Cache miss / DB error is non-fatal — tier-1 data still surfaces.
+    // degraded-ok: the live register data still answers the call; the reason text names the failed officer lookup and tier_2_available is false, so the empty list is never read as "no representatives".
     cacheError = err instanceof Error ? err.message : String(err);
   }
 
@@ -329,7 +346,7 @@ registerCapability("estonian-company-data", async (input: CapabilityInput) => {
     o.legal_representatives = legalReps;
     o.total_legal_representatives = legalReps.length;
     o.tier_2_available = legalReps.length > 0;
-    o.tier_2_available_reason = legalRepresentativesReason(legalReps.length, lastSyncedAt, cacheError);
+    o.tier_2_available_reason = legalRepresentativesReason(legalReps.length, lastCompletedAt, cacheError, otherRoles, oldestReadAt);
     o.ubo_availability = "unavailable_no_registry";
     o.ubo_availability_reason = "Programmatic UBO access not currently exposed by Ariregister at v1; verification pending public-source confirmation";
   }

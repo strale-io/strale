@@ -5,6 +5,7 @@ import { withTimeLimit } from "../lib/time-limit.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("env-template-generate", async (input: CapabilityInput) => {
   const code = ((input.code as string) ?? "").trim();
@@ -32,8 +33,8 @@ registerCapability("env-template-generate", async (input: CapabilityInput) => {
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
 
   const sourceContext = code
-    ? `Source code (env vars found: ${uniqueVars.map((v) => v.name).join(", ")}):\n${code.slice(0, 6000)}`
-    : `Project description:\n${projectDescription.slice(0, 3000)}`;
+    ? `Source code (env vars found: ${uniqueVars.map((v) => v.name).join(", ")}):\n${wholeText(code, 30000, "code", "the code")}`
+    : `Project description:\n${wholeText(projectDescription, 3000, "project_description", "the description")}`;
 
   const client = createAnthropicClient({ apiKey });
   const parsed = await extractJsonWithLlm({

@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { fetchRenderedHtml } from "./lib/browserless-extract.js";
 import { toFetchUrl } from "../lib/target-input.js";
+import { HEADINGS, livePage, openTags, textOf } from "./lib/html-tags.js";
 
 registerCapability("accessibility-audit", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
@@ -12,10 +13,13 @@ registerCapability("accessibility-audit", async (input: CapabilityInput) => {
   const violations: Array<{ severity: string; rule: string; element: string; description: string; fix: string }> = [];
   const passes: string[] = [];
 
-  // 1. Image alt text
-  const imgs = html.match(/<img[^>]*>/gi) ?? [];
-  const imgsNoAlt = imgs.filter((img) => !img.match(/alt\s*=\s*["'][^"']+/i));
-  const decorativeImgs = imgs.filter((img) => img.match(/alt\s*=\s*["']\s*["']/i));
+  const live = livePage(html);
+  const tags = openTags(live, "*");
+  const named = (name: string) => tags.filter((t) => t.name === name);
+
+  // 1. Image alt text. alt="" is correct for a decorative image; only a missing alt is a violation.
+  const imgs = named("img");
+  const imgsNoAlt = imgs.filter((img) => img.attr("alt") === undefined);
   if (imgsNoAlt.length > 0) {
     violations.push({
       severity: "critical",
@@ -29,15 +33,14 @@ registerCapability("accessibility-audit", async (input: CapabilityInput) => {
   }
 
   // 2. Form labels
-  const inputs = html.match(/<input[^>]*>/gi) ?? [];
-  const textInputs = inputs.filter((i) => !i.match(/type\s*=\s*["'](hidden|submit|button|image|reset)/i));
-  const labelledIds = new Set([...html.matchAll(/for="([^"]*)"/g)].map((m) => m[1]));
+  const unlabelledTypes = new Set(["hidden", "submit", "button", "image", "reset"]);
+  const textInputs = named("input").filter((i) => !unlabelledTypes.has(i.attr("type")?.toLowerCase() ?? ""));
+  const labelledIds = new Set(named("label").map((l) => l.attr("for")));
   const inputsWithLabel = textInputs.filter((i) => {
-    const idMatch = i.match(/id\s*=\s*["']([^"']+)/i);
-    if (!idMatch) return false;
-    return labelledIds.has(idMatch[1]);
+    const id = i.attr("id");
+    return !!id && labelledIds.has(id);
   });
-  const inputsWithAria = textInputs.filter((i) => i.match(/aria-label/i));
+  const inputsWithAria = textInputs.filter((i) => i.attr("aria-label") !== undefined || i.attr("aria-labelledby") !== undefined);
   const unlabeledInputs = textInputs.length - inputsWithLabel.length - inputsWithAria.length;
   if (unlabeledInputs > 0) {
     violations.push({
@@ -52,12 +55,7 @@ registerCapability("accessibility-audit", async (input: CapabilityInput) => {
   }
 
   // 3. Heading hierarchy
-  const headings: number[] = [];
-  const headingRegex = /<h([1-6])[^>]*>/gi;
-  let hMatch: RegExpExecArray | null;
-  while ((hMatch = headingRegex.exec(html)) !== null) {
-    headings.push(Number(hMatch[1]));
-  }
+  const headings = tags.filter((t) => HEADINGS.includes(t.name)).map((t) => Number(t.name[1]));
   let headingSkips = 0;
   for (let i = 1; i < headings.length; i++) {
     if (headings[i] > headings[i - 1] + 1) headingSkips++;
@@ -95,14 +93,13 @@ registerCapability("accessibility-audit", async (input: CapabilityInput) => {
     });
   }
 
-  // 5. ARIA roles
-  const ariaRoles = html.match(/role\s*=\s*["'][^"']+/gi) ?? [];
-  const landmarks = html.match(/role\s*=\s*["'](main|navigation|banner|contentinfo|complementary|search)/gi) ?? [];
+  // 5. ARIA roles. Any element can carry one.
+  const landmarkRoles = /^(main|navigation|banner|contentinfo|complementary|search)/;
+  const landmarks = tags
+    .filter((t) => landmarkRoles.test(t.attr("role")?.toLowerCase() ?? ""));
   if (landmarks.length === 0) {
-    const hasNav = /<nav[^>]*>/i.test(html);
-    const hasMain = /<main[^>]*>/i.test(html);
-    const hasHeader = /<header[^>]*>/i.test(html);
-    const hasFooter = /<footer[^>]*>/i.test(html);
+    const hasNav = named("nav").length > 0;
+    const hasMain = named("main").length > 0;
     if (!hasNav && !hasMain) {
       violations.push({
         severity: "low",
@@ -119,9 +116,7 @@ registerCapability("accessibility-audit", async (input: CapabilityInput) => {
   }
 
   // 6. Link text quality
-  const linkTexts = (html.match(/<a[^>]*>([\s\S]*?)<\/a>/gi) ?? [])
-    .map((a) => a.replace(/<[^>]+>/g, "").trim().toLowerCase())
-    .filter(Boolean);
+  const linkTexts = openTags(live, "a").map((a) => textOf(a.inner()).toLowerCase()).filter(Boolean);
   const badLinkTexts = linkTexts.filter((t) =>
     ["click here", "here", "read more", "more", "link", "this"].includes(t),
   );
@@ -138,7 +133,7 @@ registerCapability("accessibility-audit", async (input: CapabilityInput) => {
   }
 
   // 7. Language attribute
-  const hasLang = /<html[^>]*lang\s*=\s*["'][^"']+/i.test(html);
+  const hasLang = named("html").some((t) => t.attr("lang"));
   if (!hasLang) {
     violations.push({
       severity: "medium",
@@ -152,7 +147,7 @@ registerCapability("accessibility-audit", async (input: CapabilityInput) => {
   }
 
   // 8. Viewport / mobile
-  const hasViewport = /name\s*=\s*["']viewport["']/i.test(html);
+  const hasViewport = named("meta").some((t) => t.attr("name")?.toLowerCase() === "viewport");
   if (!hasViewport) {
     violations.push({
       severity: "low",

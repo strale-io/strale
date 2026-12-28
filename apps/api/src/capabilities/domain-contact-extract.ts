@@ -10,6 +10,7 @@ import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js"
 import { ROLE_PREFIXES } from "./email-validate.js";
 import { straleCapabilityUserAgent } from "../lib/user-agent.js";
 import { toFetchUrl } from "../lib/target-input.js";
+import { livePage, openTags, textOf, type HtmlTag } from "./lib/html-tags.js";
 
 /**
  * Domain Contact Extract — organisation-level public contact channels.
@@ -144,6 +145,27 @@ export function decodeJsonUnicodeEscapes(s: string): string {
   });
 }
 
+/** Every page is read by itself: one cut short inside a script must not hide the next. */
+function pageTags(pages: string[]): HtmlTag[] {
+  return pages.flatMap((html) => openTags(livePage(html), "*"));
+}
+
+/** The value of an itemprop element: its content attribute, or else its text. */
+function itemValues(tags: HtmlTag[], property: string): string[] {
+  return tags
+    .filter((tag) => tag.attr("itemprop")?.toLowerCase() === property.toLowerCase())
+    .flatMap((tag) => (tag.attr("content") ?? tag.following()).trim() || []);
+}
+
+function percentDecoded(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    // degraded-ok: not a fetch; a tel: link with a broken escape is read as written.
+    return value;
+  }
+}
+
 /**
  * Phone-number extraction from AUTHORITATIVE MARKUP ONLY.
  *
@@ -152,12 +174,15 @@ export function decodeJsonUnicodeEscapes(s: string): string {
  * JSON-LD or microdata. There is no free-text fallback — see the long note
  * inside the function for why one cannot work here.
  */
-export function extractPhones(html: string): string[] {
+export function extractPhones(...pages: string[]): string[] {
   const results: string[] = [];
   const seen = new Set<string>();
+  const tags = pageTags(pages);
 
-  for (const m of html.matchAll(/href=["']tel:([^"']+)["']/gi)) {
-    const num = decodeURIComponent(m[1]).trim();
+  for (const tag of tags) {
+    const href = tag.attr("href");
+    if (!href || !/^tel:/i.test(href)) continue;
+    const num = percentDecoded(href.slice(4)).trim();
     const digits = num.replace(/[^\d]/g, "");
     if (digits.length < 7 || digits.length > 15) continue;
     if (seen.has(num)) continue;
@@ -167,7 +192,7 @@ export function extractPhones(html: string): string[] {
   // Second authoritative source: schema.org `telephone`, in JSON-LD or
   // microdata. Like a tel: link, this is the site author explicitly declaring
   // "this string is a phone number" — not us inferring it from shape.
-  for (const num of extractSchemaTelephones(html)) {
+  for (const num of extractSchemaTelephones(pages.join("\n"), tags)) {
     const digits = num.replace(/[^\d]/g, "");
     if (digits.length < 7 || digits.length > 15) continue;
     if (seen.has(num)) continue;
@@ -206,7 +231,7 @@ export function extractPhones(html: string): string[] {
  * Pull `telephone` values out of schema.org markup — JSON-LD blocks first,
  * then microdata attributes. Mirrors extractPostalAddress's approach.
  */
-function extractSchemaTelephones(html: string): string[] {
+function extractSchemaTelephones(html: string, tags: HtmlTag[]): string[] {
   const found: string[] = [];
 
   const jsonLdBlocks = html.matchAll(
@@ -220,17 +245,7 @@ function extractSchemaTelephones(html: string): string[] {
     }
   }
 
-  for (const m of html.matchAll(/itemprop=["']telephone["'][^>]*>([^<]+)</gi)) {
-    const v = m[1]?.trim();
-    if (v) found.push(v);
-  }
-  // Also the attribute form: <meta itemprop="telephone" content="...">
-  for (const m of html.matchAll(
-    /itemprop=["']telephone["'][^>]*content=["']([^"']+)["']/gi,
-  )) {
-    const v = m[1]?.trim();
-    if (v) found.push(v);
-  }
+  found.push(...itemValues(tags, "telephone"));
 
   return found;
 }
@@ -282,7 +297,8 @@ function findPostalAddressNode(node: unknown, depth = 0): string | null {
 }
 
 /** Best-effort postal address: JSON-LD PostalAddress first, then schema.org itemprop microdata. */
-function extractPostalAddress(html: string): string | null {
+function extractPostalAddress(...pages: string[]): string | null {
+  const html = pages.join("\n");
   const jsonLdBlocks = html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
   for (const block of jsonLdBlocks) {
     try {
@@ -294,11 +310,9 @@ function extractPostalAddress(html: string): string | null {
     }
   }
 
-  const street = html.match(/itemprop=["']streetAddress["'][^>]*>([^<]+)</i)?.[1]?.trim();
-  const locality = html.match(/itemprop=["']addressLocality["'][^>]*>([^<]+)</i)?.[1]?.trim();
-  const postal = html.match(/itemprop=["']postalCode["'][^>]*>([^<]+)</i)?.[1]?.trim();
-  const country = html.match(/itemprop=["']addressCountry["'][^>]*>([^<]+)</i)?.[1]?.trim();
-  const microdataParts = [street, locality, postal, country].filter((v): v is string => !!v && v.length > 0);
+  const tags = pageTags(pages);
+  const microdataParts = ["streetAddress", "addressLocality", "postalCode", "addressCountry"]
+    .flatMap((property) => itemValues(tags, property).slice(0, 1));
   if (microdataParts.length > 0) return microdataParts.join(", ");
 
   return null;
@@ -448,11 +462,10 @@ registerCapability("domain-contact-extract", async (input: CapabilityInput) => {
   // Locate at most one contact-page link and follow it (cap: 2 requests total).
   let contactPageUrl: string | null = null;
   let contactHtml = "";
-  const linkMatches = homepageHtml.matchAll(/<a\s[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi);
-  for (const m of linkMatches) {
-    const href = m[1];
-    const linkText = (m[2] ?? "").replace(/<[^>]+>/g, "");
-    if (!CONTACT_LINK_RE.test(href) && !CONTACT_LINK_RE.test(linkText)) continue;
+  for (const tag of openTags(livePage(homepageHtml), "a")) {
+    const href = tag.attr("href");
+    if (!href) continue;
+    if (!CONTACT_LINK_RE.test(href) && !CONTACT_LINK_RE.test(textOf(tag.inner()))) continue;
     try {
       const resolved = new URL(href, homepageUrl);
       if (resolved.hostname.replace(/^www\./i, "").toLowerCase() !== hostname) continue; // same-host only
@@ -494,7 +507,7 @@ registerCapability("domain-contact-extract", async (input: CapabilityInput) => {
     }
   }
 
-  const phones = extractPhones(combinedHtml);
+  const phones = extractPhones(homepageHtml, contactHtml);
 
   const socialLinks: Record<string, string> = {};
   for (const [platform, re] of Object.entries(SOCIAL_PATTERNS)) {
@@ -502,7 +515,7 @@ registerCapability("domain-contact-extract", async (input: CapabilityInput) => {
     if (match) socialLinks[platform] = match[0].replace(/["'<>)]+$/, "");
   }
 
-  const postalAddress = extractPostalAddress(combinedHtml);
+  const postalAddress = extractPostalAddress(homepageHtml, contactHtml);
 
   return {
     output: {

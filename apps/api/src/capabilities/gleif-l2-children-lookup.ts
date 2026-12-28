@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { findLeiByName, gleifFetch, sentLei } from "./lib/gleif.js";
 
 /**
  * GLEIF Level 2 (Who Owns Whom) — children lookup.
@@ -14,22 +15,12 @@ import { registerCapability, type CapabilityInput } from "./index.js";
  * direct or ultimate parent.
  */
 
-const GLEIF_API = "https://api.gleif.org/api/v1";
-const LEI_RE = /^[A-Z0-9]{20}$/;
-
 type ChildInfo = {
   lei: string;
   legal_name: string;
   jurisdiction: string | null;
   country: string | null;
 };
-
-async function gleifFetch(path: string): Promise<Response> {
-  return fetch(`${GLEIF_API}${path}`, {
-    headers: { Accept: "application/vnd.api+json" },
-    signal: AbortSignal.timeout(10000),
-  });
-}
 
 async function lookupByLei(lei: string): Promise<{ lei: string; legal_name: string; jurisdiction: string | null }> {
   const res = await gleifFetch(`/lei-records/${lei}`);
@@ -44,18 +35,6 @@ async function lookupByLei(lei: string): Promise<{ lei: string; legal_name: stri
   };
 }
 
-async function searchByName(name: string, jurisdiction?: string): Promise<string> {
-  let url = `/lei-records?filter[entity.legalName]=${encodeURIComponent(name)}&page[size]=5`;
-  if (jurisdiction) url += `&filter[entity.legalAddress.country]=${encodeURIComponent(jurisdiction)}`;
-  const res = await gleifFetch(url);
-  if (!res.ok) throw new Error(`GLEIF search returned HTTP ${res.status}`);
-  const data = (await res.json()) as any;
-  const records: any[] = data?.data ?? [];
-  if (records.length === 0) throw new Error(`No LEI found matching "${name}".`);
-  const active = records.find((r) => r?.attributes?.entity?.status === "ACTIVE");
-  return (active ?? records[0])?.attributes?.lei;
-}
-
 function mapChild(record: any): ChildInfo {
   const entity = record?.attributes?.entity ?? {};
   return {
@@ -67,7 +46,7 @@ function mapChild(record: any): ChildInfo {
 }
 
 registerCapability("gleif-l2-children-lookup", async (input: CapabilityInput) => {
-  const leiInput = (input.lei as string)?.trim().toUpperCase() ?? "";
+  const leiInput = sentLei(input.lei);
   const companyName = (input.company_name as string)?.trim() ?? "";
   const jurisdiction = (input.jurisdiction as string)?.trim().toUpperCase() ?? undefined;
   const level = ((input.level as string) ?? "direct").trim().toLowerCase();
@@ -81,7 +60,7 @@ registerCapability("gleif-l2-children-lookup", async (input: CapabilityInput) =>
     throw new Error(`Invalid level: "${level}". Must be "direct" or "ultimate".`);
   }
 
-  const lei = LEI_RE.test(leiInput) ? leiInput : await searchByName(companyName, jurisdiction);
+  const lei = leiInput || await findLeiByName(companyName, jurisdiction);
 
   // Fetch entity record + first page of children
   const [entity, childrenRes] = await Promise.all([

@@ -22,13 +22,20 @@ const LIST_FRESH_MS = 60_000;
 const LIST_MAX_AGE_MS = 120_000;
 const LIST_REBUILD_DEADLINE_MS = 35_000;
 
+// last_customer_call_at reads every completed transaction, by far the slowest
+// part of a rebuild, so its result is kept longer than the list itself.
+const LAST_CALL_MAX_AGE_MS = 10 * 60_000;
+
 type CapabilityList = Awaited<ReturnType<typeof loadCapabilityList>>;
 let keptList: { list: CapabilityList; asOf: number } | null = null;
 let listRebuild: Promise<CapabilityList> | null = null;
+type LastCalls = Map<string, Date | string>;
+let keptLastCalls: { byCapId: LastCalls; asOf: number } | null = null;
 
 export function __resetCapabilityListCacheForTests(): void {
   keptList = null;
   listRebuild = null;
+  keptLastCalls = null;
 }
 
 function rebuildCapabilityList(): Promise<CapabilityList> {
@@ -98,32 +105,7 @@ async function loadCapabilityList() {
       ),
     );
 
-  // Phase A0c.1.v3: batch-fetch last_customer_call_at per capability via a
-  // single GROUP BY query. Same filter convention as the detail handler
-  // (lib/daily-digest/fetch-platform.ts:20-24): exclude transactions of
-  // Strale's own accounts (lib/internal-accounts.ts), the test runner's
-  // included. Customer paths set user_id = real_user or NULL (free-tier).
-  //
-  // This reads every completed transaction: the index on
-  // (capability_id, created_at) does not cover the status and user_id filters.
-  const lccRows = await db.execute(sql`
-    SELECT t.capability_id, MAX(t.created_at) AS last_customer_call_at
-      FROM transactions t
-     WHERE t.status = 'completed'
-       AND (t.user_id IS NULL OR t.user_id NOT IN (
-         SELECT id FROM users WHERE ${internalAccountEmailExclusionSql()}
-       ))
-     GROUP BY t.capability_id
-  `);
-  const lccResultRows = Array.isArray(lccRows)
-    ? lccRows
-    : (lccRows as { rows?: unknown[] })?.rows ?? [];
-  const lccByCapId = new Map<string, Date | string>();
-  for (const row of lccResultRows as Array<{ capability_id?: string; last_customer_call_at?: Date | string | null }>) {
-    if (row.capability_id && row.last_customer_call_at != null) {
-      lccByCapId.set(row.capability_id, row.last_customer_call_at);
-    }
-  }
+  const lccByCapId = await lastCustomerCalls();
 
   return rows.map((r) => ({
     slug: r.slug,
@@ -143,6 +125,58 @@ async function loadCapabilityList() {
     cost_class: r.cost_class,
     last_customer_call_at: lccByCapId.get(r.id) ?? null,
   }));
+}
+
+// Phase A0c.1.v3: batch-fetch last_customer_call_at per capability via a
+// single GROUP BY query. Same filter convention as the detail handler
+// (lib/daily-digest/fetch-platform.ts:20-24): exclude transactions of
+// Strale's own accounts (lib/internal-accounts.ts), the test runner's
+// included. Customer paths set user_id = real_user or NULL (free-tier).
+//
+// This reads every completed transaction: the index on
+// (capability_id, created_at) does not cover the status and user_id filters.
+// The result is therefore reused for LAST_CALL_MAX_AGE_MS. A failed refresh
+// falls back to the previous result and the next rebuild tries again.
+async function lastCustomerCalls(): Promise<LastCalls> {
+  const asOf = Date.now();
+  if (keptLastCalls && asOf - keptLastCalls.asOf < LAST_CALL_MAX_AGE_MS) {
+    return keptLastCalls.byCapId;
+  }
+  let byCapId: LastCalls;
+  try {
+    byCapId = await queryLastCustomerCalls();
+  } catch (err) {
+    if (!keptLastCalls) throw err;
+    logError("capability-last-call-refresh-failed", err);
+    return keptLastCalls.byCapId;
+  }
+  // A rebuild given up at its deadline keeps running and can answer after a
+  // newer one, so an older result never replaces a newer one.
+  if (!keptLastCalls || asOf >= keptLastCalls.asOf) keptLastCalls = { byCapId, asOf };
+  return byCapId;
+}
+
+async function queryLastCustomerCalls(): Promise<LastCalls> {
+  const db = getDb();
+  const lccRows = await db.execute(sql`
+    SELECT t.capability_id, MAX(t.created_at) AS last_customer_call_at
+      FROM transactions t
+     WHERE t.status = 'completed'
+       AND (t.user_id IS NULL OR t.user_id NOT IN (
+         SELECT id FROM users WHERE ${internalAccountEmailExclusionSql()}
+       ))
+     GROUP BY t.capability_id
+  `);
+  const lccResultRows = Array.isArray(lccRows)
+    ? lccRows
+    : (lccRows as { rows?: unknown[] })?.rows ?? [];
+  const byCapId: LastCalls = new Map();
+  for (const row of lccResultRows as Array<{ capability_id?: string; last_customer_call_at?: Date | string | null }>) {
+    if (row.capability_id && row.last_customer_call_at != null) {
+      byCapId.set(row.capability_id, row.last_customer_call_at);
+    }
+  }
+  return byCapId;
 }
 
 // GET /v1/capabilities — List available capabilities

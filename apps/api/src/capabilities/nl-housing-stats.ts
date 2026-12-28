@@ -1,5 +1,6 @@
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { cbsMember, cbsRegionFilter, readCbsRows } from "./lib/cbs-opendata.js";
 
 /**
  * Dutch housing stock statistics via CBS OpenData.
@@ -51,7 +52,7 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
     );
   }
 
-  const resolvedCode = gmCode || CITY_TO_GM[city];
+  const resolvedCode = gmCode || (Object.hasOwn(CITY_TO_GM, city) ? CITY_TO_GM[city] : "");
   if (!resolvedCode) {
     throw new Error(
       `Municipality '${city}' not found. Try using the CBS municipality code (e.g. 'GM0363' for Amsterdam).`,
@@ -59,47 +60,34 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
   }
 
   // Fetch average sale prices by region from CBS dataset 83625NED
-  const filter = encodeURIComponent(`startswith(RegioS,'${resolvedCode}')`);
-  const [priceResp, stockResp] = await Promise.all([
-    fetch(
-      `https://opendata.cbs.nl/ODataApi/OData/83625NED/TypedDataSet?$filter=${filter}&$top=20&$format=json`,
-      { signal: AbortSignal.timeout(10000) },
-    ),
-    fetch(
-      `https://opendata.cbs.nl/ODataApi/OData/82900NED/TypedDataSet?$filter=${filter}&$top=10&$format=json`,
-      { signal: AbortSignal.timeout(10000) },
-    ),
-  ]);
-
-  // A CBS leg that answered non-2xx is "unavailable", not "empty": the call is
+  const filter = cbsRegionFilter(resolvedCode);
+  // A CBS leg that could not be read is "unavailable", not "empty": the call is
   // still billed when the other leg has data, so the output must say which half
   // is missing (same `*_unavailable` marker as citation-graph).
-  const salePricesUnavailable = !priceResp.ok;
-  const housingStockUnavailable = !stockResp.ok;
-  let salePrices: Array<Record<string, unknown>> = [];
-  if (priceResp.ok) {
-    const data = (await priceResp.json()) as Record<string, unknown>;
-    salePrices = ((data.value ?? []) as Array<Record<string, unknown>>)
-      .sort((a, b) => String(b.Perioden ?? "").localeCompare(String(a.Perioden ?? "")))
-      .slice(0, 5);
-  }
+  const leg = (table: string) =>
+    readCbsRows(table, { filter, timeoutMs: 10000 }).catch((err: unknown) => {
+      // degraded-ok: an unreadable leg is named by its *_unavailable marker, and with no rows from the other leg the call throws.
+      if (err instanceof UpstreamUnavailableError) return err;
+      throw err;
+    });
+  const [prices, stock] = await Promise.all([leg("83625NED"), leg("82900NED")]);
 
-  let housingStock: Array<Record<string, unknown>> = [];
-  if (stockResp.ok) {
-    const data = (await stockResp.json()) as Record<string, unknown>;
-    housingStock = ((data.value ?? []) as Array<Record<string, unknown>>)
-      .sort((a, b) => String(b.Perioden ?? "").localeCompare(String(a.Perioden ?? "")))
-      .slice(0, 3);
-  }
+  const salePricesUnavailable = prices instanceof UpstreamUnavailableError;
+  const housingStockUnavailable = stock instanceof UpstreamUnavailableError;
+  const salePrices = prices instanceof UpstreamUnavailableError ? [] : prices.filter((r) => r.GemiddeldeVerkoopprijs_1 != null).slice(0, 5);
+  const housingStock = stock instanceof UpstreamUnavailableError ? []
+    // Occupied and empty homes together; the table also has a series for each.
+    : cbsMember(stock, "StatusVanBewoning", "T001235").filter((r) => r.TotaleWoningvoorraad_1 != null).slice(0, 3);
 
   if (salePrices.length === 0 && housingStock.length === 0) {
     // A leg that answered non-2xx is an upstream failure, not "no data": never
     // present it as a negative answer (unbilled, retryable, breaker-visible).
-    if (salePricesUnavailable || housingStockUnavailable) {
+    const failed = [prices, stock].find((r) => r instanceof UpstreamUnavailableError);
+    if (failed) {
       throw new UpstreamUnavailableError(
         "CBS OpenData",
-        `no usable answer for municipality '${resolvedCode}' (price leg HTTP ${priceResp.status}, stock leg HTTP ${stockResp.status}).`,
-        { code: `HTTP ${salePricesUnavailable ? priceResp.status : stockResp.status}` },
+        `no usable answer for municipality '${resolvedCode}'.`,
+        { code: failed.code, retryable: failed.retryable, cause: failed },
       );
     }
     throw new Error(`No housing data found for municipality '${resolvedCode}'.`);
@@ -108,13 +96,11 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
   // Parse sale price data
   const parseYear = (p: unknown): number => parseInt(String(p).slice(0, 4), 10);
 
-  const priceHistory = salePrices
-    .filter((r) => r.GemiddeldeVerkoopprijs_1 != null)
-    .map((r) => ({
-      year: parseYear(r.Perioden),
-      average_sale_price_eur: Number(r.GemiddeldeVerkoopprijs_1),
-      homes_sold: r.AantalVerkopen_2 != null ? Number(r.AantalVerkopen_2) : null,
-    }));
+  const priceHistory = salePrices.map((r) => ({
+    year: parseYear(r.Perioden),
+    average_sale_price_eur: Number(r.GemiddeldeVerkoopprijs_1),
+    homes_sold: r.AantalVerkopen_2 != null ? Number(r.AantalVerkopen_2) : null,
+  }));
 
   // Parse housing stock data
   const stockData = housingStock.length > 0 ? housingStock[0] : null;
@@ -132,9 +118,9 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
       housing_stock: stockData
         ? {
             year: parseYear(stockData.Perioden),
-            total_dwellings: stockData.Woningvoorraad_1 != null ? Number(stockData.Woningvoorraad_1) : null,
+            total_dwellings: stockData.TotaleWoningvoorraad_1 != null ? Number(stockData.TotaleWoningvoorraad_1) : null,
             owner_occupied: stockData.Koopwoningen_2 != null ? Number(stockData.Koopwoningen_2) : null,
-            rental: stockData.Huurwoningen_3 != null ? Number(stockData.Huurwoningen_3) : null,
+            rental: stockData.TotaalHuurwoningen_3 != null ? Number(stockData.TotaalHuurwoningen_3) : null,
           }
         : null,
       sale_prices_unavailable: salePricesUnavailable,

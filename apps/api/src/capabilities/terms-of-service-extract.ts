@@ -10,6 +10,7 @@ import {
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { toFetchUrl } from "../lib/target-input.js";
+import { policyLinks } from "./lib/policy-links.js";
 
 // ─── Terms of Service extraction — Browserless + Claude ──────────────────────
 
@@ -23,6 +24,13 @@ const TOS_PATHS = [
   "/legal/tos",
 ];
 
+// "tos" and "legal" only as whole words ("photos", "custos"); "terms" also at
+// either end of one ("termsconditions", "generalterms"), but not in "midterms".
+const TERMS_WORD = /^(?:tos|legal(?:es|notice)?|mentionslegales)$|^terms|(?<!mid)terms$/;
+// "For legal teams" is not a link to the terms; "Legal" and "Legal notice" are.
+const LEGAL_ASIDE = /^(?!legal(?: \w+)?$)(?!.*(?:terms|\btos\b)).*\blegal\b/i;
+const hasTermsWord = (value: string) => value.toLowerCase().split(/[^\p{L}\p{N}]+/u).some((word) => TERMS_WORD.test(word));
+
 /** Try to find a ToS page by checking common paths and scanning the page for links. */
 async function findTosPage(baseUrl: string): Promise<{ url: string; text: string }> {
   const parsedUrl = new URL(baseUrl);
@@ -32,23 +40,14 @@ async function findTosPage(baseUrl: string): Promise<{ url: string; text: string
   const mainHtml = await fetchRenderedHtml(baseUrl);
   const mainText = htmlToText(mainHtml);
 
-  // Look for links to terms pages in the HTML
-  const linkRegex = /<a[^>]*href=["']([^"']*(?:terms|tos|legal)[^"']*)["'][^>]*>/gi;
-  const foundLinks: string[] = [];
-  let match: RegExpExecArray | null;
-  while ((match = linkRegex.exec(mainHtml)) !== null) {
-    foundLinks.push(match[1]);
-  }
+  // Links whose address names terms; only without any, short link texts (a
+  // sentence that mentions terms is usually about something else).
+  const [foundLinks = []] = policyLinks(mainHtml, baseUrl,
+    (where) => hasTermsWord(where),
+    (_where, text) => text.length <= 40 && hasTermsWord(text) && !LEGAL_ASIDE.test(text));
 
   // Try found links first (most likely to be the actual ToS page)
-  for (const link of foundLinks) {
-    let fullUrl: string;
-    try {
-      fullUrl = link.startsWith("http") ? link : new URL(link, origin).href;
-    } catch {
-      continue;
-    }
-
+  for (const fullUrl of foundLinks) {
     // Skip if same as base URL
     if (fullUrl === baseUrl) continue;
 

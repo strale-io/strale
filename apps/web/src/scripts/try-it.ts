@@ -1,6 +1,7 @@
 // "Try it" for free tools: sends the visitor's inputs to POST /v1/do with no key
-// and shows the answer. The API accepts browser calls from strale.dev only, so on
-// any other origin this reports that plainly instead of failing silently.
+// and shows the answer. The API accepts browser calls only from
+// the origins in ALLOWED_ORIGINS (apps/api/src/app.ts), so on any other origin this
+// reports that plainly instead of failing silently.
 import { track } from "./analytics";
 const form = document.querySelector<HTMLFormElement>("[data-try]");
 if (form) {

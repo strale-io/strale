@@ -95,6 +95,8 @@ output_field_reliability:
   valid: guaranteed
   errors: guaranteed
   error_count: guaranteed
+  # Only given when there are more than 200 errors.
+  errors_note: rare
 limitations:
   - title: Only JSON Schema Draft-07 is supported
     text: Validates against JSON Schema Draft-07 — newer drafts (2019-09, 2020-12) may have features not fully supported

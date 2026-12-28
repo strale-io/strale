@@ -5,7 +5,7 @@ name: CI
 # A pull request whose every changed file (against the PR's base) falls
 # under docs/**, archive/**, handoff/**, or one of the root pointer files
 # (CLAUDE.md, AGENTS.md, WORKTREES.md, README.md, top-level *.md) changes no
-# code the `gates` job's CODE steps or the `integration-db` job could ever
+# code the `gates` job's CODE steps or the `db-tests` job could ever
 # disagree with. Those M2-closure-style batches were paying the full ~10
 # minute apps/api suite plus the ephemeral-Postgres integration lane for
 # zero code change.
@@ -31,7 +31,7 @@ name: CI
 # `check` keeps its name so branch protection's required-check list does not
 # need to change. It passes only when `gates`, `api-tests` and
 # `image-boot-smoke` do. In `gates` only individual steps are skipped;
-# `api-tests` and `integration-db` are gated at the job level, since every one
+# `api-tests` and `db-tests` are gated at the job level, since every one
 # of their steps is CODE.
 #
 # One exception: a push to `main` whose exact commit already passed this
@@ -68,7 +68,7 @@ jobs:
   # ─── Change classification ──────────────────────────────────────────────
   #
   # Computes docs_only once so both `check`'s CODE steps and the whole
-  # `integration-db` job can gate on the same verdict. fetch-depth 0 is
+  # `db-tests` job can gate on the same verdict. fetch-depth 0 is
   # required to resolve the merge-base with the PR's base branch.
   classify:
     runs-on: ubuntu-latest
@@ -233,10 +233,18 @@ jobs:
   #
   # Entirely CODE (schema materialisation, migrations, an integration test
   # suite) — gated at the job level on the documentation-only fast path.
-  integration-db:
+  #
+  # Two shards, each with a database of its own; `integration-db` below is the
+  # check branch protection requires.
+  db-tests:
     needs: classify
     if: needs.classify.outputs.docs_only == 'false' && needs.classify.outputs.tested_in_queue != 'true'
     runs-on: ubuntu-latest
+    strategy:
+      # One run reports every failing suite, as the unsplit lane did.
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     services:
       postgres:
         image: postgres:16
@@ -336,7 +344,7 @@ jobs:
         working-directory: apps/api
         env:
           STRALE_REQUIRE_INTEGRATION_DB: "1"
-        run: npx vitest run --no-file-parallelism integration.test.ts
+        run: npx vitest run --no-file-parallelism integration.test.ts --shard=${{ matrix.shard }}/2
 
   image-boot-smoke:
     needs: classify
@@ -459,6 +467,33 @@ jobs:
           docker logs strale-boot-smoke || true
           docker rm -f strale-boot-smoke || true
           docker network rm boot-smoke || true
+
+  # Branch protection requires `integration-db` by name. Like `check`, it does
+  # no work of its own: it passes only when every shard of `db-tests` passed, or
+  # was skipped because the change is documentation only.
+  integration-db:
+    needs: [classify, db-tests]
+    # !cancelled(), so a failed shard fails this check instead of skipping it: a
+    # skipped required check counts as passed.
+    if: ${{ !cancelled() && needs.classify.outputs.tested_in_queue != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every database shard
+        env:
+          CLASSIFY_RESULT: ${{ needs.classify.result }}
+          DOCS_ONLY: ${{ needs.classify.outputs.docs_only }}
+          DB_TESTS_RESULT: ${{ needs.db-tests.result }}
+        run: |
+          set -euo pipefail
+          if [[ "$CLASSIFY_RESULT" != success ]]; then
+            echo "::error::CLASSIFY did not succeed ($CLASSIFY_RESULT)"
+            exit 1
+          fi
+          if [[ "$DB_TESTS_RESULT" != success && ! ( "$DB_TESTS_RESULT" == skipped && "$DOCS_ONLY" == true ) ]]; then
+            echo "::error::DB_TESTS did not succeed ($DB_TESTS_RESULT)"
+            exit 1
+          fi
 
   # ─── Static gates and registers ─────────────────────────────────────────
   gates:

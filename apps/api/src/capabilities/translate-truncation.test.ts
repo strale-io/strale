@@ -9,8 +9,8 @@
  * AND the over-capture bug lib/llm-json.ts's docstring warns about (the
  * regex runs to the LAST `}` in the string). translate accepts unbounded
  * input text (no length cap in the executor), so a long source text can
- * plausibly produce a long-enough translation to exceed the 2000-token
- * output budget.
+ * plausibly produce a long-enough translation to exceed the output
+ * budget (2000 tokens then, 4000 since 2026-12-27).
  *
  * Mocking pattern follows web-extract-truncation.test.ts: mock
  * @anthropic-ai/sdk directly (translate makes no other network calls).
@@ -26,6 +26,8 @@ vi.mock("@anthropic-ai/sdk", () => ({
   },
 }));
 
+import { setCostDeadline, withCallCost } from "../lib/call-cost.js";
+import { defaultTimeoutSeconds, x402CallBudgetMs } from "../lib/do/timeout.js";
 import { getDirectExecutor } from "./index.js";
 import "./translate.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
@@ -43,7 +45,7 @@ describe("translate output-truncation handling", () => {
 
   const exec = () => getDirectExecutor("translate")!;
 
-  it("requests a 2000 max_tokens budget", async () => {
+  it("requests a 4000 max_tokens budget", async () => {
     messagesCreate.mockResolvedValueOnce({
       stop_reason: "end_turn",
       content: [{ type: "text", text: '{"translated_text":"hej","source_language":"English","target_language":"Swedish","confidence":"high"}' }],
@@ -52,9 +54,30 @@ describe("translate output-truncation handling", () => {
     await exec()({ text: "hello", target_language: "Swedish" });
 
     expect(messagesCreate).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ max_tokens: 2000 }),
+      expect.objectContaining({ max_tokens: 4000 }),
       expect.objectContaining({ maxRetries: 0, timeout: expect.any(Number) }),
     );
+  });
+
+  it("the model request gets the whole budget of the call, not the client's 30 seconds", async () => {
+    messagesCreate.mockResolvedValue({
+      stop_reason: "end_turn",
+      content: [{ type: "text", text: '{"translated_text":"hej"}' }],
+    });
+    const requestTimeout = () => (messagesCreate.mock.calls.at(-1)![1] as { timeout: number }).timeout;
+
+    // No deadline: the tool's own limit. A deadline: what is left of it.
+    await exec()({ text: "hello", target_language: "Swedish" });
+    expect(requestTimeout()).toBe(50_000);
+    await withCallCost(async () => {
+      setCostDeadline(20_000);
+      await exec()({ text: "hello", target_language: "Swedish" });
+    });
+    expect(requestTimeout()).toBeLessThanOrEqual(20_000);
+
+    // Both rails give the call that long; on x402 the retry shares it.
+    expect(defaultTimeoutSeconds("translate")).toBe(50);
+    expect(x402CallBudgetMs("translate")).toBe(50_000);
   });
 
   it("throws the truncation refusal (not a parse error) when stop_reason is max_tokens — the bug case", async () => {
