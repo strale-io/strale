@@ -44,13 +44,13 @@ export const OFFICER_LIST_FIELD: Record<string, string> = {
  * declare the flat figure their rows were seeded with.
  */
 const OFFICER_BUNDLE_COMPONENT_SUM: Record<string, number> = {
-  no: 166,
-  uk: 163,
-  at: 161,
-  es: 161,
-  de: 176,
-  fr: 166,
-  gr: 161,
+  no: 131,
+  uk: 128,
+  at: 126,
+  es: 126,
+  de: 141,
+  fr: 131,
+  gr: 126,
 };
 
 /** The PEP clause of KYB Complete copy: who is actually screened. */

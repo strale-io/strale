@@ -1,6 +1,6 @@
 /**
  * What a caller is quoted for officer-pep-screen, read from a database with the
- * real schema before and after startup block 0194: the wallet quote (POST /v1/do
+ * real schema before and after startup blocks 0194 and 0207: the wallet quote (POST /v1/do
  * with dry_run) and the x402 challenge (POST /x402/v2/officer-pep-screen). The
  * tool is not on sale over x402 today; this pins that the challenge would follow
  * the same column once it is.
@@ -15,6 +15,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import * as schema from "../db/schema.js";
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
 import { runMigration0194_repriceOfficerPepScreen } from "../startup-migrations/blocks/0194-reprice-officer-pep-screen.js";
+import { runMigration0207_officerPepScreenPriceBack } from "../startup-migrations/blocks/0207-officer-pep-screen-price-back.js";
 import { realSchemaDb, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
 
 const state = vi.hoisted(() => ({ db: null as unknown }));
@@ -80,15 +81,15 @@ const x402Amount = async () => {
 };
 
 const applyBlock = () => runMigration0194_repriceOfficerPepScreen(recordingExecutor(pg).tx);
+const applyWayBack = () => runMigration0207_officerPepScreenPriceBack(recordingExecutor(pg).tx);
 
 describe("officer-pep-screen quoted price", { timeout: 60_000 }, () => {
   it("wallet: 25 cents before the block, 60 after, and a 59-cent wallet no longer covers it", async () => {
     expect((await walletQuote(100)).body).toMatchObject({ price_cents: 25, wallet_sufficient: true });
     await applyBlock();
-    expect(manifest.price_cents).toBe(60);
     expect((await walletQuote(100)).body).toMatchObject({
       would_execute: "officer-pep-screen",
-      price_cents: manifest.price_cents,
+      price_cents: 60,
       wallet_sufficient: false,
     });
   });
@@ -106,5 +107,13 @@ describe("officer-pep-screen quoted price", { timeout: 60_000 }, () => {
     expect(await x402Amount()).toBe("270000");
     await applyBlock();
     expect(await x402Amount()).toBe("648000");
+  });
+
+  it("the way back: 25 cents again in the wallet quote and the x402 challenge, and a 30-cent cap is accepted", async () => {
+    await applyBlock();
+    await applyWayBack();
+    expect(manifest.price_cents).toBe(25);
+    expect((await walletQuote(30)).body).toMatchObject({ price_cents: manifest.price_cents, wallet_sufficient: true });
+    expect(await x402Amount()).toBe("270000");
   });
 });

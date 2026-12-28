@@ -4,10 +4,7 @@
  * seven bundles that run it follow, no bundle price and no other tool moves, and
  * a later price change sticks.
  */
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import yaml from "js-yaml";
 import type { PGlite } from "@electric-sql/pglite";
 import {
   COMPONENT_SUMS_0194,
@@ -15,8 +12,7 @@ import {
   OFFICER_PEP_PRICE_0194_LEDGER_KEY,
   runMigration0194_repriceOfficerPepScreen,
 } from "../startup-migrations/blocks/0194-reprice-officer-pep-screen.js";
-import { SOLUTIONS } from "../db/solution-catalogue.js";
-import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
+import { COMPONENT_SUMS_0207, OFFICER_PEP_PRICE_0207 } from "../startup-migrations/blocks/0207-officer-pep-screen-price-back.js";
 import { realSchemaDb, realSchemaDdl, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
 
 beforeAll(async () => {
@@ -141,16 +137,9 @@ describe("block 0194 against the real schema", { timeout: 60_000 }, () => {
     expect(await bundles(db)).toEqual({ ...AFTER, "kyb-complete-no": [250, 197] });
   });
 
-  it("ends where the manifest and the bundle catalogue say, for every bundle that runs the tool", () => {
-    const manifest = yaml.load(
-      readFileSync(resolve(import.meta.dirname, "../../../../manifests/officer-pep-screen.yaml"), "utf8"),
-    ) as { price_cents: number };
-    expect(OFFICER_PEP_PRICE_0194.to).toBe(manifest.price_cents);
-    const running = [...SOLUTIONS, ...buildAllKybSolutions()].filter((s) =>
-      s.steps.some((st) => st.capabilitySlug === "officer-pep-screen"),
-    );
-    expect(Object.fromEntries(running.map((s) => [s.slug, s.componentSumCents]))).toEqual(
-      Object.fromEntries(COMPONENT_SUMS_0194.map((b) => [b.slug, b.to])),
-    );
+  it("ends where block 0207, the way back, starts", () => {
+    // The manifest and the bundle catalogue follow 0207; its test compares them.
+    expect(OFFICER_PEP_PRICE_0194.to).toBe(OFFICER_PEP_PRICE_0207.from);
+    expect(COMPONENT_SUMS_0194.map((b) => [b.slug, b.to])).toEqual(COMPONENT_SUMS_0207.map((b) => [b.slug, b.from]));
   });
 });
