@@ -334,7 +334,6 @@ async function handleStatelessRequest(
   req: Request,
   apiKey: string,
   clientIp: string,
-  body: unknown,
   entry?: EntryPoint,
   connector = false,
 ): Promise<Response> {
@@ -367,7 +366,7 @@ async function handleStatelessRequest(
     ...accountLimit,
     // Listed only when POST /v1/web3-assurance is switched on.
     web3Assurance: web3AssuranceEnabled(),
-    lostAnswers: hostedLostAnswers(apiKey, funnelPrefix(entry, connector), body),
+    lostAnswers: hostedLostAnswers(apiKey, funnelPrefix(entry, connector)),
     onFunnelEvent: (event: McpFunnelEvent) => {
       recordDiscoveryHit(funnelEventEndpoint(event, funnelPrefix(entry, connector)), headerReader, { ip: clientIp ?? undefined, src: venueSrc });
     },
@@ -534,7 +533,7 @@ async function handleMcp(req: Request, entry?: EntryPoint, connector = false): P
       if (challenge) return addCorsHeaders(challenge);
     }
     if (apiKey) noteCancelledCalls(apiKey, path, body);
-    const response = await handleStatelessRequest(req, apiKey, clientIp, body, entry, connector);
+    const response = await handleStatelessRequest(req, apiKey, clientIp, entry, connector);
     return addCorsHeaders(response);
   }
 

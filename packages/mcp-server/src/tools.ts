@@ -566,12 +566,12 @@ function withCleanKey(opts: StraleClientOptions): { opts: StraleClientOptions } 
 export function runOrCollect(
   opts: StraleClientOptions,
   call: { tool: string; slug: string; inputs: unknown; idempotencyKey?: string; dryRun?: boolean },
-  signal: AbortSignal | undefined,
+  request: { signal?: AbortSignal; requestId?: string | number } | undefined,
   run: () => Promise<ToolResult>,
 ): Promise<ToolResult> {
   // A call with its own key is safe to repeat; without an account nothing is charged.
   return opts.lostAnswers && opts.apiKey && call.idempotencyKey == null && !call.dryRun
-    ? opts.lostAnswers(callId(call.tool, call.slug, call.inputs), signal, run)
+    ? opts.lostAnswers(callId(call.tool, call.slug, call.inputs), request?.signal, run, request?.requestId)
     : run();
 }
 
@@ -1181,7 +1181,7 @@ export function registerStraleTools(
         }));
       }
       const call = { tool: "strale_execute", slug, inputs, idempotencyKey: idempotency_key };
-      return runOrCollect(opts, call, extra?.signal, () => executeCapability(
+      return runOrCollect(opts, call, extra, () => executeCapability(
         slug,
         inputs as Record<string, unknown>,
         opts,
@@ -1222,7 +1222,7 @@ export function registerStraleTools(
       },
       async ({ slug, inputs, max_total_price_cents, idempotency_key, dry_run }, extra) => {
         const call = { tool: "strale_execute_batch", slug, inputs, idempotencyKey: idempotency_key, dryRun: dry_run };
-        return runOrCollect(opts, call, extra?.signal, () =>
+        return runOrCollect(opts, call, extra, () =>
           executeBatch({ slug, inputs: inputs as Record<string, unknown>[], max_total_price_cents, idempotency_key, dry_run }, opts));
       },
     );

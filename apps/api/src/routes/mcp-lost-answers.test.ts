@@ -13,6 +13,7 @@ import { Hono } from "hono";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
+const revoked = vi.hoisted(() => new Set<string>());
 const API = vi.hoisted(() => (process.env.STRALE_BASE_URL = "http://strale-api.test"));
 vi.mock("../lib/attribution.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/attribution.js")>()),
@@ -20,7 +21,10 @@ vi.mock("../lib/attribution.js", async (importOriginal) => ({
 }));
 vi.mock("../lib/api-keys.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/api-keys.js")>()),
-  authenticateApiKey: vi.fn(async () => ({ id: "user" })),
+  authenticateApiKey: vi.fn(async (key: string) => {
+    if (key.includes("unchecked")) throw new Error("database down");
+    return revoked.has(key) ? null : { user: { id: "user" }, apiKeyId: null };
+  }),
 }));
 
 import { mcpRoute } from "./mcp.js";
@@ -44,6 +48,7 @@ beforeAll(async () => {
     if (url.includes("/v1/capabilities")) return Response.json({ capabilities: [TOOL] });
     if (init?.method !== "POST") return Response.json({ solutions: [BUNDLE] });
     const headers = new Headers(init.headers);
+    if (revoked.has(headers.get("Authorization")!.slice(7))) return Response.json({ error_code: "unauthorized", message: "Invalid API key." }, { status: 401 });
     const run = runs.push({ account: headers.get("Authorization")!, key: headers.get("Idempotency-Key")! });
     await sleep(SLOW_MS);
     const { status, body } = answer(run);
@@ -90,7 +95,12 @@ async function connect(path: string, key: string) {
     body: JSON.stringify({ jsonrpc: "2.0", id: 900, method: "tools/call", params: { name, arguments: args } }),
     signal: AbortSignal.timeout(150),
   }).then((r) => r.text())).rejects.toThrow();
-  return { call, givesUp, hangsUp };
+  const post = (body: string) => fetch(origin + path, {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    body,
+  });
+  return { call, givesUp, hangsUp, post };
 }
 type Connection = Awaited<ReturnType<typeof connect>>;
 const leaving: [string, "givesUp" | "hangsUp"][] = [["says that it stopped waiting", "givesUp"], ["closes the connection", "hangsUp"]];
@@ -178,6 +188,49 @@ it.concurrent("another account cannot mark a call as unseen", async () => {
   await waiting;
   expect(await client.call(tool)).not.toMatch(SHARED);
   expect(chargesTo(key)).toBe(2);
+});
+
+it.concurrent("a revoked key does not collect an answer", async () => {
+  const key = newKey();
+  const client = await connect("/mcp", key);
+  await client.givesUp(tool);
+  await sleep(SLOW_MS);
+  revoked.add(key);
+  const refused = await client.call(tool);
+  expect(refused).toMatch(/unauthorized/i);
+  expect(refused).not.toContain("t-");
+  expect(chargesTo(key)).toBe(1);
+});
+
+it.concurrent("an answer is handed over when its key cannot be checked", async () => {
+  const key = `sk_live_unchecked${randomUUID()}`;
+  const client = await connect("/mcp", key);
+  await client.givesUp(tool);
+  await sleep(SLOW_MS);
+  expect(await client.call(tool)).toMatch(SHARED);
+  expect(chargesTo(key)).toBe(1);
+});
+
+it.concurrent("two calls in one POST: cancelling one leaves the other alone", async () => {
+  const key = newKey();
+  const client = await connect("/mcp", key);
+  const other: Call = ["strale_execute", { slug: "vat-validate", inputs: { vat_number: "DK2" } }];
+  const both = client.post(JSON.stringify([tool, other].map(([name, args], i) => ({ jsonrpc: "2.0", id: 701 + i, method: "tools/call", params: { name, arguments: args } }))));
+  await sleep(150);
+  await client.post('{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":701}}');
+  await (await both).text();
+  expect(await client.call(other)).not.toMatch(SHARED);
+  expect(await client.call(tool)).toMatch(SHARED);
+  expect(chargesTo(key)).toBe(3);
+});
+
+it.concurrent("a cancel with a request id that is no id does no harm", async () => {
+  const client = await connect("/mcp", newKey());
+  const nested = "[".repeat(100_000) + "]".repeat(100_000);
+  for (const id of [nested, "null", "{}"]) {
+    const sent = await client.post(`{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":${id}}}`);
+    expect(sent.status).toBeLessThan(500);
+  }
 });
 
 it("a closed connection leaves no unhandled rejection", async () => {

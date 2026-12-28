@@ -13,6 +13,7 @@ export type LostAnswers = (
   id: string,
   signal: AbortSignal | undefined,
   run: () => Promise<ToolResult>,
+  requestId?: string | number,
 ) => Promise<ToolResult>;
 
 const KEEP_MS = 10 * 60_000;

@@ -169,7 +169,7 @@ export function registerEntryPointTools(
         const { max_price_cents: maxPriceCents, ...freeInputs } = rest;
         const inputs = cap.is_free_tier ? freeInputs : rest;
         const call = { tool: slug, slug, inputs, idempotencyKey: idempotencyKey as string | undefined };
-        return runOrCollect(entryOpts, call, extra?.signal, () => executeCapability(slug, inputs, entryOpts, capabilities, {
+        return runOrCollect(entryOpts, call, extra, () => executeCapability(slug, inputs, entryOpts, capabilities, {
           tool: slug,
           nextSteps: [],
           idempotencyKey: call.idempotencyKey,

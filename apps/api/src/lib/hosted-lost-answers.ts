@@ -15,6 +15,8 @@
  */
 import { createHash } from "node:crypto";
 import { createLostAnswers, type LostAnswers } from "strale-mcp/lost-answers";
+import { logError } from "./log.js";
+import { authenticateBearer } from "./middleware.js";
 
 const answers = createLostAnswers();
 /** Running calls by credential, endpoint and request id. Clients number their requests alike, so an id can have several. */
@@ -22,7 +24,6 @@ const running = new Map<string, Set<AbortController>>();
 
 interface RpcMessage {
   method?: unknown;
-  id?: unknown;
   params?: { requestId?: unknown } | null;
 }
 
@@ -33,29 +34,39 @@ const messagesOf = (body: unknown): RpcMessage[] =>
 const idOf = (credential: string, endpoint: string, what: unknown) =>
   createHash("sha256").update(JSON.stringify([credential, endpoint, what])).digest("base64");
 
-/** For the calls in one POST. `body` is the POST's parsed JSON. */
-export function hostedLostAnswers(credential: string, endpoint: string, body: unknown): LostAnswers {
-  return async (call, signal, run) => {
+const requestIdOf = (credential: string, endpoint: string, request: string | number) => idOf(credential, endpoint, { request });
+
+/** `credential` is the call's own, not checked yet: the API checks it when the call runs. */
+export function hostedLostAnswers(credential: string, endpoint: string): LostAnswers {
+  return async (call, signal, run, request) => {
     const gaveUp = new AbortController();
-    const requests = messagesOf(body)
-      .filter((m) => m.method === "tools/call")
-      .map((m) => idOf(credential, endpoint, { request: m.id }));
-    for (const request of requests) {
-      const calls = running.get(request) ?? new Set();
-      running.set(request, calls.add(gaveUp));
-    }
+    const requestId = request === undefined ? undefined : requestIdOf(credential, endpoint, request);
+    if (requestId) running.set(requestId, (running.get(requestId) ?? new Set()).add(gaveUp));
+    let ran = false;
     try {
       const stopped = signal ? AbortSignal.any([signal, gaveUp.signal]) : gaveUp.signal;
-      return await answers(idOf(credential, endpoint, { call }), stopped, run);
+      const result = await answers(idOf(credential, endpoint, { call }), stopped, () => {
+        ran = true;
+        return run();
+      });
+      // A revoked credential collects nothing: the API refuses it.
+      return ran || (await stillAccepted(credential)) ? result : run();
     } finally {
-      for (const request of requests) {
-        const calls = running.get(request);
-        calls?.delete(gaveUp);
-        if (calls?.size === 0) running.delete(request);
+      const calls = requestId && running.get(requestId);
+      if (requestId && calls) {
+        calls.delete(gaveUp);
+        if (calls.size === 0) running.delete(requestId);
       }
     }
   };
 }
+
+/** When this cannot be checked, the caller still gets the answer that was paid for. */
+const stillAccepted = (credential: string) =>
+  authenticateBearer(credential).then(Boolean, (err: unknown) => {
+    logError("mcp-lost-answer-credential-check-failed", err);
+    return true;
+  });
 
 /**
  * Marks the calls that this POST says its client stopped waiting for. They run
@@ -65,6 +76,8 @@ export function hostedLostAnswers(credential: string, endpoint: string, body: un
 export function noteCancelledCalls(credential: string, endpoint: string, body: unknown): void {
   for (const message of messagesOf(body)) {
     if (message.method !== "notifications/cancelled") continue;
-    for (const call of running.get(idOf(credential, endpoint, { request: message.params?.requestId })) ?? []) call.abort();
+    const request = message.params?.requestId;
+    if (typeof request !== "string" && typeof request !== "number") continue;
+    for (const call of running.get(requestIdOf(credential, endpoint, request)) ?? []) call.abort();
   }
 }
