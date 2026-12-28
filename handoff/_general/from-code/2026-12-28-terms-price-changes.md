@@ -21,3 +21,6 @@ Known limit: customers who signed up before 2026-12-28 accepted the earlier word
 30 days' notice by email of price changes. Petter was told this before he kept 1 January.
 
 After the deploy: check strale.io/terms (section 11, date) and strale.io/pricing#price-changes.
+
+Open: section 2 says material changes to a tool, removals included, "are communicated under Section 11",
+and section 11 no longer describes a notice for that. New wording is Petter's.
