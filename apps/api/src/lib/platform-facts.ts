@@ -140,8 +140,9 @@ export const STATIC_FACTS = {
    * LAST_UPDATED date on apps/web/src/pages/terms.astro; terms-version.test.ts
    * enforces that. 2026-12-20: top-up bonus, auto top-up and card disputes.
    * 2026-12-21: a refunded or disputed top-up's credit is taken back.
+   * 2026-12-28: price changes are posted on the pricing page, not emailed.
    */
-  tos_version_current: "2026-12-21",
+  tos_version_current: "2026-12-28",
 } as const;
 
 /**
