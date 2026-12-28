@@ -3,7 +3,7 @@ import { type Context } from "hono";
 import { getDb } from "../../db/index.js";
 import { LOW_BALANCE_CEILING_CENTS, daysLeftAtRecentRate, shouldSendLowBalance } from "../low-balance.js";
 import { transactions, users, wallets } from "../../db/schema.js";
-import { freeCalls, freeCallsNotice, type FreeCallsNotice, reclaimInterruptedFreeCalls, reserveAccountFreeCall, returnAccountFreeCalls } from "../account-free-calls.js";
+import { freeCalls, freeCallsBeforeStart, type FreeCallsBeforeStart, reclaimInterruptedFreeCalls, reserveAccountFreeCall, returnAccountFreeCalls } from "../account-free-calls.js";
 import { keyCapError } from "../api-keys.js";
 import { getShareableUrl } from "../audit-token.js";
 import { noteUnknownCost, setCostDeadline } from "../call-cost.js";
@@ -648,7 +648,7 @@ type ExecuteFreeTierAuthenticatedOptions = {
   /** Counts towards the account's free calls (isMeteredFreeTool). */
   metered: boolean;
   /** Shown instead of a count while this account's limit has not started. */
-  notice: FreeCallsNotice | null;
+  beforeStart: FreeCallsBeforeStart | null;
   /** Decides which month the free call is taken from; the caller's refusal names the same month. */
   now: Date;
 };
@@ -665,7 +665,7 @@ class KeyAlreadyUsed extends Error {
  * the account's free calls this month; returns null, having run and recorded
  * nothing, when none is left, and the caller goes on to the paid path.
  */
-export async function executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, metered, notice, now }: ExecuteFreeTierAuthenticatedOptions): Promise<Response | null> {
+export async function executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, metered, beforeStart, now }: ExecuteFreeTierAuthenticatedOptions): Promise<Response | null> {
   const startTime = Date.now();
   const marker = getTransparencyMarker(capability.transparencyTag);
 
@@ -808,7 +808,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
       meta: {
         audit,
       },
-      ...(slot ? { free_calls: freeCalls(slot.used, slot.month) } : notice ? { free_calls: notice } : {}),
+      ...(slot ? { free_calls: freeCalls(slot.used, slot.month) } : beforeStart ? { free_calls: beforeStart } : {}),
     });
   } catch (err) {
     const latencyMs = Date.now() - startTime;
@@ -873,7 +873,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
           error: sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema }),
           ...refusalDetails(err),
           wallet_balance_cents: wallet?.balanceCents ?? 0,
-          ...(slot ? { free_calls: freeCalls(usedNow ?? slot.used, slot.month) } : notice ? { free_calls: notice } : {}),
+          ...(slot ? { free_calls: freeCalls(usedNow ?? slot.used, slot.month) } : beforeStart ? { free_calls: beforeStart } : {}),
         },
       ),
       500,
@@ -1283,7 +1283,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
       async () => {
         const { sendZeroBalanceEmail } = await import("../conversion-emails.js");
         const usage = await buildUsageSummaryForUser(db, user.id);
-        return sendZeroBalanceEmail(userEmail, usage, freeCallsNotice(user)?.note);
+        return sendZeroBalanceEmail(userEmail, usage, freeCallsBeforeStart(user)?.note);
       },
       { label: "conversion-email-zero-balance", context: { userId: user.id } },
     );
@@ -1296,7 +1296,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
         if (!decision.send) return;
         const { sendLowBalanceEmail } = await import("../conversion-emails.js");
         const usage = await buildUsageSummaryForUser(db, user.id);
-        return sendLowBalanceEmail(userEmail, result.balanceAfter, usage, daysLeftAtRecentRate(result.balanceAfter, decision.spentLastWeekCents), freeCallsNotice(user)?.note);
+        return sendLowBalanceEmail(userEmail, result.balanceAfter, usage, daysLeftAtRecentRate(result.balanceAfter, decision.spentLastWeekCents), freeCallsBeforeStart(user)?.note);
       },
       { label: "conversion-email-low-balance", context: { userId: user.id } },
     );

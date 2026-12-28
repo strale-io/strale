@@ -304,6 +304,27 @@ describe("connector-mode tool results", () => {
     expect(description("strale_execute")).toMatch(/costs the (tool's|listed) price and needs max_price_cents/);
   });
 
+  it.each(["/mcp", "/mcp/connector", "/mcp/eu-vat-check"])("%s names no account limit while its switch is off", async (path) => {
+    const texts = async () => {
+      const init = await rpcResult(await post(path, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "fixture", version: "1" } } }));
+      const list = await rpcResult(await post(path, { jsonrpc: "2.0", id: 1, method: "tools/list" }));
+      if (path === "/mcp/eu-vat-check") return JSON.stringify([init, list]);
+      const started = await rpcResult(await post(path, call("strale_getting_started")));
+      vi.mocked(fetch).mockRejectedValueOnce(new Error("fixture typeahead outage"));
+      const search = JSON.parse((await rpcResult(await post(path, call("strale_search", { query: "iban" })))).content[0].text);
+      expect(search.results[0].price_cents).toBe(process.env.STRALE_ACCOUNT_FREE_CALL_LIMIT === "off" ? 0 : 5);
+      return JSON.stringify([init, list, started, search]);
+    };
+    const limit = /per[ -](connected )?account|own monthly allowance|(call|that) (after|costs)|free calls|used up|used its allowance/i;
+    try {
+      expect(await texts()).toMatch(limit);
+      vi.stubEnv("STRALE_ACCOUNT_FREE_CALL_LIMIT", "off");
+      expect(await texts()).not.toMatch(limit);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("getting started lists no crypto tool and offers sign-in, not x402", async () => {
     const text = (await rpcResult(await post("/mcp/connector", call("strale_getting_started")))).content[0].text;
     expect(text).toContain("iban-validate");

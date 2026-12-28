@@ -60,6 +60,12 @@ const mocks = vi.hoisted(() => ({
   stripeCreate: vi.fn(),
 }));
 
+// The monthly limit has started, whatever day this test runs.
+vi.mock("../lib/free-calls-start.js", async (original) => ({
+  ...(await original<typeof import("../lib/free-calls-start.js")>()),
+  limitStartsAt: () => "2026-01-01T00:00:00.000Z",
+}));
+
 vi.mock("../db/index.js", () => ({
   getDb: () => ({
     // readWalletSnapshot: one raw statement returning balance + open holds.

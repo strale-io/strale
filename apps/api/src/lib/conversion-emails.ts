@@ -7,6 +7,7 @@
  */
 
 import { Resend } from "resend";
+import { accountFreeCallLimitOn } from "./account-free-calls.js";
 import { log, logError } from "./log.js";
 
 let _resend: Resend | null = null;
@@ -70,11 +71,11 @@ export async function sendLowBalanceEmail(
   balanceCents: number,
   usage: UsageSummary,
   daysLeft: number | null = null,
-  /** `note` of freeCallsNotice(): the account's limit on free calls has not started. */
-  notice?: string,
+  /** `note` of freeCallsBeforeStart(): the account's limit on free calls has not started. */
+  limitStart?: string,
 ): Promise<void> {
   if (isInternal(email)) return;
-  const free = notice ? `are free. ${notice}` : "are free within your account's monthly free calls, then cost their normal price.";
+  const free = !accountFreeCallLimitOn() ? "are free." : limitStart ? `are free. ${limitStart}` : "are free within your account's monthly free calls, then cost their normal price.";
 
   const resend = getResend();
   if (!resend) {
@@ -132,10 +133,10 @@ export async function sendZeroBalanceEmail(
   email: string,
   usage: UsageSummary,
   /** As in sendLowBalanceEmail. */
-  notice?: string,
+  limitStart?: string,
 ): Promise<void> {
   if (isInternal(email)) return;
-  const free = notice ? `still work. ${notice}` : "still work until your account's free calls this month are used up.";
+  const free = !accountFreeCallLimitOn() ? "still work." : limitStart ? `still work. ${limitStart}` : "still work until your account's free calls this month are used up.";
 
   const resend = getResend();
   if (!resend) {

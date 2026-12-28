@@ -14,8 +14,10 @@ He was answering a proposal with these rules, so they are the decision:
 - Each answer shows how many free calls are left.
 - Callers without a key are unchanged: 300 calls a month per IP address, then
   refused. x402 is unchanged.
-- It starts when it is live, for every account. Calls made earlier in the month
-  do not count.
+- It starts on 1 January 2027 (00:00 UTC) for every account. Until then no
+  account's calls to free tools are counted or charged, and counting starts at
+  zero. The proposal said "when it is live"; Petter's start date, passed on by
+  the coordinating session on 2026-12-28, replaces that.
 - The pricing page changes in the same release.
 
 ## What it amends
@@ -51,3 +53,11 @@ the limit without a key. The code is `apps/api/src/lib/account-free-calls.ts`.
 
 **Switch.** `STRALE_ACCOUNT_FREE_CALL_LIMIT=off` in Railway makes free tools
 free for every account again, without a release. Unset means the limit is on.
+While it is off, the API's answers and its own descriptions (OpenAPI, llms.txt,
+SKILL.md, the agent and MCP cards, the hosted MCP server) name no account limit.
+The website and the published packages keep their text until their next release.
+
+**Start date.** `LIMIT_LIVE_AT` and `EARLIER_ACCOUNTS_LIMITED_FROM` in
+`apps/api/src/lib/free-calls-start.ts` hold the start for new accounts and for
+those created before it. They are equal, so there is one start. A later second
+date moves the existing accounts alone.

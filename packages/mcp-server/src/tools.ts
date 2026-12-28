@@ -110,6 +110,11 @@ export interface StraleClientOptions {
    * a free tool is called with FREE_ONLY_MAX_PRICE_CENTS: see there.
    */
   maxPriceSetByUser?: boolean;
+  /**
+   * The API's monthly limit on an account's free calls is switched off: the
+   * texts then say that free tools are free with an API key.
+   */
+  accountLimitOff?: boolean;
   clientIp?: string;
   /**
    * Origin for URLs handed to the caller (x402 hand-off, poll and top-up
@@ -363,6 +368,8 @@ export const maxPriceChosen = (value: string | undefined, defaultCents: string):
 /** How a free tool's price reads next to it, for callers with and without an account. */
 const FREE_TOOL_PRICE_NOTE =
   "Free within a monthly allowance (GET /v1/platform/facts, static.free_tier_monthly_limit). With an account, each call after that costs this price.";
+const FREE_TOOL_PRICE_NOTE_LIMIT_OFF =
+  "Free. Without an account, within a monthly allowance (GET /v1/platform/facts, static.free_tier_monthly_limit); with one, without a monthly limit.";
 
 // Degraded-path fallback only: used when the caller didn't pass the fetched
 // catalog, so `is_free_tier` (the canonical per-capability flag) isn't
@@ -397,11 +404,15 @@ const CONNECTOR_UNAVAILABLE_FIX = "This tool is not offered in this connector; t
  * guess it. Not used by the connector or the narrow entry points, which
  * register neither strale_getting_started nor the x402 hand-off.
  */
-export const STRALE_MCP_INSTRUCTIONS =
+export const straleMcpInstructions = (accountLimitOff = false): string =>
   "Start with strale_getting_started, or call strale_search to find a tool for a task. " +
-  "Free tools run without an API key, within a monthly per-IP allowance. With an API key the allowance is per account, and each call after it costs the tool's price. " +
+  "Free tools run without an API key, within a monthly per-IP allowance. " +
+  (accountLimitOff
+    ? "With an API key they have no monthly limit. "
+    : "With an API key the allowance is per account, and each call after it costs the tool's price. ") +
   "Paid tools need an API key (Authorization: Bearer) or an x402 payment in USDC; strale_execute without a key returns the x402 route. " +
   "Prices are integer EUR cents (price_cents).";
+export const STRALE_MCP_INSTRUCTIONS = straleMcpInstructions();
 
 // ─── Tool results ───────────────────────────────────────────────────────────
 
@@ -671,7 +682,7 @@ export async function executeCapability(
           text: JSON.stringify({
             error: typeof (data as any).message === "string" ? (data as any).message : "Free-tier rate limit reached.",
             fix: opts.connector
-              ? `The free allowance is shared by everyone calling from the same network address. ${CONNECT_ACCOUNT_FIX} Free tools then count against your account's own monthly allowance, and each call after it costs the tool's price.`
+              ? `The free allowance is shared by everyone calling from the same network address. ${CONNECT_ACCOUNT_FIX} ${opts.accountLimitOff ? "Free tools then have no monthly limit." : "Free tools then count against your account's own monthly allowance, and each call after it costs the tool's price."}`
               : typeof details?.fix === "string" && mentionsSignupUrl(details.fix)
               ? details.fix
               : `${details?.fix ?? "Retry after the time in the Retry-After response header."} Sign up at https://strale.io/signup for paid access and send an API key.`,
@@ -871,6 +882,7 @@ function searchPricing(
   type: "capability" | "solution",
   priceCents: number | null,
   isFreeTier?: boolean,
+  accountLimitOff = false,
 ) {
   // MCP search shows each single tool's catalogue price (DEC-20261219-A for
   // the connector, extended to every MCP entry point by Petter on
@@ -878,15 +890,17 @@ function searchPricing(
   // should see its price first, and the public GET /v1/capabilities already
   // lists it. The discovery API and POST /v1/suggest still omit it
   // (DEC-20260304-A). A free tool shows its price too: an account pays it
-  // once its free calls this month are used up (DEC-20261224-A).
-  const price_cents = priceCents ?? null;
+  // once its free calls this month are used up (DEC-20261224-A). With that
+  // limit switched off nobody pays it, so the price is 0.
+  const neverCharged = accountLimitOff && type === "capability" && isFreeTier === true;
+  const price_cents = neverCharged ? 0 : priceCents ?? null;
   const price_formatted = price_cents == null ? null : `€${(price_cents / 100).toFixed(2)}`;
   return {
     price_cents,
     price_formatted,
     price: price_formatted, // Compatibility alias for existing MCP consumers.
     ...(type === "capability" ? { is_free_tier: isFreeTier === true } : {}),
-    ...(type === "capability" && isFreeTier === true ? { price_note: FREE_TOOL_PRICE_NOTE } : {}),
+    ...(type === "capability" && isFreeTier === true ? { price_note: neverCharged ? FREE_TOOL_PRICE_NOTE_LIMIT_OFF : FREE_TOOL_PRICE_NOTE } : {}),
   };
 }
 
@@ -1030,7 +1044,8 @@ export function registerStraleTools(
                 slug,
                 ...(EXAMPLES[slug] ? { example_input: EXAMPLES[slug] } : {}),
               })),
-              free_tools: "The tools above run without a connected account, within a monthly free allowance (GET /v1/platform/facts, static.free_tier_monthly_limit). With a connected account the allowance is per account, and each call after it costs the tool's price.",
+              free_tools: "The tools above run without a connected account, within a monthly free allowance (GET /v1/platform/facts, static.free_tier_monthly_limit). " +
+                (opts.accountLimitOff ? "With a connected account they have no monthly limit." : "With a connected account the allowance is per account, and each call after it costs the tool's price."),
               paid_tools: `Paid tools are priced per call in EUR and debit your Strale wallet. ${CONNECT_ACCOUNT_FIX}`,
               find_tools: "The catalogue search finds tools by keyword and lists each one's inputs and price per call in EUR. Each run's result shows the price charged, which never exceeds max_price_cents.",
             }, null, 2),
@@ -1053,7 +1068,8 @@ export function registerStraleTools(
                 ...(EXAMPLES[slug] ? { example_input: EXAMPLES[slug] } : {}),
               })),
               try_now:
-                "Call strale_execute with any free capability above — no API key, no payment (monthly per-IP allowance; see GET /v1/platform/facts, static.free_tier_monthly_limit). With an API key the allowance is per account, and each call after it costs the tool's price.",
+                "Call strale_execute with any free capability above — no API key, no payment (monthly per-IP allowance; see GET /v1/platform/facts, static.free_tier_monthly_limit). " +
+                (opts.accountLimitOff ? "With an API key they have no monthly limit." : "With an API key the allowance is per account, and each call after it costs the tool's price."),
               // The route an agent can actually take on its own.
               pay_per_call_no_signup: {
                 how: "POST to /x402/v2/{slug}, settle the 402 challenge it returns in USDC on Base, replay the request. The payment is the authentication — no account, no key.",
@@ -1078,8 +1094,8 @@ export function registerStraleTools(
       title: "Run a Strale tool",
       annotations: ann("Run a Strale tool", { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }),
       description: opts.connector
-        ? "Runs one Strale tool by its slug with the given inputs. Returns the tool's output, latency, price charged and data source. Some tools are free within a monthly allowance, with or without an account; when a connected account has used its allowance, each further call costs the tool's price and needs max_price_cents. Charges go to the connected Strale account's wallet, never above max_price_cents."
-        : "Executes a Strale capability by slug and returns the result. Use this when you need to perform any verification, validation, lookup, or data extraction from the capability registry. Inputs follow the capability's own schema, which strale_search lists; the API is documented at https://strale.io/docs. Call strale_search first to find the right slug and required input fields. Returns a result object with the capability output, latency, price charged, and data provenance. Several capabilities are free without an API key (monthly per-IP allowance; see GET /v1/platform/facts, static.free_tier_monthly_limit) — strale_search reports which. With an API key they are free within the same allowance per account; each call after that costs the listed price and needs max_price_cents. Paid capabilities debit from the wallet — check strale_balance first for high-value calls.",
+        ? `Runs one Strale tool by its slug with the given inputs. Returns the tool's output, latency, price charged and data source. Some tools are free within a monthly allowance, ${opts.accountLimitOff ? "and without a monthly limit with a connected account." : "with or without an account; when a connected account has used its allowance, each further call costs the tool's price and needs max_price_cents."} Charges go to the connected Strale account's wallet, never above max_price_cents.`
+        : `Executes a Strale capability by slug and returns the result. Use this when you need to perform any verification, validation, lookup, or data extraction from the capability registry. Inputs follow the capability's own schema, which strale_search lists; the API is documented at https://strale.io/docs. Call strale_search first to find the right slug and required input fields. Returns a result object with the capability output, latency, price charged, and data provenance. Several capabilities are free without an API key (monthly per-IP allowance; see GET /v1/platform/facts, static.free_tier_monthly_limit) — strale_search reports which. ${opts.accountLimitOff ? "With an API key they have no monthly limit." : "With an API key they are free within the same allowance per account; each call after that costs the listed price and needs max_price_cents."} Paid capabilities debit from the wallet — check strale_balance first for high-value calls.`,
       inputSchema: z.object({
         slug: z
           .string()
@@ -1099,7 +1115,8 @@ export function registerStraleTools(
           .number()
           .optional()
           .describe(
-            "Maximum price in EUR cents. Default: 200 (€2.00). Execution fails, uncharged, if the tool costs more. A free tool has no default: once the account's free calls this month are used up, it runs only when you set this to its price or more.",
+            "Maximum price in EUR cents. Default: 200 (€2.00). Execution fails, uncharged, if the tool costs more." +
+              (opts.accountLimitOff ? "" : " A free tool has no default: once the account's free calls this month are used up, it runs only when you set this to its price or more."),
           ),
         idempotency_key: IDEMPOTENCY_KEY_INPUT,
       }),
@@ -1187,8 +1204,8 @@ export function registerStraleTools(
       title: "Search tools and bundles",
       annotations: ann("Search tools and bundles", { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }),
       description: opts.connector
-        ? "Searches the Strale capability registry by keyword, category, or natural language query. Returns matching tools and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. price_cents is null when the price is unknown; null does not mean free. For tools, is_free_tier marks those that are free within a monthly allowance: per IP without an account, per connected account otherwise. After that a connected account pays the listed price per call. No account needed to search."
-        : "Searches the Strale capability registry by keyword, category, or natural language query. Returns matching capabilities and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. price_cents is null when the price is unknown; null does not mean free. For capabilities, is_free_tier marks those that are free within a monthly allowance: per IP without an API key, per account with one. After that a call with an API key costs the listed price. No API key required to search.",
+        ? `Searches the Strale capability registry by keyword, category, or natural language query. Returns matching tools and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. price_cents is null when the price is unknown; null does not mean free. For tools, is_free_tier marks ${opts.accountLimitOff ? "free tools: within a monthly per-IP allowance without an account, without a monthly limit with a connected one." : "those that are free within a monthly allowance: per IP without an account, per connected account otherwise. After that a connected account pays the listed price per call."} No account needed to search.`
+        : `Searches the Strale capability registry by keyword, category, or natural language query. Returns matching capabilities and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. price_cents is null when the price is unknown; null does not mean free. For capabilities, is_free_tier marks ${opts.accountLimitOff ? "the free ones: within a monthly per-IP allowance without an API key, without a monthly limit with one." : "those that are free within a monthly allowance: per IP without an API key, per account with one. After that a call with an API key costs the listed price."} No API key required to search.`,
       inputSchema: z.object({
         query: z
           .string()
@@ -1266,6 +1283,7 @@ export function registerStraleTools(
                   // Typeahead omits single-tool prices; search reads the catalogue's.
                   r.type === "capability" ? (cap?.price_cents ?? null) : r.price_cents,
                   r.is_free_tier ?? cap?.is_free_tier,
+                  opts.accountLimitOff,
                 ),
               };
               if (r.type === "solution") {
@@ -1395,7 +1413,7 @@ export function registerStraleTools(
             description: c.description,
             category: c.category,
             geography: c.geography ?? "global",
-            ...searchPricing("capability", c.price_cents, c.is_free_tier),
+            ...searchPricing("capability", c.price_cents, c.is_free_tier, opts.accountLimitOff),
             input_fields: inputFields,
           };
         });
@@ -1438,8 +1456,8 @@ export function registerStraleTools(
       title: "Read wallet balance",
       annotations: ann("Read wallet balance", { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }),
       description: opts.connector
-        ? "Returns the wallet balance of the connected Strale account, in EUR cents (integer) and as a formatted EUR string, and the account's free calls left this month. Requires a connected account."
-        : "Returns the current Strale wallet balance. Call this before executing paid capabilities to verify sufficient funds, or after a series of calls to reconcile spend. Returns balance in EUR cents (integer) and formatted EUR string, and the account's free calls left this month. Requires an API key — returns an auth instruction if none is configured.",
+        ? `Returns the wallet balance of the connected Strale account, in EUR cents (integer) and as a formatted EUR string${opts.accountLimitOff ? "" : ", and the account's free calls left this month"}. Requires a connected account.`
+        : `Returns the current Strale wallet balance. Call this before executing paid capabilities to verify sufficient funds, or after a series of calls to reconcile spend. Returns balance in EUR cents (integer) and formatted EUR string${opts.accountLimitOff ? "" : ", and the account's free calls left this month"}. Requires an API key — returns an auth instruction if none is configured.`,
       inputSchema: z.object({}),
     },
     async () => {

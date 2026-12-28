@@ -10,10 +10,10 @@ import { Hono } from "hono";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { log } from "./log.js";
 import { realSchemaDb, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
-import { EARLIER_ACCOUNTS_LIMITED_FROM, LIMIT_LIVE_AT, NOTICE_SENTENCE } from "./free-calls-notice-period.js";
+import { EARLIER_ACCOUNTS_LIMITED_FROM, LIMIT_LIVE_AT, LIMIT_START_SENTENCE, limitStartSentence, limitStartsAt } from "./free-calls-start.js";
 import {
   freeCalls,
-  freeCallsNotice,
+  freeCallsBeforeStart,
   isMeteredFreeTool,
   priceAboveMaximum,
   readAccountFreeCalls,
@@ -104,23 +104,43 @@ describe("the counter", { timeout: 60_000 }, () => {
   });
 });
 
-it("the notice period: accounts from before go-live, until their start date", () => {
+describe("when the limit starts", () => {
+  const JANUARY = "2027-01-01T00:00:00.000Z";
+  const FEBRUARY = "2027-02-01T00:00:00.000Z";
   const at = (iso: string, ms = 0) => new Date(Date.parse(iso) + ms);
-  const old = { id: "a", createdAt: at(LIMIT_LIVE_AT, -1) };
-  expect(freeCallsNotice(old, at(EARLIER_ACCOUNTS_LIMITED_FROM, -1))).toMatchObject({ limit_starts_at: EARLIER_ACCOUNTS_LIMITED_FROM });
-  expect(freeCallsNotice(old, at(EARLIER_ACCOUNTS_LIMITED_FROM))).toBeNull();
-  expect(freeCallsNotice({ id: "a", createdAt: at(LIMIT_LIVE_AT) }, at(LIMIT_LIVE_AT))).toBeNull();
-  // The texts give only the day, so both dates are midnight UTC.
-  for (const iso of [LIMIT_LIVE_AT, EARLIER_ACCOUNTS_LIMITED_FROM]) expect(iso).toMatch(/^\d{4}-\d\d-\d\dT00:00:00\.000Z$/);
-  expect(NOTICE_SENTENCE).toBe("For accounts created before 29 December 2026 (UTC), the limit starts on 1 February 2027 (UTC); until then their calls to free tools are not counted or charged.");
+
+  it("is 1 January 2027 for every account", () => {
+    expect([LIMIT_LIVE_AT, EARLIER_ACCOUNTS_LIMITED_FROM]).toEqual([JANUARY, JANUARY]);
+    for (const createdAt of [at("2026-01-01T00:00:00Z"), at(JANUARY, -1), at(JANUARY)]) {
+      expect(freeCallsBeforeStart({ id: "a", createdAt }, at(JANUARY, -1))).toMatchObject({
+        limit_starts_at: JANUARY,
+        note: "The monthly limit on free calls starts on 1 January 2027 (UTC) for this account. Until then calls to free tools are not counted or charged.",
+      });
+      expect(freeCallsBeforeStart({ id: "a", createdAt }, at(JANUARY))).toBeNull();
+    }
+    expect(LIMIT_START_SENTENCE).toBe("The monthly limit for accounts starts on 1 January 2027 (UTC). Until then calls to free tools with an API key are not counted or charged.");
+  });
+
+  it("can be later for the accounts that existed before it", () => {
+    const dates = { live: JANUARY, earlierAccounts: FEBRUARY };
+    expect(limitStartsAt(at(JANUARY, -1).getTime(), dates)).toBe(FEBRUARY);
+    expect(limitStartsAt(NaN, dates)).toBe(FEBRUARY);
+    expect(limitStartsAt(at(JANUARY).getTime(), dates)).toBe(JANUARY);
+    expect(limitStartSentence(dates)).toBe("For accounts created before 1 January 2027 (UTC), the limit starts on 1 February 2027 (UTC); until then their calls to free tools are not counted or charged.");
+  });
+
+  it("is a midnight UTC, because the texts give only the day, and never earlier for earlier accounts", () => {
+    for (const iso of [LIMIT_LIVE_AT, EARLIER_ACCOUNTS_LIMITED_FROM]) expect(iso).toMatch(/^\d{4}-\d\d-\d\dT00:00:00\.000Z$/);
+    expect(EARLIER_ACCOUNTS_LIMITED_FROM >= LIMIT_LIVE_AT).toBe(true);
+  });
 });
 
 it.each([undefined, null, new Date("nonsense")])("an account whose creation date is %s is not limited before the start date, and that is logged", (createdAt) => {
   const warn = vi.spyOn(log, "warn").mockImplementation(() => undefined);
   const account = { id: "a", createdAt } as unknown as { id: string; createdAt: Date };
-  expect(freeCallsNotice(account, new Date(LIMIT_LIVE_AT))).toMatchObject({ limit_starts_at: EARLIER_ACCOUNTS_LIMITED_FROM });
+  expect(freeCallsBeforeStart(account, new Date(Date.parse(EARLIER_ACCOUNTS_LIMITED_FROM) - 1))).toMatchObject({ limit_starts_at: EARLIER_ACCOUNTS_LIMITED_FROM });
   expect(warn).toHaveBeenCalledWith(expect.objectContaining({ label: "free-calls-account-without-creation-date", user_id: "a" }), expect.any(String));
-  expect(freeCallsNotice(account, new Date(EARLIER_ACCOUNTS_LIMITED_FROM))).toBeNull();
+  expect(freeCallsBeforeStart(account, new Date(EARLIER_ACCOUNTS_LIMITED_FROM))).toBeNull();
   warn.mockRestore();
 });
 

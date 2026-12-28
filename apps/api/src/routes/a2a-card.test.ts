@@ -127,6 +127,17 @@ describe("the card itself, built against a stubbed catalogue", () => {
     expect(free.x402_endpoint).toBeUndefined();
   });
 
+  it("names no account limit on a free tool while its switch is off", async () => {
+    vi.stubEnv("STRALE_ACCOUNT_FREE_CALL_LIMIT", "off");
+    try {
+      const text = JSON.stringify(await buildStubbed());
+      expect(text).toContain("With an API key, free tools are free without a monthly limit.");
+      expect(text).not.toMatch(/per account|each call after|limit (for accounts )?starts/);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("puts the proven seller above the never-bought skill", async () => {
     const card = await buildStubbed();
     const ids = card.skills.map((s) => s.id);

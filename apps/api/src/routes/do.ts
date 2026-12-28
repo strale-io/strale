@@ -14,7 +14,7 @@ import { hasMissingRequiredCredential } from "../lib/dependency-manifest.js";
 import { apiError } from "../lib/errors.js";
 import { shouldExecuteAsync } from "../lib/execution-routing.js";
 import { fireAndForget } from "../lib/fire-and-forget.js";
-import { freeCallsNotice, freeCallsUsedUp, isMeteredFreeTool, priceAboveMaximum, readAccountFreeCalls, withFreeCalls, type FreeCalls } from "../lib/account-free-calls.js";
+import { freeCallsBeforeStart, freeCallsUsedUp, isMeteredFreeTool, priceAboveMaximum, readAccountFreeCalls, withFreeCalls, type FreeCalls } from "../lib/account-free-calls.js";
 import { enforceFreeTierAllowance } from "../lib/free-tier-allowance.js";
 import { getFreeTierSlugs } from "../lib/free-tier.js";
 import { computeIdempotencyFingerprint } from "../lib/idempotency-fingerprint.js";
@@ -613,8 +613,8 @@ doRoute.post(
   const capability = match.capability;
   const isFreeTier = capability.isFreeTier;
   // An account's calls to it count towards the monthly free calls (DEC-20261224-A).
-  const notice = user && isMeteredFreeTool(capability) ? freeCallsNotice(user) : null;
-  const meteredFree = !!user && !notice && isMeteredFreeTool(capability);
+  const beforeStart = user && isMeteredFreeTool(capability) ? freeCallsBeforeStart(user) : null;
+  const meteredFree = !!user && !beforeStart && isMeteredFreeTool(capability);
   const capabilityTimeoutSeconds = doTimeoutSeconds(body.timeout_seconds, capability.slug);
   if (capabilityTimeoutSeconds !== timeoutSeconds) {
     timeoutSeconds = capabilityTimeoutSeconds;
@@ -682,7 +682,7 @@ doRoute.post(
         would_execute: capability.slug,
         price_cents: priceCents,
         ...(isFreeTier ? { would_be_charged: charged, list_price_cents: capability.priceCents } : {}),
-        ...(calls || notice ? { free_calls: calls ?? notice } : {}),
+        ...(calls || beforeStart ? { free_calls: calls ?? beforeStart } : {}),
         wallet_balance_cents: snap?.balanceCents ?? 0,
         available_cents: available,
         held_cents: snap?.heldCents ?? 0,
@@ -981,7 +981,7 @@ doRoute.post(
   let allowanceUsed: FreeCalls | null = null;
   if (user && isFreeTier) {
     const now = new Date();
-    const free = await executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, metered: meteredFree, notice, now });
+    const free = await executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, metered: meteredFree, beforeStart, now });
     if (free) return free;
     // Known from the refused slot, so nothing is read once the money is taken:
     // an error there would answer a paid call with a retryable 500.

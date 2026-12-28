@@ -257,7 +257,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "efc9f4c9f3714cf31bcdd09a6707325af830190bb960ef18f65cecd33203e0b8",
+      "sha256": "94b23a44576e7234a2d4edfb7a3cc86d5fc8149ed860a7792e6aad172d91adc2",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -381,7 +381,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "93672eb52858bb3668ecbad9d5577da17137895c00c32a88eb69ba95bd28ea55",
+      "sha256": "b07625b9e8f0d94dc54ab105c8157377f7312b92cd3cd248ed3ecec4ae94fa53",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
@@ -526,7 +526,6 @@
         "apps/api/src/lib/browserless-suite-migration.ts",
         "apps/api/src/lib/check-self-staleness.ts",
         "apps/api/src/lib/data-retention.ts",
-        "apps/api/src/lib/free-calls-notice-period.ts",
         "apps/api/src/lib/handoff-preservation.test.ts",
         "apps/api/src/lib/handoff-preservation.ts",
         "apps/api/src/lib/onboarding-pipeline.ts",

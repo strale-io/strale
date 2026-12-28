@@ -320,7 +320,7 @@
     share a per-IP calendar-month UTC allowance on the existing free tools.
     An hourly anti-abuse guard also applies. Callers with an API key get the same
     number per account (apps/api/src/lib/account-free-calls.ts, DEC-20261224-A),
-    then pay the tool's list price.
+    then pay the tool's list price, from 1 January 2027 UTC (free-calls-start.ts).
 
 - id: logs-processed-in-eu
   claim: /\blogs?\b[^.]{0,60}\b(Better Stack|EU|European Union)\b/

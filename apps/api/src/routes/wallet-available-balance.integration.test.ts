@@ -7,7 +7,7 @@
  * refused. These tests drive the real routes against a real Postgres.
  */
 
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -15,7 +15,6 @@ import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
-import { LIMIT_LIVE_AT } from "../lib/free-calls-notice-period.js";
 import {
   users,
   wallets,
@@ -33,6 +32,12 @@ if (process.env.DATABASE_URL_TEST) {
 }
 
 const DATABASE_URL_TEST = useTestDatabase();
+// The monthly limit has started, whatever day this test runs.
+vi.mock("../lib/free-calls-start.js", async (original) => ({
+  ...(await original<typeof import("../lib/free-calls-start.js")>()),
+  limitStartsAt: () => "2026-01-01T00:00:00.000Z",
+}));
+
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
 
 const BALANCE = 1_000;
@@ -85,7 +90,6 @@ describeMaybe("balance and dry_run show spendable money", () => {
       email: `bal-${userId}@example.test`,
       apiKeyHash: hashApiKey(apiKey),
       keyPrefix: getKeyPrefix(apiKey),
-      createdAt: new Date(LIMIT_LIVE_AT),
     });
     const walletService = await import("../lib/wallet-service.js");
     const wallet = await db.transaction((tx) =>

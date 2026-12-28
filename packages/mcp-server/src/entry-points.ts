@@ -140,7 +140,7 @@ export function registerEntryPointTools(
     if (!cap) continue;
 
     const description = cap.is_free_tier
-      ? `${cap.description} Free without an API key, within a monthly per-IP allowance (see GET /v1/platform/facts). With an API key the allowance is per account; each call after it costs ${formatPrice(cap.price_cents)} and needs max_price_cents.`
+      ? `${cap.description} Free without an API key, within a monthly per-IP allowance (see GET /v1/platform/facts). ${entryOpts.accountLimitOff ? "With an API key there is no monthly limit." : `With an API key the allowance is per account; each call after it costs ${formatPrice(cap.price_cents)} and needs max_price_cents.`}`
       : `${cap.description} Paid: ${formatPrice(cap.price_cents)} per call, debited from the wallet of the API key sent in the Authorization header. Without a key it returns the x402 pay-per-call endpoint for this capability instead of a result.`;
 
     server.registerTool(
@@ -159,7 +159,7 @@ export function registerEntryPointTools(
         // too: it may have a price by the time it is called.
         inputSchema: buildInputSchema(cap).extend({
           idempotency_key: IDEMPOTENCY_KEY_INPUT,
-          ...(cap.is_free_tier ? { max_price_cents: FREE_TOOL_MAX_PRICE_INPUT } : {}),
+          ...(cap.is_free_tier && !entryOpts.accountLimitOff ? { max_price_cents: FREE_TOOL_MAX_PRICE_INPUT } : {}),
         }),
       },
       async (args) => {
