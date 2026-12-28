@@ -148,7 +148,7 @@ export interface StraleClientOptions {
    * cannot know it and leaves the tool out.
    */
   web3Assurance?: boolean;
-  /** Set by a process that serves one account: see lost-answers.ts. */
+  /** Gives a client the answer it stopped waiting for: see lost-answers.ts. */
   lostAnswers?: LostAnswers;
 }
 
@@ -560,6 +560,19 @@ function withCleanKey(opts: StraleClientOptions): { opts: StraleClientOptions } 
   } catch (err) {
     return { refused: toolError(JSON.stringify({ error: (err as Error).message })) };
   }
+}
+
+/** Runs a call that can be charged, or hands over the answer to an identical one that the client did not get. */
+export function runOrCollect(
+  opts: StraleClientOptions,
+  call: { tool: string; slug: string; inputs: unknown; idempotencyKey?: string; dryRun?: boolean },
+  signal: AbortSignal | undefined,
+  run: () => Promise<ToolResult>,
+): Promise<ToolResult> {
+  // A call with its own key is safe to repeat; without an account nothing is charged.
+  return opts.lostAnswers && opts.apiKey && call.idempotencyKey == null && !call.dryRun
+    ? opts.lostAnswers(callId(call.tool, call.slug, call.inputs), signal, run)
+    : run();
 }
 
 /**
@@ -1167,17 +1180,14 @@ export function registerStraleTools(
           },
         }));
       }
-      const run = () => executeCapability(
+      const call = { tool: "strale_execute", slug, inputs, idempotencyKey: idempotency_key };
+      return runOrCollect(opts, call, extra?.signal, () => executeCapability(
         slug,
         inputs as Record<string, unknown>,
         opts,
         allCapabilities,
         { isSolution, idempotencyKey: idempotency_key, maxPriceCents: max_price_cents },
-      );
-      // A call with its own key is safe to repeat; without an account nothing is charged.
-      return opts.lostAnswers && opts.apiKey && idempotency_key == null
-        ? opts.lostAnswers(callId("strale_execute", slug, inputs), extra?.signal, run)
-        : run();
+      ));
     },
   );
 
@@ -1211,10 +1221,9 @@ export function registerStraleTools(
         }),
       },
       async ({ slug, inputs, max_total_price_cents, idempotency_key, dry_run }, extra) => {
-        const run = () => executeBatch({ slug, inputs: inputs as Record<string, unknown>[], max_total_price_cents, idempotency_key, dry_run }, opts);
-        return opts.lostAnswers && opts.apiKey && idempotency_key == null && !dry_run
-          ? opts.lostAnswers(callId("strale_execute_batch", slug, inputs), extra?.signal, run)
-          : run();
+        const call = { tool: "strale_execute_batch", slug, inputs, idempotencyKey: idempotency_key, dryRun: dry_run };
+        return runOrCollect(opts, call, extra?.signal, () =>
+          executeBatch({ slug, inputs: inputs as Record<string, unknown>[], max_total_price_cents, idempotency_key, dry_run }, opts));
       },
     );
   }
