@@ -77,7 +77,7 @@ Three local tools. In `session.tools()` their names start with `LOCAL_`, for exa
 | `STRALE_EXECUTE` | Execute any capability with structured input |
 | `STRALE_BALANCE` | Check your wallet balance |
 
-`STRALE_EXECUTE` refuses a capability that costs more than `max_price_cents`, which is 200 (€2.00) unless you send another limit.
+`STRALE_EXECUTE` refuses a capability that costs more than `max_price_cents`, which is 200 (€2.00) unless you send another limit. Free tools are free within your account's monthly free calls; after that they are charged too, under the same limit.
 
 It waits up to 65 seconds. After a timeout, a lost connection or an answer that does not come from Strale, such as a gateway error, the call may still have run and been charged. The error then returns an `idempotency_key`: call again with the same inputs and that key to collect the result without a second charge.
 

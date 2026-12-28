@@ -14,8 +14,9 @@ function constant(file: string, name: string): number {
 }
 
 /**
- * Anonymous calls a calendar month to free tools, per IP address (`free_tier_monthly_limit` in
- * apps/api/src/lib/platform-facts.ts, enforced by free-tier-allowance.ts). It replaced the
+ * Free calls a calendar month across the free tools: per IP address without a key, per account
+ * with one (`free_tier_monthly_limit` in
+ * apps/api/src/lib/platform-facts.ts, enforced by free-tier-allowance.ts and account-free-calls.ts). It replaced the
  * daily limit on main; the site read the old constant until 2026-11-02.
  */
 export const FREE_TIER_MONTHLY_LIMIT = (() => {
@@ -24,6 +25,8 @@ export const FREE_TIER_MONTHLY_LIMIT = (() => {
   if (!m) throw new Error(`apps/web expected free_tier_monthly_limit in ${file}; update src/lib/code-facts.ts if it moved`);
   return Number(m[1]);
 })();
+/** When the monthly limit with a key starts, in one sentence. */
+export { LIMIT_START_SENTENCE as FREE_CALLS_START } from "../../../api/src/lib/free-calls-start.ts";
 /** Smallest wallet top-up, in EUR cents (apps/api/src/lib/pricing-constants.ts). */
 export const MIN_TOPUP_CENTS = constant("apps/api/src/lib/pricing-constants.ts", "MIN_TOPUP_CENTS");
 /** Suggested top-up amounts, in EUR cents, smallest first (apps/api/src/lib/pricing-constants.ts). */

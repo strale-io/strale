@@ -4,6 +4,7 @@ import { getDb } from "../db/index.js";
 import { wallets, walletTransactions } from "../db/schema.js";
 import * as walletService from "../lib/wallet-service.js";
 import { getStripe } from "../lib/stripe.js";
+import { accountFreeCallLimitOn, freeCallsBeforeStart, readAccountFreeCalls } from "../lib/account-free-calls.js";
 import { authMiddleware, requirePrimaryKey } from "../lib/middleware.js";
 import { rateLimitByKey } from "../lib/rate-limit.js";
 import { apiError } from "../lib/errors.js";
@@ -222,6 +223,8 @@ walletRoute.get("/balance", async (c) => {
     available_cents: available,
     held_cents: held,
     currency: "EUR",
+    // Free calls this month, shared by all free tools (DEC-20261224-A).
+    ...(accountFreeCallLimitOn() ? { free_calls: freeCallsBeforeStart(user) ?? await readAccountFreeCalls(db, user.id) } : {}),
   });
 });
 
