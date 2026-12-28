@@ -11,6 +11,7 @@
 import { readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { createLostAnswers } from "./lost-answers.js";
 import { fetchCapabilities, fetchSolutions, registerStraleTools, STRALE_MCP_INSTRUCTIONS } from "./tools.js";
 
 const PKG_VERSION = (() => {
@@ -71,6 +72,7 @@ async function main() {
     apiKey: STRALE_API_KEY,
     maxPriceCents: DEFAULT_MAX_PRICE_CENTS,
     version: PKG_VERSION,
+    lostAnswers: createLostAnswers(),
   });
 
   // Connect via stdio

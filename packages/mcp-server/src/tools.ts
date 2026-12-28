@@ -32,6 +32,7 @@ import {
   withoutApiKey,
   stillRunning,
 } from "./charge-safety.js";
+import { callId, type LostAnswers } from "./lost-answers.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -131,6 +132,8 @@ export interface StraleClientOptions {
    * cannot know it and leaves the tool out.
    */
   web3Assurance?: boolean;
+  /** Set by a process that serves one account: see lost-answers.ts. */
+  lostAnswers?: LostAnswers;
 }
 
 // Crypto tools the connector leaves out: every web3 tool plus the crypto
@@ -1074,7 +1077,7 @@ export function registerStraleTools(
         idempotency_key: IDEMPOTENCY_KEY_INPUT,
       }),
     },
-    async ({ slug, inputs, max_price_cents, idempotency_key }) => {
+    async ({ slug, inputs, max_price_cents, idempotency_key }, extra) => {
       if (excludedSolutionSlugs.has(slug)) {
         return toolError(JSON.stringify({ error: `'${slug}' is not available in this connector.`, details: { fix: CONNECTOR_UNAVAILABLE_FIX } }));
       }
@@ -1098,13 +1101,17 @@ export function registerStraleTools(
           },
         }));
       }
-      return executeCapability(
+      const run = () => executeCapability(
         slug,
         inputs as Record<string, unknown>,
         { ...opts, maxPriceCents: max_price_cents ?? opts.maxPriceCents },
         allCapabilities,
         { isSolution, idempotencyKey: idempotency_key },
       );
+      // A call with its own key is safe to repeat; without an account nothing is charged.
+      return opts.lostAnswers && opts.apiKey && idempotency_key == null
+        ? opts.lostAnswers(callId("strale_execute", slug, inputs), extra?.signal, run)
+        : run();
     },
   );
 
@@ -1137,8 +1144,12 @@ export function registerStraleTools(
           dry_run: z.boolean().optional().describe("Validate and quote without reserving or charging anything."),
         }),
       },
-      async ({ slug, inputs, max_total_price_cents, idempotency_key, dry_run }) =>
-        executeBatch({ slug, inputs: inputs as Record<string, unknown>[], max_total_price_cents, idempotency_key, dry_run }, opts),
+      async ({ slug, inputs, max_total_price_cents, idempotency_key, dry_run }, extra) => {
+        const run = () => executeBatch({ slug, inputs: inputs as Record<string, unknown>[], max_total_price_cents, idempotency_key, dry_run }, opts);
+        return opts.lostAnswers && opts.apiKey && idempotency_key == null && !dry_run
+          ? opts.lostAnswers(callId("strale_execute_batch", slug, inputs), extra?.signal, run)
+          : run();
+      },
     );
   }
 
