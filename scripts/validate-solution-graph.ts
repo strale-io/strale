@@ -4,7 +4,7 @@
  * Extends Gate 1 with five additional checks:
  * 1. $steps[N].Y reference validity (field exists in step N's output schema)
  * 2. Type compatibility (source output type ≈ destination input type)
- * 3. Step ordering (no forward references)
+ * 3. Step ordering (a step reads only the groups before its own, $all_results included)
  * 4. Context propagation collisions (DEC-B auto-injection)
  * 5. Required field coverage (all required inputs mapped)
  *
@@ -17,6 +17,7 @@ import postgres from "postgres";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
+import { unreadableRef } from "../apps/api/src/lib/solution-step-groups.js";
 
 const __dirname = typeof import.meta.dirname === "string"
   ? import.meta.dirname
@@ -56,6 +57,7 @@ interface Violation {
 
 interface StepDef {
   stepOrder: number;
+  parallelGroup: number | null;
   capabilitySlug: string;
   inputMap: Record<string, string>;
 }
@@ -126,7 +128,7 @@ async function validate(slugFilter?: string): Promise<Violation[]> {
     const solInputFields = solInputSchema?.properties ? Object.keys(solInputSchema.properties) : [];
 
     const rawSteps = await sql`
-      SELECT step_order, capability_slug, input_map
+      SELECT step_order, parallel_group, capability_slug, input_map
       FROM solution_steps
       WHERE solution_id = ${sol.id}
       ORDER BY step_order
@@ -134,6 +136,7 @@ async function validate(slugFilter?: string): Promise<Violation[]> {
 
     const steps: StepDef[] = rawSteps.map((s) => ({
       stepOrder: s.step_order,
+      parallelGroup: s.parallel_group,
       capabilitySlug: s.capability_slug,
       inputMap: parseInputMap(s.input_map),
     }));
@@ -160,23 +163,23 @@ async function validate(slugFilter?: string): Promise<Violation[]> {
       const cap = capSchemas.get(step.capabilitySlug);
 
       for (const [destField, sourceExpr] of Object.entries(step.inputMap)) {
-        if (sourceExpr === ALL_RESULTS) continue; // Special case, always valid
+        // ── Check 3: Step ordering ──
+        const unreadable = unreadableRef(steps, stepIdx, sourceExpr);
+        if (unreadable) {
+          violations.push({
+            solution: sol.slug, step: step.stepOrder, capability: step.capabilitySlug,
+            check: "step_ordering",
+            severity: "error",
+            detail: `"${destField}" reads ${sourceExpr}, but ${unreadable}.`,
+          });
+        }
+        if (sourceExpr === ALL_RESULTS) continue; // No field to check
 
         // ── Check 1: $steps[N].Y reference validity ──
         const stepMatch = STEP_REF.exec(sourceExpr);
         if (stepMatch) {
           const refIdx = parseInt(stepMatch[1], 10);
           const refField = stepMatch[2].split(/[.\[]/)[0]; // Top-level field
-
-          // Check 3: Step ordering (no forward references)
-          if (refIdx >= stepIdx) {
-            violations.push({
-              solution: sol.slug, step: step.stepOrder, capability: step.capabilitySlug,
-              check: "step_ordering",
-              severity: "error",
-              detail: `Forward reference: $steps[${refIdx}].${refField} at step ${step.stepOrder} (index ${stepIdx}). Step ${refIdx} hasn't executed yet.`,
-            });
-          }
 
           // Check 1: Field exists in referenced step's output
           const refOutputFields = stepOutputFields.get(refIdx);

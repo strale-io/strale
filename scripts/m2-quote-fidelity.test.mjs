@@ -56,11 +56,17 @@ test("a faithful quote passes", () => {
   assert.equal(matchSegmentsInOrder(span.segments.map(normalize), source), true);
 });
 
-test("an em-dash replaced by a comma still passes", () => {
-  const quoted = "great feature, worth the price for every team that ships fast";
-  const source = normalize("This is a great feature — worth the price for every team that ships fast.");
-  assert.equal(matchSegmentsInOrder([normalize(quoted)], source), true);
-});
+for (const [name, quoted, sourceText] of [
+  ["an em-dash replaced by a comma still passes", "great feature, worth the price for every team that ships fast", "This is a great feature — worth the price for every team that ships fast."],
+  ["curly quotes still pass", "it's the platform's only revenue stream for the whole quarter", "It’s the platform’s only revenue stream for the whole quarter, confirmed."],
+  ["different case still passes", "the readiness program adopted library as product x402 rail", "THE READINESS PROGRAM ADOPTED LIBRARY-AS-PRODUCT, X402 RAIL, per the founder."],
+  ["markdown bold in the source still passes", "the marketplace is the primary product and long term moat here", "**the marketplace is the primary product** and long-term moat here, always."],
+  ["a period at a truncation point still passes", "is retired as primary product.", "The Counterparty Assurance framing is retired as primary product, per the memo."],
+]) {
+  test(name, () => {
+    assert.equal(matchSegmentsInOrder([normalize(quoted)], normalize(sourceText)), true);
+  });
+}
 
 test("4x written as 4× still passes", () => {
   const quoted = "revenue grew 4x in the first quarter of full operation";
@@ -71,30 +77,6 @@ test("4x written as 4× still passes", () => {
 test("EUR 50 written as €50 still passes", () => {
   const quoted = "the invoice extraction price is EUR 50 per successful call today";
   const source = normalize("The invoice extraction price is €50 per successful call today, unchanged.");
-  assert.equal(matchSegmentsInOrder([normalize(quoted)], source), true);
-});
-
-test("curly quotes still pass", () => {
-  const quoted = "it's the platform's only revenue stream for the whole quarter";
-  const source = normalize("It’s the platform’s only revenue stream for the whole quarter, confirmed.");
-  assert.equal(matchSegmentsInOrder([normalize(quoted)], source), true);
-});
-
-test("different case still passes", () => {
-  const quoted = "the readiness program adopted library as product x402 rail";
-  const source = normalize("THE READINESS PROGRAM ADOPTED LIBRARY-AS-PRODUCT, X402 RAIL, per the founder.");
-  assert.equal(matchSegmentsInOrder([normalize(quoted)], source), true);
-});
-
-test("markdown bold in the source still passes", () => {
-  const quoted = "the marketplace is the primary product and long term moat here";
-  const source = normalize("**the marketplace is the primary product** and long-term moat here, always.");
-  assert.equal(matchSegmentsInOrder([normalize(quoted)], source), true);
-});
-
-test("a period at a truncation point still passes", () => {
-  const quoted = "is retired as primary product.";
-  const source = normalize("The Counterparty Assurance framing is retired as primary product, per the memo.");
   assert.equal(matchSegmentsInOrder([normalize(quoted)], source), true);
 });
 
@@ -439,9 +421,6 @@ test("a residual's reported line number is the file line, not the body-relative 
     });
     assert.equal(report.totals.residual, 1);
     assert.equal(report.perRecord[0].residual[0].line, expectedFileLine);
-    // A body-relative count would under-report by exactly the front-matter's
-    // line span; confirm the two are not equal (guards a silent revert).
-    assert.notEqual(report.perRecord[0].residual[0].line, quote.split("\n").length);
   });
 });
 

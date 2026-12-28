@@ -13,7 +13,7 @@ const content = { exports: {} as { toolPages: Record<string, { example: { input:
 runInNewContext(compiled.outputText, content);
 const { toolPages } = content.exports;
 
-vi.mock("./metered-vendor-fetch.js", () => ({ meteredVendorFetch: vi.fn(async () => new Response(JSON.stringify({ found_records: [] }), { status: 200 })) }));
+vi.mock("./metered-vendor-fetch.js", async (importOriginal) => ({ ...(await importOriginal<typeof import("./metered-vendor-fetch.js")>()), meteredVendorFetch: vi.fn(async () => new Response(JSON.stringify({ found_records: [] }), { status: 200 })) }));
 import "../capabilities/sanctions-check.js";
 import "../capabilities/belgian-company-data.js";
 import { resetTickerCacheForTests } from "../capabilities/sec-edgar-filings.js";
@@ -21,27 +21,40 @@ import "../capabilities/vat-validate.js";
 import "../capabilities/singapore-company-data.js";
 import "../capabilities/http-to-curl.js";
 vi.mock("./robots-txt.js", () => ({ assertRobotsAllowed: vi.fn(async () => {}) }));
+const { measureMock } = vi.hoisted(() => ({ measureMock: vi.fn() }));
+vi.mock("../capabilities/lib/lighthouse/engine.js", () => ({ measureWithLighthouse: measureMock }));
+vi.mock("./url-validator.js", async (importOriginal) => ({ ...(await importOriginal<typeof import("./url-validator.js")>()), validateUrl: vi.fn(async () => {}) }));
+vi.mock("../capabilities/lib/web-provider.js", async (importOriginal) => ({ ...(await importOriginal<typeof import("../capabilities/lib/web-provider.js")>()), assertPlainPreflightAllowed: vi.fn(async () => {}) }));
 import "../capabilities/page-speed-test.js";
 import "../capabilities/latvian-company-data.js";
 import "../capabilities/protocol-fees-lookup.js";
 
 it("the Latvian example uses an exact register lookup and distinguishes missing officers from failed retrieval", async () => {
-  const record = { regcode: "40003245752", name: "Air Baltic Corporation AS", type: "AS", type_text: "Akciju sabiedrība", registered: "1995-02-08T00:00:00", terminated: null, closed: null };
-  const fetcher = vi.fn(async (url: unknown) => {
-    const request = new URL(String(url));
-    return new Response(JSON.stringify({ success: true, result: { records: request.searchParams.get("resource_id") === "25e80bf3-f107-4ab4-89ef-251b5b9374e9" ? [record] : [], total: 0 } }));
-  });
+  // What data.gov.lv answered for this company on 2026-12-23: its row, nothing in
+  // the insolvency, liquidation and suspension datasets, and their sizes, asked for separately.
+  // It lists two board members; the names here are made up.
+  const record = { regcode: 40003245752, name: "Air Baltic Corporation AS", type: "AS", type_text: "Akciju sabiedrība", registered: "1995-02-08T00:00:00", terminated: null, closed: " " };
+  const board = ["Piemērs Jānis", "Piemēra Anna"].map((name) => ({ at_legal_entity_registration_number: 40003245752, name, position: "BOARD_MEMBER", governing_body: "EXECUTIVE_BOARD", entity_type: "NATURAL_PERSON" }));
+  const answer = (url: unknown) => {
+    const params = new URL(String(url)).searchParams;
+    const records = params.get("resource_id") === "25e80bf3-f107-4ab4-89ef-251b5b9374e9" ? [record] : params.get("resource_id")!.startsWith("e665114a") ? board : [];
+    const sizes: Record<string, number> = { "8065ad80": 18101, "59e7ec49": 9623, "1a077ff6": 10659, "e665114a": 283770 };
+    const datasetSize = params.get("limit") === "0" ? sizes[params.get("resource_id")!.slice(0, 8)] : undefined;
+    return new Response(JSON.stringify({ success: true, result: { records, total: datasetSize ?? records.length } }));
+  };
+  const fetcher = vi.fn(async (url: unknown) => answer(url));
   vi.stubGlobal("fetch", fetcher);
   try {
     const example = toolPages["latvian-company-data"]!.example;
     const result = await getExecutor("latvian-company-data")!(example.input);
     expect(JSON.parse(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get("filters")!)).toEqual({ regcode: "40003245752" });
     expect(result.output).toMatchObject(example.output);
-    expect(result.output).toMatchObject({ vat_number: "LV40003245752", legal_representatives: [], total_legal_representatives: 0, tier_2_available: false });
-    expect(result.output.tier_2_available_reason).toContain("no current");
-    fetcher.mockImplementation(async (url: unknown) => String(url).includes("e665114a") ? new Response("unavailable", { status: 503 }) : new Response(JSON.stringify({ success: true, result: { records: [record] } })));
+    expect(result.output).toMatchObject({ vat_number: "LV40003245752", total_legal_representatives: 2, tier_2_available: true });
+    expect(result.output.legal_representatives).toHaveLength(2);
+    fetcher.mockImplementation(async (url: unknown) => String(url).includes("e665114a") ? new Response("unavailable", { status: 503 }) : answer(url));
     const partial = await getExecutor("latvian-company-data")!(example.input);
-    expect(partial.output).toMatchObject(example.output);
+    // Without the officers an administrator or liquidator is not ruled out, so the status is not settled.
+    expect(partial.output).toMatchObject({ ...example.output, status: "unknown", registration_status: "Reģistrēts" });
     expect(partial.output).toMatchObject({ legal_representatives: null, total_legal_representatives: null, tier_2_available: false });
     expect(partial.output.tier_2_available_reason).toContain("query failed");
   } finally { vi.unstubAllGlobals(); }
@@ -103,7 +116,7 @@ it("the Singapore example maps the source record and does not promise missing de
     const request = new URL(String(fetcher.mock.calls[0]?.[0]));
     expect(JSON.parse(request.searchParams.get("filters")!)).toEqual({ uen: "197200078R" });
     expect(result.output).toMatchObject(example.output);
-    expect(result.output).not.toHaveProperty("company_name");
+    expect(result.output.company_name).toBe("SINGAPORE AIRLINES LIMITED");
     expect(result.output).not.toHaveProperty("vat_number");
     expect(result.output.uen_issue_date).toBeNull();
     records[0]!.reg_street_name = ""; records[0]!.reg_postal_code = "";
@@ -113,29 +126,27 @@ it("the Singapore example maps the source record and does not promise missing de
 });
 
 it("the page-speed illustration matches lab-score mapping and units from the executor", async () => {
-  const audits: Record<string, { numericValue?: number }> = {
-    "largest-contentful-paint": { numericValue: 2400 }, "first-contentful-paint": { numericValue: 1400 },
-    "cumulative-layout-shift": { numericValue: 0.04 }, "total-blocking-time": { numericValue: 180 },
-    "server-response-time": { numericValue: 200 }, "speed-index": { numericValue: 2100 },
+  const audits: Record<string, { numericValue: number; metricSavings: object }> = {
+    "largest-contentful-paint": { numericValue: 2400, metricSavings: {} }, "first-contentful-paint": { numericValue: 1400, metricSavings: {} },
+    "cumulative-layout-shift": { numericValue: 0.04, metricSavings: {} }, "total-blocking-time": { numericValue: 180, metricSavings: {} },
+    "server-response-time": { numericValue: 200, metricSavings: {} }, "speed-index": { numericValue: 2100, metricSavings: {} },
   };
-  const fetcher = vi.fn(async (_url: unknown) => new Response(JSON.stringify({ lighthouseResult: { categories: { performance: { score: 0.82 } }, audits } })));
-  vi.stubGlobal("fetch", fetcher);
+  measureMock.mockImplementation(async () => ({ lighthouseVersion: "13.9.1", chromeVersion: "121", score: 0.82, runtimeErrorCode: null, finalUrl: "https://web.dev/", warnings: [], audits }));
+  vi.stubEnv("BROWSERLESS_URL", "http://browser.test:3000");
+  vi.stubEnv("BROWSERLESS_API_KEY", "test");
   try {
     const example = toolPages["page-speed-test"]!.example;
     const result = await getExecutor("page-speed-test")!(example.input);
-    const request = new URL(String(fetcher.mock.calls[0]?.[0]));
-    expect(request.hostname).toBe("www.googleapis.com");
-    expect(request.searchParams.get("url")).toBe(example.input.url);
-    expect(request.searchParams.get("strategy")).toBe("mobile");
+    expect(measureMock.mock.calls[0]?.[0]).toMatchObject({ url: example.input.url, strategy: "mobile" });
     expect(result.output).toMatchObject(example.output);
     expect(result.output).not.toHaveProperty("loadingExperience");
     delete audits["largest-contentful-paint"];
     const missing = await getExecutor("page-speed-test")!(example.input);
     expect((missing.output.metrics as Record<string, unknown>).lcp_ms).toBeNull();
-  } finally { vi.unstubAllGlobals(); }
+  } finally { vi.unstubAllEnvs(); }
 });
 
-it("the documented Singapore name example uses name search and explains identifier-like names", async () => {
+it("the documented Singapore name example uses name search, also for a name with a nine-letter word", async () => {
   const guide = readFileSync(new URL("../../../web/src/data/guides/singapore-company-lookup-api.md", import.meta.url), "utf8");
   const nameInput = JSON.parse(guide.match(/`(\{"company_name":[^`]+\})`/)![1]!);
   const fetcher = vi.fn(async (_url: unknown) => new Response(JSON.stringify({ success: true, result: { records: [
@@ -147,12 +158,12 @@ it("the documented Singapore name example uses name search and explains identifi
   try {
     const result = await getExecutor("singapore-company-data")!(nameInput);
     const request = new URL(String(fetcher.mock.calls[0]?.[0]));
-    expect(request.searchParams.get("q")).toBe("DBS BANK");
+    expect(JSON.parse(request.searchParams.get("q")!)).toEqual({ entity_name: "dbs bank" });
     expect(request.searchParams.has("filters")).toBe(false);
     expect(result.output.uen).toBe("196800306E");
-    fetcher.mockResolvedValueOnce(new Response(JSON.stringify({ success: true, result: { records: [] } })));
-    await expect(getExecutor("singapore-company-data")!({ company_name: "SINGAPORE AIRLINES LIMITED" })).rejects.toThrow("UEN SINGAPORE");
-    expect(guide).toContain("interpreted as the identifier `SINGAPORE`");
+    await expect(getExecutor("singapore-company-data")!({ company_name: "SINGAPORE AIRLINES LIMITED" })).rejects.toThrow("No confident Singapore registry match");
+    expect(JSON.parse(new URL(String(fetcher.mock.calls[1]?.[0])).searchParams.get("q")!)).toEqual({ entity_name: "singapore airlines" });
+    expect(guide).toContain("looked up as a UEN when all of it is one");
   } finally { vi.unstubAllGlobals(); }
 });
 

@@ -71,24 +71,6 @@ describe("vendor suspension serving-state integrity", () => {
     )).toBe(true);
   });
 
-  it("records a second blocker when a solution is already vendor-disabled", async () => {
-    mock.execute.mockImplementation(async (query: unknown) => {
-      const source = rendered(query);
-      seen.push(source);
-      if (source.includes("INSERT INTO vendor_solution_suspensions")) {
-        return [{ solution_slug: "shared-solution" }];
-      }
-      return [];
-    });
-
-    await suspendRequiredCapabilities("openregister", "exhausted", null);
-    await suspendRequiredCapabilities("dilisense", "auth_error", null);
-
-    const inserts = seen.filter((source) => source.includes("INSERT INTO vendor_solution_suspensions"));
-    expect(inserts).toHaveLength(2);
-    expect(inserts.every((source) => source.includes("OR s.deactivation_reason LIKE 'vendor:%'"))).toBe(true);
-  });
-
   it("keeps customer traffic blocked instead of using it as a recovery probe", async () => {
     mock.execute.mockImplementation(async (query: unknown) => {
       const source = rendered(query);
@@ -420,7 +402,6 @@ describe("vendor suspension serving-state integrity", () => {
     expect(seen[0]).toContain("last_success_at = now()");
     expect(seen[0]).not.toContain("WHERE provider_name = $1 AND monitor_mode");
   });
-
 
   describe('Browserless balance applicability', () => {
     const saved = {

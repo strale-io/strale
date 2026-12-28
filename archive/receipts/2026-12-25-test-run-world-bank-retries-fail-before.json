@@ -1,0 +1,2006 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b998d69013aa71e662d7c340dbc9880a9a2ebff9"
+  },
+  "at": "2026-12-25T17:07:58.232Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/wb/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 32,
+    "numPassedTestSuites": 22,
+    "numFailedTestSuites": 10,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 154,
+    "numPassedTests": 121,
+    "numFailedTests": 33,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798218118136,
+    "success": false
+  },
+  "topic": "world-bank-retries-fail-before",
+  "raw": {
+    "numTotalTestSuites": 32,
+    "numPassedTestSuites": 22,
+    "numFailedTestSuites": 10,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 154,
+    "numPassedTests": 121,
+    "numFailedTests": 33,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798218118136,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives the newest year both totals exist for when the asked year has none",
+            "status": "passed",
+            "title": "gives the newest year both totals exist for when the asked year has none",
+            "duration": 7.355224000000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data does not look back further than five years",
+            "status": "passed",
+            "title": "does not look back further than five years",
+            "duration": 1.3595960000000105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no 2023 totals for a year far from 2023",
+            "status": "passed",
+            "title": "gives no 2023 totals for a year far from 2023",
+            "duration": 1.6808880000000386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data does not say there are no totals when one of the two exists",
+            "status": "passed",
+            "title": "does not say there are no totals when one of the two exists",
+            "duration": 2.4943550000000414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no trading partners for US, and says so",
+            "status": "passed",
+            "title": "gives no trading partners for US, and says so",
+            "duration": 0.7625579999999559,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no trading partners for SE, and says so",
+            "status": "passed",
+            "title": "gives no trading partners for SE, and says so",
+            "duration": 0.4965339999999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no trading partners for TW, and says so",
+            "status": "passed",
+            "title": "gives no trading partners for TW, and says so",
+            "duration": 0.5063890000000129,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no trading partners for ZW, and says so",
+            "status": "passed",
+            "title": "gives no trading partners for ZW, and says so",
+            "duration": 0.4418719999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data calls the products estimates without a source, or says there are none",
+            "status": "passed",
+            "title": "calls the products estimates without a source, or says there are none",
+            "duration": 1.035191999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798218119432,
+        "endTime": 1798218119448.0352,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field port-lookup returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field port-lookup returns, with a level and the right type",
+            "duration": 11.53356800000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field country-trade-data returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field country-trade-data returns, with a level and the right type",
+            "duration": 19.070118999999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field token-count returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field token-count returns, with a level and the right type",
+            "duration": 8.223358000000076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field marketplace-fee-calculate returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field marketplace-fee-calculate returns, with a level and the right type",
+            "duration": 9.880482999999913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field website-carbon-estimate returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field website-carbon-estimate returns, with a level and the right type",
+            "duration": 29.206502999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field email-reputation-score returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field email-reputation-score returns, with a level and the right type",
+            "duration": 1.6315049999999474,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798218119061,
+        "endTime": 1798218119140.6316,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/estimate-tools.manifests.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "failure: pricing-page-extract does not bill a page that is not a pricing page"
+            ],
+            "fullName": "failure: pricing-page-extract does not bill a page that is not a pricing page throws when the model reports a cookie or login wall (page_error)",
+            "status": "passed",
+            "title": "throws when the model reports a cookie or login wall (page_error)",
+            "duration": 5.012322999999924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: pricing-page-extract does not bill a page that is not a pricing page"
+            ],
+            "fullName": "failure: pricing-page-extract does not bill a page that is not a pricing page counts the model's page_error against the capability: it is a judgement, not the target's fault (review round 2, S-b)",
+            "status": "passed",
+            "title": "counts the model's page_error against the capability: it is a judgement, not the target's fault (review round 2, S-b)",
+            "duration": 1.445510000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: pricing-page-extract does not bill a page that is not a pricing page"
+            ],
+            "fullName": "failure: pricing-page-extract does not bill a page that is not a pricing page throws on an empty app shell without asking the model",
+            "status": "passed",
+            "title": "throws on an empty app shell without asking the model",
+            "duration": 0.9510869999999159,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: pricing-page-extract does not bill a page that is not a pricing page"
+            ],
+            "fullName": "failure: pricing-page-extract does not bill a page that is not a pricing page counts an empty render against the capability: a degraded renderer produces the same shell (review round 4, B2)",
+            "status": "passed",
+            "title": "counts an empty render against the capability: a degraded renderer produces the same shell (review round 4, B2)",
+            "duration": 0.5394750000000386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: pricing-page-extract bills a real page"
+            ],
+            "fullName": "negative: pricing-page-extract bills a real page bills a real product page that publishes no prices",
+            "status": "passed",
+            "title": "bills a real product page that publishes no prices",
+            "duration": 2.077767999999878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: pricing-page-extract bills a real page"
+            ],
+            "fullName": "negative: pricing-page-extract bills a real page bills extracted plans",
+            "status": "passed",
+            "title": "bills extracted plans",
+            "duration": 1.383581999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: pricing-page-extract bills a real page"
+            ],
+            "fullName": "negative: pricing-page-extract bills a real page bills the plans it read even when the model also reports page_error (a banner over prices, review S4)",
+            "status": "passed",
+            "title": "bills the plans it read even when the model also reports page_error (a banner over prices, review S4)",
+            "duration": 0.9528729999999541,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: pricing-page-extract bills a real page"
+            ],
+            "fullName": "negative: pricing-page-extract bills a real page bills an invented status, with plans as page_status by its plans (review round 4, T8)",
+            "status": "passed",
+            "title": "bills an invented status, with plans as page_status by its plans (review round 4, T8)",
+            "duration": 0.5527250000000095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: pricing-page-extract bills a real page"
+            ],
+            "fullName": "negative: pricing-page-extract bills a real page bills an invented status, without plans as page_status by its plans (review round 4, T8)",
+            "status": "passed",
+            "title": "bills an invented status, without plans as page_status by its plans (review round 4, T8)",
+            "duration": 0.7562410000000455,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: pricing-page-extract bills a real page"
+            ],
+            "fullName": "negative: pricing-page-extract bills a real page bills no status, with plans as page_status by its plans (review round 4, T8)",
+            "status": "passed",
+            "title": "bills no status, with plans as page_status by its plans (review round 4, T8)",
+            "duration": 0.49727099999995517,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: pricing-page-extract bills a real page"
+            ],
+            "fullName": "negative: pricing-page-extract bills a real page bills no status, without plans as page_status by its plans (review round 4, T8)",
+            "status": "passed",
+            "title": "bills no status, without plans as page_status by its plans (review round 4, T8)",
+            "duration": 0.4996409999998832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: pricing-page-extract bills a real page"
+            ],
+            "fullName": "negative: pricing-page-extract bills a real page bills that page as page_status 'pricing', never 'page_error' (review round 2, S-b)",
+            "status": "passed",
+            "title": "bills that page as page_status 'pricing', never 'page_error' (review round 2, S-b)",
+            "duration": 0.6115709999999126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: pricing-page-extract bills a real page"
+            ],
+            "fullName": "negative: pricing-page-extract bills a real page tells the model that visible prices under a banner or overlay are a pricing page (review S4)",
+            "status": "passed",
+            "title": "tells the model that visible prices under a banner or overlay are a pricing page (review S4)",
+            "duration": 0.4229000000000269,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "passthrough: pricing-page-extract keeps the fetch layer's own errors"
+            ],
+            "fullName": "passthrough: pricing-page-extract keeps the fetch layer's own errors rethrows a fetch error unchanged",
+            "status": "passed",
+            "title": "rethrows a fetch error unchanged",
+            "duration": 0.7192199999999502,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported"
+            ],
+            "fullName": "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported throws when one concept request fails with HTTP 503",
+            "status": "passed",
+            "title": "throws when one concept request fails with HTTP 503",
+            "duration": 607.3731009999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported"
+            ],
+            "fullName": "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported throws when one concept request fails with HTTP 403 (the SEC's rate-threshold page)",
+            "status": "passed",
+            "title": "throws when one concept request fails with HTTP 403 (the SEC's rate-threshold page)",
+            "duration": 605.7452719999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported"
+            ],
+            "fullName": "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported throws when one concept request fails with a network error",
+            "status": "passed",
+            "title": "throws when one concept request fails with a network error",
+            "duration": 605.4499339999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported"
+            ],
+            "fullName": "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported throws when one concept request fails with a timeout",
+            "status": "passed",
+            "title": "throws when one concept request fails with a timeout",
+            "duration": 601.744948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported"
+            ],
+            "fullName": "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported throws when one concept request fails with an unparseable 200 body",
+            "status": "passed",
+            "title": "throws when one concept request fails with an unparseable 200 body",
+            "duration": 603.6353479999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported"
+            ],
+            "fullName": "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported files an SEC 403 as throttling, not as expired credentials (review S2)",
+            "status": "passed",
+            "title": "files an SEC 403 as throttling, not as expired credentials (review S2)",
+            "duration": 604.5616799999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported"
+            ],
+            "fullName": "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported does not resend into an SEC block: a 403 is not retryable, and tells the caller when to retry (review round 4, B3)",
+            "status": "passed",
+            "title": "does not resend into an SEC block: a 403 is not retryable, and tells the caller when to retry (review round 4, B3)",
+            "duration": 1208.4919360000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported"
+            ],
+            "fullName": "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported lets every sibling request in the batch finish before failing",
+            "status": "passed",
+            "title": "lets every sibling request in the batch finish before failing",
+            "duration": 632.877512,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported"
+            ],
+            "fullName": "failure: company-fundamentals does not report a metric the SEC did not answer for as unreported throws an outage, not the caller-input refusal, when every concept request fails",
+            "status": "passed",
+            "title": "throws an outage, not the caller-input refusal, when every concept request fails",
+            "duration": 603.9568870000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: company-fundamentals keeps the SEC's real answers"
+            ],
+            "fullName": "negative: company-fundamentals keeps the SEC's real answers bills, naming the metric unreported, when the SEC has no such concept (404)",
+            "status": "passed",
+            "title": "bills, naming the metric unreported, when the SEC has no such concept (404)",
+            "duration": 1086.3674050000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: company-fundamentals keeps the SEC's real answers"
+            ],
+            "fullName": "negative: company-fundamentals keeps the SEC's real answers refuses the input when the registrant has no concept at all (every request 404)",
+            "status": "passed",
+            "title": "refuses the input when the registrant has no concept at all (every request 404)",
+            "duration": 1444.9673309999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data does not answer from embedded estimates when the World Bank fails"
+            ],
+            "fullName": "failure: country-trade-data does not answer from embedded estimates when the World Bank fails throws on HTTP 503 for a country with embedded data",
+            "status": "passed",
+            "title": "throws on HTTP 503 for a country with embedded data",
+            "duration": 1.527658999999403,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data does not answer from embedded estimates when the World Bank fails"
+            ],
+            "fullName": "failure: country-trade-data does not answer from embedded estimates when the World Bank fails throws on HTTP 429 for a country with embedded data",
+            "status": "passed",
+            "title": "throws on HTTP 429 for a country with embedded data",
+            "duration": 0.6023629999999685,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data does not answer from embedded estimates when the World Bank fails"
+            ],
+            "fullName": "failure: country-trade-data does not answer from embedded estimates when the World Bank fails throws on a network error for a country with embedded data",
+            "status": "passed",
+            "title": "throws on a network error for a country with embedded data",
+            "duration": 0.5667799999991985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data does not answer from embedded estimates when the World Bank fails"
+            ],
+            "fullName": "failure: country-trade-data does not answer from embedded estimates when the World Bank fails throws on a timeout for a country with embedded data",
+            "status": "passed",
+            "title": "throws on a timeout for a country with embedded data",
+            "duration": 0.4162500000002183,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data does not answer from embedded estimates when the World Bank fails"
+            ],
+            "fullName": "failure: country-trade-data does not answer from embedded estimates when the World Bank fails throws on an unparseable body for a country with embedded data",
+            "status": "passed",
+            "title": "throws on an unparseable body for a country with embedded data",
+            "duration": 1.2797129999999015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data does not answer from embedded estimates when the World Bank fails"
+            ],
+            "fullName": "failure: country-trade-data does not answer from embedded estimates when the World Bank fails throws when the answer holds a figure it did not ask for, or no list of figures",
+            "status": "failed",
+            "title": "throws when the answer holds a figure it did not ask for, or no list of figures",
+            "duration": 1.9742580000001908,
+            "failureMessages": [
+              "Error: expected a throw, got a billable result: {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2023,\"totals_year\":2023,\"total_exports_usd\":1,\"total_imports_usd\":1,\"trade_balance_usd\":0,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"World Bank API + embedded product data\",\"totals_basis\":\"goods and services\",\"products_year\":2023,\"note\":\"The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/extraction-and-lookup.upstream-failures.test.ts:73:13\n    at expectUnbilledUpstreamFailure (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/extraction-and-lookup.upstream-failures.test.ts:80:15)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/extraction-and-lookup.upstream-failures.test.ts:367:19\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data does not answer from embedded estimates when the World Bank fails"
+            ],
+            "fullName": "failure: country-trade-data does not answer from embedded estimates when the World Bank fails throws an outage, not 'no trade data', for a country without embedded data",
+            "status": "passed",
+            "title": "throws an outage, not 'no trade data', for a country without embedded data",
+            "duration": 0.5685629999989033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data checks 'year' before it reaches the World Bank URL (review S3)"
+            ],
+            "fullName": "failure: country-trade-data checks 'year' before it reaches the World Bank URL (review S3) refuses a year before 1960, without a request",
+            "status": "passed",
+            "title": "refuses a year before 1960, without a request",
+            "duration": 0.6147759999985283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data checks 'year' before it reaches the World Bank URL (review S3)"
+            ],
+            "fullName": "failure: country-trade-data checks 'year' before it reaches the World Bank URL (review S3) refuses a year in the future, without a request",
+            "status": "passed",
+            "title": "refuses a year in the future, without a request",
+            "duration": 0.4709789999997156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data checks 'year' before it reaches the World Bank URL (review S3)"
+            ],
+            "fullName": "failure: country-trade-data checks 'year' before it reaches the World Bank URL (review S3) refuses a year not a whole year, without a request",
+            "status": "passed",
+            "title": "refuses a year not a whole year, without a request",
+            "duration": 0.32215499999983876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data checks 'year' before it reaches the World Bank URL (review S3)"
+            ],
+            "fullName": "failure: country-trade-data checks 'year' before it reaches the World Bank URL (review S3) refuses a year a query-string injection, without a request",
+            "status": "passed",
+            "title": "refuses a year a query-string injection, without a request",
+            "duration": 0.25657700000010664,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data checks 'year' before it reaches the World Bank URL (review S3)"
+            ],
+            "fullName": "failure: country-trade-data checks 'year' before it reaches the World Bank URL (review S3) refuses a year text, without a request",
+            "status": "passed",
+            "title": "refuses a year text, without a request",
+            "duration": 0.23704699999871082,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data checks 'year' before it reaches the World Bank URL (review S3)"
+            ],
+            "fullName": "failure: country-trade-data checks 'year' before it reaches the World Bank URL (review S3) refuses a year an object, without a request",
+            "status": "passed",
+            "title": "refuses a year an object, without a request",
+            "duration": 0.1768019999999524,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data checks 'year' before it reaches the World Bank URL (review S3)"
+            ],
+            "fullName": "failure: country-trade-data checks 'year' before it reaches the World Bank URL (review S3) accepts a year sent as a string of digits, and sends it encoded",
+            "status": "failed",
+            "title": "accepts a year sent as a string of digits, and sends it encoded",
+            "duration": 6.884483000001637,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal ArrayContaining{…}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/extraction-and-lookup.upstream-failures.test.ts:396:64\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: country-trade-data keeps the World Bank's answers"
+            ],
+            "fullName": "negative: country-trade-data keeps the World Bank's answers bills the embedded estimates when the World Bank has no figure for the year",
+            "status": "passed",
+            "title": "bills the embedded estimates when the World Bank has no figure for the year",
+            "duration": 1.4731049999991228,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: country-trade-data keeps the World Bank's answers"
+            ],
+            "fullName": "negative: country-trade-data keeps the World Bank's answers bills live totals when the World Bank answers",
+            "status": "passed",
+            "title": "bills live totals when the World Bank answers",
+            "duration": 0.7875340000009601,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: country-trade-data keeps the World Bank's answers"
+            ],
+            "fullName": "negative: country-trade-data keeps the World Bank's answers still says there is no trade data when the World Bank rejects the code and nothing is embedded",
+            "status": "failed",
+            "title": "still says there is no trade data when the World Bank rejects the code and nothing is embedded",
+            "duration": 1.5513929999997345,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/extraction-and-lookup.upstream-failures.test.ts:89:36)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/extraction-and-lookup.upstream-failures.test.ts:424:17\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: country-trade-data keeps the World Bank's answers"
+            ],
+            "fullName": "negative: country-trade-data keeps the World Bank's answers treats the 'Invalid value' rejection (message 120) as no figure, and answers from the embedded estimates",
+            "status": "passed",
+            "title": "treats the 'Invalid value' rejection (message 120) as no figure, and answers from the embedded estimates",
+            "duration": 0.826481000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: country-trade-data keeps the World Bank's answers"
+            ],
+            "fullName": "negative: country-trade-data keeps the World Bank's answers returns the World Bank's one figure beside a null when nothing is embedded for the country",
+            "status": "passed",
+            "title": "returns the World Bank's one figure beside a null when nothing is embedded for the country",
+            "duration": 1.1747620000005554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data never mixes a live total with an embedded one (review round 2)"
+            ],
+            "fullName": "failure: country-trade-data never mixes a live total with an embedded one (review round 2) answers both totals from the embedded estimates when the World Bank has only one figure",
+            "status": "passed",
+            "title": "answers both totals from the embedded estimates when the World Bank has only one figure",
+            "duration": 1.1608520000008866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data never mixes a live total with an embedded one (review round 2)"
+            ],
+            "fullName": "failure: country-trade-data never mixes a live total with an embedded one (review round 2) throws on a World Bank rejection other than 'Invalid value', unbilled and not retryable",
+            "status": "passed",
+            "title": "throws on a World Bank rejection other than 'Invalid value', unbilled and not retryable",
+            "duration": 0.7431770000002871,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data says which year its totals are for (review round 4, T3)"
+            ],
+            "fullName": "failure: country-trade-data says which year its totals are for (review round 4, T3) labels embedded totals as 2023 when another year was requested",
+            "status": "passed",
+            "title": "labels embedded totals as 2023 when another year was requested",
+            "duration": 0.7694489999994403,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data says which year its totals are for (review round 4, T3)"
+            ],
+            "fullName": "failure: country-trade-data says which year its totals are for (review round 4, T3) labels live totals with the requested year",
+            "status": "passed",
+            "title": "labels live totals with the requested year",
+            "duration": 0.7806909999999334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data does not read a two-letter code as part of a country name (review round 4, T3)"
+            ],
+            "fullName": "failure: country-trade-data does not read a two-letter code as part of a country name (review round 4, T3) asks the World Bank for KE, not Turkey",
+            "status": "passed",
+            "title": "asks the World Bank for KE, not Turkey",
+            "duration": 0.9524460000011459,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data does not read a two-letter code as part of a country name (review round 4, T3)"
+            ],
+            "fullName": "failure: country-trade-data does not read a two-letter code as part of a country name (review round 4, T3) says there is no trade data for an unknown code with nothing embedded and no World Bank figure",
+            "status": "failed",
+            "title": "says there is no trade data for an unknown code with nothing embedded and no World Bank figure",
+            "duration": 1.1932880000003934,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/extraction-and-lookup.upstream-failures.test.ts:89:36)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/extraction-and-lookup.upstream-failures.test.ts:499:17\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data does not read a two-letter code as part of a country name (review round 4, T3)"
+            ],
+            "fullName": "failure: country-trade-data does not read a two-letter code as part of a country name (review round 4, T3) still resolves the start of a country name of four letters or more",
+            "status": "passed",
+            "title": "still resolves the start of a country name of four letters or more",
+            "duration": 0.8815169999998034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data does not read a two-letter code as part of a country name (review round 4, T3)"
+            ],
+            "fullName": "failure: country-trade-data does not read a two-letter code as part of a country name (review round 4, T3) names World Bank API alone as the source when nothing is embedded for the country (review round 5)",
+            "status": "passed",
+            "title": "names World Bank API alone as the source when nothing is embedded for the country (review round 5)",
+            "duration": 0.6068719999984751,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) refuses Ukraine, unbilled, without asking the World Bank",
+            "status": "passed",
+            "title": "refuses Ukraine, unbilled, without asking the World Bank",
+            "duration": 0.4638489999997546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) refuses ITA, unbilled, without asking the World Bank",
+            "status": "passed",
+            "title": "refuses ITA, unbilled, without asking the World Bank",
+            "duration": 0.34439600000041537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) refuses North Korea, unbilled, without asking the World Bank",
+            "status": "passed",
+            "title": "refuses North Korea, unbilled, without asking the World Bank",
+            "duration": 0.28452199999992445,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) refuses Hong Kong, China, unbilled, without asking the World Bank",
+            "status": "passed",
+            "title": "refuses Hong Kong, China, unbilled, without asking the World Bank",
+            "duration": 0.2266670000008162,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) refuses the start of a name that more than one country shares",
+            "status": "passed",
+            "title": "refuses the start of a name that more than one country shares",
+            "duration": 0.386093000000983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) refuses the start of a name shorter than four letters",
+            "status": "passed",
+            "title": "refuses the start of a name shorter than four letters",
+            "duration": 0.3215140000011161,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) still resolves SE to SE",
+            "status": "passed",
+            "title": "still resolves SE to SE",
+            "duration": 0.6743229999992764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) still resolves se to SE",
+            "status": "passed",
+            "title": "still resolves se to SE",
+            "duration": 0.6851499999993393,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) still resolves GB to GB",
+            "status": "passed",
+            "title": "still resolves GB to GB",
+            "duration": 0.6065790000011475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) still resolves UK to GB",
+            "status": "passed",
+            "title": "still resolves UK to GB",
+            "duration": 0.561969999998837,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) still resolves Sweden to SE",
+            "status": "passed",
+            "title": "still resolves Sweden to SE",
+            "duration": 0.6190940000014962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) still resolves United Kingdom to GB",
+            "status": "passed",
+            "title": "still resolves United Kingdom to GB",
+            "duration": 0.4915710000004765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) still resolves south korea to KR",
+            "status": "passed",
+            "title": "still resolves south korea to KR",
+            "duration": 0.587149999999383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) still resolves USA to US",
+            "status": "passed",
+            "title": "still resolves USA to US",
+            "duration": 0.5208529999999882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: country-trade-data refuses a country it cannot name with certainty (review round 5)"
+            ],
+            "fullName": "failure: country-trade-data refuses a country it cannot name with certainty (review round 5) still resolves Türkiye to TR",
+            "status": "passed",
+            "title": "still resolves Türkiye to TR",
+            "duration": 0.5370039999997971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: whois-lookup bills only the registry's answer about the domain"
+            ],
+            "fullName": "failure: whois-lookup bills only the registry's answer about the domain throws when the registry server fails, instead of billing IANA's record for the TLD",
+            "status": "passed",
+            "title": "throws when the registry server fails, instead of billing IANA's record for the TLD",
+            "duration": 3.4981769999994867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: whois-lookup bills only the registry's answer about the domain"
+            ],
+            "fullName": "failure: whois-lookup bills only the registry's answer about the domain throws on an empty reply from the registry server",
+            "status": "passed",
+            "title": "throws on an empty reply from the registry server",
+            "duration": 3.70448800000122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: whois-lookup bills only the registry's answer about the domain"
+            ],
+            "fullName": "failure: whois-lookup bills only the registry's answer about the domain throws on a rate-limit notice",
+            "status": "passed",
+            "title": "throws on a rate-limit notice",
+            "duration": 1.0766499999990629,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: whois-lookup bills only the registry's answer about the domain"
+            ],
+            "fullName": "failure: whois-lookup bills only the registry's answer about the domain throws on a refusal notice",
+            "status": "passed",
+            "title": "throws on a refusal notice",
+            "duration": 1.4123949999993783,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: whois-lookup bills only the registry's answer about the domain"
+            ],
+            "fullName": "failure: whois-lookup bills only the registry's answer about the domain refuses a TLD with no registry server here rather than billing IANA's TLD record",
+            "status": "passed",
+            "title": "refuses a TLD with no registry server here rather than billing IANA's TLD record",
+            "duration": 0.36148099999991246,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: whois-lookup reads a fully qualified domain's TLD (review nit)"
+            ],
+            "fullName": "failure: whois-lookup reads a fully qualified domain's TLD (review nit) strips the trailing dot of 'example.org.' and asks the .org registry",
+            "status": "passed",
+            "title": "strips the trailing dot of 'example.org.' and asks the .org registry",
+            "duration": 0.881520000000819,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: whois-lookup reads the registrar from the Registrar line (review round 4, T4)"
+            ],
+            "fullName": "failure: whois-lookup reads the registrar from the Registrar line (review round 4, T4) returns the registrar's name, not its WHOIS server, when the server is listed first",
+            "status": "passed",
+            "title": "returns the registrar's name, not its WHOIS server, when the server is listed first",
+            "duration": 0.731604000000516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: whois-lookup reads the registrar from the Registrar line (review round 4, T4)"
+            ],
+            "fullName": "failure: whois-lookup reads the registrar from the Registrar line (review round 4, T4) takes a sponsoring-registrar line when the record has no plain Registrar line",
+            "status": "passed",
+            "title": "takes a sponsoring-registrar line when the record has no plain Registrar line",
+            "duration": 0.3940340000008291,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: whois-lookup reads the registrar from the Registrar line (review round 4, T4)"
+            ],
+            "fullName": "failure: whois-lookup reads the registrar from the Registrar line (review round 4, T4) does not take a registrar detail as the registrar when no line names it",
+            "status": "passed",
+            "title": "does not take a registrar detail as the registrar when no line names it",
+            "duration": 0.7404829999995854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: whois-lookup reads the registrar from the Registrar line (review round 4, T4)"
+            ],
+            "fullName": "failure: whois-lookup reads the registrar from the Registrar line (review round 4, T4) does not take a registrar date line as the registrar (review round 5)",
+            "status": "passed",
+            "title": "does not take a registrar date line as the registrar (review round 5)",
+            "duration": 0.5650100000002567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: whois-lookup reads the registrar from the Registrar line (review round 4, T4)"
+            ],
+            "fullName": "failure: whois-lookup reads the registrar from the Registrar line (review round 4, T4) leaves the registrar unset when only registrar date lines mention it (review round 5)",
+            "status": "passed",
+            "title": "leaves the registrar unset when only registrar date lines mention it (review round 5)",
+            "duration": 0.431324000001041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: whois-lookup keeps the registry's answers"
+            ],
+            "fullName": "negative: whois-lookup keeps the registry's answers bills a parsed record",
+            "status": "passed",
+            "title": "bills a parsed record",
+            "duration": 0.5650759999989532,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: whois-lookup keeps the registry's answers"
+            ],
+            "fullName": "negative: whois-lookup keeps the registry's answers bills the not-registered negative",
+            "status": "passed",
+            "title": "bills the not-registered negative",
+            "duration": 0.4852809999993042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: whois-lookup keeps the registry's answers"
+            ],
+            "fullName": "negative: whois-lookup keeps the registry's answers bills a reply in a format the parser does not split (no rate-limit or refusal text)",
+            "status": "passed",
+            "title": "bills a reply in a format the parser does not split (no rate-limit or refusal text)",
+            "duration": 0.6074119999993854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists never bills exists:null"
+            ],
+            "fullName": "failure: page-exists never bills exists:null refuses on HTTP 401 (the site blocks Strale)",
+            "status": "passed",
+            "title": "refuses on HTTP 401 (the site blocks Strale)",
+            "duration": 0.8300909999998112,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists never bills exists:null"
+            ],
+            "fullName": "failure: page-exists never bills exists:null refuses on HTTP 403 (the site blocks Strale)",
+            "status": "passed",
+            "title": "refuses on HTTP 403 (the site blocks Strale)",
+            "duration": 0.2516680000007909,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists never bills exists:null"
+            ],
+            "fullName": "failure: page-exists never bills exists:null refuses on HTTP 429 (the site blocks Strale)",
+            "status": "passed",
+            "title": "refuses on HTTP 429 (the site blocks Strale)",
+            "duration": 0.1681590000007418,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists never bills exists:null"
+            ],
+            "fullName": "failure: page-exists never bills exists:null throws, breaker-exempt, on a 5xx from the caller's site",
+            "status": "passed",
+            "title": "throws, breaker-exempt, on a 5xx from the caller's site",
+            "duration": 0.4212279999992461,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists never bills exists:null"
+            ],
+            "fullName": "failure: page-exists never bills exists:null throws on any other 4xx, as the site's own answer about the URL",
+            "status": "passed",
+            "title": "throws on any other 4xx, as the site's own answer about the URL",
+            "duration": 3.390908000001218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists never bills exists:null"
+            ],
+            "fullName": "failure: page-exists never bills exists:null throws, breaker-exempt, on a timeout",
+            "status": "passed",
+            "title": "throws, breaker-exempt, on a timeout",
+            "duration": 0.4975540000014007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists never bills exists:null"
+            ],
+            "fullName": "failure: page-exists never bills exists:null throws, breaker-exempt, on a network error",
+            "status": "passed",
+            "title": "throws, breaker-exempt, on a network error",
+            "duration": 0.3609710000000632,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists never bills exists:null"
+            ],
+            "fullName": "failure: page-exists never bills exists:null throws, breaker-exempt, on a refused connection, as a bare errno Error",
+            "status": "passed",
+            "title": "throws, breaker-exempt, on a refused connection, as a bare errno Error",
+            "duration": 0.25854400000025635,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists never bills exists:null"
+            ],
+            "fullName": "failure: page-exists never bills exists:null throws, breaker-exempt, on a redirect loop",
+            "status": "passed",
+            "title": "throws, breaker-exempt, on a redirect loop",
+            "duration": 0.40394800000103714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists never bills exists:null"
+            ],
+            "fullName": "failure: page-exists never bills exists:null throws on Strale's resolver failing for now (EAI_AGAIN) as its own failure, counted against the capability",
+            "status": "passed",
+            "title": "throws on Strale's resolver failing for now (EAI_AGAIN) as its own failure, counted against the capability",
+            "duration": 0.5051430000003165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists never bills exists:null"
+            ],
+            "fullName": "failure: page-exists never bills exists:null throws on a network error with no code as its own failure, counted against the capability",
+            "status": "passed",
+            "title": "throws on a network error with no code as its own failure, counted against the capability",
+            "duration": 0.30268700000124227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists never bills exists:null"
+            ],
+            "fullName": "failure: page-exists never bills exists:null throws on a 3xx it could not follow, with the status on code and not in the message (review nit)",
+            "status": "passed",
+            "title": "throws on a 3xx it could not follow, with the status on code and not in the message (review nit)",
+            "duration": 0.4716259999986505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists never bills exists:null"
+            ],
+            "fullName": "failure: page-exists never bills exists:null names no other status in a 4xx message (review nit)",
+            "status": "passed",
+            "title": "names no other status in a 4xx message (review nit)",
+            "duration": 0.36418199999934586,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists answers a host that does not exist (review B1)"
+            ],
+            "fullName": "failure: page-exists answers a host that does not exist (review B1) bills exists:false, reason dns_nxdomain, for undici's wrapper (code on the cause)",
+            "status": "passed",
+            "title": "bills exists:false, reason dns_nxdomain, for undici's wrapper (code on the cause)",
+            "duration": 0.3845259999998234,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists answers a host that does not exist (review B1)"
+            ],
+            "fullName": "failure: page-exists answers a host that does not exist (review B1) bills exists:false, reason dns_nxdomain, for the resolver's own Error (code on the error, as the robots.txt pre-check rethrows it)",
+            "status": "passed",
+            "title": "bills exists:false, reason dns_nxdomain, for the resolver's own Error (code on the error, as the robots.txt pre-check rethrows it)",
+            "duration": 0.6081169999997655,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists answers a host that does not exist (review B1)"
+            ],
+            "fullName": "failure: page-exists answers a host that does not exist (review B1) bills exists:false, reason dns_nxdomain, for a host name in other case and fully qualified",
+            "status": "passed",
+            "title": "bills exists:false, reason dns_nxdomain, for a host name in other case and fully qualified",
+            "duration": 0.28772099999878264,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists bills dns_nxdomain only for the requested host (review round 2, S-a)"
+            ],
+            "fullName": "failure: page-exists bills dns_nxdomain only for the requested host (review round 2, S-a) does not bill exists:false on a redirect hop to another host",
+            "status": "passed",
+            "title": "does not bill exists:false on a redirect hop to another host",
+            "duration": 0.43809200000032433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists bills dns_nxdomain only for the requested host (review round 2, S-a)"
+            ],
+            "fullName": "failure: page-exists bills dns_nxdomain only for the requested host (review round 2, S-a) does not bill exists:false on a robots.txt redirect to another host, as the pre-check rethrows it",
+            "status": "passed",
+            "title": "does not bill exists:false on a robots.txt redirect to another host, as the pre-check rethrows it",
+            "duration": 0.2662529999997787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists bills dns_nxdomain only for the requested host (review round 2, S-a)"
+            ],
+            "fullName": "failure: page-exists bills dns_nxdomain only for the requested host (review round 2, S-a) does not bill exists:false on an ENOTFOUND that names no host",
+            "status": "passed",
+            "title": "does not bill exists:false on an ENOTFOUND that names no host",
+            "duration": 0.21831999999994878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists review round 2 nits"
+            ],
+            "fullName": "failure: page-exists review round 2 nits throws a retryable target failure on HTTP 408, not a 4xx verdict",
+            "status": "passed",
+            "title": "throws a retryable target failure on HTTP 408, not a 4xx verdict",
+            "duration": 0.4620230000000447,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failure: page-exists review round 2 nits"
+            ],
+            "fullName": "failure: page-exists review round 2 nits rethrows a connect-time SSRF refusal carried on undici's cause, never as 'retry later'",
+            "status": "passed",
+            "title": "rethrows a connect-time SSRF refusal carried on undici's cause, never as 'retry later'",
+            "duration": 0.26049500000044645,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: page-exists bills its verdicts"
+            ],
+            "fullName": "negative: page-exists bills its verdicts bills a hard 404 as exists:false",
+            "status": "passed",
+            "title": "bills a hard 404 as exists:false",
+            "duration": 0.26235799999994924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: page-exists bills its verdicts"
+            ],
+            "fullName": "negative: page-exists bills its verdicts bills a live page as exists:true",
+            "status": "passed",
+            "title": "bills a live page as exists:true",
+            "duration": 1.4092039999995905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "negative: page-exists bills its verdicts"
+            ],
+            "fullName": "negative: page-exists bills its verdicts bills a soft 404 as exists:false",
+            "status": "passed",
+            "title": "bills a soft 404 as exists:false",
+            "duration": 0.5415270000012242,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "passthrough: page-exists keeps input-safety refusals"
+            ],
+            "fullName": "passthrough: page-exists keeps input-safety refusals rethrows a restricted-address error on a redirect hop unchanged",
+            "status": "passed",
+            "title": "rethrows a restricted-address error on a redirect hop unchanged",
+            "duration": 0.5545570000012958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798218119721,
+        "endTime": 1798218128409.5544,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/extraction-and-lookup.upstream-failures.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "country-trade-data when the World Bank hangs or fails"
+            ],
+            "fullName": "country-trade-data when the World Bank hangs or fails answers on another try after a hang",
+            "status": "failed",
+            "title": "answers on another try after a hang",
+            "duration": 417.933728,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: World Bank API: timeout; retry shortly.\n    at fetchUnavailable (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/lib/upstream-result.ts:291:12)\n    at fetchWorldBankIndicator (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:719:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Promise.allSettled (index 0)\n    at both (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:778:21)\n    at fetchWorldBankData (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:787:30)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:837:16\n    at run (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:86:70)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data when the World Bank hangs or fails"
+            ],
+            "fullName": "country-trade-data when the World Bank hangs or fails answers on another try after a body that never ends",
+            "status": "failed",
+            "title": "answers on another try after a body that never ends",
+            "duration": 402.65166499999987,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: World Bank API: timeout; retry shortly.\n    at fetchUnavailable (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/lib/upstream-result.ts:291:12)\n    at fetchWorldBankIndicator (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:729:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Promise.allSettled (index 0)\n    at both (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:778:21)\n    at fetchWorldBankData (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:787:30)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:837:16\n    at run (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:86:70)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data when the World Bank hangs or fails"
+            ],
+            "fullName": "country-trade-data when the World Bank hangs or fails answers on another try after a 5xx",
+            "status": "failed",
+            "title": "answers on another try after a 5xx",
+            "duration": 5.929230000000189,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: World Bank API: HTTP 503; retry shortly.\n    at httpUnavailable (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/lib/upstream-result.ts:182:10)\n    at fetchWorldBankIndicator (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:723:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Promise.allSettled (index 0)\n    at both (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:778:21)\n    at fetchWorldBankData (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:787:30)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:837:16\n    at run (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:86:70)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data when the World Bank hangs or fails"
+            ],
+            "fullName": "country-trade-data when the World Bank hangs or fails answers on another try after a dropped connection",
+            "status": "failed",
+            "title": "answers on another try after a dropped connection",
+            "duration": 3.808860999999979,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: World Bank API: network error (UND_ERR_SOCKET); retry shortly.\n    at fetchUnavailable (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/lib/upstream-result.ts:296:12)\n    at fetchWorldBankIndicator (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:719:11)\n    at async Promise.allSettled (index 1)\n    at both (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:778:21)\n    at fetchWorldBankData (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:787:30)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:837:16\n    at run (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:86:70)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data when the World Bank hangs or fails"
+            ],
+            "fullName": "country-trade-data when the World Bank hangs or fails answers on another try after a hang and a 5xx",
+            "status": "failed",
+            "title": "answers on another try after a hang and a 5xx",
+            "duration": 403.39319000000023,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: World Bank API: timeout; retry shortly.\n    at fetchUnavailable (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/lib/upstream-result.ts:291:12)\n    at fetchWorldBankIndicator (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:719:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at runNextTicks (node:internal/process/task_queues:68:3)\n    at listOnTimeout (node:internal/timers:547:9)\n    at processTimers (node:internal/timers:521:7)\n    at async Promise.allSettled (index 0)\n    at both (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:778:21)\n    at fetchWorldBankData (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:787:30)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-trade-data.ts:837:16"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data when the World Bank hangs or fails"
+            ],
+            "fullName": "country-trade-data when the World Bank hangs or fails gives up after three tries when every one hangs, inside 10 seconds",
+            "status": "failed",
+            "title": "gives up after three tries when every one hangs, inside 10 seconds",
+            "duration": 410.5954469999997,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to have a length of 3 but got 2\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:120:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data when the World Bank hangs or fails"
+            ],
+            "fullName": "country-trade-data when the World Bank hangs or fails gives up after three tries when every one never ends the body, inside 10 seconds",
+            "status": "failed",
+            "title": "gives up after three tries when every one never ends the body, inside 10 seconds",
+            "duration": 403.9966199999999,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to have a length of 3 but got 2\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:120:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data when the World Bank hangs or fails"
+            ],
+            "fullName": "country-trade-data when the World Bank hangs or fails gives up after three tries when every one answers 503, inside 10 seconds",
+            "status": "failed",
+            "title": "gives up after three tries when every one answers 503, inside 10 seconds",
+            "duration": 4.098529999999755,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to have a length of 3 but got 2\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:120:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data when the World Bank hangs or fails"
+            ],
+            "fullName": "country-trade-data when the World Bank hangs or fails asks once after HTTP 401, the rail's own retry included",
+            "status": "failed",
+            "title": "asks once after HTTP 401, the rail's own retry included",
+            "duration": 5.020668999999998,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to have a length of 1 but got 2\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:132:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data when the World Bank hangs or fails"
+            ],
+            "fullName": "country-trade-data when the World Bank hangs or fails asks once after HTTP 403, the rail's own retry included",
+            "status": "failed",
+            "title": "asks once after HTTP 403, the rail's own retry included",
+            "duration": 2.937279000000217,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to have a length of 1 but got 2\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:132:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data when the World Bank hangs or fails"
+            ],
+            "fullName": "country-trade-data when the World Bank hangs or fails asks once after HTTP 429, the rail's own retry included",
+            "status": "failed",
+            "title": "asks once after HTTP 429, the rail's own retry included",
+            "duration": 1207.0773430000004,
+            "failureMessages": [
+              "AssertionError: expected [ …(4) ] to have a length of 1 but got 4\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:132:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data when the World Bank hangs or fails"
+            ],
+            "fullName": "country-trade-data when the World Bank hangs or fails stops at a block met on a second try",
+            "status": "failed",
+            "title": "stops at a block met on a second try",
+            "duration": 404.1302679999999,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: World Bank API:…' to contain 'HTTP 429'\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:137:55\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data when the World Bank hangs or fails"
+            ],
+            "fullName": "country-trade-data when the World Bank hangs or fails keeps to the time the caller has left",
+            "status": "failed",
+            "title": "keeps to the time the caller has left",
+            "duration": 403.76152900000034,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to have a length of 1 but got 2\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:148:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators when the World Bank hangs or fails"
+            ],
+            "fullName": "country-economic-indicators when the World Bank hangs or fails answers on another try after a hang",
+            "status": "failed",
+            "title": "answers on another try after a hang",
+            "duration": 503.3533119999993,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: World Bank API: timeout; retry shortly.\n    at fetchUnavailable (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/lib/upstream-result.ts:291:12)\n    at fetchIndicator (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:71:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:139:22\n    at async Promise.all (index 0)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:136:19\n    at run (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:86:70)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators when the World Bank hangs or fails"
+            ],
+            "fullName": "country-economic-indicators when the World Bank hangs or fails answers on another try after a body that never ends",
+            "status": "failed",
+            "title": "answers on another try after a body that never ends",
+            "duration": 502.03543100000024,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: World Bank API: timeout; retry shortly.\n    at fetchUnavailable (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/lib/upstream-result.ts:291:12)\n    at fetchIndicator (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:89:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:139:22\n    at async Promise.all (index 0)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:136:19\n    at run (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:86:70)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators when the World Bank hangs or fails"
+            ],
+            "fullName": "country-economic-indicators when the World Bank hangs or fails answers on another try after a 5xx",
+            "status": "failed",
+            "title": "answers on another try after a 5xx",
+            "duration": 2.842928000000029,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: World Bank API: HTTP 503; retry shortly.\n    at httpUnavailable (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/lib/upstream-result.ts:182:10)\n    at fetchIndicator (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:82:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:139:22\n    at async Promise.all (index 0)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:136:19\n    at run (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:86:70)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators when the World Bank hangs or fails"
+            ],
+            "fullName": "country-economic-indicators when the World Bank hangs or fails answers on another try after a dropped connection",
+            "status": "failed",
+            "title": "answers on another try after a dropped connection",
+            "duration": 2.2976449999996476,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: World Bank API: network error (UND_ERR_SOCKET); retry shortly.\n    at fetchUnavailable (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/lib/upstream-result.ts:296:12)\n    at fetchIndicator (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:71:11)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:139:22\n    at async Promise.all (index 0)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:136:19\n    at run (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:86:70)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators when the World Bank hangs or fails"
+            ],
+            "fullName": "country-economic-indicators when the World Bank hangs or fails answers on another try after a hang and a 5xx",
+            "status": "failed",
+            "title": "answers on another try after a hang and a 5xx",
+            "duration": 501.51266300000043,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: World Bank API: timeout; retry shortly.\n    at fetchUnavailable (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/lib/upstream-result.ts:291:12)\n    at fetchIndicator (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:71:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:139:22\n    at async Promise.all (index 0)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:136:19\n    at run (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:86:70)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators when the World Bank hangs or fails"
+            ],
+            "fullName": "country-economic-indicators when the World Bank hangs or fails gives up after three tries when every one hangs, inside 10 seconds",
+            "status": "failed",
+            "title": "gives up after three tries when every one hangs, inside 10 seconds",
+            "duration": 502.7965690000001,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to have a length of 3 but got 1\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:120:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators when the World Bank hangs or fails"
+            ],
+            "fullName": "country-economic-indicators when the World Bank hangs or fails gives up after three tries when every one never ends the body, inside 10 seconds",
+            "status": "failed",
+            "title": "gives up after three tries when every one never ends the body, inside 10 seconds",
+            "duration": 504.02336000000014,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to have a length of 3 but got 1\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:120:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators when the World Bank hangs or fails"
+            ],
+            "fullName": "country-economic-indicators when the World Bank hangs or fails gives up after three tries when every one answers 503, inside 10 seconds",
+            "status": "failed",
+            "title": "gives up after three tries when every one answers 503, inside 10 seconds",
+            "duration": 3.0389759999998205,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to have a length of 3 but got 1\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:120:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators when the World Bank hangs or fails"
+            ],
+            "fullName": "country-economic-indicators when the World Bank hangs or fails asks once after HTTP 401, the rail's own retry included",
+            "status": "passed",
+            "title": "asks once after HTTP 401, the rail's own retry included",
+            "duration": 10.907489000000169,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators when the World Bank hangs or fails"
+            ],
+            "fullName": "country-economic-indicators when the World Bank hangs or fails asks once after HTTP 403, the rail's own retry included",
+            "status": "passed",
+            "title": "asks once after HTTP 403, the rail's own retry included",
+            "duration": 1.7589889999999286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators when the World Bank hangs or fails"
+            ],
+            "fullName": "country-economic-indicators when the World Bank hangs or fails asks once after HTTP 429, the rail's own retry included",
+            "status": "failed",
+            "title": "asks once after HTTP 429, the rail's own retry included",
+            "duration": 1112.8705519999994,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to have a length of 1 but got 2\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:132:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators when the World Bank hangs or fails"
+            ],
+            "fullName": "country-economic-indicators when the World Bank hangs or fails stops at a block met on a second try",
+            "status": "failed",
+            "title": "stops at a block met on a second try",
+            "duration": 503.5606970000008,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: World Bank API:…' to contain 'HTTP 429'\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:137:55\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators when the World Bank hangs or fails"
+            ],
+            "fullName": "country-economic-indicators when the World Bank hangs or fails keeps to the time the caller has left",
+            "status": "failed",
+            "title": "keeps to the time the caller has left",
+            "duration": 503.3882880000001,
+            "failureMessages": [
+              "AssertionError: expected 10000 to be less than or equal to 700\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:149:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators with several indicators"
+            ],
+            "fullName": "country-economic-indicators with several indicators repeats only the one that hung",
+            "status": "failed",
+            "title": "repeats only the one that hung",
+            "duration": 503.0384439999998,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: World Bank API: timeout; retry shortly.\n    at fetchUnavailable (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/lib/upstream-result.ts:291:12)\n    at fetchIndicator (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:71:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at runNextTicks (node:internal/process/task_queues:68:3)\n    at listOnTimeout (node:internal/timers:547:9)\n    at processTimers (node:internal/timers:521:7)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:139:22\n    at async Promise.all (index 1)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/country-economic-indicators.ts:136:19\n    at run (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:86:70)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators with several indicators"
+            ],
+            "fullName": "country-economic-indicators with several indicators stops the others once one has failed",
+            "status": "passed",
+            "title": "stops the others once one has failed",
+            "duration": 604.515820999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data asks once and reads what is missing"
+            ],
+            "fullName": "country-trade-data asks once and reads what is missing gets both totals and the five earlier years in one request",
+            "status": "failed",
+            "title": "gets both totals and the five earlier years in one request",
+            "duration": 7.990585000001374,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:172:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data asks once and reads what is missing"
+            ],
+            "fullName": "country-trade-data asks once and reads what is missing uses the newest year with both totals when the asked year has no rows",
+            "status": "failed",
+            "title": "uses the newest year with both totals when the asked year has no rows",
+            "duration": 6.281398000000991,
+            "failureMessages": [
+              "AssertionError: expected [ …(4) ] to have a length of 1 but got 4\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:180:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data asks once and reads what is missing"
+            ],
+            "fullName": "country-trade-data asks once and reads what is missing returns one total beside a null when the other indicator has no rows",
+            "status": "passed",
+            "title": "returns one total beside a null when the other indicator has no rows",
+            "duration": 4.168257999999696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data asks once and reads what is missing"
+            ],
+            "fullName": "country-trade-data asks once and reads what is missing refuses KP (empty figures), uncharged and not as the tool failing",
+            "status": "failed",
+            "title": "refuses KP (empty figures), uncharged and not as the tool failing",
+            "duration": 10.154387000000497,
+            "failureMessages": [
+              "AssertionError: expected { success: false, …(7) } to match object { billable: false, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:193:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data asks once and reads what is missing"
+            ],
+            "fullName": "country-trade-data asks once and reads what is missing refuses XX (no rows), uncharged and not as the tool failing",
+            "status": "failed",
+            "title": "refuses XX (no rows), uncharged and not as the tool failing",
+            "duration": 6.032700000001569,
+            "failureMessages": [
+              "AssertionError: expected { success: false, …(7) } to match object { billable: false, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:193:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798218119511,
+        "endTime": 1798218129385.0327,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts"
+      }
+    ]
+  }
+}

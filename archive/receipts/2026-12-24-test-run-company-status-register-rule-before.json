@@ -1,0 +1,711 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "0816f39342d457340c842b7ab5b40ddcb45ba60a"
+  },
+  "at": "2026-12-24T12:27:43.222Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/b3.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 53,
+    "numPassedTests": 48,
+    "numFailedTests": 5,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798112675151,
+    "success": false
+  },
+  "topic": "company-status-register-rule-before",
+  "raw": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 53,
+    "numPassedTests": 48,
+    "numFailedTests": 5,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798112675151,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths SE: an open konkurs sets in_insolvency, read from the same record (no second call)",
+            "status": "passed",
+            "title": "SE: an open konkurs sets in_insolvency, read from the same record (no second call)",
+            "duration": 3.8528860000000122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths GB: registry plus Companies House insolvency, called with the normalised number",
+            "status": "passed",
+            "title": "GB: registry plus Companies House insolvency, called with the normalised number",
+            "duration": 1.7104380000000106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths FR: only collective-proceedings announcements count as notices",
+            "status": "passed",
+            "title": "FR: only collective-proceedings announcements count as notices",
+            "duration": 0.6850009999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths FR: says so when the BODACC window was exceeded",
+            "status": "passed",
+            "title": "FR: says so when the BODACC window was exceeded",
+            "duration": 0.26078599999999597,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths a country with no insolvency source says checked:false with a reason and lists no notices",
+            "status": "passed",
+            "title": "a country with no insolvency source says checked:false with a reason and lists no notices",
+            "duration": 0.8310930000000099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "output fields"
+            ],
+            "fullName": "output fields takes the company name from entity_name when a registry executor uses that field (Singapore)",
+            "status": "passed",
+            "title": "takes the company name from entity_name when a registry executor uses that field (Singapore)",
+            "duration": 0.3513839999999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "output fields"
+            ],
+            "fullName": "output fields lists a source once when registry and insolvency source share it",
+            "status": "passed",
+            "title": "lists a source once when registry and insolvency source share it",
+            "duration": 0.5783470000000079,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status handling"
+            ],
+            "fullName": "status handling an unmapped registry value is unknown and the raw value is passed through",
+            "status": "passed",
+            "title": "an unmapped registry value is unknown and the raw value is passed through",
+            "duration": 0.3324829999999679,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status handling"
+            ],
+            "fullName": "status handling a registry answer with no status at all is unknown, never active",
+            "status": "passed",
+            "title": "a registry answer with no status at all is unknown, never active",
+            "duration": 0.5205840000000421,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status handling"
+            ],
+            "fullName": "status handling the output carries no verdict or recommendation wording",
+            "status": "passed",
+            "title": "the output carries no verdict or recommendation wording",
+            "duration": 0.4611879999999928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial registry failure: names the registry, returns no status",
+            "status": "passed",
+            "title": "registry failure: names the registry, returns no status",
+            "duration": 0.9999480000000176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial insolvency failure fails the whole call and names the insolvency source",
+            "status": "passed",
+            "title": "insolvency failure fails the whole call and names the insolvency source",
+            "duration": 0.5612449999999853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial GB insolvency 'found: false' (company not resolved) is a failure, not an empty notice list",
+            "status": "passed",
+            "title": "GB insolvency 'found: false' (company not resolved) is a failure, not an empty notice list",
+            "duration": 1.1328739999999584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial a registry refusal stays a refusal so it does not open the breaker",
+            "status": "passed",
+            "title": "a registry refusal stays a refusal so it does not open the breaker",
+            "duration": 0.2456189999999765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial an open breaker on a routed registry refuses before any upstream call",
+            "status": "passed",
+            "title": "an open breaker on a routed registry refuses before any upstream call",
+            "duration": 0.3162290000000212,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial an open breaker on the insolvency source refuses before the registry is called",
+            "status": "passed",
+            "title": "an open breaker on the insolvency source refuses before the registry is called",
+            "duration": 0.2759330000000091,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial an unregistered executor is an error, not a silent skip",
+            "status": "passed",
+            "title": "an unregistered executor is an error, not a silent skip",
+            "duration": 0.17356399999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call unsupported country: a refusal that lists the routing table's countries",
+            "status": "passed",
+            "title": "unsupported country: a refusal that lists the routing table's countries",
+            "duration": 0.9669920000000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing country (undefined) is a refusal listing the supported countries",
+            "status": "passed",
+            "title": "a missing country (undefined) is a refusal listing the supported countries",
+            "duration": 0.16009000000002516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing country (\"\") is a refusal listing the supported countries",
+            "status": "passed",
+            "title": "a missing country (\"\") is a refusal listing the supported countries",
+            "duration": 0.12613199999998415,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing country (\"  \") is a refusal listing the supported countries",
+            "status": "passed",
+            "title": "a missing country (\"  \") is a refusal listing the supported countries",
+            "duration": 0.08144900000002053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing country (5) is a refusal listing the supported countries",
+            "status": "passed",
+            "title": "a missing country (5) is a refusal listing the supported countries",
+            "duration": 0.07696499999997286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a Swedish personal identity number is refused (third digit below 2)",
+            "status": "passed",
+            "title": "a Swedish personal identity number is refused (third digit below 2)",
+            "duration": 0.32582400000001144,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing identifier (undefined) is refused before any call",
+            "status": "passed",
+            "title": "a missing identifier (undefined) is refused before any call",
+            "duration": 0.19783899999998766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing identifier (\"\") is refused before any call",
+            "status": "passed",
+            "title": "a missing identifier (\"\") is refused before any call",
+            "duration": 0.11106800000004569,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing identifier (\"   \") is refused before any call",
+            "status": "passed",
+            "title": "a missing identifier (\"   \") is refused before any call",
+            "duration": 0.09647699999999304,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing identifier (12) is refused before any call",
+            "status": "passed",
+            "title": "a missing identifier (12) is refused before any call",
+            "duration": 0.15580199999999422,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call EE: a number that breaks the register's rule is refused as 'identifier', before the registry tool",
+            "status": "failed",
+            "title": "EE: a number that breaks the register's rule is refused as 'identifier', before the registry tool",
+            "duration": 10.807086000000027,
+            "failureMessages": [
+              "AssertionError: expected { …(2) } to be an instance of CapabilityRefusalError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/company-status/compose.test.ts:274:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call FI: a number that breaks the register's rule is refused as 'identifier', before the registry tool",
+            "status": "failed",
+            "title": "FI: a number that breaks the register's rule is refused as 'identifier', before the registry tool",
+            "duration": 1.0149769999999876,
+            "failureMessages": [
+              "AssertionError: expected { …(2) } to be an instance of CapabilityRefusalError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/company-status/compose.test.ts:274:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call FR: a number that breaks the register's rule is refused as 'identifier', before the registry tool",
+            "status": "failed",
+            "title": "FR: a number that breaks the register's rule is refused as 'identifier', before the registry tool",
+            "duration": 0.6799250000000256,
+            "failureMessages": [
+              "AssertionError: expected Error: Insolvency lookup unavailable for … to be an instance of CapabilityRefusalError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/company-status/compose.test.ts:274:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call LV: a number that breaks the register's rule is refused as 'identifier', before the registry tool",
+            "status": "failed",
+            "title": "LV: a number that breaks the register's rule is refused as 'identifier', before the registry tool",
+            "duration": 0.6000039999999558,
+            "failureMessages": [
+              "AssertionError: expected { output: { …(8) }, …(1) } to be an instance of CapabilityRefusalError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/company-status/compose.test.ts:274:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call PL: a number that breaks the register's rule is refused as 'identifier', before the registry tool",
+            "status": "failed",
+            "title": "PL: a number that breaks the register's rule is refused as 'identifier', before the registry tool",
+            "duration": 0.7399479999999699,
+            "failureMessages": [
+              "AssertionError: expected { …(2) } to be an instance of CapabilityRefusalError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/company-status/compose.test.ts:274:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call covers every routed country",
+            "status": "passed",
+            "title": "covers every routed country",
+            "duration": 0.16169800000000123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call AT: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "AT: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.4097220000000448,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call AU: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "AU: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.17599200000000792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call CZ: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "CZ: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.5644960000000196,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call NO: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "NO: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.22338300000001254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call PL: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "PL: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.15136799999999084,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call EE: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "EE: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.13725499999998192,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call FI: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "FI: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.8594419999999445,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call FR: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "FR: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.31162499999999227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call GB: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "GB: accepts a valid identifier and refuses a malformed one",
+            "duration": 2.573212999999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call HR: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "HR: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.21959299999997484,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call IE: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "IE: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.18007999999997537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call LV: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "LV: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.12130999999999403,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call SE: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "SE: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.1647750000000201,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call SG: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "SG: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.18447899999995343,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs all preferred: preferred, direct_api, no checks claim, one signal per call",
+            "status": "passed",
+            "title": "all preferred: preferred, direct_api, no checks claim, one signal per call",
+            "duration": 0.3933370000000309,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs a weaker insolvency source lowers the composite: allowed_with_checks, pending, with that signal's method and vendor",
+            "status": "passed",
+            "title": "a weaker insolvency source lowers the composite: allowed_with_checks, pending, with that signal's method and vendor",
+            "duration": 0.20106299999997646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs recorded checks beat pending checks, and both are weaker than preferred",
+            "status": "passed",
+            "title": "recorded checks beat pending checks, and both are weaker than preferred",
+            "duration": 0.16488199999997732,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs a signal with no lane in its provenance is treated as the weakest, never as preferred",
+            "status": "passed",
+            "title": "a signal with no lane in its provenance is treated as the weakest, never as preferred",
+            "duration": 0.15593400000000202,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs a recorded-checks input yields a recorded claim on the allowed_with_checks lane",
+            "status": "passed",
+            "title": "a recorded-checks input yields a recorded claim on the allowed_with_checks lane",
+            "duration": 0.1173989999999776,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs the registry signal wins a tie, so its method is reported",
+            "status": "passed",
+            "title": "the registry signal wins a tie, so its method is reported",
+            "duration": 0.17658699999998362,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798112675627,
+        "endTime": 1798112675664.2012,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/company-status/compose.test.ts"
+      }
+    ]
+  }
+}

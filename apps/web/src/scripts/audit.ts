@@ -1,7 +1,7 @@
 // /audit/:transactionId: fetch one compliance record from the API and fill the page
 // (strale-frontend's AuditRecord.tsx). The id comes from the address; the token stays in the
 // address and is only ever sent to the Strale API.
-import { auditOutcome, auditRequestUrl, removalNotice, resultLabel, entityPath, parseAuditLocation, recordUsesAi, safeHttpUrl, type AuditRecord, type AuditStep } from "../lib/audit-record.ts";
+import { auditOutcome, auditRequestUrl, removalNotice, resultLabel, entityPath, parseAuditLocation, recordUsesAi, safeHttpUrl, stepStatusLabel, type AuditRecord, type AuditStep } from "../lib/audit-record.ts";
 
 const root = document.querySelector<HTMLElement>("[data-audit]");
 if (root) {
@@ -49,12 +49,12 @@ if (root) {
     const link = root!.querySelector<HTMLAnchorElement>('[data-f="entity_link"]')!;
     link.textContent = audit.entity_name;
     link.href = entityPath(audit);
-    fill("steps_label", isCapability ? "Step" : "Steps executed");
+    fill("steps_label", isCapability ? "Step" : "Steps");
     fill("total_steps", String(audit.total_steps));
     fill("latency", `${audit.latency_s}s`);
     fill("jurisdiction", audit.jurisdiction);
     fill("processing_location", audit.processing_location);
-    const result = resultLabel(isCapability, transactionStatus);
+    const result = resultLabel(isCapability, transactionStatus, audit);
     fill("result", result.text);
     const resultCell = root!.querySelector<HTMLElement>('[data-f="result"]')!.closest("dd")!;
     resultCell.classList.toggle("ok", result.ok);
@@ -89,6 +89,8 @@ if (root) {
           const tr = (tpl.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
           cell(tr, "n").textContent = pad(step.step);
           cell(tr, "capability").textContent = step.capability;
+          const notDone = stepStatusLabel(step.status);
+          if (notDone) cell(tr, "capability").append(" ", tag(notDone, "badge-warning"));
           cell(tr, "source-narrow").textContent = step.data_source;
           const src = cell(tr, "source");
           const href = safeHttpUrl(step.data_source_url);
@@ -111,7 +113,7 @@ if (root) {
           const schema = icon(step.schema_valid ? "#i-check" : "#i-x", `icon icon-sm ${step.schema_valid ? "ok" : "bad"}`);
           schema.setAttribute("aria-hidden", "false");
           schema.setAttribute("role", "img");
-          schema.setAttribute("aria-label", step.schema_valid ? "Valid" : "Invalid");
+          schema.setAttribute("aria-label", step.schema_valid ? "Valid" : "Not validated");
           cell(tr, "schema").append(schema);
           return tr;
         }),
@@ -127,7 +129,7 @@ if (root) {
     } else {
       root!.querySelector<HTMLElement>("[data-ratio-ai]")!.style.flexGrow = String(aiStepCount);
       root!.querySelector<HTMLElement>("[data-ratio-algo]")!.style.flexGrow = String(algorithmicCount);
-      fill("ai_ratio", `${aiStepCount} of ${audit.total_steps} steps used AI`);
+      fill("ai_ratio", `${aiStepCount} of ${audit.total_steps} steps use AI`);
       const tpl = document.querySelector<HTMLTemplateElement>("#ai-step")!;
       root!.querySelector("[data-ai-steps]")!.replaceChildren(
         ...audit.steps.map((step) => {

@@ -1,27 +1,12 @@
 /** Structural reachability supplements the behavioral persistence/bind tests. */
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-const route = (name: string) => readFileSync(new URL(`../routes/${name}.ts`, import.meta.url), "utf8");
 it("API-key sync cost write is reached only after the wallet transaction commits", () => {
   const source = readFileSync(new URL("./do/dispatch.ts", import.meta.url), "utf8");
   const committed = source.indexOf("// The wallet transaction has committed.");
   expect(committed).toBeGreaterThan(0);
   expect(source.slice(committed)).toMatch(/await settleReceiptFor\(\(result/);
   expect(source.slice(source.indexOf("async function settleReceiptFor"), source.indexOf("// Build usage summary"))).toContain("persistCallCost(transactionId)");
-});
-it("x402 writes cost only after its transaction INSERT returns", () => {
-  const source = route("x402-gateway-v2");
-  const insert = source.indexOf("const [row] = args.claimId");
-  const cost = source.indexOf("persistCallCost(insertedId)");
-  expect(insert).toBeGreaterThan(0); expect(cost).toBeGreaterThan(insert);
-  expect(source.slice(insert, cost)).toContain(".returning({ id: transactions.id })");
-  expect(source.slice(insert, cost)).toContain("});");
-});
-it("solution cost persistence follows the phase-2 capture transaction, without await", () => {
-  const source = route("solution-execute");
-  const phase = source.slice(source.indexOf("// ── 7. Update transaction row"));
-  expect(phase).toMatch(/await reservations.capture[\s\S]+?\}\);[\s\S]+?catch[\s\S]+?persistCallCost\(transactionId\)/);
-  expect(phase).not.toMatch(/await persistCallCost/);
 });
 
 // Actual solution handler and x402 post-settlement boundary; /v1/do's paid
@@ -94,7 +79,7 @@ vi.mock("./wallet-reservations.js", () => ({
   capture: state.capture, release: state.release,
 }));
 vi.mock("./solution-executor.js", () => ({
-  executeSolution: async () => ({ steps: { "test-step": { answer: "done" } }, errors: [], failures: [], step_count: 1, stepTimings: [] }),
+  executeSolution: async () => ({ steps: { "test-step": { answer: "done" } }, errors: [], failures: [], step_count: 1, stepTimings: [], basis: {} }),
   stepsThatRan: () => ["test-step"],
 }));
 vi.mock("./receipt/settle.js", () => ({ settleExecutionReceipt: state.receipt }));

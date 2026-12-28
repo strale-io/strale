@@ -1,0 +1,282 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "7048f98cc45075233afb51132bf9a9ace1f4dbb1"
+  },
+  "at": "2026-12-24T11:24:44.926Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/me-before2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 16,
+    "numPassedTests": 8,
+    "numFailedTests": 8,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798111475651,
+    "success": false
+  },
+  "topic": "meta-extract-round-1-before",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 16,
+    "numPassedTests": 8,
+    "numFailedTests": 8,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798111475651,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract [success] keeps the fields it has always returned",
+            "status": "passed",
+            "title": "[success] keeps the fields it has always returned",
+            "duration": 54.54713600000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract [success] adds the language alternates and the JSON-LD details",
+            "status": "passed",
+            "title": "[success] adds the language alternates and the JSON-LD details",
+            "duration": 2.676042000000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract compares the self-reference with the address the page was finally read at",
+            "status": "passed",
+            "title": "compares the self-reference with the address the page was finally read at",
+            "duration": 5.201074999999946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract lists no property as missing when the page has it, with 25 events that only name their hall",
+            "status": "failed",
+            "title": "lists no property as missing when the page has it, with 25 events that only name their hall",
+            "duration": 34.969481999999516,
+            "failureMessages": [
+              "AssertionError: expected [ 'location.address', …(24) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/meta-extract.test.ts:66:90\n    at file:///home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract finds the page's own address as WordPress writes it, and leaves canonical_url as it was",
+            "status": "failed",
+            "title": "finds the page's own address as WordPress writes it, and leaves canonical_url as it was",
+            "duration": 4.1978909999997995,
+            "failureMessages": [
+              "AssertionError: expected { found: false, matches: null } to deeply equal { Object (found, matches) }\n    at /home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/meta-extract.test.ts:73:51\n    at file:///home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract names in limits_reached: more objects with one @id than are read together",
+            "status": "failed",
+            "title": "names in limits_reached: more objects with one @id than are read together",
+            "duration": 2.0743099999999686,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ StringContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/meta-extract.test.ts:88:42\n    at file:///home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract names in limits_reached: more than 20 types in a block",
+            "status": "failed",
+            "title": "names in limits_reached: more than 20 types in a block",
+            "duration": 6.099056000000019,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ StringContaining \"at most 20 types\" ]\n    at /home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/meta-extract.test.ts:88:42\n    at file:///home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract names in limits_reached: a language code over 100 characters",
+            "status": "failed",
+            "title": "names in limits_reached: a language code over 100 characters",
+            "duration": 1.111069000000498,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ StringContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/meta-extract.test.ts:88:42\n    at file:///home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract names in limits_reached: an hreflang tag over 8 KB",
+            "status": "failed",
+            "title": "names in limits_reached: an hreflang tag over 8 KB",
+            "duration": 9.419006000000081,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ StringContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/meta-extract.test.ts:88:42\n    at file:///home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract [not-found] a page with none of it returns empty lists, not an error",
+            "status": "passed",
+            "title": "[not-found] a page with none of it returns empty lists, not an error",
+            "duration": 0.9206639999993058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract [upstream-failure] a page that answers with an error fails the call",
+            "status": "passed",
+            "title": "[upstream-failure] a page that answers with an error fails the call",
+            "duration": 1.6834530000005543,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract answers a large malformed page in seconds, and says what was not read",
+            "status": "passed",
+            "title": "answers a large malformed page in seconds, and says what was not read",
+            "duration": 450.5790139999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract lets other requests go on while it reads a large malformed page",
+            "status": "failed",
+            "title": "lets other requests go on while it reads a large malformed page",
+            "duration": 2302.451242,
+            "failureMessages": [
+              "AssertionError: expected 4 to be greater than 8\n    at /home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/meta-extract.test.ts:120:19\n    at file:///home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798111481003,
+        "endTime": 1798111483885.4512,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/meta-extract.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "bundleStepOutput"
+            ],
+            "fullName": "bundleStepOutput a bundle returns meta-extract as it was before its new fields",
+            "status": "passed",
+            "title": "a bundle returns meta-extract as it was before its new fields",
+            "duration": 18.055019999999786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundleStepOutput"
+            ],
+            "fullName": "bundleStepOutput a bundle still says when one of the fields it returns was cut",
+            "status": "failed",
+            "title": "a bundle still says when one of the fields it returns was cut",
+            "duration": 30.684338000000025,
+            "failureMessages": [
+              "AssertionError: expected { url: 'u', title: 't', json_ld: [] } to deeply equal { url: 'u', title: 't', …(2) }\n    at /home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/bundle-step-fields.test.ts:40:43\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundleStepOutput"
+            ],
+            "fullName": "bundleStepOutput leaves every other tool's output alone, the same fields included",
+            "status": "passed",
+            "title": "leaves every other tool's output alone, the same fields included",
+            "duration": 0.31513900000027206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798111480489,
+        "endTime": 1798111480538.3152,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/bundle-step-fields.test.ts"
+      }
+    ]
+  }
+}

@@ -85,6 +85,16 @@ function escapeControlCharsInStrings(span: string): string {
 }
 
 /**
+ * What is between the first ``` and the next one, or null without a pair. A
+ * language tag stays in: the scan for the object starts at the first `{`.
+ */
+function fencedBlock(text: string): string | null {
+  const open = text.indexOf("```");
+  const close = open === -1 ? -1 : text.indexOf("```", open + 3);
+  return close === -1 ? null : text.slice(open + 3, close);
+}
+
+/**
  * Parse a JSON object out of a raw LLM response.
  *
  * Tries the contents of a fenced block first (the fence is the model's own
@@ -100,8 +110,8 @@ export function extractJsonObject(raw: string): Record<string, unknown> | null {
 
   const candidates: string[] = [];
 
-  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  if (fenced) candidates.push(fenced[1]);
+  const fenced = fencedBlock(text);
+  if (fenced !== null) candidates.push(fenced);
 
   candidates.push(text);
 

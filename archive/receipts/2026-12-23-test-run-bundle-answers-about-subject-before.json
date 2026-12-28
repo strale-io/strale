@@ -1,0 +1,1146 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "7cace3158d3216775c52215f2b74ffd46ae5e9bc"
+  },
+  "at": "2026-12-23T19:02:09.523Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/d/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 20,
+    "numPassedTestSuites": 11,
+    "numFailedTestSuites": 9,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 86,
+    "numPassedTests": 72,
+    "numFailedTests": 14,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798052509558,
+    "success": false
+  },
+  "topic": "bundle-answers-about-subject-before",
+  "raw": {
+    "numTotalTestSuites": 20,
+    "numPassedTestSuites": 11,
+    "numFailedTestSuites": 9,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 86,
+    "numPassedTests": 72,
+    "numFailedTests": 14,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798052509558,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically is not billable even when steps behind the gate succeeded",
+            "status": "passed",
+            "title": "is not billable even when steps behind the gate succeeded",
+            "duration": 3.9142269999999826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically gives one answer, so no rail can reach a different one",
+            "status": "passed",
+            "title": "gives one answer, so no rail can reach a different one",
+            "duration": 0.3385130000000345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically still bills a partially-successful run with no gate",
+            "status": "passed",
+            "title": "still bills a partially-successful run with no gate",
+            "duration": 0.18568699999991622,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically bills nothing when no step produced usable output",
+            "status": "passed",
+            "title": "bills nothing when no step produced usable output",
+            "duration": 0.1989049999999679,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) but the lookup itself is, as a single call",
+            "status": "passed",
+            "title": "but the lookup itself is, as a single call",
+            "duration": 1.7199929999999313,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when every other step failed, and says only what is known",
+            "status": "passed",
+            "title": "when every other step failed, and says only what is known",
+            "duration": 0.3477990000000091,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when the others failed or were skipped, and says only what is known",
+            "status": "passed",
+            "title": "when the others failed or were skipped, and says only what is known",
+            "duration": 0.20326999999997497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when there was no other step, and says only what is known",
+            "status": "passed",
+            "title": "when there was no other step, and says only what is known",
+            "duration": 0.17937300000005507,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when another step answered",
+            "status": "passed",
+            "title": "is charged as before when another step answered",
+            "duration": 0.3302250000000413,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when the lookup found a_records",
+            "status": "passed",
+            "title": "is charged as before when the lookup found a_records",
+            "duration": 0.1689969999999903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when the lookup found aaaa_records",
+            "status": "passed",
+            "title": "is charged as before when the lookup found aaaa_records",
+            "duration": 0.165032999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) applies to dns-lookup only: empty lists from another tool keep their price",
+            "status": "passed",
+            "title": "applies to dns-lookup only: empty lists from another tool keep their price",
+            "duration": 0.10134799999991628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself but it is billed as a single call",
+            "status": "failed",
+            "title": "but it is billed as a single call",
+            "duration": 12.056712000000061,
+            "failureMessages": [
+              "AssertionError: expected [ 'summary_of_other_steps' ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/execution-outcome.test.ts:116:102\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself when every check failed",
+            "status": "passed",
+            "title": "when every check failed",
+            "duration": 0.23062900000002173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself when the checks failed or were skipped",
+            "status": "passed",
+            "title": "when the checks failed or were skipped",
+            "duration": 0.15554699999995591,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself when there was no check at all",
+            "status": "passed",
+            "title": "when there was no check at all",
+            "duration": 0.06385299999999461,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself advises a retry only when a check could answer the next time",
+            "status": "passed",
+            "title": "advises a retry only when a check could answer the next time",
+            "duration": 0.09313299999996616,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself nor together with a domain lookup without an address, and names that reason",
+            "status": "passed",
+            "title": "nor together with a domain lookup without an address, and names that reason",
+            "duration": 0.19805199999996148,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself is charged as before when one check answered",
+            "status": "passed",
+            "title": "is charged as before when one check answered",
+            "duration": 0.09238400000003821,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself whichever tool wrote it",
+            "status": "failed",
+            "title": "whichever tool wrote it",
+            "duration": 0.8260539999999992,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/execution-outcome.test.ts:147:116\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about nothing the caller sent never makes a bundle billable by itself"
+            ],
+            "fullName": "an answer about nothing the caller sent never makes a bundle billable by itself but it is billed as a single call",
+            "status": "passed",
+            "title": "but it is billed as a single call",
+            "duration": 0.15693199999998342,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about nothing the caller sent never makes a bundle billable by itself"
+            ],
+            "fullName": "an answer about nothing the caller sent never makes a bundle billable by itself when the checks failed",
+            "status": "failed",
+            "title": "when the checks failed",
+            "duration": 2.2887410000000727,
+            "failureMessages": [
+              "AssertionError: expected { success: true, …(9) } to match object { success: false, …(5) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/execution-outcome.test.ts:160:59\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about nothing the caller sent never makes a bundle billable by itself"
+            ],
+            "fullName": "an answer about nothing the caller sent never makes a bundle billable by itself and is charged as before when one check answered",
+            "status": "passed",
+            "title": "and is charged as before when one check answered",
+            "duration": 0.16492800000003172,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable treats error + status as the failure it is",
+            "status": "passed",
+            "title": "treats error + status as the failure it is",
+            "duration": 0.11122299999999541,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric statusCode",
+            "status": "passed",
+            "title": "also covers error + numeric statusCode",
+            "duration": 0.11932400000000598,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric code",
+            "status": "passed",
+            "title": "also covers error + numeric code",
+            "duration": 0.051955000000020846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric http_status",
+            "status": "passed",
+            "title": "also covers error + numeric http_status",
+            "duration": 0.04142899999999372,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric statusCode is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric statusCode is a verdict, and stays billable",
+            "duration": 0.06666900000004716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric code is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric code is a verdict, and stays billable",
+            "duration": 0.03851900000006481,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric http_status is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric http_status is a verdict, and stays billable",
+            "duration": 0.032506000000012136,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable does NOT unbill an uptime check reporting a site down",
+            "status": "passed",
+            "title": "does NOT unbill an uptime check reporting a site down",
+            "duration": 0.05662599999993745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable does NOT swallow a soft verdict that carries an error string",
+            "status": "passed",
+            "title": "does NOT swallow a soft verdict that carries an error string",
+            "duration": 0.06302699999992001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable treats skipped and unavailable as unbillable, and skipped as unretryable",
+            "status": "passed",
+            "title": "treats skipped and unavailable as unbillable, and skipped as unretryable",
+            "duration": 0.16089099999999235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (null)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (null)",
+            "duration": 0.07662100000004557,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (undefined)",
+            "duration": 0.04829799999993156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (a string)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (a string)",
+            "duration": 0.09455000000002656,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (42)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (42)",
+            "duration": 0.049591999999961445,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (undefined)",
+            "duration": 0.042542999999909625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge reports a contract violation on a slug that declares one",
+            "status": "passed",
+            "title": "reports a contract violation on a slug that declares one",
+            "duration": 0.24112900000000081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge passes a contract-satisfying output",
+            "status": "passed",
+            "title": "passes a contract-satisfying output",
+            "duration": 0.08695899999997891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge does not treat a `common` field's absence as a violation",
+            "status": "passed",
+            "title": "does not treat a `common` field's absence as a violation",
+            "duration": 0.058383000000048924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge reports null — never false — when no contract is declared",
+            "status": "passed",
+            "title": "reports null — never false — when no contract is declared",
+            "duration": 0.0468869999999697,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge does not block billing on a contract violation",
+            "status": "passed",
+            "title": "does not block billing on a contract violation",
+            "duration": 0.1432439999999815,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault refused: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "refused: unbillable, not retryable, not counted",
+            "duration": 0.2546500000000833,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault budget: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "budget: unbillable, not retryable, not counted",
+            "duration": 0.12716100000000097,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault unclassified: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "unclassified: unbillable, not retryable, not counted",
+            "duration": 0.09467500000005202,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats Request timed out after 15000ms as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats Request timed out after 15000ms as retryable provider unavailability",
+            "duration": 0.991905000000088,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats The operation was aborted as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats The operation was aborted as retryable provider unavailability",
+            "duration": 0.4236550000000534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats fetch failed: ECONNRESET as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats fetch failed: ECONNRESET as retryable provider unavailability",
+            "duration": 0.36042899999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
+            "duration": 0.3807419999998274,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
+            "duration": 0.12428799999997864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats socket hang up as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats socket hang up as retryable provider unavailability",
+            "duration": 0.07026700000005803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
+            "duration": 0.11745199999995748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.25432599999999184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.16088399999989633,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.12386599999990722,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.13235099999997146,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame an exhausted quota is still not retryable",
+            "status": "passed",
+            "title": "an exhausted quota is still not retryable",
+            "duration": 0.12881700000002638,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats a definitive rejection as non-retryable",
+            "status": "passed",
+            "title": "treats a definitive rejection as non-retryable",
+            "duration": 0.10815500000012435,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame never bills a thrown error, whatever its class",
+            "status": "passed",
+            "title": "never bills a thrown error, whatever its class",
+            "duration": 2.2248380000000907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gate outcome"
+            ],
+            "fullName": "gate outcome does not blame the gate capability for answering",
+            "status": "passed",
+            "title": "does not blame the gate capability for answering",
+            "duration": 0.21550100000013117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) does not blame the capability for a string no rule claims",
+            "status": "passed",
+            "title": "does not blame the capability for a string no rule claims",
+            "duration": 0.16553300000009585,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) moves no money — the reclassification is not billable either way",
+            "status": "passed",
+            "title": "moves no money — the reclassification is not billable either way",
+            "duration": 0.08786499999996522,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) a positively identified crash still counts against the capability",
+            "status": "passed",
+            "title": "a positively identified crash still counts against the capability",
+            "duration": 0.13275399999997717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a blocked call never moves money, whichever side blocked it (failed-calls review)"
+            ],
+            "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) the target site's block is a non-billable, caller-fault refusal",
+            "status": "passed",
+            "title": "the target site's block is a non-billable, caller-fault refusal",
+            "duration": 4.686443999999938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a blocked call never moves money, whichever side blocked it (failed-calls review)"
+            ],
+            "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) our own ToS blocklist is a non-billable, caller-fault refusal",
+            "status": "passed",
+            "title": "our own ToS blocklist is a non-billable, caller-fault refusal",
+            "duration": 0.15887500000008004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "own Anthropic account state is health-neutral"
+            ],
+            "fullName": "own Anthropic account state is health-neutral does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
+            "status": "passed",
+            "title": "does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
+            "duration": 0.12423600000010993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "own Anthropic account state is health-neutral"
+            ],
+            "fullName": "own Anthropic account state is health-neutral does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+            "status": "passed",
+            "title": "does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+            "duration": 0.06048599999985527,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
+            "status": "passed",
+            "title": "a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
+            "duration": 0.07439799999997376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted an Anthropic 529 overload is retryable and counted",
+            "status": "passed",
+            "title": "an Anthropic 529 overload is retryable and counted",
+            "duration": 0.06360500000005231,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted the taxonomy and outcomeFromError agree that own-account errors do not count",
+            "status": "passed",
+            "title": "the taxonomy and outcomeFromError agree that own-account errors do not count",
+            "duration": 0.2821870000000217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798052520153,
+        "endTime": 1798052520192.2822,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/execution-outcome.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'invoice-process'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'invoice-process' wallet: costs nothing when every check on what was sent failed",
+            "status": "failed",
+            "title": "wallet: costs nothing when every check on what was sent failed",
+            "duration": 195.00805200000013,
+            "failureMessages": [
+              "AssertionError: expected [ { to: 'SEK' } ] to deeply equal undefined\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:169:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'invoice-process'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'invoice-process' x402: settles nothing when every check on what was sent failed",
+            "status": "failed",
+            "title": "x402: settles nothing when every check on what was sent failed",
+            "duration": 91.35127699999975,
+            "failureMessages": [
+              "AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times\u001b[90m\n\nReceived:\n\n\u001b[1m  1st vi.fn() call:\n\n\u001b[22m    Array [\n      Object {\n        \"payload\": Object {},\n        \"requirements\": Object {},\n      },\n    ]\n\u001b[39m\u001b[90m\n\nNumber of calls: \u001b[1m1\u001b[22m\n\u001b[39m\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1467:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:182:29\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'invoice-process'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'invoice-process' both rails charge the full price as before when one check answered",
+            "status": "passed",
+            "title": "both rails charge the full price as before when one check answered",
+            "duration": 176.77270099999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'nl-property-check'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'nl-property-check' wallet: costs nothing when every check on what was sent failed",
+            "status": "failed",
+            "title": "wallet: costs nothing when every check on what was sent failed",
+            "duration": 141.01442299999962,
+            "failureMessages": [
+              "AssertionError: expected { …(10) } to match object { price_cents: +0, …(2) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:171:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'nl-property-check'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'nl-property-check' x402: settles nothing when every check on what was sent failed",
+            "status": "failed",
+            "title": "x402: settles nothing when every check on what was sent failed",
+            "duration": 108.80326700000114,
+            "failureMessages": [
+              "AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times\u001b[90m\n\nReceived:\n\n\u001b[1m  1st vi.fn() call:\n\n\u001b[22m    Array [\n      Object {\n        \"payload\": Object {},\n        \"requirements\": Object {},\n      },\n    ]\n\u001b[39m\u001b[90m\n\nNumber of calls: \u001b[1m1\u001b[22m\n\u001b[39m\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1467:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:182:29\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'nl-property-check'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'nl-property-check' both rails charge the full price as before when one check answered",
+            "status": "passed",
+            "title": "both rails charge the full price as before when one check answered",
+            "duration": 184.49226699999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'gdpr-audit'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'gdpr-audit' wallet: costs nothing when every check on what was sent failed",
+            "status": "failed",
+            "title": "wallet: costs nothing when every check on what was sent failed",
+            "duration": 84.11738499999956,
+            "failureMessages": [
+              "AssertionError: expected { …(10) } to match object { price_cents: +0, …(2) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:171:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'gdpr-audit'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'gdpr-audit' x402: settles nothing when every check on what was sent failed",
+            "status": "failed",
+            "title": "x402: settles nothing when every check on what was sent failed",
+            "duration": 88.76309300000139,
+            "failureMessages": [
+              "AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times\u001b[90m\n\nReceived:\n\n\u001b[1m  1st vi.fn() call:\n\n\u001b[22m    Array [\n      Object {\n        \"payload\": Object {},\n        \"requirements\": Object {},\n      },\n    ]\n\u001b[39m\u001b[90m\n\nNumber of calls: \u001b[1m1\u001b[22m\n\u001b[39m\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1467:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:182:29\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'gdpr-audit'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'gdpr-audit' both rails charge the full price as before when one check answered",
+            "status": "passed",
+            "title": "both rails charge the full price as before when one check answered",
+            "duration": 181.4328889999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'sepa-readiness'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'sepa-readiness' wallet: costs nothing when every check on what was sent failed",
+            "status": "failed",
+            "title": "wallet: costs nothing when every check on what was sent failed",
+            "duration": 95.54070800000045,
+            "failureMessages": [
+              "AssertionError: expected { …(10) } to match object { price_cents: +0, …(2) }\n(13 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:171:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'sepa-readiness'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'sepa-readiness' x402: settles nothing when every check on what was sent failed",
+            "status": "failed",
+            "title": "x402: settles nothing when every check on what was sent failed",
+            "duration": 132.82491300000038,
+            "failureMessages": [
+              "AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times\u001b[90m\n\nReceived:\n\n\u001b[1m  1st vi.fn() call:\n\n\u001b[22m    Array [\n      Object {\n        \"payload\": Object {},\n        \"requirements\": Object {},\n      },\n    ]\n\u001b[39m\u001b[90m\n\nNumber of calls: \u001b[1m1\u001b[22m\n\u001b[39m\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1467:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:182:29\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'sepa-readiness'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'sepa-readiness' both rails charge the full price as before when one check answered",
+            "status": "passed",
+            "title": "both rails charge the full price as before when one check answered",
+            "duration": 174.56694700000116,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent invoice-process converts the amount and currency on the invoice, and nothing when one is missing",
+            "status": "failed",
+            "title": "invoice-process converts the amount and currency on the invoice, and nothing when one is missing",
+            "duration": 126.11874499999976,
+            "failureMessages": [
+              "AssertionError: expected [ { to: 'SEK', amount: 100 } ] to be undefined\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:207:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent a summary does not run on general information, and runs on a check's answer",
+            "status": "failed",
+            "title": "a summary does not run on general information, and runs on a check's answer",
+            "duration": 79.44393499999933,
+            "failureMessages": [
+              "AssertionError: expected { …(10) } to match object { price_cents: +0, steps: { …(1) } }\n(22 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:215:54\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent sepa-readiness quotes no rate when the currency is left out for EUR",
+            "status": "failed",
+            "title": "sepa-readiness quotes no rate when the currency is left out for EUR",
+            "duration": 94.48570099999961,
+            "failureMessages": [
+              "AssertionError: expected [ { to: 'EUR' } ] to be undefined\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:225:36\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798052517167,
+        "endTime": 1798052519123.4856,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts"
+      }
+    ]
+  }
+}

@@ -14,8 +14,8 @@
  *   - LlamaRPC and Cloudflare's gateway: both answered HTTP 525 when probed;
  *     Cloudflare's anonymous endpoint no longer exists. LlamaRPC's terms page
  *     could not be read.
- * Alchemy's terms bar reselling access to Alchemy itself, not using it as the
- * backend of a product, which is what an ENS lookup is.
+ * Whether Alchemy's terms cover a paid service built on it is being confirmed
+ * in writing: the Alchemy row of vendor-terms.data.json, DECISION-QUEUE.md DQ-53.
  *
  * Adding an endpoint here is a vendor-terms decision, not a reliability one:
  * vendor-terms.test.ts fails on any host in PROHIBITED_UPSTREAM_HOSTS.

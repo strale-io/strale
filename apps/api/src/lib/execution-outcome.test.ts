@@ -18,12 +18,9 @@ import {
   outcomeFromGate,
   outcomeFromOutput,
   shouldCountAgainstCapability,
-  SUMMARY_TOOLS,
   transactionStatusFor,
   UnbillableOutputError,
 } from "./execution-outcome.js";
-import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
-import { SOLUTIONS } from "../db/solution-catalogue.js";
 import {
   BudgetExhaustedError,
   CapabilityInvocationRefusedError,
@@ -48,17 +45,6 @@ describe("the two rails bill a gated solution identically", () => {
     expect(outcome.billable).toBe(false);
     expect(outcome.failure_class).toBe("gate_tripped");
     expect(outcome.steps_succeeded).toBe(3);
-  });
-
-  it("gives one answer, so no rail can reach a different one", () => {
-    // The property that actually matters: billability is a function of the
-    // execution, not of the caller's payment method. Any rail passing the same
-    // steps gets the same boolean.
-    const walletView = aggregateSolutionOutcome([okStep, okStep], gate);
-    const x402View = aggregateSolutionOutcome([okStep, okStep], gate);
-
-    expect(x402View.billable).toBe(walletView.billable);
-    expect(x402View.failure_class).toBe(walletView.failure_class);
   });
 
   it("still bills a partially-successful run with no gate", () => {
@@ -111,12 +97,14 @@ describe("a bundle is not charged for a domain lookup without an address alone (
 });
 
 describe("a summary of the other steps never makes a bundle billable by itself", () => {
-  const summary = outcomeFromOutput("risk-narrative-generate", { risk_level: "high", summary: "All checks failed." });
+  const NARRATIVE = { risk_level: "high", summary: "All checks failed." };
+  const summary = outcomeFromOutput("risk-narrative-generate", NARRATIVE, undefined, "summary");
   const skipped = outcomeFromOutput("x", { skipped: true, reason: "no input" });
   const mailOnly = outcomeFromOutput("dns-lookup", { a_records: [], aaaa_records: [], mx_records: [{ priority: 10, exchange: "mx.example.net" }] });
 
   it("but it is billed as a single call", () => {
-    expect(summary).toMatchObject({ success: true, billable: true });
+    expect(outcomeFromOutput("risk-narrative-generate", NARRATIVE)).toMatchObject({ success: true, billable: true });
+    expect(outcomeFromOutput("risk-narrative-generate", NARRATIVE).output_assessment!.quality_flags).toEqual([]);
   });
 
   it.each([
@@ -146,10 +134,29 @@ describe("a summary of the other steps never makes a bundle billable by itself",
     expect(aggregateSolutionOutcome([okStep, failStep, summary])).toMatchObject({ billable: true, steps_succeeded: 2 });
   });
 
-  it("covers every tool a bundle hands all results to, and nothing else", () => {
-    const products = [...SOLUTIONS, ...buildAllKybSolutions()];
-    const given = products.flatMap((p) => p.steps).filter((s) => Object.values(s.inputMap).includes("$all_results"));
-    expect([...new Set(given.map((s) => s.capabilitySlug))].sort()).toEqual([...SUMMARY_TOOLS].sort());
+  it("whichever tool wrote it", () => {
+    expect(aggregateSolutionOutcome([failStep, outcomeFromOutput("another-tool", NARRATIVE, undefined, "summary")]).billable).toBe(false);
+  });
+});
+
+describe("an answer about nothing the caller sent never makes a bundle billable by itself", () => {
+  const general = outcomeFromOutput("nl-housing-price-index", { index: 140 }, undefined, "general");
+  const summary = outcomeFromOutput("risk-narrative-generate", { summary: "x" }, undefined, "summary");
+
+  it("but it is billed as a single call", () => {
+    expect(outcomeFromOutput("nl-housing-price-index", { index: 140 })).toMatchObject({ success: true, billable: true });
+  });
+
+  it("when the checks failed", () => {
+    expect(aggregateSolutionOutcome([failStep, general])).toMatchObject({
+      success: false, billable: false, failure_class: "output_unusable", counts_against_capability: false, steps_succeeded: 1,
+      error_message: "only general information came back; no check returned a result about what was sent",
+    });
+    expect(aggregateSolutionOutcome([failStep, general, summary]).billable).toBe(false);
+  });
+
+  it("and is charged as before when one check answered", () => {
+    expect(aggregateSolutionOutcome([failStep, general, outcomeFromOutput("x", { answer: 1 }, undefined, "subject")])).toMatchObject({ billable: true, steps_succeeded: 2 });
   });
 });
 
@@ -230,7 +237,7 @@ describe("contract validation informs quality without blocking the charge", () =
   // The third defect was that capability-output-contracts.ts was imported only
   // by startup-migrations.ts, so output validation never reached a billing
   // decision at all. It reaches one now — as a recorded observation.
-  // company-id-detect guarantees BOTH `input` and `detected`. Chosen over
+  // company-id-detect guarantees `input` and `detected`, among others. Chosen over
   // iso-country-lookup, whose only guaranteed field is `query` because its
   // response shape is bimodal — a reminder that most fields in this table are
   // deliberately `common`, so `contract_valid: false` is rare by design.
@@ -243,7 +250,9 @@ describe("contract validation informs quality without blocking the charge", () =
   it("passes a contract-satisfying output", () => {
     const assessment = assessOutput("company-id-detect", {
       input: "5593957979",
-      detected: { country: "SE" },
+      detected: true,
+      ambiguous: false,
+      all_matches: [{ country_code: "SE" }],
     });
     expect(assessment.contract_valid).toBe(true);
   });
@@ -352,7 +361,7 @@ describe("error classification drives retry and blame", () => {
   });
 
   it("never bills a thrown error, whatever its class", () => {
-    for (const e of [new Error("x"), "a string", null, { weird: true }]) {
+    for (const e of [new Error("x"), "a string", null, { weird: true }, new Error("Upstream returned 400 Bad Request")]) {
       expect(outcomeFromError(e).billable).toBe(false);
     }
   });
@@ -407,6 +416,17 @@ describe("gate outcome", () => {
     expect(outcome.counts_against_capability).toBe(false);
     expect(outcome.error_message).toBe("gate tripped: s.f");
   });
+
+  it("does not bill a gate step that failed, says why, and leaves room for a retry", () => {
+    const outcome = aggregateSolutionOutcome(
+      [outcomeFromOutput("s", { error: "boom" }), outcomeFromOutput("later", { answer: 1 })],
+      { capabilitySlug: "s", field: "f", failed: "boom" },
+    );
+    expect(outcome).toMatchObject({
+      billable: false, retryable: true, counts_against_capability: false,
+      error_message: "s gave no result (boom), so the remaining checks were not run",
+    });
+  });
 });
 
 /**
@@ -432,16 +452,6 @@ describe("an unrecognised failure is recorded as unattributed, not as a defect (
     // No evidence it was transient either, so retrying on this basis would be
     // a second guess resting on the same absent evidence.
     expect(outcome.retryable).toBe(false);
-  });
-
-  it("moves no money — the reclassification is not billable either way", () => {
-    // F1 step 3's falsification attempt was economic: CALLER_ATTRIBUTABLE is
-    // read by this module as well as by the floor, so widening what leaves the
-    // denominator could in principle change a charge. It does not, and this
-    // pins it: both the old destination (provider_rejected) and the new one
-    // are unbillable.
-    expect(outcomeFromError(new Error("fetch failed")).billable).toBe(false);
-    expect(outcomeFromError(new Error("Upstream returned 400 Bad Request")).billable).toBe(false);
   });
 
   it("a positively identified crash still counts against the capability", () => {
@@ -470,6 +480,8 @@ describe("own Anthropic account state is health-neutral", () => {
   it.each([
     '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}',
     '401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}',
+    '400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."}}',
+    '429 {"type":"error","error":{"type":"rate_limit_error","message":"You have reached your API usage limits: access resumes 2027-01-01.","details":{"error_code":"enforced_spend_limit_reached"}}}',
   ])("does not count against the capability: %s", (message) => {
     const outcome = outcomeFromError(new Error(message));
     expect(outcome.counts_against_capability).toBe(false);

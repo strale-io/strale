@@ -38,6 +38,21 @@ import { discardBody } from "../../lib/safe-fetch.js";
 import { STRALE_USER_AGENT } from "../../lib/site-access.js";
 import { UpstreamUnavailableError } from "../../lib/upstream-result.js";
 
+/**
+ * What ESMA's legal notice asks of a paid product that reuses its material:
+ * the source, that the original is free on its website, that the material was
+ * transformed, and that ESMA does not endorse the result
+ * (https://www.esma.europa.eu/legal-notice, read 2026-12-23).
+ */
+export const ESMA_REUSE_NOTICE = {
+  source_url:
+    "https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica",
+  attribution:
+    "Source: European Securities and Markets Authority (ESMA). This document has been drafted using material downloaded from ESMA's website, where the original can be obtained free of charge. ESMA does not endorse this publication and in no way is liable for copyright or other intellectual property rights infringements nor for any damages caused to third parties through this publication.",
+  license: "Reproduction authorised with the source acknowledged (ESMA legal notice)",
+  license_url: "https://www.esma.europa.eu/legal-notice",
+} as const;
+
 export interface CASPRecord {
   nca: string;
   country: string;

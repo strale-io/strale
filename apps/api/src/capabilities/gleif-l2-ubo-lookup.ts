@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { findLeiByName, gleifFetch, sentLei } from "./lib/gleif.js";
 
 /**
  * GLEIF Level 2 (Who Owns Whom) UBO supplement.
@@ -13,9 +14,6 @@ import { registerCapability, type CapabilityInput } from "./index.js";
  * supplement, not a replacement — pairs with country registries for SMEs.
  */
 
-const GLEIF_API = "https://api.gleif.org/api/v1";
-const LEI_RE = /^[A-Z0-9]{20}$/;
-
 type ParentInfo = {
   lei: string;
   legal_name: string;
@@ -29,13 +27,6 @@ type ReportingException = {
   reference: string | null;
 };
 
-async function gleifFetch(path: string): Promise<Response> {
-  return fetch(`${GLEIF_API}${path}`, {
-    headers: { Accept: "application/vnd.api+json" },
-    signal: AbortSignal.timeout(10000),
-  });
-}
-
 async function lookupByLei(lei: string): Promise<{ lei: string; legal_name: string; jurisdiction: string | null }> {
   const res = await gleifFetch(`/lei-records/${lei}`);
   if (res.status === 404) throw new Error(`LEI ${lei} not found in GLEIF database.`);
@@ -47,19 +38,6 @@ async function lookupByLei(lei: string): Promise<{ lei: string; legal_name: stri
     legal_name: entity.legalName?.name || "",
     jurisdiction: entity.jurisdiction || null,
   };
-}
-
-async function searchByName(name: string, jurisdiction?: string): Promise<string> {
-  let url = `/lei-records?filter[entity.legalName]=${encodeURIComponent(name)}&page[size]=5`;
-  if (jurisdiction) url += `&filter[entity.legalAddress.country]=${encodeURIComponent(jurisdiction)}`;
-  const res = await gleifFetch(url);
-  if (!res.ok) throw new Error(`GLEIF search returned HTTP ${res.status}`);
-  const data = (await res.json()) as any;
-  const records: any[] = data?.data ?? [];
-  if (records.length === 0) throw new Error(`No LEI found matching "${name}".`);
-  // Prefer ACTIVE status; otherwise first result
-  const active = records.find((r) => r?.attributes?.entity?.status === "ACTIVE");
-  return (active ?? records[0])?.attributes?.lei;
 }
 
 function parseParent(payload: any): ParentInfo | null {
@@ -113,7 +91,7 @@ async function fetchParentOrException(
 }
 
 registerCapability("gleif-l2-ubo-lookup", async (input: CapabilityInput) => {
-  const leiInput = (input.lei as string)?.trim().toUpperCase() ?? "";
+  const leiInput = sentLei(input.lei);
   const companyName = (input.company_name as string)?.trim() ?? "";
   const jurisdiction = (input.jurisdiction as string)?.trim().toUpperCase() ?? undefined;
 
@@ -121,7 +99,7 @@ registerCapability("gleif-l2-ubo-lookup", async (input: CapabilityInput) => {
     throw new Error("'lei' or 'company_name' is required. Provide a 20-character LEI or a company name to search.");
   }
 
-  const lei = LEI_RE.test(leiInput) ? leiInput : await searchByName(companyName, jurisdiction);
+  const lei = leiInput || await findLeiByName(companyName, jurisdiction);
 
   // Fetch entity record + both parents in parallel
   const [entity, direct, ultimate] = await Promise.all([

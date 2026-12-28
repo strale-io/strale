@@ -19,7 +19,7 @@ import { assertBillableOutput, outcomeFromError, outcomeFromOutput, shouldCountA
 import { fireAndForget } from "../fire-and-forget.js";
 import { computeServedFree, recordAnonymousInvocation } from "../invocation-facts.js";
 import { logError, logWarn } from "../log.js";
-import { checkMilestone } from "../milestones.js";
+import { recordMilestone } from "../milestones.js";
 import { inputForPersistence } from "../never-persist-inputs.js";
 import { persistCallCost } from "../persist-call-cost.js";
 import { buildFailureProvenance, getProcessingJurisdictions } from "../provenance-builder.js";
@@ -45,6 +45,7 @@ import { buildFailureAudit, buildFullAudit, getTransparencyMarker } from "./audi
 import { replaySyncRequest, spendCapWouldExceed } from "./idempotency.js";
 import type { CapabilityInfo } from "./types.js";
 import { buildUpgradeBlock, getUpgradePrices } from "./upgrade.js";
+import { accountCapError, limitRefusal } from "../account-spend-limit.js";
 
 // F-0-009 Stage 2: integrity hashing moved to jobs/integrity-hash-retry.ts.
 
@@ -156,9 +157,9 @@ export async function executeWithRetry(
 // Cert-audit C7 follow-up: hard wall-clock timeout for the async executor
 // path. Even if a capability skips AbortSignal on its fetch (or hangs in a
 // CPU loop), the watchdog forces the promise chain to reject so the catch
-// block runs the refund + mark-failed path. The stuck-deferred sweep
-// (integrity-hash-retry) is a janitor that runs at 30-min cadence — this
-// is the closer-fitting bound that cuts off the executor in real time.
+// block runs the refund + mark-failed path. jobs/reservation-reconciler.ts
+// only recovers a charge once its reservation is 15 minutes old — this is
+// the closer-fitting bound that cuts off the executor in real time.
 // Override per-cap or globally with EXEC_HARD_TIMEOUT_MS env.
 const EXEC_HARD_TIMEOUT_MS = parseInt(process.env.EXEC_HARD_TIMEOUT_MS ?? "300000", 10);
 
@@ -294,6 +295,11 @@ type ExecuteFreeTierOptions = {
   timeoutMs?: number;
 };
 
+/**
+ * A call with no account: a free tool, a tool unlocked for this caller, or a
+ * call paid by x402 (POST /v1/do with a payment header). Paid x402 calls settle
+ * in here, so this is not only the free path.
+ */
 export async function executeFreeTier({ c, db, capability, executor, executionInput, outputSchema, freshness, timeoutMs }: ExecuteFreeTierOptions) {
   const startTime = Date.now();
   const marker = getTransparencyMarker(capability.transparencyTag);
@@ -974,7 +980,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
       // Cert-audit C8: authoritative spend-cap re-check INSIDE the wallet-
       // locked tx. Concurrent requests for this user serialize on the wallet
       // FOR UPDATE lock, so the SUM here reflects every previously-committed
-      // debit. Pre-check at line 698 is a fast-fail; this is the closer.
+      // debit. The pre-check in routes/do.ts is a fast-fail; this is the closer.
       if (user.maxSpendPerHourCents != null) {
         const capCheck = await spendCapWouldExceed(
           tx,
@@ -1192,17 +1198,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
       output: result.output,
       outputSchema,
     });
-    // Check transaction milestones (fire-and-forget)
-    fireAndForget(
-      async () => {
-        const res: any = await db.execute(
-          sql`SELECT COUNT(*)::text AS count FROM transactions WHERE status = 'completed' AND created_at >= DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC')`,
-        );
-        const rows = Array.isArray(res) ? res : res?.rows ?? [];
-        checkMilestone(Number(rows[0]?.count ?? 0));
-      },
-      { label: "milestone-check" },
-    );
+    recordMilestone(db);
     // Activation hook: detect first successful call (sync paid)
     fireAndForget(
       async () => {
@@ -1225,7 +1221,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
 
   // ── Return response ───────────────────────────────────────────────────
   if (!result.ok && result.errorCode === "key_policy") {
-    return c.json(result.keyError, result.keyError.error_code === "unauthorized" ? 401 : 429);
+    return limitRefusal(c, result.keyError);
   }
 
   if (!result.ok && result.errorCode === "insufficient_balance") {
@@ -1248,18 +1244,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
     // Cert-audit C8: hit the in-tx authoritative check after the pre-check
     // already passed. Treat as the same client-facing error so SDKs don't
     // need to handle two error codes.
-    return c.json(
-      apiError(
-        "spend_cap_exceeded",
-        `Hourly spend limit (€${(result.limit / 100).toFixed(2)}) would be exceeded. Spent: €${(result.spent / 100).toFixed(2)}, requested: €${(result.required / 100).toFixed(2)}.`,
-        {
-          spent_cents: result.spent,
-          requested_cents: result.required,
-          limit_cents: result.limit,
-        },
-      ),
-      429,
-    );
+    return limitRefusal(c, accountCapError(result.spent, result.required, result.limit));
   }
 
   if (!result.ok && result.errorCode === "execution_failed") {
@@ -1487,22 +1472,11 @@ export async function executeAsync({ c, db, user, capability, executor, executio
   });
 
   if (!setupResult.ok && setupResult.errorCode === "key_policy") {
-    return c.json(setupResult.keyError, setupResult.keyError.error_code === "unauthorized" ? 401 : 429);
+    return limitRefusal(c, setupResult.keyError);
   }
 
   if (!setupResult.ok && setupResult.errorCode === "spend_cap_exceeded") {
-    return c.json(
-      apiError(
-        "spend_cap_exceeded",
-        `Hourly spend limit (€${(setupResult.limit / 100).toFixed(2)}) would be exceeded. Spent: €${(setupResult.spent / 100).toFixed(2)}, requested: €${(setupResult.required / 100).toFixed(2)}.`,
-        {
-          spent_cents: setupResult.spent,
-          requested_cents: setupResult.required,
-          limit_cents: setupResult.limit,
-        },
-      ),
-      429,
-    );
+    return limitRefusal(c, accountCapError(setupResult.spent, setupResult.required, setupResult.limit));
   }
 
   if (!setupResult.ok) {
@@ -1530,8 +1504,8 @@ export async function executeAsync({ c, db, user, capability, executor, executio
   // Cert-audit Y-6: wrap with trackBackgroundTask so SIGTERM drains
   // this promise before the HTTP server / DB pool tear down. Without
   // tracking, a Railway redeploy in the middle of a 12-second
-  // executor would kill it mid-write, leaving the row in `executing`
-  // for the 30-min janitor sweep and stranding the optimistic debit.
+  // executor would kill it mid-write, leaving the row in `executing` and the
+  // debit held until jobs/reservation-reconciler.ts refunds it (15 min).
   trackBackgroundTask(
     `async-exec:${capability.slug}:${transactionId}`,
     executeInBackground({
@@ -1653,10 +1627,9 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
 
     // Cert-audit C7: hard timeout on the executor. Without this, an executor
     // that hangs (no AbortSignal on its fetch, infinite CPU loop, deadlock)
-    // would leave the row in 'deferred' until the integrity-hash-retry
-    // janitor flips it to 'failed' 30 min later — and would never refund
-    // the optimistic debit. The race forces the catch block to run when
-    // the wall-clock budget is up.
+    // would leave the row open and the debit held until
+    // jobs/reservation-reconciler.ts refunds it (15 min). The race forces the
+    // catch block to run when the wall-clock budget is up.
     const capResult = await executeWithHardTimeout(
       executeWithRetry(executor, executionInput, capability, actor),
       EXEC_HARD_TIMEOUT_MS,
@@ -1762,17 +1735,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
     // F-0-009 Stage 2: row already has compliance_hash_state = 'pending'
     // by column default; retry worker fills it in.
 
-    // Check transaction milestones (fire-and-forget)
-    fireAndForget(
-      async () => {
-        const res: any = await db.execute(
-          sql`SELECT COUNT(*)::text AS count FROM transactions WHERE status = 'completed' AND created_at >= DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC')`,
-        );
-        const rows = Array.isArray(res) ? res : res?.rows ?? [];
-        checkMilestone(Number(rows[0]?.count ?? 0));
-      },
-      { label: "milestone-check" },
-    );
+    recordMilestone(db);
   } catch (err) {
     const latencyMs = Date.now() - startTime;
     const errorMessage =

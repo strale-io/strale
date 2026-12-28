@@ -32,6 +32,7 @@ import {
   withoutApiKey,
   stillRunning,
 } from "./charge-safety.js";
+import { callId, type LostAnswers } from "./lost-answers.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -71,15 +72,6 @@ export interface JsonSchemaProperty {
   type?: string;
   description?: string;
   enum?: string[];
-}
-
-export interface TrustBatchEntry {
-  badge: string | null;
-}
-
-export interface SolutionTrustEntry {
-  badge: string | null;
-  badge_label: string | null;
 }
 
 /**
@@ -145,6 +137,8 @@ export interface StraleClientOptions {
    * cannot know it and leaves the tool out.
    */
   web3Assurance?: boolean;
+  /** Set by a process that serves one account: see lost-answers.ts. */
+  lostAnswers?: LostAnswers;
 }
 
 // Crypto tools the connector leaves out: every web3 tool plus the crypto
@@ -281,7 +275,9 @@ export async function stralePost<T>(
     redirect: "manual",
   });
 
-  const data = (await resp.json().catch(() => ({}))) as T;
+  // An error can repeat what was sent, so the key is taken out of each of its texts.
+  const clean = (_name: string, value: unknown) => typeof value === "string" ? withoutApiKey(value, apiKey) : value;
+  const data = (await resp.text().then((text) => JSON.parse(text, resp.ok ? undefined : clean)).catch(() => ({}))) as T;
   return { data, status: resp.status };
 }
 
@@ -602,8 +598,8 @@ export async function executeCapability(
     }
   }
 
-  // A bundle runs at its own route: POST /v1/do answers a solution slug with
-  // 400 "is a solution" (apps/api/src/routes/do.ts unknownSlugAnswer).
+  // A bundle runs at its own route, which answers with its status and steps.
+  // POST /v1/do runs one too, but only for an API key with an Idempotency-Key.
   const isSolution = context?.isSolution === true;
   const call = { tool, idempotencyKey: context?.idempotencyKey };
   const maxPriceCents = context?.maxPriceCents
@@ -628,8 +624,9 @@ export async function executeCapability(
   if ("failure" in answer) return answer.failure;
   const { data, status, key, retryNote } = answer;
 
-  // Without a loaded catalogue a bundle slug reaches /v1/do, which names it
-  // as a solution and charges nothing. Run it at the bundle route instead.
+  // Without a loaded catalogue a bundle slug reaches /v1/do. Where that does not
+  // run it (no API key, or an API from before it did), it names the slug as a
+  // solution and charges nothing. Run it at the bundle route instead.
   if (
     !isSolution &&
     status === 400 &&
@@ -869,66 +866,6 @@ export async function fetchSolutions(baseUrl: string): Promise<Solution[]> {
   }));
 }
 
-export async function fetchTrustBatch(
-  baseUrl: string,
-  slugs: string[],
-): Promise<Map<string, TrustBatchEntry>> {
-  const map = new Map<string, TrustBatchEntry>();
-  // Chunk into batches of 50
-  for (let i = 0; i < slugs.length; i += 50) {
-    const chunk = slugs.slice(i, i + 50);
-    const param = chunk.join(",");
-    try {
-      const resp = await straleGet<Record<string, TrustBatchEntry>>(
-        `/v1/public/ops/trust/capabilities/batch?slugs=${encodeURIComponent(param)}`,
-        { baseUrl, apiKey: "" },
-      );
-      for (const [slug, entry] of Object.entries(resp)) {
-        map.set(slug, entry);
-      }
-    } catch (err) {
-      console.error(
-        `[strale-mcp] Failed to fetch trust batch: ${err instanceof Error ? err.message : err}`,
-      );
-    }
-  }
-  return map;
-}
-
-export async function fetchSolutionTrust(
-  baseUrl: string,
-  solutionSlugs: string[],
-): Promise<Map<string, SolutionTrustEntry>> {
-  const map = new Map<string, SolutionTrustEntry>();
-  // Batched, like the capability path. This previously issued one request per
-  // solution -- 104 on a cold start -- against a route that no longer exists.
-  for (let i = 0; i < solutionSlugs.length; i += 50) {
-    const chunk = solutionSlugs.slice(i, i + 50);
-    try {
-      const resp = await straleGet<Record<string, { badge?: string | null; badge_label?: string | null }>>(
-        `/v1/public/ops/trust/solutions/batch?slugs=${encodeURIComponent(chunk.join(","))}`,
-        { baseUrl, apiKey: "" },
-      );
-      for (const [slug, entry] of Object.entries(resp)) {
-        map.set(slug, {
-          badge: entry.badge ?? null,
-          badge_label: entry.badge_label ?? null,
-        });
-      }
-    } catch (err) {
-      console.error(
-        `[strale-mcp] Failed to fetch solution trust batch: ${err instanceof Error ? err.message : err}`,
-      );
-    }
-  }
-  if (map.size < solutionSlugs.length) {
-    console.error(
-      `[strale-mcp] Solution trust: fetched ${map.size}/${solutionSlugs.length}`,
-    );
-  }
-  return map;
-}
-
 /** Keep discovery pricing identical in typeahead and local fallback results. */
 function searchPricing(
   type: "capability" | "solution",
@@ -969,8 +906,6 @@ export function registerStraleTools(
   capabilities: Capability[],
   solutions: Solution[],
   opts: StraleClientOptions,
-  trustData?: Map<string, TrustBatchEntry>,
-  solutionTrustData?: Map<string, SolutionTrustEntry>,
 ): void {
   opts = { ...opts, apiKey: (opts.apiKey ?? "").trim() };
   // strale_execute looks categories up in the full list, so an excluded slug
@@ -1169,7 +1104,7 @@ export function registerStraleTools(
         idempotency_key: IDEMPOTENCY_KEY_INPUT,
       }),
     },
-    async ({ slug, inputs, max_price_cents, idempotency_key }) => {
+    async ({ slug, inputs, max_price_cents, idempotency_key }, extra) => {
       if (excludedSolutionSlugs.has(slug)) {
         return toolError(JSON.stringify({ error: `'${slug}' is not available in this connector.`, details: { fix: CONNECTOR_UNAVAILABLE_FIX } }));
       }
@@ -1193,13 +1128,17 @@ export function registerStraleTools(
           },
         }));
       }
-      return executeCapability(
+      const run = () => executeCapability(
         slug,
         inputs as Record<string, unknown>,
         opts,
         allCapabilities,
         { isSolution, idempotencyKey: idempotency_key, maxPriceCents: max_price_cents },
       );
+      // A call with its own key is safe to repeat; without an account nothing is charged.
+      return opts.lostAnswers && opts.apiKey && idempotency_key == null
+        ? opts.lostAnswers(callId("strale_execute", slug, inputs), extra?.signal, run)
+        : run();
     },
   );
 
@@ -1232,8 +1171,12 @@ export function registerStraleTools(
           dry_run: z.boolean().optional().describe("Validate and quote without reserving or charging anything."),
         }),
       },
-      async ({ slug, inputs, max_total_price_cents, idempotency_key, dry_run }) =>
-        executeBatch({ slug, inputs: inputs as Record<string, unknown>[], max_total_price_cents, idempotency_key, dry_run }, opts),
+      async ({ slug, inputs, max_total_price_cents, idempotency_key, dry_run }, extra) => {
+        const run = () => executeBatch({ slug, inputs: inputs as Record<string, unknown>[], max_total_price_cents, idempotency_key, dry_run }, opts);
+        return opts.lostAnswers && opts.apiKey && idempotency_key == null && !dry_run
+          ? opts.lostAnswers(callId("strale_execute_batch", slug, inputs), extra?.signal, run)
+          : run();
+      },
     );
   }
 

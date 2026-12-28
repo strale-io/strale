@@ -1,0 +1,2276 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "8e1a3d9426aa60cd33924e6c592ea3c762d3a197"
+  },
+  "at": "2026-12-23T15:34:18.447Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/sk-lv-fr-status-fix/before2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 9,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 173,
+    "numPassedTests": 110,
+    "numFailedTests": 63,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798039546120,
+    "success": false
+  },
+  "topic": "sk-lv-fr-status-fix-round2-before",
+  "raw": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 9,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 173,
+    "numPassedTests": 110,
+    "numFailedTests": 63,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798039546120,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 1 on an open registration reads active",
+            "status": "passed",
+            "title": "code 1 on an open registration reads active",
+            "duration": 873.6676799999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 2 on an open registration reads liquidation",
+            "status": "passed",
+            "title": "code 2 on an open registration reads liquidation",
+            "duration": 7.47252299999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 3 on an open registration reads bankrupt",
+            "status": "passed",
+            "title": "code 3 on an open registration reads bankrupt",
+            "duration": 5.500433999999814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 4 on an open registration reads restructuring",
+            "status": "passed",
+            "title": "code 4 on an open registration reads restructuring",
+            "duration": 10.31858299999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 5 on an open registration reads restructuring",
+            "status": "passed",
+            "title": "code 5 on an open registration reads restructuring",
+            "duration": 6.577999000000091,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 6 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 6 on an open registration reads unknown",
+            "duration": 9.98670100000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 7 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 7 on an open registration reads unknown",
+            "duration": 5.944839000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 8 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 8 on an open registration reads unknown",
+            "duration": 8.72521299999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 9 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 9 on an open registration reads dissolved",
+            "duration": 5.521435999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 10 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 10 on an open registration reads dissolved",
+            "duration": 6.973849999999857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 11 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 11 on an open registration reads dissolved",
+            "duration": 4.748117999999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 12 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 12 on an open registration reads dissolved",
+            "duration": 10.567816999999877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 13 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 13 on an open registration reads dissolved",
+            "duration": 3.709047999999939,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 14 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 14 on an open registration reads dissolved",
+            "duration": 4.52428000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 15 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 15 on an open registration reads dissolved",
+            "duration": 5.224268000000166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 16 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 16 on an open registration reads dissolved",
+            "duration": 6.486593000000084,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 17 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 17 on an open registration reads dissolved",
+            "duration": 6.675567000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 18 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 18 on an open registration reads dissolved",
+            "duration": 5.033358999999791,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 19 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 19 on an open registration reads unknown",
+            "duration": 9.540119999999888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 20 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 20 on an open registration reads unknown",
+            "duration": 7.204855999999836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data the list above is the whole code list",
+            "status": "passed",
+            "title": "the list above is the whole code list",
+            "duration": 0.6444149999999809,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data ceased to exist outranks a bankruptcy entry that was never closed",
+            "status": "passed",
+            "title": "ceased to exist outranks a bankruptcy entry that was never closed",
+            "duration": 8.016656999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data bankruptcy decides when liquidation is listed too",
+            "status": "passed",
+            "title": "bankruptcy decides when liquidation is listed too",
+            "duration": 7.566909000000123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data a code that is not on the list reads unknown, with the reason",
+            "status": "passed",
+            "title": "a code that is not on the list reads unknown, with the reason",
+            "duration": 3.7076540000000477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data a legal status that ended does not count",
+            "status": "passed",
+            "title": "a legal status that ended does not count",
+            "duration": 5.128781000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data no legal status and nothing in the text reads active",
+            "status": "passed",
+            "title": "no legal status and nothing in the text reads active",
+            "duration": 6.149695999999949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a permitted restructuring with no end reads restructuring, with its date",
+            "status": "passed",
+            "title": "text: a permitted restructuring with no end reads restructuring, with its date",
+            "duration": 4.79927900000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a restructuring that ended reads active",
+            "status": "passed",
+            "title": "text: a restructuring that ended reads active",
+            "duration": 6.960095000000138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: an entry without the labels reads unknown, never active",
+            "status": "passed",
+            "title": "text: an entry without the labels reads unknown, never active",
+            "duration": 4.494588999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a bankruptcy entry without a legal status reads unknown, never active",
+            "status": "passed",
+            "title": "text: a bankruptcy entry without a legal status reads unknown, never active",
+            "duration": 4.968296000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a name that says so reads unknown, never active",
+            "status": "passed",
+            "title": "text: a name that says so reads unknown, never active",
+            "duration": 9.78496199999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a name that says so in quotes reads unknown, never active",
+            "status": "failed",
+            "title": "text: a name that says so in quotes reads unknown, never active",
+            "duration": 19.77849900000001,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:122:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a name that says so in brackets reads unknown, never active",
+            "status": "failed",
+            "title": "text: a name that says so in brackets reads unknown, never active",
+            "duration": 5.504509999999982,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:122:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data a name that only resembles the wording stays active",
+            "status": "passed",
+            "title": "a name that only resembles the wording stays active",
+            "duration": 3.59638300000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data a closed registration stays inactive and keeps the term",
+            "status": "passed",
+            "title": "a closed registration stays inactive and keeps the term",
+            "duration": 5.191761999999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data the kyb narrative does not pass a bankrupt or unsettled company",
+            "status": "passed",
+            "title": "the kyb narrative does not pass a bankrupt or unsettled company",
+            "duration": 866.7353699999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data the invoice_fraud narrative does not pass a bankrupt or unsettled company",
+            "status": "passed",
+            "title": "the invoice_fraud narrative does not pass a bankrupt or unsettled company",
+            "duration": 48.02323999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data the manifest explains every status word",
+            "status": "passed",
+            "title": "the manifest explains every status word",
+            "duration": 38.548803000000134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an open INSOLVENCY proceeding reads bankrupt",
+            "status": "failed",
+            "title": "an open INSOLVENCY proceeding reads bankrupt",
+            "duration": 60.239022000000205,
+            "failureMessages": [
+              "AssertionError: expected [ [ …(2) ] ] to have a length of 2 but got 1\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:184:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an open LEGAL_PROTECTION proceeding reads restructuring",
+            "status": "failed",
+            "title": "an open LEGAL_PROTECTION proceeding reads restructuring",
+            "duration": 10.195129000000179,
+            "failureMessages": [
+              "AssertionError: expected [ [ …(2) ] ] to have a length of 2 but got 1\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:184:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data none listed: the registration status stands",
+            "status": "passed",
+            "title": "none listed: the registration status stands",
+            "duration": 13.46964799999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data only one that ended: the registration status stands",
+            "status": "passed",
+            "title": "only one that ended: the registration status stands",
+            "duration": 8.37453400000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a form the register adds later reads unknown",
+            "status": "passed",
+            "title": "a form the register adds later reads unknown",
+            "duration": 4.35229100000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an outcome without an end date reads unknown, and the proceeding is still named",
+            "status": "passed",
+            "title": "an outcome without an end date reads unknown, and the proceeding is still named",
+            "duration": 8.123066000000108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data more proceedings than were read: unknown, and the insolvency check does not count as done",
+            "status": "failed",
+            "title": "more proceedings than were read: unknown, and the insolvency check does not count as done",
+            "duration": 7.218149000000267,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(30) } to match object { status: 'unknown', …(2) }\n(28 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:210:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a proceeding without a form: unknown, and the insolvency check does not count as done",
+            "status": "failed",
+            "title": "a proceeding without a form: unknown, and the insolvency check does not count as done",
+            "duration": 22.864288000000215,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(30) } to match object { status: 'unknown', …(2) }\n(28 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:210:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an insolvency dataset that is empty never reads Reģistrēts",
+            "status": "failed",
+            "title": "an insolvency dataset that is empty never reads Reģistrēts",
+            "duration": 17.48803399999997,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(30) } to match object { status: 'unknown', …(1) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:220:56\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an insolvency dataset that does not give its size never reads Reģistrēts",
+            "status": "failed",
+            "title": "an insolvency dataset that does not give its size never reads Reģistrēts",
+            "duration": 5.268822,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(30) } to match object { status: 'unknown', …(1) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:220:56\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an insolvency dataset that does not answer the size question never reads Reģistrēts",
+            "status": "failed",
+            "title": "an insolvency dataset that does not answer the size question never reads Reģistrēts",
+            "duration": 5.653499000000011,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(30) } to match object { status: 'unknown', …(1) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:220:56\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the insolvency register gets 10 seconds, no more and no less",
+            "status": "failed",
+            "title": "the insolvency register gets 10 seconds, no more and no less",
+            "duration": 10000.823283,
+            "failureMessages": [
+              "Error: STACK_TRACE_ERROR\n    at task (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:223:3\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data HTTP 503: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "HTTP 503: the status is unknown and says the insolvency register was not reached",
+            "duration": 66.61700000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data records without a total: the status is unknown and says the insolvency register was not reached",
+            "status": "failed",
+            "title": "records without a total: the status is unknown and says the insolvency register was not reached",
+            "duration": 6.951342000000295,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(30) } to match object { status: 'unknown', …(2) }\n(28 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:253:20\n    at runNextTicks (node:internal/process/task_queues:64:5)\n    at processTimers (node:internal/timers:518:9)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a total without records: the status is unknown and says the insolvency register was not reached",
+            "status": "failed",
+            "title": "a total without records: the status is unknown and says the insolvency register was not reached",
+            "duration": 10.25915299999906,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(30) } to match object { status: 'unknown', …(2) }\n(28 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:253:20\n    at runNextTicks (node:internal/process/task_queues:64:5)\n    at processTimers (node:internal/timers:518:9)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a time-out: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "a time-out: the status is unknown and says the insolvency register was not reached",
+            "duration": 57.306124000000636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an answer without records: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "an answer without records: the status is unknown and says the insolvency register was not reached",
+            "duration": 49.73258200000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data another company's proceedings: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "another company's proceedings: the status is unknown and says the insolvency register was not reached",
+            "duration": 33.749298000000636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a liquidated company stays liquidated when the insolvency register is down",
+            "status": "passed",
+            "title": "a liquidated company stays liquidated when the insolvency register is down",
+            "duration": 5.502798999999868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the provenance names the insolvency dataset, its licence and its publisher",
+            "status": "passed",
+            "title": "the provenance names the insolvency dataset, its licence and its publisher",
+            "duration": 19.869564999999056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the kyb narrative does not pass a company in insolvency",
+            "status": "passed",
+            "title": "the kyb narrative does not pass a company in insolvency",
+            "duration": 16.099264999998923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the invoice_fraud narrative does not pass a company in insolvency",
+            "status": "passed",
+            "title": "the invoice_fraud narrative does not pass a company in insolvency",
+            "duration": 24.874888000000283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative liquidation",
+            "status": "passed",
+            "title": "liquidation",
+            "duration": 142.81835899999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative liquidation, then a list of claims",
+            "status": "passed",
+            "title": "liquidation, then a list of claims",
+            "duration": 68.78550099999848,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative closed for lack of assets",
+            "status": "passed",
+            "title": "closed for lack of assets",
+            "duration": 73.21375400000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative receivership",
+            "status": "passed",
+            "title": "receivership",
+            "duration": 45.800241000000824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative safeguard",
+            "status": "passed",
+            "title": "safeguard",
+            "duration": 38.61665600000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative a plan that failed into liquidation",
+            "status": "passed",
+            "title": "a plan that failed into liquidation",
+            "duration": 51.282170999998925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an approved plan",
+            "status": "passed",
+            "title": "an approved plan",
+            "duration": 53.57866300000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an appeal court ruling",
+            "status": "passed",
+            "title": "an appeal court ruling",
+            "duration": 131.39443100000062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an annulled notice",
+            "status": "passed",
+            "title": "an annulled notice",
+            "duration": 64.9423910000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative debts paid in full",
+            "status": "passed",
+            "title": "debts paid in full",
+            "duration": 65.49693800000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative no notices",
+            "status": "passed",
+            "title": "no notices",
+            "duration": 89.04366499999924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with no results is a failed lookup, not a clean record",
+            "status": "failed",
+            "title": "an answer with no results is a failed lookup, not a clean record",
+            "duration": 4.74468700000034,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:342:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with results that are not a list is a failed lookup, not a clean record",
+            "status": "failed",
+            "title": "an answer with results that are not a list is a failed lookup, not a clean record",
+            "duration": 3.344640999999683,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:342:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with no count is a failed lookup, not a clean record",
+            "status": "failed",
+            "title": "an answer with no count is a failed lookup, not a clean record",
+            "duration": 5.888972999999169,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:342:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with a count that is not a number is a failed lookup, not a clean record",
+            "status": "failed",
+            "title": "an answer with a count that is not a number is a failed lookup, not a clean record",
+            "duration": 2.8258810000006633,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:342:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with a count without notices is a failed lookup, not a clean record",
+            "status": "failed",
+            "title": "an answer with a count without notices is a failed lookup, not a clean record",
+            "duration": 14.591327999998612,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:342:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with an empty body is a failed lookup, not a clean record",
+            "status": "failed",
+            "title": "an answer with an empty body is a failed lookup, not a clean record",
+            "duration": 6.022356999999829,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:342:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative notices found by name only are not stated as this company's",
+            "status": "passed",
+            "title": "notices found by name only are not stated as this company's",
+            "duration": 10.187181999999666,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative a 14-digit SIRET is looked up by its SIREN, and other lengths are refused",
+            "status": "passed",
+            "title": "a 14-digit SIRET is looked up by its SIREN, and other lengths are refused",
+            "duration": 6.73269000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative the provenance carries the licence and the attribution",
+            "status": "passed",
+            "title": "the provenance carries the licence and the attribution",
+            "duration": 7.234432999999626,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative french-company-data says that its status does not show insolvency",
+            "status": "passed",
+            "title": "french-company-data says that its status does not show insolvency",
+            "duration": 6.470782000000327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a check that could not settle the legal status is not a pass"
+            ],
+            "fullName": "a check that could not settle the legal status is not a pass an ordinary failure beside it still counts, and the summary names the gap",
+            "status": "passed",
+            "title": "an ordinary failure beside it still counts, and the summary names the gap",
+            "duration": 6.091374999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a check that could not settle the legal status is not a pass"
+            ],
+            "fullName": "a check that could not settle the legal status is not a pass the model is told that unknown is a limit of the source",
+            "status": "passed",
+            "title": "the model is told that unknown is a limit of the source",
+            "duration": 0.29269100000055914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798039546960,
+        "endTime": 1798039560371.2927,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'ouverture de liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement d'ouverture de liquidation judiciaire",
+            "duration": 13.22316699999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'extension de liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement d'extension de liquidation judiciaire",
+            "duration": 10.165468000000033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de reprise de la procédure de liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement de reprise de la procédure de liquidation judiciaire",
+            "duration": 0.5941179999999804,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de conversion en liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement de conversion en liquidation judiciaire",
+            "duration": 0.6031370000000607,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de conversion en liquidation judiciaire de la procédure de sauvegarde",
+            "status": "passed",
+            "title": "high: Jugement de conversion en liquidation judiciaire de la procédure de sauvegarde",
+            "duration": 0.3741700000000492,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de redressement et la liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement prononçant la résolution du plan de redressement et la liquidation judiciaire",
+            "duration": 0.3158419999999751,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de sauvegarde et la liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement prononçant la résolution du plan de sauvegarde et la liquidation judiciaire",
+            "duration": 11.054020000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de sauvegarde accélérée et la liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement prononçant la résolution du plan de sauvegarde accélérée et la liquidation judiciaire",
+            "duration": 0.49865699999998014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de cession et la liquidation judiciaire",
+            "status": "failed",
+            "title": "high: Jugement prononçant la résolution du plan de cession et la liquidation judiciaire",
+            "duration": 34.865725,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'high', …(2) } to match object { severity: 'high', …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:125:31\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de traitement de sortie de crise et la liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement prononçant la résolution du plan de traitement de sortie de crise et la liquidation judiciaire",
+            "duration": 0.7731800000000248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement mettant fin à la procédure de traitement de sortie de crise et ouvrant une procédure de liquidation judiciaire",
+            "status": "failed",
+            "title": "high: Jugement mettant fin à la procédure de traitement de sortie de crise et ouvrant une procédure de liquidation judiciaire",
+            "duration": 9.847587999999973,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'high', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:125:31\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'ouverture d'une procédure de redressement judiciaire",
+            "status": "passed",
+            "title": "high: Jugement d'ouverture d'une procédure de redressement judiciaire",
+            "duration": 0.7235259999999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'extension d'une procédure de redressement judiciaire",
+            "status": "passed",
+            "title": "high: Jugement d'extension d'une procédure de redressement judiciaire",
+            "duration": 0.40712600000006205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de conversion en redressement judiciaire de la procédure de sauvegarde",
+            "status": "passed",
+            "title": "high: Jugement de conversion en redressement judiciaire de la procédure de sauvegarde",
+            "duration": 0.3185160000000451,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de conversion en redressement judiciaire de la procédure de sauvegarde financière accélérée",
+            "status": "passed",
+            "title": "high: Jugement de conversion en redressement judiciaire de la procédure de sauvegarde financière accélérée",
+            "duration": 0.33400300000005245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de sauvegarde et le redressement judiciaire",
+            "status": "failed",
+            "title": "high: Jugement prononçant la résolution du plan de sauvegarde et le redressement judiciaire",
+            "duration": 9.379089000000022,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'medium', …(2) } to match object { severity: 'high', …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:125:31\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement mettant fin à la procédure de traitement de sortie de crise et ouvrant une procédure de redressement judiciaire",
+            "status": "failed",
+            "title": "high: Jugement mettant fin à la procédure de traitement de sortie de crise et ouvrant une procédure de redressement judiciaire",
+            "duration": 1.0476830000000064,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'high', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:125:31\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'ouverture d'une procédure de sauvegarde",
+            "status": "passed",
+            "title": "high: Jugement d'ouverture d'une procédure de sauvegarde",
+            "duration": 0.4957839999999578,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'extension d'une procédure de sauvegarde",
+            "status": "passed",
+            "title": "high: Jugement d'extension d'une procédure de sauvegarde",
+            "duration": 0.39038800000002993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'ouverture d'une procédure de sauvegarde accélérée",
+            "status": "passed",
+            "title": "high: Jugement d'ouverture d'une procédure de sauvegarde accélérée",
+            "duration": 0.2855250000000069,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'ouverture d'une procédure de sauvegarde financière accélérée",
+            "status": "passed",
+            "title": "high: Jugement d'ouverture d'une procédure de sauvegarde financière accélérée",
+            "duration": 0.27460400000006757,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'ouverture d'une procédure de traitement de sortie de crise",
+            "status": "failed",
+            "title": "high: Jugement d'ouverture d'une procédure de traitement de sortie de crise",
+            "duration": 12.89380499999993,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'medium', …(2) } to match object { severity: 'high', …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:125:31\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de redressement",
+            "status": "failed",
+            "title": "high: Jugement prononçant la résolution du plan de redressement",
+            "duration": 9.868316999999934,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'medium', …(2) } to match object { severity: 'high', …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:125:31\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de sauvegarde",
+            "status": "failed",
+            "title": "high: Jugement prononçant la résolution du plan de sauvegarde",
+            "duration": 1.0975129999999353,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'medium', …(2) } to match object { severity: 'high', …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:125:31\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement arrêtant un plan de cession",
+            "status": "passed",
+            "title": "high: Jugement arrêtant un plan de cession",
+            "duration": 0.3187829999999394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement modifiant le plan de cession",
+            "status": "passed",
+            "title": "high: Jugement modifiant le plan de cession",
+            "duration": 0.9127340000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de clôture pour insuffisance d'actif",
+            "status": "passed",
+            "title": "high: Jugement de clôture pour insuffisance d'actif",
+            "duration": 0.26085299999999734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de clôture pour insuffisance d'actif et autorisant la reprise des poursuites individuelles",
+            "status": "passed",
+            "title": "high: Jugement de clôture pour insuffisance d'actif et autorisant la reprise des poursuites individuelles",
+            "duration": 0.20430999999996402,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de clôture de la liquidation des biens pour insuffisance d'actif",
+            "status": "passed",
+            "title": "high: Jugement de clôture de la liquidation des biens pour insuffisance d'actif",
+            "duration": 3.650949999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement de plan de redressement",
+            "status": "passed",
+            "title": "repayment plan: Jugement de plan de redressement",
+            "duration": 0.2624279999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement modifiant le plan de redressement",
+            "status": "passed",
+            "title": "repayment plan: Jugement modifiant le plan de redressement",
+            "duration": 0.11423200000001543,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement modifiant le plan de continuation",
+            "status": "failed",
+            "title": "repayment plan: Jugement modifiant le plan de continuation",
+            "duration": 0.8037800000000743,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'medium', …(2) } to match object { severity: 'medium', …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:130:42\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement arrêtant le plan de sauvegarde",
+            "status": "passed",
+            "title": "repayment plan: Jugement arrêtant le plan de sauvegarde",
+            "duration": 0.43205299999999625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement arrêtant le plan de sauvegarde accélérée",
+            "status": "passed",
+            "title": "repayment plan: Jugement arrêtant le plan de sauvegarde accélérée",
+            "duration": 0.26936799999998584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement modifiant le plan de sauvegarde",
+            "status": "passed",
+            "title": "repayment plan: Jugement modifiant le plan de sauvegarde",
+            "duration": 0.1237189999999373,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement de plan de traitement de sortie de crise",
+            "status": "failed",
+            "title": "repayment plan: Jugement de plan de traitement de sortie de crise",
+            "duration": 1.1758619999999382,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'medium', …(2) } to match object { severity: 'medium', …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:130:42\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement modifiant le plan de traitement de sortie de crise",
+            "status": "failed",
+            "title": "repayment plan: Jugement modifiant le plan de traitement de sortie de crise",
+            "duration": 9.192793000000052,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'medium', …(2) } to match object { severity: 'medium', …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:130:42\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette clean: Jugement de clôture pour extinction du passif",
+            "status": "passed",
+            "title": "clean: Jugement de clôture pour extinction du passif",
+            "duration": 0.32686499999999796,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette changes nothing: Dépôt de l'état des créances",
+            "status": "passed",
+            "title": "changes nothing: Dépôt de l'état des créances",
+            "duration": 0.30772300000000996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette changes nothing: Dépôt de l'état des créances Loi de 1985",
+            "status": "passed",
+            "title": "changes nothing: Dépôt de l'état des créances Loi de 1985",
+            "duration": 0.18669800000009218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette changes nothing: Liste des créances nées après le jugement d'ouverture d'une procédure de redressement judiciaire",
+            "status": "passed",
+            "title": "changes nothing: Liste des créances nées après le jugement d'ouverture d'une procédure de redressement judiciaire",
+            "duration": 0.17250000000001364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Liste des créances nées après le jugement d'ouverture d'une procédure de liquidation judiciaire",
+            "status": "failed",
+            "title": "unclear, never clean: Liste des créances nées après le jugement d'ouverture d'une procédure de liquidation judiciaire",
+            "duration": 0.84198200000003,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:142:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Dépôt de l'état des créances et du projet de répartition",
+            "status": "failed",
+            "title": "unclear, never clean: Dépôt de l'état des créances et du projet de répartition",
+            "duration": 0.5734899999999925,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:142:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Dépôt du projet de répartition",
+            "status": "failed",
+            "title": "unclear, never clean: Dépôt du projet de répartition",
+            "duration": 0.5717779999999948,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:142:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Dépôt de l'état de collocation",
+            "status": "failed",
+            "title": "unclear, never clean: Dépôt de l'état de collocation",
+            "duration": 4.791567999999984,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:142:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Autre avis de dépôt",
+            "status": "failed",
+            "title": "unclear, never clean: Autre avis de dépôt",
+            "duration": 0.9589230000000271,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:142:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Autres avis de dépôt",
+            "status": "failed",
+            "title": "unclear, never clean: Autres avis de dépôt",
+            "duration": 1.5599210000000312,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'medium', …(2) } to match object { severity: 'high' }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:144:42\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement accordant un délai pour déposer la liste des créances",
+            "status": "failed",
+            "title": "unclear, never clean: Jugement accordant un délai pour déposer la liste des créances",
+            "duration": 0.7970390000000407,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'medium', …(2) } to match object { severity: 'high' }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:144:42\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement de désignation des organes de la procédure",
+            "status": "failed",
+            "title": "unclear, never clean: Jugement de désignation des organes de la procédure",
+            "duration": 1.8432850000000371,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:142:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement modifiant la date de cessation des paiements",
+            "status": "failed",
+            "title": "unclear, never clean: Jugement modifiant la date de cessation des paiements",
+            "duration": 0.816840999999954,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'medium', …(2) } to match object { severity: 'high' }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:144:42\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement autorisant la reprise des poursuites individuelles des créanciers",
+            "status": "failed",
+            "title": "unclear, never clean: Jugement autorisant la reprise des poursuites individuelles des créanciers",
+            "duration": 8.326162999999951,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'medium', …(2) } to match object { severity: 'high' }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:144:42\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement d'interdiction de gérer",
+            "status": "failed",
+            "title": "unclear, never clean: Jugement d'interdiction de gérer",
+            "duration": 0.8445760000000746,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:142:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement d'interdiction de gérer Loi de 1985",
+            "status": "failed",
+            "title": "unclear, never clean: Jugement d'interdiction de gérer Loi de 1985",
+            "duration": 8.948632000000089,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:142:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement de faillite personnelle",
+            "status": "failed",
+            "title": "unclear, never clean: Jugement de faillite personnelle",
+            "duration": 0.8056520000000091,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:142:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement de faillite personnelle Loi de 1985",
+            "status": "failed",
+            "title": "unclear, never clean: Jugement de faillite personnelle Loi de 1985",
+            "duration": 0.7707819999999401,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:142:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Autre jugement et ordonnance",
+            "status": "failed",
+            "title": "unclear, never clean: Autre jugement et ordonnance",
+            "duration": 0.7693070000000262,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:142:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Autres jugements et ordonnances",
+            "status": "failed",
+            "title": "unclear, never clean: Autres jugements et ordonnances",
+            "duration": 4.963495999999964,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'medium', …(2) } to match object { severity: 'high' }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:144:42\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Autre jugement d'ouverture",
+            "status": "failed",
+            "title": "unclear, never clean: Autre jugement d'ouverture",
+            "duration": 0.5531600000000481,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:142:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Autre jugement prononçant",
+            "status": "failed",
+            "title": "unclear, never clean: Autre jugement prononçant",
+            "duration": 0.4841800000000376,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:142:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Jugement mettant fin à la procédure de redressement judiciaire",
+            "status": "failed",
+            "title": "unclear whatever came before: Jugement mettant fin à la procédure de redressement judiciaire",
+            "duration": 0.5076970000000074,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:148:64\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Jugement mettant fin à la procédure de sauvegarde",
+            "status": "failed",
+            "title": "unclear whatever came before: Jugement mettant fin à la procédure de sauvegarde",
+            "duration": 0.38187300000004143,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:148:64\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Jugement mettant fin à la procédure de sauvegarde accélérée",
+            "status": "failed",
+            "title": "unclear whatever came before: Jugement mettant fin à la procédure de sauvegarde accélérée",
+            "duration": 0.3774079999999458,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:148:64\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Jugement mettant fin à la procédure de sauvegarde financière accélérée",
+            "status": "failed",
+            "title": "unclear whatever came before: Jugement mettant fin à la procédure de sauvegarde financière accélérée",
+            "duration": 5.9594319999999925,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:148:64\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Jugement mettant fin à la procédure de traitement de sortie de crise",
+            "status": "failed",
+            "title": "unclear whatever came before: Jugement mettant fin à la procédure de traitement de sortie de crise",
+            "duration": 0.4279080000000022,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:148:64\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Jugement de clôture de la procédure de sauvegarde",
+            "status": "failed",
+            "title": "unclear whatever came before: Jugement de clôture de la procédure de sauvegarde",
+            "duration": 0.6056449999999813,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'high', …(2) } to match object { severity: 'medium', …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:148:64\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Autre jugement de clôture",
+            "status": "failed",
+            "title": "unclear whatever came before: Autre jugement de clôture",
+            "duration": 0.49070099999994454,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:148:64\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Clôture de la procédure à défaut d'arrêté du plan dans le délai",
+            "status": "passed",
+            "title": "unclear whatever came before: Clôture de la procédure à défaut d'arrêté du plan dans le délai",
+            "duration": 0.3618789999999308,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Autre jugement de liquidation des biens",
+            "status": "failed",
+            "title": "unclear whatever came before: Autre jugement de liquidation des biens",
+            "duration": 0.42766600000004473,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:148:64\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Arrêt de la cour d'appel infirmant une décision soumise à publicité",
+            "status": "passed",
+            "title": "unclear whatever came before: Arrêt de la cour d'appel infirmant une décision soumise à publicité",
+            "duration": 0.3127230000000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Autre arrêt de la Cour d'Appel",
+            "status": "passed",
+            "title": "unclear whatever came before: Autre arrêt de la Cour d'Appel",
+            "duration": 0.367546999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Arrêts divers",
+            "status": "passed",
+            "title": "unclear whatever came before: Arrêts divers",
+            "duration": 0.2719690000000128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Rétractation de jugement d'ouverture sur tierce opposition",
+            "status": "passed",
+            "title": "unclear whatever came before: Rétractation de jugement d'ouverture sur tierce opposition",
+            "duration": 2.351675,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Rétractation de prononcé de liquidation judiciaire sur tierce opposition",
+            "status": "passed",
+            "title": "unclear whatever came before: Rétractation de prononcé de liquidation judiciaire sur tierce opposition",
+            "duration": 0.33180800000002364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Rétractation de prononcé de redressement judiciaire sur tierce opposition",
+            "status": "passed",
+            "title": "unclear whatever came before: Rétractation de prononcé de redressement judiciaire sur tierce opposition",
+            "duration": 2.8397899999999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Autre rétractation sur tierce opposition",
+            "status": "passed",
+            "title": "unclear whatever came before: Autre rétractation sur tierce opposition",
+            "duration": 0.35788300000001527,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette the code lists these names and no others",
+            "status": "passed",
+            "title": "the code lists these names and no others",
+            "duration": 6.639231999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only a whole known name reassures"
+            ],
+            "fullName": "only a whole known name reassures Jugement de plan de redressement et la liquidation judiciaire",
+            "status": "failed",
+            "title": "Jugement de plan de redressement et la liquidation judiciaire",
+            "duration": 0.8877370000000155,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'high', …(2) } to match object { severity: 'medium', …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:166:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only a whole known name reassures"
+            ],
+            "fullName": "only a whole known name reassures Annulation du jugement de clôture pour extinction du passif",
+            "status": "passed",
+            "title": "Annulation du jugement de clôture pour extinction du passif",
+            "duration": 0.175028999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only a whole known name reassures"
+            ],
+            "fullName": "only a whole known name reassures Jugement refusant la clôture pour extinction du passif",
+            "status": "failed",
+            "title": "Jugement refusant la clôture pour extinction du passif",
+            "duration": 0.4653459999999541,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:166:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only a whole known name reassures"
+            ],
+            "fullName": "only a whole known name reassures Jugement rejetant le plan de sauvegarde",
+            "status": "failed",
+            "title": "Jugement rejetant le plan de sauvegarde",
+            "duration": 0.5593770000000404,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'medium', …(2) } to match object { severity: 'medium', …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:166:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only a whole known name reassures"
+            ],
+            "fullName": "only a whole known name reassures plan de redressement",
+            "status": "failed",
+            "title": "plan de redressement",
+            "duration": 0.6104930000000195,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'medium', …(2) } to match object { severity: 'medium', …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:166:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only a whole known name reassures"
+            ],
+            "fullName": "only a whole known name reassures a notice without a readable judgment is unclear",
+            "status": "passed",
+            "title": "a notice without a readable judgment is unclear",
+            "duration": 0.20620099999996455,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only a whole known name reassures"
+            ],
+            "fullName": "only a whole known name reassures accents broken by the source, typographic apostrophes and extra spaces are still the same name",
+            "status": "failed",
+            "title": "accents broken by the source, typographic apostrophes and extra spaces are still the same name",
+            "duration": 9.544436000000019,
+            "failureMessages": [
+              "AssertionError: expected { severity: 'high', …(2) } to match object { severity: 'high', …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:174:73\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own Jugement de clôture pour extinction du passif of type annule is unclear",
+            "status": "passed",
+            "title": "Jugement de clôture pour extinction du passif of type annule is unclear",
+            "duration": 0.25391100000001643,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own Jugement de clôture pour extinction du passif of type null is unclear",
+            "status": "failed",
+            "title": "Jugement de clôture pour extinction du passif of type null is unclear",
+            "duration": 0.5148960000000216,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:182:97\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own Jugement de clôture pour extinction du passif of type rectificatif is unclear",
+            "status": "failed",
+            "title": "Jugement de clôture pour extinction du passif of type rectificatif is unclear",
+            "duration": 0.4123100000000477,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:182:97\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own Jugement de plan de redressement of type annule is unclear",
+            "status": "passed",
+            "title": "Jugement de plan de redressement of type annule is unclear",
+            "duration": 0.13205700000003162,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own Jugement d'ouverture de liquidation judiciaire of type annule is unclear",
+            "status": "passed",
+            "title": "Jugement d'ouverture de liquidation judiciaire of type annule is unclear",
+            "duration": 0.10219899999992776,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own something worse published the same day wins, in either order",
+            "status": "failed",
+            "title": "something worse published the same day wins, in either order",
+            "duration": 0.5606940000000122,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'high' }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:187:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no notices"
+            ],
+            "fullName": "no notices is clean only when the answer says so",
+            "status": "failed",
+            "title": "is clean only when the answer says so",
+            "duration": 8.726343000000043,
+            "failureMessages": [
+              "AssertionError: expected null to match object { severity: 'medium', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts:199:85\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798039546953,
+        "endTime": 1798039547178.7263,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts"
+      }
+    ]
+  }
+}

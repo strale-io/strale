@@ -514,7 +514,9 @@ async function settleOrThrow(db: Db, params: SettleParams): Promise<void> {
     error: toReceiptError(row),
     method,
     sourceObservation: deriveSourceObservation(
-      row.provenance,
+      // A bundle's provenance holds its steps' source notices, not one source's
+      // fetch, so it says nothing here about the vintage of the whole answer.
+      isSolution ? null : row.provenance,
       (row.c_freshness_category as string | null) ?? null,
     ),
   };

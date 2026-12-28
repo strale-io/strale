@@ -124,7 +124,7 @@ const single = data.solutions.filter((s) => !familyOf(s.slug)).sort((a, b) => a.
       <div class="section-head">
         <p class="label">Bundled checks</p>
         <h2 id="bundled-title" class="t-section">A whole check in one call</h2>
-        <p class="t-lead muted">Several tools run together at one price, and you get every step’s result. If the check cannot run, because every step fails or an early step finds nothing to check, the charge is refunded.</p>
+        <p class="t-lead muted">Several tools run together at one price, and you get every step’s result. If the check cannot run, because every step fails or an early step finds nothing to check, or if no check returned a result about what you sent, the charge is refunded.</p>
       </div>
       {data.solutions.length > 0 ? (
         <>

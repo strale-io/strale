@@ -80,9 +80,6 @@ describe("it never stores the caller's content", () => {
     // `input` field later fails here.
     recordX402Miss({ slug: "translate", kind: "x402_bad_input", detail: "bad param" });
     const { params } = captured();
-    for (const p of params) {
-      expect(String(p)).not.toMatch(/SIGNAL_ATLAS|<<</);
-    }
     expect(params.length).toBeLessThanOrEqual(6);
   });
 

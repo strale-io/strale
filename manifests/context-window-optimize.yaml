@@ -25,15 +25,21 @@ input_schema:
 output_schema:
   type: object
   example:
-    query: SELECT * FROM users WHERE active = true LIMIT 10
+    query: How do I get a refund?
     excluded:
-      - reason: low relevance
-    selected: []
-    max_tokens: 4000
-    selected_count: 0
-    total_documents: 1
-    tokens_remaining: 4000
-    total_tokens_used: 0
+      - id: shipping-times
+        reason: exceeds token budget
+      - id: office-address
+        reason: low relevance
+    selected:
+      - id: refund-policy
+        token_count: 23
+        relevance_score: 0.95
+    max_tokens: 40
+    selected_count: 1
+    total_documents: 3
+    tokens_remaining: 17
+    total_tokens_used: 23
   properties:
     excluded:
       type: array
@@ -54,9 +60,17 @@ geography: global
 test_fixtures:
   known_answer:
     input:
-      query: SELECT * FROM users WHERE active = true LIMIT 10
+      query: How do I get a refund?
+      max_tokens: 40
       documents:
-        - test_item
+        - id: refund-policy
+          text: Send your order number to support within 30 days and we return the full amount to your card.
+        - id: shipping-times
+          text: >-
+            Orders placed before noon leave our warehouse the same day. Delivery takes two to four working days within
+            the EU.
+        - id: office-address
+          text: Our office is open on weekdays from nine to five.
     expected_fields:
       - field: excluded
         operator: not_null

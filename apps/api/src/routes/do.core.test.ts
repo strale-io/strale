@@ -235,7 +235,7 @@ vi.mock("../lib/progressive-unlock.js", () => ({
   isUnlocked: vi.fn(() => false),
   getUnlockedSlugs: vi.fn(() => []),
 }));
-vi.mock("../lib/milestones.js", () => ({ checkMilestone: vi.fn() }));
+vi.mock("../lib/milestones.js", () => ({ recordMilestone: vi.fn() }));
 vi.mock("../lib/activation-hook.js", () => ({ onFirstTransaction: vi.fn().mockResolvedValue(undefined) }));
 
 // ─── Drizzle condition introspection ───────────────────────────────────────

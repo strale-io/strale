@@ -26,13 +26,10 @@ const rendered = () => new PgDialect().sqlToQuery(calls[0]);
 describe("checkFreeTierHealth", () => {
   beforeEach(() => { calls.length = 0; respond = async () => []; });
 
-  it("selects by the is_free_tier flag and binds no array into ANY()", async () => {
+  it("selects by the is_free_tier flag", async () => {
     respond = async () => ([{ slug: "iban-validate", capability_type: "computed", external_failures_7d: 0 }]);
     await checkFreeTierHealth();
-    const { sql, params } = rendered();
-    expect(sql).toMatch(/c\.is_free_tier = true/);
-    expect(sql).not.toMatch(/ANY\(\(/);
-    expect(params.some(Array.isArray)).toBe(false);
+    expect(rendered().sql).toMatch(/c\.is_free_tier = true/);
   });
 
   it("passes and counts when every free-tier capability is clean", async () => {

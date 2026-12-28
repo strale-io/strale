@@ -7,7 +7,7 @@ framework: "REST API"
 language: "cURL"
 tools: [sanctions-check, pep-check, adverse-media-check]
 ---
-`sanctions-check`, `pep-check` and `adverse-media-check` are pay-per-call tools over Dilisense's consolidated screening database. Adverse media falls back to a web search when Dilisense cannot answer. They cost {{price:pep-check}}, {{price:sanctions-check}} and {{price:adverse-media-check}} a call, with no subscription or minimum. Strale does not run its own screening database. This page says what you gain and give up compared with other routes.
+`sanctions-check`, `pep-check` and `adverse-media-check` are pay-per-call tools over Dilisense's consolidated screening database. Adverse media can fall back to a web search when Dilisense cannot answer. They cost {{price:pep-check}}, {{price:sanctions-check}} and {{price:adverse-media-check}} a call, with no subscription or minimum. Strale does not run its own screening database. This page says what you gain and give up compared with other routes.
 
 ## The solution
 
@@ -65,7 +65,7 @@ The field names are the tool's own. The name is the tool's test input and is exp
 
 `sanctions-check` and `pep-check` call Dilisense's consolidated database. For sanctions that is the US OFAC SDN list, the EU financial sanctions list, the UN Security Council list, the UK sanctions list, Swiss SECO and a large set of national lists; for PEPs it covers politically exposed persons, their relatives and close associates. The tool pages name the sources.
 
-`adverse-media-check` calls Dilisense's media endpoint first. Only if Dilisense is unavailable does it fall back to a web search with fixed keyword categories and no language model. The answer says which path produced it, in `source`.
+`adverse-media-check` calls Dilisense's media endpoint first. Only if Dilisense is unavailable does it fall back to a web search with fixed keyword categories and no language model. If a name is searched both as a person and as a company, and one search fails after the other found coverage, the call fails instead. The answer says which path produced it, in `source`.
 
 A match means a name appears on a list that was searched. It is a screening signal for a person to review before any decision, not an automatic block or allow.
 

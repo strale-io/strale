@@ -25,25 +25,52 @@ output_schema:
     input:
       type: string
     normalized:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the input is not in the expected format.
     is_valid:
       type: boolean
     birth_year:
-      type: integer
+      type:
+        - integer
+        - "null"
+      description: Null when the input is not in the expected format.
     birth_month:
-      type: integer
+      type:
+        - integer
+        - "null"
+      description: Null when the input is not in the expected format.
     birth_day:
-      type: integer
+      type:
+        - integer
+        - "null"
+      description: Null when the input is not in the expected format.
     gender:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the input is not in the expected format.
     date_valid:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null when the input is not in the expected format.
     has_check_digit:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null when the input is not in the expected format.
     checksum_ok:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null for nine-digit numbers, which have no check digit, and when the input is not in the expected format.
     reason:
       type: string
+      description: >-
+        What was found, in words. For a nine-digit number it says that there is no check digit to test, and checksum_ok
+        is null.
 # SA.2b: per-capability PII classification (F-A-003, F-A-009)
 processes_personal_data: true
 personal_data_categories:
@@ -99,8 +126,10 @@ test_fixtures:
 limitations:
   - title: Pre-1954 numbers have no checksum
     text: >-
-      9-digit birth numbers issued before 1954 have no mod-11 check digit. Format and date are validated but checksum_ok
-      is always true.
+      9-digit birth numbers issued before 1954 have no mod-11 check digit. Format and date are validated, checksum_ok is
+      null, and is_valid says only that the format and date are valid. Nine digits with a year from 80 to 99
+      are read as a birth in 1880 to 1899, and the reason says that a digit may be missing instead. Nine digits with a
+      year from 54 to 79 are reported as not valid, because a digit is most likely missing.
     category: coverage
     severity: info
   - title: Personal data handling — treat as sensitive
@@ -119,7 +148,7 @@ output_field_reliability:
   gender: guaranteed
   date_valid: guaranteed
   has_check_digit: guaranteed
-  checksum_ok: guaranteed
+  checksum_ok: common
   reason: guaranteed
 geography: eu
 

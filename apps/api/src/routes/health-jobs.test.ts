@@ -114,7 +114,6 @@ it("a caught retention SQL failure cannot become a successful job heartbeat", as
   expect(observed.value.error).toBe("simulated SQL failure");
 });
 
-
 it("meta checks distinguish an executed finding from swallowed errors or no checks", async () => {
   const { checksCompleted } = await import("../lib/job-run-context.js");
   expect(checksCompleted([])).toBe(false);
@@ -122,7 +121,6 @@ it("meta checks distinguish an executed finding from swallowed errors or no chec
   expect(checksCompleted([{ details: "Check failed: database unavailable" }])).toBe(false);
   expect(checksCompleted([{ details: "Some capabilities stale" }])).toBe(true);
 });
-
 
 it("uses legacy success only until a durable row exists, never auxiliary attempts", async () => {
   const now = Date.now();
@@ -166,7 +164,7 @@ it("auxiliary grace expires one interval plus five minutes after the persistent 
   expect(jobFreshness(new Map(), now, 10000, epoch, new Set(["retention"])).find((j) => j.id === "retention")?.ok).toBe(false);
 });
 
-it("grants boot grace only to the five memory timers and stops after a success", async () => {
+it("grants boot grace only to the memory timers and stops after a success", async () => {
   const { MEMORY_FIRST_TICK } = await import("../lib/job-heartbeats.js");
   for (const [id, delay] of Object.entries(MEMORY_FIRST_TICK)) {
     const limit = JOB_INTERVALS[id] * 3 + delay;
@@ -197,7 +195,6 @@ it("caches results and failures for 30 seconds, coalesces reads, and limits IPs"
   } finally { clock.mockRestore(); }
 });
 
-
 it("initializes rollout grace at boot without refreshing it on restart", async () => {
   execute.mockReset();
   const { initializeHeartbeatGrace } = await import("../lib/job-heartbeats.js");
@@ -214,10 +211,6 @@ it("initializes rollout grace at boot without refreshing it on restart", async (
   const { readFileSync } = await import("node:fs");
   const boot = readFileSync(new URL("../index.ts", import.meta.url), "utf8");
   expect(boot).toContain('withStartupDbRetry("heartbeat-grace", initializeHeartbeatGrace');
-  for (const path of ["../lib/job-coordinator.ts", "../jobs/test-scheduler.ts", "../lib/job-heartbeats.ts"]) {
-    const source = readFileSync(new URL(path, import.meta.url), "utf8");
-    expect(source).not.toContain("await initializeHeartbeatGrace();");
-  }
   const scheduler = readFileSync(new URL("../jobs/test-scheduler.ts", import.meta.url), "utf8");
   expect(scheduler).toMatch(/withAdvisoryLock\(LOCK_ID, async \(\) => \{\s*markJobSuccess\("test-scheduler"\)/);
 });

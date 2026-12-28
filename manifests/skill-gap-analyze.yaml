@@ -22,17 +22,28 @@ input_schema:
 output_schema:
   type: object
   example:
-    extra: []
+    extra:
+      - React
     matched:
-      - exact: true
-        found: test_item
-        required: test_item
-    missing: []
-    summary: All required skills are matched by the candidate.
-    fuzzy_matches: []
-    total_required: 1
-    total_candidate: 1
-    match_score_percent: 100
+      - exact: false
+        found: TS
+        required: TypeScript
+      - exact: false
+        found: Postgres
+        required: PostgreSQL
+    missing:
+      - Kubernetes
+    summary: "Partial match: 2/3 required skills present. Key gaps: Kubernetes."
+    fuzzy_matches:
+      - found: TS
+        required: TypeScript
+        confidence: 0.9
+      - found: Postgres
+        required: PostgreSQL
+        confidence: 0.9
+    total_required: 3
+    total_candidate: 3
+    match_score_percent: 67
   properties:
     extra:
       type: array
@@ -56,9 +67,13 @@ test_fixtures:
   known_answer:
     input:
       required_skills:
-        - test_item
+        - TypeScript
+        - PostgreSQL
+        - Kubernetes
       candidate_skills:
-        - test_item
+        - TS
+        - Postgres
+        - React
     expected_fields:
       - field: extra
         operator: not_null

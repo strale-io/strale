@@ -1,0 +1,4410 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "bb6c48e9273ad4b63cda435b3b511cefb440599f"
+  },
+  "at": "2026-12-23T22:57:14.027Z",
+  "inputs": {
+    "tests": "bb6c48e9",
+    "code_and_list": "bb6c48e9"
+  },
+  "summary": {
+    "numTotalTestSuites": 21,
+    "numPassedTestSuites": 21,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 359,
+    "numPassedTests": 359,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798066552001,
+    "success": true
+  },
+  "topic": "verified-calendars-r4-after",
+  "raw": {
+    "numTotalTestSuites": 21,
+    "numPassedTestSuites": 21,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 359,
+    "numPassedTests": 359,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798066552001,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers names the holiday, and carries the source's licence",
+            "status": "passed",
+            "title": "names the holiday, and carries the source's licence",
+            "duration": 46.49259299999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers counts the adjacent year's holidays in both directions",
+            "status": "passed",
+            "title": "counts the adjacent year's holidays in both directions",
+            "duration": 1.3314719999998488,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers US 2026-05-08 is a business day: Truman Day, one state: only federal holidays count without a region",
+            "status": "passed",
+            "title": "US 2026-05-08 is a business day: Truman Day, one state: only federal holidays count without a region",
+            "duration": 5.519689000000653,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers US 2026-04-03 is a business day: Good Friday, a minority of states",
+            "status": "passed",
+            "title": "US 2026-04-03 is a business day: Good Friday, a minority of states",
+            "duration": 2.1582870000002004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers FR 2026-12-28 is a business day: after a day off in Alsace-Moselle that fell on a Saturday",
+            "status": "passed",
+            "title": "FR 2026-12-28 is a business day: after a day off in Alsace-Moselle that fell on a Saturday",
+            "duration": 5.007419999999911,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers SE 2026-05-15 is a business day: squeeze day",
+            "status": "passed",
+            "title": "SE 2026-05-15 is a business day: squeeze day",
+            "duration": 0.4528490000002421,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers SE 2026-12-23 is a business day: banks close at 14",
+            "status": "passed",
+            "title": "SE 2026-12-23 is a business day: banks close at 14",
+            "duration": 0.4029639999998835,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers DK 2026-05-01 is a business day: Workers' Day, banks open",
+            "status": "passed",
+            "title": "DK 2026-05-01 is a business day: Workers' Day, banks open",
+            "duration": 0.5474309999999605,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers BR 2026-02-18 is a business day: Ash Wednesday",
+            "status": "passed",
+            "title": "BR 2026-02-18 is a business day: Ash Wednesday",
+            "duration": 7.418837999999596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers CN 2027-03-08 is a business day: half a day for women",
+            "status": "passed",
+            "title": "CN 2027-03-08 is a business day: half a day for women",
+            "duration": 0.9500390000002881,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers GB 2026-12-25 is not a business day: Christmas Day, in the whole country",
+            "status": "passed",
+            "title": "GB 2026-12-25 is not a business day: Christmas Day, in the whole country",
+            "duration": 0.7137159999992946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers NL 2026-04-27 is not a business day: King's Day, in the whole country",
+            "status": "passed",
+            "title": "NL 2026-04-27 is not a business day: King's Day, in the whole country",
+            "duration": 0.29616600000008475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers CA 2026-05-18 is not a business day: Victoria Day, in the whole country",
+            "status": "passed",
+            "title": "CA 2026-05-18 is not a business day: Victoria Day, in the whole country",
+            "duration": 0.7796120000002702,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers CA 2026-10-12 is not a business day: Thanksgiving Day, in the whole country",
+            "status": "passed",
+            "title": "CA 2026-10-12 is not a business day: Thanksgiving Day, in the whole country",
+            "duration": 9.791850000000522,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers BR 2026-02-17 is not a business day: Carnival, in the whole country",
+            "status": "passed",
+            "title": "BR 2026-02-17 is not a business day: Carnival, in the whole country",
+            "duration": 0.9299330000003465,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers BR 2027-05-27 is not a business day: Corpus Christi, in the whole country",
+            "status": "passed",
+            "title": "BR 2027-05-27 is not a business day: Corpus Christi, in the whole country",
+            "duration": 6.956779999999526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers DK 2026-06-05 is not a business day: Constitution Day, in the whole country",
+            "status": "passed",
+            "title": "DK 2026-06-05 is not a business day: Constitution Day, in the whole country",
+            "duration": 0.31704699999954755,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers US 2026-10-12 is not a business day: Columbus Day, in the whole country",
+            "status": "passed",
+            "title": "US 2026-10-12 is not a business day: Columbus Day, in the whole country",
+            "duration": 0.6932400000005146,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers PL 2027-12-24 is not a business day: Christmas Eve, in the whole country",
+            "status": "passed",
+            "title": "PL 2027-12-24 is not a business day: Christmas Eve, in the whole country",
+            "duration": 0.4558039999992616,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers walks over a long holiday and across a year's end",
+            "status": "passed",
+            "title": "walks over a long holiday and across a year's end",
+            "duration": 12.888766999999461,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "weekend days made into working days"
+            ],
+            "fullName": "weekend days made into working days CN 2026-02-14 is a business day",
+            "status": "passed",
+            "title": "CN 2026-02-14 is a business day",
+            "duration": 0.7303929999998218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "weekend days made into working days"
+            ],
+            "fullName": "weekend days made into working days CN 2026-10-10 is a business day",
+            "status": "passed",
+            "title": "CN 2026-10-10 is a business day",
+            "duration": 3.271759999999631,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "weekend days made into working days"
+            ],
+            "fullName": "weekend days made into working days CN 2027-01-31 is a business day",
+            "status": "passed",
+            "title": "CN 2027-01-31 is a business day",
+            "duration": 0.6195779999998194,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "weekend days made into working days"
+            ],
+            "fullName": "weekend days made into working days is judged so for every such day in the table, and answered so in China, also as the next and previous business day",
+            "status": "passed",
+            "title": "is judged so for every such day in the table, and answered so in China, also as the next and previous business day",
+            "duration": 197.49609600000076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "weekend days made into working days"
+            ],
+            "fullName": "weekend days made into working days leaves an ordinary Saturday in the same country a weekend",
+            "status": "passed",
+            "title": "leaves an ordinary Saturday in the same country a weekend",
+            "duration": 0.5700800000004165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE 2026-06-04 is refused without a region, and names Corpus Christi",
+            "status": "passed",
+            "title": "DE 2026-06-04 is refused without a region, and names Corpus Christi",
+            "duration": 21.311139999999796,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions GB 2026-08-03 is refused without a region, and names Summer Bank Holiday",
+            "status": "passed",
+            "title": "GB 2026-08-03 is refused without a region, and names Summer Bank Holiday",
+            "duration": 1.1067210000001069,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions FR 2029-12-26 is refused without a region, and names Saint Stephen's Day",
+            "status": "passed",
+            "title": "FR 2029-12-26 is refused without a region, and names Saint Stephen's Day",
+            "duration": 0.48637000000053376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions ES 2026-04-02 is refused without a region, and names Maundy Thursday",
+            "status": "passed",
+            "title": "ES 2026-04-02 is refused without a region, and names Maundy Thursday",
+            "duration": 0.9767229999997653,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions NZ 2026-01-26 is refused without a region, and names Auckland Anniversary Day",
+            "status": "passed",
+            "title": "NZ 2026-01-26 is refused without a region, and names Auckland Anniversary Day",
+            "duration": 0.5282780000006824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions refuses the day before too, whose next business day depends on the region",
+            "status": "passed",
+            "title": "refuses the day before too, whose next business day depends on the region",
+            "duration": 11.986085000000458,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE-BW 2026-06-04: business day false",
+            "status": "passed",
+            "title": "DE-BW 2026-06-04: business day false",
+            "duration": 0.26762000000053376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE-BY 2026-06-04: business day false",
+            "status": "passed",
+            "title": "DE-BY 2026-06-04: business day false",
+            "duration": 0.2175650000008318,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE-HE 2026-06-04: business day false",
+            "status": "passed",
+            "title": "DE-HE 2026-06-04: business day false",
+            "duration": 0.2286950000006982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE-BE 2026-06-04: business day true",
+            "status": "passed",
+            "title": "DE-BE 2026-06-04: business day true",
+            "duration": 0.1688189999995302,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE-BE 2027-03-08: business day false",
+            "status": "passed",
+            "title": "DE-BE 2027-03-08: business day false",
+            "duration": 0.1546680000001288,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE-HE 2027-03-08: business day true",
+            "status": "passed",
+            "title": "DE-HE 2027-03-08: business day true",
+            "duration": 0.23427100000026257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions GB-SCT 2026-05-04: business day false",
+            "status": "passed",
+            "title": "GB-SCT 2026-05-04: business day false",
+            "duration": 0.20021400000041467,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions GB-ENG 2026-08-03: business day true",
+            "status": "passed",
+            "title": "GB-ENG 2026-08-03: business day true",
+            "duration": 0.2308149999998932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions FR-57 2029-12-26: business day false",
+            "status": "passed",
+            "title": "FR-57 2029-12-26: business day false",
+            "duration": 0.20595999999932246,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions AU-WA 2026-03-02: business day false",
+            "status": "passed",
+            "title": "AU-WA 2026-03-02: business day false",
+            "duration": 0.36812100000042847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions AU-NSW 2026-03-02: business day true",
+            "status": "passed",
+            "title": "AU-NSW 2026-03-02: business day true",
+            "duration": 0.38719700000001467,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions ES-CT 2026-04-02: business day true",
+            "status": "passed",
+            "title": "ES-CT 2026-04-02: business day true",
+            "duration": 0.47226799999953073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions ES-AN 2026-04-02: business day false",
+            "status": "passed",
+            "title": "ES-AN 2026-04-02: business day false",
+            "duration": 0.3489799999997558,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions answers without a region only what every checked region answers",
+            "status": "passed",
+            "title": "answers without a region only what every checked region answers",
+            "duration": 733.1206550000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions reads the region with or without the country, in any case",
+            "status": "passed",
+            "title": "reads the region with or without the country, in any case",
+            "duration": 2.0941350000002785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions refuses a region it has no calendar for",
+            "status": "passed",
+            "title": "refuses a region it has no calendar for",
+            "duration": 21.296629000000394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions takes a day every region keeps under its own name as a day off, and a day some keep as a question",
+            "status": "passed",
+            "title": "takes a day every region keeps under its own name as a day off, and a day some keep as a question",
+            "duration": 0.8446340000000419,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused holds for every nationwide weekday of 2024 to 2027, in every country of the table",
+            "status": "passed",
+            "title": "holds for every nationwide weekday of 2024 to 2027, in every country of the table",
+            "duration": 464.3285729999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused has a written line for every country with days off for banks only, and never counts one without a decision",
+            "status": "passed",
+            "title": "has a written line for every country with days off for banks only, and never counts one without a decision",
+            "duration": 160.88222700000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused refuses a kind of day nobody has decided, and answers it once somebody has",
+            "status": "passed",
+            "title": "refuses a kind of day nobody has decided, and answers it once somebody has",
+            "duration": 0.43440800000007584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused MA 2026-01-01 is in doubt, and names New Year's Day",
+            "status": "passed",
+            "title": "MA 2026-01-01 is in doubt, and names New Year's Day",
+            "duration": 0.1850800000001982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused PT 2026-02-17 is in doubt, and names Carnival",
+            "status": "passed",
+            "title": "PT 2026-02-17 is in doubt, and names Carnival",
+            "duration": 0.2053249999999025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused AE 2026-05-25 is in doubt, and names Eid al-Adha Holiday",
+            "status": "passed",
+            "title": "AE 2026-05-25 is in doubt, and names Eid al-Adha Holiday",
+            "duration": 0.12541499999952066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused BE 2026-04-03 is in doubt, and names Good Friday",
+            "status": "passed",
+            "title": "BE 2026-04-03 is in doubt, and names Good Friday",
+            "duration": 0.09911399999964488,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused BR 2020-12-31 is in doubt, and names New Year's Eve",
+            "status": "passed",
+            "title": "BR 2020-12-31 is in doubt, and names New Year's Eve",
+            "duration": 0.2995810000002166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused DK 2025-06-05 is in doubt, and names Constitution Day",
+            "status": "passed",
+            "title": "DK 2025-06-05 is in doubt, and names Constitution Day",
+            "duration": 0.12271899999996094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused ID 2025-08-18 is in doubt, and names Independence Day Joint Holiday",
+            "status": "passed",
+            "title": "ID 2025-08-18 is in doubt, and names Independence Day Joint Holiday",
+            "duration": 0.15459399999963352,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused NL 2026-05-05 is refused, and says why: no law makes it a day off",
+            "status": "passed",
+            "title": "NL 2026-05-05 is refused, and says why: no law makes it a day off",
+            "duration": 49.559737999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused PT 2026-02-17 is refused, and says why: Carnival is optional",
+            "status": "passed",
+            "title": "PT 2026-02-17 is refused, and says why: Carnival is optional",
+            "duration": 0.5670780000000377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused AT 2026-04-03 is refused, and says why: not on the public holiday list",
+            "status": "passed",
+            "title": "AT 2026-04-03 is refused, and says why: not on the public holiday list",
+            "duration": 0.3057039999994231,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused IT 2026-06-29 is refused, and says why: patron saint's day of Rome",
+            "status": "passed",
+            "title": "IT 2026-06-29 is refused, and says why: patron saint's day of Rome",
+            "duration": 0.5768840000000637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused NL 2026-04-03 is refused, and says why: no law makes it a day off",
+            "status": "passed",
+            "title": "NL 2026-04-03 is refused, and says why: no law makes it a day off",
+            "duration": 0.26479399999971065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused NL 2027-03-26 is refused, and says why: no law makes it a day off",
+            "status": "passed",
+            "title": "NL 2027-03-26 is refused, and says why: no law makes it a day off",
+            "duration": 0.2383350000000064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused CA 2026-04-06 is refused, and says why: Easter Monday is on the Canada Revenue Agency's list",
+            "status": "passed",
+            "title": "CA 2026-04-06 is refused, and says why: Easter Monday is on the Canada Revenue Agency's list",
+            "duration": 0.43932700000004843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused CA 2027-03-29 is refused, and says why: Easter Monday is on",
+            "status": "passed",
+            "title": "CA 2027-03-29 is refused, and says why: Easter Monday is on",
+            "duration": 29.45828900000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused FR 2026-04-03 is refused, and says why: only in some municipalities of Alsace and Moselle",
+            "status": "passed",
+            "title": "FR 2026-04-03 is refused, and says why: only in some municipalities of Alsace and Moselle",
+            "duration": 0.6056710000002568,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused MO 2026-12-25 is refused, and says why: private employers need not give",
+            "status": "passed",
+            "title": "MO 2026-12-25 is refused, and says why: private employers need not give",
+            "duration": 0.5323539999999412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused MO 2026-04-07 is refused, and says why: public employees only",
+            "status": "passed",
+            "title": "MO 2026-04-07 is refused, and says why: public employees only",
+            "duration": 0.45019200000024284,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused MO 2026-12-31 is refused, and says why: an afternoon off for public employees",
+            "status": "passed",
+            "title": "MO 2026-12-31 is refused, and says why: an afternoon off for public employees",
+            "duration": 0.5077620000001843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused IS 2026-12-24 is refused, and says why: on the European Medicines Agency's list, but a day off only from 1 pm",
+            "status": "passed",
+            "title": "IS 2026-12-24 is refused, and says why: on the European Medicines Agency's list, but a day off only from 1 pm",
+            "duration": 0.3313210000005711,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused IS 2027-12-31 is refused, and says why: on the European Medicines Agency's list",
+            "status": "passed",
+            "title": "IS 2027-12-31 is refused, and says why: on the European Medicines Agency's list",
+            "duration": 0.23386399999981222,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused CY 2026-12-24 is refused, and says why: on the European Medicines Agency's list, but only an optional day off",
+            "status": "passed",
+            "title": "CY 2026-12-24 is refused, and says why: on the European Medicines Agency's list, but only an optional day off",
+            "duration": 8.613194999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused CY 2027-12-24 is refused, and says why: on the European Medicines Agency's list",
+            "status": "passed",
+            "title": "CY 2027-12-24 is refused, and says why: on the European Medicines Agency's list",
+            "duration": 0.38970100000005914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused IE 2026-04-03 is refused, and says why: on the European Medicines Agency's list, but not on the Official Journal's",
+            "status": "passed",
+            "title": "IE 2026-04-03 is refused, and says why: on the European Medicines Agency's list, but not on the Official Journal's",
+            "duration": 0.2813960000003135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused IE 2027-03-26 is refused, and says why: days that are not public holidays",
+            "status": "passed",
+            "title": "IE 2027-03-26 is refused, and says why: days that are not public holidays",
+            "duration": 0.2954310000004625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused US 2021-06-18 is refused, and says why: Juneteenth falls on the Saturday",
+            "status": "passed",
+            "title": "US 2021-06-18 is refused, and says why: Juneteenth falls on the Saturday",
+            "duration": 0.572638999999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused US 2021-12-24 is refused, and says why: Christmas Day falls",
+            "status": "passed",
+            "title": "US 2021-12-24 is refused, and says why: Christmas Day falls",
+            "duration": 22.23386699999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused US 2021-12-31 is refused, and says why: New Year's Day falls",
+            "status": "passed",
+            "title": "US 2021-12-31 is refused, and says why: New Year's Day falls",
+            "duration": 0.9585829999996349,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused US 2023-11-10 is refused, and says why: Veterans Day falls",
+            "status": "passed",
+            "title": "US 2023-11-10 is refused, and says why: Veterans Day falls",
+            "duration": 0.7831459999997605,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused US 2026-07-03 is refused, and says why: Independence Day falls on the Saturday after it: federal offices are closed on this Friday and the Federal Reserve Banks are open",
+            "status": "passed",
+            "title": "US 2026-07-03 is refused, and says why: Independence Day falls on the Saturday after it: federal offices are closed on this Friday and the Federal Reserve Banks are open",
+            "duration": 0.9275330000000395,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused US 2027-06-18 is refused, and says why: Reserve Banks are open",
+            "status": "passed",
+            "title": "US 2027-06-18 is refused, and says why: Reserve Banks are open",
+            "duration": 0.6447969999999259,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused US 2027-12-24 is refused, and says why: Reserve Banks are open",
+            "status": "passed",
+            "title": "US 2027-12-24 is refused, and says why: Reserve Banks are open",
+            "duration": 10.878640999999334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused US 2027-12-31 is refused, and says why: Reserve Banks are open",
+            "status": "passed",
+            "title": "US 2027-12-31 is refused, and says why: Reserve Banks are open",
+            "duration": 5.6913570000006075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused US 2028-11-10 is refused, and says why: Reserve Banks are open",
+            "status": "passed",
+            "title": "US 2028-11-10 is refused, and says why: Reserve Banks are open",
+            "duration": 0.7779390000005151,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused US 2024-12-24 is refused, and says why: by executive order",
+            "status": "passed",
+            "title": "US 2024-12-24 is refused, and says why: by executive order",
+            "duration": 0.8049529999998413,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused US 2025-01-09 is refused, and says why: by executive order",
+            "status": "passed",
+            "title": "US 2025-01-09 is refused, and says why: by executive order",
+            "duration": 0.7900620000000345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused US 2025-12-24 is refused, and says why: by executive order",
+            "status": "passed",
+            "title": "US 2025-12-24 is refused, and says why: by executive order",
+            "duration": 0.680224000000635,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused US 2025-12-26 is refused, and says why: by executive order",
+            "status": "passed",
+            "title": "US 2025-12-26 is refused, and says why: by executive order",
+            "duration": 0.768474999999853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused US 2026-12-24 is refused, and says why: by executive order",
+            "status": "passed",
+            "title": "US 2026-12-24 is refused, and says why: by executive order",
+            "duration": 0.7440669999996317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused JP 2026-12-29 is refused, and says why: national government offices are closed",
+            "status": "passed",
+            "title": "JP 2026-12-29 is refused, and says why: national government offices are closed",
+            "duration": 0.36073899999973946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused JP 2027-12-30 is refused, and says why: national government offices are closed",
+            "status": "passed",
+            "title": "JP 2027-12-30 is refused, and says why: national government offices are closed",
+            "duration": 4.058877000000393,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused DK 2026-05-15 is refused, and says why: central bank's list of bank closing days, but not on",
+            "status": "passed",
+            "title": "DK 2026-05-15 is refused, and says why: central bank's list of bank closing days, but not on",
+            "duration": 0.35293799999999464,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused DK 2027-12-31 is refused, and says why: central bank's list of bank closing days, but not on",
+            "status": "passed",
+            "title": "DK 2027-12-31 is refused, and says why: central bank's list of bank closing days, but not on",
+            "duration": 0.242340000000695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused BR 2026-04-20 is refused, and says why: federal government offices by order of the ministry, on which banks are open",
+            "status": "passed",
+            "title": "BR 2026-04-20 is refused, and says why: federal government offices by order of the ministry, on which banks are open",
+            "duration": 0.3139199999995981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused BR 2026-10-28 is refused, and says why: Public Servant's Day",
+            "status": "passed",
+            "title": "BR 2026-10-28 is refused, and says why: Public Servant's Day",
+            "duration": 0.34027100000002974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused PL 2026-08-14 is refused, and says why: civil service",
+            "status": "passed",
+            "title": "PL 2026-08-14 is refused, and says why: civil service",
+            "duration": 0.23364399999991292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused RO 2027-05-31 is refused, and says why: public employees by government decision",
+            "status": "passed",
+            "title": "RO 2027-05-31 is refused, and says why: public employees by government decision",
+            "duration": 0.2185749999998734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused DE 2026-12-24 is refused, and says why: banks are closed",
+            "status": "passed",
+            "title": "DE 2026-12-24 is refused, and says why: banks are closed",
+            "duration": 0.27699699999993754,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused ES 2026-12-31 is refused, and says why: national government offices are closed",
+            "status": "passed",
+            "title": "ES 2026-12-31 is refused, and says why: national government offices are closed",
+            "duration": 0.6753780000008192,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused AU-WA 2026-08-03 is refused, and says why: in Karratha and Port Hedland only",
+            "status": "passed",
+            "title": "AU-WA 2026-08-03 is refused, and says why: in Karratha and Port Hedland only",
+            "duration": 4.8401459999995495,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused AU-WA 2026-09-28 is refused, and says why: except in Karratha and Port Hedland",
+            "status": "passed",
+            "title": "AU-WA 2026-09-28 is refused, and says why: except in Karratha and Port Hedland",
+            "duration": 0.45043900000018766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused AU-WA 2027-09-27 is refused, and says why: not announced yet",
+            "status": "passed",
+            "title": "AU-WA 2027-09-27 is refused, and says why: not announced yet",
+            "duration": 0.46089300000039657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused AU-WA 2027-08-02 is refused, and says why: may become the King's Birthday",
+            "status": "passed",
+            "title": "AU-WA 2027-08-02 is refused, and says why: may become the King's Birthday",
+            "duration": 0.38253200000053766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused AU-WA 2027-08-09 is refused, and says why: may become the King's Birthday",
+            "status": "passed",
+            "title": "AU-WA 2027-08-09 is refused, and says why: may become the King's Birthday",
+            "duration": 0.43958500000007916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused AU-NSW 2026-11-03 is refused, and says why: in one district only, for part of the day",
+            "status": "passed",
+            "title": "AU-NSW 2026-11-03 is refused, and says why: in one district only, for part of the day",
+            "duration": 0.42252600000028906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused AU-NSW 2027-05-12 is refused, and says why: in one district only",
+            "status": "passed",
+            "title": "AU-NSW 2027-05-12 is refused, and says why: in one district only",
+            "duration": 0.35689600000023347,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused AU-QLD 2026-07-06 is refused, and says why: a show holiday",
+            "status": "passed",
+            "title": "AU-QLD 2026-07-06 is refused, and says why: a show holiday",
+            "duration": 42.31638900000053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused AU-QLD 2026-08-12 is refused, and says why: the Brisbane area only",
+            "status": "passed",
+            "title": "AU-QLD 2026-08-12 is refused, and says why: the Brisbane area only",
+            "duration": 8.537938000000395,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused NZ-CAN 2026-09-28 is refused, and says why: South Canterbury only \\(region 'South Canterbury'\\)",
+            "status": "passed",
+            "title": "NZ-CAN 2026-09-28 is refused, and says why: South Canterbury only \\(region 'South Canterbury'\\)",
+            "duration": 0.7115590000003067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused NZ-CAN 2027-09-27 is refused, and says why: South Canterbury only",
+            "status": "passed",
+            "title": "NZ-CAN 2027-09-27 is refused, and says why: South Canterbury only",
+            "duration": 0.31104899999991176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused NZ-CAN 2026-11-13 is refused, and says why: which South Canterbury keeps in September instead",
+            "status": "passed",
+            "title": "NZ-CAN 2026-11-13 is refused, and says why: which South Canterbury keeps in September instead",
+            "duration": 0.3501459999997678,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused NZ-CAN 2027-11-12 is refused, and says why: which South Canterbury keeps in September instead",
+            "status": "passed",
+            "title": "NZ-CAN 2027-11-12 is refused, and says why: which South Canterbury keeps in September instead",
+            "duration": 33.352538000000095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused NZ-CAN 2026-11-02 is refused, and says why: also kept in the Kaikōura district",
+            "status": "passed",
+            "title": "NZ-CAN 2026-11-02 is refused, and says why: also kept in the Kaikōura district",
+            "duration": 0.5077700000001641,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused NZ-CAN 2027-11-01 is refused, and says why: also kept in the Kaikōura district",
+            "status": "passed",
+            "title": "NZ-CAN 2027-11-01 is refused, and says why: also kept in the Kaikōura district",
+            "duration": 0.32238799999959156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused NZ-WTC 2026-02-02 is refused, and says why: also kept in the Buller district",
+            "status": "passed",
+            "title": "NZ-WTC 2026-02-02 is refused, and says why: also kept in the Buller district",
+            "duration": 0.26515699999981734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused NZ-WTC 2027-02-01 is refused, and says why: also kept in the Buller district",
+            "status": "passed",
+            "title": "NZ-WTC 2027-02-01 is refused, and says why: also kept in the Buller district",
+            "duration": 0.2304999999996653,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused GB-SCT 2026-08-03 is refused, and says why: in Scotland and not in England",
+            "status": "passed",
+            "title": "GB-SCT 2026-08-03 is refused, and says why: in Scotland and not in England",
+            "duration": 0.31221999999979744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused GB-SCT 2026-04-06 is refused, and says why: in England and not in Scotland",
+            "status": "passed",
+            "title": "GB-SCT 2026-04-06 is refused, and says why: in England and not in Scotland",
+            "duration": 0.22656999999981053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused DE-BE 2027-12-31 is refused, and says why: banks are closed",
+            "status": "passed",
+            "title": "DE-BE 2027-12-31 is refused, and says why: banks are closed",
+            "duration": 21.58081999999922,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused ES-MD 2026-12-24 is refused, and says why: national government offices are closed",
+            "status": "passed",
+            "title": "ES-MD 2026-12-24 is refused, and says why: national government offices are closed",
+            "duration": 0.8316850000001068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused NZ-OTA 2026-03-23 is refused, and says why: employment agreement or on custom",
+            "status": "passed",
+            "title": "NZ-OTA 2026-03-23 is refused, and says why: employment agreement or on custom",
+            "duration": 0.6754220000002533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused NZ-WTC 2027-11-29 is refused, and says why: varies in the rest of the region",
+            "status": "passed",
+            "title": "NZ-WTC 2027-11-29 is refused, and says why: varies in the rest of the region",
+            "duration": 0.4551369999999224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused FR-57 2027-03-26 is refused, and says why: only in municipalities with a Protestant or shared church",
+            "status": "passed",
+            "title": "FR-57 2027-03-26 is refused, and says why: only in municipalities with a Protestant or shared church",
+            "duration": 0.35233900000002905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused refuses a date whose next or previous business day walks over one",
+            "status": "passed",
+            "title": "refuses a date whose next or previous business day walks over one",
+            "duration": 16.51053200000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused has a source for every decision, and a day in the table for each",
+            "status": "passed",
+            "title": "has a source for every decision, and a day in the table for each",
+            "duration": 342.00749499999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses ZZ (2026-12-25), whose calendar was not checked, and lists what was",
+            "status": "passed",
+            "title": "refuses ZZ (2026-12-25), whose calendar was not checked, and lists what was",
+            "duration": 27.882172999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses BD (2026-03-19), whose calendar was not checked, and lists what was",
+            "status": "passed",
+            "title": "refuses BD (2026-03-19), whose calendar was not checked, and lists what was",
+            "duration": 0.843351999999868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses BD (2027-05-20), whose calendar was not checked, and lists what was",
+            "status": "passed",
+            "title": "refuses BD (2027-05-20), whose calendar was not checked, and lists what was",
+            "duration": 5.8100350000004255,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses NG (2026-05-27), whose calendar was not checked, and lists what was",
+            "status": "passed",
+            "title": "refuses NG (2026-05-27), whose calendar was not checked, and lists what was",
+            "duration": 0.45461100000011356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses QA (2026-03-23), whose calendar was not checked, and lists what was",
+            "status": "passed",
+            "title": "refuses QA (2026-03-23), whose calendar was not checked, and lists what was",
+            "duration": 0.3389739999993253,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses UY (2026-03-30), whose calendar was not checked, and lists what was",
+            "status": "passed",
+            "title": "refuses UY (2026-03-30), whose calendar was not checked, and lists what was",
+            "duration": 0.3206029999992097,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses AE (2026-06-05), whose calendar was not checked, and lists what was",
+            "status": "passed",
+            "title": "refuses AE (2026-06-05), whose calendar was not checked, and lists what was",
+            "duration": 3.7782020000004195,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses IN (2026-06-05), whose calendar was not checked, and lists what was",
+            "status": "passed",
+            "title": "refuses IN (2026-06-05), whose calendar was not checked, and lists what was",
+            "duration": 0.6821529999997438,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses CH (2026-06-05), whose calendar was not checked, and lists what was",
+            "status": "passed",
+            "title": "refuses CH (2026-06-05), whose calendar was not checked, and lists what was",
+            "duration": 0.37880200000017794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses HU (2026-06-05), whose calendar was not checked, and lists what was",
+            "status": "passed",
+            "title": "refuses HU (2026-06-05), whose calendar was not checked, and lists what was",
+            "duration": 0.3413460000001578,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses UA (2021-08-24), whose calendar was not checked, and lists what was",
+            "status": "passed",
+            "title": "refuses UA (2021-08-24), whose calendar was not checked, and lists what was",
+            "duration": 0.405294999999569,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool SE: refuses 2025-01-02 and answers 2025-01-03",
+            "status": "passed",
+            "title": "SE: refuses 2025-01-02 and answers 2025-01-03",
+            "duration": 0.6480580000006739,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool SE: refuses 2028-12-29 and answers 2028-12-28",
+            "status": "passed",
+            "title": "SE: refuses 2028-12-29 and answers 2028-12-28",
+            "duration": 0.45030099999985396,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool GB: refuses 2029-12-31 and answers 2029-12-28",
+            "status": "passed",
+            "title": "GB: refuses 2029-12-31 and answers 2029-12-28",
+            "duration": 6.915012000000388,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool GR: refuses 2026-01-02 and answers 2026-01-05",
+            "status": "passed",
+            "title": "GR: refuses 2026-01-02 and answers 2026-01-05",
+            "duration": 0.5204599999997299,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool PL: refuses 2026-01-01 and answers 2026-01-05",
+            "status": "passed",
+            "title": "PL: refuses 2026-01-01 and answers 2026-01-05",
+            "duration": 12.309330000000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool PL: refuses 2027-12-31 and answers 2027-12-30",
+            "status": "passed",
+            "title": "PL: refuses 2027-12-31 and answers 2027-12-30",
+            "duration": 0.6475879999998142,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool PL: refuses 2025-06-03 and answers 2026-06-03",
+            "status": "passed",
+            "title": "PL: refuses 2025-06-03 and answers 2026-06-03",
+            "duration": 0.5303210000001854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool PL: refuses 2028-06-06 and answers 2027-06-03",
+            "status": "passed",
+            "title": "PL: refuses 2028-06-06 and answers 2027-06-03",
+            "duration": 15.69722499999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool names the official list its answer was compared with",
+            "status": "passed",
+            "title": "names the official list its answer was compared with",
+            "duration": 5.276614000000336,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses a region outside its own checked years",
+            "status": "passed",
+            "title": "refuses a region outside its own checked years",
+            "duration": 12.21390799999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool AE 2026-06-05 is a weekend day: false, by the weekend in force",
+            "status": "passed",
+            "title": "AE 2026-06-05 is a weekend day: false, by the weekend in force",
+            "duration": 0.1591500000004089,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool AE 2026-06-06 is a weekend day: true, by the weekend in force",
+            "status": "passed",
+            "title": "AE 2026-06-06 is a weekend day: true, by the weekend in force",
+            "duration": 0.06646999999975378,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool SA 2026-06-05 is a weekend day: true, by the weekend in force",
+            "status": "passed",
+            "title": "SA 2026-06-05 is a weekend day: true, by the weekend in force",
+            "duration": 0.05341300000054616,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool SA 2026-06-07 is a weekend day: false, by the weekend in force",
+            "status": "passed",
+            "title": "SA 2026-06-07 is a weekend day: false, by the weekend in force",
+            "duration": 0.09838099999979022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool DZ 2026-06-05 is a weekend day: true, by the weekend in force",
+            "status": "passed",
+            "title": "DZ 2026-06-05 is a weekend day: true, by the weekend in force",
+            "duration": 0.06917200000043522,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool MR 2026-06-05 is a weekend day: false, by the weekend in force",
+            "status": "passed",
+            "title": "MR 2026-06-05 is a weekend day: false, by the weekend in force",
+            "duration": 0.07091200000013487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses the date 2026-02-30",
+            "status": "passed",
+            "title": "refuses the date 2026-02-30",
+            "duration": 0.2214510000003429,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses the date 2026-6-3",
+            "status": "passed",
+            "title": "refuses the date 2026-6-3",
+            "duration": 0.0935589999999138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses the date 3 June 2026",
+            "status": "passed",
+            "title": "refuses the date 3 June 2026",
+            "duration": 0.08370000000013533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses the date 2026-06-03T10:00",
+            "status": "passed",
+            "title": "refuses the date 2026-06-03T10:00",
+            "duration": 0.07631700000001729,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses the country code 1!",
+            "status": "passed",
+            "title": "refuses the country code 1!",
+            "duration": 0.17797200000040903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses the country code Ö1",
+            "status": "passed",
+            "title": "refuses the country code Ö1",
+            "duration": 0.1291400000000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses the country code ..",
+            "status": "passed",
+            "title": "refuses the country code ..",
+            "duration": 0.14084699999966688,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "weekends against the holiday library"
+            ],
+            "fullName": "weekends against the holiday library differs only where a reason is written",
+            "status": "passed",
+            "title": "differs only where a reason is written",
+            "duration": 73.53779099999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798066557386,
+        "endTime": 1798066559923.5378,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input reads se as SE",
+            "status": "passed",
+            "title": "reads se as SE",
+            "duration": 56.891685999999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input reads UK as GB",
+            "status": "passed",
+            "title": "reads UK as GB",
+            "duration": 1.2598799999996118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input reads  DE  as DE",
+            "status": "passed",
+            "title": "reads  DE  as DE",
+            "duration": 0.610700999999608,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input reads Austria as AT",
+            "status": "passed",
+            "title": "reads Austria as AT",
+            "duration": 0.3415819999991072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input reads germany as DE",
+            "status": "passed",
+            "title": "reads germany as DE",
+            "duration": 16.742959000000155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input reads South Korea as KR",
+            "status": "passed",
+            "title": "reads South Korea as KR",
+            "duration": 0.5347410000003947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input reads Cote d'Ivoire as CI",
+            "status": "passed",
+            "title": "reads Cote d'Ivoire as CI",
+            "duration": 0.3454360000005181,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input reads USA as US",
+            "status": "passed",
+            "title": "reads USA as US",
+            "duration": 24.46881399999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input reads UAE as AE",
+            "status": "passed",
+            "title": "reads UAE as AE",
+            "duration": 0.7849420000002283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country \"in Germany\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"in Germany\", unbilled, instead of guessing one",
+            "duration": 21.136347999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country \"holidays in Germany\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"holidays in Germany\", unbilled, instead of guessing one",
+            "duration": 0.5280619999994087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country \"Germany, DE\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"Germany, DE\", unbilled, instead of guessing one",
+            "duration": 0.17979699999978038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country \"Austri\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"Austri\", unbilled, instead of guessing one",
+            "duration": 0.24594399999932648,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country \"Congo\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"Congo\", unbilled, instead of guessing one",
+            "duration": 0.2048320000003514,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country \"SWE\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"SWE\", unbilled, instead of guessing one",
+            "duration": 0.22012499999982538,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country \"276\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"276\", unbilled, instead of guessing one",
+            "duration": 0.21115199999985634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country \"S\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"S\", unbilled, instead of guessing one",
+            "duration": 0.14509999999972933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country \"1!\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"1!\", unbilled, instead of guessing one",
+            "duration": 0.19169199999942066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country \"constructor\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"constructor\", unbilled, instead of guessing one",
+            "duration": 0.14161399999920832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country \"\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"\", unbilled, instead of guessing one",
+            "duration": 0.2508060000000114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country \" \", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \" \", unbilled, instead of guessing one",
+            "duration": 0.13529800000014802,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country 276, unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country 276, unbilled, instead of guessing one",
+            "duration": 0.11127299999952811,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country null, unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country null, unbilled, instead of guessing one",
+            "duration": 0.12777099999948405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the country undefined, unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country undefined, unbilled, instead of guessing one",
+            "duration": 0.10313900000073772,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input applies the same rule to a country given in another field",
+            "status": "passed",
+            "title": "applies the same rule to a country given in another field",
+            "duration": 0.6566809999994803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the year \"2026abc\"",
+            "status": "passed",
+            "title": "refuses the year \"2026abc\"",
+            "duration": 0.28736099999969156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the year \"26\"",
+            "status": "passed",
+            "title": "refuses the year \"26\"",
+            "duration": 24.621353999999883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the year \"\"",
+            "status": "passed",
+            "title": "refuses the year \"\"",
+            "duration": 0.21287800000027346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the year 2026.5",
+            "status": "passed",
+            "title": "refuses the year 2026.5",
+            "duration": 0.12942600000042148,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the year 1899",
+            "status": "passed",
+            "title": "refuses the year 1899",
+            "duration": 0.10779499999989639,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the year 2101",
+            "status": "passed",
+            "title": "refuses the year 2101",
+            "duration": 0.10513999999966472,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the year null",
+            "status": "passed",
+            "title": "refuses the year null",
+            "duration": 0.15572900000006484,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses the year {}",
+            "status": "passed",
+            "title": "refuses the year {}",
+            "duration": 0.1532760000000053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar input"
+            ],
+            "fullName": "holiday-calendar input refuses Ukraine from 2023, given or by default, and says why",
+            "status": "passed",
+            "title": "refuses Ukraine from 2023, given or by default, and says why",
+            "duration": 34.81756799999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input reads se as SE",
+            "status": "passed",
+            "title": "reads se as SE",
+            "duration": 0.5605020000002696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input reads UK as GB",
+            "status": "passed",
+            "title": "reads UK as GB",
+            "duration": 0.7020549999997456,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input reads  DE  as DE",
+            "status": "passed",
+            "title": "reads  DE  as DE",
+            "duration": 0.26355299999977433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input reads Austria as AT",
+            "status": "passed",
+            "title": "reads Austria as AT",
+            "duration": 0.2493560000002617,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input reads germany as DE",
+            "status": "passed",
+            "title": "reads germany as DE",
+            "duration": 0.24256900000000314,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input reads South Korea as KR",
+            "status": "passed",
+            "title": "reads South Korea as KR",
+            "duration": 0.3075440000002345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input reads Cote d'Ivoire as CI",
+            "status": "passed",
+            "title": "reads Cote d'Ivoire as CI",
+            "duration": 0.24295099999926606,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input reads USA as US",
+            "status": "passed",
+            "title": "reads USA as US",
+            "duration": 49.661847999999736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input reads UAE as AE",
+            "status": "passed",
+            "title": "reads UAE as AE",
+            "duration": 0.4966000000003987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country \"in Germany\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"in Germany\", unbilled, instead of guessing one",
+            "duration": 0.21997299999929965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country \"holidays in Germany\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"holidays in Germany\", unbilled, instead of guessing one",
+            "duration": 0.11098099999981059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country \"Germany, DE\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"Germany, DE\", unbilled, instead of guessing one",
+            "duration": 0.09537699999964389,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country \"Austri\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"Austri\", unbilled, instead of guessing one",
+            "duration": 0.0909590000001117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country \"Congo\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"Congo\", unbilled, instead of guessing one",
+            "duration": 0.09247099999993225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country \"SWE\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"SWE\", unbilled, instead of guessing one",
+            "duration": 0.08774399999947491,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country \"276\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"276\", unbilled, instead of guessing one",
+            "duration": 0.08682699999917531,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country \"S\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"S\", unbilled, instead of guessing one",
+            "duration": 0.08589600000050268,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country \"1!\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"1!\", unbilled, instead of guessing one",
+            "duration": 0.13111000000026252,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country \"constructor\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"constructor\", unbilled, instead of guessing one",
+            "duration": 0.11118200000055367,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country \"\", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \"\", unbilled, instead of guessing one",
+            "duration": 0.09092400000008638,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country \" \", unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country \" \", unbilled, instead of guessing one",
+            "duration": 0.08536700000058772,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country 276, unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country 276, unbilled, instead of guessing one",
+            "duration": 0.08915000000069995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country null, unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country null, unbilled, instead of guessing one",
+            "duration": 0.08610599999974511,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the country undefined, unbilled, instead of guessing one",
+            "status": "passed",
+            "title": "refuses the country undefined, unbilled, instead of guessing one",
+            "duration": 0.09083100000043487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input applies the same rule to a country given in another field",
+            "status": "passed",
+            "title": "applies the same rule to a country given in another field",
+            "duration": 0.4820749999998952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the year \"2026abc\"",
+            "status": "passed",
+            "title": "refuses the year \"2026abc\"",
+            "duration": 0.13038500000038766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the year \"26\"",
+            "status": "passed",
+            "title": "refuses the year \"26\"",
+            "duration": 0.09638300000005984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the year \"\"",
+            "status": "passed",
+            "title": "refuses the year \"\"",
+            "duration": 0.09159999999974389,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the year 2026.5",
+            "status": "passed",
+            "title": "refuses the year 2026.5",
+            "duration": 0.08832299999994575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the year 1899",
+            "status": "passed",
+            "title": "refuses the year 1899",
+            "duration": 0.08629499999915424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the year 2101",
+            "status": "passed",
+            "title": "refuses the year 2101",
+            "duration": 29.822973999999704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the year null",
+            "status": "passed",
+            "title": "refuses the year null",
+            "duration": 0.20811799999955838,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses the year {}",
+            "status": "passed",
+            "title": "refuses the year {}",
+            "duration": 0.10436899999967864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup input"
+            ],
+            "fullName": "public-holiday-lookup input refuses Ukraine from 2023, given or by default, and says why",
+            "status": "passed",
+            "title": "refuses Ukraine from 2023, given or by default, and says why",
+            "duration": 1.1447040000002744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar"
+            ],
+            "fullName": "holiday-calendar returns the documented shape and the source's licence",
+            "status": "passed",
+            "title": "returns the documented shape and the source's licence",
+            "duration": 23.81449000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar"
+            ],
+            "fullName": "holiday-calendar answers TH, which the earlier source did not hold",
+            "status": "passed",
+            "title": "answers TH, which the earlier source did not hold",
+            "duration": 1.2960629999997764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar"
+            ],
+            "fullName": "holiday-calendar answers IN, which the earlier source did not hold",
+            "status": "passed",
+            "title": "answers IN, which the earlier source did not hold",
+            "duration": 101.54831599999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar"
+            ],
+            "fullName": "holiday-calendar answers AE, which the earlier source did not hold",
+            "status": "passed",
+            "title": "answers AE, which the earlier source did not hold",
+            "duration": 0.4438819999995758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar"
+            ],
+            "fullName": "holiday-calendar answers MY, which the earlier source did not hold",
+            "status": "passed",
+            "title": "answers MY, which the earlier source did not hold",
+            "duration": 1.4783879999995406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar"
+            ],
+            "fullName": "holiday-calendar refuses, unbilled, a country or a year the table does not hold",
+            "status": "passed",
+            "title": "refuses, unbilled, a country or a year the table does not hold",
+            "duration": 0.6333370000002105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup"
+            ],
+            "fullName": "public-holiday-lookup returns the documented shape, the next holiday and the source's licence",
+            "status": "passed",
+            "title": "returns the documented shape, the next holiday and the source's licence",
+            "duration": 0.6678289999999834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup"
+            ],
+            "fullName": "public-holiday-lookup joins the types a day has",
+            "status": "passed",
+            "title": "joins the types a day has",
+            "duration": 39.30271100000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup"
+            ],
+            "fullName": "public-holiday-lookup refuses, unbilled, a country the table does not hold",
+            "status": "passed",
+            "title": "refuses, unbilled, a country the table does not hold",
+            "duration": 0.29809800000020914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar says whether its list was checked"
+            ],
+            "fullName": "holiday-calendar says whether its list was checked names the official source for a checked country and year",
+            "status": "passed",
+            "title": "names the official source for a checked country and year",
+            "duration": 0.5544819999995525,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar says whether its list was checked"
+            ],
+            "fullName": "holiday-calendar says whether its list was checked BD 2026: unchecked, and a missing date is only 'not in our list'",
+            "status": "passed",
+            "title": "BD 2026: unchecked, and a missing date is only 'not in our list'",
+            "duration": 0.27479200000016135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar says whether its list was checked"
+            ],
+            "fullName": "holiday-calendar says whether its list was checked NG 2026: unchecked, and a missing date is only 'not in our list'",
+            "status": "passed",
+            "title": "NG 2026: unchecked, and a missing date is only 'not in our list'",
+            "duration": 0.2385260000000926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar says whether its list was checked"
+            ],
+            "fullName": "holiday-calendar says whether its list was checked QA 2026: unchecked, and a missing date is only 'not in our list'",
+            "status": "passed",
+            "title": "QA 2026: unchecked, and a missing date is only 'not in our list'",
+            "duration": 0.29730000000017753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar says whether its list was checked"
+            ],
+            "fullName": "holiday-calendar says whether its list was checked SE 2030: unchecked, and a missing date is only 'not in our list'",
+            "status": "passed",
+            "title": "SE 2030: unchecked, and a missing date is only 'not in our list'",
+            "duration": 0.20642099999986385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar says whether its list was checked"
+            ],
+            "fullName": "holiday-calendar says whether its list was checked AU 2026: unchecked, and a missing date is only 'not in our list'",
+            "status": "passed",
+            "title": "AU 2026: unchecked, and a missing date is only 'not in our list'",
+            "duration": 0.5624090000001161,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holiday-calendar says whether its list was checked"
+            ],
+            "fullName": "holiday-calendar says whether its list was checked does not present announced years as official in its source note",
+            "status": "passed",
+            "title": "does not present announced years as official in its source note",
+            "duration": 0.3475250000001324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup says whether its list was checked"
+            ],
+            "fullName": "public-holiday-lookup says whether its list was checked names the official source for a checked country and year",
+            "status": "passed",
+            "title": "names the official source for a checked country and year",
+            "duration": 0.29153300000052695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup says whether its list was checked"
+            ],
+            "fullName": "public-holiday-lookup says whether its list was checked BD 2026: unchecked, and a missing date is only 'not in our list'",
+            "status": "passed",
+            "title": "BD 2026: unchecked, and a missing date is only 'not in our list'",
+            "duration": 9.400303999999778,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup says whether its list was checked"
+            ],
+            "fullName": "public-holiday-lookup says whether its list was checked NG 2026: unchecked, and a missing date is only 'not in our list'",
+            "status": "passed",
+            "title": "NG 2026: unchecked, and a missing date is only 'not in our list'",
+            "duration": 0.34539700000004814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup says whether its list was checked"
+            ],
+            "fullName": "public-holiday-lookup says whether its list was checked QA 2026: unchecked, and a missing date is only 'not in our list'",
+            "status": "passed",
+            "title": "QA 2026: unchecked, and a missing date is only 'not in our list'",
+            "duration": 0.23503400000026886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup says whether its list was checked"
+            ],
+            "fullName": "public-holiday-lookup says whether its list was checked SE 2030: unchecked, and a missing date is only 'not in our list'",
+            "status": "passed",
+            "title": "SE 2030: unchecked, and a missing date is only 'not in our list'",
+            "duration": 0.1928909999996904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup says whether its list was checked"
+            ],
+            "fullName": "public-holiday-lookup says whether its list was checked AU 2026: unchecked, and a missing date is only 'not in our list'",
+            "status": "passed",
+            "title": "AU 2026: unchecked, and a missing date is only 'not in our list'",
+            "duration": 0.7225639999996929,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public-holiday-lookup says whether its list was checked"
+            ],
+            "fullName": "public-holiday-lookup says whether its list was checked does not present announced years as official in its source note",
+            "status": "passed",
+            "title": "does not present announced years as official in its source note",
+            "duration": 0.22058800000013434,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798066579356,
+        "endTime": 1798066579814.2207,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/holiday-calendar.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0182 against the real schema"
+            ],
+            "fullName": "block 0182 against the real schema relists each tool with its new text in the one statement that switches it on",
+            "status": "passed",
+            "title": "relists each tool with its new text in the one statement that switches it on",
+            "duration": 14137.536427,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0182 against the real schema"
+            ],
+            "fullName": "block 0182 against the real schema keeps a tool off, with no ledger row, while its manifest cannot be read, and relists it next boot",
+            "status": "passed",
+            "title": "keeps a tool off, with no ledger row, while its manifest cannot be read, and relists it next boot",
+            "duration": 6308.093927999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798066566828,
+        "endTime": 1798066587273.094,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/lib/startup-migration-0182.pglite.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0182: relist the holiday tools block 0181 paused"
+            ],
+            "fullName": "block 0182: relist the holiday tools block 0181 paused covers the three holiday tools, which are no longer deactivated in code; Brazil still is",
+            "status": "passed",
+            "title": "covers the three holiday tools, which are no longer deactivated in code; Brazil still is",
+            "duration": 13582.474966999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0182: relist the holiday tools block 0181 paused"
+            ],
+            "fullName": "block 0182: relist the holiday tools block 0181 paused boot order: 0181 pauses four, 0182 relists three with an event each, the next boot changes nothing",
+            "status": "passed",
+            "title": "boot order: 0181 pauses four, 0182 relists three with an event each, the next boot changes nothing",
+            "duration": 6489.160104999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0182: relist the holiday tools block 0181 paused"
+            ],
+            "fullName": "block 0182: relist the holiday tools block 0181 paused acts once: a later delisting is not undone",
+            "status": "passed",
+            "title": "acts once: a later delisting is not undone",
+            "duration": 3481.171086999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0182: relist the holiday tools block 0181 paused"
+            ],
+            "fullName": "block 0182: relist the holiday tools block 0181 paused keeps a tool off when the build does not answer from the new source, and tries again next boot",
+            "status": "passed",
+            "title": "keeps a tool off when the build does not answer from the new source, and tries again next boot",
+            "duration": 2826.6831629999942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0182: relist the holiday tools block 0181 paused"
+            ],
+            "fullName": "block 0182: relist the holiday tools block 0181 paused the build check passes on this build and refuses another source, a wrong answer, a failure and a missing executor",
+            "status": "passed",
+            "title": "the build check passes on this build and refuses another source, a wrong answer, a failure and a missing executor",
+            "duration": 2869.265087000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0182: relist the holiday tools block 0181 paused"
+            ],
+            "fullName": "block 0182: relist the holiday tools block 0181 paused leaves a row alone that is already listed",
+            "status": "passed",
+            "title": "leaves a row alone that is already listed",
+            "duration": 3245.357198999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0182: relist the holiday tools block 0181 paused"
+            ],
+            "fullName": "block 0182: relist the holiday tools block 0181 paused leaves a row alone that is off for another reason",
+            "status": "passed",
+            "title": "leaves a row alone that is off for another reason",
+            "duration": 3436.9014000000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0182: relist the holiday tools block 0181 paused"
+            ],
+            "fullName": "block 0182: relist the holiday tools block 0181 paused leaves a row alone that is off with no reason",
+            "status": "passed",
+            "title": "leaves a row alone that is off with no reason",
+            "duration": 3880.057823999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0182: relist the holiday tools block 0181 paused"
+            ],
+            "fullName": "block 0182: relist the holiday tools block 0181 paused leaves a row alone that is paused by 0181 and quarantined since",
+            "status": "passed",
+            "title": "leaves a row alone that is paused by 0181 and quarantined since",
+            "duration": 5116.750548000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0182: relist the holiday tools block 0181 paused"
+            ],
+            "fullName": "block 0182: relist the holiday tools block 0181 paused leaves a row alone that is carrying 0181's reason with a flag still on",
+            "status": "passed",
+            "title": "leaves a row alone that is carrying 0181's reason with a flag still on",
+            "duration": 3439.9765370000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0182: relist the holiday tools block 0181 paused"
+            ],
+            "fullName": "block 0182: relist the holiday tools block 0181 paused leaves a solution 0181 withheld as it is, and says so",
+            "status": "passed",
+            "title": "leaves a solution 0181 withheld as it is, and says so",
+            "duration": 3620.152578000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798066565036,
+        "endTime": 1798066617024.1526,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/lib/startup-migration-0182.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars holds the days it was checked with: none added, moved or removed",
+            "status": "passed",
+            "title": "holds the days it was checked with: none added, moved or removed",
+            "duration": 23.475938000000497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars AT 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "AT 2026-2027: the table gives the official answer on every day",
+            "duration": 185.15937099999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars AU-NSW 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "AU-NSW 2026-2027: the table gives the official answer on every day",
+            "duration": 171.25187000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars AU-QLD 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "AU-QLD 2026-2027: the table gives the official answer on every day",
+            "duration": 135.98670599999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars AU-SA 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "AU-SA 2026-2027: the table gives the official answer on every day",
+            "duration": 165.41673100000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars AU-WA 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "AU-WA 2026-2027: the table gives the official answer on every day",
+            "duration": 132.42294299999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars BE 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "BE 2026-2027: the table gives the official answer on every day",
+            "duration": 96.37651800000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars BR 2022-2030: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "BR 2022-2030: the table gives the official answer on every day",
+            "duration": 1404.1386269999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars CA 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "CA 2026-2027: the table gives the official answer on every day",
+            "duration": 174.49497299999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars CN 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "CN 2026-2027: the table gives the official answer on every day",
+            "duration": 126.40999999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars CY 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "CY 2026-2027: the table gives the official answer on every day",
+            "duration": 31.5730309999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars CZ 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "CZ 2026-2027: the table gives the official answer on every day",
+            "duration": 14.51448800000071,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars DE 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "DE 2026-2027: the table gives the official answer on every day",
+            "duration": 180.69966700000077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars DE-BE 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "DE-BE 2026-2027: the table gives the official answer on every day",
+            "duration": 66.9026789999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars DE-BW 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "DE-BW 2026-2027: the table gives the official answer on every day",
+            "duration": 46.47209899999871,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars DE-BY 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "DE-BY 2026-2027: the table gives the official answer on every day",
+            "duration": 72.33378699999957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars DE-HE 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "DE-HE 2026-2027: the table gives the official answer on every day",
+            "duration": 83.63420400000177,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars DK 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "DK 2026-2027: the table gives the official answer on every day",
+            "duration": 61.93697399999837,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars EE 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "EE 2026-2027: the table gives the official answer on every day",
+            "duration": 34.227662000001146,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES 2026-2027: the table gives the official answer on every day",
+            "duration": 332.3010089999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-AN 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-AN 2026-2027: the table gives the official answer on every day",
+            "duration": 110.50250899999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-AR 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-AR 2026-2027: the table gives the official answer on every day",
+            "duration": 265.25445800000125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-AS 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-AS 2026-2027: the table gives the official answer on every day",
+            "duration": 157.86366499999895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-CB 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-CB 2026-2027: the table gives the official answer on every day",
+            "duration": 181.4553419999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-CL 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-CL 2026-2027: the table gives the official answer on every day",
+            "duration": 173.73938400000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-CM 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-CM 2026-2027: the table gives the official answer on every day",
+            "duration": 133.14140599999882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-CT 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-CT 2026-2027: the table gives the official answer on every day",
+            "duration": 39.141129999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-EX 2026-2026: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-EX 2026-2026: the table gives the official answer on every day",
+            "duration": 20.157289999999193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-GA 2026-2026: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-GA 2026-2026: the table gives the official answer on every day",
+            "duration": 35.003215999999156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-IB 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-IB 2026-2027: the table gives the official answer on every day",
+            "duration": 114.70227999999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-MC 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-MC 2026-2027: the table gives the official answer on every day",
+            "duration": 159.74848500000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-MD 2026-2026: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-MD 2026-2026: the table gives the official answer on every day",
+            "duration": 59.24561799999901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-PV 2026-2026: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-PV 2026-2026: the table gives the official answer on every day",
+            "duration": 96.26745800000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-RI 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-RI 2026-2027: the table gives the official answer on every day",
+            "duration": 129.94264700000167,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ES-VC 2026-2026: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ES-VC 2026-2026: the table gives the official answer on every day",
+            "duration": 51.925232999999935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars FI 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "FI 2026-2027: the table gives the official answer on every day",
+            "duration": 63.10208600000078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars FR 2021-2030: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "FR 2021-2030: the table gives the official answer on every day",
+            "duration": 253.05987600000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars FR-57/6AE 2021-2030: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "FR-57/6AE 2021-2030: the table gives the official answer on every day",
+            "duration": 523.163063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars GB 2021-2029: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "GB 2021-2029: the table gives the official answer on every day",
+            "duration": 226.92093399999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars GB-ENG 2021-2029: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "GB-ENG 2021-2029: the table gives the official answer on every day",
+            "duration": 214.2412260000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars GB-NIR 2021-2029: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "GB-NIR 2021-2029: the table gives the official answer on every day",
+            "duration": 253.05247299999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars GB-SCT 2021-2029: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "GB-SCT 2021-2029: the table gives the official answer on every day",
+            "duration": 306.57087800000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars GB-WLS 2021-2029: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "GB-WLS 2021-2029: the table gives the official answer on every day",
+            "duration": 272.78874499999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars GR 2026-2026: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "GR 2026-2026: the table gives the official answer on every day",
+            "duration": 19.09882800000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars HK 2024-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "HK 2024-2027: the table gives the official answer on every day",
+            "duration": 191.49618200000077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars HR 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "HR 2026-2027: the table gives the official answer on every day",
+            "duration": 17.020657000000938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars IE 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "IE 2026-2027: the table gives the official answer on every day",
+            "duration": 20.18154499999946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars IS 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "IS 2026-2027: the table gives the official answer on every day",
+            "duration": 16.982265999999072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars IT 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "IT 2026-2027: the table gives the official answer on every day",
+            "duration": 194.38946199999918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars JP 2021-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "JP 2021-2027: the table gives the official answer on every day",
+            "duration": 145.93371800000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars LT 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "LT 2026-2027: the table gives the official answer on every day",
+            "duration": 36.5944529999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars LU 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "LU 2026-2027: the table gives the official answer on every day",
+            "duration": 32.23830399999861,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars LV 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "LV 2026-2027: the table gives the official answer on every day",
+            "duration": 101.39493399999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars MO 2024-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "MO 2024-2027: the table gives the official answer on every day",
+            "duration": 402.8589439999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars MT 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "MT 2026-2027: the table gives the official answer on every day",
+            "duration": 4.49130200000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars MX 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "MX 2026-2027: the table gives the official answer on every day",
+            "duration": 44.87559499999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NL 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NL 2026-2027: the table gives the official answer on every day",
+            "duration": 72.23681299999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NO 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NO 2026-2027: the table gives the official answer on every day",
+            "duration": 94.37920900000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NZ 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NZ 2026-2027: the table gives the official answer on every day",
+            "duration": 226.49170199999935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NZ-AUK 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NZ-AUK 2026-2027: the table gives the official answer on every day",
+            "duration": 88.9551479999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NZ-CAN 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NZ-CAN 2026-2027: the table gives the official answer on every day",
+            "duration": 102.72442300000148,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NZ-CIT 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NZ-CIT 2026-2027: the table gives the official answer on every day",
+            "duration": 180.93414699999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NZ-HKB 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NZ-HKB 2026-2027: the table gives the official answer on every day",
+            "duration": 56.88893400000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NZ-MBH 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NZ-MBH 2026-2027: the table gives the official answer on every day",
+            "duration": 103.88047499999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NZ-NSN 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NZ-NSN 2026-2027: the table gives the official answer on every day",
+            "duration": 90.29644000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NZ-OTA 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NZ-OTA 2026-2027: the table gives the official answer on every day",
+            "duration": 136.49391800000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NZ-STL 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NZ-STL 2026-2027: the table gives the official answer on every day",
+            "duration": 40.068585000000894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NZ-South Canterbury 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NZ-South Canterbury 2026-2027: the table gives the official answer on every day",
+            "duration": 19.245655999999144,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NZ-TKI 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NZ-TKI 2026-2027: the table gives the official answer on every day",
+            "duration": 76.56130499999927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NZ-WGN 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NZ-WGN 2026-2027: the table gives the official answer on every day",
+            "duration": 48.26052600000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars NZ-WTC 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "NZ-WTC 2026-2027: the table gives the official answer on every day",
+            "duration": 58.956584999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars PL 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "PL 2026-2027: the table gives the official answer on every day",
+            "duration": 155.23059099999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars PT 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "PT 2026-2027: the table gives the official answer on every day",
+            "duration": 194.4829230000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars RO 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "RO 2026-2027: the table gives the official answer on every day",
+            "duration": 19.692739999998594,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars SE 2025-2028: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "SE 2025-2028: the table gives the official answer on every day",
+            "duration": 50.496525999998994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars SG 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "SG 2026-2027: the table gives the official answer on every day",
+            "duration": 30.28697800000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars SI 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "SI 2026-2027: the table gives the official answer on every day",
+            "duration": 25.205681999999797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars SK 2027-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "SK 2027-2027: the table gives the official answer on every day",
+            "duration": 39.72831500000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars US 2021-2030: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "US 2021-2030: the table gives the official answer on every day",
+            "duration": 1376.0566620000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars ZA 2026-2027: the table gives the official answer on every day",
+            "status": "passed",
+            "title": "ZA 2026-2027: the table gives the official answer on every day",
+            "duration": 33.222725999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars notices a day the table lacks, one it has too many, and a year without dates",
+            "status": "passed",
+            "title": "notices a day the table lacks, one it has too many, and a year without dates",
+            "duration": 298.86724499999764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars has a source, a link and official dates for every year, and one entry per place and year",
+            "status": "passed",
+            "title": "has a source, a link and official dates for every year, and one entry per place and year",
+            "duration": 583.2530130000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars prints none of the links that were found dead",
+            "status": "passed",
+            "title": "prints none of the links that were found dead",
+            "duration": 0.6384560000005877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars treats a holiday by one rule in an entry: refused in every year, or named as settled",
+            "status": "passed",
+            "title": "treats a holiday by one rule in an entry: refused in every year, or named as settled",
+            "duration": 2649.368537000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars holds no country whose weekend is not confirmed, nor a year before its weekend took effect",
+            "status": "passed",
+            "title": "holds no country whose weekend is not confirmed, nor a year before its weekend took effect",
+            "duration": 1.6838490000009187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checked calendars"
+            ],
+            "fullName": "checked calendars is dated",
+            "status": "passed",
+            "title": "is dated",
+            "duration": 0.09137600000030943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tools say about the list"
+            ],
+            "fullName": "what the tools say about the list names every checked country once in the summary",
+            "status": "passed",
+            "title": "names every checked country once in the summary",
+            "duration": 36.880528000001505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tools say about the list"
+            ],
+            "fullName": "what the tools say about the list says that an unchecked list can be short, and that a missing date is not a working day",
+            "status": "passed",
+            "title": "says that an unchecked list can be short, and that a missing date is not a working day",
+            "duration": 13.27762900000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tools say about the list"
+            ],
+            "fullName": "what the tools say about the list names the source of a checked list, and the dates it leaves open",
+            "status": "passed",
+            "title": "names the source of a checked list, and the dates it leaves open",
+            "duration": 13.227495999999519,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tools say about the list"
+            ],
+            "fullName": "what the tools say about the list names every weekday on which a returned list and its official one differ",
+            "status": "passed",
+            "title": "names every weekday on which a returned list and its official one differ",
+            "duration": 618.4803549999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tools say about the list"
+            ],
+            "fullName": "what the tools say about the list business-day-check: the manifest names the same countries",
+            "status": "passed",
+            "title": "business-day-check: the manifest names the same countries",
+            "duration": 17.40690899999754,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tools say about the list"
+            ],
+            "fullName": "what the tools say about the list holiday-calendar: the manifest names the same countries",
+            "status": "passed",
+            "title": "holiday-calendar: the manifest names the same countries",
+            "duration": 7.062717000000703,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tools say about the list"
+            ],
+            "fullName": "what the tools say about the list public-holiday-lookup: the manifest names the same countries",
+            "status": "passed",
+            "title": "public-holiday-lookup: the manifest names the same countries",
+            "duration": 5.710920999998052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tools say about the list"
+            ],
+            "fullName": "what the tools say about the list shows a real check in the manifest's example answer",
+            "status": "passed",
+            "title": "shows a real check in the manifest's example answer",
+            "duration": 8.019664999999804,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798066558283,
+        "endTime": 1798066574670.0198,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/lib/verified-calendars.test.ts"
+      }
+    ]
+  }
+}

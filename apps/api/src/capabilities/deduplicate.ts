@@ -1,6 +1,10 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { readStringArray } from "../lib/capability-input.js";
+import { editDistance } from "../lib/edit-distance.js";
+import { withTimeLimit } from "../lib/time-limit.js";
+
+const COMPARE_LIMIT_MS = 3_000;
 
 registerCapability("deduplicate", async (input: CapabilityInput) => {
   const data = input.data ?? input.items;
@@ -27,38 +31,12 @@ registerCapability("deduplicate", async (input: CapabilityInput) => {
     requestedMatchFields.length > 0 ? requestedMatchFields : Object.keys(rows[0] ?? {});
   const threshold = Number(input.threshold ?? 0.8);
 
-  const deduplicated: Record<string, unknown>[] = [];
-  const duplicatesFound: Array<{ original_index: number; duplicate_index: number; score: number; fields: Record<string, unknown> }> = [];
-  const isUsed = new Set<number>();
-
-  for (let i = 0; i < rows.length; i++) {
-    if (isUsed.has(i)) continue;
-
-    deduplicated.push(rows[i]);
-
-    for (let j = i + 1; j < rows.length; j++) {
-      if (isUsed.has(j)) continue;
-
-      const score = compareRecords(rows[i], rows[j], matchFields);
-      if (score >= threshold) {
-        isUsed.add(j);
-        const matchDetails: Record<string, unknown> = {};
-        for (const field of matchFields) {
-          matchDetails[field] = {
-            original: rows[i][field],
-            duplicate: rows[j][field],
-            score: fieldSimilarity(String(rows[i][field] ?? ""), String(rows[j][field] ?? "")),
-          };
-        }
-        duplicatesFound.push({
-          original_index: i,
-          duplicate_index: j,
-          score: Math.round(score * 1000) / 1000,
-          fields: matchDetails,
-        });
-      }
-    }
-  }
+  // Every row is compared with every other, so the work grows with the square of the input.
+  const { deduplicated, duplicatesFound } = withTimeLimit(
+    () => findDuplicates(rows, matchFields, threshold),
+    () => inputRefusal("'data' must be small enough to compare every row with every other in one call.", "data", "Send 'data' in smaller batches, or set 'match_fields' to a few short fields."),
+    COMPARE_LIMIT_MS,
+  );
 
   return {
     output: {
@@ -74,49 +52,49 @@ registerCapability("deduplicate", async (input: CapabilityInput) => {
   };
 });
 
-function compareRecords(a: Record<string, unknown>, b: Record<string, unknown>, fields: string[]): number {
-  if (fields.length === 0) return 0;
-  let totalScore = 0;
-  for (const field of fields) {
-    totalScore += fieldSimilarity(String(a[field] ?? ""), String(b[field] ?? ""));
-  }
-  return totalScore / fields.length;
+/** One cell, prepared once instead of again for every pair it is compared in. */
+interface Cell { raw: string; text: string; words: string }
+
+function readCell(value: unknown): Cell {
+  const raw = String(value ?? "");
+  const text = raw.toLowerCase().trim();
+  return { raw, text, words: text.split(/\s+/).sort().join(" ") };
 }
 
-function fieldSimilarity(a: string, b: string): number {
-  if (a === b) return 1;
-  const la = a.toLowerCase().trim();
-  const lb = b.toLowerCase().trim();
-  if (la === lb) return 0.99;
-  if (!la || !lb) return 0;
+function findDuplicates(rows: Record<string, unknown>[], matchFields: string[], threshold: number) {
+  const deduplicated: Record<string, unknown>[] = [];
+  const duplicatesFound: Array<{ original_index: number; duplicate_index: number; score: number; fields: Record<string, unknown> }> = [];
+  const isUsed = new Set<number>();
+  const cells = rows.map((row) => matchFields.map((field) => readCell(row[field])));
 
-  // Token sort ratio
-  const tokensA = la.split(/\s+/).sort().join(" ");
-  const tokensB = lb.split(/\s+/).sort().join(" ");
-  if (tokensA === tokensB) return 0.95;
+  for (let i = 0; i < rows.length; i++) {
+    if (isUsed.has(i)) continue;
 
-  // Levenshtein-based similarity
-  const maxLen = Math.max(la.length, lb.length);
-  if (maxLen === 0) return 1;
-  const dist = levenshtein(la, lb);
-  return 1 - dist / maxLen;
-}
+    deduplicated.push(rows[i]);
 
-function levenshtein(a: string, b: string): number {
-  const m = a.length;
-  const n = b.length;
-  if (m === 0) return n;
-  if (n === 0) return m;
+    for (let j = i + 1; j < rows.length; j++) {
+      if (isUsed.has(j)) continue;
 
-  const dp: number[][] = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
-  for (let i = 0; i <= m; i++) dp[i][0] = i;
-  for (let j = 0; j <= n; j++) dp[0][j] = j;
-
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      const scores = cells[i].map((cell, f) => cellSimilarity(cell, cells[j][f]));
+      const score = scores.length === 0 ? 0 : scores.reduce((sum, s) => sum + s, 0) / scores.length;
+      if (score >= threshold) {
+        isUsed.add(j);
+        duplicatesFound.push({
+          original_index: i,
+          duplicate_index: j,
+          score: Math.round(score * 1000) / 1000,
+          fields: Object.fromEntries(matchFields.map((field, f) => [field, { original: rows[i][field], duplicate: rows[j][field], score: scores[f] }])),
+        });
+      }
     }
   }
-  return dp[m][n];
+  return { deduplicated, duplicatesFound };
+}
+
+function cellSimilarity(a: Cell, b: Cell): number {
+  if (a.raw === b.raw) return 1;
+  if (a.text === b.text) return 0.99;
+  if (!a.text || !b.text) return 0;
+  if (a.words === b.words) return 0.95;
+  return 1 - editDistance(a.text, b.text) / Math.max(a.text.length, b.text.length);
 }

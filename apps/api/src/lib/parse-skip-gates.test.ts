@@ -1,27 +1,9 @@
 /**
- * Cluster 2 Phase 2: parseSkipGates CLI helper tests.
- *
- * The helper itself lives in scripts/onboard.ts — since scripts/ is outside
- * the build-scope tsconfig, we test the identical parsing logic here as a
- * contract snapshot. If onboard.ts ever diverges from this behavior, the
- * cross-file drift is a bug and needs reconciling.
+ * Cluster 2 Phase 2: parseSkipGates CLI helper tests (scripts/onboard.ts).
  */
 
 import { describe, it, expect } from "vitest";
-
-// Mirror of parseSkipGates in scripts/onboard.ts. Tests pin the contract.
-function parseSkipGates(raw: string | undefined): Array<{ gate: string; reason: string }> {
-  if (!raw) return [];
-  return raw.split(",").map((entry) => {
-    const [gate, ...reasonParts] = entry.split(":");
-    const reason = reasonParts.join(":").trim();
-    const trimmedGate = gate?.trim() ?? "";
-    if (!trimmedGate || !reason) {
-      throw new Error(`Invalid --skip-gates entry "${entry}". Format: gate:reason (comma-separated for multiple)`);
-    }
-    return { gate: trimmedGate, reason };
-  });
-}
+import { parseSkipGates } from "../../scripts/onboard.js";
 
 describe("parseSkipGates (CLI parse for --skip-gates)", () => {
   it("returns empty array when input is undefined", () => {

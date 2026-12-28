@@ -1,5 +1,4 @@
 import { find, setCache } from "geo-tz/all";
-import { isTimeZone } from "./met-norway.js";
 
 /**
  * geo-tz keeps every map tile it has read, for good: more than 100 MB after
@@ -29,6 +28,18 @@ setCache({
 
 export function timeZoneTilesForTest(): string[] {
   return [...tiles.keys()];
+}
+
+/** Whether the runtime knows an IANA time zone name. */
+export function isTimeZone(name: unknown): name is string {
+  if (typeof name !== "string" || name === "") return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: name });
+    return true;
+  } catch {
+    // degraded-ok: a classifier, not a fetch: Intl throws for a name it does not know, and the caller then takes the zone from the boundary data.
+    return false;
+  }
 }
 
 /** The time zone at a point, from boundary data shipped with the server; no request is made. */

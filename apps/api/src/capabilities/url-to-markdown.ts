@@ -120,7 +120,7 @@ async function tryPlainFetch(url: string): Promise<string | null> {
     if (!contentType.includes("text/html") && !contentType.includes("xhtml")) {
       await discardBody(resp, "url-to-markdown: non-HTML content type");
       if (contentType.includes("application/pdf")) {
-        throw new DefinitiveFetchError("This URL points to a PDF file, not a web page. Use the 'pdf-extract' capability instead.");
+        throw new DefinitiveFetchError("This URL points to a PDF file, not a web page. Use 'url-to-text' to read its text, or 'document-ocr' if it is a scan.");
       }
       if (contentType.includes("image/")) {
         throw new DefinitiveFetchError("This URL points to an image, not a web page.");

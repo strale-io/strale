@@ -13,8 +13,9 @@ export const WHOIS_NOT_REGISTERED =
 export const WHOIS_RATE_LIMITED = /limit (exceeded|reached)|exceeded .*limit|rate.?limit|too many (queries|requests)|try again later|quota/i;
 
 /**
- * The registry refuses this client outright (an access list, a ban). Checked
+ * The registry refuses this client outright (an access list, a ban, or .ch's
+ * "Requests of this client are not permitted"). Checked
  * only on a reply with no parsed field, so a registered domain's terms-of-use
  * boilerplate cannot trip it.
  */
-export const WHOIS_REFUSED = /access (is )?denied|not authori[sz]ed|permission denied|(has|have) been (blocked|banned)|is (blocked|banned)/i;
+export const WHOIS_REFUSED = /access (is )?denied|not authori[sz]ed|permission denied|(has|have) been (blocked|banned)|is (blocked|banned)|(requests|queries) (of|from) (this|your) (client|ip|address|host)\b[^.\n]{0,30}\bnot (permitted|allowed)/i;
