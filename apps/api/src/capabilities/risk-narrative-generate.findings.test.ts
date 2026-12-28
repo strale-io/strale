@@ -120,6 +120,17 @@ it("a sanctions check the bundle withheld is not a passed one", async () => {
   expect(out.flags).toEqual([expect.objectContaining({ source_check: "sanctions-check", finding: "sanctions check could not be completed" })]);
 });
 
+it.each(["french-insolvency-check", "fr-bodacc-lookup"])("a withheld %s leaves insolvency unchecked, whatever a model would write", async (check) => {
+  const out = await assess({ [check]: { unavailable: true, platform_withheld: true, reason: "Withheld" } });
+  expect(out).toMatchObject({ risk_level: "medium", risk_score: 50, passed_checks: ["vat validate", "sanctions check"] });
+  expect(out.flags).toEqual([expect.objectContaining({ source_check: check })]);
+  vi.stubEnv("ANTHROPIC_API_KEY", "synthetic-test-key");
+  const model = vi.fn(async () => Response.json({}));
+  vi.stubGlobal("fetch", model);
+  expect(await assess({ [check]: { unavailable: true, reason: "Withheld" } })).toMatchObject({ risk_level: "medium" });
+  expect(model).not.toHaveBeenCalled();
+});
+
 it("a medium risk from another kind of check is a finding", async () => {
   const out = await assess({ "ip-risk-score": { risk_level: "medium" } });
   expect(out).toMatchObject({ risk_level: "medium", passed_checks: ["vat validate", "sanctions check"] });

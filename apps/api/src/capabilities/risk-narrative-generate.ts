@@ -258,7 +258,8 @@ function registryNeedsReview(checkName: string, result: any): boolean {
   if (belgianLegalSituationFinding(checkName, result)) return true;
   // Any gazette finding, not only a high one: nothing would correct a model that calls it a pass.
   // A failed or skipped step has no notices and is reported as failed, like every other step.
-  if (!result?.error && !wasNotRun(result) && frenchInsolvencyFinding(checkName, result)) return true;
+  // One the bundle withheld stays here, so that insolvency reads as not checked.
+  if (!result?.error && (result?.unavailable === true || !wasNotRun(result)) && frenchInsolvencyFinding(checkName, result)) return true;
   if (checkName === "no-bankruptcy-check") return result?.has_any_distress_signal === true || result?.is_deleted === true;
   return Object.hasOwn(NON_ACTIVE_REGISTRY_STATUSES, checkName) && typeof result?.status === "string" &&
     isNonActiveStatus(checkName, result.status);

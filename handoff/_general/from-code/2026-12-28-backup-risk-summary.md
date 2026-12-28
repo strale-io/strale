@@ -5,6 +5,6 @@ Intent: the risk summary written without the model must not rate a company with 
 - `officer-pep-screen` always returns a `skipped` list; it was read as "the step was skipped", so every completed screen said "could not be completed".
 - A screen of only some of the officers is a low finding, not a pass.
 - A step the bundle withheld (`unavailable: true`) was listed as passed, a sanctions check included. It now reads "could not be completed", like a skipped one.
-- Draft #1324 rewrites the same function and gives the same levels for the findings above. Its summary wording differs and it raises no flag for a skipped step, so 6 of the first 13 tests in `risk-narrative-generate.findings.test.ts` fail there as written. Whoever rebases it can drop this version and adapt those.
-- Not changed: a failed or skipped check still counts towards the level by number, so a bundle bought with few inputs can read "critical" (four or more skipped steps). #1324 changes that.
+- Draft #1324 rewrites the same function and gives the same levels for the findings above. One difference: it rates a withheld sanctions, PEP or adverse media check medium, where this version gives low. Its summary wording differs and it raises no flag for a skipped step, so 6 of the first 13 tests in `risk-narrative-generate.findings.test.ts` fail there as written. Whoever rebases it can drop this version and adapt those.
+- Not changed: a failed, skipped or withheld check still counts towards the level by number, so a bundle bought with few inputs can read "critical" (four or more skipped steps). #1324 changes that.
 - Not changed: a failed validation (`valid: false`) is a high flag, but one alone leaves the overall level at low (pinned in `risk-narrative-generate.sanctions.test.ts`).
