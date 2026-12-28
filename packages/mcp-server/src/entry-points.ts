@@ -27,6 +27,7 @@ import {
   accountLimitText,
   buildInputSchema,
   executeCapability,
+  runOrCollect,
   IDEMPOTENCY_KEY_INPUT,
   type Capability,
   type StraleClientOptions,
@@ -163,16 +164,17 @@ export function registerEntryPointTools(
           ...(cap.is_free_tier && !entryOpts.accountLimitOff ? { max_price_cents: FREE_TOOL_MAX_PRICE_INPUT } : {}),
         }),
       },
-      async (args) => {
+      async (args, extra) => {
         const { idempotency_key: idempotencyKey, ...rest } = args as Record<string, unknown>;
         const { max_price_cents: maxPriceCents, ...freeInputs } = rest;
         const inputs = cap.is_free_tier ? freeInputs : rest;
-        return executeCapability(slug, inputs, entryOpts, capabilities, {
+        const call = { tool: slug, slug, inputs, idempotencyKey: idempotencyKey as string | undefined };
+        return runOrCollect(entryOpts, call, extra, () => executeCapability(slug, inputs, entryOpts, capabilities, {
           tool: slug,
           nextSteps: [],
-          idempotencyKey: idempotencyKey as string | undefined,
+          idempotencyKey: call.idempotencyKey,
           maxPriceCents: cap.is_free_tier ? (maxPriceCents as number | undefined) : undefined,
-        });
+        }));
       },
     );
     registered.push(slug);

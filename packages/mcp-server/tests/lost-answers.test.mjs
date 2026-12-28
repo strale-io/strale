@@ -188,6 +188,20 @@ test('running calls are never dropped, and the last 500 unseen answers are kept'
   assert.equal(ran.length,502);
 });
 
+test('unseen answers are dropped, oldest first, when together they pass 32 million characters',async()=>{
+  const ask=createLostAnswers();
+  const ran=[];
+  const run=(id,length)=>async()=>{ran.push(id);return say('x'.repeat(length));};
+  // Collected answers no longer count.
+  await unseen(ask,'taken',run('taken',31_000_000));
+  await ask('taken',undefined,run('taken',1));
+  await unseen(ask,'a',run('a',12_000_000));
+  await unseen(ask,'b',run('b',12_000_000));
+  await unseen(ask,'c',run('c',12_000_000));
+  for(const id of ['b','c','a'])await ask(id,undefined,run(id,1));
+  assert.deepEqual(ran,['taken','a','b','c','a']);
+});
+
 test('a client that left twice, the second time after waiting for the first call, still finds the answer',async()=>{
   const ask=createLostAnswers();
   let n=0;
