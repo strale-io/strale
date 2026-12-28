@@ -11,11 +11,15 @@ import LegalDoc from "../components/LegalDoc.astro";
 // (apps/api/src/lib/pricing-constants.ts).
 // "Refunds and disputed payments" was approved by Petter on 2026-12-21 (session, "yes on the
 // refund Terms wording"); it renders always, since a refund or dispute can follow any top-up.
+// Section 11 was approved by Petter on 2026-12-28 ("Put both live", with the price-change notice
+// on the pricing page). It promises that every price increase, and every smaller free allowance,
+// is on the pricing page with its start date before it starts (content/price-changes.ts).
+// The last two sentences of section 2 were approved by Petter the same day ("Use that sentence").
 import { TOPUP_OFFERS_LIVE, TOPUP_BONUS_TIERS, AUTO_TOPUP_MAX_CHARGES_PER_DAY } from "../lib/code-facts";
 const [bonusHigh, bonusLow] = TOPUP_BONUS_TIERS;
 const eur = (cents: number) => `€${(cents / 100).toFixed(0)}`;
 
-const LAST_UPDATED = "21 December 2026";
+const LAST_UPDATED = "28 December 2026";
 const CONTACT_EMAIL = "compliance@strale.io";
 ---
 <Base title="Terms and Conditions" description="Terms governing use of the Strale API and platform. Operated by Moonlighter AB.">
@@ -52,8 +56,8 @@ const CONTACT_EMAIL = "compliance@strale.io";
         public catalog at{" "}
         <a href="/tools">strale.io/tools</a>{" "}
         and are part of these terms by reference. We may add, change, or
-        remove capabilities; material changes are communicated under{" "}
-        <a href="#changes">Section 11</a>.
+        remove capabilities at any time. The catalog shows what is currently
+        available.
       </p>
     </section>
 
@@ -300,11 +304,21 @@ const CONTACT_EMAIL = "compliance@strale.io";
     <section id="changes">
       <h2>11. Changes to these terms</h2>
       <p>
-        We may update these terms. Material changes (pricing, liability,
-        governing law, acceptable use) are communicated by email at least
-        30 days before they take effect. Non-material changes take effect on
-        posting. Continued use of the Service after changes take effect
-        means you accept the updated terms.
+        We may update these terms. We email you at least 30 days before a
+        material change to liability, governing law or acceptable use takes
+        effect. Other changes take effect when we post them here.
+      </p>
+      <p>
+        Prices and free allowances can also change. Before a price goes up or
+        a free allowance gets smaller, we post the change on{" "}
+        <a class="link" href="/pricing#price-changes">strale.io/pricing</a> with the date it
+        starts. We do not email you about it. A new price applies only to
+        calls made from that date, never to calls already made.
+      </p>
+      <p>
+        Continued use of the Service after a change takes effect means you
+        accept it. Nothing in this section limits your rights under consumer
+        law.
       </p>
     </section>
 
