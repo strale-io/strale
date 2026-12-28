@@ -1,0 +1,93 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "bd6209060812b15598005015175dfa5450250fcf"
+  },
+  "at": "2026-12-23T20:34:41.086Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/c3/mut.json"
+  },
+  "summary": {
+    "mutation_checks": 12,
+    "caught": 12,
+    "ok": true
+  },
+  "topic": "shared-host-reader-review-2-mutations",
+  "raw": {
+    "mutations": [
+      {
+        "fault": "a space in a host is accepted",
+        "failed": 21,
+        "passed": 390,
+        "caught": true
+      },
+      {
+        "fault": "a percent sign in a host is accepted",
+        "failed": 11,
+        "passed": 400,
+        "caught": true
+      },
+      {
+        "fault": "a long value is said to hold no host",
+        "failed": 11,
+        "passed": 400,
+        "caught": true
+      },
+      {
+        "fault": "surrounding spaces count towards the length",
+        "failed": 1,
+        "passed": 410,
+        "caught": true
+      },
+      {
+        "fault": "brackets are cut whatever they hold",
+        "failed": 4,
+        "passed": 407,
+        "caught": true
+      },
+      {
+        "fault": "ssl-check takes any typed port",
+        "failed": 4,
+        "passed": 407,
+        "caught": true
+      },
+      {
+        "fault": "ssl-check refuses every typed port",
+        "failed": 5,
+        "passed": 406,
+        "caught": true
+      },
+      {
+        "fault": "ssl-check compares the port as text",
+        "failed": 1,
+        "passed": 410,
+        "caught": true
+      },
+      {
+        "fault": "ssl-check keeps the brackets",
+        "failed": 3,
+        "passed": 408,
+        "caught": true
+      },
+      {
+        "fault": "ssl-certificate-chain keeps the brackets",
+        "failed": 3,
+        "passed": 408,
+        "caught": true
+      },
+      {
+        "fault": "ssl-certificate-chain does not check the typed port range",
+        "failed": 1,
+        "passed": 410,
+        "caught": true
+      },
+      {
+        "fault": "ssl-certificate-chain drops the value from the refusal",
+        "failed": 1,
+        "passed": 410,
+        "caught": true
+      }
+    ]
+  }
+}

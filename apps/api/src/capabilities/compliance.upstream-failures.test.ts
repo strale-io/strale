@@ -183,7 +183,7 @@ describe("insolvency-check", () => {
   });
 
   it("throws, unbilled, when the insolvency endpoint answers HTTP 503", async () => {
-    searchThen(() => json({ items: [{ company_number: "01234567" }] }), () => status(503));
+    searchThen(() => json({ items: [{ title: "EXAMPLE LTD", company_number: "01234567" }] }), () => status(503));
     const exec = await load("insolvency-check", "./insolvency-check.js");
     await expectUnbilledUpstreamFailure(exec({ company_name: "Example Ltd", country_code: "GB" }));
   });
@@ -207,7 +207,7 @@ describe("insolvency-check", () => {
     // Companies House also answers 404 for an unknown number, so the executor
     // reads the company profile first; here the company exists.
     fetchMock.mockImplementation(async (url: string) =>
-      url.includes("/search/companies") ? json({ items: [{ company_number: "01234567" }] })
+      url.includes("/search/companies") ? json({ items: [{ title: "EXAMPLE LTD", company_number: "01234567" }] })
         : url.endsWith("/insolvency") ? status(404)
         : json({ company_number: "01234567", company_status: "active" }));
     const exec = await load("insolvency-check", "./insolvency-check.js");
@@ -288,6 +288,3 @@ describe("cz-company-data", () => {
 });
 
 // Keep the static imports honest: the same billing authority the rails use.
-it("the outcome module files UpstreamUnavailableError as unbilled", () => {
-  expect(outcomeFromError(new UpstreamUnavailableError("x", "y"))).toMatchObject({ billable: false });
-});

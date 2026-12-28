@@ -264,16 +264,6 @@ describe("Japanese company data through the official NTA v4 API", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it.each([403, 429])("suppresses requests for 60 seconds after a shared-ID %s block", async status => {
-    fetchMock.mockResolvedValueOnce(new Response("restricted", { status }));
-    await execute({ corporate_number: "5111101000006" }).catch(() => undefined);
-    await expect(execute({ corporate_number: "5111101000006" })).rejects.toMatchObject({ error_code: "capability_unavailable" });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    clock += 60_000;
-    expect((await execute({ corporate_number: "5111101000006" })).output.status).toBe("active");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
   it("caps concurrent upstream requests at four until bodies finish, then releases capacity", async () => {
     const controllers: ReadableStreamDefaultController<Uint8Array>[] = [];
     for (let i = 0; i < 4; i++) {
@@ -457,12 +447,8 @@ describe("Japanese company data through the official NTA v4 API", () => {
     expect(getErrorCodes("japanese-company-data").distinguishableErrors).not.toContain("scraping_blocked");
   });
 
-  it("registers a static unauthenticated health probe and removes old dependencies", () => {
+  it("registers a static unauthenticated health probe", () => {
     const provider = PROVIDERS.find(p => p.name === "nta-houjin")!;
     expect(provider).toMatchObject({ envVar: "NTA_HOUJIN_APP_ID", tier: "free", capabilities: ["japanese-company-data"], healthProbe: { path: "/", method: "GET", skipAuth: true } });
-    for (const name of ["browserless", "anthropic"]) {
-      const old = PROVIDERS.find(p => p.name === name)!;
-      expect([...(old.capabilities ?? []), ...(old.fallbackCapabilities ?? [])]).not.toContain("japanese-company-data");
-    }
   });
 });

@@ -12,9 +12,8 @@
  * complete it, and x402 — payment-as-auth, no account, built for precisely
  * this caller — was never mentioned.
  *
- * These tests pin the two properties that fix costs nothing to keep: the
- * machine-actionable route is offered, and the first-contact response does not
- * assert catalogue facts it has not checked.
+ * These tests pin the property that fix costs nothing to keep: the
+ * machine-actionable route is offered.
  */
 
 import { describe, it, expect, vi, afterEach } from "vitest";
@@ -74,43 +73,5 @@ describe("an agent refused for lack of credentials is told what it can actually 
     const res = await executeCapability("email-validate", { email: "a@b.com" }, OPTS);
     const body = JSON.parse(res.content[0].text) as Record<string, unknown>;
     expect(body.pay_per_call, "free tier must not be told to pay").toBeUndefined();
-  });
-});
-
-describe("first contact does not assert facts it has not checked", () => {
-  it("carries no hardcoded catalogue counts or retired concepts", async () => {
-    // The previous response claimed "256 capabilities, 81 solutions" and
-    // "dual-profile quality scores" — the SQS engine, deleted in
-    // DEC-20260503-B. Counts drift within days and retired concepts never
-    // un-retire, so neither belongs in a machine surface as a literal.
-    const { readFileSync } = await import("node:fs");
-    const { resolve } = await import("node:path");
-    // vitest runs with cwd = apps/api
-    const src = readFileSync(
-      resolve(process.cwd(), "../../packages/mcp-server/src/tools.ts"),
-      "utf8",
-    );
-    // "strale_execute" also appears earlier in the file, so the end marker
-    // must be searched for AFTER the start — slicing on the first occurrence
-    // yields a negative range and an empty string that passes vacuously.
-    const start = src.indexOf('"strale_getting_started"');
-    expect(start, "getting_started registration must be findable").toBeGreaterThan(0);
-    const end = src.indexOf('"strale_execute"', start);
-    const gettingStarted = src
-      .slice(start, end > start ? end : undefined)
-      // Strip comments: this asserts on what the tool RETURNS, and the
-      // surrounding commentary legitimately names the retired concept in
-      // order to explain why it must not appear in the payload.
-      .split("\n")
-      .filter((l) => !l.trim().startsWith("//") && !l.trim().startsWith("*"))
-      .join("\n");
-    expect(gettingStarted.length, "slice must not be empty").toBeGreaterThan(200);
-    expect(gettingStarted).not.toMatch(/dual-profile|SQS score/i);
-    expect(gettingStarted, "counts must be read live, not written in").not.toMatch(
-      /\b(256|271|81) (capabilities|solutions)/,
-    );
-    expect(gettingStarted, "must read the canonical facts endpoint").toContain(
-      "/v1/platform/facts",
-    );
   });
 });

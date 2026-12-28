@@ -1,0 +1,1012 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "263791d9edf6fca8fd92b2cb0a99546a2ac66d9f"
+  },
+  "at": "2026-12-24T08:08:01.107Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/before1.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 13,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 13,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 68,
+    "numPassedTests": 16,
+    "numFailedTests": 52,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798099639848,
+    "success": false
+  },
+  "topic": "wrong-facts-1-before",
+  "raw": {
+    "numTotalTestSuites": 13,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 13,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 68,
+    "numPassedTests": 16,
+    "numFailedTests": 52,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798099639848,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect never says high when several countries share the format",
+            "status": "failed",
+            "title": "never says high when several countries share the format",
+            "duration": 83.46882200000027,
+            "failureMessages": [
+              "AssertionError: 012345678: expected [ { country: 'Belgium', …(4) } ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/company-id-detect.test.ts:20:76\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect returns every country for ten plain digits and picks none",
+            "status": "failed",
+            "title": "returns every country for ten plain digits and picks none",
+            "duration": 1.7247870000001058,
+            "failureMessages": [
+              "AssertionError: expected { country: 'Sweden', …(5) } to be null\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/company-id-detect.test.ts:28:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect knows Belgian numbers that start with 1, and that they have ten digits",
+            "status": "failed",
+            "title": "knows Belgian numbers that start with 1, and that they have ten digits",
+            "duration": 36.391651000000365,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { country_code: 'BE', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/company-id-detect.test.ts:33:55\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect keeps a telling format as the single best match",
+            "status": "failed",
+            "title": "keeps a telling format as the single best match",
+            "duration": 16.01510899999994,
+            "failureMessages": [
+              "AssertionError: expected { country: 'United Kingdom', …(5) } to match object { country_code: 'GB', …(1) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/company-id-detect.test.ts:42:51\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect recognises an LEI by its check digits, not by its length alone",
+            "status": "failed",
+            "title": "recognises an LEI by its check digits, not by its length alone",
+            "duration": 17.110311999999794,
+            "failureMessages": [
+              "Error: promise resolved \"{ input: '5493001KJTIIGC8Y1R13', …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/company-id-detect.test.ts:48:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect refuses, unbilled, a number that fits no format",
+            "status": "failed",
+            "title": "refuses, unbilled, a number that fits no format",
+            "duration": 1.853085000000192,
+            "failureMessages": [
+              "Error: promise resolved \"{ input: 'test', detected: false, …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/company-id-detect.test.ts:53:92\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798099646771,
+        "endTime": 1798099646927.853,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/company-id-detect.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "swift-validate"
+            ],
+            "fullName": "swift-validate accepts a BIC from every ISO country, and from Kosovo",
+            "status": "failed",
+            "title": "accepts a BIC from every ISO country, and from Kosovo",
+            "duration": 119.26487499999985,
+            "failureMessages": [
+              "AssertionError: expected [ 'AQ', 'RE', 'MQ', 'GP', 'GF', …(26) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:23:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-validate"
+            ],
+            "fullName": "swift-validate still rejects a country that does not exist",
+            "status": "passed",
+            "title": "still rejects a country that does not exist",
+            "duration": 0.5642420000003767,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse reads an input message: block 1 is the sender",
+            "status": "failed",
+            "title": "reads an input message: block 1 is the sender",
+            "duration": 13.794308000000456,
+            "failureMessages": [
+              "AssertionError: expected { message_type: 'MT103', …(14) } to match object { direction: 'input', …(4) }\n(14 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:37:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse reads an output message: block 1 is the receiver, the sender is in the input reference",
+            "status": "failed",
+            "title": "reads an output message: block 1 is the receiver, the sender is in the input reference",
+            "duration": 21.649633999999423,
+            "failureMessages": [
+              "AssertionError: expected { message_type: 'MT103', …(14) } to match object { direction: 'output', …(3) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:41:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse leaves the terminal letter out of the BIC and keeps the branch",
+            "status": "failed",
+            "title": "leaves the terminal letter out of the BIC and keeps the branch",
+            "duration": 1.141059999999925,
+            "failureMessages": [
+              "AssertionError: expected { message_type: 'MT103', …(14) } to match object { sender_bic: 'DEUTDEFF', …(1) }\n(17 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:45:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse does not say who the sender is without block 2",
+            "status": "failed",
+            "title": "does not say who the sender is without block 2",
+            "duration": 1.1637810000001991,
+            "failureMessages": [
+              "AssertionError: expected { message_type: 'unknown', …(14) } to match object { sender_bic: null, …(3) }\n(16 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:49:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse refuses, unbilled, text that is not an MT message",
+            "status": "failed",
+            "title": "refuses, unbilled, text that is not an MT message",
+            "duration": 30.31103399999938,
+            "failureMessages": [
+              "Error: promise resolved \"{ message_type: 'unknown', …(14) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:52:129\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 12.ABC.345/01DE-35 (BR)",
+            "status": "failed",
+            "title": "accepts 12.ABC.345/01DE-35 (BR)",
+            "duration": 1.0426049999996394,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:64:76\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 33.000.167/0001-01 (BR)",
+            "status": "passed",
+            "title": "accepts 33.000.167/0001-01 (BR)",
+            "duration": 0.4550360000002911,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts T08GB0001A (SG)",
+            "status": "failed",
+            "title": "accepts T08GB0001A (SG)",
+            "duration": 0.44123099999978876,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:64:76\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 201812927R (SG)",
+            "status": "passed",
+            "title": "accepts 201812927R (SG)",
+            "duration": 14.724788999999873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 53312345X (SG)",
+            "status": "failed",
+            "title": "accepts 53312345X (SG)",
+            "duration": 0.620560999999725,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:64:76\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts M90312345X (SG)",
+            "status": "passed",
+            "title": "accepts M90312345X (SG)",
+            "duration": 0.12589000000025408,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts XI123456789 (undefined)",
+            "status": "failed",
+            "title": "accepts XI123456789 (undefined)",
+            "duration": 14.933842000000368,
+            "failureMessages": [
+              "Error: 'country_code' is required (or include the country prefix in the tax_id, e.g. 'SE556703748501').\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/tax-id-validate.ts:20:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:15:27)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:64:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts BE 0404.616.494 (undefined)",
+            "status": "failed",
+            "title": "accepts BE 0404.616.494 (undefined)",
+            "duration": 0.7106119999998555,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:64:76\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 0404.616.494 (BE)",
+            "status": "failed",
+            "title": "accepts 0404.616.494 (BE)",
+            "duration": 0.4365039999993314,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:64:76\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts EL123456789 (EL)",
+            "status": "failed",
+            "title": "accepts EL123456789 (EL)",
+            "duration": 0.2822910000004413,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:64:76\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 123456789 (GR)",
+            "status": "failed",
+            "title": "accepts 123456789 (GR)",
+            "duration": 24.927787999999964,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:64:76\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts SE556703748501 (undefined)",
+            "status": "passed",
+            "title": "accepts SE556703748501 (undefined)",
+            "duration": 0.2333920000000944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects 12.ABC.345/01DE-3A (BR)",
+            "status": "passed",
+            "title": "rejects 12.ABC.345/01DE-3A (BR)",
+            "duration": 0.19579400000020541,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects XI12345 (XI)",
+            "status": "passed",
+            "title": "rejects XI12345 (XI)",
+            "duration": 0.07730200000059995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects T08GB001A (SG)",
+            "status": "passed",
+            "title": "rejects T08GB001A (SG)",
+            "duration": 0.06006299999990006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate names every country it has a format for",
+            "status": "failed",
+            "title": "names every country it has a format for",
+            "duration": 0.33174400000007154,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'fix')\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:71:84\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate refuses, unbilled, a country it has no format for instead of calling the number invalid",
+            "status": "failed",
+            "title": "refuses, unbilled, a country it has no format for instead of calling the number invalid",
+            "duration": 0.7539989999995669,
+            "failureMessages": [
+              "Error: promise resolved \"{ valid: false, …(5) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:74:138\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-filing-events"
+            ],
+            "fullName": "sec-filing-events knows the cybersecurity item and the asset-backed securities items",
+            "status": "failed",
+            "title": "knows the cybersecurity item and the asset-backed securities items",
+            "duration": 156.31789900000058,
+            "failureMessages": [
+              "AssertionError: expected [ { code: '1.05', …(1) }, …(6) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:87:96\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands experian as its publisher does",
+            "status": "failed",
+            "title": "bands experian as its publisher does",
+            "duration": 25.292813999999453,
+            "failureMessages": [
+              "AssertionError: experian 0: expected { score: +0, system: 'experian', …(9) } to match object { band: 'Low', score_range: { …(2) } }\n(9 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:101:87\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands equifax as its publisher does",
+            "status": "failed",
+            "title": "bands equifax as its publisher does",
+            "duration": 0.8142640000005485,
+            "failureMessages": [
+              "AssertionError: equifax 0: expected { score: +0, system: 'equifax', …(9) } to match object { band: 'Poor', score_range: { …(2) } }\n(9 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:101:87\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands fico as its publisher does",
+            "status": "passed",
+            "title": "bands fico as its publisher does",
+            "duration": 0.7952189999996335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band gives a percentile only where the share of people is published",
+            "status": "failed",
+            "title": "gives a percentile only where the share of people is published",
+            "duration": 0.9843249999994441,
+            "failureMessages": [
+              "AssertionError: expected '40-59th' to be '30-50th' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:105:98\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band refuses, unbilled, a score off the scale and a system it does not know",
+            "status": "failed",
+            "title": "refuses, unbilled, a score off the scale and a system it does not know",
+            "duration": 0.6337430000003224,
+            "failureMessages": [
+              "Error: promise resolved \"{ score: 1251, …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:110:52\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XI123456789",
+            "status": "failed",
+            "title": "accepts the Northern Ireland number XI123456789",
+            "duration": 45.25631800000065,
+            "failureMessages": [
+              "AssertionError: expected { valid: false, …(3) } to match object { valid: true, …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:117:62\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XI123456789012",
+            "status": "failed",
+            "title": "accepts the Northern Ireland number XI123456789012",
+            "duration": 0.9173940000000584,
+            "failureMessages": [
+              "AssertionError: expected { valid: false, …(3) } to match object { valid: true, …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:117:62\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XIGD123",
+            "status": "failed",
+            "title": "accepts the Northern Ireland number XIGD123",
+            "duration": 0.6582229999994524,
+            "failureMessages": [
+              "AssertionError: expected { valid: false, …(3) } to match object { valid: true, …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:117:62\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XIHA500",
+            "status": "failed",
+            "title": "accepts the Northern Ireland number XIHA500",
+            "duration": 0.6255529999998544,
+            "failureMessages": [
+              "AssertionError: expected { valid: false, …(3) } to match object { valid: true, …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:117:62\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects XI12345",
+            "status": "passed",
+            "title": "rejects XI12345",
+            "duration": 0.2830739999999423,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects ES123456789",
+            "status": "failed",
+            "title": "rejects ES123456789",
+            "duration": 0.47998999999981606,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:120:70\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects FROI123456789",
+            "status": "failed",
+            "title": "rejects FROI123456789",
+            "duration": 20.490184000000227,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:120:70\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts ESA12345678",
+            "status": "passed",
+            "title": "still accepts ESA12345678",
+            "duration": 0.3580819999997402,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts ES12345678A",
+            "status": "passed",
+            "title": "still accepts ES12345678A",
+            "duration": 0.12161300000025221,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts FRXX123456789",
+            "status": "passed",
+            "title": "still accepts FRXX123456789",
+            "duration": 0.22900300000037532,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts FR12123456789",
+            "status": "passed",
+            "title": "still accepts FR12123456789",
+            "duration": 0.13229299999966315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate refuses, unbilled, a prefix it has no format for",
+            "status": "failed",
+            "title": "refuses, unbilled, a prefix it has no format for",
+            "duration": 0.7789899999997942,
+            "failureMessages": [
+              "Error: promise resolved \"{ valid: false, …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:126:76\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798099645582,
+        "endTime": 1798099646086.779,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track reads the country at the end of a postal number",
+            "status": "failed",
+            "title": "reads the country at the end of a postal number",
+            "duration": 84.02283299999999,
+            "failureMessages": [
+              "AssertionError: RR473124829US: expected [ { name: 'USPS', …(3) }, …(1) ] to have a length of 1 but got 2\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/shipping-track.test.ts:33:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track follows the two special cases of the postal check digit",
+            "status": "passed",
+            "title": "follows the two special cases of the postal check digit",
+            "duration": 15.146282000000156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track does not vouch for a postal number whose check digit is wrong",
+            "status": "failed",
+            "title": "does not vouch for a postal number whose check digit is wrong",
+            "duration": 19.90950500000008,
+            "failureMessages": [
+              "AssertionError: expected { royalmail: 'high' } to deeply equal { royalmail: 'low' }\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/shipping-track.test.ts:46:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track confirms a USPS number by its check digit",
+            "status": "failed",
+            "title": "confirms a USPS number by its check digit",
+            "duration": 3.1853579999997237,
+            "failureMessages": [
+              "AssertionError: expected { name: 'FedEx', code: 'fedex', …(2) } to match object { code: 'usps', …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/shipping-track.test.ts:54:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track gives high confidence for a prefix only one carrier uses",
+            "status": "failed",
+            "title": "gives high confidence for a prefix only one carrier uses",
+            "duration": 15.307558999999856,
+            "failureMessages": [
+              "AssertionError: expected null to match object { code: 'dhl', confidence: 'high' }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/shipping-track.test.ts:64:55\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track returns every carrier that fits a plain number, and picks none of them",
+            "status": "failed",
+            "title": "returns every carrier that fits a plain number, and picks none of them",
+            "duration": 13.967357999999876,
+            "failureMessages": [
+              "AssertionError: expected { ups: 'high', tnt: 'high' } to deeply equal { ups: 'low', tnt: 'low' }\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/shipping-track.test.ts:69:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track never says high for a match on length alone",
+            "status": "failed",
+            "title": "never says high for a match on length alone",
+            "duration": 1.76428100000021,
+            "failureMessages": [
+              "AssertionError: 9 digits: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/shipping-track.test.ts:81:96\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track points at one carrier with medium confidence when only its published format fits",
+            "status": "failed",
+            "title": "points at one carrier with medium confidence when only its published format fits",
+            "duration": 25.61540399999967,
+            "failureMessages": [
+              "AssertionError: expected { name: 'DHL Express', …(3) } to match object { code: 'dhl', confidence: 'medium' }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/shipping-track.test.ts:86:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track does not read a TNT number as a confirmed postal number",
+            "status": "failed",
+            "title": "does not read a TNT number as a confirmed postal number",
+            "duration": 2.018227999999908,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/shipping-track.test.ts:95:72\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track says that the parcel is not looked up",
+            "status": "failed",
+            "title": "says that the parcel is not looked up",
+            "duration": 0.8034029999998893,
+            "failureMessages": [
+              "AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/shipping-track.test.ts:99:54\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track refuses, unbilled, a number that fits no carrier",
+            "status": "failed",
+            "title": "refuses, unbilled, a number that fits no carrier",
+            "duration": 19.547809000000143,
+            "failureMessages": [
+              "Error: promise resolved \"{ tracking_number: 'TEST', …(6) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/shipping-track.test.ts:104:44\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798099644146,
+        "endTime": 1798099644347.5479,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/shipping-track.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup returns the zones of every ISO country code",
+            "status": "failed",
+            "title": "returns the zones of every ISO country code",
+            "duration": 1820.163419,
+            "failureMessages": [
+              "AssertionError: expected [ Array(247) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:30:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup names one zone only when the whole country keeps one time",
+            "status": "failed",
+            "title": "names one zone only when the whole country keeps one time",
+            "duration": 36.366445999999996,
+            "failureMessages": [
+              "AssertionError: US: expected 'America/New_York' to be null\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:38:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup gives the right offset beyond 12 hours and for quarter hours",
+            "status": "failed",
+            "title": "gives the right offset beyond 12 hours and for quarter hours",
+            "duration": 45.84856799999943,
+            "failureMessages": [
+              "AssertionError: expected { query: 'TO', …(7) } to match object { utc_offset: 'UTC+13', …(1) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:49:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup knows summer from winter on both sides of the equator",
+            "status": "failed",
+            "title": "knows summer from winter on both sides of the equator",
+            "duration": 42.35591399999976,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:57:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup writes midnight as 00",
+            "status": "passed",
+            "title": "writes midnight as 00",
+            "duration": 1.835215000000062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup reads coordinates",
+            "status": "failed",
+            "title": "reads coordinates",
+            "duration": 39.49215600000025,
+            "failureMessages": [
+              "AssertionError: expected { query: '64.18, -51.70', …(3) } to match object { timezone: 'America/Nuuk', …(1) }\n(3 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:71:43\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup does not take a longer name for the city inside it",
+            "status": "failed",
+            "title": "does not take a longer name for the city inside it",
+            "duration": 50.285296999999446,
+            "failureMessages": [
+              "Error: promise resolved \"{ query: 'London, Ontario', …(7) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:78:41\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup refuses, unbilled, a place it does not know",
+            "status": "failed",
+            "title": "refuses, unbilled, a place it does not know",
+            "duration": 2.0628399999995963,
+            "failureMessages": [
+              "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).toSatisfy()\u001b[22m\n\nExpected value to satisfy:\n\u001b[32m[Function isCapabilityRefusal]\u001b[39m\n\nReceived:\n\u001b[31m[Error: 'query' is required. Provide a country code, city name, or coordinates.]\u001b[39m\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:85:99\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup still knows countries by their common English name",
+            "status": "failed",
+            "title": "still knows countries by their common English name",
+            "duration": 1077.8693029999995,
+            "failureMessages": [
+              "AssertionError: expected [ 'American Samoa', 'Andorra', …(165) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:96:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798099644317,
+        "endTime": 1798099647460.8694,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts"
+      }
+    ]
+  }
+}

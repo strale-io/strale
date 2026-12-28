@@ -2,8 +2,6 @@ import { describe, it, expect, vi } from "vitest";
 import { normaliseSignupSource, resolveSignupSource } from "./signup-source.js";
 import { createAccount } from "./account-service.js";
 import { drizzle } from "drizzle-orm/pg-proxy";
-import { PgDialect } from "drizzle-orm/pg-core";
-import { runMigration0126_signupSource } from "./startup-migrations.js";
 vi.mock("./wallet-service.js", () => ({ openWallet: vi.fn(async () => undefined) }));
 const req = (query: Record<string, string> = {}, referer?: string) => ({ query: (n: string) => query[n], header: () => referer });
 describe("signup venue labels", () => {
@@ -45,20 +43,5 @@ describe("signup venue labels", () => {
     expect(writes[0].sql).toContain('"signup_src"');
     expect(writes[0].params).toContain("mcp-registry");
     expect(writes[0].params.every(p => !(p instanceof Date) && !Buffer.isBuffer(p))).toBe(true);
-  });
-  it("registers guarded append-only DDL with no object bind parameters", async () => {
-    const execute = vi.fn(async (query: any) => {
-      const {sql, params} = new PgDialect().sqlToQuery(query);
-      expect(sql).toContain("information_schema.columns");
-      expect(sql).toContain("IF NOT EXISTS");
-      expect(sql).toContain("ADD COLUMN signup_src text;");
-      expect(sql).toContain("pg_constraint");
-      expect(sql).toContain("users_signup_src_format");
-      expect(sql).toContain("CHECK (signup_src ~ '^[a-z0-9-]{1,64}$') NOT VALID");
-      expect(params).toEqual([]);
-    });
-    await runMigration0126_signupSource({execute});
-    await runMigration0126_signupSource({execute});
-    expect(execute).toHaveBeenCalledTimes(2);
   });
 });

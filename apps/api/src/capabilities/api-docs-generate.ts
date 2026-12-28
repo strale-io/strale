@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("api-docs-generate", async (input: CapabilityInput) => {
   const openapiSpec = (input.openapi_spec as string)?.trim();
@@ -16,8 +17,8 @@ registerCapability("api-docs-generate", async (input: CapabilityInput) => {
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
 
   const sourceText = openapiSpec
-    ? `OpenAPI/Swagger spec:\n${openapiSpec.slice(0, 10000)}`
-    : `Endpoint description:\n${endpointDesc!.slice(0, 5000)}`;
+    ? `OpenAPI/Swagger spec:\n${wholeText(openapiSpec, 10000, "openapi_spec", "the spec")}`
+    : `Endpoint description:\n${wholeText(endpointDesc!, 5000, "endpoint_description", "the description")}`;
 
   const client = createAnthropicClient({ apiKey });
   const output = await extractJsonWithLlm({

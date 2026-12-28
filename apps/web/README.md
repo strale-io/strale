@@ -1,6 +1,6 @@
-# apps/web — the strale.dev redesign
+# apps/web — the website, strale.io
 
-The new public website (DEC-20260902-A), built from the adopted site structure, messaging and Open Flow design system (DEC-20261024-B). It is not live: strale.dev still serves `strale-frontend` until the founder-reserved public cutover (FD-20260901-PUBLIC-DOMAIN in `docs/decisions/PENDING.md`).
+The public website (DEC-20260902-A), built from the adopted site structure, messaging and Open Flow design system (DEC-20261024-B). Live at `https://strale.io` since 2026-11-05; `strale.dev` redirects to it (DEC-20261105-A).
 
 | Read | For |
 |---|---|
@@ -14,9 +14,9 @@ The new public website (DEC-20260902-A), built from the adopted site structure, 
 Astro, static output. Every catalogue fact on a page — tools, prices, countries, free tools, x402 eligibility, test dates — is read at build time; nothing is typed into a page.
 
 - `src/lib/site-data.ts` is the only data entry point. `STRALE_SITE_DATA=live` (the default) reads the production API at `STRALE_API_BASE` (default `https://api.strale.io`): `/v1/platform/facts`, `/v1/capabilities`, `/v1/solutions`, `/x402/catalog` and the trust batch endpoint. A read that fails for a passing reason (429, 5xx, a network error, or the API restarting) is tried again for up to five minutes per request, following `Retry-After`. So is a tool, bundle or x402 list that comes back empty, and a tool or bundle list that is more than 5% (at least 5) away from the count in the platform facts. If it does not pass, the build fails (`src/lib/load-live.ts`).
-- `dist/_redirects` is `public/_redirects` with one 302 in front for every tool and bundled check that is not on sale (`src/lib/off-sale.ts`, written by `src/endpoints/redirects.ts`). Without it Cloudflare Pages goes on serving a removed page from its cache for up to a week. The rules are worked out from `manifests/` and the bundle definitions in `apps/api/src/db` minus the live catalogue, so nothing needs editing when a tool is paused or returns: rebuild the site.
+- `dist/_redirects` is `public/_redirects` with one 302 in front for every tool and bundled check that is not on sale (`src/lib/off-sale.ts`, written by `src/endpoints/redirects.ts`). Without it Cloudflare Pages goes on serving a removed page from its cache for up to a week. The rules are worked out from `manifests/` and the bundle definitions in `apps/api/src/db` minus the live catalogue, so nothing needs editing when a tool is paused or returns: rebuild the site. A guide or use case that needs a paused tool is left out of the build and redirected to its listing in the same way; the build log names it.
 - `STRALE_SITE_DATA=manifests` builds a **preview** from this repository's `manifests/` for environments that cannot reach the API. Visibility, x402 eligibility and USD prices are approximated and bundled checks are absent. Every preview page carries a banner and `noindex`. Never publish a preview build.
-- Fields the API does not expose (output-field reliability, example inputs) come from `manifests/<slug>.yaml`. Constants the site must state (free-tier daily limit, minimum top-up, price cap) are read from the API source by `src/lib/code-facts.ts`.
+- Fields the API does not expose (output-field reliability, example inputs) come from `manifests/<slug>.yaml`. Constants the site must state (free-tier monthly limit, minimum top-up, price cap) are read from the API source by `src/lib/code-facts.ts`.
 - Editorial data lives in `src/content/`: the positioning sentence, the job groups visitors filter by, and the slug-to-country map. `npm test` fails when a manifest category, country or example slug is not placed.
 
 ## Design
@@ -53,8 +53,8 @@ Working notes (2026-10-26):
 - Tool names and descriptions come from `manifests/` (canonical), everything else from the
   live API.
 
-CI (`.github/workflows/ci.yml`, job `web`) runs the tests, the type check and a preview build on every code PR, then a non-blocking live build whose screenshots and accessibility report are uploaded as the `web-review` artifact. CI never deploys the site.
+CI (`.github/workflows/ci.yml`, job `web`) runs the tests, the type check and a preview build on every code PR. When `apps/web/` or `design/` changed, a non-blocking live build follows, whose screenshots and accessibility report are uploaded as the `web-review` artifact. CI never deploys the site.
 
 ## Deployment
 
-Not configured from this repository. When Petter approves a cutover, the intended host is Cloudflare Pages (DEC-20260902-A) with root directory `apps/web`, build command `npm run build`, output `dist`, and Node 22. A scheduled rebuild keeps catalogue data fresh; that schedule, the domain and the redirects from today's URLs (`/capabilities/:slug` → `/tools/:slug` and the rest of SITE-STRUCTURE's carry-over table) are part of the cutover plan, not of this app.
+Cloudflare Pages, project `strale-web`, builds `main` (root directory `apps/web`, `npm run build`, output `dist`, Node 22). The site is static, so a new price, tool or limitation in the database shows only after the next build. A merge to `main` starts one, and `.github/workflows/web-daily-rebuild.yml` does so every day at 03:17 UTC and can be run by hand. When a build fails, `.github/workflows/production-watch.yml` opens the issue `[production-watch] website-build`; the next good build closes it. What was set up at the switch-over is in `docs/programs/brand-website/SWITCH-OVER-READINESS.md`.

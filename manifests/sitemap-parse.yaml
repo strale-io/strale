@@ -58,7 +58,9 @@ output_schema:
     type:
       type: string
     total_urls:
-      type: integer
+      type:
+        - integer
+        - "null"
     sample_urls:
       type: array
     top_path_segments:

@@ -22,7 +22,6 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import {
   externalCustomers,
   internalUserIds,
-  callerClass,
   callerClassSql,
   CALLER_CLASSES,
   EXTERNAL_CALLER_CLASSES,
@@ -31,7 +30,6 @@ import {
 import {
   INTERNAL_EMAIL_SUFFIXES,
   EXTRA_EXCLUDED_EMAILS,
-  SYSTEM_ACCOUNT_EMAIL,
 } from "../internal-accounts.js";
 
 const dialect = new PgDialect();
@@ -89,81 +87,18 @@ describe("the partition and the filter cannot drift apart", () => {
   });
 });
 
-describe("callerClass — the TypeScript twin", () => {
-  it("classifies the harness account as harness", () => {
-    expect(callerClass(SYSTEM_ACCOUNT_EMAIL, true)).toBe("harness");
-  });
-
-  it("classifies every internal suffix as harness, not just the system account", () => {
-    for (const suffix of INTERNAL_EMAIL_SUFFIXES) {
-      expect(callerClass(`someone${suffix}`, true)).toBe("harness");
-    }
-    for (const email of EXTRA_EXCLUDED_EMAILS) {
-      expect(callerClass(email, true)).toBe("harness");
-    }
-  });
-
-  it("classifies a registered outside buyer as account", () => {
-    expect(callerClass("provider@dlgt.io", true)).toBe("account");
-  });
-
-  /**
-   * The discriminating case. A row with a user id but no email in hand is NOT
-   * anonymous — it is an account we failed to join. Collapsing the two would
-   * move real customers into the same bucket as the x402 rail and make the
-   * partition unable to answer the question it exists for.
-   */
-  it("does not confuse 'no user' with 'user whose email we did not fetch'", () => {
-    expect(callerClass(null, false)).toBe("anonymous");
-    expect(callerClass(null, true)).toBe("account");
-    expect(callerClass(undefined, true)).toBe("account");
-  });
-
-  it("is case-insensitive about our own domains", () => {
-    expect(callerClass("SYSTEM@STRALE.INTERNAL", true)).toBe("harness");
-  });
-
-  /**
-   * The one pair that genuinely could drift, and originally had no test.
-   *
-   * `callerClass` lowercases (via `isInternalAccountEmail`); Postgres `LIKE`
-   * and `=` on a `varchar` column do not. So for `SYSTEM@STRALE.INTERNAL` the
-   * TypeScript twin said `harness` while the SQL said `account` — the two
-   * halves of a partition whose stated thesis is that they cannot disagree.
-   * Latent rather than live (every production `users.email` is lower-case, and
-   * both auth write paths lower-case on insert), and the first writer that
-   * does not lower-case would have made it real, silently, in the predicate
-   * that gates the quality floor.
-   *
-   * The structural tests above render both sides and compare them, which
-   * proves they are built from the same subquery — and could not see this,
-   * because both sides were rendering the same *case-sensitive* SQL. This
-   * test crosses the boundary the others do not: it asserts the SQL folds
-   * case, which is what makes the TS twin's answer the same answer.
-   */
-  it("agrees with the SQL on case — the twin and the query fold identically", () => {
+describe("the SQL folds case on every email comparison", () => {
+  it("compares lower(email), so a mixed-case internal address is still ours", () => {
     const rendered = render(callerClassSql("t")).sql;
-    // Every email comparison in the emitted SQL folds the column's case.
     const comparisons = rendered.match(/[A-Za-z_.()]*email[)]?\s*(?:LIKE|=)/gi) ?? [];
     expect(comparisons.length).toBeGreaterThan(0);
     for (const c of comparisons) expect(c.toLowerCase()).toContain("lower(email)");
-    // And the TS twin agrees on the mixed-case form for every rule we have.
-    for (const suffix of INTERNAL_EMAIL_SUFFIXES) {
-      expect(callerClass(`Someone${suffix.toUpperCase()}`, true)).toBe("harness");
-    }
-    for (const email of EXTRA_EXCLUDED_EMAILS) {
-      expect(callerClass(email.toUpperCase(), true)).toBe("harness");
-    }
   });
+});
 
-  it("names all four classes and nothing else", () => {
-    expect([...CALLER_CLASSES].sort()).toEqual(["account", "anonymous", "harness", "x402"]);
-  });
-
-  it("the external classes are exactly the classes that are not us", () => {
-    expect([...EXTERNAL_CALLER_CLASSES].sort()).toEqual(["account", "anonymous", "x402"]);
-    expect(EXTERNAL_CALLER_CLASSES).not.toContain("harness");
-    // Every class is either ours or theirs; nothing is unclassified.
+describe("the classes", () => {
+  it("every class is either ours or external; nothing is unclassified", () => {
+    // Catches a new class left out of the who-called report.
     expect([...EXTERNAL_CALLER_CLASSES, "harness"].sort()).toEqual([...CALLER_CLASSES].sort());
   });
 });
@@ -184,8 +119,8 @@ describe("callerClass — the TypeScript twin", () => {
  * those long-window questions.
  *
  * Each assertion below fails against the un-fixed code: with the probe branch
- * removed, the SQL loses its first WHEN, `callerClass` returns "anonymous", and
- * `externalCustomers` stops naming the status at all. Verified by removing it.
+ * removed, the SQL loses its first WHEN and `externalCustomers` stops naming
+ * the status at all. Verified by removing it.
  */
 describe("our own health probes are ours, not anonymous customers", () => {
   it("the partition classifies a health_probe row as harness, before it looks at the user", () => {
@@ -195,13 +130,6 @@ describe("our own health probes are ours, not anonymous customers", () => {
     // earlier `user_id IS NULL` branch would claim it first.
     expect(partition.indexOf("THEN 'harness'")).toBeLessThan(partition.indexOf("t.user_id IS NULL"));
     expect(render(callerClassSql("t")).params[0]).toBe(HEALTH_PROBE_STATUS);
-  });
-
-  it("the TypeScript twin agrees, including for a probe with no user", () => {
-    expect(callerClass(null, false, { status: HEALTH_PROBE_STATUS })).toBe("harness");
-    // and the status wins over a payer hash, which no real probe carries but
-    // which must not be able to promote one into the paying population.
-    expect(callerClass(null, false, { status: HEALTH_PROBE_STATUS, hasX402Payer: true })).toBe("harness");
   });
 
   it("the filter excludes them too — revenue never saw this, row counts did", () => {
@@ -228,11 +156,4 @@ describe("paying anonymous callers are separated from free-tier ones", () => {
     expect(partition.indexOf("THEN 'x402'")).toBeLessThan(partition.indexOf("THEN 'anonymous'"));
   });
 
-  it("the TypeScript twin splits the same way", () => {
-    expect(callerClass(null, false, { hasX402Payer: true })).toBe("x402");
-    expect(callerClass(null, false, { hasX402Payer: false })).toBe("anonymous");
-    expect(callerClass(null, false)).toBe("anonymous");
-    // A registered user is never reclassified by a payer hash.
-    expect(callerClass("provider@dlgt.io", true, { hasX402Payer: true })).toBe("account");
-  });
 });

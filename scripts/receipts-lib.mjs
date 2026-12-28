@@ -78,13 +78,24 @@ export function loadReceiptFiles(root) {
   });
 }
 
+// Compiling the schema costs far more than validating one receipt, and the
+// check validates every receipt against the same schema object.
+const compiledSchemas = new WeakMap();
+function compiledReceiptSchema(schema) {
+  let validate = compiledSchemas.get(schema);
+  if (!validate) {
+    validate = new Ajv2020({ allErrors: true, strict: false }).compile(schema);
+    compiledSchemas.set(schema, validate);
+  }
+  return validate;
+}
+
 /**
  * Validates one receipt's JSON body against the schema. Returns a list of
  * finding strings (empty means valid).
  */
 export function validateReceiptSchema(metadata, schema) {
-  const ajv = new Ajv2020({ allErrors: true, strict: false });
-  const validate = ajv.compile(schema);
+  const validate = compiledReceiptSchema(schema);
   if (validate(metadata)) return [];
   return (validate.errors ?? []).map((e) => `${e.instancePath || "/"} ${e.message}`);
 }
@@ -138,47 +149,94 @@ function commitResolves(root, ref) {
 }
 
 /**
- * For every tracked archive/receipts/*.json file, finds the commit that
- * first added it and compares the blob at that commit to the blob at HEAD.
- * A mismatch means the receipt was edited after being committed — the
- * immutability rule broken. A receipt with no introduction commit (new,
- * untracked, or staged-but-uncommitted) is not yet subject to the rule.
+ * Receipts one pass over history proves untouched: every event outside a merge
+ * is an add whose blob is the blob at HEAD. Several adds happen when a branch holds both a
+ * pull request's own commit and its squash on main. Everything else (an edit, a
+ * delete, a rename, a merge-only file, a failed read) is left out, and findMutatedReceipts
+ * examines it on its own. Renames are detected across the whole tree, because
+ * a receipt renamed in from elsewhere has no add at its own path.
+ */
+export function provenUntouchedReceipts(root) {
+  const read = (args) =>
+    execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1024 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] })
+      .split("\0");
+  const events = new Map(); // path -> [{ status, blob }]
+  const headBlobs = new Map();
+  try {
+    // -z output: ":<modes> <old> <new> <status>", path, and for a rename or copy a second path.
+    const tokens = read(["log", "--format=", "--raw", "--no-abbrev", "-M", "-l0", "-z", "HEAD"]);
+    for (let i = 0; i < tokens.length; i++) {
+      const meta = /^\n*:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) ([A-Z])\d*$/.exec(tokens[i]);
+      if (!meta) continue;
+      const [, blob, status] = meta;
+      for (let n = status === "R" || status === "C" ? 2 : 1; n > 0; n--) {
+        const path = tokens[++i];
+        if (!path.startsWith(`${RECEIPTS_DIR}/`)) continue;
+        if (!events.has(path)) events.set(path, []);
+        events.get(path).push({ status, blob });
+      }
+    }
+    for (const line of read(["ls-tree", "-r", "-z", "HEAD", "--", RECEIPTS_DIR])) {
+      const entry = /^\d+ blob ([0-9a-f]+)\t(.+)$/.exec(line);
+      if (entry) headBlobs.set(entry[2], entry[1]);
+    }
+  } catch {
+    return new Set();
+  }
+  const proven = new Set();
+  for (const [path, list] of events) {
+    if (list.every((e) => e.status === "A" && e.blob === headBlobs.get(path))) proven.add(path);
+  }
+  return proven;
+}
+
+/**
+ * For every tracked archive/receipts/*.json file, compares the blob at every
+ * commit that added this path (a merge that brought it in counts) with the
+ * blob at HEAD. A difference means the receipt was edited after being
+ * committed: the immutability rule broken. A receipt that is not in HEAD and
+ * has no such commit (new, or staged but uncommitted) is not yet subject to it.
+ *
+ * No `--follow`: it reads a new receipt that resembles an older one as a copy
+ * of it, and then reports the older file's commit or none at all.
  */
 export function findMutatedReceipts(root, tracked) {
   const findings = [];
+  const untouched = provenUntouchedReceipts(root);
+  const blobAt = (rev, path) => gitOutput(root, ["rev-parse", "--verify", "--quiet", `${rev}:${path}`]);
   for (const name of listReceiptFiles(root)) {
     const path = `${RECEIPTS_DIR}/${name}`;
     if (tracked && !tracked.has(path)) continue; // uncommitted new receipt: fine
+    if (untouched.has(path)) continue;
 
-    let introShas;
+    let headBlob = null;
     try {
-      introShas = gitOutput(root, ["log", "--diff-filter=A", "--follow", "--format=%H", "--reverse", "--", path])
-        .split("\n")
-        .filter(Boolean);
+      headBlob = blobAt("HEAD", path);
     } catch {
-      introShas = [];
+      // Not in HEAD, or HEAD is unborn: decided below by whether it was ever added.
     }
-    if (introShas.length === 0) continue; // never committed: fine
-
-    const introSha = introShas[0];
-    let introBlob;
-    let headBlob;
     try {
-      introBlob = gitOutput(root, ["rev-parse", `${introSha}:${path}`]);
-      headBlob = gitOutput(root, ["rev-parse", `HEAD:${path}`]);
+      const adds = commitResolves(root, "HEAD")
+        ? gitOutput(root, ["log", "-m", "--full-history", "--no-renames", "--diff-filter=A", "--format=%H", "--reverse", "HEAD", "--", path])
+            .split("\n")
+            .filter(Boolean)
+        : [];
+      if (adds.length === 0 && headBlob === null) continue; // never committed: fine
+      if (adds.length === 0) throw new Error("it is in HEAD, but no commit adds it");
+      if (headBlob === null) throw new Error("it was committed before and is not in HEAD");
+      const other = adds.find((sha) => blobAt(sha, path) !== headBlob);
+      if (other) {
+        findings.push({
+          code: "RECEIPT_MUTATED",
+          file: path,
+          detail: `content at HEAD differs from the content in ${other.slice(0, 12)}, a commit that added it — receipts are never edited; write a new one instead`,
+        });
+      }
     } catch (err) {
       findings.push({
         code: "RECEIPT_HISTORY_UNREADABLE",
         file: path,
         detail: `could not read git history for this receipt: ${err.message}`,
-      });
-      continue;
-    }
-    if (introBlob !== headBlob) {
-      findings.push({
-        code: "RECEIPT_MUTATED",
-        file: path,
-        detail: `content at HEAD differs from the content in ${introSha.slice(0, 12)}, the commit that first added it — receipts are never edited; write a new one instead`,
       });
     }
   }

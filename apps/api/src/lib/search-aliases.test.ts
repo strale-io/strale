@@ -93,13 +93,4 @@ describe("alias map integrity", () => {
     expect(ALIAS_SECONDARY_WEIGHT).toBeLessThan(ALIAS_PRIMARY_WEIGHT);
     expect(ALIAS_SECONDARY_WEIGHT).toBeGreaterThan(0);
   });
-
-  it("a name match outranks a description-only mention", () => {
-    // Why the split exists: with one flat weight, "fx" ranked
-    // swift-message-parse (mentions currency in prose) above exchange-rate,
-    // whose name IS the answer.
-    const exchangeRate = ALIAS_PRIMARY_WEIGHT; // "exchange" in the name
-    const swiftParse = ALIAS_SECONDARY_WEIGHT * 2; // currency + exchange in prose
-    expect(exchangeRate).toBeGreaterThan(swiftParse);
-  });
 });

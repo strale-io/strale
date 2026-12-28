@@ -1,0 +1,198 @@
+slug: security-identifier-lookup
+name: "Security Identifier Lookup (FIGI)"
+description: "Get the FIGI, composite FIGI and share class FIGI for an ISIN, CUSIP, SEDOL, ticker or FIGI. Identifiers only: no names or prices."
+search_tags:
+  - ISIN to FIGI
+  - CUSIP to FIGI
+  - SEDOL to FIGI
+  - ticker to FIGI
+  - FIGI lookup
+  - security identifier mapping
+  - share class FIGI
+  - OpenFIGI
+category: data-extraction
+cost_class: free_unlimited
+quota_window: none
+price_cents: 2
+avg_latency_ms: 500
+is_free_tier: false
+input_schema:
+  type: object
+  required: [id_type, identifier]
+  properties:
+    id_type:
+      type: string
+      enum: [isin, cusip, sedol, ticker, figi]
+      description: "What the identifier is. A figi can be a listing, composite or share class FIGI."
+    identifier:
+      type: string
+      description: "The identifier (e.g. US4592001014). Its check digit is verified first. Write a ticker's share class with a slash: BRK/B."
+    exchange_code:
+      type: string
+      description: "OpenFIGI's two-character exchange code (e.g. US, LN). A ticker needs this or mic_code; otherwise optional."
+    mic_code:
+      type: string
+      description: "Four-character ISO 10383 market code (e.g. XNYS, XLON), in place of exchange_code."
+    include_unlisted:
+      type: boolean
+      description: "Also match equities that are not listed. Default: false."
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 500
+      description: "Most FIGIs to return in each list. Default: 50. The totals count them all."
+output_schema:
+  type: object
+  example:
+    query:
+      id_type: isin
+      identifier: US4592001014
+      exchange_code: US
+      mic_code: null
+      include_unlisted: false
+    result: found
+    summary: "1 FIGI for ISIN US4592001014 on US, share class BBG001S5S399."
+    figi_level: null
+    share_class_figis: [BBG001S5S399]
+    composite_figis: [BBG000BLNNH6]
+    total_share_class_figis: 1
+    total_composite_figis: 1
+    total_figis: 1
+    returned: 1
+    truncated: false
+    figis:
+      - figi: BBG000BLNNH6
+        composite_figi: BBG000BLNNH6
+        share_class_figi: BBG001S5S399
+    coverage_note: "Only FIGI identifiers are returned: no security name, ticker, exchange or type. One security has a separate FIGI for each place it trades; the share class FIGI is the one they have in common. Check that the match is the security you mean."
+    attribution: "FIGI identifiers from OpenFIGI (openfigi.com). Strale is not affiliated with or endorsed by OpenFIGI or its operator."
+  properties:
+    query:
+      type: object
+      description: "What was looked up, after cleaning."
+    result:
+      type: string
+      enum: [found, not_found]
+      description: "not_found: OpenFIGI answered that it has no match. A source that does not answer is an error, never not_found."
+    summary:
+      type: string
+    figi_level:
+      type: [array, "null"]
+      items: { type: string, enum: [listing, composite, share_class] }
+      description: "For a figi input: which kind of FIGI it is. One FIGI can be both listing and composite. Null for other inputs."
+    share_class_figis:
+      type: array
+      items: { type: string }
+      description: "Distinct share class FIGIs. More than one means that more than one security matches. Empty for most bonds."
+    composite_figis:
+      type: array
+      items: { type: string }
+      description: "Distinct composite FIGIs. Each groups the listings of the security within one country."
+    total_share_class_figis: { type: integer }
+    total_composite_figis: { type: integer }
+    total_figis: { type: integer }
+    returned:
+      type: integer
+      description: "Entries in figis."
+    truncated:
+      type: boolean
+      description: "True when limit cut the figis list."
+    figis:
+      type: array
+      items:
+        type: object
+        properties:
+          figi: { type: string }
+          composite_figi: { type: [string, "null"] }
+          share_class_figi: { type: [string, "null"] }
+    coverage_note:
+      type: string
+    attribution:
+      type: string
+data_source: "OpenFIGI mapping API (openfigi.com)"
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+processes_personal_data: false
+geography: global
+gdpr_art_22_classification: data_lookup
+test_fixtures:
+  known_answer:
+    input:
+      id_type: isin
+      identifier: US4592001014
+      exchange_code: US
+    expected_fields:
+      - field: result
+        operator: equals
+        reliability: guaranteed
+        value: found
+      - field: figis.0.figi
+        operator: equals
+        reliability: guaranteed
+        value: BBG000BLNNH6
+      - field: share_class_figis.0
+        operator: equals
+        reliability: guaranteed
+        value: BBG001S5S399
+      - field: composite_figis.0
+        operator: equals
+        reliability: guaranteed
+        value: BBG000BLNNH6
+      - field: attribution
+        operator: not_null
+        reliability: guaranteed
+  health_check_input:
+    id_type: ticker
+    identifier: IBM
+    exchange_code: US
+output_field_reliability:
+  query: guaranteed
+  result: guaranteed
+  summary: guaranteed
+  figi_level: common
+  share_class_figis: guaranteed
+  composite_figis: guaranteed
+  total_share_class_figis: guaranteed
+  total_composite_figis: guaranteed
+  total_figis: guaranteed
+  returned: guaranteed
+  truncated: guaranteed
+  figis: guaranteed
+  coverage_note: guaranteed
+  attribution: guaranteed
+limitations:
+  - title: FIGI identifiers only
+    text: >-
+      The source's licence covers FIGI identifiers, so no name, ticker, exchange, type or price is returned, and no ISIN,
+      CUSIP or SEDOL that you did not send. The answer does not say which exchange each FIGI belongs to.
+    category: coverage
+    severity: warning
+    workaround: Set exchange_code or mic_code to get the FIGI for one market.
+  - title: A match is not proof of the right security
+    text: >-
+      A ticker can be reused, or shared by several securities on one exchange. The check digit catches most typing errors
+      in the other identifiers, not all.
+    category: accuracy
+    severity: warning
+    workaround: Look up an ISIN, CUSIP or SEDOL when you have one.
+  - title: Unlisted equities are left out unless you ask
+    text: >-
+      By default only listed equities match. An unknown exchange code gives no match and no warning from the source.
+    category: coverage
+    severity: info
+    workaround: Set include_unlisted to true, and check the code.
+  - title: Shared request limit
+    text: >-
+      OpenFIGI allows a fixed number of requests a minute without a key. When Strale's share is used, the call fails with
+      the seconds to wait and is not charged.
+    category: availability
+    severity: info
+    workaround: Retry after the wait the error gives.
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: preferred
+  acquisition_method: direct_api
+  upstream_vendor: OpenFIGI

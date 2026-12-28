@@ -1,0 +1,149 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "1467fd8347c89b809e6363ead06245195a3099e0"
+  },
+  "at": "2026-12-24T05:56:13.877Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/p197-block.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 7,
+    "numPassedTests": 7,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798091704451,
+    "success": true
+  },
+  "topic": "pause-swedish-bundles",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 7,
+    "numPassedTests": 7,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798091704451,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0197 against the real schema"
+            ],
+            "fullName": "block 0197 against the real schema takes the four bundles off both rails and touches nothing else, the lookup included",
+            "status": "passed",
+            "title": "takes the four bundles off both rails and touches nothing else, the lookup included",
+            "duration": 8376.07529,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0197 against the real schema"
+            ],
+            "fullName": "block 0197 against the real schema does not pause them again after a later block has put them back on sale",
+            "status": "passed",
+            "title": "does not pause them again after a later block has put them back on sale",
+            "duration": 4295.447538,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0197 against the real schema"
+            ],
+            "fullName": "block 0197 against the real schema leaves a bundle that is already off, with its own reason",
+            "status": "passed",
+            "title": "leaves a bundle that is already off, with its own reason",
+            "duration": 5285.290266,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0197 against the real schema"
+            ],
+            "fullName": "block 0197 against the real schema takes a bundle off that is on one rail only",
+            "status": "passed",
+            "title": "takes a bundle off that is on one rail only",
+            "duration": 5348.947538,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0197: what it covers"
+            ],
+            "fullName": "block 0197: what it covers is registered to run at startup, once",
+            "status": "passed",
+            "title": "is registered to run at startup, once",
+            "duration": 1.1563050000004296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0197: what it covers"
+            ],
+            "fullName": "block 0197: what it covers names exactly the bundles that start with the lookup and take the company name from it",
+            "status": "passed",
+            "title": "names exactly the bundles that start with the lookup and take the company name from it",
+            "duration": 5.92853599999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0197: what it covers"
+            ],
+            "fullName": "block 0197: what it covers writes a reason no automated sweep may undo, and leaves the lookup on sale",
+            "status": "passed",
+            "title": "writes a reason no automated sweep may undo, and leaves the lookup on sale",
+            "duration": 0.23574599999847123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798091712699,
+        "endTime": 1798091736017.9285,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/startup-migration-0197.pglite.test.ts"
+      }
+    ]
+  }
+}

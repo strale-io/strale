@@ -221,6 +221,27 @@ describe("who gets it", () => {
     expect(t.holders()).toEqual(["one@customer.test", "justbefore@customer.test"]);
   });
 
+  it("a date still ahead: everyone who has an account now, and a later sign-up needs a new test run and nobody gets it twice", async () => {
+    const ahead = "2027-01-01";
+    const t = await setup(people(2));
+    const call = api(t.deps);
+    const testThenSend = async () => {
+      await call({ action: "test", cutoff: ahead });
+      const code = codeIn(t.petter().at(-1)!);
+      expect((await call({ action: "send", cutoff: ahead, code })).http).toBe(202);
+      await vi.waitFor(() => expect(t.petter().at(-1)!.subject).toBe("The account notice: finished"));
+      await vi.waitFor(async () => expect((await call({ action: "check", cutoff: ahead })).http).toBe(200));
+      return code;
+    };
+    const old = await testThenSend();
+    expect(t.petter()[1]!.text).toContain("That date is still ahead.");
+    expect(t.holders()).toEqual(people(2));
+    await addUser("later@customer.test", "2026-12-31T18:00:00Z");
+    expect((await call({ action: "send", cutoff: ahead, code: old })).text).toContain("accounts_changed");
+    await testThenSend();
+    expect(t.holders()).toEqual([...people(2), "later@customer.test"]);
+  });
+
   it("skips someone who closes their account while the run is going on", async () => {
     const t = await setup(people(2));
     const mail = t.deps.mail;

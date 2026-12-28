@@ -73,35 +73,13 @@ describe("web3-assurance composer", () => {
     expect(sanctions?.appliesTo(stringCtx)).toBe(true);
   });
 
-  it("returns evidence map + verdict + reason_codes for an unrecognised wallet", async () => {
-    const composed = await compose({
-      target: "0x0000000000000000000000000000000000000001",
-      target_type: "wallet",
-      chain: "ethereum",
-    });
-    expect(composed.context.target).toBe("0x0000000000000000000000000000000000000001");
-    expect(composed.context.targetType).toBe("wallet");
-    expect(composed.context.mode).toBe("outbound");
-    expect(composed.evidence).toBeDefined();
-    expect(composed.results.length).toBeGreaterThan(0);
-
-    const verdict = computeVerdict(composed);
-    expect(["proceed", "review", "block", "insufficient_evidence"]).toContain(verdict.verdict);
-    expect(verdict.confidence).toBeGreaterThanOrEqual(0);
-    expect(verdict.confidence).toBeLessThanOrEqual(1);
-    expect(verdict.expires_at).toBeDefined();
-    expect(Array.isArray(verdict.reason_codes)).toBe(true);
-    for (const code of verdict.reason_codes) {
-      expect(code).toMatch(/^[A-Z][A-Z0-9_]*$/);
-    }
-  }, 30000);
-
   it("flags Tornado Cash addresses as known mixer (graded, not blocked)", async () => {
     const composed = await compose({
       target: "0x8589427373d6d84e98730d7795d8f6f8731fda16",
       target_type: "wallet",
       chain: "ethereum",
     });
+    expect(composed.context.mode).toBe("outbound");
     const mixer = composed.evidence["mixer-graded"];
     expect(mixer).toBeDefined();
     expect(mixer?.is_known_mixer).toBe(true);
@@ -111,6 +89,9 @@ describe("web3-assurance composer", () => {
     const verdict = computeVerdict(composed);
     expect(verdict.reason_codes).toContain("MIXER_DELISTED_ELEVATED");
     expect(verdict.verdict).toBe("review");
+    for (const code of verdict.reason_codes) {
+      expect(code).toMatch(/^[A-Z][A-Z0-9_]*$/);
+    }
   }, 30000);
 
   it("flags the KelpDAO 1-of-1 DVN configuration as bridge:single_point_of_failure (BLOCK)", async () => {

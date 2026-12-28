@@ -1,6 +1,6 @@
 import { COUNTRIES, resolveCountryAlpha2 } from "../../capabilities/lib/iso-3166.js";
 import { validVat } from "../../capabilities/lib/entity-identifier.js";
-import { TAX_FORMATS } from "../tax-id-formats.js";
+import { TAX_FORMATS, withVatPrefix } from "../tax-id-formats.js";
 import { getRoute } from "../company-status/routing.js";
 
 export class InvoiceCheckError extends Error {
@@ -42,7 +42,7 @@ export function parseInvoiceInput(input: Record<string, unknown>) {
   if (!format) invalid("country", "supported by tax-id-validate");
   const national = country === "FI" ? taxId.replace(/-/g, "") : taxId;
   const isEu = COUNTRIES.some(c => c.alpha_2 === country && c.eu_member);
-  const full = format.pattern.test(taxId) && (!isEu || prefixCountry) ? taxId : `${country === "GR" ? "EL" : country}${national}`;
+  const full = format.pattern.test(taxId) && (!isEu || prefixCountry) ? taxId : withVatPrefix(country, national) ?? national;
   if (!format.pattern.test(full)) invalid("tax_id", `in the ${country} format accepted by tax-id-validate`);
   const euVat = validVat(full) && !full.startsWith("XI");
   if (isEu && !euVat) invalid("tax_id", "a correctly formatted EU VAT number");

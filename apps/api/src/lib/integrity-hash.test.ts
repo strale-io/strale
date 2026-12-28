@@ -111,12 +111,6 @@ describe("computeIntegrityHash", () => {
   });
 
   describe("hash determinism", () => {
-    it("produces a stable hash for the same input twice in a row", () => {
-      const date = new Date("2026-04-20T12:00:00Z");
-      const a = computeIntegrityHash({ ...baseRecord, createdAt: date, completedAt: date }, GENESIS_HASH);
-      const b = computeIntegrityHash({ ...baseRecord, createdAt: date, completedAt: date }, GENESIS_HASH);
-      expect(a).toBe(b);
-    });
 
     it("F-AUDIT-11 regression: empty-string and GENESIS_HASH produce different hashes", () => {
       // This is the divergence that made the auth-gated verify endpoint

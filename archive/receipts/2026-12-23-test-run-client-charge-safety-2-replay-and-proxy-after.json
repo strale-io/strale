@@ -1,0 +1,98 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "c7e8b151c1b67e232211480bf8e455787c0a753d"
+  },
+  "at": "2026-12-23T19:38:39.697Z",
+  "inputs": {
+    "source": "node --test, tsx --test, mocha, vitest and pytest on named files"
+  },
+  "summary": {
+    "numTotalTests": 490,
+    "numPassedTests": 464,
+    "numFailedTests": 0,
+    "numPendingTests": 26,
+    "note": "The same tests and the other test files of the changed packages. The skipped ones make a real call and need an API key."
+  },
+  "topic": "client-charge-safety-2-replay-and-proxy-after",
+  "raw": {
+    "numTotalTests": 490,
+    "numPassedTests": 464,
+    "numFailedTests": 0,
+    "numPendingTests": 26,
+    "note": "The same tests and the other test files of the changed packages. The skipped ones make a real call and need an API key.",
+    "packages": {
+      "packages/zapier-strale": {
+        "numTotalTests": 71,
+        "numPassedTests": 71,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/n8n-nodes-strale": {
+        "numTotalTests": 51,
+        "numPassedTests": 51,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/cli": {
+        "numTotalTests": 44,
+        "numPassedTests": 44,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/ai-sdk-strale": {
+        "numTotalTests": 33,
+        "numPassedTests": 33,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/langchain": {
+        "numTotalTests": 7,
+        "numPassedTests": 7,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/langchain-strale (langchain-core 1.0.0, requests 2.28.0, urllib3 1.26.0)": {
+        "numTotalTests": 90,
+        "numPassedTests": 81,
+        "numFailedTests": 0,
+        "numPendingTests": 9,
+        "failed": []
+      },
+      "packages/langchain-strale (newest langchain-core 1.x, requests 2.34.2, urllib3 2.8.1)": {
+        "numTotalTests": 90,
+        "numPassedTests": 81,
+        "numFailedTests": 0,
+        "numPendingTests": 9,
+        "failed": []
+      },
+      "packages/crewai-strale (requests 2.34.2, urllib3 2.8.1)": {
+        "numTotalTests": 50,
+        "numPassedTests": 42,
+        "numFailedTests": 0,
+        "numPendingTests": 8,
+        "failed": []
+      },
+      "packages/mcp-server (charge-safety.test.mjs, which compares the shared file)": {
+        "numTotalTests": 52,
+        "numPassedTests": 52,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "apps/api (idempotency.test.ts, which ties the shared answer to the server's own)": {
+        "numTotalTests": 2,
+        "numPassedTests": 2,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      }
+    }
+  }
+}

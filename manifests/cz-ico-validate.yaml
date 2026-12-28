@@ -25,7 +25,10 @@ output_schema:
     input:
       type: string
     normalized:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the input is not in the expected format.
     is_valid:
       type: boolean
     checksum_algorithm:

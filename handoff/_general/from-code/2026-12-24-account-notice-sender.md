@@ -1,4 +1,4 @@
-Intent: have the email about the monthly limit on free calls ready to send, so that it can be out by 1 January 2027. Nothing has been sent. Petter has approved neither the text nor the sending.
+Intent: have the email about two price changes ready to send, so that it is out before they start on 1 January 2027: the monthly limit on free calls and the price of `officer-pep-screen`. The founder confirms the start date before the merge. Nothing has been sent. Petter has approved neither the text nor the sending.
 
 Branch `claude/pricing-notice-sender`. Steps for Petter, limits and recovery: `docs/operations/account-notice.md`.
 
@@ -23,4 +23,4 @@ Branch `claude/pricing-notice-sender`. Steps for Petter, limits and recovery: `d
 
 Commit the sent text, delete the secret, and remove the workflow, the script, the route and `lib/account-notice.ts`. Keep the table: it is the proof.
 
-Tests: `archive/receipts/2026-12-24-test-run-account-notice-round-3.json` and `archive/receipts/2026-12-24-test-run-account-notice-workflow-round-3b.json`.
+Tests: `archive/receipts/2026-12-28-test-run-account-notice-start-1-january.json`.

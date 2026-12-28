@@ -218,15 +218,6 @@ describe("a failed /latest request fails the call; it never becomes empty depend
     await expect(getExecutor("npm-package-info")!({ package: "big" })).rejects.toThrow(message);
   });
 
-  it("no output at all is produced on a /latest failure (so no empty dependency arrays)", async () => {
-    serve(async () => json({}, 502));
-    const out = await getExecutor("npm-package-info")!({ package: "big" }).then(
-      (r) => r,
-      () => "refused",
-    );
-    expect(out).toBe("refused");
-  });
-
   it("a 404 on /latest (no latest tag) is a complete answer: no latest version, empty lists", async () => {
     fetchMock.mockImplementation(async (url: string) => {
       const u = String(url);

@@ -155,13 +155,15 @@ const toc = [
       <table class="table">
         <thead><tr><th scope="col"><code>result.status</code></th><th scope="col">Meaning</th><th scope="col">Charge</th></tr></thead>
         <tbody>
-          <tr><th scope="row"><code>completed</code></th><td>Every step returned a result.</td><td>Charged in full.</td></tr>
-          <tr><th scope="row"><code>partial</code></th><td>Some steps returned results and some failed. <code>result.errors</code> lists the failures.</td><td>Charged in full.</td></tr>
+          <tr><th scope="row"><code>completed</code></th><td>Every step that ran returned a result.</td><td>Charged in full.</td></tr>
+          <tr><th scope="row"><code>partial</code></th><td>Some steps returned results. Others failed, or were not run because an earlier step left out part of what they need. <code>result.errors</code> lists both.</td><td>Charged in full.</td></tr>
           <tr><th scope="row"><code>failed</code></th><td>Every step failed.</td><td>Refunded.</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="t-body">Results are in <code>result.steps</code>, keyed by tool. If a step finds that the check cannot continue, <code>result.gated</code> says which step stopped it and why, and the call is not charged.</p>
+    <p class="t-body">With a key, <code>POST {API_BASE}/v1/do</code> also runs a bundled check when <code>capability_slug</code> is its exact slug. It needs an <code>Idempotency-Key</code> with a new value for each run; without one nothing runs. The price, limits and refunds are the same, and one <code>Idempotency-Key</code> covers both endpoints. There, <code>result.output</code> holds the status and steps, and a check that fails in every step is an <code>execution_failed</code> error. Words in <code>task</code> never pick a bundled check.</p>
+    <p class="t-body">The call answers when every step is done, which can take longer than a single tool; <code>timeout_seconds</code> does not shorten it. If your client stops waiting first, the check still runs and is charged if it succeeds. Send an <code>Idempotency-Key</code>, and repeat the call with the same key to collect the result without a second charge.</p>
+    <p class="t-body">Results are in <code>result.steps</code>, keyed by tool. If a step finds that the check cannot continue, <code>result.gated</code> says which step stopped it and why, and the call is not charged. A bundled check is also not charged when no check returned a result about what you sent, whatever its status.</p>
   </section>
 
   <section id="next" aria-labelledby="next-title">

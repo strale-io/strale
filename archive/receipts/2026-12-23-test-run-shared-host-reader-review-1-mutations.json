@@ -1,0 +1,27 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "da6e8dcd2161143c69c415d48bcf1b724b01f96e"
+  },
+  "at": "2026-12-23T19:20:57.585Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/c2/mut.json"
+  },
+  "summary": {
+    "mutations": 12,
+    "caught": 12,
+    "survived": 0
+  },
+  "topic": "shared-host-reader-review-1-mutations",
+  "raw": {
+    "mutations": 12,
+    "caught": 12,
+    "survived": 0,
+    "test_files": [
+      "host-tools.input-forms.test.ts",
+      "target-input.test.ts",
+      "raw-socket-rebinding.test.ts"
+    ]
+  }
+}

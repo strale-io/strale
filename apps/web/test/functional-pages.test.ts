@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   ActiveKey,
+  DEFAULT_SUGGESTED_CENTS,
   RequestGate,
   autoTopUpRequest,
   autoTopUpSummary,
@@ -22,7 +23,7 @@ import {
   validateAmount,
 } from "../src/lib/wallet.ts";
 import { REGULATORY_CHECKLIST, isAiActRow, recordUsesAi, auditOutcome, removalNotice, auditRequestUrl, entityPath, formatPeriod, parseAuditLocation, safeHttpUrl } from "../src/lib/audit-record.ts";
-import { MAX_TOPUP_CENTS, MIN_TOPUP_CENTS, TRIAL_CREDITS_CENTS } from "../src/lib/code-facts.ts";
+import { AUTO_TOPUP_MAX_AMOUNT_CENTS, MAX_TOPUP_CENTS, MIN_TOPUP_CENTS, SUGGESTED_TOPUP_CENTS, TOPUP_BONUS_TIERS, TRIAL_CREDITS_CENTS } from "../src/lib/code-facts.ts";
 import { product } from "../src/lib/load-preview.ts";
 
 const repo = resolve(import.meta.dirname, "../../..");
@@ -82,6 +83,9 @@ test("amount errors match the old page and the API's bounds", () => {
   assert.equal(validateAmount(MIN_TOPUP_CENTS - 1, { ...opts, custom: true, raw: "9.99" }), `Minimum top-up is ${centsToEur(MIN_TOPUP_CENTS)}.`);
   assert.equal(validateAmount(MAX_TOPUP_CENTS + 1, { ...opts, custom: true, raw: "10000.01" }), `Maximum top-up is ${centsToEur(MAX_TOPUP_CENTS)}.`);
   assert.equal(validateAmount(MAX_TOPUP_CENTS, { ...opts, custom: true, raw: "10000" }), "");
+  const auto = { ...opts, custom: true, autoMax: AUTO_TOPUP_MAX_AMOUNT_CENTS };
+  assert.equal(validateAmount(100_000, { ...auto, raw: "1000" }), "");
+  assert.equal(validateAmount(100_001, { ...auto, raw: "1000.01" }), "Automatic top-up is limited to €1000.00 at a time. Choose a lower amount, or untick it to pay once.");
 });
 
 test("top-up bounds and the trial credit are read from the API source", () => {
@@ -90,6 +94,13 @@ test("top-up bounds and the trial credit are read from the API source", () => {
   const trial = readFileSync(resolve(repo, "apps/api/src/lib/trial-eligibility.ts"), "utf8");
   assert.match(trial, new RegExp(`TRIAL_CREDITS_CENTS = ${TRIAL_CREDITS_CENTS};`));
   assert.ok(MIN_TOPUP_CENTS < MAX_TOPUP_CENTS);
+});
+
+test("the suggested amounts are the API's list, with €25 selected first", () => {
+  assert.deepEqual(SUGGESTED_TOPUP_CENTS, [1000, 2500, 5000, 10_000, 25_000, 50_000]);
+  assert.equal(DEFAULT_SUGGESTED_CENTS, 2500);
+  for (const cents of SUGGESTED_TOPUP_CENTS) assert.equal(validateAmount(cents, { custom: false, raw: "", min: MIN_TOPUP_CENTS, max: MAX_TOPUP_CENTS }), "");
+  assert.deepEqual(SUGGESTED_TOPUP_CENTS.map((cents) => bonusFor(cents, TOPUP_BONUS_TIERS)), [0, 0, 0, 1000, 2500, 7500]);
 });
 
 test("errors prefer the API's message, then its code", () => {
@@ -158,7 +169,8 @@ test("the audit answer decides which state the page shows", () => {
   assert.equal((auditOutcome(200, { audit, content_redacted: "yes" }) as { removal: unknown }).removal, null, "only a literal true shows the notice");
   assert.equal(auditOutcome(202, { status: "pending" }).kind, "pending");
   assert.deepEqual(auditOutcome(410, { message: "This audit URL was issued under a pre-F-A-006 format" }), { kind: "expired" }, "the API's message is not carried to the page");
-  for (const status of [400, 401, 403, 429, 500, 503]) assert.equal(auditOutcome(status, { message: "x" }).kind, "unavailable", `${status} is "could not be loaded", not "not found"`);
+  assert.deepEqual(auditOutcome(429, { message: "x" }), { kind: "rate_limited" }, "a full request limit says nothing about the link");
+  for (const status of [400, 401, 403, 500, 503]) assert.equal(auditOutcome(status, { message: "x" }).kind, "unavailable", `${status} is "could not be loaded", not "not found"`);
   assert.equal(auditOutcome(404, null).kind, "not_found");
   assert.equal(auditOutcome(200, { audit: { steps: [] } }).kind, "not_found", "a record with no steps cannot be drawn");
   assert.equal(entityPath({ type: "capability", entity_slug: "vat-validate" }), "/tools/vat-validate");
@@ -295,7 +307,9 @@ test("the record page shows the real execution status, not a fixed Completed", a
   const { resultLabel } = await import("../src/lib/audit-record.ts");
   const { metaDescription } = await import("../src/lib/format.ts");
   assert.deepEqual(resultLabel(true, "completed"), { text: "Completed", ok: true });
-  assert.deepEqual(resultLabel(false, "completed"), { text: "All steps completed", ok: true });
+  assert.deepEqual(resultLabel(false, "completed", { steps_recorded: 3, steps_completed: 3 }), { text: "All steps completed", ok: true });
+  assert.deepEqual(resultLabel(false, "completed", { steps_recorded: 3, steps_completed: 2 }), { text: "Partly completed: 2 of 3 steps", ok: false });
+  assert.deepEqual(resultLabel(false, "completed", { steps_recorded: null, steps_completed: null }), { text: "Step results not available", ok: false });
   assert.deepEqual(resultLabel(true, "failed"), { text: "Failed", ok: false });
   assert.equal(resultLabel(true, null).ok, false, "no status recorded claims nothing");
   const page = readFileSync(resolve(repo, "apps/web/src/scripts/audit.ts"), "utf8");

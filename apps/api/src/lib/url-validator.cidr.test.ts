@@ -26,6 +26,9 @@ describe("isBlockedIp — CIDR table", () => {
     ["64:ff9b::a00:1"], ["64:ff9b::1:0:0:1"], ["64:ff9b:2::1"],
     // IPv4-translated ::ffff:0:0:0/96 (SIIT), which the prefix version blocked
     ["::ffff:0:7f00:1"], ["::ffff:0:127.0.0.1"], ["::ffff:0:0:1"], ["2002:a00:1::"], ["2001:db8::1"], ["ff02::1"],
+    // range boundaries and mapped private forms
+    ["172.16.0.1"], ["192.168.1.1"], ["fc00::1"], ["0.0.0.0"], ["100.64.0.0"], ["100.127.255.254"],
+    ["::ffff:10.0.0.1"], ["::ffff:192.168.1.1"], ["::ffff:172.16.0.1"],
   ])("blocks %s", (addr) => {
     expect(isBlockedIp(addr)).toBe(true);
   });
@@ -33,7 +36,7 @@ describe("isBlockedIp — CIDR table", () => {
   it.each([
     ["8.8.8.8"], ["1.1.1.1"], ["172.32.0.1"], ["100.128.0.1"], ["192.0.3.1"],
     ["2606:4700::1111"], ["2001:4860:4860::8888"], ["2a00:1450:4001::200e"],
-    ["::ffff:8.8.8.8"],
+    ["::ffff:8.8.8.8"], ["172.15.0.1"], ["100.63.255.254"],
   ])("allows public %s", (addr) => {
     expect(isBlockedIp(addr)).toBe(false);
   });

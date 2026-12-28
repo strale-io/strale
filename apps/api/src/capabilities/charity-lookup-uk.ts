@@ -66,7 +66,7 @@ async function searchByName(name: string) {
           charities: results.slice(0, 5).map((c: any) => ({
             name: c.name ?? c.charity_name,
             charity_number: (c.charityNumber ?? c.charity_number ?? c.id ?? "").toString().replace("GB-CHC-", ""),
-            status: c.active === false ? "removed" : "registered",
+            status: registrationStatus(c),
           })),
         },
         provenance: { source: "findthatcharity.uk", fetched_at: new Date().toISOString() },
@@ -81,6 +81,13 @@ async function searchByName(name: string) {
   );
 }
 
+/** "registered" and "removed" only when the source says so; "unknown" when it does not. */
+function registrationStatus(c: { active?: unknown; dateRemoved?: unknown }): "registered" | "removed" | "unknown" {
+  if (c.active === true) return "registered";
+  if (c.active === false || c.dateRemoved) return "removed";
+  return "unknown";
+}
+
 function formatCharity(data: Record<string, unknown>) {
   const d = data as any;
   return {
@@ -88,7 +95,7 @@ function formatCharity(data: Record<string, unknown>) {
       charity_name: d.name ?? null,
       charity_number: (d.charityNumber ?? d.id ?? "").toString().replace("GB-CHC-", ""),
       company_number: d.companyNumber ?? null,
-      status: d.active === false ? "removed" : "registered",
+      status: registrationStatus(d),
       date_of_registration: d.dateRegistered ?? null,
       date_of_removal: d.dateRemoved ?? null,
       description: d.description ?? null,

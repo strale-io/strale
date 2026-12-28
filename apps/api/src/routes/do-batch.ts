@@ -17,11 +17,14 @@ import { authMiddleware } from "../lib/middleware.js";
 import { consumeKeyUnits } from "../lib/rate-limit.js";
 import { isReplayable } from "../lib/idempotency-fingerprint.js";
 import * as walletService from "../lib/wallet-service.js";
+import { accountCapError, limitRefusal } from "../lib/account-spend-limit.js";
 import type { AppEnv } from "../types.js";
 import {
   BATCH_ITEMS_PER_MINUTE,
   BATCH_MAX_ITEMS,
   BATCH_MAX_TOTAL_CENTS,
+  BATCH_TIME_BUDGET_MS,
+  batchLimits,
   computeBatchFingerprint,
   loadBatchResults,
   reserveBatch,
@@ -30,12 +33,10 @@ import {
   validateBatchItem,
   type BatchItemResult,
 } from "../lib/do/batch.js";
+import { DO_MAX_TIMEOUT_SECONDS, doTimeoutSeconds } from "../lib/do/timeout.js";
 import { setCreditsHeaders } from "../lib/do/dispatch.js";
 import type { CapabilityInfo } from "../lib/do/types.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
-
-const MAX_TIMEOUT_SECONDS = 60;
-const DEFAULT_TIMEOUT_SECONDS = 30;
 
 export const doBatchRoute = new Hono<AppEnv>();
 
@@ -126,7 +127,7 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
       (typeof body.timeout_seconds !== "number" || !Number.isFinite(body.timeout_seconds) || body.timeout_seconds <= 0)) {
     return c.json(apiError("invalid_request", "'timeout_seconds' must be a positive finite number.", { fix: "Send 'timeout_seconds' as a positive number of seconds per item (maximum 60)." }), 400);
   }
-  const itemTimeoutMs = Math.min(Math.max(5, body.timeout_seconds ?? DEFAULT_TIMEOUT_SECONDS), MAX_TIMEOUT_SECONDS) * 1000;
+  const itemTimeoutMs = doTimeoutSeconds(body.timeout_seconds, slug) * 1000;
   const dryRun = body.dry_run === true;
 
   const idempotencyKey = c.req.header("Idempotency-Key") || null;
@@ -155,6 +156,19 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
   }
   if (shouldExecuteAsync(capability.avgLatencyMs)) {
     return c.json(apiError("invalid_request", `'${slug}' runs asynchronously and cannot be batched yet.`, { fix: "Call this tool one input at a time with POST /v1/do and poll each transaction." }), 400);
+  }
+
+  // A tool with limits of its own: say what fits before anything is held.
+  const { maxItems, minStartMs } = batchLimits(capability.slug, itemTimeoutMs);
+  if (maxItems === 0) {
+    return c.json(apiError("invalid_request", `One '${slug}' needs at least ${minStartMs / 1000} seconds; nothing was run or charged.`, {
+      fix: `Send 'timeout_seconds' ${doTimeoutSeconds(undefined, slug)} to ${DO_MAX_TIMEOUT_SECONDS}, or leave it out.`,
+    }), 400);
+  }
+  if (objectInputs.length > maxItems) {
+    return c.json(apiError("invalid_request",
+      `A batch of '${slug}' takes at most ${maxItems} inputs at ${itemTimeoutMs / 1000} seconds each: more might not finish in the batch's ${BATCH_TIME_BUDGET_MS / 1000} seconds. Nothing was run or charged.`,
+      { fix: `Split the inputs into batches of at most ${maxItems} and send them one after another.`, max_items: maxItems }), 400);
   }
 
   const quoted = capability.priceCents * objectInputs.length;
@@ -247,15 +261,13 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
         "This Idempotency-Key was already used for a single call. Use a new key for the batch.",
         { conflicting_transaction_id: reserved.transactionId }), 409);
     case "key_policy":
-      return c.json(reserved.error, reserved.error.error_code === "unauthorized" ? 401 : 429);
+      return limitRefusal(c, reserved.error);
     case "insufficient_balance":
       return c.json(apiError("insufficient_balance",
         `Your wallet has €${(reserved.balance / 100).toFixed(2)} available but this batch is quoted at €${(reserved.required / 100).toFixed(2)}.`,
         { wallet_balance_cents: reserved.balance, required_cents: reserved.required, topup_url: "/v1/wallet/topup" }), 402);
     case "spend_cap_exceeded":
-      return c.json(apiError("spend_cap_exceeded",
-        `Hourly spend limit (€${(reserved.limit / 100).toFixed(2)}) would be exceeded. Spent: €${(reserved.spent / 100).toFixed(2)}, requested: €${(reserved.required / 100).toFixed(2)}.`,
-        { spent_cents: reserved.spent, requested_cents: reserved.required, limit_cents: reserved.limit }), 429);
+      return limitRefusal(c, accountCapError(reserved.spent, reserved.required, reserved.limit));
   }
 
   // ── 9. Run, settle per item, answer in input order ─────────────────────

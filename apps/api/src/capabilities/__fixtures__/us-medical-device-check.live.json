@@ -1,0 +1,378 @@
+{
+  "_note": "Recorded from api.fda.gov on 2026-12-23. The names, phone numbers and e-mail addresses of the contact person, US agent and official correspondent are replaced with invented ones.",
+  "clearances": {
+    "meta": {
+      "disclaimer": "Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.",
+      "terms": "https://open.fda.gov/terms/",
+      "license": "https://open.fda.gov/license/",
+      "last_updated": "2026-12-14",
+      "results": {
+        "skip": 0,
+        "limit": 3,
+        "total": 4
+      }
+    },
+    "results": [
+      {
+        "third_party_flag": "N",
+        "city": "San Diego",
+        "advisory_committee_description": "Clinical Chemistry",
+        "address_1": "6340 Sequence Dr.",
+        "address_2": "",
+        "statement_or_summary": "Summary",
+        "product_code": "SBH",
+        "openfda": {
+          "registration_number": [
+            "3013435121",
+            "2029015",
+            "3027503105",
+            "3017425868",
+            "3004753838",
+            "3037326582",
+            "3011536730",
+            "3004111573"
+          ],
+          "fei_number": [
+            "3013435121",
+            "1000160458",
+            "3027503105",
+            "3017425868",
+            "3004753838",
+            "3037326582",
+            "3011536730",
+            "3004111573"
+          ],
+          "device_name": "Integrated Continuous Glucose Monitor For Non-Intensive Glucose Management, Over-The-Counter",
+          "medical_specialty_description": "Clinical Chemistry",
+          "regulation_number": "862.1355",
+          "device_class": "2"
+        },
+        "zip_code": "92121",
+        "applicant": "Dexcom, Inc.",
+        "decision_date": "2026-08-11",
+        "decision_code": "SESE",
+        "country_code": "US",
+        "device_name": "Stelo Glucose Biosensor System",
+        "advisory_committee": "CH",
+        "contact": "Contact Person",
+        "expedited_review_flag": "",
+        "k_number": "K262472",
+        "state": "CA",
+        "date_received": "2026-07-17",
+        "review_advisory_committee": "SU",
+        "postal_code": "92121",
+        "decision_description": "Substantially Equivalent",
+        "clearance_type": "Special"
+      },
+      {
+        "third_party_flag": "N",
+        "city": "San Diego",
+        "advisory_committee_description": "Clinical Chemistry",
+        "address_1": "6340 Sequence Dr.",
+        "address_2": "",
+        "statement_or_summary": "Summary",
+        "product_code": "SBH",
+        "openfda": {
+          "registration_number": [
+            "3013435121",
+            "2029015",
+            "3027503105",
+            "3017425868",
+            "3004753838",
+            "3037326582",
+            "3011536730",
+            "3004111573"
+          ],
+          "fei_number": [
+            "3013435121",
+            "1000160458",
+            "3027503105",
+            "3017425868",
+            "3004753838",
+            "3037326582",
+            "3011536730",
+            "3004111573"
+          ],
+          "device_name": "Integrated Continuous Glucose Monitor For Non-Intensive Glucose Management, Over-The-Counter",
+          "medical_specialty_description": "Clinical Chemistry",
+          "regulation_number": "862.1355",
+          "device_class": "2"
+        },
+        "zip_code": "92121",
+        "applicant": "Dexcom, Inc.",
+        "decision_date": "2026-06-12",
+        "decision_code": "SESE",
+        "country_code": "US",
+        "device_name": "Stelo Glucose Biosensor System",
+        "advisory_committee": "CH",
+        "contact": "Contact Person",
+        "expedited_review_flag": "",
+        "k_number": "K260935",
+        "state": "CA",
+        "date_received": "2026-03-20",
+        "review_advisory_committee": "CH",
+        "postal_code": "92121",
+        "decision_description": "Substantially Equivalent",
+        "clearance_type": "Traditional"
+      },
+      {
+        "third_party_flag": "N",
+        "city": "San Diego",
+        "advisory_committee_description": "Clinical Chemistry",
+        "address_1": "6340 Sequence Dr.",
+        "address_2": "",
+        "statement_or_summary": "Summary",
+        "product_code": "SAF",
+        "openfda": {
+          "registration_number": [
+            "3013435121",
+            "2954323",
+            "2029015",
+            "3010220595",
+            "9710492",
+            "3027503105",
+            "3009888344",
+            "3017425868",
+            "3009901017",
+            "3041000794",
+            "3004753838",
+            "3038285067",
+            "3037326582",
+            "3011536730",
+            "3004111573",
+            "3019807891",
+            "3006371704"
+          ],
+          "fei_number": [
+            "3013435121",
+            "3010220595",
+            "1000160458",
+            "3002803444",
+            "3027503105",
+            "3009888344",
+            "3017425868",
+            "3009901017",
+            "3041000794",
+            "3004753838",
+            "3038285067",
+            "3037326582",
+            "3011536730",
+            "3004111573",
+            "3003500908",
+            "3019807891",
+            "3006371704"
+          ],
+          "device_name": "Integrated Continuous Glucose Monitor For Non-Intensive Glucose Monitoring, Over-The-Counter",
+          "medical_specialty_description": "Clinical Chemistry",
+          "regulation_number": "862.1355",
+          "device_class": "2"
+        },
+        "zip_code": "92121",
+        "applicant": "Dexcom, Inc.",
+        "decision_date": "2026-05-21",
+        "decision_code": "SESE",
+        "country_code": "US",
+        "device_name": "Stelo Glucose Biosensor System",
+        "advisory_committee": "CH",
+        "contact": "Contact Person",
+        "expedited_review_flag": "",
+        "k_number": "K261359",
+        "state": "CA",
+        "date_received": "2026-04-24",
+        "review_advisory_committee": "SU",
+        "postal_code": "92121",
+        "decision_description": "Substantially Equivalent",
+        "clearance_type": "Special"
+      }
+    ]
+  },
+  "listings": {
+    "meta": {
+      "disclaimer": "Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.",
+      "terms": "https://open.fda.gov/terms/",
+      "license": "https://open.fda.gov/license/",
+      "last_updated": "2026-12-14",
+      "results": {
+        "skip": 0,
+        "limit": 2,
+        "total": 10
+      }
+    },
+    "results": [
+      {
+        "proprietary_name": [
+          "Stelo"
+        ],
+        "establishment_type": [
+          "Manufacture Medical Device"
+        ],
+        "registration": {
+          "registration_number": "3027503105",
+          "fei_number": "3027503105",
+          "status_code": "1",
+          "initial_importer_flag": "N",
+          "reg_expiry_date_year": "2027",
+          "name": "Dexcom (Malaysia) Sdn. Bhd.",
+          "address_line_1": "PMT 818, Persiaran Cassia Selatan 3",
+          "address_line_2": "Taman Perindustrian Batu Kawan",
+          "city": "Bandar Cassia Pulau Pinang",
+          "state_code": "",
+          "iso_country_code": "MY",
+          "zip_code": "",
+          "postal_code": "14110",
+          "us_agent": {
+            "name": "Agent Person",
+            "business_name": "DEXCOM, INC.",
+            "bus_phone_area_code": "555",
+            "bus_phone_num": "0100200",
+            "bus_phone_extn": "",
+            "fax_area_code": "",
+            "fax_num": "",
+            "email_address": "agent@example.com",
+            "address_line_1": "6340 Sequence Drive",
+            "address_line_2": "--",
+            "city": "San Diego",
+            "state_code": "CA",
+            "iso_country_code": "US",
+            "zip_code": "92121",
+            "postal_code": ""
+          },
+          "owner_operator": {
+            "firm_name": "DEXCOM, INC.",
+            "owner_operator_number": "9071756",
+            "official_correspondent": {
+              "first_name": "Correspondent",
+              "middle_initial": "",
+              "last_name": "Person",
+              "subaccount_company_name": "",
+              "phone_number": "1-555-0100200-x"
+            },
+            "contact_address": {
+              "address_1": "6340 Sequence Drive",
+              "address_2": "--",
+              "city": "San Diego",
+              "state_code": "CA",
+              "state_province": "",
+              "iso_country_code": "US",
+              "postal_code": "92121"
+            }
+          }
+        },
+        "pma_number": "",
+        "k_number": "K261359",
+        "products": [
+          {
+            "product_code": "SAF",
+            "created_date": "2026-08-10",
+            "owner_operator_number": "9071756",
+            "exempt": "",
+            "openfda": {
+              "k_number": [
+                "K261359"
+              ],
+              "device_name": "Integrated Continuous Glucose Monitor For Non-Intensive Glucose Monitoring, Over-The-Counter",
+              "medical_specialty_description": "Clinical Chemistry",
+              "regulation_number": "862.1355",
+              "device_class": "2"
+            }
+          },
+          {
+            "product_code": "KGX",
+            "created_date": "2026-08-10",
+            "owner_operator_number": "9071756",
+            "exempt": "",
+            "openfda": {
+              "device_name": "Tape And Bandage, Adhesive",
+              "medical_specialty_description": "General Hospital",
+              "regulation_number": "880.5240",
+              "device_class": "1"
+            }
+          }
+        ]
+      },
+      {
+        "proprietary_name": [
+          "Stelo"
+        ],
+        "establishment_type": [
+          "Manufacture Medical Device"
+        ],
+        "registration": {
+          "registration_number": "3017425868",
+          "fei_number": "3017425868",
+          "status_code": "1",
+          "initial_importer_flag": "Y",
+          "reg_expiry_date_year": "2027",
+          "name": "Dexcom, Inc.",
+          "address_line_1": "8046 East Ray Road",
+          "address_line_2": "",
+          "city": "Mesa",
+          "state_code": "AZ",
+          "iso_country_code": "US",
+          "zip_code": "85212",
+          "postal_code": "",
+          "us_agent": {
+            "name": "Agent Person",
+            "email_address": "agent@example.com",
+            "bus_phone_area_code": "555",
+            "bus_phone_num": "0100200"
+          },
+          "owner_operator": {
+            "firm_name": "DEXCOM, INC.",
+            "owner_operator_number": "9071756",
+            "official_correspondent": {
+              "first_name": "Correspondent",
+              "middle_initial": "",
+              "last_name": "Person",
+              "subaccount_company_name": "",
+              "phone_number": "1-555-0100200-x"
+            },
+            "contact_address": {
+              "address_1": "6340 Sequence Drive",
+              "address_2": "--",
+              "city": "San Diego",
+              "state_code": "CA",
+              "state_province": "",
+              "iso_country_code": "US",
+              "postal_code": "92121"
+            }
+          }
+        },
+        "pma_number": "",
+        "k_number": "K261359",
+        "products": [
+          {
+            "product_code": "SAF",
+            "created_date": "2026-08-10",
+            "owner_operator_number": "9071756",
+            "exempt": "",
+            "openfda": {
+              "device_name": "Integrated Continuous Glucose Monitor For Non-Intensive Glucose Monitoring, Over-The-Counter",
+              "medical_specialty_description": "Clinical Chemistry",
+              "regulation_number": "862.1355",
+              "device_class": "2"
+            }
+          },
+          {
+            "product_code": "KGX",
+            "created_date": "2026-08-10",
+            "owner_operator_number": "9071756",
+            "exempt": "",
+            "openfda": {
+              "device_name": "Tape And Bandage, Adhesive",
+              "medical_specialty_description": "General Hospital",
+              "regulation_number": "880.5240",
+              "device_class": "1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "not_found": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "No matches found!"
+    }
+  }
+}

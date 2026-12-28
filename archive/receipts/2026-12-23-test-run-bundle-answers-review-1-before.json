@@ -1,0 +1,2549 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "18277fc805a98682c8caf2391962a8a3af2a42e1"
+  },
+  "at": "2026-12-23T20:03:57.279Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/d2/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 39,
+    "numPassedTestSuites": 31,
+    "numFailedTestSuites": 8,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 201,
+    "numPassedTests": 189,
+    "numFailedTests": 8,
+    "numPendingTests": 4,
+    "numTodoTests": 0,
+    "startTime": 1798056110977,
+    "success": false
+  },
+  "topic": "bundle-answers-review-1-before",
+  "raw": {
+    "numTotalTestSuites": 39,
+    "numPassedTestSuites": 31,
+    "numFailedTestSuites": 8,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 201,
+    "numPassedTests": 189,
+    "numFailedTests": 8,
+    "numPendingTests": 4,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798056110977,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'invoice-process'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'invoice-process' wallet: costs nothing when every check on what was sent failed",
+            "status": "passed",
+            "title": "wallet: costs nothing when every check on what was sent failed",
+            "duration": 156.39019400000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'invoice-process'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'invoice-process' x402: settles nothing when every check on what was sent failed",
+            "status": "passed",
+            "title": "x402: settles nothing when every check on what was sent failed",
+            "duration": 52.98472099999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'invoice-process'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'invoice-process' both rails charge the full price as before when one check answered",
+            "status": "passed",
+            "title": "both rails charge the full price as before when one check answered",
+            "duration": 78.89082899999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'nl-property-check'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'nl-property-check' wallet: costs nothing when every check on what was sent failed",
+            "status": "passed",
+            "title": "wallet: costs nothing when every check on what was sent failed",
+            "duration": 63.259513999999854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'nl-property-check'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'nl-property-check' x402: settles nothing when every check on what was sent failed",
+            "status": "passed",
+            "title": "x402: settles nothing when every check on what was sent failed",
+            "duration": 55.55124599999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'nl-property-check'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'nl-property-check' both rails charge the full price as before when one check answered",
+            "status": "passed",
+            "title": "both rails charge the full price as before when one check answered",
+            "duration": 72.85044800000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'gdpr-audit'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'gdpr-audit' wallet: costs nothing when every check on what was sent failed",
+            "status": "passed",
+            "title": "wallet: costs nothing when every check on what was sent failed",
+            "duration": 47.67416800000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'gdpr-audit'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'gdpr-audit' x402: settles nothing when every check on what was sent failed",
+            "status": "passed",
+            "title": "x402: settles nothing when every check on what was sent failed",
+            "duration": 41.74709800000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'gdpr-audit'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'gdpr-audit' both rails charge the full price as before when one check answered",
+            "status": "passed",
+            "title": "both rails charge the full price as before when one check answered",
+            "duration": 68.06645100000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'sepa-readiness'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'sepa-readiness' wallet: costs nothing when every check on what was sent failed",
+            "status": "passed",
+            "title": "wallet: costs nothing when every check on what was sent failed",
+            "duration": 37.083798000000115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'sepa-readiness'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'sepa-readiness' x402: settles nothing when every check on what was sent failed",
+            "status": "passed",
+            "title": "x402: settles nothing when every check on what was sent failed",
+            "duration": 48.49236999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "'sepa-readiness'"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent 'sepa-readiness' both rails charge the full price as before when one check answered",
+            "status": "passed",
+            "title": "both rails charge the full price as before when one check answered",
+            "duration": 88.99923999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent invoice-process converts the amount and currency on the invoice, and nothing when one is missing",
+            "status": "passed",
+            "title": "invoice-process converts the amount and currency on the invoice, and nothing when one is missing",
+            "duration": 44.24962100000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent a summary does not run on general information, and runs on a check's answer",
+            "status": "passed",
+            "title": "a summary does not run on general information, and runs on a check's answer",
+            "duration": 51.58727200000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent sepa-readiness quotes no rate when the currency is left out for EUR",
+            "status": "passed",
+            "title": "sepa-readiness quotes no rate when the currency is left out for EUR",
+            "duration": 32.04083900000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "a step that an earlier one gave no value for"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent a step that an earlier one gave no value for repo-health-check is partial, says why, and costs what it did",
+            "status": "failed",
+            "title": "repo-health-check is partial, says why, and costs what it did",
+            "duration": 34.68995300000006,
+            "failureMessages": [
+              "AssertionError: expected { …(8) } to match object { status: 'partial', …(3) }\n(10 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:262:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "a step that an earlier one gave no value for"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent a step that an earlier one gave no value for dependency-risk-check is partial, says why, and costs what it did",
+            "status": "failed",
+            "title": "dependency-risk-check is partial, says why, and costs what it did",
+            "duration": 28.295530999999755,
+            "failureMessages": [
+              "AssertionError: expected { …(8) } to match object { status: 'partial', …(3) }\n(8 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts:262:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "a step that an earlier one gave no value for"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent a step that an earlier one gave no value for the run is completed when the earlier step gave the value",
+            "status": "passed",
+            "title": "the run is completed when the earlier step gave the value",
+            "duration": 39.06917900000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "a step that an earlier one gave no value for"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent a step that an earlier one gave no value for a failed earlier step is listed once, not again for each step behind it",
+            "status": "passed",
+            "title": "a failed earlier step is listed once, not again for each step behind it",
+            "duration": 30.966950999999426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for an answer about nothing the caller sent",
+              "a step that an earlier one gave no value for"
+            ],
+            "fullName": "a bundle is not charged for an answer about nothing the caller sent a step that an earlier one gave no value for a KYB run without a VAT number keeps its status, price and step list on both rails",
+            "status": "passed",
+            "title": "a KYB run without a VAT number keeps its status, price and step list on both rails",
+            "duration": 138.86459999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798056115051,
+        "endTime": 1798056116264.8645,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-subject.billing.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "kyb-complete-no"
+            ],
+            "fullName": "kyb-complete-no wallet, every input: costs nothing when every check failed",
+            "status": "passed",
+            "title": "wallet, every input: costs nothing when every check failed",
+            "duration": 192.85227199999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-no"
+            ],
+            "fullName": "kyb-complete-no wallet, only the required input: costs nothing when every check failed",
+            "status": "passed",
+            "title": "wallet, only the required input: costs nothing when every check failed",
+            "duration": 60.909425000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-no"
+            ],
+            "fullName": "kyb-complete-no x402, every input: settles nothing when every check failed",
+            "status": "passed",
+            "title": "x402, every input: settles nothing when every check failed",
+            "duration": 69.82916100000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-no"
+            ],
+            "fullName": "kyb-complete-no x402, only the required input: settles nothing when every check failed",
+            "status": "passed",
+            "title": "x402, only the required input: settles nothing when every check failed",
+            "duration": 56.02743899999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-no"
+            ],
+            "fullName": "kyb-complete-no the summary does not run, and says why, when no check returned a result",
+            "status": "passed",
+            "title": "the summary does not run, and says why, when no check returned a result",
+            "duration": 53.51881400000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-no"
+            ],
+            "fullName": "kyb-complete-no nor when a check answered with an error and a status code",
+            "status": "passed",
+            "title": "nor when a check answered with an error and a status code",
+            "duration": 47.99800100000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-no"
+            ],
+            "fullName": "kyb-complete-no wallet: says so too when the steps were skipped and none failed",
+            "status": "passed",
+            "title": "wallet: says so too when the steps were skipped and none failed",
+            "duration": 41.175520000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-no"
+            ],
+            "fullName": "kyb-complete-no a summary beside a domain lookup without an address costs nothing either, and says so",
+            "status": "passed",
+            "title": "a summary beside a domain lookup without an address costs nothing either, and says so",
+            "duration": 104.54347299999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-no"
+            ],
+            "fullName": "kyb-complete-no the audit record of a run stopped by a gate says refunded, although a check answered",
+            "status": "passed",
+            "title": "the audit record of a run stopped by a gate says refunded, although a check answered",
+            "duration": 37.532383999999865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-no"
+            ],
+            "fullName": "kyb-complete-no the audit record of a run with a step Strale withheld says refunded, although a check answered",
+            "status": "passed",
+            "title": "the audit record of a run with a step Strale withheld says refunded, although a check answered",
+            "duration": 47.22377800000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-no"
+            ],
+            "fullName": "kyb-complete-no both rails charge the full price as before when one check returned a result",
+            "status": "passed",
+            "title": "both rails charge the full price as before when one check returned a result",
+            "duration": 85.85374000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-no"
+            ],
+            "fullName": "invoice-verify-no wallet, every input: costs nothing when every check failed",
+            "status": "passed",
+            "title": "wallet, every input: costs nothing when every check failed",
+            "duration": 72.60996299999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-no"
+            ],
+            "fullName": "invoice-verify-no wallet, only the required input: costs nothing when every check failed",
+            "status": "passed",
+            "title": "wallet, only the required input: costs nothing when every check failed",
+            "duration": 39.07025500000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-no"
+            ],
+            "fullName": "invoice-verify-no x402, every input: settles nothing when every check failed",
+            "status": "passed",
+            "title": "x402, every input: settles nothing when every check failed",
+            "duration": 58.16076999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-no"
+            ],
+            "fullName": "invoice-verify-no x402, only the required input: settles nothing when every check failed",
+            "status": "passed",
+            "title": "x402, only the required input: settles nothing when every check failed",
+            "duration": 35.95496600000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-no"
+            ],
+            "fullName": "invoice-verify-no the summary does not run, and says why, when no check returned a result",
+            "status": "passed",
+            "title": "the summary does not run, and says why, when no check returned a result",
+            "duration": 53.130763000000115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-no"
+            ],
+            "fullName": "invoice-verify-no nor when a check answered with an error and a status code",
+            "status": "passed",
+            "title": "nor when a check answered with an error and a status code",
+            "duration": 34.942421000000195,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-no"
+            ],
+            "fullName": "invoice-verify-no wallet: says so too when the steps were skipped and none failed",
+            "status": "passed",
+            "title": "wallet: says so too when the steps were skipped and none failed",
+            "duration": 36.35173199999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-no"
+            ],
+            "fullName": "invoice-verify-no a summary beside a domain lookup without an address costs nothing either, and says so",
+            "status": "passed",
+            "title": "a summary beside a domain lookup without an address costs nothing either, and says so",
+            "duration": 89.60385200000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-no"
+            ],
+            "fullName": "invoice-verify-no the audit record of a run stopped by a gate says refunded, although a check answered",
+            "status": "passed",
+            "title": "the audit record of a run stopped by a gate says refunded, although a check answered",
+            "duration": 34.11409500000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-no"
+            ],
+            "fullName": "invoice-verify-no the audit record of a run with a step Strale withheld says refunded, although a check answered",
+            "status": "passed",
+            "title": "the audit record of a run with a step Strale withheld says refunded, although a check answered",
+            "duration": 48.24535500000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-no"
+            ],
+            "fullName": "invoice-verify-no both rails charge the full price as before when one check returned a result",
+            "status": "passed",
+            "title": "both rails charge the full price as before when one check returned a result",
+            "duration": 66.04530100000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798056117693,
+        "endTime": 1798056119064.0454,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-summary.billing.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically is not billable even when steps behind the gate succeeded",
+            "status": "passed",
+            "title": "is not billable even when steps behind the gate succeeded",
+            "duration": 1.6771420000000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically gives one answer, so no rail can reach a different one",
+            "status": "passed",
+            "title": "gives one answer, so no rail can reach a different one",
+            "duration": 0.24377100000003793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically still bills a partially-successful run with no gate",
+            "status": "passed",
+            "title": "still bills a partially-successful run with no gate",
+            "duration": 0.17647099999999227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically bills nothing when no step produced usable output",
+            "status": "passed",
+            "title": "bills nothing when no step produced usable output",
+            "duration": 0.21353099999998904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) but the lookup itself is, as a single call",
+            "status": "passed",
+            "title": "but the lookup itself is, as a single call",
+            "duration": 0.9212610000000723,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when every other step failed, and says only what is known",
+            "status": "passed",
+            "title": "when every other step failed, and says only what is known",
+            "duration": 0.29784600000004957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when the others failed or were skipped, and says only what is known",
+            "status": "passed",
+            "title": "when the others failed or were skipped, and says only what is known",
+            "duration": 0.15697500000010223,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when there was no other step, and says only what is known",
+            "status": "passed",
+            "title": "when there was no other step, and says only what is known",
+            "duration": 0.18149299999993218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when another step answered",
+            "status": "passed",
+            "title": "is charged as before when another step answered",
+            "duration": 0.39713000000006105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when the lookup found a_records",
+            "status": "passed",
+            "title": "is charged as before when the lookup found a_records",
+            "duration": 0.19434000000001106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when the lookup found aaaa_records",
+            "status": "passed",
+            "title": "is charged as before when the lookup found aaaa_records",
+            "duration": 0.14233300000000781,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) applies to dns-lookup only: empty lists from another tool keep their price",
+            "status": "passed",
+            "title": "applies to dns-lookup only: empty lists from another tool keep their price",
+            "duration": 0.0897860000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself but it is billed as a single call",
+            "status": "passed",
+            "title": "but it is billed as a single call",
+            "duration": 0.23621800000000803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself when every check failed",
+            "status": "passed",
+            "title": "when every check failed",
+            "duration": 0.1607970000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself when the checks failed or were skipped",
+            "status": "passed",
+            "title": "when the checks failed or were skipped",
+            "duration": 0.21205799999995634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself when there was no check at all",
+            "status": "passed",
+            "title": "when there was no check at all",
+            "duration": 0.08679299999994328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself advises a retry only when a check could answer the next time",
+            "status": "passed",
+            "title": "advises a retry only when a check could answer the next time",
+            "duration": 0.10193700000002082,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself nor together with a domain lookup without an address, and names that reason",
+            "status": "passed",
+            "title": "nor together with a domain lookup without an address, and names that reason",
+            "duration": 0.15445499999998447,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself is charged as before when one check answered",
+            "status": "passed",
+            "title": "is charged as before when one check answered",
+            "duration": 0.06571099999996477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself whichever tool wrote it",
+            "status": "passed",
+            "title": "whichever tool wrote it",
+            "duration": 0.06314099999997325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about nothing the caller sent never makes a bundle billable by itself"
+            ],
+            "fullName": "an answer about nothing the caller sent never makes a bundle billable by itself but it is billed as a single call",
+            "status": "passed",
+            "title": "but it is billed as a single call",
+            "duration": 0.17422900000008212,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about nothing the caller sent never makes a bundle billable by itself"
+            ],
+            "fullName": "an answer about nothing the caller sent never makes a bundle billable by itself when the checks failed",
+            "status": "passed",
+            "title": "when the checks failed",
+            "duration": 0.10774800000001505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about nothing the caller sent never makes a bundle billable by itself"
+            ],
+            "fullName": "an answer about nothing the caller sent never makes a bundle billable by itself and is charged as before when one check answered",
+            "status": "passed",
+            "title": "and is charged as before when one check answered",
+            "duration": 0.09199100000000726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable treats error + status as the failure it is",
+            "status": "passed",
+            "title": "treats error + status as the failure it is",
+            "duration": 0.1099179999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric statusCode",
+            "status": "passed",
+            "title": "also covers error + numeric statusCode",
+            "duration": 0.06935899999996309,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric code",
+            "status": "passed",
+            "title": "also covers error + numeric code",
+            "duration": 0.03745499999990898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric http_status",
+            "status": "passed",
+            "title": "also covers error + numeric http_status",
+            "duration": 0.03440899999998237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric statusCode is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric statusCode is a verdict, and stays billable",
+            "duration": 0.046586000000047534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric code is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric code is a verdict, and stays billable",
+            "duration": 0.031213999999977204,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric http_status is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric http_status is a verdict, and stays billable",
+            "duration": 0.033173999999917214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable does NOT unbill an uptime check reporting a site down",
+            "status": "passed",
+            "title": "does NOT unbill an uptime check reporting a site down",
+            "duration": 0.05798000000004322,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable does NOT swallow a soft verdict that carries an error string",
+            "status": "passed",
+            "title": "does NOT swallow a soft verdict that carries an error string",
+            "duration": 0.07013300000005529,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable treats skipped and unavailable as unbillable, and skipped as unretryable",
+            "status": "passed",
+            "title": "treats skipped and unavailable as unbillable, and skipped as unretryable",
+            "duration": 0.17414000000007945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (null)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (null)",
+            "duration": 0.06756500000005872,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (undefined)",
+            "duration": 0.04334700000003977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (a string)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (a string)",
+            "duration": 0.04706999999996242,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (42)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (42)",
+            "duration": 0.04369499999995696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (undefined)",
+            "duration": 0.04238599999996495,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge reports a contract violation on a slug that declares one",
+            "status": "passed",
+            "title": "reports a contract violation on a slug that declares one",
+            "duration": 0.20600000000001728,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge passes a contract-satisfying output",
+            "status": "passed",
+            "title": "passes a contract-satisfying output",
+            "duration": 0.07057900000006612,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge does not treat a `common` field's absence as a violation",
+            "status": "passed",
+            "title": "does not treat a `common` field's absence as a violation",
+            "duration": 0.05463299999996707,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge reports null — never false — when no contract is declared",
+            "status": "passed",
+            "title": "reports null — never false — when no contract is declared",
+            "duration": 0.044425000000046566,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge does not block billing on a contract violation",
+            "status": "passed",
+            "title": "does not block billing on a contract violation",
+            "duration": 0.11399400000004789,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault refused: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "refused: unbillable, not retryable, not counted",
+            "duration": 0.30900599999995393,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault budget: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "budget: unbillable, not retryable, not counted",
+            "duration": 0.08246900000006008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault unclassified: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "unclassified: unbillable, not retryable, not counted",
+            "duration": 0.07702499999993506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats Request timed out after 15000ms as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats Request timed out after 15000ms as retryable provider unavailability",
+            "duration": 0.9989669999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats The operation was aborted as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats The operation was aborted as retryable provider unavailability",
+            "duration": 0.48742200000003777,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats fetch failed: ECONNRESET as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats fetch failed: ECONNRESET as retryable provider unavailability",
+            "duration": 0.47012599999993654,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
+            "duration": 0.274016999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
+            "duration": 0.07803499999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats socket hang up as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats socket hang up as retryable provider unavailability",
+            "duration": 0.06597899999997026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
+            "duration": 0.16848800000002484,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.21605799999997544,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.1002650000000358,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.12819200000001274,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.08753899999999248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame an exhausted quota is still not retryable",
+            "status": "passed",
+            "title": "an exhausted quota is still not retryable",
+            "duration": 0.08180000000004384,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats a definitive rejection as non-retryable",
+            "status": "passed",
+            "title": "treats a definitive rejection as non-retryable",
+            "duration": 0.06443100000001323,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame never bills a thrown error, whatever its class",
+            "status": "passed",
+            "title": "never bills a thrown error, whatever its class",
+            "duration": 2.061270000000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it an internal failure becomes the caller's input, unbilled",
+            "status": "passed",
+            "title": "an internal failure becomes the caller's input, unbilled",
+            "duration": 21.760041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it an upstream failure keeps its class and its retry advice",
+            "status": "passed",
+            "title": "an upstream failure keeps its class and its retry advice",
+            "duration": 0.17594800000006217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it an unusable answer does not count either",
+            "status": "passed",
+            "title": "an unusable answer does not count either",
+            "duration": 0.2907920000000104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it inputs that match: counted as before",
+            "status": "passed",
+            "title": "inputs that match: counted as before",
+            "duration": 0.23909499999990658,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it a tool without a schema: counted as before",
+            "status": "passed",
+            "title": "a tool without a schema: counted as before",
+            "duration": 0.08129799999994702,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it a schema that cannot be used: counted as before",
+            "status": "passed",
+            "title": "a schema that cannot be used: counted as before",
+            "duration": 2.1148279999999886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it a caller that passes no call: counted as before",
+            "status": "passed",
+            "title": "a caller that passes no call: counted as before",
+            "duration": 0.1630959999999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it a good answer stays billable whatever the inputs were",
+            "status": "passed",
+            "title": "a good answer stays billable whatever the inputs were",
+            "duration": 0.12702200000001085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gate outcome"
+            ],
+            "fullName": "gate outcome does not blame the gate capability for answering",
+            "status": "passed",
+            "title": "does not blame the gate capability for answering",
+            "duration": 0.12894500000004427,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) does not blame the capability for a string no rule claims",
+            "status": "passed",
+            "title": "does not blame the capability for a string no rule claims",
+            "duration": 0.13942800000006628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) moves no money — the reclassification is not billable either way",
+            "status": "passed",
+            "title": "moves no money — the reclassification is not billable either way",
+            "duration": 0.07964800000002015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) a positively identified crash still counts against the capability",
+            "status": "passed",
+            "title": "a positively identified crash still counts against the capability",
+            "duration": 0.22874000000001615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a blocked call never moves money, whichever side blocked it (failed-calls review)"
+            ],
+            "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) the target site's block is a non-billable, caller-fault refusal",
+            "status": "passed",
+            "title": "the target site's block is a non-billable, caller-fault refusal",
+            "duration": 0.09504699999990862,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a blocked call never moves money, whichever side blocked it (failed-calls review)"
+            ],
+            "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) our own ToS blocklist is a non-billable, caller-fault refusal",
+            "status": "passed",
+            "title": "our own ToS blocklist is a non-billable, caller-fault refusal",
+            "duration": 0.11176799999998366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "own Anthropic account state is health-neutral"
+            ],
+            "fullName": "own Anthropic account state is health-neutral does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
+            "status": "passed",
+            "title": "does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
+            "duration": 0.11732099999994716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "own Anthropic account state is health-neutral"
+            ],
+            "fullName": "own Anthropic account state is health-neutral does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+            "status": "passed",
+            "title": "does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+            "duration": 0.06117699999992965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
+            "status": "passed",
+            "title": "a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
+            "duration": 0.09830599999997958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted an Anthropic 529 overload is retryable and counted",
+            "status": "passed",
+            "title": "an Anthropic 529 overload is retryable and counted",
+            "duration": 0.07553499999994528,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted the taxonomy and outcomeFromError agree that own-account errors do not count",
+            "status": "passed",
+            "title": "the taxonomy and outcomeFromError agree that own-account errors do not count",
+            "duration": 0.23917600000004313,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798056111830,
+        "endTime": 1798056111871.2393,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/execution-outcome.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "a solution step succeeds after one real Anthropic 429",
+            "status": "passed",
+            "title": "a solution step succeeds after one real Anthropic 429",
+            "duration": 21.534962000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a solution step does not retry a non-transient Anthropic 400",
+            "status": "passed",
+            "title": "a solution step does not retry a non-transient Anthropic 400",
+            "duration": 5.604812999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step with no deployed executor advises no retry",
+            "status": "passed",
+            "title": "a step with no deployed executor advises no retry",
+            "duration": 0.8034640000000195,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step with no deployed executor is platform-withheld, so the bundle is not billed (Google round-2 report 07)",
+            "status": "passed",
+            "title": "a step with no deployed executor is platform-withheld, so the bundle is not billed (Google round-2 report 07)",
+            "duration": 1.1511560000000145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step that returns files is withheld, not delivered half-empty and billed (Google round-2 report 07)",
+            "status": "passed",
+            "title": "a step that returns files is withheld, not delivered half-empty and billed (Google round-2 report 07)",
+            "duration": 0.9132730000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step the guarded executor refuses advises no retry",
+            "status": "passed",
+            "title": "a step the guarded executor refuses advises no retry",
+            "duration": 0.7950559999999882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step the dispatcher gate refuses (refused by the allow matrix) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "status": "passed",
+            "title": "a step the dispatcher gate refuses (refused by the allow matrix) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "duration": 0.500062000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step the dispatcher gate refuses (unclassified) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "status": "passed",
+            "title": "a step the dispatcher gate refuses (unclassified) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "duration": 0.5752959999999803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step the dispatcher gate refuses (over its budget) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "status": "passed",
+            "title": "a step the dispatcher gate refuses (over its budget) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "duration": 0.6907450000000495,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice control: a step that executed and failed still bills by the partial-delivery rule",
+            "status": "passed",
+            "title": "control: a step that executed and failed still bills by the partial-delivery rule",
+            "duration": 1.3990210000000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a caller's site answering 404 is not retryable",
+            "status": "passed",
+            "title": "a caller's site answering 404 is not retryable",
+            "duration": 0.7492829999999913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a refusal keeps its exact fix and field",
+            "status": "passed",
+            "title": "a refusal keeps its exact fix and field",
+            "duration": 0.36256499999996095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a transient failure of the caller's site stays retryable",
+            "status": "passed",
+            "title": "a transient failure of the caller's site stays retryable",
+            "duration": 5.41148800000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice an untyped failure keeps the advice it had before",
+            "status": "passed",
+            "title": "an untyped failure keeps the advice it had before",
+            "duration": 0.54654000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an empty list counts as no input"
+            ],
+            "fullName": "an empty list counts as no input skips a step whose only input resolved to an empty list",
+            "status": "passed",
+            "title": "skips a step whose only input resolved to an empty list",
+            "duration": 0.425788999999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an empty list counts as no input"
+            ],
+            "fullName": "an empty list counts as no input still runs a step given a non-empty list",
+            "status": "passed",
+            "title": "still runs a step given a non-empty list",
+            "duration": 0.3185659999999757,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a run logs a bundle input nobody has sorted, once for each bundle",
+            "status": "failed",
+            "title": "a run logs a bundle input nobody has sorted, once for each bundle",
+            "duration": 7.828847999999994,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ { …(2) }, { …(2) } ]\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/solution-executor-retry.test.ts:190:18\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798056119533,
+        "endTime": 1798056119583.8289,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/solution-executor-retry.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef resolves $input.<field> to caller inputs",
+            "status": "passed",
+            "title": "resolves $input.<field> to caller inputs",
+            "duration": 1.6995850000000132,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef resolves $input.<field> with nested field name",
+            "status": "passed",
+            "title": "resolves $input.<field> with nested field name",
+            "duration": 0.2514900000000466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef throws when $input references a missing field",
+            "status": "skipped",
+            "title": "throws when $input references a missing field",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef resolves $steps[0].<field> to first step output",
+            "status": "passed",
+            "title": "resolves $steps[0].<field> to first step output",
+            "duration": 0.20664100000004737,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef resolves $steps[0].company_name to first step output",
+            "status": "passed",
+            "title": "resolves $steps[0].company_name to first step output",
+            "duration": 0.18239900000003217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef returns null for $steps[N].<field> when field is missing from output",
+            "status": "passed",
+            "title": "returns null for $steps[N].<field> when field is missing from output",
+            "duration": 0.2099770000000376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef throws when $steps[N] references an out-of-range step",
+            "status": "passed",
+            "title": "throws when $steps[N] references an out-of-range step",
+            "duration": 0.6362080000000105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef treats not-yet-completed slots (null) as 'fall through to $input'",
+            "status": "passed",
+            "title": "treats not-yet-completed slots (null) as 'fall through to $input'",
+            "duration": 1.793188999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef resolves $all_results to aggregate of all step results",
+            "status": "passed",
+            "title": "resolves $all_results to aggregate of all step results",
+            "duration": 0.8034930000000031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef passes through literal string values unchanged",
+            "status": "passed",
+            "title": "passes through literal string values unchanged",
+            "duration": 0.3851010000000201,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef passes through empty string as literal",
+            "status": "passed",
+            "title": "passes through empty string as literal",
+            "duration": 0.2179219999999873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef resolves the full kyb-essentials-se step chain correctly",
+            "status": "passed",
+            "title": "resolves the full kyb-essentials-se step chain correctly",
+            "duration": 0.21852799999999206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef resolves two-level nested: $steps[0].license.spdx",
+            "status": "passed",
+            "title": "resolves two-level nested: $steps[0].license.spdx",
+            "duration": 0.08037500000000364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef resolves four-level nested: $steps[0].a.b.c.d",
+            "status": "passed",
+            "title": "resolves four-level nested: $steps[0].a.b.c.d",
+            "duration": 0.07373200000000679,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef resolves array index: $steps[0].items[0]",
+            "status": "passed",
+            "title": "resolves array index: $steps[0].items[0]",
+            "duration": 0.08814599999999473,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef resolves mixed dot and bracket: $steps[0].items[2].name",
+            "status": "passed",
+            "title": "resolves mixed dot and bracket: $steps[0].items[2].name",
+            "duration": 0.07289500000001681,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef resolves $input nested: $input.company.name",
+            "status": "passed",
+            "title": "resolves $input nested: $input.company.name",
+            "duration": 0.08434300000004669,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef throws on missing key at depth 2: $steps[0].foo.bar when foo is null",
+            "status": "skipped",
+            "title": "throws on missing key at depth 2: $steps[0].foo.bar when foo is null",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef throws on array index out of bounds: $steps[0].items[99]",
+            "status": "skipped",
+            "title": "throws on array index out of bounds: $steps[0].items[99]",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef throws on type mismatch: $steps[0].items.name when items is array",
+            "status": "skipped",
+            "title": "throws on type mismatch: $steps[0].items.name when items is array",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef throws on wildcards: $steps[0].items[*]",
+            "status": "passed",
+            "title": "throws on wildcards: $steps[0].items[*]",
+            "duration": 0.13756000000000768,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef"
+            ],
+            "fullName": "resolveInputRef resolves the dependency-risk-check pattern: $steps[0].license.spdx",
+            "status": "passed",
+            "title": "resolves the dependency-risk-check pattern: $steps[0].license.spdx",
+            "duration": 0.06352700000002187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef",
+              "F-B-016: $steps[N] resolution with preallocated completedSteps"
+            ],
+            "fullName": "resolveInputRef F-B-016: $steps[N] resolution with preallocated completedSteps resolves $steps[N] by sorted position when earlier slots are null (not-yet-completed)",
+            "status": "passed",
+            "title": "resolves $steps[N] by sorted position when earlier slots are null (not-yet-completed)",
+            "duration": 0.07789199999996299,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef",
+              "F-B-016: $steps[N] resolution with preallocated completedSteps"
+            ],
+            "fullName": "resolveInputRef F-B-016: $steps[N] resolution with preallocated completedSteps falls back to $input when referenced $steps[N] slot is null (not completed yet)",
+            "status": "passed",
+            "title": "falls back to $input when referenced $steps[N] slot is null (not completed yet)",
+            "duration": 0.14050399999996444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef",
+              "F-B-016: $steps[N] resolution with preallocated completedSteps"
+            ],
+            "fullName": "resolveInputRef F-B-016: $steps[N] resolution with preallocated completedSteps throws when the index is actually out of range (past steps.length)",
+            "status": "passed",
+            "title": "throws when the index is actually out of range (past steps.length)",
+            "duration": 0.12906699999996363,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveInputRef",
+              "F-B-016: $steps[N] resolution with preallocated completedSteps"
+            ],
+            "fullName": "resolveInputRef F-B-016: $steps[N] resolution with preallocated completedSteps $steps[N] is insensitive to parallel-group completion order",
+            "status": "passed",
+            "title": "$steps[N] is insensitive to parallel-group completion order",
+            "duration": 0.09995800000001509,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isSuccessfulStepOutput (the billing boundary)"
+            ],
+            "fullName": "isSuccessfulStepOutput (the billing boundary) real output counts, including soft negative verdicts",
+            "status": "passed",
+            "title": "real output counts, including soft negative verdicts",
+            "duration": 0.13788499999998294,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isSuccessfulStepOutput (the billing boundary)"
+            ],
+            "fullName": "isSuccessfulStepOutput (the billing boundary) the executor's own failure marker (exactly {error: string}) does NOT count",
+            "status": "passed",
+            "title": "the executor's own failure marker (exactly {error: string}) does NOT count",
+            "duration": 0.0458290000000261,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isSuccessfulStepOutput (the billing boundary)"
+            ],
+            "fullName": "isSuccessfulStepOutput (the billing boundary) input-starved skips do NOT count — the charge-for-nothing case",
+            "status": "passed",
+            "title": "input-starved skips do NOT count — the charge-for-nothing case",
+            "duration": 0.04070200000001023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isSuccessfulStepOutput (the billing boundary)"
+            ],
+            "fullName": "isSuccessfulStepOutput (the billing boundary) unavailable (deactivated) steps do NOT count and are no longer invisible",
+            "status": "passed",
+            "title": "unavailable (deactivated) steps do NOT count and are no longer invisible",
+            "duration": 0.09450499999996964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isSuccessfulStepOutput (the billing boundary)"
+            ],
+            "fullName": "isSuccessfulStepOutput (the billing boundary) non-objects do not count",
+            "status": "passed",
+            "title": "non-objects do not count",
+            "duration": 0.08175399999998945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isSuccessfulStepOutput (the billing boundary)"
+            ],
+            "fullName": "isSuccessfulStepOutput (the billing boundary) the all-steps-starved scenario bills nothing",
+            "status": "passed",
+            "title": "the all-steps-starved scenario bills nothing",
+            "duration": 0.060132000000010066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798056120620,
+        "endTime": 1798056120629.138,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/solution-executor.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis a value the caller sent",
+            "status": "passed",
+            "title": "a value the caller sent",
+            "duration": 1.8904199999999491,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis one beside a setting",
+            "status": "passed",
+            "title": "one beside a setting",
+            "duration": 0.286925999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis one beside a fixed value",
+            "status": "passed",
+            "title": "one beside a fixed value",
+            "duration": 0.13520499999998492,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis part of a value the caller sent",
+            "status": "passed",
+            "title": "part of a value the caller sent",
+            "duration": 0.13646399999998948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis an input nobody has sorted yet",
+            "status": "passed",
+            "title": "an input nobody has sorted yet",
+            "duration": 0.10081900000000132,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis a fixed value",
+            "status": "passed",
+            "title": "a fixed value",
+            "duration": 0.13045999999997093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis a setting",
+            "status": "passed",
+            "title": "a setting",
+            "duration": 0.11963700000001154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis a setting beside a fixed value",
+            "status": "passed",
+            "title": "a setting beside a fixed value",
+            "duration": 0.1294189999999844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis a setting beside a value that is missing",
+            "status": "passed",
+            "title": "a setting beside a value that is missing",
+            "duration": 0.34543599999994967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis the other steps' results",
+            "status": "passed",
+            "title": "the other steps' results",
+            "duration": 0.11420399999997244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis a result of an earlier step is about the subject when that step was",
+            "status": "passed",
+            "title": "a result of an earlier step is about the subject when that step was",
+            "duration": 0.21370100000001457,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis a result of an earlier step is general when that step was",
+            "status": "passed",
+            "title": "a result of an earlier step is general when that step was",
+            "duration": 0.08050100000002658,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis the caller's own value in place of a failed step's is about the subject, a setting is not",
+            "status": "passed",
+            "title": "the caller's own value in place of a failed step's is about the subject, a setting is not",
+            "duration": 1.9265330000000631,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "takesSubject"
+            ],
+            "fullName": "takesSubject is true when any step takes something to check",
+            "status": "passed",
+            "title": "is true when any step takes something to check",
+            "duration": 0.1512599999999793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "takesSubject"
+            ],
+            "fullName": "takesSubject is false for a bundle of general information",
+            "status": "passed",
+            "title": "is false for a bundle of general information",
+            "duration": 0.1443930000000364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "takesSubject"
+            ],
+            "fullName": "takesSubject is true for every seeded bundle, so none is charged for general information alone",
+            "status": "passed",
+            "title": "is true for every seeded bundle, so none is charged for general information alone",
+            "duration": 0.6978900000000294,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step without everything an earlier step was to supply is skipped",
+            "status": "passed",
+            "title": "a step without everything an earlier step was to supply is skipped",
+            "duration": 0.20665500000006887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step without part of it is skipped",
+            "status": "passed",
+            "title": "a step without part of it is skipped",
+            "duration": 0.06072099999994407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step without every input is skipped",
+            "status": "passed",
+            "title": "a step without every input is skipped",
+            "duration": 0.04769699999997101,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step whose only values are fixed in the definition is skipped when the caller left out the rest",
+            "status": "passed",
+            "title": "a step whose only values are fixed in the definition is skipped when the caller left out the rest",
+            "duration": 0.11325899999997091,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step with everything it needs runs",
+            "status": "passed",
+            "title": "a step with everything it needs runs",
+            "duration": 0.07905699999992066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step with no optional value from the caller runs",
+            "status": "passed",
+            "title": "a step with no optional value from the caller runs",
+            "duration": 0.044758999999999105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step with fixed values only runs",
+            "status": "passed",
+            "title": "a step with fixed values only runs",
+            "duration": 0.034532000000012886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step with nothing mapped runs",
+            "status": "passed",
+            "title": "a step with nothing mapped runs",
+            "duration": 0.08178399999997055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step with the other steps' results runs",
+            "status": "passed",
+            "title": "a step with the other steps' results runs",
+            "duration": 0.048746000000051026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepsWithoutValue"
+            ],
+            "fullName": "stepsWithoutValue names the steps that gave nothing",
+            "status": "failed",
+            "title": "names the steps that gave nothing",
+            "duration": 2.9084589999999935,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_4__.stepsWithoutValue) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/solution-step-basis.test.ts:100:12\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepsWithoutValue"
+            ],
+            "fullName": "stepsWithoutValue is empty for a step with no value at all",
+            "status": "failed",
+            "title": "is empty for a step with no value at all",
+            "duration": 0.4095989999999574,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_4__.stepsWithoutValue) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/solution-step-basis.test.ts:100:12\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepsWithoutValue"
+            ],
+            "fullName": "stepsWithoutValue is empty when only the caller left something out",
+            "status": "failed",
+            "title": "is empty when only the caller left something out",
+            "duration": 0.17685900000003585,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_4__.stepsWithoutValue) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/solution-step-basis.test.ts:100:12\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "warnUnsortedInputs"
+            ],
+            "fullName": "warnUnsortedInputs logs an input on neither list once for each bundle and name",
+            "status": "failed",
+            "title": "logs an input on neither list once for each bundle and name",
+            "duration": 1.0663240000000087,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_4__.warnUnsortedInputs) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/solution-step-basis.test.ts:108:45\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the seeded bundles"
+            ],
+            "fullName": "the seeded bundles use no input that is not sorted into something to check or a setting",
+            "status": "failed",
+            "title": "use no input that is not sorted into something to check or a setting",
+            "duration": 0.7642030000000659,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'has')\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/solution-step-basis.test.ts:119:64\n    at Array.filter (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/solution-step-basis.test.ts:119:31\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the seeded bundles"
+            ],
+            "fullName": "the seeded bundles have these steps whose answer is general even when the caller sent everything",
+            "status": "passed",
+            "title": "have these steps whose answer is general even when the caller sent everything",
+            "duration": 2.366745000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798056120109,
+        "endTime": 1798056120125.3667,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/solution-step-basis.test.ts"
+      }
+    ]
+  }
+}

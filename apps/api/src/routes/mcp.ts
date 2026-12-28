@@ -22,16 +22,12 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import {
   fetchCapabilities,
   fetchSolutions,
-  fetchTrustBatch,
-  fetchSolutionTrust,
   registerStraleTools,
   readPackageVersion,
   STRALE_MCP_INSTRUCTIONS,
   isConnectorExcluded,
   type Capability,
   type Solution,
-  type TrustBatchEntry,
-  type SolutionTrustEntry,
   type McpFunnelEvent,
 } from "strale-mcp/tools";
 import { findEntryPoint, registerEntryPointTools, type EntryPoint } from "strale-mcp/entry-points";
@@ -71,78 +67,84 @@ const DEFAULT_MAX_PRICE_CENTS = parseInt(
 
 // ─── Capabilities + solutions cache ─────────────────────────────────────────
 
-let cachedCapabilities: Capability[] | null = null;
-let cachedSolutions: Solution[] | null = null;
-let cachedTrustData: Map<string, TrustBatchEntry> | null = null;
-let cachedSolutionTrustData: Map<string, SolutionTrustEntry> | null = null;
-let catalogLoadedAt = 0;
-const CAPABILITIES_TTL_MS = 10 * 60 * 1000; // refresh every 10 min
-
-async function getCatalog(): Promise<{
+interface Catalog {
   capabilities: Capability[];
   solutions: Solution[];
-  trustData: Map<string, TrustBatchEntry>;
-  solutionTrustData: Map<string, SolutionTrustEntry>;
-}> {
-  const now = Date.now();
-  // Require non-empty capabilities to count as a valid cache hit — empty arrays
-  // mean a prior fetch failed and should be retried immediately, not served for 10 min.
-  if (
-    cachedCapabilities && cachedCapabilities.length > 0 &&
-    cachedSolutions && cachedTrustData && cachedSolutionTrustData &&
-    now - catalogLoadedAt < CAPABILITIES_TTL_MS
-  ) {
-    return { capabilities: cachedCapabilities, solutions: cachedSolutions, trustData: cachedTrustData, solutionTrustData: cachedSolutionTrustData };
-  }
-
-  try {
-    const [caps, sols] = await Promise.all([
-      fetchCapabilities(STRALE_BASE_URL),
-      fetchSolutions(STRALE_BASE_URL),
-    ]);
-    // Fetch trust data after we know the slugs
-    const [trust, solTrust] = await Promise.all([
-      fetchTrustBatch(STRALE_BASE_URL, caps.map((c) => c.slug)),
-      fetchSolutionTrust(STRALE_BASE_URL, sols.map((s) => s.slug)),
-    ]);
-    cachedCapabilities = caps;
-    cachedSolutions = sols;
-    cachedTrustData = trust;
-    cachedSolutionTrustData = solTrust;
-    catalogLoadedAt = now;
-    log.info(
-      {
-        label: "mcp-http-catalog-loaded",
-        capabilities: caps.length,
-        solutions: sols.length,
-        cap_trust: trust.size,
-        sol_trust: solTrust.size,
-      },
-      "mcp-http-catalog-loaded",
-    );
-  } catch (err) {
-    logError("mcp-http-catalog-load-failed", err);
-    if (cachedCapabilities && cachedSolutions && cachedTrustData && cachedSolutionTrustData) {
-      return { capabilities: cachedCapabilities, solutions: cachedSolutions, trustData: cachedTrustData, solutionTrustData: cachedSolutionTrustData };
-    }
-    cachedCapabilities = cachedCapabilities ?? [];
-    cachedSolutions = cachedSolutions ?? [];
-    cachedTrustData = cachedTrustData ?? new Map();
-    cachedSolutionTrustData = cachedSolutionTrustData ?? new Map();
-    // Do NOT update catalogLoadedAt here — empty fallback arrays should not
-    // be cached for the full 10-min TTL. Leave it at 0 so the next request
-    // immediately retries (or at the previous successful load time).
-  }
-
-  return { capabilities: cachedCapabilities!, solutions: cachedSolutions!, trustData: cachedTrustData!, solutionTrustData: cachedSolutionTrustData! };
 }
 
-// Pre-warm cache on server start so first MCP session is instant
-getCatalog().then(() => {
-  log.info({ label: "mcp-http-prewarm-done" }, "mcp-http-prewarm-done");
-}).catch((err) => {
-  logError("mcp-http-prewarm-failed", err);
-});
+let cachedCatalog: Catalog | null = null; // never an empty catalogue
+let catalogLoadedAt = 0;
+let catalogFailedAt = 0;
+let catalogLoad: Promise<void> | null = null;
+const CAPABILITIES_TTL_MS = 10 * 60 * 1000; // refresh every 10 min
+// Up to this age a caller gets the old copy at once while it is refreshed.
+// Past it, the caller waits for the refresh.
+const CATALOG_MAX_AGE_MS = 30 * 60 * 1000;
+// After a failed load, how long the old copy is served before trying again.
+const CATALOG_RETRY_PAUSE_MS = 30 * 1000;
+// Every caller shares one load, so a load must not hang.
+const CATALOG_LOAD_TIMEOUT_MS = 30 * 1000;
+
+/** Loads the catalogue once, however many callers ask at the same time. Never rejects. */
+function loadCatalog(): Promise<void> {
+  catalogLoad ??= (async () => {
+    const startedAt = Date.now();
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      const [capabilities, solutions] = await Promise.race([
+        Promise.all([
+          fetchCapabilities(STRALE_BASE_URL),
+          fetchSolutions(STRALE_BASE_URL),
+        ]),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error("catalogue load timed out")), CATALOG_LOAD_TIMEOUT_MS);
+        }),
+      ]);
+      if (capabilities.length === 0) throw new Error("catalogue has no capabilities");
+      cachedCatalog = { capabilities, solutions };
+      catalogLoadedAt = startedAt;
+      log.info(
+        {
+          label: "mcp-http-catalog-loaded",
+          capabilities: capabilities.length,
+          solutions: solutions.length,
+        },
+        "mcp-http-catalog-loaded",
+      );
+    } catch (err) {
+      catalogFailedAt = Date.now();
+      logError("mcp-http-catalog-load-failed", err);
+    } finally {
+      clearTimeout(timer);
+      catalogLoad = null;
+    }
+  })();
+  return catalogLoad;
+}
+
+async function getCatalog(): Promise<Catalog> {
+  const copy = cachedCatalog;
+  const age = Date.now() - catalogLoadedAt;
+  if (copy && age < CAPABILITIES_TTL_MS) return copy;
+
+  // With no copy there is nothing to serve, so the pause does not apply.
+  const paused = copy !== null && Date.now() - catalogFailedAt < CATALOG_RETRY_PAUSE_MS;
+  const load = paused ? null : loadCatalog();
+  if (copy && age < CATALOG_MAX_AGE_MS) return copy;
+
+  await load;
+  // A failed load keeps the old copy, however old.
+  return cachedCatalog ?? { capabilities: [], solutions: [] };
+}
+
+/**
+ * Fill the cache at server start. Call it only once the server listens: the
+ * catalogue is read from this server's own API.
+ */
+export async function warmMcpCatalog(): Promise<void> {
+  await loadCatalog();
+  if (cachedCatalog) log.info({ label: "mcp-http-prewarm-done" }, "mcp-http-prewarm-done");
+}
 
 // ─── MCP funnel instrumentation (readiness P0, 2026-08-15) ─────────────────
 //
@@ -339,7 +341,7 @@ async function handleStatelessRequest(
     { capabilities: { tools: {} }, ...(entry || connector ? {} : { instructions: STRALE_MCP_INSTRUCTIONS }) },
   );
 
-  const { capabilities, solutions, trustData, solutionTrustData } = await getCatalog();
+  const { capabilities, solutions } = await getCatalog();
 
   // Same HeaderReader shape the initialize peek below uses — real headers,
   // no UA override (rejections happen well after any clientInfo we saw at
@@ -370,7 +372,7 @@ async function handleStatelessRequest(
     // venue the client came from stays on this request's discovery rows.
     registerEntryPointTools(server, entry, capabilities, clientOpts);
   } else {
-    registerStraleTools(server, capabilities, solutions, clientOpts, trustData, solutionTrustData);
+    registerStraleTools(server, capabilities, solutions, clientOpts);
     // Broad server only: the Claude connector and the narrow entry points keep
     // their own tool sets (docs/strategy/2026-12-22-paid-monitors-design.md).
     if (!connector && monitorsLaunched()) registerMonitorTools(server, capabilities, clientOpts);

@@ -176,6 +176,7 @@ output_field_reliability:
   status: guaranteed
   address: common
   org_number: guaranteed
+  vat_number: common
   company_name: guaranteed
   business_type: common
   industry_code: common

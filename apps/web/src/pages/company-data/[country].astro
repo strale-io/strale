@@ -13,7 +13,7 @@ import { countryRows, returns, screeningTools, SCREENING, BUNDLE_LABEL } from ".
 import { formatEur, formatUsd, formatDate, json } from "../../lib/format.ts";
 import { toolSnippets } from "../../lib/snippets.ts";
 import { TRANSPARENCY } from "../../lib/describe.ts";
-import { guidesForCountry, plainText } from "../../lib/guides.ts";
+import { guidesForCountry, plainText, publishedGuides } from "../../lib/guides.ts";
 
 export async function getStaticPaths() {
   const data = await getSiteData();
@@ -25,7 +25,7 @@ const data = await getSiteData();
 const country = countryRows(data).find((c) => c.iso === iso)!;
 const screening = screeningTools(data).filter((t) => SCREENING.includes(t.slug));
 // Guides about this country's register (src/data/guides/*.md, `countries:` in the front matter).
-const guides = guidesForCountry(iso);
+const guides = guidesForCountry(iso, publishedGuides(data));
 const testOf = (slug: string) => {
   const t = data.trust.get(slug);
   return t?.tested && t.last_tested_at ? `${formatDate(t.last_tested_at)}${t.pass_rate !== null ? `, ${t.pass_rate}% of its tests passed on their latest run` : ""}` : null;

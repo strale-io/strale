@@ -1,6 +1,6 @@
 /**
  * One notice, by email, to everyone who had an account before a cut-off date:
- * the change to free calls. Started only by
+ * the price changes of 1 January 2027. Started only by
  * .github/workflows/account-notice.yml through routes/internal-account-notice.ts.
  * Steps for Petter: docs/operations/account-notice.md.
  *

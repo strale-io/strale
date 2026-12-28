@@ -8,7 +8,7 @@
  *     a commit that is neither the push nor a descendant of it;
  *   - job freshness: production() over two runs with one job stale;
  *   - strale-mcp contract: packageContract() with the published package
- *     reporting "0 cap trust";
+ *     refused by the public trust routes;
  *   - x402 volume watch and bus delivery: the vitest file
  *     apps/api/src/jobs/x402-alert-delivery.e2e.test.ts.
  * Delivery for the first three is a GitHub issue (actions/github-script's
@@ -96,29 +96,32 @@ export async function staleJob() {
       alertsOf(issues).length === 1 && alertsOf(issues)[0].title === `[production-watch] ${staleId}`, alerts: alertsOf(issues) };
 }
 
-async function runMcp(capTrust) {
+async function runMcp(trustRefused) {
   const { github, issues } = recordingGithub();
-  const startup = `[strale-mcp] Loaded 10 capabilities, 2 solutions, ${capTrust} cap trust, 2 sol trust from https://api.strale.io\n`;
+  const startup = '[strale-mcp] Loaded 10 capabilities, 2 solutions from https://api.strale.io\n';
   class Transport { stderr = { on(_e, listener) { listener(startup); } }; async close() {} }
   class ClientClass {
     async connect() {}
     async listTools() { return { tools: [{}] }; }
-    async callTool() { return { content: [{ type: 'text', text: '{"results":[{"slug":"x"}]}' }] }; }
+    async callTool({ name }) {
+      if (trustRefused && name === 'strale_trust_profile') return { isError: true, content: [{ type: 'text', text: 'Failed to fetch trust profile: HTTP 401' }] };
+      return { content: [{ type: 'text', text: '{"results":[{"slug":"x"}]}' }] };
+    }
     async close() {}
   }
-  const read = async (url) => url.endsWith('capabilities') ? { capabilities: Array(10).fill({}) } : { solutions: Array(2).fill({}) };
+  const read = async (url) => url.endsWith('capabilities') ? { capabilities: Array(10).fill({ slug: 'a-tool' }) } : { solutions: Array(2).fill({ slug: 'a-bundle' }) };
   let thrown = null;
   try { await packageContract(github, { repo: { owner: 'o', repo: 'r' }, runId: 1 }, { Transport, ClientClass, read }); } catch (e) { thrown = e.message; }
   return { thrown, alerts: alertsOf(issues) };
 }
 
 export async function mcpContractMismatch() {
-  const bad = await runMcp(0);
-  const good = await runMcp(10); // positive control: a consistent package opens nothing
-  const fired = /cap trust=0, catalogue capabilities=10/.test(bad.thrown ?? '') && bad.alerts.length === 1 &&
+  const bad = await runMcp(true);
+  const good = await runMcp(false); // positive control: a consistent package opens nothing
+  const fired = /trust profile failed for capability a-tool: .*HTTP 401/.test(bad.thrown ?? '') && bad.alerts.length === 1 &&
     good.thrown === null && good.alerts.length === 0;
-  return { watch: 'mcp-contract', forced: 'published package reports 0 cap trust against a 10-capability catalogue', fired,
-    workflow_failed: bad.thrown, alerts: bad.alerts, control: { cap_trust: 10, workflow_failed: good.thrown, alerts: good.alerts.length } };
+  return { watch: 'mcp-contract', forced: 'the public trust route answers 401 to the published package', fired,
+    workflow_failed: bad.thrown, alerts: bad.alerts, control: { trust_refused: false, workflow_failed: good.thrown, alerts: good.alerts.length } };
 }
 
 export function x402AndBus() {

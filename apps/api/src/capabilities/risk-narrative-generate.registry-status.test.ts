@@ -28,7 +28,7 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     "greek-company-data": ["inactive", "bankrupt", "liquidation", "dissolved"],
     "danish-company-data": ["ceased"],
     "french-company-data": ["closed"],
-    "german-company-data": ["terminated"],
+    "german-company-data": ["terminated", "inactive", "bankrupt", "liquidation", "restructuring"],
     "swedish-company-data": ["deregistered"],
     "uk-company-data": ["dissolved", "in_liquidation", "receivership", "closed", "voluntary_arrangement", "insolvency", "administration", "removed"],
     "estonian-company-data": ["in_liquidation", "deleted", "in_bankruptcy"],
@@ -43,21 +43,21 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     "canadian-company-data": ["Dissolved", "Inactive - Amalgamated", "Inactive - Discontinued",
       "Active - intent to dissolve filed", "Active - dissolution pending (non-compliance)", "Active - discontinuance pending",
       "Active - Intent To Dissolve Filed"], // letter case does not matter
-    "latvian-company-data": ["Likvidēts", "Slēgts"],
+    "latvian-company-data": ["Likvidēts", "Slēgts", "bankrupt", "liquidation", "restructuring", "suspended", "unknown"],
     "croatian-company-data": ["inactive"],
-    "slovak-company-data": ["inactive"],
+    "slovak-company-data": ["inactive", "bankrupt", "liquidation", "restructuring", "dissolved", "unknown"],
     "austrian-company-data": ["dissolved"],
     "spanish-company-data": ["inactive"],
     "belgian-company-data": ["inactive", "stopped", "deleted"],
-    "bulgarian-company-data": ["inactive"],
-    "cypriot-company-data": ["inactive"],
-    "dutch-company-data": ["inactive"],
-    "hungarian-company-data": ["inactive"],
-    "italian-company-data": ["inactive"],
-    "luxembourgish-company-data": ["inactive"],
-    "maltese-company-data": ["inactive"],
-    "portuguese-company-data": ["inactive"],
-    "romanian-company-data": ["inactive"],
+    "bulgarian-company-data": ["inactive", "dissolved", "bankrupt", "liquidation", "restructuring"],
+    "cypriot-company-data": ["inactive", "dissolved", "bankrupt", "liquidation", "restructuring"],
+    "dutch-company-data": ["inactive", "dissolved", "bankrupt", "liquidation", "restructuring"],
+    "hungarian-company-data": ["inactive", "dissolved", "bankrupt", "liquidation", "restructuring"],
+    "italian-company-data": ["inactive", "dissolved", "bankrupt", "liquidation", "restructuring"],
+    "luxembourgish-company-data": ["inactive", "dissolved", "bankrupt", "liquidation", "restructuring"],
+    "maltese-company-data": ["inactive", "dissolved", "bankrupt", "liquidation", "restructuring"],
+    "portuguese-company-data": ["inactive", "dissolved", "bankrupt", "liquidation", "restructuring"],
+    "romanian-company-data": ["inactive", "dissolved", "bankrupt", "liquidation", "restructuring"],
     "australian-company-data": ["inactive", "dissolved"],
     "japanese-company-data": ["inactive", "dissolved", "closed"],
   };
@@ -105,7 +105,7 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     ["greek-company-data", "gr-distress", { gemi_number: "000237954001" }, "liquidation"],
     ["singapore-company-data", "sg-dead", { uen: "201201936C" }, "Deregistered"],
     ["irish-company-data", "ie-dead", { cro_number: "279457" }, "Dissolved"],
-    ["brazilian-company-data", "br-dead", { cnpj: "11222333000181" }, "BAIXADA"],
+    ["brazilian-company-data", "br-dead", { cnpj: "92772821003007" }, "BAIXADA"],
     ["au-company-data", "au-dead", { abn: "38111203993" }, "Cancelled"],
     ["canadian-company-data", "ca-dissolved", { corporation_number: "12875063" }, "Dissolved"],
     ["canadian-company-data", "ca-amalgamated", { corporation_number: "346420" }, "Inactive - Amalgamated"],
@@ -116,6 +116,9 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string | URL) => {
       if (String(url).endsWith("/roller")) return Response.json({ rollegrupper: [] });
       const body = record(String(url).includes("subjekty-vr/") ? "cz-vr-liquidation" : file);
+      // The capture leaves identities out. The register always returns the UEN
+      // it was asked for, and the tool now refuses a record without it.
+      if ("uen" in input) body.result.records[0].uen = input.uen;
       return typeof body === "string" ? new Response(body) : Response.json(body);
     }));
     const { output } = await getDirectExecutor(slug)!(input);
@@ -282,13 +285,13 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     expect(output.risk_level).toBe("critical");
     expect(output.risk_score).toBeGreaterThanOrEqual(90);
   });
-  it("keeps the pre-round-1 aggregate risk for a sanctions-only fallback", async () => {
+  it("a sanctions match alone is critical in the fallback", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     const { output } = await getDirectExecutor("risk-narrative-generate")!({
       check_results: { "sanctions-check": { is_sanctioned: true } }, context: "kyb",
     });
-    expect(output.risk_level).toBe("low");
-    expect(output.risk_score).toBe(25);
+    expect(output.risk_level).toBe("critical");
+    expect(output.risk_score).toBe(90);
     expect(output.flags).toEqual([expect.objectContaining({ severity: "critical", source_check: "sanctions-check" })]);
     expect(output.data_sources_consulted).toEqual(["sanctions-check"]);
   });

@@ -1,4 +1,4 @@
-# One email to account holders about the change to free calls. Nothing here
+# One email to account holders about the price changes of 1 January 2027. Nothing here
 # sends without Petter: the run waits for approval in the environment
 # account-notice, the script refuses to go on if no approval was recorded, and
 # "send" needs a code that only the test email to Petter contains.

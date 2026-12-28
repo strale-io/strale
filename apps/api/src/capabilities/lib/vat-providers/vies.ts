@@ -8,6 +8,7 @@
  * vat-validate router handles the rest.
  */
 
+import { sleep } from "../../../lib/sleep.js";
 import { UpstreamUnavailableError } from "../../../lib/upstream-result.js";
 import type { ParsedVat, VatProvider, VatProviderResult } from "./types.js";
 
@@ -80,11 +81,11 @@ async function callVies(parsed: ParsedVat): Promise<VatProviderResult> {
         const text = await response.text().catch(() => "");
         const faultString = extractTag(text, "faultstring");
         if (faultString) {
-          if (attempt === 0) { await new Promise((r) => setTimeout(r, 2000)); continue; }
+          if (attempt === 0) { await sleep(2000); continue; }
           viesError = new Error(humanizeViesError(faultString));
           break;
         }
-        if (attempt === 0) { await new Promise((r) => setTimeout(r, 2000)); continue; }
+        if (attempt === 0) { await sleep(2000); continue; }
         viesError = new Error(`VIES API returned HTTP ${response.status}`);
         break;
       }
@@ -93,14 +94,15 @@ async function callVies(parsed: ParsedVat): Promise<VatProviderResult> {
 
       const faultString = extractTag(xml, "faultstring");
       if (faultString) {
-        if (attempt === 0) { await new Promise((r) => setTimeout(r, 2000)); continue; }
+        if (attempt === 0) { await sleep(2000); continue; }
         viesError = new Error(humanizeViesError(faultString));
         break;
       }
 
       break;
     } catch (err) {
-      if (attempt === 0) { await new Promise((r) => setTimeout(r, 2000)); continue; }
+      // degraded-ok: the first failure is tried again; the second is kept in viesError and thrown below.
+      if (attempt === 0) { await sleep(2000); continue; }
       viesError = err instanceof Error ? err : new Error(String(err));
       break;
     }

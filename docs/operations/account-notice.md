@@ -1,6 +1,8 @@
-# Send the notice about free calls
+# Send the notice about the price changes
 
-One email to everyone who had an account before a date you give. You start it
+One email to everyone who has an account, about two changes that start on
+1 January 2027: the monthly limit on free calls, and the price of
+`officer-pep-screen`. It has to be out before then. You start it
 from GitHub, on a phone if you like. No key is moved or copied: the server
 already has the mail key and the accounts.
 
@@ -19,8 +21,11 @@ print it.
   approved yet. It writes to nobody but you. Only the
   test email says how many accounts there are, which Resend plan we have, and
   whether one day is enough.
-- **The last day to send is 1 January 2027.** On the free plan a run sends at
-  most about 70 a day, so with more accounts than that it needs several days.
+- **The last day to send is 31 December 2026.** Both changes start at midnight
+  UTC, which is 01:00 Swedish time on 1 January.
+- On the free plan a run sends at most about 70 a day. The day changes at 01:00
+  Swedish time, so 30 and 31 December together give about 140. With more accounts
+  than that, start earlier or change the plan first (see below).
 
 ## Before the first run (once)
 
@@ -45,7 +50,7 @@ print it.
 
 1. Open <https://github.com/strale-io/strale/actions/workflows/account-notice.yml>
    and click **Run workflow**. Keep the branch **main**.
-2. Choose the action, enter the date `2026-12-29`, and click the green
+2. Choose the action, enter the date `2027-01-01`, and click the green
    **Run workflow**.
 3. Open the run, click **Review deployments**, tick `account-notice`, and click
    **Approve and deploy**. GitHub may then ask for a second approval, for
@@ -64,11 +69,14 @@ of accounts. If one of them has changed, run `test` again.
 Always start a new run. **Re-run** on an old one is refused, because it would
 not ask for your approval again.
 
-The date is the day the limit on free calls starts, planned for 29 December. It
-means midnight UTC, 01:00 Swedish time. If the start moves, use the new date. An
-account created before it gets the email. If you send earlier than that, run
-`test` and `send` once more after it: only those who signed up in between get
-the email.
+The date is the day the changes start. It may lie ahead: with `2027-01-01`,
+everyone who has an account when you run it gets the email. If the start moves,
+use the new date.
+
+Each new or closed account changes the number, and the old code then stops
+working ("The number of accounts has changed"). Run `test` again and use the new
+code. Nobody gets the email twice. Do `test` and `send` one last time in the
+evening of 31 December: only those who signed up since the last run get it.
 
 ## Time and Resend's limits
 

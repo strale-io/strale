@@ -1,0 +1,115 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "7cace3158d3216775c52215f2b74ffd46ae5e9bc"
+  },
+  "at": "2026-12-23T19:02:10.419Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/d/mutD.json"
+  },
+  "summary": {
+    "mutation_checks": 10,
+    "caught": 10,
+    "ok": true
+  },
+  "topic": "bundle-answers-about-subject-mutations",
+  "raw": {
+    "summary": {
+      "mutation_checks": 10,
+      "caught": 10,
+      "ok": true
+    },
+    "inputs": {
+      "tests": [
+        "apps/api/src/routes/bundle-subject.billing.integration.test.ts",
+        "apps/api/src/lib/solution-step-basis.test.ts",
+        "apps/api/src/lib/execution-outcome.test.ts",
+        "apps/api/src/routes/solution-reservations.integration.test.ts",
+        "apps/api/src/routes/bundle-summary.billing.integration.test.ts"
+      ]
+    },
+    "raw": [
+      {
+        "mutation": "general answers count",
+        "file": "apps/api/src/lib/execution-outcome.ts",
+        "caught": true,
+        "tests": [
+          "Tests  8 failed | 78 passed (86)"
+        ]
+      },
+      {
+        "mutation": "summaries count",
+        "file": "apps/api/src/lib/execution-outcome.ts",
+        "caught": true,
+        "tests": [
+          "Tests  7 failed | 64 passed (71)"
+        ]
+      },
+      {
+        "mutation": "wallet rail ignores the basis",
+        "file": "apps/api/src/routes/solution-execute.ts",
+        "caught": true,
+        "tests": [
+          "Tests  4 failed | 11 passed (15)"
+        ]
+      },
+      {
+        "mutation": "x402 rail ignores the basis",
+        "file": "apps/api/src/routes/x402-gateway-v2.ts",
+        "caught": true,
+        "tests": [
+          "Tests  3 failed | 12 passed (15)"
+        ]
+      },
+      {
+        "mutation": "settings count as the subject",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  7 failed | 20 passed (27)"
+        ]
+      },
+      {
+        "mutation": "a result of a general step counts as the subject",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  1 failed | 26 passed (27)"
+        ]
+      },
+      {
+        "mutation": "general-only bundles are free",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  2 failed | 7 passed (9)"
+        ]
+      },
+      {
+        "mutation": "a missing earlier value does not skip",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  4 failed | 38 passed (42)"
+        ]
+      },
+      {
+        "mutation": "fixed values keep a step running",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  2 failed | 40 passed (42)"
+        ]
+      },
+      {
+        "mutation": "a summary runs on general answers",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  1 failed | 64 passed | 4 skipped (69)"
+        ]
+      }
+    ]
+  }
+}
