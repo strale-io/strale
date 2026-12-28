@@ -246,17 +246,19 @@ function isNonActiveStatus(checkName: string, status: string): boolean {
 }
 
 /**
- * The bundle marks a step it did not run with `skipped: true` or a reason.
+ * A step that was not run. The bundle marks one with `skipped: true` or, when it
+ * withheld the step, `unavailable: true` (lib/solution-executor.ts).
  * officer-pep-screen also has a `skipped` field: the list of entries it left
  * out, present (and often empty) on every screen that worked.
  */
-const wasSkipped = (result: any): boolean => Boolean(result?.skipped) && ["boolean", "string"].includes(typeof result.skipped);
+const wasNotRun = (result: any): boolean => result?.unavailable === true ||
+  (Boolean(result?.skipped) && !(Array.isArray(result.skipped) && typeof result.any_pep === "boolean"));
 
 function registryNeedsReview(checkName: string, result: any): boolean {
   if (belgianLegalSituationFinding(checkName, result)) return true;
   // Any gazette finding, not only a high one: nothing would correct a model that calls it a pass.
   // A failed or skipped step has no notices and is reported as failed, like every other step.
-  if (!result?.error && !wasSkipped(result) && frenchInsolvencyFinding(checkName, result)) return true;
+  if (!result?.error && !wasNotRun(result) && frenchInsolvencyFinding(checkName, result)) return true;
   if (checkName === "no-bankruptcy-check") return result?.has_any_distress_signal === true || result?.is_deleted === true;
   return Object.hasOwn(NON_ACTIVE_REGISTRY_STATUSES, checkName) && typeof result?.status === "string" &&
     isNonActiveStatus(checkName, result.status);
@@ -354,7 +356,7 @@ function algorithmicAssessment(
     // - all_people_screened: false → flagged, not passed
     // - Has real data (company_name, etc.) → passed
     // - Empty/null result → failed
-    const isError = result?.error || wasSkipped(result);
+    const isError = result?.error || wasNotRun(result);
     // officer-pep-screen reports any_pep over the company's officers.
     const isPep = result?.is_pep === true || result?.any_pep === true;
     const isInvalid = result?.valid === false;
@@ -382,7 +384,7 @@ function algorithmicAssessment(
         source_check: checkName,
         severity: "medium",
         finding: `${checkName.replace(/-/g, " ")} could not be completed`,
-        recommendation: wasSkipped(result)
+        recommendation: result?.skipped
           ? "This check was skipped because required inputs were not available. Provide additional data to enable this check."
           : "Review the error and retry. Manual verification may be needed.",
       });
@@ -427,7 +429,7 @@ function algorithmicAssessment(
           ? `${checkName.replace(/-/g, " ")} found news results`
           : `${checkName.replace(/-/g, " ")} flagged ${risk === "medium" ? "medium" : "elevated"} risk`,
         recommendation: risk === "low"
-          ? "Review the results and confirm whether they are about this company."
+          ? "Review the results and confirm whether they are about the company or person that was checked."
           : "Review the detailed findings before proceeding.",
       });
     } else if (partlyScreened) {

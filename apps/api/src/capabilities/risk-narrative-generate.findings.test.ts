@@ -99,11 +99,30 @@ describe("PEP matches in the assessment without a model", () => {
     expect(out.flags).toEqual([expect.objectContaining({ severity: "low", finding: "Not every officer the registry lists was screened for PEP status" })]);
   });
 
-  it.each([[true], ["no officers in the register"]])("a screen the bundle did not run (skipped: %j) is still not completed", async (skipped) => {
-    const out = await assess({ "officer-pep-screen": { skipped, reason: "Missing input" } });
+  it("officers left out are named beside a match too", async () => {
+    const out = await assess({ "officer-pep-screen": { any_pep: true, all_people_screened: false, skipped: [] } });
+    expect(out.risk_level).toBe("medium");
+    expect(out.flags.map((f) => f.severity)).toEqual(["medium", "low"]);
+  });
+
+  it.each([
+    [{ skipped: true }], [{ skipped: "no officers" }], [{ skipped: ["no officers"] }], [{ skipped: { reason: "no officers" } }], [{ unavailable: true }],
+  ])("a screen that did not run (%j) is still not completed", async (mark) => {
+    const out = await assess({ "officer-pep-screen": { ...mark, reason: "Missing input" } });
     expect(out.flags).toEqual([expect.objectContaining({ finding: "officer pep screen could not be completed", source_check: "officer-pep-screen" })]);
     expect(out.passed_checks).not.toContain("officer pep screen");
   });
+});
+
+it("a sanctions check the bundle withheld is not a passed one", async () => {
+  const out = await assess({ "sanctions-check": { unavailable: true, platform_withheld: true, reason: "Withheld" } });
+  expect(out).toMatchObject({ risk_level: "low", passed_checks: ["vat validate"] });
+  expect(out.flags).toEqual([expect.objectContaining({ source_check: "sanctions-check", finding: "sanctions check could not be completed" })]);
+});
+
+it("a medium risk from another kind of check is a finding", async () => {
+  const out = await assess({ "ip-risk-score": { risk_level: "medium" } });
+  expect(out).toMatchObject({ risk_level: "medium", passed_checks: ["vat validate", "sanctions check"] });
 });
 
 describe("the overall level with several findings", () => {
