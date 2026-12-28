@@ -245,11 +245,21 @@ function isNonActiveStatus(checkName: string, status: string): boolean {
   return NON_ACTIVE_REGISTRY_STATUSES[checkName]?.some((s) => s.toLowerCase() === wanted) ?? false;
 }
 
+/**
+ * A step that was not run. The bundle marks one with `skipped: true` or, when it
+ * withheld the step, `unavailable: true` (lib/solution-executor.ts).
+ * officer-pep-screen also has a `skipped` field: the list of entries it left
+ * out, present (and often empty) on every screen that worked.
+ */
+const wasNotRun = (result: any): boolean => result?.unavailable === true ||
+  (Boolean(result?.skipped) && !(Array.isArray(result.skipped) && typeof result.any_pep === "boolean"));
+
 function registryNeedsReview(checkName: string, result: any): boolean {
   if (belgianLegalSituationFinding(checkName, result)) return true;
   // Any gazette finding, not only a high one: nothing would correct a model that calls it a pass.
   // A failed or skipped step has no notices and is reported as failed, like every other step.
-  if (!result?.error && !result?.skipped && frenchInsolvencyFinding(checkName, result)) return true;
+  // One the bundle withheld stays here, so that insolvency reads as not checked.
+  if (!result?.error && (result?.unavailable === true || !wasNotRun(result)) && frenchInsolvencyFinding(checkName, result)) return true;
   if (checkName === "no-bankruptcy-check") return result?.has_any_distress_signal === true || result?.is_deleted === true;
   return Object.hasOwn(NON_ACTIVE_REGISTRY_STATUSES, checkName) && typeof result?.status === "string" &&
     isNonActiveStatus(checkName, result.status);
@@ -307,6 +317,21 @@ function sanctionedChecks(checkResults: Record<string, any>): string[] {
   return Object.keys(checkResults).filter((name) => checkResults[name]?.is_sanctioned === true);
 }
 
+/** The lowest score of each level. */
+const LEVEL_SCORES = { low: 25, medium: 50, high: 75, critical: 90 } as const;
+type Level = keyof typeof LEVEL_SCORES;
+
+/**
+ * The risk a check reports about what it looked at. "low" counts for adverse
+ * media only, where it means that news was found (adverse-media-check.ts
+ * computeRiskLevel); for an IP address or a package it is an ordinary answer.
+ */
+function reportedRisk(checkName: string, result: any): Level | null {
+  const level = result?.risk_level;
+  if (level === "medium" || level === "high" || level === "critical") return level;
+  return level === "low" && /(?:^|-)adverse-media(?:-|$)/.test(checkName) ? "low" : null;
+}
+
 /** Algorithmic fallback when Sonnet is unavailable */
 function algorithmicAssessment(
   checkResults: Record<string, any>,
@@ -317,6 +342,8 @@ function algorithmicAssessment(
   const passed: string[] = [];
   const failed: string[] = [];
   const notChecked: string[] = [];
+  // Checks that ran and found something: not failed, and not passed either.
+  const found: Level[] = [];
   const sanctioned = sanctionedChecks(checkResults);
   const flags: Array<{ severity: string; finding: string; recommendation: string; source_check?: string }> = [];
 
@@ -324,16 +351,19 @@ function algorithmicAssessment(
     // Determine pass/fail from the step result shape:
     // - Explicit error or skipped → failed
     // - is_sanctioned: true → failed (sanctions hit)
-    // - is_pep: true → flagged (PEP match)
+    // - is_pep: true → flagged (PEP match), not passed
     // - valid: false → failed (validation failure)
-    // - risk_level: "high" or "critical" → flagged
+    // - risk_level: see reportedRisk → flagged, not passed
+    // - all_people_screened: false → flagged, not passed
     // - Has real data (company_name, etc.) → passed
     // - Empty/null result → failed
-    const isError = result?.error || result?.skipped;
+    const isError = result?.error || wasNotRun(result);
     // officer-pep-screen reports any_pep over the company's officers.
     const isPep = result?.is_pep === true || result?.any_pep === true;
     const isInvalid = result?.valid === false;
-    const isHighRisk = result?.risk_level === "high" || result?.risk_level === "critical";
+    const risk = reportedRisk(checkName, result);
+    // officer-pep-screen screens at most a few officers.
+    const partlyScreened = !isError && result?.all_people_screened === false;
     const hasData = result && typeof result === "object" && !isError && Object.keys(result).length > 0;
     const legalStatusGap = legalStatusNotChecked(checkName, result);
     const unsettled = isError ? null : unsettledRegisterFinding(checkName, result);
@@ -374,7 +404,7 @@ function algorithmicAssessment(
       });
     } else if (isPep) {
       // PEP is a flag, not necessarily a failure
-      passed.push(checkName.replace(/-/g, " "));
+      found.push("medium");
       flags.push({
         source_check: checkName,
         severity: "medium",
@@ -391,14 +421,20 @@ function algorithmicAssessment(
         finding: `${checkName.replace(/-/g, " ")} validation failed`,
         recommendation: "Verify the input data is correct and retry.",
       });
-    } else if (isHighRisk) {
-      passed.push(checkName.replace(/-/g, " "));
+    } else if (risk) {
+      found.push(risk);
       flags.push({
         source_check: checkName,
-        severity: preserveRegistryStatus && result?.risk_level === "critical" ? "critical" : result?.risk_level === "critical" ? "high" : "medium",
-        finding: `${checkName.replace(/-/g, " ")} flagged elevated risk`,
-        recommendation: "Review the detailed findings before proceeding.",
+        severity: risk,
+        finding: risk === "low"
+          ? `${checkName.replace(/-/g, " ")} found news results`
+          : `${checkName.replace(/-/g, " ")} flagged ${risk === "medium" ? "medium" : "elevated"} risk`,
+        recommendation: risk === "low"
+          ? "Review the results and confirm whether they are about the company or person that was checked."
+          : "Review the detailed findings before proceeding.",
       });
+    } else if (partlyScreened) {
+      found.push("low");
     } else if (hasData) {
       passed.push(checkName.replace(/-/g, " "));
     } else {
@@ -410,8 +446,8 @@ function algorithmicAssessment(
         recommendation: "This may indicate a data gap. Consider manual verification.",
       });
     }
-    // officer-pep-screen screens at most a few officers; say when some were not.
-    if (!isError && result?.all_people_screened === false) {
+    // Said beside a match too: the officers left out may hold another.
+    if (partlyScreened) {
       flags.push({
         source_check: checkName,
         severity: "low",
@@ -423,6 +459,9 @@ function algorithmicAssessment(
 
   let riskLevel: string;
   let riskScore: number;
+  const raiseTo = (level: Level) => {
+    if (riskScore < LEVEL_SCORES[level]) { riskLevel = level; riskScore = LEVEL_SCORES[level]; }
+  };
   if (failed.length === 0) {
     riskLevel = "none";
     riskScore = 0;
@@ -442,9 +481,11 @@ function algorithmicAssessment(
 
   // A legal status nobody checked is neither a pass nor a failure.
   if (notChecked.length > 0) {
-    const floor = flags.some(flag => notChecked.includes(flag.source_check ?? "") && flag.severity === "medium") ? 50 : 25;
-    if (riskScore < floor) { riskLevel = floor === 50 ? "medium" : "low"; riskScore = floor; }
+    raiseTo(flags.some(flag => notChecked.includes(flag.source_check ?? "") && flag.severity === "medium") ? "medium" : "low");
   }
+
+  // One serious finding is enough, however many other checks passed.
+  found.forEach(raiseTo);
 
   if (preserveRegistryStatus) {
     // A populated dead-company record is an answer, not a passed KYB check.
@@ -463,12 +504,13 @@ function algorithmicAssessment(
   }
 
   const contextLabel = context === "kyb" ? "entity verification" : "invoice fraud detection";
+  const flagged = failed.length + found.length;
   const summary =
-    failed.length === 0 && notChecked.length > 0
+    flagged === 0 && notChecked.length > 0
       ? `The company's legal status was not checked during ${contextLabel}: the source does not settle it. Confirm it in the official company register before proceeding.`
-      : failed.length === 0
+      : flagged === 0
       ? `All ${checks.length} automated checks passed for ${contextLabel}. No risk indicators found in the sources consulted.`
-      : `${failed.length} of ${checks.length} checks flagged issues during ${contextLabel}. Manual review is recommended before proceeding.${notChecked.length > 0 ? " The company's legal status was not checked." : ""}`;
+      : `${flagged} of ${checks.length} checks flagged issues during ${contextLabel}. Manual review is recommended before proceeding.${notChecked.length > 0 ? " The company's legal status was not checked." : ""}`;
 
   return {
     risk_level: riskLevel,
