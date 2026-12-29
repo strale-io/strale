@@ -47,9 +47,8 @@ import { stepsThatRan, executeSolution } from "../lib/solution-executor.js";
 import { bundleAnswer, replayedBundle } from "../lib/solution-replay.js";
 import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
 import {
-  aggregateSolutionOutcome,
   assessOutput,
-  outcomeFromOutput,
+  outcomeOfBundleRun,
 } from "../lib/execution-outcome.js";
 import { sanitizeFailureReason, redactAuditTrail } from "../lib/sanitize.js";
 import { toStorableJson } from "../lib/storable-json.js";
@@ -573,12 +572,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     // failure (the gate answered truthfully) but it is a refund, because the
     // bundle could not perform the work it was sold for. What changed is that
     // the rule now lives in one place, so the other rail cannot disagree.
-    const outcome = aggregateSolutionOutcome(
-      Object.entries(execResult.steps).map(([stepSlug, stepOutput]) =>
-        outcomeFromOutput(stepSlug, stepOutput, undefined, execResult.basis[stepSlug]),
-      ),
-      execResult.gated,
-    );
+    const outcome = outcomeOfBundleRun(sol.slug, execResult);
     const gated = execResult.gated;
     const stepsSucceeded = outcome.steps_succeeded;
     const allFailed = stepsSucceeded === 0;

@@ -67,10 +67,10 @@ import { redactedStepError } from "../lib/solution-replay.js";
 import * as settlementIntent from "../lib/x402-settlement-intent.js";
 import { isX402RailEligible } from "../lib/x402-eligibility.js";
 import {
-  aggregateSolutionOutcome,
   assertBillableOutput,
   outcomeFromError,
   outcomeFromOutput,
+  outcomeOfBundleRun,
 } from "../lib/execution-outcome.js";
 import { recordPaidInvocation } from "../lib/invocation-facts.js";
 import { logError, logWarn } from "../lib/log.js";
@@ -1468,12 +1468,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
   // full and settled the x402 customer in full — same execution, opposite
   // billing, decided by the caller's payment method. `result.gated` was
   // available here the whole time; nothing read it.
-  const outcome = aggregateSolutionOutcome(
-    Object.entries(result.steps).map(([stepSlug, stepOutput]) =>
-      outcomeFromOutput(stepSlug, stepOutput, undefined, result.basis[stepSlug]),
-    ),
-    result.gated,
-  );
+  const outcome = outcomeOfBundleRun(sol.slug, result);
 
   if (!outcome.billable) {
     // WP4 remediation. Two things the first version got wrong by returning

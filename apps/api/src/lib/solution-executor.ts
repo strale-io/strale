@@ -378,8 +378,8 @@ export interface SolutionExecutionResult {
   step_count: number;
   stepTimings: StepTiming[];
   /**
-   * What each answer rests on, by slug: hand it to `outcomeFromOutput` with
-   * the step's output, or an answer about nothing the caller sent is charged.
+   * What each answer rests on, by slug: `outcomeOfBundleRun` reads it with
+   * the step's output. Without it an answer about nothing the caller sent is charged.
    */
   basis: Record<string, StepBasis>;
   /**
