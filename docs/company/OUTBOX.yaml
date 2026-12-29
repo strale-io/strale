@@ -632,3 +632,15 @@ threads:
       Drafted in petter@strale.io's Outlook 2026-12-24; Petter sends (DEC-20261221-A). The address is the
       only one the API pages name, and there it is for production documents; the letter asks to be passed on.
       Confirmed in Sent Items, 2026-12-28 11:33 CET.
+  - id: richteg-company-data-offer
+    to: "Richteg (partnerships), reply on \"Romania, Bulgaria and Cyprus for Strale's company data\"; address in the petter@strale.io mailbox"
+    subject: "RE: Romania, Bulgaria and Cyprus for Strale's company data"
+    asked: >-
+      Nothing. Says no for now, and names what we would need first: the company behind the service and
+      written confirmation that the data may be passed on to our paying customers.
+    unblocks: Nothing; it answers an offer received 2026-12-29 07:03 CET
+    sent: null
+    sent_by: petter
+    follow_up_by: null
+    status: draft
+    note: Drafted in petter@strale.io's Outlook 2026-12-29; Petter sends (DEC-20261221-A).

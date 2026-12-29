@@ -21,3 +21,8 @@ OpenRegister question and the EUIPO letter are still drafts.
 Sweep of 28 December, about 08:15 CET: Datacircle has stopped its benchmark, so no results will come and
 the row is closed. The Estonian register sent an automatic receipt. Bolagsverket has not answered. The
 drafts to o11, OpenRegister and EUIPO are still not sent.
+
+Sweep of 29 December, about 08:15 CET: one offer of company data for six countries. A short "not for
+now" reply is a draft in Outlook, and OUTBOX.yaml has the row. The offer's licences page names no licence
+for Romania and Bulgaria, and the terms do not say whether the data may be passed on. Two other new mails
+were cold pitches. Nothing new from Bolagsverket, OpenRegister, o11 or EUIPO.
