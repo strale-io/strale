@@ -195,6 +195,11 @@ describe("a bundle sold on particular checks is not charged when none of them an
     expect(outcomeOfBundleRun(HR, { steps: { "resume-parse": ok }, basis: {} }).billable).toBe(true);
   });
 
+  it("passes on what each answer rests on, so general information alone is still not charged", () => {
+    const run = { steps: { index: ok, "a-check": down }, basis: { index: "general", "a-check": "subject" } as const };
+    expect(outcomeOfBundleRun("another-bundle", run).billable).toBe(false);
+  });
+
   it("names a bundle and steps that exist", () => {
     for (const [slug, { steps }] of Object.entries(BUNDLE_SOLD_ON)) {
       const has = SOLUTIONS.find((s) => s.slug === slug)?.steps.map((s) => s.capabilitySlug);
