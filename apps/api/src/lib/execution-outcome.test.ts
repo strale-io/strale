@@ -14,9 +14,11 @@ import { describe, expect, it } from "vitest";
 import {
   aggregateSolutionOutcome,
   assessOutput,
+  BUNDLE_SOLD_ON,
   outcomeFromError,
   outcomeFromGate,
   outcomeFromOutput,
+  outcomeOfBundleRun,
   shouldCountAgainstCapability,
   transactionStatusFor,
   UnbillableOutputError,
@@ -28,6 +30,7 @@ import {
 } from "../capabilities/guarded-executor.js";
 import { assertTargetAllowed } from "./tos-blocklist.js";
 import { siteAccessRefusal } from "./site-access.js";
+import { SOLUTIONS } from "../db/solution-catalogue.js";
 
 const okStep = outcomeFromOutput("x", { answer: 1 });
 const failStep = outcomeFromOutput("x", { error: "upstream 503" });
@@ -157,6 +160,51 @@ describe("an answer about nothing the caller sent never makes a bundle billable 
 
   it("and is charged as before when one check answered", () => {
     expect(aggregateSolutionOutcome([failStep, general, outcomeFromOutput("x", { answer: 1 }, undefined, "subject")])).toMatchObject({ billable: true, steps_succeeded: 2 });
+  });
+});
+
+describe("a bundle sold on particular checks is not charged when none of them answered", () => {
+  const HR = "hr-candidate-screen";
+  const ok = { answer: 1 };
+  const down = { error: "upstream 503" };
+  const skipped = { skipped: true, reason: "no input" };
+  const run = (sanctions: unknown, pep: unknown) => ({
+    steps: { "resume-parse": ok, "email-validate": ok, "sanctions-check": sanctions, "pep-check": pep }, basis: {},
+  });
+
+  it.each([["failed", down, down, true], ["were skipped", skipped, skipped, false], ["failed or were skipped", down, skipped, true]])(
+    "when both %s", (_label, sanctions, pep, retryable) => {
+      expect(outcomeOfBundleRun(HR, run(sanctions, pep))).toMatchObject({
+        success: false, billable: false, failure_class: "output_unusable", counts_against_capability: false,
+        retryable, steps_succeeded: 2, steps_total: 4, error_message: BUNDLE_SOLD_ON[HR].unmet,
+      });
+    });
+
+  it("is charged as before when one of them answered, whatever the answer", () => {
+    for (const checks of [run(ok, down), run(down, { is_pep: false, matches: [] }), run(ok, ok)]) {
+      expect(outcomeOfBundleRun(HR, checks)).toEqual(aggregateSolutionOutcome(Object.values(checks.steps).map((o) => outcomeFromOutput("x", o))));
+      expect(outcomeOfBundleRun(HR, checks).billable).toBe(true);
+    }
+  });
+
+  it("leaves every other bundle, a stopped run and an all-failed run to the general rule", () => {
+    expect(outcomeOfBundleRun("another-bundle", run(down, down))).toMatchObject({ billable: true, steps_succeeded: 2 });
+    expect(outcomeOfBundleRun("constructor", run(down, down)).billable).toBe(true);
+    expect(outcomeOfBundleRun(HR, { ...run(skipped, skipped), gated: { capabilitySlug: "resume-parse", field: "name" } }).failure_class).toBe("gate_tripped");
+    expect(outcomeOfBundleRun(HR, { steps: { "resume-parse": down, "sanctions-check": down }, basis: {} }).error_message).toBe("no step produced usable output");
+    expect(outcomeOfBundleRun(HR, { steps: { "resume-parse": ok }, basis: {} }).billable).toBe(true);
+  });
+
+  it("passes on what each answer rests on, so general information alone is still not charged", () => {
+    const run = { steps: { index: ok, "a-check": down }, basis: { index: "general", "a-check": "subject" } as const };
+    expect(outcomeOfBundleRun("another-bundle", run).billable).toBe(false);
+  });
+
+  it("names a bundle and steps that exist", () => {
+    for (const [slug, { steps }] of Object.entries(BUNDLE_SOLD_ON)) {
+      const has = SOLUTIONS.find((s) => s.slug === slug)?.steps.map((s) => s.capabilitySlug);
+      expect(has, slug).toEqual(expect.arrayContaining([...steps]));
+    }
   });
 });
 
