@@ -304,6 +304,10 @@ describe("a working link is never called broken", () => {
     ["the header", { "content-type": "text/html; charset=iso-8859-1" }, ""],
     ["a meta tag", { "content-type": "text/html" }, `<meta charset="windows-1252">`],
     ["an http-equiv meta tag", { "content-type": "text/html" }, `<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">`],
+    ["a quoted header", { "content-type": `text/html; charset="ISO-8859-1"` }, ""],
+    ["a meta tag without quotes", { "content-type": "text/html" }, `<META CHARSET=latin1>`],
+    ["the meta tag after one in a comment and one about something else", { "content-type": "text/html" }, `<!-- <meta charset="utf-8"> --><meta name="note" content="charset=utf-8"><meta charset="latin1">`],
+    ["an XML declaration", { "content-type": "text/html" }, `<?xml version="1.0" encoding="ISO-8859-1"?>`],
   ])("a page that is not UTF-8, as %s says, is read in its own character set", async (_name, headers, head) => {
     on("site.test/caf%C3%A9", answer(200));
     on("site.test/page", (_req, res) => { res.writeHead(200, headers); res.end(Buffer.from(`${head}<a href="/café">Café</a><a href="/s?q=café">x</a>`, "latin1")); });
