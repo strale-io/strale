@@ -229,7 +229,8 @@ export class LinkProber {
       visited.add(current);
       const host = new URL(current).host;
       const response = await this.request(current, method);
-      if (!(response instanceof Response)) return at(response);
+      // Not `instanceof Response`: in the API server that name is @hono/node-server's own class, and no fetch() answer is one.
+      if ("verdict" in response) return at(response);
       const { status } = response;
       const location = redirectLocation(response);
       cookies ||= response.headers.has("set-cookie");
