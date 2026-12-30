@@ -12,8 +12,6 @@ Rules: only the master session edits this file, in a state PR. No revenue figure
 
 **The order.** Three tracks run side by side: correct answers and clean source terms, revenue work, and new tools. New tools are a standing track, not spare-time work: we do not know in advance what will sell, and a tool that is cheap to build and run costs little to try. Each one still meets the four conditions of DEC-20261223-A (recorded in #1278): the source's terms are checked, relevant tests are in place, the website is updated, and the tool description and outside texts are updated. A new tool never delays a fix for a wrong answer or a wrong charge.
 
-**Pause on new tools until 21 February 2027.** Petter decided this on 30 December 2026. Until then nothing new is built or put on sale, finished tools included, and the standing approval in DEC-20261223-A is not used. P-010, P-011, P-012 and P-020 wait. Fixes to tools already on sale continue.
-
 **The bar for new items.** Something enters this file ahead of the queue only if it charges wrongly, gives a wrong compliance answer, leaks data or takes the service down. Everything else goes to BACKLOG.md first. Hardening continues, but it does not crowd out revenue, and legal work that can be fixed along the way does not block.
 
 ## Milestones
