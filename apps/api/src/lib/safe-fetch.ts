@@ -388,7 +388,7 @@ function becomesGet(status: number, method: string): boolean {
  * address of its own.
  */
 export function unfollowedRedirect(response: Response, requestedUrl: string): string | null {
-  const location = REDIRECT_STATUSES.has(response.status) ? response.headers.get("location") : null;
+  const location = REDIRECT_STATUSES.has(response.status) ? redirectLocation(response) : null;
   return location ? new URL(location, response.url || requestedUrl).toString() : null;
 }
 

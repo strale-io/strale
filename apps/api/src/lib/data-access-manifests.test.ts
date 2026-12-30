@@ -11,7 +11,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import yaml from "js-yaml";
 import { parseDataAccess } from "./data-access.js";
-import { VENDOR_TERMS_RECORDS } from "./vendor-terms.js";
+import { APPROVED_CALLER_PAGE_TOOLS, VENDOR_TERMS_RECORDS } from "./vendor-terms.js";
 import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
 
 const manifestsDir = resolve(import.meta.dirname, "..", "..", "..", "..", "manifests");
@@ -54,6 +54,13 @@ describe("manifest data_access blocks (DEC-20261023-A)", () => {
       if (!r.ok) problems.push(`${m.slug}: ${r.errors.join("; ")}`);
     }
     expect(problems).toEqual([]);
+  });
+
+  it("only a tool that reads the caller's page is listed on the founder's yes instead of recorded terms", () => {
+    for (const slug of Object.keys(APPROVED_CALLER_PAGE_TOOLS)) {
+      const access = parseDataAccess(manifests.find((m) => m.slug === slug)?.data_access);
+      expect(access, slug).toMatchObject({ ok: true, value: { acquisition_method: "customer_directed_fetch", checks: "recorded" } });
+    }
   });
 
   it("every block present on a deactivated manifest is still valid", () => {
