@@ -20,15 +20,9 @@ import { readPageLinks } from "./lib/page-links.js";
  * dead, and everything else that is not a 2xx answer is "not checked" with its
  * reason. Every link found is in exactly one of the three counts.
  *
-<<<<<<< HEAD
  * The call is synchronous, so it keeps its own time limit: the page gets
  * PAGE_TIME_MS and the whole call TOTAL_TIME_MS, and what was not finished by
  * then is reported as not checked.
-=======
- * The call is synchronous, under the 15 s wall of lib/execution-routing.ts:
- * the page gets PAGE_TIME_MS and the whole call TOTAL_TIME_MS, and what was not
- * finished by then is reported as not checked.
->>>>>>> origin/main
  */
 const PAGE_TIME_MS = 8000;
 const TOTAL_TIME_MS = 12_000;
