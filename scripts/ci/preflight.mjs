@@ -24,6 +24,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const GUARD_TESTS = [
   'src/lib/actionable-errors-round2.test.ts',
   'src/lib/body-reader-ratchet.test.ts',
+  'src/lib/global-response-instanceof.guard.test.ts',
   'src/lib/startup-migrations.test.ts',
   'src/lib/unbounded-body-reads.test.ts',
   'src/capabilities/upstream-replay-contract.test.ts',

@@ -5,10 +5,15 @@
  * site at a loopback address of its own unless its name ends in -shared.test) and
  * the private-address guard, which would refuse it; the guard's own refusal is
  * played back for private.test.
+ *
+ * It runs with the global `Response` that the API server has: @hono/node-server
+ * puts its own class there, and what fetch() returns is no instance of it. The
+ * tool passed every test and failed every call in production (2026-12-30).
  */
 import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import { getRequestListener } from "@hono/node-server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("node:dns", async (importOriginal) => {
@@ -89,7 +94,11 @@ const toRaw = (location: Buffer): Handler => (req) => {
 const sentTo = (site: string) => log.filter(r => r.host === site || r.host.endsWith(`.${site}`)).length;
 const requests = (address: string) => log.filter(r => `${r.host}${r.path}` === address).map(r => r.method);
 
+const NativeResponse = Response;
+const NativeRequest = Request;
+
 beforeAll(async () => {
+  getRequestListener(() => new Response()); // what serve() calls; it replaces the two globals
   server = createServer((req, res) => {
     const host = String(req.headers.host).split(":")[0]!;
     const path = req.url ?? "/";
@@ -103,6 +112,10 @@ beforeAll(async () => {
   });
   await new Promise<void>(resolve => server.listen(0, "0.0.0.0", resolve));
   port = (server.address() as AddressInfo).port;
+});
+afterAll(() => {
+  Object.defineProperty(globalThis, "Response", { value: NativeResponse });
+  Object.defineProperty(globalThis, "Request", { value: NativeRequest });
 });
 afterAll(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
 beforeEach(() => {
