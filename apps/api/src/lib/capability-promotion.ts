@@ -297,7 +297,7 @@ export function evaluatePromotion(
       hold(
         r.sourceTerms === "not_permitted"
           ? `${pct(r.passRate)} over ${r.totalTests}, but its vendor-terms record does not permit resale`
-          : `${pct(r.passRate)} over ${r.totalTests}, but no vendor-terms record permits selling its source; add one to vendor-terms.data.json`,
+          : `${pct(r.passRate)} over ${r.totalTests}, but no vendor-terms record permits selling its source; add one to vendor-terms.data.json, or for a tool that reads the caller's page the founder's yes to APPROVED_CALLER_PAGE_TOOLS`,
       );
       continue;
     }

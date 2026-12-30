@@ -60,5 +60,6 @@ Receipt: `archive/receipts/2026-12-24-test-run-broken-link-check.json` (569 test
 ## Open
 
 - Founder, 2026-12-30: launch approved, with `processes_personal_data: false`, as for `link-extract`: the answer holds addresses and link labels, never page text. A label or address can name a person.
+- Going on sale: after the merge and an onboarding run the tool is tested hidden, and the listing job (`lib/capability-promotion.ts`) lists it after its first green week: 40 results on five days, 95% passing. The clock starts at the first deploy after onboarding. The job wants recorded source terms; a tool that reads the caller's page has none, so the founder's yes is recorded by name in `APPROVED_CALLER_PAGE_TOOLS` (`lib/vendor-terms.ts`).
 - After launch, the recording can move to `__fixtures__/upstream/` with `scripts/record-upstream.ts`. The recorder and its weekly check only accept tools in the public catalogue.
 - Pages that say "not found" with status 200 count as working. This is stated as a limitation.
