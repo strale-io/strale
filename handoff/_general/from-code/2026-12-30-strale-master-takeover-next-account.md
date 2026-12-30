@@ -8,6 +8,8 @@ All times are Stockholm time. Nothing here is a secret or customer data. Stateme
 |---|---|---|
 | 1 January price start | 1 January 2027, 01:07, once | section 2 below. **Urgent** |
 | The four fixes for agents | 31 December 2026, 03:03, once | section 3 below |
+| Take the shipping cost tool off sale (#1351) | 31 December 2026, 03:21, once | section 4, question 3 |
+| Look at the EU parcel price table again | 5 January 2027, 09:12, once | section 4, question 3 |
 | Strale daily run | every day 07:43 | `config/claude-routines.yaml`, entry `strale-daily-run` |
 | Strale master health check | every two hours at :07 | `config/claude-routines.yaml`, entry `strale-master-health-check` |
 
@@ -119,6 +121,7 @@ Silence is not a yes. Don't repeat these in full.
 - **B.** "Should I turn the Estonian import alarm back on, and then refresh the saved test answers for the eight tools on the live system?" On yes: merge strale-io/strale#1424 (`edfeda2b05ba49c7a9cd209697bc864c383cc81f`, GO, rounds 2; a permission check refused the merge on 26 December, so it needs his yes by name), then run the `onboard-capability` workflow once on `main` with mode `backfill`, discover on, fix off, slugs `port-lookup,shipping-track,company-id-detect,marketplace-fee-calculate,country-trade-data,timezone-lookup,swift-message-parse,website-carbon-estimate`. No deploys during that run.
 - **C.** Asked 24 December, none approved. The recommendation is yes to each unless noted:
   - **question 3, shipping cost tool (#1351). Answered 30 December ~22:30:** "do a screen first to see if we can find alternative sources. if not, take it off." Screened the same evening. Best candidate: the European Commission's yearly table of parcel prices (Regulation 2018/644; JSON at `https://postal-statistics.ec.europa.eu/parcel/tariff/export/{from}/{to}/{category}?exercise=2026`, categories j, k, l = 1, 2, 5 kg standard and m, n, o = 1, 2, 5 kg tracked). It covers EU and EEA routes up to 5 kg, with no express and hardly any worldwide. Not yet checked: which carriers it lists and whether the reuse licence covers it, since its server is down over the holidays (notice: 23 December to 4 January). Not usable: the UPS interface (its agreement bars passing rates on), EasyPost (bars resale and use for third parties), DHL Germany's price pages (no reproduction without consent). Not readable: PostNord's price lists (403, don't retry) and the terms of the DHL Express interface. Re-check scheduled for 5 January 09:12. **Approved 30 December ("yes", to "Should I take the shipping cost tool off sale while I check and rebuild it?"):** take it off sale now, through #1351: merge main in, record his exact words under `docs/strategy/` and in the DEACTIVATED entry, fresh review, merge, check that the tool answers 404, rebuild the website. He was told that work starts after 03:00 on 31 December.
+  - **question 4, personal-data label. Asked 30 December ~23:10, not answered yet:** "Should I mark these four tools as handling personal data?" The four: `company-news`, `lei-lookup`, `npm-package-info`, `pypi-package-info` (their manifests say `processes_personal_data: false`; the receipt repeats that). He was told: new receipts say yes and name the kind of data, prices and answers stay the same, no cost, a fresh review first. A labelled tool loses its sample request in the x402 listings (`inputPrivacyFailure` in `apps/api/src/lib/x402-discovery-metadata.ts`), so add a safe sample for each to `REVIEWED_PUBLIC_INPUT_EXAMPLES`, as promised.
   - refund unused paid balance when an account closes, if asked within 60 days
   - a monthly test of paid tools nobody has used, at most €25 a month
   - merge the EU trademark tool, still off sale (#1366), then his setup of the GitHub environment `euipo-sandbox`
@@ -128,7 +131,6 @@ Silence is not a yes. Don't repeat these in full.
   - Belgian bank names now, Austrian after asking the central bank (#1358)
   - a backup source for sanctions checks, built but switched off
   - keep SpamCop in the email check
-  - personal-data label on six tools
   - news tools: headlines, short snippets and links, never article text
   - correct two compliance texts
   - one real test of the US company lookup, about $2
