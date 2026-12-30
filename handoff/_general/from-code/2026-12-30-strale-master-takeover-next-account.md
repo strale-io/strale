@@ -106,7 +106,7 @@ The swap: in `apps/web/src/components/SwitchboardHero.astro` (about line 25) the
 
 Silence is not a yes. Don't repeat these in full.
 
-- **A.** One question from an analysis he asked for on 29 December. The analysis and the question are in his chat with the old master and, at his request, not in this repository. Ask him where he stands before starting new tools.
+- **A.** Answered on 30 December at 18:05: "Approve the test". He approved a six-week test from 11 January to 21 February, and with it a pause on new tools until 21 February. The new tools under C and the launch approvals under "Only he can do" wait until then. The plan and its pass marks are in his chat with the old master and, at his request, not in this repository. Three one-time jobs belong to it and stop at an account switch: 11 January, 1 February and 22 February, each at 08:20. Get their prompts from the old session before the switch, or ask him for the plan.
 - **B.** "Should I turn the Estonian import alarm back on, and then refresh the saved test answers for the eight tools on the live system?" On yes: merge strale-io/strale#1424 (`edfeda2b05ba49c7a9cd209697bc864c383cc81f`, GO, rounds 2; a permission check refused the merge on 26 December, so it needs his yes by name), then run the `onboard-capability` workflow once on `main` with mode `backfill`, discover on, fix off, slugs `port-lookup,shipping-track,company-id-detect,marketplace-fee-calculate,country-trade-data,timezone-lookup,swift-message-parse,website-carbon-estimate`. No deploys during that run.
 - **C.** Asked 24 December, none approved. The recommendation is yes to each unless noted:
   - stop and charge nothing when a register gives no company name in a bundle (#1370, with #1368)
