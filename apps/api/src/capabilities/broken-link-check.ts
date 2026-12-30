@@ -20,9 +20,9 @@ import { readPageLinks } from "./lib/page-links.js";
  * dead, and everything else that is not a 2xx answer is "not checked" with its
  * reason. Every link found is in exactly one of the three counts.
  *
- * The call is synchronous, under the 15 s wall of lib/execution-routing.ts:
- * the page gets PAGE_TIME_MS and the whole call TOTAL_TIME_MS, and what was not
- * finished by then is reported as not checked.
+ * The call is synchronous, so it keeps its own time limit: the page gets
+ * PAGE_TIME_MS and the whole call TOTAL_TIME_MS, and what was not finished by
+ * then is reported as not checked.
  */
 const PAGE_TIME_MS = 8000;
 const TOTAL_TIME_MS = 12_000;
@@ -92,6 +92,10 @@ registerCapability("broken-link-check", async (input: CapabilityInput) => {
   const ok = links.filter(l => l.verdict!.verdict === "ok");
   const broken = links.filter(l => l.verdict!.verdict === "broken");
   const notChecked = links.filter(l => l.verdict!.verdict === "not_checked");
+  if (ok.length + broken.length + notChecked.length !== links.length) {
+    // Our own defect: a link nobody judged would be missing from the answer, and the page would look complete.
+    throw new Error("broken-link-check: the counts do not add up to the number of links on the page.");
+  }
   const reasons = countReasons(notChecked);
   if (ok.length + broken.length === 0) {
     // Nothing was learned about any link, so there is nothing to sell.

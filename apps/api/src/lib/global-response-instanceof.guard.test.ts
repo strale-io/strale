@@ -3,7 +3,7 @@
  * the API server. serve() from @hono/node-server replaces both globals with
  * its own classes, and nothing that fetch() returns is an instance of them, so
  * the check is false in production and true in a test. broken-link-check
- * failed every call that way on its first day (2026-12-30). Look at a property
+ * could not read a single link that way on its first day (2026-12-30). Look at a property
  * instead ("status" in x).
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";

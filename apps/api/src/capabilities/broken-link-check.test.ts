@@ -8,7 +8,8 @@
  *
  * It runs with the global `Response` that the API server has: @hono/node-server
  * puts its own class there, and what fetch() returns is no instance of it. The
- * tool passed every test and failed every call in production (2026-12-30).
+ * tool passed every test and could not read a single link in production
+ * (2026-12-30).
  */
 import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
@@ -64,7 +65,7 @@ import { STRALE_USER_AGENT } from "../lib/user-agent.js";
 import { judgeKnownAnswer, loadManifest } from "../test-helpers/known-answer-contract.js";
 import { createReplayFetch, type UpstreamRecording } from "../test-helpers/upstream-replay.js";
 import { getDirectExecutor } from "./index.js";
-import { ADDRESS_CONCURRENCY, ADDRESS_REQUEST_LIMIT, ADDRESS_REQUESTS_PER_MINUTE, __resetSiteLimitsForTests, CALL_REQUEST_LIMIT, OTHER_SITE_REQUEST_LIMIT, SITE_CONCURRENCY, SITE_REQUESTS_PER_MINUTE } from "./lib/link-probe.js";
+import { LinkProber, ADDRESS_CONCURRENCY, ADDRESS_REQUEST_LIMIT, ADDRESS_REQUESTS_PER_MINUTE, __resetSiteLimitsForTests, CALL_REQUEST_LIMIT, OTHER_SITE_REQUEST_LIMIT, SITE_CONCURRENCY, SITE_REQUESTS_PER_MINUTE } from "./lib/link-probe.js";
 import "./broken-link-check.js";
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => void;
@@ -167,6 +168,15 @@ describe("[success] what is broken", () => {
       { url: u("other.test/missing"), anchor_text: "link 3", occurrences: 1, is_external: true, status_code: 404, cause: "not_found", detail: expect.any(String), redirects_to: null, redirect_count: 0 },
       { url: u("site.test/removed"), anchor_text: "link 4", occurrences: 1, is_external: false, status_code: 410, cause: "gone", detail: expect.any(String), redirects_to: null, redirect_count: 0 },
     ]);
+  });
+
+  it("fails when a link was not judged, and never leaves it out of a finished answer", async () => {
+    on("site.test/fine", answer(200));
+    const judge = LinkProber.prototype.check;
+    const spy = vi.spyOn(LinkProber.prototype, "check").mockImplementation(function (this: LinkProber, url: string) {
+      return url.endsWith("/gone") ? Promise.resolve({ status: 404 } as never) : judge.call(this, url);
+    });
+    try { await expect(check(["/fine", "/gone"])).rejects.toThrow("the counts do not add up"); } finally { spy.mockRestore(); }
   });
 
   it("a host name that does not exist, asked twice", async () => {

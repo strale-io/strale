@@ -121,6 +121,8 @@ describe("unfollowedRedirect", () => {
   it("reads the address a redirect names, whole", () => {
     expect(unfollowedRedirect(response(307, "/b"), HERE)).toBe(SAME);
     expect(unfollowedRedirect(response(308, "//two.test/a"), HERE)).toBe(OTHER);
+    // fetch() hands raw UTF-8 bytes over as Latin-1.
+    expect(unfollowedRedirect(response(307, Buffer.from("/café", "utf8").toString("latin1")), HERE)).toBe(new URL("/caf%C3%A9", HERE).toString());
   });
   it("is null for anything else", () => {
     for (const r of [response(307), response(200, SAME), response(201, SAME), response(304, SAME)]) expect(unfollowedRedirect(r, HERE)).toBeNull();

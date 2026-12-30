@@ -241,8 +241,8 @@ still need `anyOf`.
 floor, canary floor)`: `free_unlimited` (or NULL) is 1 h (~2 days, 5 distinct days binds); `free_quota` adds a 24 h floor (tier C 72 h, ~4.3 results/day, ~9-10 days);
 `paid_with_free_tier` 72 h. Trap: `onboard.ts` generated `dependency_health` rules `{"checks":[{"field":"status","operator":"not_null"}]}` for outputs with no `status` field,
 so 4/5 suites pass = 80% forever (auto-remediation fixes it only on the second consecutive failure; 2 failures at 40 results is exactly 95.0%). Do not blanket-strip it:
-`cve-details` genuinely has `status`. Check `cost_class` before quoting a date. New suites carry `scheduled_testing_eligible=false` until the next boot, so the clock starts at
-the first deploy after onboarding.
+`cve-details` genuinely has `status`. Check `cost_class` before quoting a date. Suites of `free_unlimited` and `free_quota` tools are eligible at once
+(`suitesAreSchedulable`), so the clock starts at onboarding.
 
 **`onboard.ts` write surface is narrower than its banner.** `--backfill` syncs limitations only on a drift-clean capability (an `AuthorityViolationError` gate hard-fails on
 any pre-existing manifest-vs-DB drift); on a drifted one use targeted SQL into `capability_limitations`. For an unlaunched capability the reliable resync is DELETE its rows
