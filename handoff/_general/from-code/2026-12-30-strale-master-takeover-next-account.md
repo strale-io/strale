@@ -107,13 +107,14 @@ The swap: in `apps/web/src/components/SwitchboardHero.astro` (about line 25) the
 Silence is not a yes. Don't repeat these in full.
 
 - **A.** There is no pause on new tools. Petter wants new tools to keep coming, with onboarding as automatic as possible and little upkeep (30 December, evening). A pause was in the plan for about an hour that day and was a misunderstanding. New tools follow DEC-20261223-A as before. The six-week test he was asked about is on hold until he has looked at it again; the plan for it is in his chat with the old master and, at his request, not in this repository. He also asked for research on companies that sell data and how they reach customers; that is private too.
+- **Approved 30 December ~18:47 ("Launch the five tools"):** Hong Kong companies (#1369, €0.05), UK tenders (#1316, €0.05), US drug labels (#1350, €0.04) and US food and drug safety (#1338, €0.05), these four with the personal-data label, and broken-link-check (#1329, €0.05). For the four: merge `main` in, fresh review, merge; #1350 before #1338. Then run the `onboard-capability` workflow. A new tool is first tested hidden and goes on sale after its first green week (40 results on five days, DEC-20260812-A), counted from the first deploy after onboarding. Hourly-tested tools (`cost_class: free_unlimited`) are then listed by the daily job; `free_quota` tools (#1350, #1338) can't reach 40 results a week and need a listing block like 0191. Tell Petter when each one is on sale and what a live call showed.
 - **B.** "Should I turn the Estonian import alarm back on, and then refresh the saved test answers for the eight tools on the live system?" On yes: merge strale-io/strale#1424 (`edfeda2b05ba49c7a9cd209697bc864c383cc81f`, GO, rounds 2; a permission check refused the merge on 26 December, so it needs his yes by name), then run the `onboard-capability` workflow once on `main` with mode `backfill`, discover on, fix off, slugs `port-lookup,shipping-track,company-id-detect,marketplace-fee-calculate,country-trade-data,timezone-lookup,swift-message-parse,website-carbon-estimate`. No deploys during that run.
 - **C.** Asked 24 December, none approved. The recommendation is yes to each unless noted:
   - stop and charge nothing when a register gives no company name in a bundle (#1370, with #1368)
   - take the shipping cost tool off sale until its prices have a source (#1351)
   - refund unused paid balance when an account closes, if asked within 60 days
   - a monthly test of paid tools nobody has used, at most €25 a month
-  - put live: Hong Kong companies (#1369, €0.05), search-and-read (#1334, €0.15), broken-link-check (#1329, €0.05), uk-tender-search (#1316, €0.05), us-drug-label-lookup (#1350, €0.04), fda-safety-search (#1338, €0.05)
+  - put live: search-and-read (#1334, €0.15)
   - merge the EU trademark tool, still off sale (#1366), then his setup of the GitHub environment `euipo-sandbox`
   - an own stablecoin tool (€0.02), off sale until the source agrees in writing
   - let the email check read one policy file (#1346)
@@ -141,7 +142,7 @@ Silence is not a yes. Don't repeat these in full.
 
 # 6. Open pull requests of the Strale master
 
-Reviewed, waiting for an answer in section 4: #1314 (1 January), #1424, #1369 `711b326c`, #1366 `81e29680`, #1368 `dc05cd24`, #1370 `56ee26f9`, #1365 `2784c79a`, #1367 `fe3cb82f`, #1334 `4688f2dc`, #1329 `7efd4764`, #1316 `9f34251c`, #1350 `74c6ad4e`, #1338 `90406096`, #1346 `b59d95d5`, #1347 `60b6c505`, #1358 `4b607682`, #1351 `d8e00e7e`, #1324 `5468fd29`. Not ready: #1371 `cec05762` (first review NO-GO). Documents only: #1274, #1344.
+Approved for launch, need `main` merged in and a new review: #1369 `711b326c`, #1316 `9f34251c`, #1350 `74c6ad4e`, #1338 `90406096`. Reviewed, waiting for an answer in section 4: #1314 (1 January), #1424, #1366 `81e29680`, #1368 `dc05cd24`, #1370 `56ee26f9`, #1365 `2784c79a`, #1367 `fe3cb82f`, #1334 `4688f2dc`, #1346 `b59d95d5`, #1347 `60b6c505`, #1358 `4b607682`, #1351 `d8e00e7e`, #1324 `5468fd29`. Not ready: #1371 `cec05762` (first review NO-GO). Documents only: #1274, #1344.
 
 `main` has moved since most of these were reviewed. Merge `main` in and get a fresh review of the difference before asking for a merge. Known overlaps: #1324 with #1388, #1437 and #1461; #1368 and #1370 with #1437, #1448 and #1462; #1365 and #1367 with #1427 and #1430; #1351 with #1415 and #1431.
 
