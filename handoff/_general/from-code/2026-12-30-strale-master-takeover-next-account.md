@@ -135,7 +135,8 @@ Silence is not a yes. Don't repeat these in full.
   - news tools: headlines, short snippets and links, never article text
   - **question 5, privacy documents. Asked 31 December ~00:50, not answered yet:** replace the claim about the screening supplier in section 4 of `docs/dpia/sanctions-and-pep-check.md` and `docs/dpia/adverse-media-check.md` (both linked from the Privacy page).
     Now: "Dilisense is selected because it has a documented redistribution licence + provenance per fact + Switzerland-based processing (EEA-adequate)."
-    New: "Dilisense was selected because it gives a source for each fact and processes data in Switzerland (EEA-adequate). Dilisense has confirmed in writing that Strale may continue its current use until the reseller agreement is signed. That agreement and the data processing agreement are not signed yet (31 December 2026)."
+    First version refused by Petter, 31 December: "this sounds very internal. i dont like it" (it told readers which agreements are unsigned).
+    New version, shown to him the same night, not answered yet: "We chose Dilisense because it names the source of each match and processes the data in Switzerland, which the EU recognises as having adequate data protection."
     Only that sentence changes, plus a dated line in the re-review note. Basis: the supplier's reply of 23 December in the petter@strale.io mailbox.
   - then, as its own question: a limitation on `aml-risk-score` saying the offshore factor uses the EU list and 13 centres Strale chose itself (exact wording in the description of #1269)
   - one real test of the US company lookup, about $2
