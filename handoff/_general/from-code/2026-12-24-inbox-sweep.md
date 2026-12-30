@@ -26,3 +26,9 @@ Sweep of 29 December, about 08:15 CET: one offer of company data for six countri
 now" reply is a draft in Outlook, and OUTBOX.yaml has the row. The offer's licences page names no licence
 for Romania and Bulgaria, and the terms do not say whether the data may be passed on. Two other new mails
 were cold pitches. Nothing new from Bolagsverket, OpenRegister, o11 or EUIPO.
+
+Sweep of 30 December, about 08:15 CET: the Richteg reply was sent on 29 December and answered, so the row
+is closed. o11 answered the open questions, but the page linked for the provider terms shows none without
+a sign-in. A reply asking for the text is a draft in Outlook, and OUTBOX.yaml has the row. Three other
+new mails were cold pitches or a newsletter. The OpenRegister question and the EUIPO letter were sent on
+28 December; neither has an answer yet, nor has Bolagsverket written.
