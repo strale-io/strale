@@ -7,7 +7,7 @@ All times are Stockholm time. Nothing here is a secret or customer data. Stateme
 | Job | When | Where it is written down |
 |---|---|---|
 | 1 January price start | 1 January 2027, 01:07, once | section 2 below. **Urgent** |
-| The four fixes for agents | 31 December 2026, 03:20, once | section 3 below |
+| The four fixes for agents | 31 December 2026, 03:03, once | section 3 below |
 | Strale daily run | every day 07:43 | `config/claude-routines.yaml`, entry `strale-daily-run` |
 | Strale master health check | every two hours at :07 | `config/claude-routines.yaml`, entry `strale-master-health-check` |
 
@@ -56,7 +56,9 @@ Already live since 28 December: Terms section 11, the notice on the pricing page
 
 > 1 January price start. Petter decided "implement it from 1st jan" and "Keep 1 January" (28 Dec, typed in the wow-core session, verified). (1) Free calls: confirm that 1333 is live and that an account call to a free tool shows the 300 limit counting from zero (free tool only). (2) officer-pep-screen 25 to 60 cents: merge PR 1314 now only if it has a valid GO at its current head, CI is green, it is mergeable, and nothing from Petter since says otherwise. Then check GET /v1/capabilities/officer-pep-screen shows price_cents 60, start web-daily-rebuild, and check the pricing page and the tool page. If a merge is refused by a permission check, stop and ask Petter. (3) Way back: branch claude/officer-pep-price-back and STRALE_ACCOUNT_FREE_CALL_LIMIT=off (Railway setting). (4) Tell Petter in a few lines what went live and what was checked, and send one line to the wow-core master session.
 
-# 3. The four fixes for agents (start 03:20 on 31 December)
+# 3. The four fixes for agents (start 03:03 on 31 December)
+
+**Changed by Petter on 30 December, about 22:05:** "Put the first three fixes (agent sign-up, text versions of pages, redirects) live as soon as each is reviewed and tested, instead of waiting for 1 January. Keep the homepage text for after the price change." So fixes 1, 2 and 3 are each merged as soon as their own review and checks pass, without waiting for one another. Fix 4 waits until the 1 January price changes have started and been checked. This replaces the 1 January date below, also in the prompt.
 
 ## What Petter approved
 
@@ -105,6 +107,8 @@ The swap: in `apps/web/src/components/SwitchboardHero.astro` (about line 25) the
 # 4. Waiting for Petter's answer
 
 Silence is not a yes. Don't repeat these in full.
+
+**How to ask (Petter, 30 December, about 22:05):** "Then ask me the open questions from 24 December one at a time, most valuable first, each with your recommendation. Ask separately about anything that costs money or means accepting terms." One question per message; the next one when the last is answered. Asked first: search-and-read (#1334), about 22:10, with these parts named: on sale at €0.15, may read pages that a search picked (new under DEC-20261023-A, so it needs a decision entry), personal-data label.
 
 - **A.** There is no pause on new tools. Petter wants new tools to keep coming, with onboarding as automatic as possible and little upkeep (30 December, evening). A pause was in the plan for about an hour that day and was a misunderstanding. New tools follow DEC-20261223-A as before. The six-week test he was asked about is on hold until he has looked at it again; the plan for it is in his chat with the old master and, at his request, not in this repository. He also asked for research on companies that sell data and how they reach customers; that is private too.
 - **Approved 30 December ~18:47 ("Launch the five tools"):** Hong Kong companies (#1369, €0.05), UK tenders (#1316, €0.05), US drug labels (#1350, €0.04) and US food and drug safety (#1338, €0.05), these four with the personal-data label (#1338's manifest still says `false`: change it before the merge), and broken-link-check (#1329, €0.05). For the four: merge `main` in, fresh review, merge; #1350 before #1338. Then run the `onboard-capability` workflow. A new tool is first tested hidden and goes on sale after its first green week (40 results on five days, DEC-20260812-A), counted from onboarding. Hourly-tested tools (`cost_class: free_unlimited`) are then listed by the daily job; `free_quota` tools (#1350, #1338) can't reach 40 results a week and need a listing block like 0191. Tell Petter when each one is on sale and what a live call showed.
