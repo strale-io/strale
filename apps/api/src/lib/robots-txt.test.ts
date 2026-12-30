@@ -20,6 +20,7 @@ import {
   isPathAllowed,
   parseRobotsTxt,
   rulesFor,
+  type RobotsSource,
 } from "./robots-txt.js";
 import { SiteAccessRefusedError, STRALE_USER_AGENT } from "./site-access.js";
 import { isCapabilityRefusal } from "./capability-refusal.js";
@@ -265,6 +266,20 @@ describe("assertRobotsAllowed (access results, RFC 9309 §2.3.1)", () => {
     await expect(assertRedirectAllowed("https://a.test/x", "https://b.test/private/y")).rejects.toThrow(
       SiteAccessRefusedError,
     );
+  });
+
+  it("a tool's own source that stops is not cached and does not touch other callers; what it reads is shared", async () => {
+    const source: RobotsSource = { fetch: vi.fn().mockRejectedValueOnce(new RangeError("limit")).mockResolvedValue(text("User-agent: *\nDisallow: /no\n")), pending: new Map(), stopped: (err) => err instanceof RangeError };
+    let release: (r: Response) => void = () => {};
+    safeFetchMock.mockReturnValueOnce(new Promise<Response>((r) => (release = r)));
+    const other = assertRobotsAllowed("https://site.test/no");
+    await expect(assertRobotsAllowed("https://site.test/x", source)).rejects.toThrow(RangeError);
+    expect(source.fetch).toHaveBeenCalledTimes(1); // no retry
+    release(text("", 404));
+    await expect(other).resolves.toBeUndefined();
+    await assertRobotsAllowed("https://new.test/x", source);
+    await expect(assertRobotsAllowed("https://new.test/no")).rejects.toThrow(SiteAccessRefusedError);
+    expect(safeFetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("caches the verdict per origin", async () => {
