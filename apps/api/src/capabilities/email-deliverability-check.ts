@@ -2,6 +2,7 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import dns, { Resolver } from "node:dns/promises";
 import { log } from "../lib/log.js";
+import { requireHost, toBareHost } from "../lib/target-input.js";
 import { dnsOrEmpty, UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 // F-0-006 Bucket C: pure DNS resolution (MX, SPF, DMARC records) on the
@@ -64,14 +65,10 @@ async function isListed(ip: string): Promise<boolean> {
 }
 
 registerCapability("email-deliverability-check", async (input: CapabilityInput) => {
-  const raw = ((input.domain as string) ?? (input.task as string) ?? "").trim().toLowerCase();
+  const raw = ((input.domain as string) ?? (input.task as string) ?? "").trim();
   if (!raw) throw inputRefusal("'domain' is required. Provide a domain to check email deliverability.", "domain", "Send 'domain' as a DNS hostname such as example.com.");
 
-  // Clean domain
-  const domain = raw
-    .replace(/^https?:\/\//, "")
-    .replace(/\/.*$/, "")
-    .replace(/^www\./, "");
+  const domain = requireHost(toBareHost(raw), "domain", raw);
 
   let score = 0;
   const issues: string[] = [];

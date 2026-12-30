@@ -22,13 +22,21 @@ output_schema:
     country_code:
       type: string
     country_name:
-      type: string
+      type:
+        - string
+        - "null"
     bank_code:
-      type: string
+      type:
+        - string
+        - "null"
     bank_name:
-      type: string
+      type:
+        - string
+        - "null"
     bic:
-      type: string
+      type:
+        - string
+        - "null"
 data_source: Strale IBAN bank registry (major EU banks)
 data_source_type: reference
 transparency_tag: algorithmic

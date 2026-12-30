@@ -54,16 +54,12 @@
  *     a real oversized request would hit — at no cost. Node's HTTP parser
  *     rejects a mismatched Content-Length with 400 before Hono sees it
  *     (verified over a real socket), so this shape is reachable only in-process.
- *   - The **streaming** branch is exercised on a purpose-built Hono app with a
- *     small cap, mirroring the middleware plus the gateway's swallowing
- *     handler. Reaching it through the real app needs a populated capability
- *     cache and therefore a database.
+ *   - The **streaming** branch is covered by asserting that the gateway's
+ *     `extractInputs()` rethrows the abort (below) and that the route callers
+ *     pass it on (`x402-body-limit.route.test.ts`).
  */
 
 import { describe, it, expect, beforeAll, vi } from "vitest";
-import { Hono } from "hono";
-import { bodyLimit } from "hono/body-limit";
-import { HTTPException } from "hono/http-exception";
 
 /**
  * The DB mock returns an EMPTY ARRAY from every terminal call, including a
@@ -196,82 +192,6 @@ describe("/x402/* enforces a request body cap", { timeout: 30_000 }, () => {
     expect(JSON.stringify(await res.json())).not.toMatch(
       /accepts|x402Version|catalog|payment/i,
     );
-  });
-});
-
-describe("the streaming branch refuses instead of reporting success", () => {
-  const SMALL = 4 * 1024;
-
-  /** The gateway's shape: bodyLimit, then a handler that swallows json() errors. */
-  function appWith(handler: "swallow" | "rethrow") {
-    const a = new Hono();
-    a.onError((err, c) =>
-      err instanceof HTTPException
-        ? c.json({ status: err.status }, err.status)
-        : c.json({ e: String((err as Error)?.message).slice(0, 60) }, 500),
-    );
-    a.use("/x/*", bodyLimit({ maxSize: SMALL }));
-    a.post("/x/:slug", async (c) => {
-      let inputs: unknown;
-      try {
-        inputs = await c.req.json();
-      } catch (err) {
-        if (handler === "rethrow" && (err as { name?: string })?.name === "BodyLimitError") {
-          throw err;
-        }
-        inputs = c.req.query();
-      }
-      return c.json({ ok: true, keys: Object.keys((inputs ?? {}) as object) });
-    });
-    return a;
-  }
-
-  function oversizedStream() {
-    const chunk = new TextEncoder().encode("a".repeat(1024));
-    let sent = 0;
-    return new ReadableStream<Uint8Array>({
-      pull(ctrl) {
-        if (sent >= SMALL * 2) {
-          ctrl.close();
-          return;
-        }
-        ctrl.enqueue(chunk);
-        sent += chunk.byteLength;
-      },
-    });
-  }
-
-  async function post(a: Hono) {
-    return a.request("http://local/x/image-resize", {
-      method: "POST",
-      body: oversizedStream(),
-      headers: { "content-type": "application/json" },
-      // @ts-expect-error -- Node requires duplex for a streaming request body
-      duplex: "half",
-    });
-  }
-
-  it("swallowing the abort no longer reports 200: hono 4.13.5 refuses the oversized body itself", async () => {
-    // This test used to prove the app-level rethrow discriminated from a
-    // framework bug: on hono <4.12.16, this exact swallow-shaped handler --
-    // bodyLimit() on a chunked/unknown-length body, with the handler's own
-    // try/catch swallowing the abort -- returned 200 with the body silently
-    // emptied. That was the bug (GHSA-9vqf-7f2p-gf9v / GHSA-rv63-4mwf-qqc2).
-    // hono 4.13.5 closed it upstream: bodyLimit() now refuses the oversized
-    // chunked body at the middleware itself, before the handler's swallow
-    // ever gets a chance to run. The gateway's own rethrow (x402-gateway-v2.ts)
-    // stays in place as defence in depth regardless -- it is not removed, and
-    // "rethrowing the abort produces a 413" below is what proves it still
-    // holds. If this assertion ever goes back to 200, the framework
-    // regressed; the sibling test is what proves the app-level guard still
-    // catches it.
-    const res = await post(appWith("swallow"));
-    expect(res.status).toBe(413);
-  });
-
-  it("rethrowing the abort produces a 413", async () => {
-    const res = await post(appWith("rethrow"));
-    expect(res.status).toBe(413);
   });
 });
 

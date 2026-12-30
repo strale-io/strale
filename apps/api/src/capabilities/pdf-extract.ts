@@ -11,6 +11,7 @@ import {
   readBodyWithLimit,
 } from "../lib/resource-limits.js";
 import { messageText } from "../lib/llm-response.js";
+import { unreadablePdfRefusal } from "../lib/unreadable-pdf.js";
 
 registerCapability("pdf-extract", async (input: CapabilityInput) => {
   const url = input.url as string | undefined;
@@ -83,6 +84,8 @@ registerCapability("pdf-extract", async (input: CapabilityInput) => {
         ],
       },
     ],
+  }).catch((err: unknown) => {
+    throw unreadablePdfRefusal(err, url ? "url" : "base64") ?? err;
   });
 
   const responseText =

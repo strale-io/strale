@@ -12,6 +12,7 @@ import { computePlatformFacts } from "../lib/platform-facts.js";
 import { logError } from "../lib/log.js";
 import { getDb } from "../db/index.js";
 import { getServableFreeTierCapabilities } from "../lib/free-tier.js";
+import { SUGGESTED_TOPUP_CENTS } from "../lib/pricing-constants.js";
 import { capabilities } from "../db/schema.js";
 import { isServableCapability } from "../lib/x402-eligibility.js";
 import { and, eq, gt } from "drizzle-orm";
@@ -346,7 +347,7 @@ const PRICING = {
   price_range: null as null | { min_cents: number; max_cents: number; description: string },
   top_up: {
     minimum_eur: 10,
-    suggested_amounts_eur: [10, 25, 50, 100],
+    suggested_amounts_eur: SUGGESTED_TOPUP_CENTS.map((cents) => cents / 100),
     method: "Stripe Checkout",
     endpoint: "POST /v1/wallet/topup",
   },

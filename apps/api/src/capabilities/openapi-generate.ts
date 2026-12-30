@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("openapi-generate", async (input: CapabilityInput) => {
   const description = ((input.description as string) ?? (input.task as string) ?? "").trim();
@@ -19,7 +20,7 @@ registerCapability("openapi-generate", async (input: CapabilityInput) => {
     prompt: `Generate a complete OpenAPI 3.1 specification from this API description. Return ONLY valid JSON.
 
 Description:
-${description.slice(0, 6000)}
+${wholeText(description, 6000, "description", "the description")}
 
 Return JSON:
 {

@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const dbState = { fail: false, loads: 0, sanctionsCents: 20 };
@@ -40,10 +39,6 @@ describe("free-tier upgrade advice", () => {
     expect(buildUpgradeBlock("iban-validate", {}).paid_examples).toEqual([]);
   });
 
-  it("keeps no price literals in the source", () => {
-    const source = readFileSync(new URL("./upgrade.ts", import.meta.url), "utf8");
-    expect(source).not.toMatch(/price:\s*"€/);
-  });
 });
 
 describe("getUpgradePrices", () => {

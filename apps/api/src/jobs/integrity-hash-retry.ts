@@ -56,10 +56,40 @@ const GRACE_MS = 10_000;                  // don't race the inserting tx's commi
 const STALE_WARN_MS = 5 * 60_000;         // warn on rows pending > 5 min
 const STALE_DEFERRED_MS = 30 * 60_000;    // CCO #6: 'deferred' rows older than this are stuck (route handler died between INSERT and completion UPDATE)
 const BATCH_SIZE = 50;                    // process N rows per wake
+const FULL_DEFERRED_SWEEP_MS = 10 * 60_000; // how often the stuck-deferred sweep ignores status
 const MAX_HASH_ATTEMPTS = 3;              // after this, flip to 'failed'
 const ADVISORY_LOCK_ID = 20260417;
 
 let _running = false;
+/** When this process last committed a full stuck-deferred sweep. */
+let _lastFullSweepAt: number | null = null;
+
+/**
+ * Rows in 'deferred' older than the threshold.
+ *
+ * No index covers compliance_hash_state = 'deferred', so without the status
+ * condition this reads the whole table. A row abandoned by a dead process is
+ * still 'executing', and transactions_status_idx finds those on every tick.
+ * The literal (not a bound parameter) lets the planner rely on that index.
+ * Exported so a test can hold the query to the index.
+ */
+export function stuckDeferredQuery(
+  db: Pick<ReturnType<typeof getDb>, "select">,
+  cutoff: Date,
+  fullSweep: boolean,
+) {
+  return db
+    .select({ id: transactions.id, createdAt: transactions.createdAt })
+    .from(transactions)
+    .where(
+      and(
+        eq(transactions.complianceHashState, "deferred"),
+        lt(transactions.createdAt, cutoff),
+        fullSweep ? undefined : sql`${transactions.status} = 'executing'`,
+      ),
+    )
+    .limit(BATCH_SIZE);
+}
 
 /**
  * Exported as a test seam (WP1). The worker is otherwise only reachable
@@ -96,6 +126,8 @@ async function runOnce(): Promise<void> {
   // pattern on a pooled connection).
   let successful = true;
   let receiptBlockedToPage = 0;
+  // Set only by a tick that reaches the sweep; the clock moves after commit.
+  let fullSweptAt: number | null = null;
   try {
     await db.transaction(async (tx) => {
       const [lock] = await tx.execute(
@@ -403,16 +435,11 @@ async function runOnce(): Promise<void> {
       // up after STALE_DEFERRED_MS and flip to 'failed' so operators
       // see the drift in metrics rather than as silent integrity drift.
       const stuckDeferredCutoff = new Date(Date.now() - STALE_DEFERRED_MS);
-      const stuckDeferred = await tx
-        .select({ id: transactions.id, createdAt: transactions.createdAt })
-        .from(transactions)
-        .where(
-          and(
-            eq(transactions.complianceHashState, "deferred"),
-            lt(transactions.createdAt, stuckDeferredCutoff),
-          ),
-        )
-        .limit(BATCH_SIZE);
+      // The full sweep catches rows that are deferred but no longer 'executing'.
+      const fullSweep =
+        _lastFullSweepAt === null || Date.now() - _lastFullSweepAt >= FULL_DEFERRED_SWEEP_MS;
+      if (fullSweep) fullSweptAt = Date.now();
+      const stuckDeferred = await stuckDeferredQuery(tx, stuckDeferredCutoff, fullSweep);
 
       if (stuckDeferred.length > 0) {
         for (const row of stuckDeferred) {
@@ -441,6 +468,7 @@ async function runOnce(): Promise<void> {
         });
       }
     });
+    if (fullSweptAt !== null) _lastFullSweepAt = fullSweptAt;
     if (successful) markJobSuccess("integrity-hash-retry");
   } catch (err) {
     logError("integrity-hash-retry-batch-failed", err);

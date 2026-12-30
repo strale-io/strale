@@ -187,7 +187,7 @@ function inferContextualNudge(
         examples: [
           { slug: "trustpilot-score", description: "Trustpilot rating and review summary" },
           { slug: "domain-reputation", description: "Domain trust and reputation signals" },
-          { slug: "whois-lookup", description: "Domain registration and ownership data" },
+          { slug: "whois-lookup", description: "Domain registrar, dates and name servers" },
         ],
       };
     }

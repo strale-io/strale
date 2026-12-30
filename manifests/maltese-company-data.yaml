@@ -25,6 +25,11 @@ output_schema:
     legal_form: null
     status: active
     is_active: true
+    registration_status: active
+    legal_situation: null
+    legal_situation_code: null
+    legal_situation_description: active, with no proceeding reported
+    legal_situation_category: normal
     registered_date: "1997-08-19"
     registered_address: "Fra Diegu Street, GO Headquarters, BKR 14, Marsa, MT"
     lei_code: 213800V8BKIBDZ1U5X47
@@ -40,8 +45,30 @@ output_schema:
     vat_number: { type: string }
     country_code: { type: string }
     legal_form: { type: ["string", "null"] }
-    status: { type: string, enum: [active, inactive, unknown] }
-    is_active: { type: boolean }
+    status:
+      type: string
+      enum: [active, inactive, dissolved, bankrupt, liquidation, restructuring, unknown]
+      description: >-
+        "active" only when the source reports the company as active without a qualifier. "unknown" when the source's
+        wording does not settle it; the wording is in legal_situation.
+    is_active:
+      type: [boolean, "null"]
+      description: Follows status. Null when status is "unknown".
+    registration_status:
+      type: [string, "null"]
+      description: The registration alone, without any proceeding. Null when the source does not say.
+    legal_situation:
+      type: [string, "null"]
+      description: The source's own status wording. Null for an ordinary active company.
+    legal_situation_code:
+      type: [string, "null"]
+      description: Always null; this source sends no code.
+    legal_situation_description:
+      type: string
+      description: What the source reports, in English.
+    legal_situation_category:
+      type: string
+      enum: [normal, bankruptcy, liquidation, dissolution, reorganisation, ceased, other, unknown]
     registered_date: { type: ["string", "null"] }
     registered_address: { type: ["string", "null"] }
     lei_code: { type: ["string", "null"] }
@@ -83,6 +110,12 @@ output_field_reliability:
   legal_form: rare
   status: guaranteed
   is_active: guaranteed
+  # New fields: always set by the code, "common" until a live answer is captured (check-tier-coverage).
+  registration_status: common
+  legal_situation: rare
+  legal_situation_code: rare
+  legal_situation_description: common
+  legal_situation_category: common
   registered_date: common
   registered_address: guaranteed
   lei_code: common
@@ -95,6 +128,12 @@ limitations:
       This tool is currently unavailable and returns a capability-unavailable error.
     category: availability
     severity: warning
+  - title: Status can be unknown
+    text: >-
+      The source reports some companies as active with a qualifier, such as insolvency proceedings of an unstated kind,
+      default of payment or dormant. `status` is then "unknown"; the source's wording is in `legal_situation`.
+    category: accuracy
+    severity: info
   - title: Some major banks are missing from the source catalogue
     text: >-
       Valid MT-prefix VAT identifiers can return HTTP 204 with no record. Coverage gaps include major

@@ -5,10 +5,12 @@
  * NOT NULL, default, foreign key and unique index the live tables have,
  * rather than a hand-written subset that can drift.
  *
- * Test-only. Generating the DDL takes about a second, so realSchemaDdl caches
- * it for the process; realSchemaDb is cheap after that and is meant to be
- * called once per test, each call returning a fresh, empty database.
+ * Test-only. Building the first database takes a second or two, so its data
+ * directory is kept for the process and every realSchemaDb call loads a copy
+ * of it: meant to be called once per test, each call returning a fresh, empty
+ * database.
  */
+import { onTestFinished } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
@@ -26,10 +28,33 @@ export function realSchemaDdl(): Promise<string[]> {
   return ddlPromise;
 }
 
+let dataDirPromise: Promise<File | Blob> | null = null;
+
+/** The data directory of an empty database with the schema applied, built once per process. */
+function realSchemaDataDir(): Promise<File | Blob> {
+  dataDirPromise ??= (async () => {
+    const db = new PGlite();
+    for (const stmt of await realSchemaDdl()) await db.exec(stmt);
+    const dir = await db.dumpDataDir("none");
+    await db.close();
+    return dir;
+  })();
+  return dataDirPromise;
+}
+
 /** A fresh in-memory Postgres with the real schema applied. */
 export async function realSchemaDb(): Promise<PGlite> {
-  const db = new PGlite();
-  for (const stmt of await realSchemaDdl()) await db.exec(stmt);
+  const db = new PGlite({ loadDataDir: await realSchemaDataDir() });
+  await db.waitReady;
+  // An unclosed copy keeps about 200 MB for the life of the process, so each one
+  // closes when its test ends. Outside a test (beforeAll) the caller closes it.
+  try {
+    onTestFinished(async () => {
+      if (!db.closed) await db.close();
+    });
+  } catch {
+    // Not inside a test.
+  }
   return db;
 }
 

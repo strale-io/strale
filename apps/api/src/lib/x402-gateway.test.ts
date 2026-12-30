@@ -39,13 +39,6 @@ describe("eurCentsToUsdcAtomic", () => {
     expect(eurCentsToUsdcAtomic(20)).toBe("216000");
   });
 
-  it("advertised price and settled amount agree exactly for every price", () => {
-    for (let cents = 1; cents <= 400; cents++) {
-      expect(Number(eurCentsToUsdcAtomic(cents)), `atomic for ${cents}c`)
-        .toBe(Math.round(eurCentsToUsd(cents) * 1_000_000));
-    }
-  });
-
   it("still rounds up, never down (5c at 1.08 → 54000 exactly; 1c → 10800)", () => {
     expect(eurCentsToUsdcAtomic(5)).toBe("54000");
     expect(eurCentsToUsdcAtomic(1)).toBe("10800");

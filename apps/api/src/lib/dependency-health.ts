@@ -272,19 +272,26 @@ async function probeAllProviders(): Promise<Record<string, HealthCheckResult>> {
   );
 
   // Fire-and-forget: persist probe results to health_monitor_events
-  persistProbeResults(results).catch((err) => {
+  const persisted = persistProbeResults(results).catch((err) => {
     logError("dependency-health-persist-failed", err);
   });
 
-  // Fire-and-forget: run situation assessment for unhealthy probes
+  // Fire-and-forget: run situation assessment for unhealthy probes. The
+  // handler still sees healthy ones: they clear state and send recovery mail.
   fireAndForget(
     async () => {
+      // The assessor reads this run's row as the newest probe, so it must be in.
+      await persisted;
       const { assessDependencyProbeFailure } = await import("./situation-assessment.js");
       const { handleDependencyProbeResult } = await import("./intelligent-alerts.js");
       for (const [name, result] of Object.entries(results)) {
         try {
-          const assessment = await assessDependencyProbeFailure(name, result);
-          await handleDependencyProbeResult(name, result.healthy, assessment);
+          if (result.healthy) {
+            await handleDependencyProbeResult(name, true, null);
+          } else {
+            const assessment = await assessDependencyProbeFailure(name, result);
+            await handleDependencyProbeResult(name, false, assessment);
+          }
         } catch (err) {
           logError("situation-assessment-failed", err, { provider: name });
         }

@@ -5,7 +5,7 @@ description: "Resolve a DOI through Crossref and DataCite, read publication meta
 group: web
 framework: "REST API"
 language: "cURL"
-tools: [doi-resolve, academic-paper-search]
+tools: [doi-resolve, paper-details]
 ---
 Use `doi-resolve` to turn a DOI into structured publication or dataset metadata. A successful API-key call costs {{price:doi-resolve}}. The result can help an app or research agent check a reference; it does not retrieve the full paper or verify the paper’s conclusions.
 
@@ -24,7 +24,7 @@ curl -X POST https://api.strale.io/v1/do \
   }'
 ```
 
-The input also accepts a `doi:` prefix or a DOI resolver URL. For example, replace `inputs` with `{"doi":"https://doi.org/10.1038/nature12373"}`. Use [Academic Paper Search](/tools/academic-paper-search) when you have a title or topic rather than a DOI.
+The input also accepts a `doi:` prefix or a DOI resolver URL. For example, replace `inputs` with `{"doi":"https://doi.org/10.1038/nature12373"}`. Use [Paper Details](/tools/paper-details) when you also need open-access status, topics or the authors’ institutions.
 
 ## Check the source and identity
 

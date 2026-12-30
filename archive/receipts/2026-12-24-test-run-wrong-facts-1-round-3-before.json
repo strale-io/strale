@@ -1,0 +1,1388 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "39c90e43b2dee549eac4376e80b988c9ba55f6c0"
+  },
+  "at": "2026-12-24T11:07:12.574Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r3before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 14,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 9,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 105,
+    "numPassedTests": 87,
+    "numFailedTests": 18,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798110147517,
+    "success": false
+  },
+  "topic": "wrong-facts-1-round-3-before",
+  "raw": {
+    "numTotalTestSuites": 14,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 9,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 105,
+    "numPassedTests": 87,
+    "numFailedTests": 18,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798110147517,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect never says high when several countries share the format",
+            "status": "passed",
+            "title": "never says high when several countries share the format",
+            "duration": 44.135135999999875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect reads ten plain digits as Swedish, unless they start with the zeros of a Polish KRS number",
+            "status": "failed",
+            "title": "reads ten plain digits as Swedish, unless they start with the zeros of a Polish KRS number",
+            "duration": 54.468869999999924,
+            "failureMessages": [
+              "AssertionError: 5567037485: expected null to match object { country_code: 'SE', …(2) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/company-id-detect.test.ts:28:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect returns every country that fits ten plain digits and picks none of two",
+            "status": "failed",
+            "title": "returns every country that fits ten plain digits and picks none of two",
+            "duration": 45.72387600000002,
+            "failureMessages": [
+              "AssertionError: expected [ 'BE', 'PL', 'SE' ] to deeply equal [ 'BE', 'PL' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/company-id-detect.test.ts:40:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect knows Belgian numbers that start with 1, and older ones written without the leading 0",
+            "status": "passed",
+            "title": "knows Belgian numbers that start with 1, and older ones written without the leading 0",
+            "duration": 1.5766190000001643,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect keeps a telling format as the single best match",
+            "status": "passed",
+            "title": "keeps a telling format as the single best match",
+            "duration": 0.44853199999988647,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect reads lower case and a leading FN",
+            "status": "passed",
+            "title": "reads lower case and a leading FN",
+            "duration": 0.6127740000001722,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect picks neither Lithuania nor the UK for seven digits",
+            "status": "passed",
+            "title": "picks neither Lithuania nor the UK for seven digits",
+            "duration": 21.419707000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect recognises an LEI by its check digits, not by its length alone",
+            "status": "passed",
+            "title": "recognises an LEI by its check digits, not by its length alone",
+            "duration": 1.8590340000000651,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect refuses, unbilled, a number that fits no format",
+            "status": "passed",
+            "title": "refuses, unbilled, a number that fits no format",
+            "duration": 0.9664960000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798110153364,
+        "endTime": 1798110153535.9666,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/company-id-detect.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field shipping-track returns, with a level and the right type",
+            "status": "failed",
+            "title": "declares every field shipping-track returns, with a level and the right type",
+            "duration": 91.89558599999964,
+            "failureMessages": [
+              "AssertionError: original_input for {\"tracking_number\":\"RR473124829SE\"}: expected [] to include 'string'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:47:64\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field timezone-lookup returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field timezone-lookup returns, with a level and the right type",
+            "duration": 309.1274349999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field company-id-detect returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field company-id-detect returns, with a level and the right type",
+            "duration": 3.3870239999996556,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field swift-message-parse returns, with a level and the right type",
+            "status": "failed",
+            "title": "declares every field swift-message-parse returns, with a level and the right type",
+            "duration": 15.930285999999796,
+            "failureMessages": [
+              "AssertionError: message_description for {\"message\":\"{1:F01BCITITMMAXXX0012000123}{2:I103VBOEATWWXXXXN}{4:\\n:20:1\\n:32A:010605GBP45000,\\n-}\"}: expected [] to include 'string'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:47:64\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field swift-validate returns, with a level and the right type",
+            "status": "failed",
+            "title": "declares every field swift-validate returns, with a level and the right type",
+            "duration": 28.60822300000018,
+            "failureMessages": [
+              "AssertionError: location_code for {\"swift\":\"DEUTDEFF500\"}: expected [] to include 'string'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:47:64\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field tax-id-validate returns, with a level and the right type",
+            "status": "failed",
+            "title": "declares every field tax-id-validate returns, with a level and the right type",
+            "duration": 19.08466000000044,
+            "failureMessages": [
+              "AssertionError: expected [ 'checksum_valid', …(5) ] to deeply equal [ 'checksum_valid', …(4) ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:41:40\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field credit-score-band returns, with a level and the right type",
+            "status": "failed",
+            "title": "declares every field credit-score-band returns, with a level and the right type",
+            "duration": 26.464136999999937,
+            "failureMessages": [
+              "AssertionError: expected [ 'band', 'next_band_name', …(9) ] to deeply equal [ 'band', 'next_band_threshold', …(7) ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:41:40\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field vat-format-validate returns, with a level and the right type",
+            "status": "failed",
+            "title": "declares every field vat-format-validate returns, with a level and the right type",
+            "duration": 2.4298149999995076,
+            "failureMessages": [
+              "AssertionError: expected_format for {\"vat_number\":\"SE556703748501\"}: expected [] to include 'string'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:47:64\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-validate"
+            ],
+            "fullName": "swift-validate accepts a BIC from every ISO country, and from Kosovo",
+            "status": "passed",
+            "title": "accepts a BIC from every ISO country, and from Kosovo",
+            "duration": 62.70473199999924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-validate"
+            ],
+            "fullName": "swift-validate refuses, unbilled, a missing code",
+            "status": "passed",
+            "title": "refuses, unbilled, a missing code",
+            "duration": 30.301328999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-validate"
+            ],
+            "fullName": "swift-validate still rejects a country that does not exist",
+            "status": "passed",
+            "title": "still rejects a country that does not exist",
+            "duration": 0.6052119999994829,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse reads an input message: block 1 is the sender",
+            "status": "passed",
+            "title": "reads an input message: block 1 is the sender",
+            "duration": 1.1993680000005043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse reads an output message: block 1 is the receiver, the sender is in the input reference",
+            "status": "passed",
+            "title": "reads an output message: block 1 is the receiver, the sender is in the input reference",
+            "duration": 0.4949289999995017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse leaves the terminal letter out of the BIC and keeps the branch",
+            "status": "passed",
+            "title": "leaves the terminal letter out of the BIC and keeps the branch",
+            "duration": 0.4425909999999931,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse does not say who the sender is without block 2",
+            "status": "passed",
+            "title": "does not say who the sender is without block 2",
+            "duration": 9.279254999999466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse refuses, unbilled, text that is not an MT message",
+            "status": "passed",
+            "title": "refuses, unbilled, text that is not an MT message",
+            "duration": 0.5281450000002224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 12.ABC.345/01DE-35 (BR)",
+            "status": "passed",
+            "title": "accepts 12.ABC.345/01DE-35 (BR)",
+            "duration": 0.45381300000008196,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 33.000.167/0001-01 (BR)",
+            "status": "passed",
+            "title": "accepts 33.000.167/0001-01 (BR)",
+            "duration": 0.13898599999993166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts T08GB0001A (SG)",
+            "status": "passed",
+            "title": "accepts T08GB0001A (SG)",
+            "duration": 0.1450200000008408,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 201812927R (SG)",
+            "status": "passed",
+            "title": "accepts 201812927R (SG)",
+            "duration": 0.09879000000000815,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 53312345X (SG)",
+            "status": "passed",
+            "title": "accepts 53312345X (SG)",
+            "duration": 0.05507899999975052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts M90312345X (SG)",
+            "status": "passed",
+            "title": "accepts M90312345X (SG)",
+            "duration": 0.047765000000254076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts XI123456789 (undefined)",
+            "status": "passed",
+            "title": "accepts XI123456789 (undefined)",
+            "duration": 0.07871799999975337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts BE 0404.616.494 (undefined)",
+            "status": "passed",
+            "title": "accepts BE 0404.616.494 (undefined)",
+            "duration": 0.13417399999980262,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 0404.616.494 (BE)",
+            "status": "passed",
+            "title": "accepts 0404.616.494 (BE)",
+            "duration": 0.11103800000000774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts EL123456789 (EL)",
+            "status": "passed",
+            "title": "accepts EL123456789 (EL)",
+            "duration": 0.10381099999995058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 123456789 (GR)",
+            "status": "passed",
+            "title": "accepts 123456789 (GR)",
+            "duration": 0.07086999999955879,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts SE556703748501 (undefined)",
+            "status": "passed",
+            "title": "accepts SE556703748501 (undefined)",
+            "duration": 0.05450100000052771,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects 12.ABC.345/01DE-3A (BR)",
+            "status": "passed",
+            "title": "rejects 12.ABC.345/01DE-3A (BR)",
+            "duration": 0.08648400000038237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects XI12345 (XI)",
+            "status": "passed",
+            "title": "rejects XI12345 (XI)",
+            "duration": 18.022761000000173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects T08GB001A (SG)",
+            "status": "passed",
+            "title": "rejects T08GB001A (SG)",
+            "duration": 0.43604899999991176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 123-45-6789 (US) into a valid number",
+            "status": "failed",
+            "title": "does not regroup 123-45-6789 (US) into a valid number",
+            "duration": 2.0283589999999094,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:114:76\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 12/34/56789 (US) into a valid number",
+            "status": "failed",
+            "title": "does not regroup 12/34/56789 (US) into a valid number",
+            "duration": 0.8858829999999216,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:114:76\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 12.3456789 (US) into a valid number",
+            "status": "failed",
+            "title": "does not regroup 12.3456789 (US) into a valid number",
+            "duration": 29.06430999999975,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:114:76\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 12-34-567890 (KR) into a valid number",
+            "status": "failed",
+            "title": "does not regroup 12-34-567890 (KR) into a valid number",
+            "duration": 0.6648699999996097,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:114:76\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 123/45/67890 (KR) into a valid number",
+            "status": "failed",
+            "title": "does not regroup 123/45/67890 (KR) into a valid number",
+            "duration": 0.4091079999998328,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:114:76\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 123-456-789 (CA) into a valid number",
+            "status": "failed",
+            "title": "does not regroup 123-456-789 (CA) into a valid number",
+            "duration": 0.4827639999994062,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:114:76\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 12-3456789 (US)",
+            "status": "passed",
+            "title": "still accepts 12-3456789 (US)",
+            "duration": 0.21405799999956798,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 123456789 (US)",
+            "status": "passed",
+            "title": "still accepts 123456789 (US)",
+            "duration": 0.07404700000006414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 123-45-67890 (KR)",
+            "status": "passed",
+            "title": "still accepts 123-45-67890 (KR)",
+            "duration": 0.06387199999971926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 1234567890 (KR)",
+            "status": "passed",
+            "title": "still accepts 1234567890 (KR)",
+            "duration": 0.05545899999924586,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 123456789 RT 0001 (CA)",
+            "status": "passed",
+            "title": "still accepts 123456789 RT 0001 (CA)",
+            "duration": 0.06339500000012777,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate never lets the country code fill a gap in a number",
+            "status": "passed",
+            "title": "never lets the country code fill a gap in a number",
+            "duration": 53.803893000000244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate answers as vat-format-validate does, and as the invoice tools do",
+            "status": "passed",
+            "title": "answers as vat-format-validate does, and as the invoice tools do",
+            "duration": 0.7931650000000445,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate names every country it has a format for",
+            "status": "passed",
+            "title": "names every country it has a format for",
+            "duration": 0.667938000000504,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate refuses, unbilled, a country it has no format for instead of calling the number invalid",
+            "status": "passed",
+            "title": "refuses, unbilled, a country it has no format for instead of calling the number invalid",
+            "duration": 0.44110400000045047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-filing-events"
+            ],
+            "fullName": "sec-filing-events knows the cybersecurity item and the asset-backed securities items",
+            "status": "passed",
+            "title": "knows the cybersecurity item and the asset-backed securities items",
+            "duration": 101.59549100000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands experian as its publisher does",
+            "status": "passed",
+            "title": "bands experian as its publisher does",
+            "duration": 4.099375000000691,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands equifax as its publisher does",
+            "status": "passed",
+            "title": "bands equifax as its publisher does",
+            "duration": 0.40861299999960465,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands fico as its publisher does",
+            "status": "passed",
+            "title": "bands fico as its publisher does",
+            "duration": 0.40776199999982055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band gives a percentile only where the share of people is published",
+            "status": "passed",
+            "title": "gives a percentile only where the share of people is published",
+            "duration": 0.21347599999990052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band refuses, unbilled, a score off the scale and a system it does not know",
+            "status": "passed",
+            "title": "refuses, unbilled, a score off the scale and a system it does not know",
+            "duration": 17.973205999999664,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XI123456789",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XI123456789",
+            "duration": 0.3156249999992724,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XI123456789012",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XI123456789012",
+            "duration": 0.09578400000009424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XIGD123",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XIGD123",
+            "duration": 0.12546699999984412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XIHA500",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XIHA500",
+            "duration": 0.07251799999994546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects XI12345",
+            "status": "passed",
+            "title": "rejects XI12345",
+            "duration": 0.08623499999976048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects ES123456789",
+            "status": "passed",
+            "title": "rejects ES123456789",
+            "duration": 0.0524649999997564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects FROI123456789",
+            "status": "passed",
+            "title": "rejects FROI123456789",
+            "duration": 0.043690999999853375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts ESA12345678",
+            "status": "passed",
+            "title": "still accepts ESA12345678",
+            "duration": 0.06377100000008795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts ES12345678A",
+            "status": "passed",
+            "title": "still accepts ES12345678A",
+            "duration": 0.059126000000105705,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts FRXX123456789",
+            "status": "passed",
+            "title": "still accepts FRXX123456789",
+            "duration": 0.04322799999954441,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts FR12123456789",
+            "status": "passed",
+            "title": "still accepts FR12123456789",
+            "duration": 0.03723400000035326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate refuses, unbilled, a missing number",
+            "status": "passed",
+            "title": "refuses, unbilled, a missing number",
+            "duration": 0.13597200000003795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate refuses, unbilled, a prefix it has no format for",
+            "status": "passed",
+            "title": "refuses, unbilled, a prefix it has no format for",
+            "duration": 0.10539799999969546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798110154002,
+        "endTime": 1798110154874.1055,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track reads the country at the end of a postal number",
+            "status": "passed",
+            "title": "reads the country at the end of a postal number",
+            "duration": 50.24311099999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track follows the two special cases of the postal check digit",
+            "status": "passed",
+            "title": "follows the two special cases of the postal check digit",
+            "duration": 0.8352199999999357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track does not vouch for a postal number whose check digit is wrong",
+            "status": "passed",
+            "title": "does not vouch for a postal number whose check digit is wrong",
+            "duration": 0.9299240000000282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track confirms a USPS number by its check digit",
+            "status": "passed",
+            "title": "confirms a USPS number by its check digit",
+            "duration": 0.5428809999998521,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track gives high confidence for the prefix UPS documents as its own",
+            "status": "passed",
+            "title": "gives high confidence for the prefix UPS documents as its own",
+            "duration": 0.1983450000002449,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track names both DHL companies for the piece numbers they share, and picks neither",
+            "status": "passed",
+            "title": "names both DHL companies for the piece numbers they share, and picks neither",
+            "duration": 0.5032719999999244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track knows USPS retail numbers, and keeps USPS for its older barcodes",
+            "status": "passed",
+            "title": "knows USPS retail numbers, and keeps USPS for its older barcodes",
+            "duration": 9.43958500000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track gives letters from Denmark medium confidence, since PostNord no longer handles them",
+            "status": "passed",
+            "title": "gives letters from Denmark medium confidence, since PostNord no longer handles them",
+            "duration": 0.49533199999996214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track returns every carrier that fits a plain number, and picks none of them",
+            "status": "passed",
+            "title": "returns every carrier that fits a plain number, and picks none of them",
+            "duration": 0.8576929999999265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track never says high for a match on length alone",
+            "status": "passed",
+            "title": "never says high for a match on length alone",
+            "duration": 11.234555999999884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track points at one carrier with medium confidence when only its published format fits",
+            "status": "passed",
+            "title": "points at one carrier with medium confidence when only its published format fits",
+            "duration": 0.308125999999902,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track picks no carrier for 13 plain digits, which have no published check digit",
+            "status": "failed",
+            "title": "picks no carrier for 13 plain digits, which have no published check digit",
+            "duration": 51.09798799999999,
+            "failureMessages": [
+              "AssertionError: expected { postnord: 'medium', …(1) } to deeply equal { postnord: 'low', 'dhl-paket': 'low' }\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/shipping-track.test.ts:120:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track does not read a TNT number as a confirmed postal number",
+            "status": "passed",
+            "title": "does not read a TNT number as a confirmed postal number",
+            "duration": 0.5955089999997654,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track says that the parcel is not looked up",
+            "status": "passed",
+            "title": "says that the parcel is not looked up",
+            "duration": 0.4252689999998438,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track refuses, unbilled, a number that fits no carrier",
+            "status": "passed",
+            "title": "refuses, unbilled, a number that fits no carrier",
+            "duration": 1.4583600000000843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798110151606,
+        "endTime": 1798110151772.4583,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/shipping-track.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup returns the zones of every ISO country code",
+            "status": "passed",
+            "title": "returns the zones of every ISO country code",
+            "duration": 2747.977533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup names one zone only when the whole country keeps one time",
+            "status": "passed",
+            "title": "names one zone only when the whole country keeps one time",
+            "duration": 434.3257679999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup gives the right offset beyond 12 hours and for quarter hours",
+            "status": "passed",
+            "title": "gives the right offset beyond 12 hours and for quarter hours",
+            "duration": 24.147173999999723,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup knows summer from winter on both sides of the equator",
+            "status": "passed",
+            "title": "knows summer from winter on both sides of the equator",
+            "duration": 7.849594999999681,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup writes midnight as 00",
+            "status": "passed",
+            "title": "writes midnight as 00",
+            "duration": 5.916156000000228,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup reads coordinates",
+            "status": "passed",
+            "title": "reads coordinates",
+            "duration": 12.342435000000478,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup names no country where the zone does not tell it",
+            "status": "passed",
+            "title": "names no country where the zone does not tell it",
+            "duration": 405.5632880000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup accepts a listed city with its own state, region or country, and in a question",
+            "status": "passed",
+            "title": "accepts a listed city with its own state, region or country, and in a question",
+            "duration": 104.74199200000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup accepts a listed city with its postcode, district or street address",
+            "status": "failed",
+            "title": "accepts a listed city with its postcode, district or street address",
+            "duration": 18.59772300000077,
+            "failureMessages": [
+              "AssertionError: London EC1A 1BB: expected undefined to be 'Europe/London' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:121:101\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup refuses a city whose postcode or address points elsewhere",
+            "status": "passed",
+            "title": "refuses a city whose postcode or address points elsewhere",
+            "duration": 9562.731254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup does not take a US state or a time zone for the country with the same code",
+            "status": "failed",
+            "title": "does not take a US state or a time zone for the country with the same code",
+            "duration": 8.4500990000015,
+            "failureMessages": [
+              "Error: promise resolved \"{ query: 'Downtown LA', …(10) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:138:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup does not call a clock summer time when it will not go back",
+            "status": "passed",
+            "title": "does not call a clock summer time when it will not go back",
+            "duration": 259.1723720000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup gives the zone in general use for China and Ukraine, and keeps the others",
+            "status": "failed",
+            "title": "gives the zone in general use for China and Ukraine, and keeps the others",
+            "duration": 6.692355999999563,
+            "failureMessages": [
+              "AssertionError: CN: expected { query: 'CN', timezone: null, …(9) } to match object { timezone: 'Asia/Shanghai', …(4) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:162:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup does not take a longer name for the city inside it",
+            "status": "passed",
+            "title": "does not take a longer name for the city inside it",
+            "duration": 13.071818000000349,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup refuses, unbilled, a place it does not know",
+            "status": "passed",
+            "title": "refuses, unbilled, a place it does not know",
+            "duration": 1.1630000000004657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup still knows countries by their common English name",
+            "status": "passed",
+            "title": "still knows countries by their common English name",
+            "duration": 1179.8383209999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798110152247,
+        "endTime": 1798110167042.8384,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts"
+      }
+    ]
+  }
+}

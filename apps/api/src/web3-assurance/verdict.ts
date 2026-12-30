@@ -111,7 +111,7 @@ function flagsFromProtocol(evidence: Record<string, unknown> | null): string[] {
 
 function flagsFromSanctions(evidence: Record<string, unknown> | null): string[] {
   if (!evidence) return [];
-  if (getBool(evidence.is_match) || getBool(evidence.matched)) {
+  if (getBool(evidence.is_sanctioned)) {
     return ["sanctions:match"];
   }
   return [];

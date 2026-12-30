@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "643972499c2475208dd8386a367842d3220970748b56f2d342b05ecfd1d5a9dc",
+      "sha256": "88cd32063c30d89268a7ea52dd7cc9cee26debc222d0c52d500344934eada15d",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -148,12 +148,11 @@
     {
       "path": ".claude/PROTOCOL.md",
       "owner_area": "claude-workflow",
-      "sha256": "17653d50954b5ee328ec81b4c62ccb9959bb0f7acaca7a74bec96737a6fd9f11",
+      "sha256": "a0a4ed22610b441f9f73018a33ed12b3ab3debc7c706f367bb33d9fc40c9f79f",
       "detected_references": [
         ".claude/BUILD.md",
         ".claude/DISPATCH.yaml",
         ".claude/RUNBOOK.md",
-        "AGENTS.md",
         "docs/strategy/2026-08-31-notion-consumer-migration-inventory.md",
         "docs/strategy/2026-10-23-way-of-working-review.md",
         "scripts/m2-closure-register-lib.mjs"
@@ -229,7 +228,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "98ebcd144721772f6ae29bdef0324aad410eb5041be3852a199722faa78509a0",
+      "sha256": "bc71e928762cd660c048da50a9b2b07739a4e3918d91aa1289abbfbb714ecd0a",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -258,7 +257,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "ead65ca1952a59e15a9aa59f3ef3fbc929dc5c9b1c9eeabf4b5660aa08b267fa",
+      "sha256": "94b23a44576e7234a2d4edfb7a3cc86d5fc8149ed860a7792e6aad172d91adc2",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -275,6 +274,7 @@
         "apps/api/scripts/lib/design-system.ts",
         "apps/api/scripts/migration-ledger.test.mjs",
         "apps/api/scripts/pii-identifier-allowlist.txt",
+        "apps/api/src/capabilities/lib/alchemy-client.ts",
         "apps/api/src/capabilities/lib/geoapify.ts",
         "apps/api/src/jobs/revenue-heartbeat.ts",
         "apps/api/src/lib/ai-spend-breaker.ts",
@@ -381,7 +381,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "a459ba965504cda9abd76a87ba148af84677cfeacd07c1612c4c0a3086f86a25",
+      "sha256": "2e47f7820da6c69899b036904c1b8894fb1a7f585355bb32f733e5529f4d6041",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
@@ -404,6 +404,7 @@
         "apps/api/src/startup-migrations/blocks/0168-deactivate-vendor-terms-tools.ts",
         "apps/api/src/startup-migrations/blocks/0175-paid-monitors.ts",
         "apps/api/src/startup-migrations/blocks/0181-pause-vendor-terms-tools.ts",
+        "apps/api/src/startup-migrations/blocks/0182-relist-holiday-tools.ts",
         "apps/api/src/startup-migrations/blocks/0189-pause-crypto-data-tools.ts",
         "config/env-manifest.yaml",
         "config/vendors.schema.json",
@@ -480,6 +481,7 @@
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
+        ".agents/skills/verify/scripts/flows.mjs",
         ".claude/BUILD.md",
         ".claude/DISPATCH.yaml",
         ".claude/PROTOCOL.md",
@@ -489,9 +491,11 @@
         ".claude/commands/end-session.md",
         ".claude/hooks/handoff-session-start.mjs",
         ".claude/hooks/handoff-stop.mjs",
+        ".claude/lane.json",
         ".claude/scripts/wow-hook.mjs",
         ".claude/settings.json",
         ".claude/skills/go/SKILL.md",
+        ".claude/skills/verify/scripts/flows.mjs",
         ".codex/hooks.json",
         ".githooks/pre-commit",
         ".githooks/pre-merge-commit",
@@ -520,12 +524,13 @@
         "apps/api/src/capabilities/web-extract-resilience.test.ts",
         "apps/api/src/jobs/invariant-checker.ts",
         "apps/api/src/lib/browserless-suite-migration.ts",
-        "apps/api/src/lib/check-self-staleness.test.ts",
         "apps/api/src/lib/check-self-staleness.ts",
         "apps/api/src/lib/data-retention.ts",
         "apps/api/src/lib/handoff-preservation.test.ts",
         "apps/api/src/lib/handoff-preservation.ts",
         "apps/api/src/lib/onboarding-pipeline.ts",
+        "apps/api/src/lib/register-number.ts",
+        "apps/api/src/lib/startup-migration-0197.pglite.test.ts",
         "apps/api/src/lib/startup-migrations.ledger.json",
         "apps/api/src/lib/test-input-drift.test.ts",
         "apps/api/src/lib/test-input-drift.ts",
@@ -535,6 +540,7 @@
         "apps/api/src/startup-migrations/blocks/0141-drop-capability-health-compat-view.ts",
         "apps/api/src/startup-migrations/blocks/0142-canadian-paid-call-suites.ts",
         "apps/api/src/startup-migrations/blocks/0146-polish-company-data-algorithmic.ts",
+        "apps/api/src/startup-migrations/blocks/0197-pause-swedish-bundles.ts",
         "apps/api/test/guard-production-write-access.test.ts",
         "apps/api/vitest.config.ts",
         "config/claude-routines.yaml",

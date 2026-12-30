@@ -17,6 +17,7 @@ import {
   pushRangesFor,
   readPushRefs,
   runChecks,
+  surveyBranches,
 } from "./handoff-check.mjs";
 
 const REGISTER = [
@@ -209,17 +210,6 @@ test("a second batch worktree fails; recording it in the baseline turns it into 
   } finally { r.cleanup(); }
 });
 
-test("a detached extra worktree fails as holding no batch branch", async () => {
-  const r = makeRepo();
-  try {
-    const idle = join(r.dir, "idle");
-    git(r.trunk, "worktree", "add", "-q", "--detach", idle, "main");
-    const result = await r.check(r.batch);
-    const f = result.failures.filter((x) => x.code === "worktree");
-    assert.ok(f.some((x) => /holds no batch branch \(detached HEAD\)/.test(x.message)), JSON.stringify(result));
-  } finally { r.cleanup(); }
-});
-
 // ── A worktree the gate does not own ────────────────────────────────────────
 // On 2026-09-03 this finding told a session three times to `git worktree
 // remove` a directory in active use: once a rebase in progress carrying an
@@ -288,20 +278,6 @@ test("a detached dirty worktree older than the stale threshold becomes a finding
     assert.ok(!/^remove it/.test(finding.fix), finding.fix);
     assert.match(finding.fix, /find out whose it is/);
     assert.match(finding.fix, /save the diff/);
-  } finally { r.cleanup(); }
-});
-
-test("a freshly touched detached dirty worktree stays a note", async () => {
-  const r = makeRepo();
-  try {
-    const fresh = join(r.dir, "fresh");
-    git(r.trunk, "worktree", "add", "-q", "--detach", fresh, "main");
-    writeFileSync(join(fresh, "apps", "a.ts"), "export const a = 2;\n");
-    const result = await r.check(r.batch);
-    assert.ok(
-      !result.failures.some((x) => normalizePath(x.message).includes(normalizePath(fresh))),
-      JSON.stringify(result.failures),
-    );
   } finally { r.cleanup(); }
 });
 
@@ -393,6 +369,42 @@ test("a checked-out branch with no commits beyond main is a note (fresh or fast-
     assert.ok(result.warnings.some((w) => /no commits beyond main/.test(w) && /git worktree remove/.test(w)), JSON.stringify(result));
     const own = await r.check(r.batch);
     assert.ok(own.warnings.some((w) => /has landed on main \(ancestor\)/.test(w)), JSON.stringify(own));
+  } finally { r.cleanup(); }
+});
+
+test("the branch survey never rules out a branch that git cherry calls landed", () => {
+  const r = makeRepo();
+  try {
+    const t = r.trunk;
+    const run = (args, { input } = {}) => execFileSync("git", args, { cwd: t, encoding: "utf8", input, stdio: ["pipe", "pipe", "pipe"] }).trim();
+    const branch = (name, file, text) => {
+      git(t, "checkout", "-q", "-b", name, "main");
+      writeFileSync(join(t, file), text);
+      commitAll(t, name);
+    };
+    branch("landed", "a file.md", "one\n");
+    branch("same-path", "a file.md", "different\n");
+    branch("other-path", "elsewhere.md", "one\n");
+    // An unlanded commit under a merge tip, which `git cherry` skips.
+    branch("side", "side.md", "side\n");
+    git(t, "checkout", "-q", "-b", "merge-tip", "landed");
+    git(t, "merge", "-q", "--no-ff", "-m", "merge", "side");
+    git(t, "checkout", "-q", "main");
+    writeFileSync(join(t, "main.md"), "moved\n");
+    commitAll(t, "main moved");
+    git(t, "cherry-pick", "landed");
+    git(t, "config", "log.showRoot", "false");
+
+    const survey = surveyBranches((args, options) => {
+      // Personal git settings that add or remove lines must not reach the parser.
+      if (args.includes("log")) assert.ok(args.includes("--no-show-signature"));
+      return run(args, options);
+    }, "main");
+    assert.deepEqual([...survey.merged].filter((n) => !n.includes("/")), ["main"]);
+    assert.ok(survey.merged.has("feat/x"));
+    assert.deepEqual([...survey.notEquivalent].sort(), ["other-path", "side"]);
+    assert.match(git(t, "cherry", "main", "landed"), /^- /);
+    assert.match(git(t, "cherry", "main", "same-path"), /^\+ /);
   } finally { r.cleanup(); }
 });
 

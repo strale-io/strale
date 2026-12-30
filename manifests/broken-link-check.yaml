@@ -129,7 +129,7 @@ data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
-# Proposed, the same as link-extract; awaiting the founder. The answer holds only
+# The same as link-extract; the founder approved the launch with it on 2026-12-30. The answer holds only
 # addresses and link labels from the page, never its text. A label or an address
 # can name a person, for example in a link to a staff page.
 processes_personal_data: false
@@ -217,7 +217,7 @@ limitations:
     severity: info
 
 # For the reviewer (scripts/check-new-tools.mjs): requests to addresses that are not in the code.
-upstream_note: "The page the caller names and the addresses that page links to. A tool that fetches a caller's page is outside the standing approval; the founder said yes to building it on 2026-12-24 and still has to approve its launch."
+upstream_note: "The page the caller names and the addresses that page links to. A tool that fetches a caller's page is outside the standing approval; the founder said yes to building it on 2026-12-24 and to its launch at EUR 0.05 on 2026-12-30."
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

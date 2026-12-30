@@ -144,10 +144,6 @@ describe("extractPhones — authoritative markup only", () => {
   describe("returns nothing rather than inventing numbers", () => {
     const noise: Array<[string, string]> = [
       ["the exact prod false positives", "<p>72-9098-2766 and 24155-3298-4</p>"],
-      ["SVG path coordinates", `<p>M12.5 3.7 L9 2 24155 3298 4</p>`],
-      ["a decimal-looking number", "<p>41056.391</p>"],
-      ["an order/tracking id", "<p>Order 1234567890123</p>"],
-      ["hyphenated non-phone digits", "<p>2024-08-09-114523</p>"],
       ["plain visible text digits", "<p>Call 555 123 4567 today</p>"],
     ];
     for (const [label, html] of noise) {

@@ -61,6 +61,15 @@ registerCapability("food-safety-rating-uk", async (input: CapabilityInput) => {
       rating_distribution: ratings,
       establishments: results,
     },
-    provenance: { source: "api.ratings.food.gov.uk", fetched_at: new Date().toISOString() },
+    provenance: {
+      source: "api.ratings.food.gov.uk",
+      source_url: "https://ratings.food.gov.uk/",
+      fetched_at: new Date().toISOString(),
+      attribution:
+        "Contains public sector information licensed under the Open Government Licence v3.0. Source: Food Standards Agency.",
+      license: "OGL-UK-3.0",
+      license_url: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      source_note: "Ratings as published at fetched_at. A rating can change at the next inspection, so show rating_date with it.",
+    },
   };
 });

@@ -12,6 +12,8 @@ import {
   LISTING_EVENT_MATCH_SQL,
   type PromotionEvidenceRow,
 } from "../jobs/capability-promotion.js";
+import { registerDataAccess } from "./data-access.js";
+import { sourceTermsFor, VENDOR_TERMS_RECORDS } from "./vendor-terms.js";
 
 // Promotion semantics pinned both directions (DEC-20260504-A). Each test
 // asserts one specific gate, so breaking that gate breaks that test — verified
@@ -20,6 +22,7 @@ import {
 function cap(partial: Partial<PromotionStats>): PromotionStats {
   return {
     slug: "x",
+    sourceTerms: "permitted",
     lifecycleState: "validating",
     visible: false,
     x402Enabled: false,
@@ -104,6 +107,58 @@ describe("evaluatePromotion — evidence gates", () => {
     const d = only([cap({ knownAnswerTotal: 0, knownAnswerPassed: 0, latestKnownAnswerPassed: null })]);
     expect(d.action).toBe("none");
     expect(d.reason).toContain("correctness unproven");
+  });
+});
+
+describe("evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed", () => {
+  it.each(["unrecorded", "not_permitted"] as const)("holds a first listing when terms are %s", (sourceTerms) => {
+    const d = only([cap({ sourceTerms })]);
+    expect(d).toMatchObject({ action: "none", enableX402: false });
+    expect(d.reason).toContain("vendor-terms record");
+  });
+
+  it.each(["permitted", "no_source"] as const)("lists it when terms are %s", (sourceTerms) => {
+    expect(only([cap({ sourceTerms })]).action).toBe("promote");
+  });
+
+  it("still recovers a floor-quarantined tool that was sold before records were required, but never one with a refusing record", () => {
+    const quarantined = { wasDelisted: true, wasFloorQuarantine: true, delistingReason: "quarantined", floorQuarantineCount: 1 };
+    expect(only([cap({ ...quarantined, sourceTerms: "unrecorded" })]).action).toBe("promote");
+    expect(only([cap({ ...quarantined, sourceTerms: "not_permitted" })]).action).toBe("none");
+  });
+
+  it("does not spend the per-run budget on a held tool", () => {
+    const decisions = evaluatePromotion(
+      [cap({ slug: "a-held", sourceTerms: "unrecorded" }), cap({ slug: "b-listed" })],
+      { ...DEFAULT_PROMOTION_CONFIG, maxPromotionsPerRun: 1 },
+    );
+    expect(decisions.map((d) => [d.slug, d.action])).toEqual([["a-held", "none"], ["b-listed", "promote"]]);
+  });
+
+  it("reads the register: a permitted record lists a tool, and its absence holds it", () => {
+    const green = (slug: string) => only(toPromotionStats([row({ slug })]));
+    expect(green("us-medical-device-check").action).toBe("promote");
+    registerDataAccess("promotion-test-unrecorded", { lane: "preferred", acquisition_method: "direct_api" });
+    registerDataAccess("promotion-test-computed", { lane: "not_applicable", acquisition_method: "computed" });
+    expect(green("promotion-test-unrecorded").action).toBe("none");
+    expect(green("promotion-test-computed").action).toBe("promote");
+    const refused = VENDOR_TERMS_RECORDS.find((r) => r.resale !== "permitted" && r.capabilities.length > 0);
+    expect(green(refused!.capabilities[0]).action).toBe("none");
+  });
+});
+
+describe("sourceTermsFor", () => {
+  const permitted = { capabilities: ["t"], resale: "permitted" } as const;
+  const unverified = { capabilities: ["t"], resale: "unverified" } as const;
+  it.each([
+    ["no record, fetches from a source", "preferred", [], "unrecorded"],
+    ["no record, lane unknown", undefined, [], "unrecorded"],
+    ["no record, fetches nothing", "not_applicable", [], "no_source"],
+    ["a record for another tool", "preferred", [{ capabilities: ["u"], resale: "permitted" as const }], "unrecorded"],
+    ["one permitted record", "preferred", [permitted], "permitted"],
+    ["one permitted and one unverified record", "preferred", [permitted, unverified], "not_permitted"],
+  ])("%s", (_label, lane, register, expected) => {
+    expect(sourceTermsFor("t", lane, register)).toBe(expected);
   });
 });
 
@@ -315,10 +370,6 @@ describe("the evidence query", () => {
     expect(PROMOTION_EVIDENCE_SQL).toContain("NOW() - INTERVAL '7 days'");
   });
 
-  it("the last-listing-event lateral pins 'quarantined' to quality_floor only — the string wasFloorQuarantine relies on", () => {
-    expect(PROMOTION_EVIDENCE_SQL).toContain("e.event_type = 'quality_floor'        AND e.action_taken = 'quarantined'");
-  });
-
   // Round-2 fix (2026-08-16, Codex blocker #2): matching action_taken='quarantined'
   // alone is not enough — the floor also emits dry_run rows with the same
   // shape, and ad-hoc/manual writes with the same shape exist in prod (the
@@ -355,13 +406,13 @@ describe("the evidence query", () => {
     // SQL and mirror disagreed. Now any edit inside this branch breaks the
     // pin, forcing a matching update to isListingStateEvent (and vice versa
     // via the fixture suite).
-    it("the lifecycle_transition branch carries the complete grouped clause: event-type scope, all three prefixes, and the arrow shape", () => {
+    it("the lifecycle_transition branch carries the complete grouped clause: event-type scope, all three prefixes, and the arrow shape without pre-listing moves", () => {
       const normalize = (s: string) => s.replace(/\s+/g, " ");
       expect(normalize(LISTING_EVENT_MATCH_SQL)).toContain(
         normalize(`(e.event_type = 'lifecycle_transition' AND (e.action_taken LIKE 'Unpublished%'
                                                     OR e.action_taken LIKE 'Suspended%'
                                                     OR e.action_taken LIKE 'Published%'
-                                                    OR e.action_taken LIKE '%→%')))`),
+                                                    OR (e.action_taken LIKE '%→%' AND e.action_taken !~ '^(draft|validating|probation) → (draft|validating|probation):'))))`),
       );
     });
   });
@@ -445,6 +496,26 @@ describe("isListingStateEvent — producer coverage (Codex round-3 MAJOR)", () =
     ).toBe(true);
   });
 
+  // 2026-12-23: validate-capability.ts --apply logs the first of these for every tool it passes.
+  it.each([
+    "validating → probation: All Gate 1 checks passed",
+    "validating → draft: Gate 1 failed: Gate 2: schema",
+    "draft → validating: suites seeded",
+    "probation → validating: active → suspended was a typo",
+  ])("a move between states before the first listing is not a listing event: %s", (actionTaken) => {
+    expect(isListingStateEvent("lifecycle_transition", actionTaken, null)).toBe(false);
+  });
+
+  it.each([
+    "active → probation: pulled for rework",
+    "degraded → validating: restored for re-validation",
+    "probation → suspended: source blocked us",
+    "probation → deactivated: withdrawn",
+    "deactivated → draft: starting again",
+  ])("a move into or out of any other state still is: %s", (actionTaken) => {
+    expect(isListingStateEvent("lifecycle_transition", actionTaken, null)).toBe(true);
+  });
+
   it("negative fixture: an unrelated lifecycle_transition-shaped string with no arrow and no known prefix does NOT match", () => {
     // Deliberately NOT one of the six known shapes — proves the matcher
     // isn't accidentally matching event_type alone.
@@ -468,6 +539,7 @@ describe("toPromotionStats", () => {
     // would report correctness as green on the strength of liveness tests.
     expect(toPromotionStats([row({ is_free_tier: true, total_tests: 90, passed_tests: 89, distinct_test_days: 6, ka_total: 10, ka_passed: 3, recent_total: 9, recent_passed: 8, piggyback_total: 2, piggyback_passed: 1 })])[0]).toEqual({
       slug: "s",
+      sourceTerms: "unrecorded",
       lifecycleState: "validating",
       visible: false,
       x402Enabled: false,
@@ -541,6 +613,9 @@ describe("toPromotionStats", () => {
   });
 
   it("carries a correctness failure through the mapping into a refusal", () => {
-    expect(only(toPromotionStats([row({ passed_tests: 97, ka_total: 10, ka_passed: 1 })])).action).toBe("none");
+    // A tool with a permitted terms record, so the refusal is about correctness.
+    const d = only(toPromotionStats([row({ slug: "us-medical-device-check", passed_tests: 97, ka_total: 10, ka_passed: 1 })]));
+    expect(d.action).toBe("none");
+    expect(d.reason).toContain("failing correctness");
   });
 });

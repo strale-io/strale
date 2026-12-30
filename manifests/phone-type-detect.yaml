@@ -23,14 +23,41 @@ output_schema:
     phone_type:
       type: string
     is_mobile:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null when phone_type is unknown.
     is_landline:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null when phone_type is unknown.
     is_voip:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null when phone_type is unknown.
     sms_capable:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null when phone_type is unknown.
     country_code:
+      type:
+        - string
+        - "null"
+      description: Null when the number belongs to no single country.
+    is_toll_free:
+      type:
+        - boolean
+        - "null"
+      description: Null when phone_type is unknown.
+    is_premium:
+      type:
+        - boolean
+        - "null"
+      description: Null when phone_type is unknown.
+    input:
       type: string
 data_source: libphonenumber-js (Google libphonenumber port)
 data_source_type: computed

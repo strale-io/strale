@@ -1,6 +1,10 @@
 /**
  * WP10 (CR-08): the jobs whose cadence lives in `job_schedule`.
  *
+ * A new job with a period of an hour or more goes in this list too, whatever
+ * the name says. It also needs its start call in `index.ts` and its period in
+ * `lib/job-watch-contract.json`, or nothing notices when it stops.
+ *
  * One list, read by two guards that check different halves of the same claim:
  *
  *   - `job-migration.integration.test.ts` asserts each `startX()` really writes

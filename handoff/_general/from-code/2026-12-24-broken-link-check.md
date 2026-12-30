@@ -1,4 +1,4 @@
-Intent: build `broken-link-check` (€0.05), which reads one page the caller names, requests the addresses it links to and returns the broken ones. Not on sale: it needs review, a merge, an onboarding run and the founder's approval to launch.
+Intent: build `broken-link-check` (€0.05), which reads one page the caller names, requests the addresses it links to and returns the broken ones. The founder approved its launch on 2026-12-30. Not on sale until it is merged and an onboarding run has passed.
 
 ## What is here
 
@@ -59,6 +59,6 @@ Receipt: `archive/receipts/2026-12-24-test-run-broken-link-check.json` (569 test
 
 ## Open
 
-- **Founder:** launch, and the personal-data answer. Proposed `processes_personal_data: false`, as for `link-extract`: the answer holds addresses and link labels, never page text. A label or address can name a person.
+- Founder, 2026-12-30: launch approved, with `processes_personal_data: false`, as for `link-extract`: the answer holds addresses and link labels, never page text. A label or address can name a person.
 - After launch, the recording can move to `__fixtures__/upstream/` with `scripts/record-upstream.ts`. The recorder and its weekly check only accept tools in the public catalogue.
 - Pages that say "not found" with status 200 count as working. This is stated as a limitation.

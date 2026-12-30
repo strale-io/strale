@@ -23,8 +23,7 @@ export interface ApiErrorBody {
   details?: unknown;
 }
 
-/** Suggested top-up amounts, in EUR cents (the old page's SUGGESTED_CENTS). €25 is selected first. */
-export const SUGGESTED_CENTS = [1000, 2500, 5000, 10000];
+/** Selected first, in EUR cents; one of SUGGESTED_TOPUP_CENTS (code-facts, the API's list). */
 export const DEFAULT_SUGGESTED_CENTS = 2500;
 
 /** `€12.50`, sign dropped: callers add + or − themselves, as the old page did. */
@@ -90,7 +89,7 @@ export function autoTopUpSummary(st: AutoTopUpStatus): string {
     const card = st.card.last4 ? `the card ending ${st.card.last4}` : "your saved card";
     return `On: when your balance falls below ${centsToEur(st.threshold_cents)}, ${card} is charged ${centsToEur(st.amount_cents)}.`;
   }
-  if (st.last_status === "failed") return "Off: the last charge was declined, so auto top-up switched itself off. Top up below to save a card again.";
+  if (st.last_status === "failed") return "Off: the last charge was declined, so auto top-up switched itself off. Top up above to save a card again.";
   return "Off.";
 }
 
@@ -107,13 +106,16 @@ export function parseCustomEuros(raw: string): number | null {
   return Math.round(euros * 100);
 }
 
-/** The error to show for an amount, or "" when it may go to checkout. Bounds are the API's (wallet.ts). */
-export function validateAmount(cents: number | null, opts: { custom: boolean; raw: string; min: number; max: number }): string {
+/** The error to show for an amount, or "" when it may go to checkout. Bounds are the API's (wallet.ts); `autoMax` applies only with auto top-up ticked. */
+export function validateAmount(cents: number | null, opts: { custom: boolean; raw: string; min: number; max: number; autoMax?: number }): string {
   if (cents === null) {
     return opts.raw.trim() && opts.custom ? "Enter an amount like 25 or 25.50 (max 2 decimal places)." : "Enter an amount.";
   }
   if (cents < opts.min) return `Minimum top-up is ${centsToEur(opts.min)}.`;
   if (cents > opts.max) return `Maximum top-up is ${centsToEur(opts.max)}.`;
+  if (opts.autoMax !== undefined && cents > opts.autoMax) {
+    return `Automatic top-up is limited to ${centsToEur(opts.autoMax)} at a time. Choose a lower amount, or untick it to pay once.`;
+  }
   return "";
 }
 

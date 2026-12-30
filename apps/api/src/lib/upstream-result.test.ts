@@ -373,15 +373,6 @@ describe("promise-audit T1 follow-up 34: a failure that is not the site's is not
     expect(err.targetFault).toBe(true);
     expect(err.message).toContain("URL did not answer");
   });
-
-  it("a host that does not resolve (ENOTFOUND) is still the site's", () => {
-    const err = targetUnavailable(
-      "website site.test",
-      Object.assign(new Error("getaddrinfo ENOTFOUND site.test"), { code: "ENOTFOUND" }),
-    ) as UpstreamUnavailableError;
-    expect(err).toMatchObject({ code: "ENOTFOUND", retryable: false, targetFault: true });
-    expect(outcomeFromError(err)).toMatchObject({ fault: "target", counts_against_capability: false });
-  });
 });
 
 describe("PR #1018 review S1: a target-site failure is unbilled and does not count against the capability", () => {

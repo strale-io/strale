@@ -68,6 +68,10 @@ describe("GET /capabilities/:slug/example-output curation", () => {
     expect(text).toContain("test_type");
     expect(text).toContain("known_answer");
     expect(text).toContain("edge_case");
+    // A positive allowlist, never customer-derived 'piggyback' rows.
+    const allowlistAt = text.indexOf("test_type IN");
+    expect(allowlistAt).toBeGreaterThan(-1);
+    expect(text.slice(allowlistAt)).not.toContain("piggyback");
   });
 
   it("fails closed for the Art. 22 screening classes", async () => {
@@ -99,17 +103,4 @@ describe("GET /capabilities/:slug/example-output curation", () => {
     expect(text).toContain("ts.active = true");
   });
 
-  it("never sources a public example from customer traffic", async () => {
-    await callExampleOutput("curation-probe-piggyback");
-    const text = sqlTextOf(executed[0]);
-
-    // The filter must be a positive allowlist. Asserting only "does not
-    // contain 'piggyback'" would pass vacuously against the pre-fix query,
-    // which had no test_type clause at all — so require the clause first.
-    const allowlistAt = text.indexOf("test_type IN");
-    expect(allowlistAt).toBeGreaterThan(-1);
-
-    // 'piggyback' is customer-derived and must never be a permitted type.
-    expect(text.slice(allowlistAt)).not.toContain("piggyback");
-  });
 });

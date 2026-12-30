@@ -29,7 +29,7 @@ beforeEach(() => {
   state.writes.mockClear(); state.checkout.mockReset();
   state.checkout.mockResolvedValue({id: "session-test", url: "https://checkout.example.test"});
   id = randomUUID();
-  state.identity = {user: {id: randomUUID()}, apiKeyId: randomUUID()};
+  state.identity = {user: {id: randomUUID(), createdAt: new Date("2026-01-01T00:00:00.000Z")}, apiKeyId: randomUUID()};
   const q: any = {
     from: () => q, leftJoin: () => q, orderBy: () => q, where: () => q, limit: () => q, for: () => q, set: () => {state.writes(); return q;},
     values: () => {state.writes(); return q;}, returning: () => q,
@@ -63,6 +63,12 @@ it("allows additional keys to read wallet balance and transaction history", asyn
   for (const path of ["/v1/wallet/transactions", "/v1/transactions"]) {
     expect((await app.request(path, {headers: {Authorization: "Bearer sk_live_synthetic"}})).status).toBe(200);
   }
+});
+
+it("the balance answers even if the account's creation date is missing", async () => {
+  delete state.identity.user.createdAt;
+  const res = await app.request("/v1/wallet/balance", {headers: {Authorization: "Bearer sk_live_synthetic"}});
+  expect(res.status).toBe(200); expect(await res.json()).toHaveProperty("free_calls.monthly_limit");
 });
 
 it("returns primary_key_required even after additional-key wallet rate saturation", async () => {

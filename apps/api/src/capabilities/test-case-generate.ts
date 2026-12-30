@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("test-case-generate", async (input: CapabilityInput) => {
   const description = ((input.function_description as string) ?? (input.description as string) ?? (input.task as string) ?? "").trim();
@@ -24,7 +25,7 @@ registerCapability("test-case-generate", async (input: CapabilityInput) => {
     prompt: `Generate test cases for this function. Return ONLY valid JSON.
 
 Function:
-${description.slice(0, 4000)}
+${wholeText(description, 4000, "function_description", "the description")}
 
 ${langNote}
 Include edge cases: ${includeEdgeCases}
