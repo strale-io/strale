@@ -133,12 +133,12 @@ Silence is not a yes. Don't repeat these in full.
   - a backup source for sanctions checks, built but switched off
   - keep SpamCop in the email check
   - news tools: headlines, short snippets and links, never article text
-  - **question 5, privacy documents. Asked 31 December ~00:50, not answered yet:** replace the claim about the screening supplier in section 4 of `docs/dpia/sanctions-and-pep-check.md` and `docs/dpia/adverse-media-check.md` (both linked from the Privacy page).
+  - **question 5, privacy documents. Asked 31 December ~00:50, answered (see the end of this item):** replace the claim about the screening supplier in section 4 of `docs/dpia/sanctions-and-pep-check.md` and `docs/dpia/adverse-media-check.md` (both linked from the Privacy page).
     Now: "Dilisense is selected because it has a documented redistribution licence + provenance per fact + Switzerland-based processing (EEA-adequate)."
     First version refused by Petter, 31 December: "this sounds very internal. i dont like it" (it told readers which agreements are unsigned).
     New version, shown to him the same night: "We chose Dilisense because it names the source of each match and processes the data in Switzerland, which the EU recognises as having adequate data protection."
     He answered 31 December ~01:00: "Use the shorter one". **Do not apply it: its place is wrong.** The supplier's data processing agreement of November 2026 (attached to its mail of 23 December) puts the processing in Frankfurt, Germany (AWS), not Switzerland; only the company is Swiss.
-    Asked again the same night, not answered yet, one sentence plus three location lines:
+    Asked again, answered 31 December, his words: "Correct all of them"; applied in #1471. One sentence plus three location lines:
     - section 4 in both documents: "We chose Dilisense because it names the source of each match and processes the data in the EU, in Frankfurt, Germany."
     - `sanctions-and-pep-check.md`, section 1: "Vendor query goes to Dilisense (Switzerland, EEA-adequate)" becomes "Vendor query goes to Dilisense, a Swiss company that processes it in Frankfurt, Germany"
     - same file, section 4, cross-border line: "Dilisense is in Switzerland (EEA-adequate)" becomes "Dilisense is a Swiss company and processes the data in Germany; the EU recognises Switzerland as having adequate data protection"

@@ -61,3 +61,16 @@ Where it lands:
   answers 503 until the source is replaced.
 - `vendor-terms.data.json`, `vendor-terms.ts` and `config/vendors.yaml` record the source as
   prohibited for resale, and its health probe is off.
+
+## 2026-12-31: where the screening supplier processes data
+
+The privacy assessments for sanctions, PEP and adverse media said Dilisense was chosen for a
+"documented redistribution licence" and processes data in Switzerland. Neither holds. The
+supplier's own agreement names Germany as the place of processing; the company is Swiss.
+Petter saw every old and new sentence and replied in session on 2026-12-31: **"Correct all of
+them"**.
+
+- `docs/dpia/sanctions-and-pep-check.md` and `docs/dpia/adverse-media-check.md`: the reason for
+  the choice, the place of processing, and a dated line in the review note.
+- `apps/web/src/pages/privacy.astro`: the supplier table's region, "Germany (Swiss company)",
+  and the page's date.
