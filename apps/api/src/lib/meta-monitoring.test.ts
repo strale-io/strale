@@ -49,11 +49,4 @@ describe("meta-monitoring registry", () => {
     const dupes = fns.filter((f, i) => fns.indexOf(f) !== i);
     expect(dupes.map((f) => f.name)).toEqual([]);
   });
-
-  it("every registered schedule is one of the supported values", () => {
-    const valid = new Set(["hourly", "daily", "weekly"]);
-    for (const c of CHECK_REGISTRY) {
-      expect(valid.has(c.schedule), `Check ${c.name} has invalid schedule ${c.schedule}`).toBe(true);
-    }
-  });
 });

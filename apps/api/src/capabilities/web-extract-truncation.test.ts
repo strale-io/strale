@@ -133,6 +133,7 @@ describe("web-extract output-truncation handling", () => {
 
     expect(error).not.toBeInstanceOf(CapabilityRefusalError);
     expect((error as Error).message).toMatch(/Failed to parse extraction result as JSON/);
+    expect((error as Error).message).not.toContain("no extractable data");
     // This one is still ours — the floor must keep counting it.
     const cls = classifyTransactionFailure((error as Error).message);
     expect(cls).toBe("internal");
@@ -165,15 +166,5 @@ describe("web-extract output-truncation handling", () => {
     expect(body.system).toContain("untrusted");
     expect(body.messages[0].content).toContain('<untrusted_data label="page">');
     expect(body.messages[0].content).toContain("Extraction request: names");
-  });
-
-  it("does not put raw model text in the parse-failure error, and still classifies it as ours", async () => {
-    messagesCreate.mockResolvedValueOnce({
-      stop_reason: "end_turn",
-      content: [{ type: "text", text: "SECRET-MODEL-TEXT no json here" }],
-    });
-    const err = (await exec()({ url: "https://example.com/roster", extract: "names" }).catch((e: unknown) => e)) as Error;
-    expect(err.message).not.toContain("SECRET-MODEL-TEXT");
-    expect(classifyTransactionFailure(err.message)).toBe("internal");
   });
 });

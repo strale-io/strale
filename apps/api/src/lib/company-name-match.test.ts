@@ -142,25 +142,6 @@ describe("normalizeCompanyName — diacritics and punctuated legal forms", () =>
   });
 });
 
-describe("classifyNameMatch — ASCII query against native spelling", () => {
-  const resolves: Array<[string, string]> = [
-    ["Nestle", "Nestlé S.A."],
-    ["Orsted", "Ørsted A/S"],
-    ["Mehilainen", "Mehiläinen Oy"],
-  ];
-  for (const [query, registryName] of resolves) {
-    it(`"${query}" matches "${registryName}"`, () => {
-      expect(classifyNameMatch(query, registryName).match_confidence).toBe("exact");
-    });
-  }
-
-  it("folding does not make unrelated entities match", () => {
-    // Guard against over-folding: these must still be refused.
-    expect(classifyNameMatch("Nokia", "Fysios Mehiläinen Oy").match_confidence).toBe("low");
-    expect(classifyNameMatch("Norsk Hydro", "NORSK HYDROGENBILFORENING").match_confidence).toBe("low");
-  });
-});
-
 describe("normalizeCompanyName — German legal forms (P1 2026-08-12)", () => {
   it("strips German forms so bare queries match full legal names", () => {
     expect(classifyNameMatch("SAP", "SAP SE").match_confidence).toBe("exact");

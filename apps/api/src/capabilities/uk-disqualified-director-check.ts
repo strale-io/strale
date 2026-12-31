@@ -19,7 +19,12 @@ import { registerCapability, type CapabilityInput } from "./index.js";
  *    detail mode with the chosen officer_id.
  *
  *  - detail mode (`officer_id` given): fetches the full disqualification
- *    record for that specific, already-identified person.
+ *    record for that specific, already-identified person or company.
+ *
+ * The register keeps people ("natural") and companies ("corporate") at separate
+ * addresses and answers 404 at the wrong one. A company's officer_id therefore
+ * carries "corporate/", taken from the search result's own link. A bare id may
+ * be either, so it has no record only when both addresses say 404.
  *
  * GDPR Art. 22 classification: screening_signal — this returns candidate
  * matches / findings for the customer to evaluate, not a resolved verdict
@@ -30,15 +35,22 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 
 const CH_API = "https://api.company-information.service.gov.uk";
 
+// [link start] [kind/] id. The id is limited to letters, digits, "_" and "-", so
+// it needs no encoding and cannot change the address that is asked.
+const OFFICER_REF =
+  /^(?:(?:https?:\/\/[^/]+\/|\/)?disqualified-officers\/)?(?:(natural|corporate)\/)?(?!(?:natural|corporate|disqualified-officers)\/?$)([\w-]+)\/?$/i;
+
 function authHeader(key: string): string {
   return `Basic ${Buffer.from(`${key}:`).toString("base64")}`;
 }
 
 function extractOfficerId(selfLink: string | undefined): string | null {
   if (!selfLink) return null;
-  // e.g. /disqualified-officers/natural/AbC123xYZ
+  // e.g. /disqualified-officers/natural/AbC123xYZ or .../corporate/AbC123xYZ
   const parts = selfLink.split("/").filter(Boolean);
-  return parts[parts.length - 1] || null;
+  const id = parts.pop();
+  if (!id) return null;
+  return parts.pop() === "corporate" ? `corporate/${id}` : id;
 }
 
 registerCapability("uk-disqualified-director-check", async (input: CapabilityInput) => {
@@ -56,12 +68,28 @@ registerCapability("uk-disqualified-director-check", async (input: CapabilityInp
 
   if (officerId) {
     // ─── Detail mode ──────────────────────────────────────────────────────
-    const cleanId = officerId.replace(/^\/?disqualified-officers\/natural\//, "");
-    const url = `${CH_API}/disqualified-officers/natural/${encodeURIComponent(cleanId)}`;
-    const response = await fetch(url, {
-      headers: { Authorization: authHeader(apiKey), Accept: "application/json" },
-      signal: AbortSignal.timeout(10000),
-    });
+    // Takes a search result's officer_id or the register's link to a record,
+    // with or without "https://host" in front. Anything else is refused: asked
+    // as a bare id it would 404 at both addresses and read as "no record".
+    const ref = officerId.length > 300 ? null : OFFICER_REF.exec(officerId);
+    if (!ref) {
+      throw new Error("'officer_id' must be an officer_id from search, or the register's link to a disqualification record.");
+    }
+    const statedKind = ref[1]?.toLowerCase();
+    const bareId = ref[2];
+    const lookUp = (kind: string) =>
+      fetch(`${CH_API}/disqualified-officers/${kind}/${bareId}`, {
+        headers: { Authorization: authHeader(apiKey), Accept: "application/json" },
+        signal: AbortSignal.timeout(10000),
+      });
+
+    let kind = statedKind ?? "natural";
+    let response = await lookUp(kind);
+    if (response.status === 404 && !statedKind) {
+      kind = "corporate";
+      response = await lookUp(kind);
+    }
+    const cleanId = statedKind === "corporate" || (kind === "corporate" && response.ok) ? `corporate/${bareId}` : bareId;
 
     if (response.status === 404) {
       return {
@@ -86,7 +114,8 @@ registerCapability("uk-disqualified-director-check", async (input: CapabilityInp
         mode: "detail",
         officer_id: cleanId,
         found: true,
-        name: [data.title, data.forename, data.other_forenames, data.surname].filter(Boolean).join(" ") || null,
+        // A company record has one `name`; a person's comes in parts.
+        name: data.name ?? ([data.title, data.forename, data.other_forenames, data.surname].filter(Boolean).join(" ") || null),
         date_of_birth: data.date_of_birth ?? null,
         nationality: data.nationality ?? null,
         disqualification_count: disqualifications.length,

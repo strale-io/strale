@@ -7,11 +7,9 @@ description: "Currently unavailable. Look up a Brazilian company by its 14-digit
 category: company-data
 cost_class: free_quota
 quota_window: daily
+# Strale's own daily ceiling. OpenCNPJ states no fixed quota for lookups of
+# single CNPJs, and asks that use stays that way.
 quota_cap: 180
-known_rate_limit:
-  value: 3
-  unit: per_minute
-  source_url: https://receitaws.com.br/api
 price_cents: 5
 is_free_tier: false
 input_schema:
@@ -29,21 +27,22 @@ output_schema:
     size: DEMAIS
     type: MATRIZ
     status: ATIVA
-    address: R GARIBALDI, 070, VILA RICA, 95.760-000 SAO SEBASTIAO DO CAI, RS
+    address: RUA GARIBALDI, 070, VILA RICA, 95.760-000 SAO SEBASTIAO DO CAI, RS
     # Placeholder name. The live capability returns real partners; this example
     # must not, since manifests are hand-authored and never pass through the
     # fixture scrubber. Shape preserved: { name, role }.
     partners:
       - name: EXEMPLO PRIMEIRO SOCIO
-        role: 16-Presidente
+        role: Presidente
     trade_name: CAIXA ESCOLA DA ESCOLA ESTADUAL DE ENSINO FUNDAMENTAL J
     company_name: CAIXA ESCOLAR DA ESCOLA ESTADUAL DE ENSINO FUNDAMENTAL JOSEFINA JACQUES NORONHA
-    legal_nature: 399-9 - Associação Privada
+    legal_nature: 399-9 - Associacao Privada
     opening_date: 02/09/2009
     share_capital: "0.00"
     activity_codes:
       - code: 85.50-3-01
         description: Administração de caixas escolares
+    data_as_of: "2026-12-16"
   properties:
     cnpj:
       type: string
@@ -55,7 +54,12 @@ output_schema:
       type: string
     activity_codes:
       type: array
-data_source: ReceitaWS (vendor wrapper of Brazilian Receita Federal CNPJ register)
+    data_as_of:
+      type:
+        - string
+        - "null"
+      description: Date the record was last updated from Receita Federal's monthly files (YYYY-MM-DD)
+data_source: Receita Federal CNPJ open data, through OpenCNPJ (opencnpj.org)
 data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
@@ -108,18 +112,21 @@ output_field_reliability:
   address: guaranteed
   company_name: guaranteed
   activity_codes: guaranteed
+  data_as_of: common
 limitations:
-  - title: Data comes through a third-party provider
+  - title: Monthly snapshot, through a third-party provider
     text: >-
-      This tool reads Receita Federal CNPJ public-register records through ReceitaWS rather than
-      directly from Receita Federal.
-    category: provenance
-    severity: info
-  - title: Rate limit is about 3 requests per minute
-    text: >-
-      ReceitaWS limits these calls to roughly 3 per minute. Bursts can receive HTTP 429.
-    category: reliability
+      Reads the CNPJ open-data files that Receita Federal publishes each month, through OpenCNPJ, rather than the live
+      register. A change of the last few weeks can be missing, and a company registered in that time is reported as not
+      found. data_as_of gives the date of the record.
+    category: freshness
     severity: warning
+  - title: Heavy use can be slowed
+    text: >-
+      OpenCNPJ sets no fixed limit for lookups of single companies but can answer HTTP 429 to a sustained high volume.
+      Those calls are not charged.
+    category: reliability
+    severity: info
   - title: Personal-name data should not be used for direct marketing
     text: >-
       The partners[] array carries personal names and roles for non-corporate partners. Per Brazilian LGPD, this data
@@ -131,5 +138,9 @@ limitations:
 data_access:
   lane: allowed_with_checks
   acquisition_method: vendor_aggregation
-  upstream_vendor: receitaws.com.br
+  upstream_vendor: opencnpj.org
   checks: pending
+  checks_note: >-
+    OpenCNPJ's FAQ (https://opencnpj.org/, read 2026-12-23) says use is free, including for commercial purposes, with no
+    key or fixed quota for single lookups. The register files are free to reuse under Decreto 8.777/2016, art. 4. One
+    lookup per customer request, credited in provenance. The FAQ does not mention resale; decision queue DQ-54.

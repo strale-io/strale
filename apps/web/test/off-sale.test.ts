@@ -21,6 +21,13 @@ test("a tool or bundle that is not on sale goes to its listing with a 302, and n
   assert.match(readFileSync(resolve(repo, "apps/web/src/pages/tools/index.astro"), "utf8"), /id="bundled"/);
 });
 
+test("a guide or use case left out because of a paused tool goes to its listing with a 302", () => {
+  assert.deepEqual(offSaleRules(site([], []), { tools: [], bundles: [] }, [], { guides: ["g"], useCases: ["u"] }), [
+    { from: "/guides/g", to: "/guides", status: 302 },
+    { from: "/use-cases/u", to: "/use-cases", status: 302 },
+  ]);
+});
+
 test("a preview build, which has no bundles, redirects no bundle", () => {
   assert.deepEqual(offSaleRules(site(["a"], [], "manifests"), { tools: ["a"], bundles: ["b"] }, []), []);
 });

@@ -1,7 +1,7 @@
 /**
- * Failed-calls round 3 (DEC-20261220-B layer 1): ReceitaWS's HTTP 429.
+ * Failed-calls round 3 (DEC-20261220-B layer 1): OpenCNPJ's HTTP 429.
  *
- * A 429 ReceitaWS returned is unbilled and counts against
+ * A 429 OpenCNPJ returned is unbilled and counts against
  * brazilian-company-data (a lasting block must reach the quality floor). The
  * calls behind it are not sent into the same refusal: those are Strale's own
  * choice, unbilled and not counted. A short Retry-After is honoured by the
@@ -9,22 +9,16 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDirectExecutor } from "./index.js";
-import * as receitaws from "./brazilian-company-data.js";
+import { resetCnpjCooldownForTests, retryAfterSeconds } from "./brazilian-company-data.js";
 import { outcomeFromError, shouldCountAgainstCapability } from "../lib/execution-outcome.js";
 import { retryAfterOf, withRetry } from "../lib/retry.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
-
-// Optional so the same file runs against the pre-fix executor (fail-before check).
-const resetReceitawsCooldownForTests = () =>
-  (receitaws as { resetReceitawsCooldownForTests?: () => void }).resetReceitawsCooldownForTests?.();
-const retryAfterSeconds = (header: string | null, now: number): number | null | undefined =>
-  (receitaws as { retryAfterSeconds?: (h: string | null, n: number) => number | null }).retryAfterSeconds?.(header, now);
 
 const fetchMock = vi.fn();
 const CNPJ = "11222333000181";
 
 const ok = () =>
-  new Response(JSON.stringify({ status: "OK", nome: "EMPRESA TESTE LTDA", cnpj: "11.222.333/0001-81", situacao: "ATIVA" }), {
+  new Response(JSON.stringify({ cnpj: CNPJ, razao_social: "EMPRESA TESTE LTDA", situacao_cadastral: "Ativa" }), {
     status: 200,
     headers: { "content-type": "application/json" },
   });
@@ -35,7 +29,7 @@ const run = () => getDirectExecutor("brazilian-company-data")!({ cnpj: CNPJ });
 const failure = () => run().then(() => { throw new Error("expected a failure"); }, (e: unknown) => e as Error);
 
 beforeEach(() => {
-  resetReceitawsCooldownForTests();
+  resetCnpjCooldownForTests();
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -44,7 +38,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("brazilian-company-data: ReceitaWS answers HTTP 429", () => {
+describe("brazilian-company-data: OpenCNPJ answers HTTP 429", () => {
   it("is an unbilled provider failure that counts against the tool, so a lasting block reaches the quality floor", async () => {
     fetchMock.mockResolvedValueOnce(tooMany());
     const err = await failure();
@@ -56,11 +50,11 @@ describe("brazilian-company-data: ReceitaWS answers HTTP 429", () => {
     expect(outcome.fault).toBe("provider");
     expect(outcome.counts_against_capability).toBe(true);
     expect(shouldCountAgainstCapability(err)).toBe(true);
-    expect(err.message).toMatch(/^Upstream unavailable: ReceitaWS: /);
+    expect(err.message).toMatch(/^Upstream unavailable: OpenCNPJ: /);
     expect(err.message).not.toMatch(/not found|invalid|missing|required/i);
   });
 
-  it("does not send the next calls while ReceitaWS's wait runs, then sends again", async () => {
+  it("does not send the next calls while OpenCNPJ's wait runs, then sends again", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-22T10:00:00Z"));
     fetchMock.mockResolvedValueOnce(tooMany());
@@ -109,7 +103,7 @@ describe("brazilian-company-data: ReceitaWS answers HTTP 429", () => {
     expect((first as UpstreamUnavailableError).retryable).toBe(true);
     expect(retryAfterOf(first)).toBe("1");
 
-    resetReceitawsCooldownForTests();
+    resetCnpjCooldownForTests();
     fetchMock.mockReset();
     fetchMock.mockResolvedValueOnce(tooMany("1")).mockResolvedValueOnce(ok());
     const started = Date.now();

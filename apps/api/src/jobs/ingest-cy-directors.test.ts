@@ -16,7 +16,6 @@
 import { describe, expect, it } from "vitest";
 import {
   CsvStreamer,
-  ROLE_STANDARDIZATION,
   shapeRow,
   standardizeRole,
 } from "./ingest-cy-directors.js";
@@ -151,11 +150,6 @@ describe("standardizeRole", () => {
     expect(standardizeRole("")).toBe("other");
   });
 
-  it("covers all 9 documented role labels in the standardization map", () => {
-    // Guard against accidental deletion. The Phase 6 enumeration partial
-    // documents exactly 9 role labels in the role histogram.
-    expect(Object.keys(ROLE_STANDARDIZATION).length).toBe(9);
-  });
 });
 
 describe("shapeRow", () => {

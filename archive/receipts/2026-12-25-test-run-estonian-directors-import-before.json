@@ -1,0 +1,322 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "d9d34857c70e53eb5dcf7af94ce640ade940c966"
+  },
+  "at": "2026-12-25T15:37:11.662Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/eebuild/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 18,
+    "numPassedTests": 2,
+    "numFailedTests": 16,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798213014343,
+    "success": false
+  },
+  "topic": "estonian-directors-import-before",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 18,
+    "numPassedTests": 2,
+    "numFailedTests": 16,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798213014343,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "one run of the Estonian directors import"
+            ],
+            "fullName": "one run of the Estonian directors import finishes when unzip exits while the last batch is being written",
+            "status": "failed",
+            "title": "finishes when unzip exits while the last batch is being written",
+            "duration": 5015.566858,
+            "failureMessages": [
+              "Error: STACK_TRACE_ERROR\n    at task (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/jobs/ingest-ee-directors.run.test.ts:131:3\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one run of the Estonian directors import"
+            ],
+            "fullName": "one run of the Estonian directors import keeps its connection, and with it the lock, through a long download",
+            "status": "failed",
+            "title": "keeps its connection, and with it the lock, through a long download",
+            "duration": 18.10458800000015,
+            "failureMessages": [
+              "AssertionError: expected { max: 1, idle_timeout: 30 } to match object { max: 1, idle_timeout: +0, …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/jobs/ingest-ee-directors.run.test.ts:147:27\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one run of the Estonian directors import"
+            ],
+            "fullName": "one run of the Estonian directors import reports a missing unzip as a failed run",
+            "status": "failed",
+            "title": "reports a missing unzip as a failed run",
+            "duration": 5002.831909999999,
+            "failureMessages": [
+              "Error: STACK_TRACE_ERROR\n    at task (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/jobs/ingest-ee-directors.run.test.ts:150:3\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one run of the Estonian directors import"
+            ],
+            "fullName": "one run of the Estonian directors import removes nothing when unzip exits with an error",
+            "status": "passed",
+            "title": "removes nothing when unzip exits with an error",
+            "duration": 14.064424000000145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one run of the Estonian directors import"
+            ],
+            "fullName": "one run of the Estonian directors import removes nothing when unzip is killed",
+            "status": "failed",
+            "title": "removes nothing when unzip is killed",
+            "duration": 10.650578000000678,
+            "failureMessages": [
+              "AssertionError: expected 'completed' to be 'errored' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/jobs/ingest-ee-directors.run.test.ts:165:28\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one run of the Estonian directors import"
+            ],
+            "fullName": "one run of the Estonian directors import removes nothing when the file ends in the middle",
+            "status": "failed",
+            "title": "removes nothing when the file ends in the middle",
+            "duration": 11.323623000000225,
+            "failureMessages": [
+              "AssertionError: expected 'completed' to be 'errored' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/jobs/ingest-ee-directors.run.test.ts:176:28\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one run of the Estonian directors import"
+            ],
+            "fullName": "one run of the Estonian directors import removes nothing when the file misses more than a tenth of the table",
+            "status": "failed",
+            "title": "removes nothing when the file misses more than a tenth of the table",
+            "duration": 10.654654999998456,
+            "failureMessages": [
+              "AssertionError: expected 'completed' to be 'errored' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/jobs/ingest-ee-directors.run.test.ts:185:28\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one run of the Estonian directors import"
+            ],
+            "fullName": "one run of the Estonian directors import removes the few rows a complete file no longer has",
+            "status": "passed",
+            "title": "removes the few rows a complete file no longer has",
+            "duration": 8.081276999999318,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one run of the Estonian directors import"
+            ],
+            "fullName": "one run of the Estonian directors import does not record an empty file as a success",
+            "status": "failed",
+            "title": "does not record an empty file as a success",
+            "duration": 9.65096900000026,
+            "failureMessages": [
+              "AssertionError: expected { outcome: 'completed', …(4) } to match object { outcome: 'errored' }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/jobs/ingest-ee-directors.run.test.ts:200:35\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one run of the Estonian directors import"
+            ],
+            "fullName": "one run of the Estonian directors import stops unzip when the process shuts down mid-import",
+            "status": "failed",
+            "title": "stops unzip when the process shuts down mid-import",
+            "duration": 1022.9123180000006,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/jobs/ingest-ee-directors.run.test.ts:209:53\n    at Timeout.checkCallback (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/vitest/dist/chunks/test.D1JkM1w4.js:3383:20)\n    at listOnTimeout (node:internal/timers:585:17)\n    at processTimers (node:internal/timers:521:7)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one run of the Estonian directors import"
+            ],
+            "fullName": "one run of the Estonian directors import logs a role code nobody has classified",
+            "status": "failed",
+            "title": "logs a role code nobody has classified",
+            "duration": 9.702516999999716,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/jobs/ingest-ee-directors.run.test.ts:216:76\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one run of the Estonian directors import"
+            ],
+            "fullName": "one run of the Estonian directors import gives up at its time limit and cleans up",
+            "status": "failed",
+            "title": "gives up at its time limit and cleans up",
+            "duration": 5003.916617000003,
+            "failureMessages": [
+              "Error: STACK_TRACE_ERROR\n    at task (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/jobs/ingest-ee-directors.run.test.ts:219:3\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798213015257,
+        "endTime": 1798213031394.9165,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/jobs/ingest-ee-directors.run.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "legal_representatives"
+            ],
+            "fullName": "legal_representatives returns every representing role, with its group",
+            "status": "failed",
+            "title": "returns every representing role, with its group",
+            "duration": 18.21927000000005,
+            "failureMessages": [
+              "AssertionError: expected { JUHL: 'management_board', …(19) } to deeply equal { JUHL: 'management_board', …(19) }\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/capabilities/estonian-company-data.representatives.test.ts:65:99\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "legal_representatives"
+            ],
+            "fullName": "legal_representatives leaves out people in other roles",
+            "status": "failed",
+            "title": "leaves out people in other roles",
+            "duration": 2.3056460000000243,
+            "failureMessages": [
+              "AssertionError: expected [ 'Example Director', …(13) ] to deeply equal [ 'Example Director' ]\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/capabilities/estonian-company-data.representatives.test.ts:73:58\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "legal_representatives"
+            ],
+            "fullName": "legal_representatives does not read other roles alone as a company without directors",
+            "status": "failed",
+            "title": "does not read other roles alone as a company without directors",
+            "duration": 1.3530909999999494,
+            "failureMessages": [
+              "AssertionError: expected [ { type: 'person', …(6) } ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/capabilities/estonian-company-data.representatives.test.ts:82:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "legal_representatives"
+            ],
+            "fullName": "legal_representatives leaves out an unknown code and logs it once, without the name",
+            "status": "failed",
+            "title": "leaves out an unknown code and logs it once, without the name",
+            "duration": 1.3894149999998717,
+            "failureMessages": [
+              "AssertionError: expected [ { type: 'person', …(6) }, …(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/capabilities/estonian-company-data.representatives.test.ts:91:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "legal_representatives"
+            ],
+            "fullName": "legal_representatives does not call loaded rows a completed refresh before an import has completed",
+            "status": "failed",
+            "title": "does not call loaded rows a completed refresh before an import has completed",
+            "duration": 4.755270999999993,
+            "failureMessages": [
+              "AssertionError: expected 'Legal representatives sourced from RI…' to contain 'No import of the file has completed y…'\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/capabilities/estonian-company-data.representatives.test.ts:104:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "legal_representatives"
+            ],
+            "fullName": "legal_representatives dates the answer by the last completed import, not by rows a later run wrote",
+            "status": "failed",
+            "title": "dates the answer by the last completed import, not by rows a later run wrote",
+            "duration": 2.2100490000000264,
+            "failureMessages": [
+              "AssertionError: expected 'Legal representatives sourced from RI…' to contain 'Last cache refresh: 2026-12-21T12:00:…'\n    at /home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/capabilities/estonian-company-data.representatives.test.ts:111:51\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798213015538,
+        "endTime": 1798213015568.21,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad3325f3ae90bfc66/apps/api/src/capabilities/estonian-company-data.representatives.test.ts"
+      }
+    ]
+  }
+}

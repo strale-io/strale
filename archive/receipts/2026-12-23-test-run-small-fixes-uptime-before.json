@@ -1,0 +1,2096 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2dade36f6fd7864339af4b429fdc20cfc0eb70a2"
+  },
+  "at": "2026-12-23T22:14:12.874Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 41,
+    "numPassedTestSuites": 29,
+    "numFailedTestSuites": 12,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 161,
+    "numPassedTests": 132,
+    "numFailedTests": 29,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798064048047,
+    "success": false
+  },
+  "topic": "small-fixes-uptime-before",
+  "raw": {
+    "numTotalTestSuites": 41,
+    "numPassedTestSuites": 29,
+    "numFailedTestSuites": 12,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 161,
+    "numPassedTests": 132,
+    "numFailedTests": 29,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798064048047,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "data-quality-check rules"
+            ],
+            "fullName": "data-quality-check rules reads rules: null as not given, since the manifest makes rules optional",
+            "status": "passed",
+            "title": "reads rules: null as not given, since the manifest makes rules optional",
+            "duration": 7.1370620000000145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-quality-check rules"
+            ],
+            "fullName": "data-quality-check rules refuses a rule that is not an object (null) instead of crashing or ignoring it",
+            "status": "failed",
+            "title": "refuses a rule that is not an object (null) instead of crashing or ignoring it",
+            "duration": 16.354827999999998,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/data-quality-check.test.ts:18:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-quality-check rules"
+            ],
+            "fullName": "data-quality-check rules refuses a rule that is not an object (\"not_empty\") instead of crashing or ignoring it",
+            "status": "failed",
+            "title": "refuses a rule that is not an object (\"not_empty\") instead of crashing or ignoring it",
+            "duration": 0.8136319999999841,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/data-quality-check.test.ts:18:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-quality-check rules"
+            ],
+            "fullName": "data-quality-check rules refuses a rule that is not an object ([\"name\"]) instead of crashing or ignoring it",
+            "status": "failed",
+            "title": "refuses a rule that is not an object ([\"name\"]) instead of crashing or ignoring it",
+            "duration": 0.6298630000000003,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/data-quality-check.test.ts:18:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-quality-check rules"
+            ],
+            "fullName": "data-quality-check rules applies valid rules as before",
+            "status": "passed",
+            "title": "applies valid rules as before",
+            "duration": 1.1065340000000106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064052073,
+        "endTime": 1798064052099.1064,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/data-quality-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "scan of every executor's answers"
+            ],
+            "fullName": "scan of every executor's answers finds a missing guaranteed field only where already listed",
+            "status": "failed",
+            "title": "finds a missing guaranteed field only where already listed",
+            "duration": 13.807796999999482,
+            "failureMessages": [
+              "AssertionError: expected { …(24) } to deeply equal { …(15) }\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts:56:19\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scan of every executor's answers"
+            ],
+            "fullName": "scan of every executor's answers reads most of the catalogue, so an empty result means something",
+            "status": "passed",
+            "title": "reads most of the catalogue, so an empty result means something",
+            "duration": 0.495825999999397,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a missing key",
+            "status": "passed",
+            "title": "a missing key",
+            "duration": 1.0533219999997527,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a null key",
+            "status": "passed",
+            "title": "a null key",
+            "duration": 0.6137269999999262,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a key that is literally undefined",
+            "status": "passed",
+            "title": "a key that is literally undefined",
+            "duration": 0.28450599999996484,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a spread it can follow",
+            "status": "passed",
+            "title": "a spread it can follow",
+            "duration": 1.2254520000005868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a key present on one side of a conditional only",
+            "status": "passed",
+            "title": "a key present on one side of a conditional only",
+            "duration": 0.5935449999997218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a spread it cannot follow",
+            "status": "passed",
+            "title": "a spread it cannot follow",
+            "duration": 0.40818299999955343,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself an object filled in later",
+            "status": "passed",
+            "title": "an object filled in later",
+            "duration": 0.8272139999999126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself names the line of each faulty answer",
+            "status": "passed",
+            "title": "names the line of each faulty answer",
+            "duration": 0.32990700000027573,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out api-health-check: endpoint unreachable",
+            "status": "failed",
+            "title": "api-health-check: endpoint unreachable",
+            "duration": 18.907396999999946,
+            "failureMessages": [
+              "AssertionError: expected { …(5) } to match object { is_healthy: false, …(4) }\n(3 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts:125:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out exchange-rate: same currency twice",
+            "status": "failed",
+            "title": "exchange-rate: same currency twice",
+            "duration": 3.619430000000648,
+            "failureMessages": [
+              "AssertionError: expected { from: 'EUR', to: 'EUR', …(3) } to match object { rate: 1, inverse_rate: 1, …(1) }\n(3 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts:125:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out cron-explain: too few fields",
+            "status": "failed",
+            "title": "cron-explain: too few fields",
+            "duration": 3.538004000000001,
+            "failureMessages": [
+              "AssertionError: expected { cron_expression: '* *', …(2) } to match object { is_valid: false, …(3) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts:125:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out timezone-lookup: unknown place",
+            "status": "failed",
+            "title": "timezone-lookup: unknown place",
+            "duration": 17.313301999999567,
+            "failureMessages": [
+              "AssertionError: expected { query: 'Nowhereville-Xyz', …(3) } to match object { found: false, timezone: null, …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts:125:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out bank-bic-lookup: malformed BIC",
+            "status": "failed",
+            "title": "bank-bic-lookup: malformed BIC",
+            "duration": 1.3009650000003603,
+            "failureMessages": [
+              "AssertionError: expected { bic: '123', valid: false, …(1) } to match object { valid: false, bank_name: null, …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts:125:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out bank-bic-lookup: unknown country in BIC",
+            "status": "failed",
+            "title": "bank-bic-lookup: unknown country in BIC",
+            "duration": 1.3138289999997141,
+            "failureMessages": [
+              "AssertionError: expected { bic: 'ABCDZZ22', valid: false, …(1) } to match object { valid: false, bank_name: null, …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts:125:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out iban-to-bank: unknown country",
+            "status": "failed",
+            "title": "iban-to-bank: unknown country",
+            "duration": 1.9470999999994092,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: false, …(3) } to match object { valid_iban: false, …(2) }\n(3 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts:125:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out iban-to-bank: wrong length",
+            "status": "failed",
+            "title": "iban-to-bank: wrong length",
+            "duration": 1.2390269999996235,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: false, …(3) } to match object { valid_iban: false, …(2) }\n(3 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts:125:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out barcode-lookup: in neither database",
+            "status": "failed",
+            "title": "barcode-lookup: in neither database",
+            "duration": 2.84713499999998,
+            "failureMessages": [
+              "AssertionError: expected { barcode: '00000000', …(2) } to match object { found: false, …(3) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts:125:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out barcode-lookup: found without nutrition data",
+            "status": "failed",
+            "title": "barcode-lookup: found without nutrition data",
+            "duration": 1.839216999999735,
+            "failureMessages": [
+              "AssertionError: expected { barcode: '00000000', …(10) } to match object { found: true, …(2) }\n(9 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts:125:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out sitemap-parse: an index of sitemaps",
+            "status": "failed",
+            "title": "sitemap-parse: an index of sitemaps",
+            "duration": 2.587416000000303,
+            "failureMessages": [
+              "AssertionError: expected { …(4) } to match object { type: 'sitemap_index', …(4) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts:125:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064052438,
+        "endTime": 1798064052515.5874,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer carries every guaranteed field, and matches the published schema",
+            "status": "failed",
+            "title": "carries every guaranteed field, and matches the published schema",
+            "duration": 47.70363599999996,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts:43:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer has every field the up answer has",
+            "status": "failed",
+            "title": "has every field the up answer has",
+            "duration": 42.929659000000015,
+            "failureMessages": [
+              "AssertionError: expected [ 'status_text', 'redirected', …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts:59:61\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer reports a name that does not resolve as down and says why",
+            "status": "failed",
+            "title": "reports a name that does not resolve as down and says why",
+            "duration": 2.5540169999999307,
+            "failureMessages": [
+              "AssertionError: expected { url: 'https://site.test/path', …(6) } to match object { status: 'down', …(1) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts:68:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer reports a rejected certificate as down and says why",
+            "status": "failed",
+            "title": "reports a rejected certificate as down and says why",
+            "duration": 1.4052560000000085,
+            "failureMessages": [
+              "AssertionError: expected { url: 'https://site.test/path', …(6) } to match object { status: 'down', …(1) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts:68:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer reports our own time limit as down and says why",
+            "status": "passed",
+            "title": "reports our own time limit as down and says why",
+            "duration": 0.6731689999999162,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad timeout_ms before any request: {\"timeout_ms\":\"soon\"}",
+            "status": "failed",
+            "title": "refuses a bad timeout_ms before any request: {\"timeout_ms\":\"soon\"}",
+            "duration": 3.301591999999914,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts:84:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad timeout_ms before any request: {\"timeout_ms\":0}",
+            "status": "failed",
+            "title": "refuses a bad timeout_ms before any request: {\"timeout_ms\":0}",
+            "duration": 1.3350139999998873,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts:84:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad timeout_ms before any request: {\"timeout_ms\":-5}",
+            "status": "failed",
+            "title": "refuses a bad timeout_ms before any request: {\"timeout_ms\":-5}",
+            "duration": 0.8287350000000515,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts:84:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad method before any request: {\"method\":\"NOT A METHOD\"}",
+            "status": "failed",
+            "title": "refuses a bad method before any request: {\"method\":\"NOT A METHOD\"}",
+            "duration": 3.8705740000000333,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts:84:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad method before any request: {\"method\":\"TRACE\"}",
+            "status": "failed",
+            "title": "refuses a bad method before any request: {\"method\":\"TRACE\"}",
+            "duration": 4.528434000000061,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts:84:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad method before any request: {\"method\":7}",
+            "status": "failed",
+            "title": "refuses a bad method before any request: {\"method\":7}",
+            "duration": 0.8451270000000477,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts:84:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else throws when a redirect leads to a private address",
+            "status": "failed",
+            "title": "throws when a redirect leads to a private address",
+            "duration": 4.685463000000027,
+            "failureMessages": [
+              "Error: promise resolved \"{ output: { …(7) }, …(1) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts:91:24\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else still accepts the inputs it always did",
+            "status": "passed",
+            "title": "still accepts the inputs it always did",
+            "duration": 1.3414999999999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064049109,
+        "endTime": 1798064049225.3416,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "cookie-scan failure: the cookie request that fails throws (row 9)"
+            ],
+            "fullName": "cookie-scan failure: the cookie request that fails throws (row 9) throws, unbilled and retryable, when the site's response is HTTP 503",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when the site's response is HTTP 503",
+            "duration": 26.060183000000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan failure: the cookie request that fails throws (row 9)"
+            ],
+            "fullName": "cookie-scan failure: the cookie request that fails throws (row 9) throws, unbilled and retryable, when the site's response is a network error",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when the site's response is a network error",
+            "duration": 4.483915999999681,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan failure: the cookie request that fails throws (row 9)"
+            ],
+            "fullName": "cookie-scan failure: the cookie request that fails throws (row 9) throws, unbilled and retryable, when the site's response is a timeout",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when the site's response is a timeout",
+            "duration": 0.8995689999997012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan failure: an unusable page analysis is null, not 'no banner' (row 9)"
+            ],
+            "fullName": "cookie-scan failure: an unusable page analysis is null, not 'no banner' (row 9) a model decline keeps the cookies, nulls the analysis and names it",
+            "status": "passed",
+            "title": "a model decline keeps the cookies, nulls the analysis and names it",
+            "duration": 9.311100000000351,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan failure: an unusable page analysis is null, not 'no banner' (row 9)"
+            ],
+            "fullName": "cookie-scan failure: an unusable page analysis is null, not 'no banner' (row 9) a reply that is not JSON keeps the cookies, nulls the analysis and names it",
+            "status": "passed",
+            "title": "a reply that is not JSON keeps the cookies, nulls the analysis and names it",
+            "duration": 1.3019059999996898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan failure: an unusable page analysis is null, not 'no banner' (row 9)"
+            ],
+            "fullName": "cookie-scan failure: an unusable page analysis is null, not 'no banner' (row 9) a reply of the wrong shape keeps the cookies, nulls the analysis and names it",
+            "status": "passed",
+            "title": "a reply of the wrong shape keeps the cookies, nulls the analysis and names it",
+            "duration": 1.409233000000313,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan negative: a site that sets no cookies keeps its exact output"
+            ],
+            "fullName": "cookie-scan negative: a site that sets no cookies keeps its exact output answers an empty inventory, billed",
+            "status": "passed",
+            "title": "answers an empty inventory, billed",
+            "duration": 2.3092790000000605,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan negative: a site that sets no cookies keeps its exact output"
+            ],
+            "fullName": "cookie-scan negative: a site that sets no cookies keeps its exact output still reports tracking cookies without a banner the analysis looked for",
+            "status": "passed",
+            "title": "still reports tracking cookies without a banner the analysis looked for",
+            "duration": 5.401733000000149,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan passthrough: Strale's own Browserless state is not wrapped"
+            ],
+            "fullName": "cookie-scan passthrough: Strale's own Browserless state is not wrapped rethrows VendorUnavailableError unchanged",
+            "status": "passed",
+            "title": "rethrows VendorUnavailableError unchanged",
+            "duration": 2.087489000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when UPCitemdb fails with HTTP 503 after OFF has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when UPCitemdb fails with HTTP 503 after OFF has none",
+            "duration": 1.991410999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when UPCitemdb fails with HTTP 429 after OFF has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when UPCitemdb fails with HTTP 429 after OFF has none",
+            "duration": 6.402931999999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when UPCitemdb fails with a network error after OFF has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when UPCitemdb fails with a network error after OFF has none",
+            "duration": 0.6477299999996831,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when UPCitemdb fails with a timeout after OFF has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when UPCitemdb fails with a timeout after OFF has none",
+            "duration": 0.5119319999998879,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when Open Food Facts fails with HTTP 503 and UPCitemdb has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when Open Food Facts fails with HTTP 503 and UPCitemdb has none",
+            "duration": 0.589839000000211,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when Open Food Facts fails with HTTP 429 and UPCitemdb has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when Open Food Facts fails with HTTP 429 and UPCitemdb has none",
+            "duration": 0.4914560000001984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when Open Food Facts fails with a network error and UPCitemdb has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when Open Food Facts fails with a network error and UPCitemdb has none",
+            "duration": 0.5564699999999903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when Open Food Facts fails with a timeout and UPCitemdb has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when Open Food Facts fails with a timeout and UPCitemdb has none",
+            "duration": 0.41573799999969197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) names both databases when neither answers",
+            "status": "passed",
+            "title": "names both databases when neither answers",
+            "duration": 0.6706720000001951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, not retryable, on a 200 reply that carries no product status",
+            "status": "passed",
+            "title": "throws, not retryable, on a 200 reply that carries no product status",
+            "duration": 1.9203379999999015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup negative: both databases saying 'none' keeps the exact output"
+            ],
+            "fullName": "barcode-lookup negative: both databases saying 'none' keeps the exact output an unknown product answers found:false, billed",
+            "status": "failed",
+            "title": "an unknown product answers found:false, billed",
+            "duration": 30.374334999999974,
+            "failureMessages": [
+              "AssertionError: expected { barcode: '5000112548167', …(2) } to deeply equal { barcode: '5000112548167', …(5) }\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/web-and-lookup.upstream-failures.test.ts:283:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup negative: both databases saying 'none' keeps the exact output"
+            ],
+            "fullName": "barcode-lookup negative: both databases saying 'none' keeps the exact output a code UPCitemdb rejects as INVALID_UPC answers found:false, billed",
+            "status": "failed",
+            "title": "a code UPCitemdb rejects as INVALID_UPC answers found:false, billed",
+            "duration": 12.695072999999866,
+            "failureMessages": [
+              "AssertionError: expected { barcode: '5000112548167', …(2) } to deeply equal { barcode: '5000112548167', …(5) }\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/web-and-lookup.upstream-failures.test.ts:283:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup negative: both databases saying 'none' keeps the exact output"
+            ],
+            "fullName": "barcode-lookup negative: both databases saying 'none' keeps the exact output answers from UPCitemdb when Open Food Facts is down",
+            "status": "passed",
+            "title": "answers from UPCitemdb when Open Food Facts is down",
+            "duration": 0.8680129999997916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' Serper HTTP 503 throws, unbilled and retryable",
+            "status": "passed",
+            "title": "Serper HTTP 503 throws, unbilled and retryable",
+            "duration": 1.1479529999996885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' Serper HTTP 429 throws, unbilled and retryable",
+            "status": "passed",
+            "title": "Serper HTTP 429 throws, unbilled and retryable",
+            "duration": 0.48713599999973667,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' Serper a network error throws, unbilled and retryable",
+            "status": "passed",
+            "title": "Serper a network error throws, unbilled and retryable",
+            "duration": 0.28483600000026854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' Serper a timeout throws, unbilled and retryable",
+            "status": "passed",
+            "title": "Serper a timeout throws, unbilled and retryable",
+            "duration": 11.222850000000108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' an unset SERPER_API_KEY throws, unbilled, and classifies dependency_missing by the key's name",
+            "status": "passed",
+            "title": "an unset SERPER_API_KEY throws, unbilled, and classifies dependency_missing by the key's name",
+            "duration": 1.4475259999999253,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' a reply with no result list throws, not retryable",
+            "status": "passed",
+            "title": "a reply with no result list throws, not retryable",
+            "duration": 6.640464999999949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' Strale's own VendorUnavailableError is rethrown unchanged",
+            "status": "passed",
+            "title": "Strale's own VendorUnavailableError is rethrown unchanged",
+            "duration": 0.4062850000000253,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' Strale's own PaidCallBlockedError is rethrown unchanged",
+            "status": "passed",
+            "title": "Strale's own PaidCallBlockedError is rethrown unchanged",
+            "duration": 0.1924420000000282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' answers from Serper alone, with no Common Crawl request and no unavailable_sources",
+            "status": "passed",
+            "title": "answers from Serper alone, with no Common Crawl request and no unavailable_sources",
+            "duration": 1.417178000000149,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' Serper finding nothing is the real negative, billed with its exact output",
+            "status": "passed",
+            "title": "Serper finding nothing is the real negative, billed with its exact output",
+            "duration": 2.0908400000002985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check normalises the domain before dropping its own hosts"
+            ],
+            "fullName": "tail2: backlink-check normalises the domain before dropping its own hosts google.com. drops google.com's own hosts and keeps look-alikes",
+            "status": "passed",
+            "title": "google.com. drops google.com's own hosts and keeps look-alikes",
+            "duration": 2.7751210000001265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check normalises the domain before dropping its own hosts"
+            ],
+            "fullName": "tail2: backlink-check normalises the domain before dropping its own hosts Google.COM:443 drops google.com's own hosts and keeps look-alikes",
+            "status": "passed",
+            "title": "Google.COM:443 drops google.com's own hosts and keeps look-alikes",
+            "duration": 0.5796380000001591,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check normalises the domain before dropping its own hosts"
+            ],
+            "fullName": "tail2: backlink-check normalises the domain before dropping its own hosts https://Google.com:8443/path drops google.com's own hosts and keeps look-alikes",
+            "status": "passed",
+            "title": "https://Google.com:8443/path drops google.com's own hosts and keeps look-alikes",
+            "duration": 1.655823000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check normalises the domain before dropping its own hosts"
+            ],
+            "fullName": "tail2: backlink-check normalises the domain before dropping its own hosts GOOGLE.COM drops google.com's own hosts and keeps look-alikes",
+            "status": "passed",
+            "title": "GOOGLE.COM drops google.com's own hosts and keeps look-alikes",
+            "duration": 0.5636370000001989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check normalises the domain before dropping its own hosts"
+            ],
+            "fullName": "tail2: backlink-check normalises the domain before dropping its own hosts an internationalised domain is compared in its ASCII form",
+            "status": "passed",
+            "title": "an internationalised domain is compared in its ASCII form",
+            "duration": 5.466009000000213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze failure: GitHub that does not answer fails the call (row 21)"
+            ],
+            "fullName": "github-repo-analyze failure: GitHub that does not answer fails the call (row 21) throws, unbilled and retryable, when the commit list is rate limited",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when the commit list is rate limited",
+            "duration": 16.470283999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze failure: GitHub that does not answer fails the call (row 21)"
+            ],
+            "fullName": "github-repo-analyze failure: GitHub that does not answer fails the call (row 21) throws, unbilled and retryable, when the README host answers 429",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when the README host answers 429",
+            "duration": 0.8215350000000399,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze failure: GitHub that does not answer fails the call (row 21)"
+            ],
+            "fullName": "github-repo-analyze failure: GitHub that does not answer fails the call (row 21) throws, unbilled and retryable, when the repo record answers 503",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when the repo record answers 503",
+            "duration": 0.6678910000000542,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze failure: GitHub that does not answer fails the call (row 21)"
+            ],
+            "fullName": "github-repo-analyze failure: GitHub that does not answer fails the call (row 21) throws, unbilled and retryable, when the language breakdown times out",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when the language breakdown times out",
+            "duration": 0.5479970000001231,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze failure: GitHub that does not answer fails the call (row 21)"
+            ],
+            "fullName": "github-repo-analyze failure: GitHub that does not answer fails the call (row 21) throws, unbilled and retryable, when package.json hits a network error",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when package.json hits a network error",
+            "duration": 0.5572760000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze failure: GitHub that does not answer fails the call (row 21)"
+            ],
+            "fullName": "github-repo-analyze failure: GitHub that does not answer fails the call (row 21) throws, not retryable, when GitHub refuses the repository (HTTP 451)",
+            "status": "passed",
+            "title": "throws, not retryable, when GitHub refuses the repository (HTTP 451)",
+            "duration": 0.46587300000010146,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze failure: GitHub that does not answer fails the call (row 21)"
+            ],
+            "fullName": "github-repo-analyze failure: GitHub that does not answer fails the call (row 21) a contributor list GitHub will not produce is null and named, not 'no contributors'",
+            "status": "passed",
+            "title": "a contributor list GitHub will not produce is null and named, not 'no contributors'",
+            "duration": 2.9567309999997633,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze negative: what GitHub says is absent keeps its output"
+            ],
+            "fullName": "github-repo-analyze negative: what GitHub says is absent keeps its output uses GitHub's preferred README endpoint with the raw media type",
+            "status": "passed",
+            "title": "uses GitHub's preferred README endpoint with the raw media type",
+            "duration": 1.3827839999999014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze negative: what GitHub says is absent keeps its output"
+            ],
+            "fullName": "github-repo-analyze negative: what GitHub says is absent keeps its output never sends a configured GitHub token to caller-selected repositories",
+            "status": "passed",
+            "title": "never sends a configured GitHub token to caller-selected repositories",
+            "duration": 18.08166399999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze negative: what GitHub says is absent keeps its output"
+            ],
+            "fullName": "github-repo-analyze negative: what GitHub says is absent keeps its output a repository without a README, package.json or requirements.txt is analysed as such, billed",
+            "status": "passed",
+            "title": "a repository without a README, package.json or requirements.txt is analysed as such, billed",
+            "duration": 0.9780789999999797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze negative: what GitHub says is absent keeps its output"
+            ],
+            "fullName": "github-repo-analyze negative: what GitHub says is absent keeps its output an empty repository (commits 409, contributors 204) has no commits and no contributors",
+            "status": "passed",
+            "title": "an empty repository (commits 409, contributors 204) has no commits and no contributors",
+            "duration": 3.617435000000114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze negative: what GitHub says is absent keeps its output"
+            ],
+            "fullName": "github-repo-analyze negative: what GitHub says is absent keeps its output a repository GitHub does not show stays 'could not access'",
+            "status": "passed",
+            "title": "a repository GitHub does not show stays 'could not access'",
+            "duration": 6.683932999999797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23)"
+            ],
+            "fullName": "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23) robots.txt HTTP 503 nulls the two checks, names robots.txt and leaves them out of the score",
+            "status": "passed",
+            "title": "robots.txt HTTP 503 nulls the two checks, names robots.txt and leaves them out of the score",
+            "duration": 2.1048620000001392,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23)"
+            ],
+            "fullName": "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23) robots.txt HTTP 429 nulls the two checks, names robots.txt and leaves them out of the score",
+            "status": "passed",
+            "title": "robots.txt HTTP 429 nulls the two checks, names robots.txt and leaves them out of the score",
+            "duration": 17.320670999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23)"
+            ],
+            "fullName": "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23) robots.txt a network error nulls the two checks, names robots.txt and leaves them out of the score",
+            "status": "passed",
+            "title": "robots.txt a network error nulls the two checks, names robots.txt and leaves them out of the score",
+            "duration": 0.4299399999999878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23)"
+            ],
+            "fullName": "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23) robots.txt a timeout nulls the two checks, names robots.txt and leaves them out of the score",
+            "status": "passed",
+            "title": "robots.txt a timeout nulls the two checks, names robots.txt and leaves them out of the score",
+            "duration": 0.3360609999999724,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit negative: a site without robots.txt keeps its exact output"
+            ],
+            "fullName": "seo-audit negative: a site without robots.txt keeps its exact output robots.txt HTTP 404 is 'No robots.txt', billed",
+            "status": "passed",
+            "title": "robots.txt HTTP 404 is 'No robots.txt', billed",
+            "duration": 0.600840000000062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit negative: a site without robots.txt keeps its exact output"
+            ],
+            "fullName": "seo-audit negative: a site without robots.txt keeps its exact output robots.txt HTTP 403 is 'No robots.txt', billed",
+            "status": "passed",
+            "title": "robots.txt HTTP 403 is 'No robots.txt', billed",
+            "duration": 30.35276799999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit negative: a site without robots.txt keeps its exact output"
+            ],
+            "fullName": "seo-audit negative: a site without robots.txt keeps its exact output robots.txt HTTP 410 is 'No robots.txt', billed",
+            "status": "passed",
+            "title": "robots.txt HTTP 410 is 'No robots.txt', billed",
+            "duration": 0.5394149999997353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit negative: a site without robots.txt keeps its exact output"
+            ],
+            "fullName": "seo-audit negative: a site without robots.txt keeps its exact output a robots.txt with a sitemap scores both",
+            "status": "passed",
+            "title": "a robots.txt with a sitemap scores both",
+            "duration": 0.6192489999998543,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) DNS ESERVFAIL throws, unbilled and retryable",
+            "status": "passed",
+            "title": "DNS ESERVFAIL throws, unbilled and retryable",
+            "duration": 0.8369129999996403,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) DNS ETIMEOUT throws, unbilled and retryable",
+            "status": "passed",
+            "title": "DNS ETIMEOUT throws, unbilled and retryable",
+            "duration": 0.4394290000000183,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) DNS ECONNREFUSED throws, unbilled and retryable",
+            "status": "passed",
+            "title": "DNS ECONNREFUSED throws, unbilled and retryable",
+            "duration": 0.22730600000022605,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) a name with no A record (ENODATA) is registered, so taken, not available",
+            "status": "passed",
+            "title": "a name with no A record (ENODATA) is registered, so taken, not available",
+            "duration": 17.02017500000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) a handle check that fails with HTTP 503 is null and named, neither available nor taken",
+            "status": "passed",
+            "title": "a handle check that fails with HTTP 503 is null and named, neither available nor taken",
+            "duration": 0.9253300000000309,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) a handle check that fails with HTTP 429 is null and named, neither available nor taken",
+            "status": "passed",
+            "title": "a handle check that fails with HTTP 429 is null and named, neither available nor taken",
+            "duration": 0.522628000000168,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) a handle check that fails with a network error is null and named, neither available nor taken",
+            "status": "passed",
+            "title": "a handle check that fails with a network error is null and named, neither available nor taken",
+            "duration": 0.4618040000000292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) a handle check that fails with a timeout is null and named, neither available nor taken",
+            "status": "passed",
+            "title": "a handle check that fails with a timeout is null and named, neither available nor taken",
+            "duration": 0.5330579999999827,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) the unchecked X handle is not listed as taken",
+            "status": "passed",
+            "title": "the unchecked X handle is not listed as taken",
+            "duration": 0.4203379999999015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check negative: answers that were given keep their output"
+            ],
+            "fullName": "startup-domain-check negative: answers that were given keep their output NXDOMAIN plus RDAP not_found and 404 on every platform is all available, billed",
+            "status": "passed",
+            "title": "NXDOMAIN plus RDAP not_found and 404 on every platform is all available, billed",
+            "duration": 0.521255999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check negative: answers that were given keep their output"
+            ],
+            "fullName": "startup-domain-check negative: answers that were given keep their output a resolving domain and a 200 handle are taken",
+            "status": "passed",
+            "title": "a resolving domain and a 200 handle are taken",
+            "duration": 25.151678000000175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check negative: answers that were given keep their output"
+            ],
+            "fullName": "startup-domain-check negative: answers that were given keep their output NXDOMAIN plus RDAP found is taken without a website probe",
+            "status": "passed",
+            "title": "NXDOMAIN plus RDAP found is taken without a website probe",
+            "duration": 0.7143350000001192,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check negative: answers that were given keep their output"
+            ],
+            "fullName": "startup-domain-check negative: answers that were given keep their output NXDOMAIN plus an RDAP failure is unchecked and names RDAP",
+            "status": "passed",
+            "title": "NXDOMAIN plus an RDAP failure is unchecked and names RDAP",
+            "duration": 0.6135260000000926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check negative: answers that were given keep their output"
+            ],
+            "fullName": "startup-domain-check negative: answers that were given keep their output NXDOMAIN with no RDAP base is unchecked and names RDAP",
+            "status": "passed",
+            "title": "NXDOMAIN with no RDAP base is unchecked and names RDAP",
+            "duration": 0.6069320000001426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: github-repo-analyze 403s classify as transient, not auth_expired"
+            ],
+            "fullName": "review fix: github-repo-analyze 403s classify as transient, not auth_expired a rate-limited 403 is retryable and transient for the breaker",
+            "status": "passed",
+            "title": "a rate-limited 403 is retryable and transient for the breaker",
+            "duration": 0.7068530000001374,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: github-repo-analyze 403s classify as transient, not auth_expired"
+            ],
+            "fullName": "review fix: github-repo-analyze 403s classify as transient, not auth_expired a 403 on the repository record that is not a rate limit is retryable and transient",
+            "status": "passed",
+            "title": "a 403 on the repository record that is not a rate limit is retryable and transient",
+            "duration": 34.17701199999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: github-repo-analyze 403s classify as transient, not auth_expired"
+            ],
+            "fullName": "review fix: github-repo-analyze 403s classify as transient, not auth_expired a contributors 403 whose body does not say 'too large' throws, retryable and transient",
+            "status": "passed",
+            "title": "a contributors 403 whose body does not say 'too large' throws, retryable and transient",
+            "duration": 10.582446999999775,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: github-repo-analyze 403s classify as transient, not auth_expired"
+            ],
+            "fullName": "review fix: github-repo-analyze 403s classify as transient, not auth_expired GitHub's real 'too large to list contributors' 403 still nulls the contributors",
+            "status": "passed",
+            "title": "GitHub's real 'too large to list contributors' 403 still nulls the contributors",
+            "duration": 0.8685510000000249,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: cookie-scan failures of the caller's own site do not open the breaker"
+            ],
+            "fullName": "review fix: cookie-scan failures of the caller's own site do not open the breaker the site's HTTP 503 stays unbilled and reads as the target's failure",
+            "status": "passed",
+            "title": "the site's HTTP 503 stays unbilled and reads as the target's failure",
+            "duration": 2.9304199999996854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: cookie-scan failures of the caller's own site do not open the breaker"
+            ],
+            "fullName": "review fix: cookie-scan failures of the caller's own site do not open the breaker the site's a network error stays unbilled and reads as the target's failure",
+            "status": "passed",
+            "title": "the site's a network error stays unbilled and reads as the target's failure",
+            "duration": 0.5561039999997774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: cookie-scan failures of the caller's own site do not open the breaker"
+            ],
+            "fullName": "review fix: cookie-scan failures of the caller's own site do not open the breaker the site's a timeout stays unbilled and reads as the target's failure",
+            "status": "passed",
+            "title": "the site's a timeout stays unbilled and reads as the target's failure",
+            "duration": 0.9577620000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PR #1018 review S1: cookie-scan failures of the caller's own site do not count against the quality floor"
+            ],
+            "fullName": "PR #1018 review S1: cookie-scan failures of the caller's own site do not count against the quality floor the site's HTTP 503 is filed with fault target and counts_against_capability false",
+            "status": "passed",
+            "title": "the site's HTTP 503 is filed with fault target and counts_against_capability false",
+            "duration": 1.3914420000000973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PR #1018 review S1: cookie-scan failures of the caller's own site do not count against the quality floor"
+            ],
+            "fullName": "PR #1018 review S1: cookie-scan failures of the caller's own site do not count against the quality floor the site's a network error is filed with fault target and counts_against_capability false",
+            "status": "passed",
+            "title": "the site's a network error is filed with fault target and counts_against_capability false",
+            "duration": 7.42974600000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PR #1018 review S1: cookie-scan failures of the caller's own site do not count against the quality floor"
+            ],
+            "fullName": "PR #1018 review S1: cookie-scan failures of the caller's own site do not count against the quality floor the site's a timeout is filed with fault target and counts_against_capability false",
+            "status": "passed",
+            "title": "the site's a timeout is filed with fault target and counts_against_capability false",
+            "duration": 0.37726699999984703,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: startup-domain-check keeps the report when one extension's DNS fails"
+            ],
+            "fullName": "review fix: startup-domain-check keeps the report when one extension's DNS fails DNS ESERVFAIL for acme.io only nulls acme.io and names it",
+            "status": "passed",
+            "title": "DNS ESERVFAIL for acme.io only nulls acme.io and names it",
+            "duration": 0.7321059999999306,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: startup-domain-check keeps the report when one extension's DNS fails"
+            ],
+            "fullName": "review fix: startup-domain-check keeps the report when one extension's DNS fails DNS ETIMEOUT for acme.io only nulls acme.io and names it",
+            "status": "passed",
+            "title": "DNS ETIMEOUT for acme.io only nulls acme.io and names it",
+            "duration": 3.048421999999846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: startup-domain-check keeps the report when one extension's DNS fails"
+            ],
+            "fullName": "review fix: startup-domain-check keeps the report when one extension's DNS fails a failed .com lookup is never the best available domain",
+            "status": "passed",
+            "title": "a failed .com lookup is never the best available domain",
+            "duration": 0.4892690000001494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: seo-audit treats any non-refusal robots.txt error as unavailable"
+            ],
+            "fullName": "review fix: seo-audit treats any non-refusal robots.txt error as unavailable robots.txt too many redirects nulls the two checks and names robots.txt",
+            "status": "passed",
+            "title": "robots.txt too many redirects nulls the two checks and names robots.txt",
+            "duration": 2.3301190000001952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: seo-audit treats any non-refusal robots.txt error as unavailable"
+            ],
+            "fullName": "review fix: seo-audit treats any non-refusal robots.txt error as unavailable robots.txt a redirect to a restricted address nulls the two checks and names robots.txt",
+            "status": "passed",
+            "title": "robots.txt a redirect to a restricted address nulls the two checks and names robots.txt",
+            "duration": 3.6018300000000636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: seo-audit treats any non-refusal robots.txt error as unavailable"
+            ],
+            "fullName": "review fix: seo-audit treats any non-refusal robots.txt error as unavailable a refusal on the page URL itself still refuses",
+            "status": "passed",
+            "title": "a refusal on the page URL itself still refuses",
+            "duration": 0.420926999999665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: a retryable combined failure never quotes another leg's 401/403"
+            ],
+            "fullName": "review fix: a retryable combined failure never quotes another leg's 401/403 barcode-lookup: Open Food Facts 503 and UPCitemdb 403 is retryable for the breaker too",
+            "status": "passed",
+            "title": "barcode-lookup: Open Food Facts 503 and UPCitemdb 403 is retryable for the breaker too",
+            "duration": 0.4434140000003026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: cookie-scan reads an unstated consent banner as unknown"
+            ],
+            "fullName": "review fix: cookie-scan reads an unstated consent banner as unknown a missing consent_banner_detected is null and adds no 'no banner' issue",
+            "status": "passed",
+            "title": "a missing consent_banner_detected is null and adds no 'no banner' issue",
+            "duration": 0.7196170000001985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: cookie-scan reads an unstated consent banner as unknown"
+            ],
+            "fullName": "review fix: cookie-scan reads an unstated consent banner as unknown a consent_banner_detected of the string \"true\" reads as true",
+            "status": "passed",
+            "title": "a consent_banner_detected of the string \"true\" reads as true",
+            "duration": 15.618020999999771,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: startup-domain-check keeps the caller's name out of error messages"
+            ],
+            "fullName": "tail: startup-domain-check keeps the caller's name out of error messages 'studio403' with every lookup failing (ETIMEOUT) is retryable for the breaker",
+            "status": "passed",
+            "title": "'studio403' with every lookup failing (ETIMEOUT) is retryable for the breaker",
+            "duration": 0.5397960000000239,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: startup-domain-check keeps the caller's name out of error messages"
+            ],
+            "fullName": "tail: startup-domain-check keeps the caller's name out of error messages 'studio403' with every lookup failing (ESERVFAIL) is retryable for the breaker",
+            "status": "passed",
+            "title": "'studio403' with every lookup failing (ESERVFAIL) is retryable for the breaker",
+            "duration": 0.3599679999997534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: seo-audit robots.txt errors are logged, and our own defects are not hidden"
+            ],
+            "fullName": "tail: seo-audit robots.txt errors are logged, and our own defects are not hidden a fetch transport TypeError (fetch failed) is still unavailable, not a defect",
+            "status": "passed",
+            "title": "a fetch transport TypeError (fetch failed) is still unavailable, not a defect",
+            "duration": 0.39470299999993586,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: seo-audit robots.txt errors are logged, and our own defects are not hidden"
+            ],
+            "fullName": "tail: seo-audit robots.txt errors are logged, and our own defects are not hidden a fetch transport TypeError (terminated) is still unavailable, not a defect",
+            "status": "passed",
+            "title": "a fetch transport TypeError (terminated) is still unavailable, not a defect",
+            "duration": 0.2922680000001492,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: seo-audit robots.txt errors are logged, and our own defects are not hidden"
+            ],
+            "fullName": "tail: seo-audit robots.txt errors are logged, and our own defects are not hidden logs the error's name and class, never its message or the URL",
+            "status": "passed",
+            "title": "logs the error's name and class, never its message or the URL",
+            "duration": 3.975499000000127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: cookie-scan reads a redirect loop on the caller's site as the target's failure"
+            ],
+            "fullName": "tail: cookie-scan reads a redirect loop on the caller's site as the target's failure safe-fetch's 'Too many redirects' stays unbilled and breaker-exempt",
+            "status": "passed",
+            "title": "safe-fetch's 'Too many redirects' stays unbilled and breaker-exempt",
+            "duration": 0.5659809999997378,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PR #1018 review round 2 nit: cookie-scan does not call an unresolvable host retryable"
+            ],
+            "fullName": "PR #1018 review round 2 nit: cookie-scan does not call an unresolvable host retryable the site's ENOTFOUND stays unbilled, the target's fault, and not retryable",
+            "status": "passed",
+            "title": "the site's ENOTFOUND stays unbilled, the target's fault, and not retryable",
+            "duration": 2.3591569999998683,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: github-repo-analyze names a 403 only as what its body says"
+            ],
+            "fullName": "tail: github-repo-analyze names a 403 only as what its body says a 403 on the repository record with no rate-limit or abuse wording reads 'declined the request', retryable",
+            "status": "passed",
+            "title": "a 403 on the repository record with no rate-limit or abuse wording reads 'declined the request', retryable",
+            "duration": 9.387055000000146,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: github-repo-analyze names a 403 only as what its body says"
+            ],
+            "fullName": "tail: github-repo-analyze names a 403 only as what its body says a 403 on the contributor list with no rate-limit or abuse wording reads 'declined the request', retryable",
+            "status": "passed",
+            "title": "a 403 on the contributor list with no rate-limit or abuse wording reads 'declined the request', retryable",
+            "duration": 0.8516930000000684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: github-repo-analyze names a 403 only as what its body says"
+            ],
+            "fullName": "tail: github-repo-analyze names a 403 only as what its body says a 403 on the README host with no rate-limit or abuse wording reads 'declined the request', retryable",
+            "status": "passed",
+            "title": "a 403 on the README host with no rate-limit or abuse wording reads 'declined the request', retryable",
+            "duration": 0.6313060000002224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: github-repo-analyze names a 403 only as what its body says"
+            ],
+            "fullName": "tail: github-repo-analyze names a 403 only as what its body says a 403 whose body names abuse detection says so",
+            "status": "passed",
+            "title": "a 403 whose body names abuse detection says so",
+            "duration": 2.4216459999997824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: seo-audit degrades on a TypeError from the robots.txt fetch itself"
+            ],
+            "fullName": "tail2: seo-audit degrades on a TypeError from the robots.txt fetch itself a robots.txt redirect to an unparseable Location ('http://exa mple.com/') is unavailable, not a throw",
+            "status": "passed",
+            "title": "a robots.txt redirect to an unparseable Location ('http://exa mple.com/') is unavailable, not a throw",
+            "duration": 0.47591999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: seo-audit degrades on a TypeError from the robots.txt fetch itself"
+            ],
+            "fullName": "tail2: seo-audit degrades on a TypeError from the robots.txt fetch itself any TypeError the fetch call throws is the site's, not ours",
+            "status": "passed",
+            "title": "any TypeError the fetch call throws is the site's, not ours",
+            "duration": 1.4863859999995839,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: seo-audit degrades on a TypeError from the robots.txt fetch itself"
+            ],
+            "fullName": "tail2: seo-audit degrades on a TypeError from the robots.txt fetch itself a defect while reading the body is still rethrown",
+            "status": "passed",
+            "title": "a defect while reading the body is still rethrown",
+            "duration": 5.03025099999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail3: seo-audit separates the site's robots.txt errors from our own defects"
+            ],
+            "fullName": "tail3: seo-audit separates the site's robots.txt errors from our own defects a ReferenceError from the robots.txt fetch is rethrown",
+            "status": "passed",
+            "title": "a ReferenceError from the robots.txt fetch is rethrown",
+            "duration": 0.3848739999998543,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail3: seo-audit separates the site's robots.txt errors from our own defects"
+            ],
+            "fullName": "tail3: seo-audit separates the site's robots.txt errors from our own defects a SyntaxError from the robots.txt fetch is rethrown",
+            "status": "passed",
+            "title": "a SyntaxError from the robots.txt fetch is rethrown",
+            "duration": 2.9630160000001524,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail3: seo-audit separates the site's robots.txt errors from our own defects"
+            ],
+            "fullName": "tail3: seo-audit separates the site's robots.txt errors from our own defects the malformed-redirect TypeError (ERR_INVALID_URL) from the fetch still degrades",
+            "status": "passed",
+            "title": "the malformed-redirect TypeError (ERR_INVALID_URL) from the fetch still degrades",
+            "duration": 0.4369619999997667,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail3: seo-audit separates the site's robots.txt errors from our own defects"
+            ],
+            "fullName": "tail3: seo-audit separates the site's robots.txt errors from our own defects an ERR_INVALID_URL thrown after the fetch, while reading the body, is rethrown",
+            "status": "passed",
+            "title": "an ERR_INVALID_URL thrown after the fetch, while reading the body, is rethrown",
+            "duration": 0.9254770000002281,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064051076,
+        "endTime": 1798064051506.9255,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/web-and-lookup.upstream-failures.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity declared componentSumCents equals the sum of the live step prices (legacy figures frozen)",
+            "status": "failed",
+            "title": "declared componentSumCents equals the sum of the live step prices (legacy figures frozen)",
+            "duration": 36.316080000000056,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/db/solution-catalogue.integrity.test.ts:184:19\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity an example vat_number carries its country prefix, because vat-validate and vat-format-validate read it as given",
+            "status": "passed",
+            "title": "an example vat_number carries its country prefix, because vat-validate and vat-format-validate read it as given",
+            "duration": 0.6839850000001206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity covers both definition modules and has unique slugs",
+            "status": "passed",
+            "title": "covers both definition modules and has unique slugs",
+            "duration": 1.095845000000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity every step names a capability that has a manifest",
+            "status": "passed",
+            "title": "every step names a capability that has a manifest",
+            "duration": 0.44975499999986823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity no bundle is priced below the sum of its steps' prices",
+            "status": "passed",
+            "title": "no bundle is priced below the sum of its steps' prices",
+            "duration": 0.29023800000004485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity the component sum a bundle declares never exceeds its price",
+            "status": "passed",
+            "title": "the component sum a bundle declares never exceeds its price",
+            "duration": 0.18725900000004003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity no active bundle calls a deactivated tool; one that does is named in DELISTED_SOLUTIONS",
+            "status": "passed",
+            "title": "no active bundle calls a deactivated tool; one that does is named in DELISTED_SOLUTIONS",
+            "duration": 0.46048399999995127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity every step input key is one the step's capability accepts, and every key it requires is mapped",
+            "status": "passed",
+            "title": "every step input key is one the step's capability accepts, and every key it requires is mapped",
+            "duration": 13.070480999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity each excused manifest `required` entry is really not enforced by its executor",
+            "status": "passed",
+            "title": "each excused manifest `required` entry is really not enforced by its executor",
+            "duration": 1.0509220000001278,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity every $input reference is a field the bundle's own input schema declares",
+            "status": "passed",
+            "title": "every $input reference is a field the bundle's own input schema declares",
+            "duration": 0.7921049999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity the first step of a bundle can run from the bundle's required inputs alone",
+            "status": "passed",
+            "title": "the first step of a bundle can run from the bundle's required inputs alone",
+            "duration": 0.456862000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity array-typed step inputs are never fed a scalar-typed source (dependency-risk-check regression)",
+            "status": "passed",
+            "title": "array-typed step inputs are never fed a scalar-typed source (dependency-risk-check regression)",
+            "duration": 0.2896060000000489,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064051678,
+        "endTime": 1798064051734.2896,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/db/solution-catalogue.integrity.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "leaves a closed breaker's failure count alone",
+            "status": "passed",
+            "title": "leaves a closed breaker's failure count alone",
+            "duration": 2.418113000000176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "closes a breaker that is on trial",
+            "status": "passed",
+            "title": "closes a breaker that is on trial",
+            "duration": 8.742921999999908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064050479,
+        "endTime": 1798064050489.743,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/circuit-breaker.closed-evidence.test.ts"
+      }
+    ]
+  }
+}

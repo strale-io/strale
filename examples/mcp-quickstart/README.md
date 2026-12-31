@@ -90,7 +90,8 @@ Ask your MCP client something like:
 
 A working connection calls `strale_search` and returns matches like
 `vat-validate` with its price and input schema. To spend nothing while
-verifying, try a free-tier capability:
+verifying, try a free-tier capability (free within your account's monthly
+free calls):
 
 > Use Strale to validate the IBAN `SE4550000000058398257466`.
 

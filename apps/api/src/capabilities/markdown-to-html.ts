@@ -1,4 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { withTimeLimit } from "../lib/time-limit.js";
 
 registerCapability("markdown-to-html", async (input: CapabilityInput) => {
   const markdown = ((input.markdown as string) ?? (input.text as string) ?? (input.task as string) ?? "").trim();
@@ -6,7 +8,10 @@ registerCapability("markdown-to-html", async (input: CapabilityInput) => {
 
   const theme = ((input.theme as string) ?? "light").toLowerCase(); // light, dark, plain
 
-  const bodyHtml = convertMarkdown(markdown);
+  const bodyHtml = withTimeLimit(
+    () => convertMarkdown(markdown),
+    () => inputRefusal("'markdown' must be a document that can be converted in one call.", "markdown", "Send 'markdown' in smaller parts, and close every bracket and code mark."),
+  );
   const css = getThemeCSS(theme);
   const fullHtml = `<!DOCTYPE html>
 <html lang="en">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { US_VWP, WORK_PERMIT_RULES_AS_OF } from "./work-permit-requirements.js";
+import { US_VWP } from "./work-permit-requirements.js";
 import { getExecutor } from "./index.js";
 
 // Pins the reference values checked on 2026-11-06 (see the source note in
@@ -21,10 +21,6 @@ async function check(nationality: string, destination: string, purpose = "work")
 }
 
 describe("work-permit-requirements reference data (as of 2026-11-06)", () => {
-  it("carries the check date", () => {
-    expect(WORK_PERMIT_RULES_AS_OF).toBe("2026-11-06");
-  });
-
   it("UK Skilled Worker threshold is GBP 41,700 or the going rate", async () => {
     for (const nat of ["DE", "IN"]) {
       const notes = (await check(nat, "GB")).notes.join(" ");

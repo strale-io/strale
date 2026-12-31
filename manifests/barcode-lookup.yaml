@@ -51,15 +51,21 @@ output_schema:
     nutriscore_grade: e
   properties:
     brand:
-      type: string
+      type:
+        - string
+        - "null"
     found:
       type: boolean
     barcode:
       type: string
     nutrition:
-      type: object
+      type:
+        - object
+        - "null"
     product_name:
-      type: string
+      type:
+        - string
+        - "null"
 data_source: Open Food Facts API (barcode product database)
 data_source_type: api
 transparency_tag: algorithmic

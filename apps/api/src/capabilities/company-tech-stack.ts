@@ -3,6 +3,7 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
+import { requireHost, splitPort, toBareHost, toTypedHost } from "../lib/target-input.js";
 import { STRALE_USER_AGENT } from "../lib/site-access.js";
 import { fetchRenderedHtml } from "./lib/browserless-extract.js";
 import type Anthropic from "@anthropic-ai/sdk";
@@ -10,6 +11,7 @@ import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { detectTechnologies, extractCookieNames, type TechMatch } from "./lib/tech-detect.js";
 import { lookupTechDns, registrableGuess } from "./lib/tech-dns.js";
 import { normalizeTechName } from "./lib/tech-signatures.js";
+import { livePage, openTags } from "./lib/html-tags.js";
 
 const COVERAGE_NOTE =
   "Detected from the rendered homepage, its response headers and public DNS records (MX, TXT, NS, CNAME), " +
@@ -24,15 +26,17 @@ registerCapability("company-tech-stack", async (input: CapabilityInput) => {
   const domain = ((input.domain as string) ?? (input.url as string) ?? (input.task as string) ?? "").trim();
   if (!domain) throw inputRefusal("'domain' is required.", "domain", "Send 'domain' as a DNS hostname such as example.com.");
 
-  const cleanDomain = domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  // The page is fetched from the host as typed, with its `www.` and port.
+  const cleanDomain = requireHost(toTypedHost(domain), "domain", domain);
   const fullUrl = `https://${cleanDomain}`;
 
   // Fetch HTML + headers in parallel with DNS
   const [html, dnsResults] = await Promise.all([
     fetchRenderedHtml(fullUrl),
     lookupTechDns({
-      domain: registrableGuess(cleanDomain.replace(/^www\./, "")),
-      cnameHosts: [cleanDomain],
+      domain: registrableGuess(toBareHost(domain)),
+      // `www.` stays: that name can have a CNAME of its own.
+      cnameHosts: [splitPort(cleanDomain).host],
       includeA: true,
     }),
   ]);
@@ -70,19 +74,20 @@ registerCapability("company-tech-stack", async (input: CapabilityInput) => {
   // Extract signals from HTML
   const signals: string[] = [];
 
+  const tags = openTags(livePage(html), "script", "link", "meta");
+  // A deferred loader keeps the address in "data-src" and the like.
+  const values = (name: string, attribute: string) =>
+    tags.filter((t) => t.name === name).flatMap((t) => t.attr(attribute) || t.attrEndingIn(attribute) || []);
+
   // Script sources
-  const scriptSrcs = (html.match(/<script[^>]*src=["']([^"']+)/gi) ?? [])
-    .map((m) => m.match(/src=["']([^"']+)/)?.[1] ?? "").filter(Boolean);
-  signals.push(...scriptSrcs.slice(0, 30));
+  signals.push(...values("script", "src").slice(0, 30));
 
   // Link stylesheets
-  const linkHrefs = (html.match(/<link[^>]*href=["']([^"']+\.css[^"']*)/gi) ?? [])
-    .map((m) => m.match(/href=["']([^"']+)/)?.[1] ?? "").filter(Boolean);
-  signals.push(...linkHrefs.slice(0, 15));
+  signals.push(...values("link", "href").filter((href) => href.includes(".css")).slice(0, 15));
 
   // Meta generator
-  const metaGen = html.match(/<meta[^>]*name=["']generator["'][^>]*content=["']([^"']+)/i);
-  if (metaGen) signals.push(`generator: ${metaGen[1]}`);
+  const metaGen = tags.find((t) => t.name === "meta" && t.attr("name")?.toLowerCase() === "generator" && t.attr("content"));
+  if (metaGen) signals.push(`generator: ${metaGen.attr("content")}`);
 
   // Framework markers
   const markers: string[] = [];

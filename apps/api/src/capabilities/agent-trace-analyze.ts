@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("agent-trace-analyze", async (input: CapabilityInput) => {
   const trace = ((input.trace as string) ?? (input.log as string) ?? (input.task as string) ?? "").trim();
@@ -19,7 +20,7 @@ registerCapability("agent-trace-analyze", async (input: CapabilityInput) => {
     prompt: `Analyze this AI agent execution trace/log and diagnose failures. Return ONLY valid JSON.
 
 Trace:
-${trace.slice(0, 12000)}
+${wholeText(trace, 40000, "trace", "the trace")}
 
 Return JSON:
 {

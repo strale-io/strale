@@ -1,0 +1,581 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "f081266488f43bac660cc101f6649d6aeeee7306"
+  },
+  "at": "2026-12-23T21:18:10.297Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/converter-fail.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 41,
+    "numPassedTests": 29,
+    "numFailedTests": 12,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798060644429,
+    "success": false
+  },
+  "topic": "converter-worker-loading-before",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 41,
+    "numPassedTests": 29,
+    "numFailedTests": 12,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798060644429,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker serves five pages from one caller exactly as the global queue did",
+            "status": "passed",
+            "title": "serves five pages from one caller exactly as the global queue did",
+            "duration": 139.98763400000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker evicts A's newest queued page and dispatches B next when A filled the queue",
+            "status": "passed",
+            "title": "evicts A's newest queued page and dispatches B next when A filled the queue",
+            "duration": 28.08732800000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker dispatches queued caller buckets A, B, C, A in round-robin order",
+            "status": "passed",
+            "title": "dispatches queued caller buckets A, B, C, A in round-robin order",
+            "duration": 14.345776000000114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker unkeyed pages neither evict nor are evicted",
+            "status": "passed",
+            "title": "unkeyed pages neither evict nor are evicted",
+            "duration": 3.594814999999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker clears an evicted page's queue timer so it rejects only once",
+            "status": "passed",
+            "title": "clears an evicted page's queue timer so it rejects only once",
+            "duration": 38.10302899999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker cools down only after the production-duration timer expires",
+            "status": "passed",
+            "title": "cools down only after the production-duration timer expires",
+            "duration": 12.122055000000273,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker a quick tooComplex worker reply does not cool down its caller",
+            "status": "passed",
+            "title": "a quick tooComplex worker reply does not cool down its caller",
+            "duration": 1.2369370000001254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker releases a keyed caller after every completion path except worker out-of-memory",
+            "status": "passed",
+            "title": "releases a keyed caller after every completion path except worker out-of-memory",
+            "duration": 3.939592000000175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker derives busy refusal retry seconds from the converter limit",
+            "status": "passed",
+            "title": "derives busy refusal retry seconds from the converter limit",
+            "duration": 0.7779140000002371,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker bounds caller cooldown bookkeeping at 10,000 entries",
+            "status": "passed",
+            "title": "bounds caller cooldown bookkeeping at 10,000 entries",
+            "duration": 958.9462429999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker returns exactly what the in-process conversion returns",
+            "status": "passed",
+            "title": "returns exactly what the in-process conversion returns",
+            "duration": 1814.1826980000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker keeps the event loop responsive on a slow page and refuses it at the time limit",
+            "status": "passed",
+            "title": "keeps the event loop responsive on a slow page and refuses it at the time limit",
+            "duration": 2907.865756,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker recovers after terminating a worker: the next page converts",
+            "status": "passed",
+            "title": "recovers after terminating a worker: the next page converts",
+            "duration": 4396.111293,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker refuses at once when the queue is full, and never bills it",
+            "status": "passed",
+            "title": "refuses at once when the queue is full, and never bills it",
+            "duration": 3700.4308299999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker the gap helper sees a block that ends as the work settles",
+            "status": "passed",
+            "title": "the gap helper sees a block that ends as the work settles",
+            "duration": 445.85995900000125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker strips links and images in the worker, with the same result as in-process",
+            "status": "passed",
+            "title": "strips links and images in the worker, with the same result as in-process",
+            "duration": 1923.103737999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker keeps the event loop free while stripping links from a flood of '['",
+            "status": "passed",
+            "title": "keeps the event loop free while stripping links from a flood of '['",
+            "duration": 4654.4573880000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker cuts input past maxInputChars at a tag boundary",
+            "status": "passed",
+            "title": "cuts input past maxInputChars at a tag boundary",
+            "duration": 0.41837699999814504,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker cuts a long run of text at the limit rather than at a much earlier tag",
+            "status": "passed",
+            "title": "cuts a long run of text at the limit rather than at a much earlier tag",
+            "duration": 0.4175439999999071,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker never splits a surrogate pair at the cut",
+            "status": "passed",
+            "title": "never splits a surrogate pair at the cut",
+            "duration": 0.14236999999775435,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker a worker that cannot start fails its job with a plain message, and the next job works",
+            "status": "passed",
+            "title": "a worker that cannot start fails its job with a plain message, and the next job works",
+            "duration": 1775.0220950000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker the memory budget: one conversion at a time, heap sized for a 1 GB box",
+            "status": "passed",
+            "title": "the memory budget: one conversion at a time, heap sized for a 1 GB box",
+            "duration": 0.36129499999879044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker starts the next page only after a timed-out worker has exited",
+            "status": "passed",
+            "title": "starts the next page only after a timed-out worker has exited",
+            "duration": 1007.2821210000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker frees the slot if a stopped worker never reports its exit",
+            "status": "passed",
+            "title": "frees the slot if a stopped worker never reports its exit",
+            "duration": 5401.965445999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker gives the caller a plain message when the worker fails, and keeps the detail in the log",
+            "status": "passed",
+            "title": "gives the caller a plain message when the worker fails, and keeps the detail in the log",
+            "duration": 0.8825819999983651,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker refuses a page that waits in the queue past maxQueueWaitMs",
+            "status": "passed",
+            "title": "refuses a page that waits in the queue past maxQueueWaitMs",
+            "duration": 4145.102203999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker passes a markup refusal from the worker back as HtmlTooComplexError",
+            "status": "passed",
+            "title": "passes a markup refusal from the worker back as HtmlTooComplexError",
+            "duration": 1090.6404219999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped never stops a worker before it is ready, at the time limit or in stopConversionWorkers",
+            "status": "failed",
+            "title": "never stops a worker before it is ready, at the time limit or in stopConversionWorkers",
+            "duration": 16.824309000003268,
+            "failureMessages": [
+              "AssertionError: expected 1 to be +0 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:857:36\n    at file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped refuses the page as busy at the limit, and stops the worker only once it is ready",
+            "status": "failed",
+            "title": "refuses the page as busy at the limit, and stops the worker only once it is ready",
+            "duration": 2.689962000004016,
+            "failureMessages": [
+              "AssertionError: expected HtmlTooComplexError: This page's HTML is … { isCapabilityRefusal: true } to be an instance of ConversionBusyError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:875:19\n    at file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped starts the exit watchdog when the worker is stopped, not when the page is refused",
+            "status": "failed",
+            "title": "starts the exit watchdog when the worker is stopped, not when the page is refused",
+            "duration": 1.6907680000003893,
+            "failureMessages": [
+              "AssertionError: expected HtmlTooComplexError: This page's HTML is … { isCapabilityRefusal: true } to be an instance of ConversionBusyError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/chai/index.js:1700:25)\n    at expireWhileLoading (/home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:829:24)\n    at /home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:908:20\n    at file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stops a loaded worker at the limit, as before",
+            "status": "passed",
+            "title": "stops a loaded worker at the limit, as before",
+            "duration": 1.0734710000033374,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stops a worker that never loads after loadWaitMs, and says so in the log",
+            "status": "failed",
+            "title": "stops a worker that never loads after loadWaitMs, and says so in the log",
+            "duration": 1.216166999998677,
+            "failureMessages": [
+              "AssertionError: expected HtmlTooComplexError: This page's HTML is … { isCapabilityRefusal: true } to be an instance of ConversionBusyError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/chai/index.js:1700:25)\n    at expireWhileLoading (/home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:829:24)\n    at /home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:932:20\n    at file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped leaves a worker that fails while loading to exit by itself",
+            "status": "failed",
+            "title": "leaves a worker that fails while loading to exit by itself",
+            "duration": 1.4283520000026328,
+            "failureMessages": [
+              "AssertionError: expected HtmlTooComplexError: This page's HTML is … { isCapabilityRefusal: true } to be an instance of ConversionBusyError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/chai/index.js:1700:25)\n    at expireWhileLoading (/home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:829:24)\n    at /home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:946:20\n    at file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped frees the slot when a worker that failed while loading never exits",
+            "status": "failed",
+            "title": "frees the slot when a worker that failed while loading never exits",
+            "duration": 1.3263789999982691,
+            "failureMessages": [
+              "AssertionError: expected HtmlTooComplexError: This page's HTML is … { isCapabilityRefusal: true } to be an instance of ConversionBusyError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/chai/index.js:1700:25)\n    at expireWhileLoading (/home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:829:24)\n    at /home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:961:20\n    at file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped frees the slot when the worker exits while loading",
+            "status": "failed",
+            "title": "frees the slot when the worker exits while loading",
+            "duration": 1.3499609999998938,
+            "failureMessages": [
+              "AssertionError: expected HtmlTooComplexError: This page's HTML is … { isCapabilityRefusal: true } to be an instance of ConversionBusyError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/chai/index.js:1700:25)\n    at expireWhileLoading (/home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:829:24)\n    at /home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:971:20\n    at file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped refuses queued and arriving pages at once while it waits for the worker to load",
+            "status": "failed",
+            "title": "refuses queued and arriving pages at once while it waits for the worker to load",
+            "duration": 1.2556320000003325,
+            "failureMessages": [
+              "AssertionError: expected HtmlTooComplexError: This page's HTML is … { isCapabilityRefusal: true } to be an instance of ConversionBusyError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:987:25\n    at file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stopConversionWorkers waits for a loading worker before stopping it",
+            "status": "failed",
+            "title": "stopConversionWorkers waits for a loading worker before stopping it",
+            "duration": 5.277249999999185,
+            "failureMessages": [
+              "AssertionError: expected 1 to be +0 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:1001:36\n    at file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stopConversionWorkers during such a wait stops the worker once, when it is ready",
+            "status": "failed",
+            "title": "stopConversionWorkers during such a wait stops the worker once, when it is ready",
+            "duration": 4.272494999997434,
+            "failureMessages": [
+              "AssertionError: expected HtmlTooComplexError: This page's HTML is … { isCapabilityRefusal: true } to be an instance of ConversionBusyError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/chai/index.js:1700:25)\n    at expireWhileLoading (/home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:829:24)\n    at /home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:1012:20\n    at file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stopConversionWorkers ends even if the worker never loads or exits",
+            "status": "passed",
+            "title": "stopConversionWorkers ends even if the worker never loads or exits",
+            "duration": 0.8221530000009807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stopConversionWorkers returns when a loading worker fails by itself",
+            "status": "failed",
+            "title": "stopConversionWorkers returns when a loading worker fails by itself",
+            "duration": 0.8095360000006622,
+            "failureMessages": [
+              "AssertionError: expected 1 to be +0 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:1040:36\n    at file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped the real worker says it is ready before it is stopped",
+            "status": "failed",
+            "title": "the real worker says it is ready before it is stopped",
+            "duration": 16.351893000006385,
+            "failureMessages": [
+              "AssertionError: expected HtmlTooComplexError: This page's HTML is … { isCapabilityRefusal: true } to be an instance of ConversionBusyError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts:1067:31\n    at file:///home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798060647952,
+        "endTime": 1798060682475.3518,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts"
+      }
+    ]
+  }
+}

@@ -1,0 +1,526 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2eeea58428e23f6f603bf88f0330f76979f74ee6"
+  },
+  "at": "2026-12-24T01:57:22.290Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/freecap/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 33,
+    "numPassedTests": 9,
+    "numFailedTests": 24,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798077347289,
+    "success": false
+  },
+  "topic": "free-calls-per-account-fail-before",
+  "raw": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 33,
+    "numPassedTests": 9,
+    "numFailedTests": 24,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798077347289,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls runs free and shows what is left, one allowance for all free tools",
+            "status": "failed",
+            "title": "runs free and shows what is left, one allowance for all free tools",
+            "duration": 156.19783199999983,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal { monthly_limit: 300, used: 1, …(2) }\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:165:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a paid tool neither uses nor shows free calls",
+            "status": "passed",
+            "title": "a paid tool neither uses nor shows free calls",
+            "duration": 108.81606600000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls calls made before the counter existed do not count",
+            "status": "failed",
+            "title": "calls made before the counter existed do not count",
+            "duration": 57.83750200000031,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'used')\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:185:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls the call after the last free one costs the list price, through the wallet",
+            "status": "failed",
+            "title": "the call after the last free one costs the list price, through the wallet",
+            "duration": 43.82339499999944,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { used: 300, remaining: +0 }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:192:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls 10 calls at once with 3 free calls left: 3 are free, 7 are charged, none lost",
+            "status": "failed",
+            "title": "10 calls at once with 3 free calls left: 3 are free, 7 are charged, none lost",
+            "duration": 266.52048600000035,
+            "failureMessages": [
+              "AssertionError: expected [ { status: 200, …(2) }, …(9) ] to have a length of 3 but got 10\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:222:64\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls 10 calls at once with a maximum below the price: 3 run, 7 are refused uncharged",
+            "status": "failed",
+            "title": "10 calls at once with a maximum below the price: 3 run, 7 are refused uncharged",
+            "duration": 195.0372699999998,
+            "failureMessages": [
+              "AssertionError: expected [ { status: 200, …(2) }, …(9) ] to have a length of 3 but got 10\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:230:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a failed call gives its free call back",
+            "status": "failed",
+            "title": "a failed call gives its free call back",
+            "duration": 68.81551300000046,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { used: 10, remaining: 290 }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:242:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls an answer that is not billable gives its free call back, and costs nothing past the allowance",
+            "status": "failed",
+            "title": "an answer that is not billable gives its free call back, and costs nothing past the allowance",
+            "duration": 70.71809800000028,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'remaining')\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:254:42\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls concurrent failures at the end of the allowance lose no free calls",
+            "status": "passed",
+            "title": "concurrent failures at the end of the allowance lose no free calls",
+            "duration": 74.62046100000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls gives a free call back to the month it was taken from",
+            "status": "passed",
+            "title": "gives a free call back to the month it was taken from",
+            "duration": 25.635487999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls last month's use does not count this month",
+            "status": "failed",
+            "title": "last month's use does not count this month",
+            "duration": 69.04959999999937,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'used')\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:277:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls free calls held by a process that died come back before anyone is charged",
+            "status": "failed",
+            "title": "free calls held by a process that died come back before anyone is charged",
+            "duration": 58.49695200000042,
+            "failureMessages": [
+              "AssertionError: expected 300 to be 299 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:292:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a call that fails after its free call was reclaimed does not give back a second one",
+            "status": "failed",
+            "title": "a call that fails after its free call was reclaimed does not give back a second one",
+            "duration": 123.91230700000051,
+            "failureMessages": [
+              "AssertionError: expected 299 to be 300 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:308:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls does not reclaim a call that is still running",
+            "status": "failed",
+            "title": "does not reclaim a call that is still running",
+            "duration": 60.40206000000035,
+            "failureMessages": [
+              "AssertionError: expected 200 to be 402 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:317:57\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "refusals charge nothing and say what to do"
+            ],
+            "fullName": "an account's monthly free calls refusals charge nothing and say what to do the maximum is below the price",
+            "status": "failed",
+            "title": "the maximum is below the price",
+            "duration": 35.47639200000049,
+            "failureMessages": [
+              "AssertionError: expected 200 to be 402 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:330:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20",
+              "AssertionError: expected 1 to be +0 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:325:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "refusals charge nothing and say what to do"
+            ],
+            "fullName": "an account's monthly free calls refusals charge nothing and say what to do no maximum at all is refused, as for every tool",
+            "status": "passed",
+            "title": "no maximum at all is refused, as for every tool",
+            "duration": 21.562613000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "refusals charge nothing and say what to do"
+            ],
+            "fullName": "an account's monthly free calls refusals charge nothing and say what to do the wallet is empty",
+            "status": "failed",
+            "title": "the wallet is empty",
+            "duration": 38.535775000000285,
+            "failureMessages": [
+              "AssertionError: expected 200 to be 402 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:354:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20",
+              "AssertionError: expected 1 to be +0 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:325:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "refusals charge nothing and say what to do"
+            ],
+            "fullName": "an account's monthly free calls refusals charge nothing and say what to do the account's hourly cap is 0",
+            "status": "failed",
+            "title": "the account's hourly cap is 0",
+            "duration": 41.728485000000546,
+            "failureMessages": [
+              "AssertionError: expected [ 402, 403, 429 ] to include 200\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:364:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20",
+              "AssertionError: expected 1 to be +0 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:325:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls an hourly cap of 0 does not stop the free calls",
+            "status": "passed",
+            "title": "an hourly cap of 0 does not stop the free calls",
+            "duration": 61.62724900000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key of a free call: same answer, no free call used, also after the allowance is gone",
+            "status": "passed",
+            "title": "of a free call: same answer, no free call used, also after the allowance is gone",
+            "duration": 57.74557199999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key of a charged call: not charged again, and uses no free call after a month change",
+            "status": "failed",
+            "title": "of a charged call: not charged again, and uses no free call after a month change",
+            "duration": 40.155345000000125,
+            "failureMessages": [
+              "AssertionError: expected +0 to be 5 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:392:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key is answered from the record even with a lower maximum",
+            "status": "failed",
+            "title": "is answered from the record even with a lower maximum",
+            "duration": 36.705331000000115,
+            "failureMessages": [
+              "AssertionError: expected 1000 to be 995 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:405:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key sent many times at once around the last free call: one run, one slot, no charge",
+            "status": "failed",
+            "title": "sent many times at once around the last free call: one run, one slot, no charge",
+            "duration": 1542.6376380000002,
+            "failureMessages": [
+              "AssertionError: expected [ 1, 299, 1000 ] to deeply equal [ 1, 300, 1000 ]\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:417:53\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key that waited for the last free call is answered from the record, not refused for its price",
+            "status": "failed",
+            "title": "that waited for the last free call is answered from the record, not refused for its price",
+            "duration": 40013.012240000004,
+            "failureMessages": [
+              "Error: STACK_TRACE_ERROR\n    at task (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:421:5\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)",
+              "Error: STACK_TRACE_ERROR\n    at afterEach (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:752:106)\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:123:3\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:2462:26\n    at collectTests (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:2433:3)\n    at startTests (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:3277:17)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "dry_run"
+            ],
+            "fullName": "an account's monthly free calls dry_run says a call would be free, and takes nothing",
+            "status": "failed",
+            "title": "says a call would be free, and takes nothing",
+            "duration": 23.528485000002547,
+            "failureMessages": [
+              "AssertionError: expected { dry_run: true, …(6) } to match object { Object (dry_run, price_cents, ...) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:454:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "dry_run"
+            ],
+            "fullName": "an account's monthly free calls dry_run says a call would be charged, and refuses a maximum below the price",
+            "status": "failed",
+            "title": "says a call would be charged, and refuses a maximum below the price",
+            "duration": 15.20490399999835,
+            "failureMessages": [
+              "AssertionError: expected { dry_run: true, …(6) } to match object { price_cents: 5, …(2) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:463:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a slow tool is free on the spot, then charged with a 202",
+            "status": "failed",
+            "title": "a slow tool is free on the spot, then charged with a 202",
+            "duration": 47.271121999998286,
+            "failureMessages": [
+              "AssertionError: expected 200 to be 202 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:474:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls by task: the same allowance, and the same refusal after it",
+            "status": "failed",
+            "title": "by task: the same allowance, and the same refusal after it",
+            "duration": 33.72864999999729,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'used')\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:485:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "other ways in, without a maximum from the caller"
+            ],
+            "fullName": "an account's monthly free calls other ways in, without a maximum from the caller A2A: free, then refused uncharged, then charged when a maximum is sent",
+            "status": "failed",
+            "title": "A2A: free, then refused uncharged, then charged when a maximum is sent",
+            "duration": 29.926225000002887,
+            "failureMessages": [
+              "AssertionError: expected '{\"jsonrpc\":\"2.0\",\"result\":{\"id\":\"ca52…' to contain '\"used\":1'\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:521:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "other ways in, without a maximum from the caller"
+            ],
+            "fullName": "an account's monthly free calls other ways in, without a maximum from the caller hosted MCP: free, then refused uncharged, then charged when a maximum is sent",
+            "status": "failed",
+            "title": "hosted MCP: free, then refused uncharged, then charged when a maximum is sent",
+            "duration": 59.109928999998374,
+            "failureMessages": [
+              "AssertionError: expected 'event: message\\ndata: {\"result\":{\"con…' to contain 'free_calls'\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:532:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls GET /v1/wallet/balance shows the free calls left",
+            "status": "passed",
+            "title": "GET /v1/wallet/balance shows the free calls left",
+            "duration": 13.945646000000124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls the batch route still refuses free tools",
+            "status": "passed",
+            "title": "the batch route still refuses free tools",
+            "duration": 13.374188999994658,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls the switch turns the limit off without a deploy",
+            "status": "passed",
+            "title": "the switch turns the limit off without a deploy",
+            "duration": 26.685600999997405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798077353146,
+        "endTime": 1798077396681.6855,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts"
+      }
+    ]
+  }
+}

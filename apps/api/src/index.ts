@@ -222,13 +222,16 @@ async function main() {
 
   // Import app after executors are registered
   const { app, warmCatalog } = await import("./app.js");
+  const { warmMcpCatalog } = await import("./routes/mcp.js");
 
   // WP10 (CR-08): the durable job coordinator. Started BEFORE the jobs that
   // register with it, because its poll cycle reads the registry at each tick
   // rather than capturing it here — and because a job registering against a
   // stopped coordinator would look scheduled and never run.
   //
-  // This is the single remaining boot-relative timer on the platform, and it
+  // One of two boot-relative timers that long-period work depends on; the other
+  // is the test scheduler's 60 s poll, whose long tasks take their due times from
+  // `job_schedule` too (EXEMPT in jobs/no-boot-relative-timers.test.ts). It
   // deliberately holds no business fact: it only asks `job_schedule` what is
   // due. Every cadence it acts on survives the restart that resets it.
   const { initializeHeartbeatGrace } = await import("./lib/job-heartbeats.js");
@@ -416,6 +419,8 @@ async function main() {
     warmCatalog().catch((err: Error) =>
       console.warn("[suggest] Catalog warm-up failed:", err.message),
     );
+    // The hosted MCP route reads its catalogue from this server's own API.
+    void warmMcpCatalog();
   });
 
   // Cert-audit C3 follow-up: graceful shutdown on SIGTERM/SIGINT.

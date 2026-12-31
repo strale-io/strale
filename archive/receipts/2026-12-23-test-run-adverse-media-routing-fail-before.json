@@ -1,0 +1,1545 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "1467fd8347c89b809e6363ead06245195a3099e0"
+  },
+  "at": "2026-12-23T22:22:32.651Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/amr/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 106,
+    "numPassedTests": 2,
+    "numFailedTests": 104,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798064110177,
+    "success": false
+  },
+  "topic": "adverse-media-routing-fail-before",
+  "raw": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 106,
+    "numPassedTests": 2,
+    "numFailedTests": 104,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798064110177,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched covers about sixty names",
+            "status": "passed",
+            "title": "covers about sixty names",
+            "duration": 2.8728839999998854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Volvo Cars AB: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Volvo Cars AB: a written legal form, searched as a company",
+            "duration": 31.451041000000032,
+            "failureMessages": [
+              "AssertionError: expected { query: 'Volvo Cars AB', …(11) } to match object { source: 'dilisense', …(1) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:120:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Siemens GmbH: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Siemens GmbH: a written legal form, searched as a company",
+            "duration": 2.6467639999998482,
+            "failureMessages": [
+              "AssertionError: expected { query: 'Siemens GmbH', …(11) } to match object { source: 'dilisense', …(1) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:120:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Tesco Stores Limited: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Tesco Stores Limited: a written legal form, searched as a company",
+            "duration": 2.884845999999925,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:119:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Rolls-Royce Holdings plc: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Rolls-Royce Holdings plc: a written legal form, searched as a company",
+            "duration": 1.6357009999999264,
+            "failureMessages": [
+              "AssertionError: expected { …(12) } to match object { source: 'dilisense', …(1) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:120:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Vodafone Group Plc: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Vodafone Group Plc: a written legal form, searched as a company",
+            "duration": 5.679774999999836,
+            "failureMessages": [
+              "AssertionError: expected { query: 'Vodafone Group Plc', …(11) } to match object { source: 'dilisense', …(1) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:120:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Infosys Technologies Private Limited: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Infosys Technologies Private Limited: a written legal form, searched as a company",
+            "duration": 10.651519000000008,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:119:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Tata Consultancy Services Limited: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Tata Consultancy Services Limited: a written legal form, searched as a company",
+            "duration": 1.0502950000000055,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:119:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Singapore Airlines Limited: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Singapore Airlines Limited: a written legal form, searched as a company",
+            "duration": 2.1017389999999523,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:119:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Google Asia Pacific Pte. Ltd.: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Google Asia Pacific Pte. Ltd.: a written legal form, searched as a company",
+            "duration": 2.1586950000000797,
+            "failureMessages": [
+              "AssertionError: expected { …(12) } to match object { source: 'dilisense', …(1) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:120:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Shell Eastern Trading Pte Ltd: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Shell Eastern Trading Pte Ltd: a written legal form, searched as a company",
+            "duration": 1.1565060000000358,
+            "failureMessages": [
+              "AssertionError: expected { …(12) } to match object { source: 'dilisense', …(1) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:120:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Microsoft Corporation: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Microsoft Corporation: a written legal form, searched as a company",
+            "duration": 0.8892319999999927,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:119:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Amazon.com, Inc.: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Amazon.com, Inc.: a written legal form, searched as a company",
+            "duration": 0.8410380000000259,
+            "failureMessages": [
+              "AssertionError: expected { query: 'Amazon.com, Inc.', …(11) } to match object { source: 'dilisense', …(1) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:120:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Alphabet Inc.: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Alphabet Inc.: a written legal form, searched as a company",
+            "duration": 0.9647850000001199,
+            "failureMessages": [
+              "AssertionError: expected { query: 'Alphabet Inc.', …(11) } to match object { source: 'dilisense', …(1) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:120:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Goldman Sachs & Co. LLC: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Goldman Sachs & Co. LLC: a written legal form, searched as a company",
+            "duration": 0.9928179999999429,
+            "failureMessages": [
+              "AssertionError: expected { …(12) } to match object { source: 'dilisense', …(1) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:120:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Deloitte LLP: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Deloitte LLP: a written legal form, searched as a company",
+            "duration": 0.8511889999999767,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:119:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Novo Nordisk A/S: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Novo Nordisk A/S: a written legal form, searched as a company",
+            "duration": 0.7367460000000392,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:119:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Gazprom Neft PJSC: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Gazprom Neft PJSC: a written legal form, searched as a company",
+            "duration": 0.62762500000008,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:119:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Nokia Solutions Oy: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Nokia Solutions Oy: a written legal form, searched as a company",
+            "duration": 0.9065060000000358,
+            "failureMessages": [
+              "AssertionError: expected { query: 'Nokia Solutions Oy', …(11) } to match object { source: 'dilisense', …(1) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:120:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Assicurazioni Generali S.p.A.: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Assicurazioni Generali S.p.A.: a written legal form, searched as a company",
+            "duration": 1.5562150000000656,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:119:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Koninklijke Philips N.V.: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Koninklijke Philips N.V.: a written legal form, searched as a company",
+            "duration": 0.7690300000001571,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:119:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Petronas Dagangan Bhd: a written legal form, searched as a company",
+            "status": "failed",
+            "title": "Petronas Dagangan Bhd: a written legal form, searched as a company",
+            "duration": 0.800476000000117,
+            "failureMessages": [
+              "AssertionError: expected { …(12) } to match object { source: 'dilisense', …(1) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:120:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched JURONG PORT LIMITED: could be either, searched both ways",
+            "status": "failed",
+            "title": "JURONG PORT LIMITED: could be either, searched both ways",
+            "duration": 0.8004390000000967,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched TESCO PLC: could be either, searched both ways",
+            "status": "failed",
+            "title": "TESCO PLC: could be either, searched both ways",
+            "duration": 0.6590889999999945,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched SINGAPORE AIRLINES LIMITED: could be either, searched both ways",
+            "status": "failed",
+            "title": "SINGAPORE AIRLINES LIMITED: could be either, searched both ways",
+            "duration": 0.6194020000000364,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched INFOSYS PRIVATE LIMITED: could be either, searched both ways",
+            "status": "failed",
+            "title": "INFOSYS PRIVATE LIMITED: could be either, searched both ways",
+            "duration": 0.8174300000000585,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched MICROSOFT CORPORATION: could be either, searched both ways",
+            "status": "failed",
+            "title": "MICROSOFT CORPORATION: could be either, searched both ways",
+            "duration": 0.6960699999999633,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched BP p.l.c.: could be either, searched both ways",
+            "status": "failed",
+            "title": "BP p.l.c.: could be either, searched both ways",
+            "duration": 0.6780519999999797,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Guinness Unlimited Company: could be either, searched both ways",
+            "status": "failed",
+            "title": "Guinness Unlimited Company: could be either, searched both ways",
+            "duration": 0.7222200000001067,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Ryanair DAC: could be either, searched both ways",
+            "status": "failed",
+            "title": "Ryanair DAC: could be either, searched both ways",
+            "duration": 0.6571040000001176,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Irish Water CLG: could be either, searched both ways",
+            "status": "failed",
+            "title": "Irish Water CLG: could be either, searched both ways",
+            "duration": 0.6210259999998016,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Blackstone Limited Partnership: could be either, searched both ways",
+            "status": "failed",
+            "title": "Blackstone Limited Partnership: could be either, searched both ways",
+            "duration": 0.5843019999999797,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Volkswagen do Brasil Ltda: could be either, searched both ways",
+            "status": "failed",
+            "title": "Volkswagen do Brasil Ltda: could be either, searched both ways",
+            "duration": 0.6153560000000198,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Samsung Electronics Magyar Kft: could be either, searched both ways",
+            "status": "failed",
+            "title": "Samsung Electronics Magyar Kft: could be either, searched both ways",
+            "duration": 0.65696899999989,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Allegro Sp. z o.o.: could be either, searched both ways",
+            "status": "failed",
+            "title": "Allegro Sp. z o.o.: could be either, searched both ways",
+            "duration": 0.6596230000000105,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Orlen Sp. z o.o.: could be either, searched both ways",
+            "status": "failed",
+            "title": "Orlen Sp. z o.o.: could be either, searched both ways",
+            "duration": 0.6082369999999173,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Rosneft: could be either, searched both ways",
+            "status": "failed",
+            "title": "Rosneft: could be either, searched both ways",
+            "duration": 2.0251080000000456,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Deutsche Bank: could be either, searched both ways",
+            "status": "failed",
+            "title": "Deutsche Bank: could be either, searched both ways",
+            "duration": 0.7307180000000244,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Spotify AB: could be either, searched both ways",
+            "status": "failed",
+            "title": "Spotify AB: could be either, searched both ways",
+            "duration": 0.6659499999998388,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Repsol SA: could be either, searched both ways",
+            "status": "failed",
+            "title": "Repsol SA: could be either, searched both ways",
+            "duration": 0.6847530000000006,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Repsol S.A.: could be either, searched both ways",
+            "status": "failed",
+            "title": "Repsol S.A.: could be either, searched both ways",
+            "duration": 1.3396250000000691,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Heineken N.V.: could be either, searched both ways",
+            "status": "failed",
+            "title": "Heineken N.V.: could be either, searched both ways",
+            "duration": 0.7467679999999746,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Jurong Port LIMITED: could be either, searched both ways",
+            "status": "failed",
+            "title": "Jurong Port LIMITED: could be either, searched both ways",
+            "duration": 0.6247290000001158,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Tesco Stores Limited (UK): could be either, searched both ways",
+            "status": "failed",
+            "title": "Tesco Stores Limited (UK): could be either, searched both ways",
+            "duration": 0.6074320000000171,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Maria da Silva: could be either, searched both ways",
+            "status": "failed",
+            "title": "Maria da Silva: could be either, searched both ways",
+            "duration": 0.6635740000001533,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Lars Ab: could be either, searched both ways",
+            "status": "failed",
+            "title": "Lars Ab: could be either, searched both ways",
+            "duration": 0.6301550000000589,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Anna Co: could be either, searched both ways",
+            "status": "failed",
+            "title": "Anna Co: could be either, searched both ways",
+            "duration": 0.5782570000001215,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Maria DA SILVA: could be either, searched both ways",
+            "status": "failed",
+            "title": "Maria DA SILVA: could be either, searched both ways",
+            "duration": 0.5886520000001383,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched MARIA DA SILVA: could be either, searched both ways",
+            "status": "failed",
+            "title": "MARIA DA SILVA: could be either, searched both ways",
+            "duration": 0.5501970000000256,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Paulo DA COSTA: could be either, searched both ways",
+            "status": "failed",
+            "title": "Paulo DA COSTA: could be either, searched both ways",
+            "duration": 1.4317509999998492,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Ahmad AS-SAYED: could be either, searched both ways",
+            "status": "failed",
+            "title": "Ahmad AS-SAYED: could be either, searched both ways",
+            "duration": 0.7086460000000443,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Lee AG: could be either, searched both ways",
+            "status": "failed",
+            "title": "Lee AG: could be either, searched both ways",
+            "duration": 0.6080329999999776,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Kim SE: could be either, searched both ways",
+            "status": "failed",
+            "title": "Kim SE: could be either, searched both ways",
+            "duration": 0.6053850000000693,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Hiroshi ASA: could be either, searched both ways",
+            "status": "failed",
+            "title": "Hiroshi ASA: could be either, searched both ways",
+            "duration": 0.6165330000001177,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Peter SIA: could be either, searched both ways",
+            "status": "failed",
+            "title": "Peter SIA: could be either, searched both ways",
+            "duration": 0.6485380000001442,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Jan SAS: could be either, searched both ways",
+            "status": "failed",
+            "title": "Jan SAS: could be either, searched both ways",
+            "duration": 7.139026999999942,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Anand S.A.: could be either, searched both ways",
+            "status": "failed",
+            "title": "Anand S.A.: could be either, searched both ways",
+            "duration": 0.8042990000001282,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Rao N.V.: could be either, searched both ways",
+            "status": "failed",
+            "title": "Rao N.V.: could be either, searched both ways",
+            "duration": 0.6749590000001717,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Nair K.K: could be either, searched both ways",
+            "status": "failed",
+            "title": "Nair K.K: could be either, searched both ways",
+            "duration": 0.5998859999999695,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Test Person: could be either, searched both ways",
+            "status": "failed",
+            "title": "Test Person: could be either, searched both ways",
+            "duration": 0.6011850000002141,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Jean de la Co: could be either, searched both ways",
+            "status": "failed",
+            "title": "Jean de la Co: could be either, searched both ways",
+            "duration": 0.5884039999998549,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Inga Bv: could be either, searched both ways",
+            "status": "failed",
+            "title": "Inga Bv: could be either, searched both ways",
+            "duration": 0.7832419999999729,
+            "failureMessages": [
+              "AssertionError: expected [ 'company' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched O'BRIEN SEAN: could be either, searched both ways",
+            "status": "failed",
+            "title": "O'BRIEN SEAN: could be either, searched both ways",
+            "duration": 4.897006999999803,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched 王小明: could be either, searched both ways",
+            "status": "failed",
+            "title": "王小明: could be either, searched both ways",
+            "duration": 17.08228699999995,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:126:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched never searches only people unless the caller asks, and sends a name the same way as sanctions-check",
+            "status": "failed",
+            "title": "never searches only people unless the caller asks, and sends a name the same way as sanctions-check",
+            "duration": 1.198953000000074,
+            "failureMessages": [
+              "AssertionError: Volvo Cars AB: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:134:39\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \"person\" decides",
+            "status": "failed",
+            "title": "entity_type \"person\" decides",
+            "duration": 0.7452170000001388,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal [ 'person' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:149:33\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \"Individual\" decides",
+            "status": "failed",
+            "title": "entity_type \"Individual\" decides",
+            "duration": 0.6124100000001818,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal [ 'person' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:149:33\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \"natural_person\" decides",
+            "status": "failed",
+            "title": "entity_type \"natural_person\" decides",
+            "duration": 4.48807399999987,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal [ 'person' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:149:33\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \"company\" decides",
+            "status": "failed",
+            "title": "entity_type \"company\" decides",
+            "duration": 0.6131500000001324,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal [ 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:149:33\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \" ORGANISATION \" decides",
+            "status": "failed",
+            "title": "entity_type \" ORGANISATION \" decides",
+            "duration": 0.6347840000000815,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal [ 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:149:33\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \"both\" decides",
+            "status": "failed",
+            "title": "entity_type \"both\" decides",
+            "duration": 0.5622570000000451,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:149:33\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \"Any\" decides",
+            "status": "failed",
+            "title": "entity_type \"Any\" decides",
+            "duration": 0.5813299999999799,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal [ 'person', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:149:33\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \"\" decides",
+            "status": "failed",
+            "title": "entity_type \"\" decides",
+            "duration": 0.521551000000045,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal [ 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:149:33\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type null decides",
+            "status": "failed",
+            "title": "entity_type null decides",
+            "duration": 0.6222399999999197,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal [ 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:149:33\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched refuses an entity_type it does not know, before any search, in the words of sanctions-check",
+            "status": "failed",
+            "title": "refuses an entity_type it does not know, before any search, in the words of sanctions-check",
+            "duration": 1.3008480000000873,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:156:40\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer reports coverage that only the company search finds",
+            "status": "failed",
+            "title": "reports coverage that only the company search finds",
+            "duration": 1.6261839999999665,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(11) } to match object { total_hits: 2, …(3) }\n(17 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:169:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer counts an article both searches list once, and says who found it",
+            "status": "failed",
+            "title": "counts an article both searches list once, and says who found it",
+            "duration": 23.047544000000016,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(11) } to match object { total_hits: 3, …(2) }\n(18 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:180:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer does not reach the top risk level by counting six articles twice",
+            "status": "failed",
+            "title": "does not reach the top risk level by counting six articles twice",
+            "duration": 1.2433240000000296,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(11) } to match object { total_hits: 6, …(2) }\n(19 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:192:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer does reach it with ten different articles over the two searches",
+            "status": "failed",
+            "title": "does reach it with ten different articles over the two searches",
+            "duration": 5.110976999999821,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(11) } to match object { total_hits: 10, risk_level: 'high' }\n(19 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:197:43\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer past the ten listed articles, takes off what it can see and says the count may hold duplicates",
+            "status": "failed",
+            "title": "past the ten listed articles, takes off what it can see and says the count may hold duplicates",
+            "duration": 1.1928189999998722,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(11) } to match object { total_hits: 62, …(3) }\n(17 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:207:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer a long count on one side only is not in doubt",
+            "status": "failed",
+            "title": "a long count on one side only is not in doubt",
+            "duration": 2.367234000000053,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(11) } to match object { total_hits: 40, …(1) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:213:43\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer matches the vendor counts outside every category stay in the total, and are in doubt when both sides have them",
+            "status": "failed",
+            "title": "matches the vendor counts outside every category stay in the total, and are in doubt when both sides have them",
+            "duration": 1.0534959999999955,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(11) } to match object { total_hits: 152, …(2) }\n(18 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:218:43\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer matches articles without a link by the vendor's id, and never merges two that have neither",
+            "status": "failed",
+            "title": "matches articles without a link by the vendor's id, and never merges two that have neither",
+            "duration": 0.8763669999998456,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(11) } to match object { total_hits: 3, …(1) }\n(20 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:228:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer lists an article found in two categories once, under the severe one",
+            "status": "failed",
+            "title": "lists an article found in two categories once, under the severe one",
+            "duration": 1.0595730000000003,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:236:34\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer one search keeps the vendor's own counts",
+            "status": "failed",
+            "title": "one search keeps the vendor's own counts",
+            "duration": 6.9210709999999835,
+            "failureMessages": [
+              "AssertionError: expected { query: 'Volvo Cars AB', …(11) } to match object { total_hits: 719, …(3) }\n(18 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:243:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails 429 once: only that search is repeated, and the answer is whole",
+            "status": "failed",
+            "title": "429 once: only that search is repeated, and the answer is whole",
+            "duration": 1.3670349999999871,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:256:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails 500 once: only that search is repeated, and the answer is whole",
+            "status": "failed",
+            "title": "500 once: only that search is repeated, and the answer is whole",
+            "duration": 0.729225999999926,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:256:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails 503 once: only that search is repeated, and the answer is whole",
+            "status": "failed",
+            "title": "503 once: only that search is repeated, and the answer is whole",
+            "duration": 0.6833599999999933,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:256:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails reset once: only that search is repeated, and the answer is whole",
+            "status": "failed",
+            "title": "reset once: only that search is repeated, and the answer is whole",
+            "duration": 0.6728210000001127,
+            "failureMessages": [
+              "AssertionError: expected [ 'person' ] to deeply equal [ 'person', 'company', 'company' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:256:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails person search fails for good (503), the other found nothing: the whole answer is the fallback's",
+            "status": "failed",
+            "title": "person search fails for good (503), the other found nothing: the whole answer is the fallback's",
+            "duration": 1.922492999999804,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(14) } to match object { source: 'serper', …(3) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:266:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails company search fails for good (503), the other found nothing: the whole answer is the fallback's",
+            "status": "failed",
+            "title": "company search fails for good (503), the other found nothing: the whole answer is the fallback's",
+            "duration": 0.8979500000000371,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(11) } to match object { source: 'serper', …(3) }\n(20 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:266:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails person search fails for good (\"timeout\"), the other found nothing: the whole answer is the fallback's",
+            "status": "failed",
+            "title": "person search fails for good (\"timeout\"), the other found nothing: the whole answer is the fallback's",
+            "duration": 12.717527999999902,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(14) } to match object { source: 'serper', …(3) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:266:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails company search fails for good (\"timeout\"), the other found nothing: the whole answer is the fallback's",
+            "status": "failed",
+            "title": "company search fails for good (\"timeout\"), the other found nothing: the whole answer is the fallback's",
+            "duration": 1.192068000000063,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(11) } to match object { source: 'serper', …(3) }\n(20 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:266:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails company search fails for good ({\"broken\":{\"total_hits\":0}}), the other found nothing: the whole answer is the fallback's",
+            "status": "failed",
+            "title": "company search fails for good ({\"broken\":{\"total_hits\":0}}), the other found nothing: the whole answer is the fallback's",
+            "duration": 0.8375339999997777,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(11) } to match object { source: 'serper', …(3) }\n(20 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:266:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails company search fails for good ({\"broken\":{\"total_hits\":1,\"news_exposures\":{\"regulatory\":{}}}}), the other found nothing: the whole answer is the fallback's",
+            "status": "failed",
+            "title": "company search fails for good ({\"broken\":{\"total_hits\":1,\"news_exposures\":{\"regulatory\":{}}}}), the other found nothing: the whole answer is the fallback's",
+            "duration": 8.888867000000118,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(11) } to match object { source: 'serper', …(3) }\n(20 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:266:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails person search fails for good ({\"broken\":null}), the other found nothing: the whole answer is the fallback's",
+            "status": "failed",
+            "title": "person search fails for good ({\"broken\":null}), the other found nothing: the whole answer is the fallback's",
+            "duration": 1.7972649999999248,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(14) } to match object { source: 'serper', …(3) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:266:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails person search fails for good (503), the other found coverage: no answer, no charge, no weaker one in its place",
+            "status": "failed",
+            "title": "person search fails for good (503), the other found coverage: no answer, no charge, no weaker one in its place",
+            "duration": 1.03158499999995,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(14) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:276:22\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails company search fails for good (503), the other found coverage: no answer, no charge, no weaker one in its place",
+            "status": "failed",
+            "title": "company search fails for good (503), the other found coverage: no answer, no charge, no weaker one in its place",
+            "duration": 4.8698219999998855,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(11) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:276:22\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails company search fails for good (timeout), the other found coverage: no answer, no charge, no weaker one in its place",
+            "status": "failed",
+            "title": "company search fails for good (timeout), the other found coverage: no answer, no charge, no weaker one in its place",
+            "duration": 0.9577119999999013,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(11) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:276:22\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails waits for the search still running before it lets the fallback answer",
+            "status": "failed",
+            "title": "waits for the search still running before it lets the fallback answer",
+            "duration": 1.36530300000004,
+            "failureMessages": [
+              "AssertionError: expected { query: 'JURONG PORT LIMITED', …(14) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:296:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails a refused request on one side fails the call and is not hidden by the fallback",
+            "status": "failed",
+            "title": "a refused request on one side fails the call and is not hidden by the fallback",
+            "duration": 0.8155249999999796,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'message')\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:303:42\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails fallback failing too: no answer",
+            "status": "failed",
+            "title": "fallback failing too: no answer",
+            "duration": 0.660895999999866,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'message')\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:309:42\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails the fallback search takes no type, and says it covers both",
+            "status": "failed",
+            "title": "the fallback search takes no type, and says it covers both",
+            "duration": 5.8538290000001325,
+            "failureMessages": [
+              "AssertionError: expected { query: 'Volvo Cars AB', …(14) } to match object { source: 'serper', …(2) }\n(23 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:316:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "time and cost"
+            ],
+            "fullName": "time and cost runs the two searches at the same time, and gives a repeat less time than a first attempt",
+            "status": "failed",
+            "title": "runs the two searches at the same time, and gives a repeat less time than a first attempt",
+            "duration": 1.4296840000001794,
+            "failureMessages": [
+              "AssertionError: expected 1 to be 2 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:333:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "time and cost"
+            ],
+            "fullName": "time and cost Volvo Cars AB: 1 vendor searches, each in the cost record of the call",
+            "status": "passed",
+            "title": "Volvo Cars AB: 1 vendor searches, each in the cost record of the call",
+            "duration": 5.528639999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "time and cost"
+            ],
+            "fullName": "time and cost Rosneft: 2 vendor searches, each in the cost record of the call",
+            "status": "failed",
+            "title": "Rosneft: 2 vendor searches, each in the cost record of the call",
+            "duration": 0.9460540000000037,
+            "failureMessages": [
+              "AssertionError: expected [ [ 'dilisense', 1 ] ] to deeply equal [ [ 'dilisense', 1 ], …(1) ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts:344:65\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064111464,
+        "endTime": 1798064111712.946,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts"
+      }
+    ]
+  }
+}

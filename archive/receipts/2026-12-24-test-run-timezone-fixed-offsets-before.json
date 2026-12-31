@@ -1,0 +1,1482 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "e456db7782dad45ee83658e51dcedf8b58b15042"
+  },
+  "at": "2026-12-24T13:28:28.800Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/tz/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 7,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 112,
+    "numPassedTests": 80,
+    "numFailedTests": 32,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798118824544,
+    "success": false
+  },
+  "topic": "timezone-fixed-offsets-before",
+  "raw": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 7,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 112,
+    "numPassedTests": 80,
+    "numFailedTests": 32,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798118824544,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field shipping-track returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field shipping-track returns, with a level and the right type",
+            "duration": 12.894403000000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field timezone-lookup returns, with a level and the right type",
+            "status": "failed",
+            "title": "declares every field timezone-lookup returns, with a level and the right type",
+            "duration": 72.20139499999993,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:22:27)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts:43:40\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field company-id-detect returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field company-id-detect returns, with a level and the right type",
+            "duration": 4.603782000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field swift-message-parse returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field swift-message-parse returns, with a level and the right type",
+            "duration": 3.5630160000000615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field swift-validate returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field swift-validate returns, with a level and the right type",
+            "duration": 1.930178000000069,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field tax-id-validate returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field tax-id-validate returns, with a level and the right type",
+            "duration": 1.7119480000001204,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field credit-score-band returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field credit-score-band returns, with a level and the right type",
+            "duration": 1.991083000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field vat-format-validate returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field vat-format-validate returns, with a level and the right type",
+            "duration": 3.9619149999998626,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-validate"
+            ],
+            "fullName": "swift-validate accepts a BIC from every ISO country, and from Kosovo",
+            "status": "passed",
+            "title": "accepts a BIC from every ISO country, and from Kosovo",
+            "duration": 2.154453000000103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-validate"
+            ],
+            "fullName": "swift-validate refuses, unbilled, a missing code",
+            "status": "passed",
+            "title": "refuses, unbilled, a missing code",
+            "duration": 1.1547990000001391,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-validate"
+            ],
+            "fullName": "swift-validate still rejects a country that does not exist",
+            "status": "passed",
+            "title": "still rejects a country that does not exist",
+            "duration": 0.2785100000000966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse reads an input message: block 1 is the sender",
+            "status": "passed",
+            "title": "reads an input message: block 1 is the sender",
+            "duration": 1.008675999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse reads an output message: block 1 is the receiver, the sender is in the input reference",
+            "status": "passed",
+            "title": "reads an output message: block 1 is the receiver, the sender is in the input reference",
+            "duration": 0.44236099999989165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse leaves the terminal letter out of the BIC and keeps the branch",
+            "status": "passed",
+            "title": "leaves the terminal letter out of the BIC and keeps the branch",
+            "duration": 0.26976700000000164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse does not say who the sender is without block 2",
+            "status": "passed",
+            "title": "does not say who the sender is without block 2",
+            "duration": 0.1728440000001683,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse refuses, unbilled, text that is not an MT message",
+            "status": "passed",
+            "title": "refuses, unbilled, text that is not an MT message",
+            "duration": 0.321329999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 12.ABC.345/01DE-35 (BR)",
+            "status": "passed",
+            "title": "accepts 12.ABC.345/01DE-35 (BR)",
+            "duration": 0.21420999999986634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 33.000.167/0001-01 (BR)",
+            "status": "passed",
+            "title": "accepts 33.000.167/0001-01 (BR)",
+            "duration": 0.12669099999993705,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts T08GB0001A (SG)",
+            "status": "passed",
+            "title": "accepts T08GB0001A (SG)",
+            "duration": 0.11043300000005729,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 201812927R (SG)",
+            "status": "passed",
+            "title": "accepts 201812927R (SG)",
+            "duration": 0.0847950000002129,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 53312345X (SG)",
+            "status": "passed",
+            "title": "accepts 53312345X (SG)",
+            "duration": 0.05681600000002618,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts M90312345X (SG)",
+            "status": "passed",
+            "title": "accepts M90312345X (SG)",
+            "duration": 0.11394100000006802,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts XI123456789 (undefined)",
+            "status": "passed",
+            "title": "accepts XI123456789 (undefined)",
+            "duration": 0.103155999999899,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts BE 0404.616.494 (undefined)",
+            "status": "passed",
+            "title": "accepts BE 0404.616.494 (undefined)",
+            "duration": 0.15654400000016722,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 0404.616.494 (BE)",
+            "status": "passed",
+            "title": "accepts 0404.616.494 (BE)",
+            "duration": 0.07381499999996777,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts EL123456789 (EL)",
+            "status": "passed",
+            "title": "accepts EL123456789 (EL)",
+            "duration": 0.09585099999981139,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 123456789 (GR)",
+            "status": "passed",
+            "title": "accepts 123456789 (GR)",
+            "duration": 0.06813899999997375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts SE556703748501 (undefined)",
+            "status": "passed",
+            "title": "accepts SE556703748501 (undefined)",
+            "duration": 0.05118700000002718,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects 12.ABC.345/01DE-3A (BR)",
+            "status": "passed",
+            "title": "rejects 12.ABC.345/01DE-3A (BR)",
+            "duration": 0.0976140000000214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects XI12345 (XI)",
+            "status": "passed",
+            "title": "rejects XI12345 (XI)",
+            "duration": 0.07691799999997784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects T08GB001A (SG)",
+            "status": "passed",
+            "title": "rejects T08GB001A (SG)",
+            "duration": 0.10017100000004575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 123-45-6789 (US) into a valid number",
+            "status": "passed",
+            "title": "does not regroup 123-45-6789 (US) into a valid number",
+            "duration": 0.1266450000000532,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 12/34/56789 (US) into a valid number",
+            "status": "passed",
+            "title": "does not regroup 12/34/56789 (US) into a valid number",
+            "duration": 0.05470700000000761,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 12.3456789 (US) into a valid number",
+            "status": "passed",
+            "title": "does not regroup 12.3456789 (US) into a valid number",
+            "duration": 0.0506439999999202,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 12-34-567890 (KR) into a valid number",
+            "status": "passed",
+            "title": "does not regroup 12-34-567890 (KR) into a valid number",
+            "duration": 0.13385500000003958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 123/45/67890 (KR) into a valid number",
+            "status": "passed",
+            "title": "does not regroup 123/45/67890 (KR) into a valid number",
+            "duration": 0.06567500000005566,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 123-456-789 (CA) into a valid number",
+            "status": "passed",
+            "title": "does not regroup 123-456-789 (CA) into a valid number",
+            "duration": 0.17670399999997244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 12-3456789 (US)",
+            "status": "passed",
+            "title": "still accepts 12-3456789 (US)",
+            "duration": 0.10105800000019372,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 123456789 (US)",
+            "status": "passed",
+            "title": "still accepts 123456789 (US)",
+            "duration": 0.05153999999993175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 123-45-67890 (KR)",
+            "status": "passed",
+            "title": "still accepts 123-45-67890 (KR)",
+            "duration": 0.050983000000087486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 1234567890 (KR)",
+            "status": "passed",
+            "title": "still accepts 1234567890 (KR)",
+            "duration": 0.055719999999837455,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 123456789 RT 0001 (CA)",
+            "status": "passed",
+            "title": "still accepts 123456789 RT 0001 (CA)",
+            "duration": 0.04953000000000429,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate never lets the country code fill a gap in a number",
+            "status": "passed",
+            "title": "never lets the country code fill a gap in a number",
+            "duration": 6.416229999999814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate answers as vat-format-validate does, and as the invoice tools do",
+            "status": "passed",
+            "title": "answers as vat-format-validate does, and as the invoice tools do",
+            "duration": 0.6576320000001488,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate names every country it has a format for",
+            "status": "passed",
+            "title": "names every country it has a format for",
+            "duration": 0.7279660000001513,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate refuses, unbilled, a country it has no format for instead of calling the number invalid",
+            "status": "passed",
+            "title": "refuses, unbilled, a country it has no format for instead of calling the number invalid",
+            "duration": 0.4541560000000118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-filing-events"
+            ],
+            "fullName": "sec-filing-events knows the cybersecurity item and the asset-backed securities items",
+            "status": "passed",
+            "title": "knows the cybersecurity item and the asset-backed securities items",
+            "duration": 20.45212700000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands experian as its publisher does",
+            "status": "passed",
+            "title": "bands experian as its publisher does",
+            "duration": 0.8187620000001061,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands equifax as its publisher does",
+            "status": "passed",
+            "title": "bands equifax as its publisher does",
+            "duration": 0.38636700000006385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands fico as its publisher does",
+            "status": "passed",
+            "title": "bands fico as its publisher does",
+            "duration": 0.510441000000128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band gives a percentile only where the share of people is published",
+            "status": "passed",
+            "title": "gives a percentile only where the share of people is published",
+            "duration": 0.2866980000001149,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band refuses, unbilled, a score off the scale and a system it does not know",
+            "status": "passed",
+            "title": "refuses, unbilled, a score off the scale and a system it does not know",
+            "duration": 1.0688540000001012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XI123456789",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XI123456789",
+            "duration": 0.29107299999986935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XI123456789012",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XI123456789012",
+            "duration": 0.10363600000005135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XIGD123",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XIGD123",
+            "duration": 0.06410400000004302,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XIHA500",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XIHA500",
+            "duration": 0.057198999999855005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects XI12345",
+            "status": "passed",
+            "title": "rejects XI12345",
+            "duration": 0.08520100000009734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects ES123456789",
+            "status": "passed",
+            "title": "rejects ES123456789",
+            "duration": 0.055749999999989086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects FROI123456789",
+            "status": "passed",
+            "title": "rejects FROI123456789",
+            "duration": 0.05119199999990087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts ESA12345678",
+            "status": "passed",
+            "title": "still accepts ESA12345678",
+            "duration": 0.05999500000007174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts ES12345678A",
+            "status": "passed",
+            "title": "still accepts ES12345678A",
+            "duration": 0.05245399999989786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts FRXX123456789",
+            "status": "passed",
+            "title": "still accepts FRXX123456789",
+            "duration": 0.04541900000003807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts FR12123456789",
+            "status": "passed",
+            "title": "still accepts FR12123456789",
+            "duration": 0.039590999999973064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate refuses, unbilled, a missing number",
+            "status": "passed",
+            "title": "refuses, unbilled, a missing number",
+            "duration": 0.15493599999990693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate refuses, unbilled, a prefix it has no format for",
+            "status": "passed",
+            "title": "refuses, unbilled, a prefix it has no format for",
+            "duration": 0.20206099999995786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798118825605,
+        "endTime": 1798118825750.2021,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup returns the zones of every ISO country code",
+            "status": "passed",
+            "title": "returns the zones of every ISO country code",
+            "duration": 498.06234700000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup names one zone only when the whole country keeps one time",
+            "status": "passed",
+            "title": "names one zone only when the whole country keeps one time",
+            "duration": 119.39890300000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup gives the right offset beyond 12 hours and for quarter hours",
+            "status": "passed",
+            "title": "gives the right offset beyond 12 hours and for quarter hours",
+            "duration": 5.475721000000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup knows summer from winter on both sides of the equator",
+            "status": "passed",
+            "title": "knows summer from winter on both sides of the equator",
+            "duration": 4.749176000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup writes midnight as 00",
+            "status": "passed",
+            "title": "writes midnight as 00",
+            "duration": 1.621641999999838,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup reads coordinates",
+            "status": "passed",
+            "title": "reads coordinates",
+            "duration": 4.684320999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup names no country where the zone does not tell it",
+            "status": "passed",
+            "title": "names no country where the zone does not tell it",
+            "duration": 245.85043500000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup accepts a listed city with its own state, region or country, and in a question",
+            "status": "passed",
+            "title": "accepts a listed city with its own state, region or country, and in a question",
+            "duration": 48.23254900000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup accepts a listed city with its postcode, district or street address",
+            "status": "passed",
+            "title": "accepts a listed city with its postcode, district or street address",
+            "duration": 23.289817000000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup refuses a city whose postcode or address points elsewhere",
+            "status": "passed",
+            "title": "refuses a city whose postcode or address points elsewhere",
+            "duration": 5.941573999999946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup does not take a US state or a time zone for the country with the same code",
+            "status": "passed",
+            "title": "does not take a US state or a time zone for the country with the same code",
+            "duration": 4.678310999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup does not call a clock summer time when it will not go back",
+            "status": "passed",
+            "title": "does not call a clock summer time when it will not go back",
+            "duration": 248.0169699999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup gives the zone in general use for China and Ukraine, and keeps the others",
+            "status": "passed",
+            "title": "gives the zone in general use for China and Ukraine, and keeps the others",
+            "duration": 4.301130999999941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup does not take a longer name for the city inside it",
+            "status": "passed",
+            "title": "does not take a longer name for the city inside it",
+            "duration": 2.7990179999999327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup refuses, unbilled, a place it does not know",
+            "status": "passed",
+            "title": "refuses, unbilled, a place it does not know",
+            "duration": 1.1781139999998231,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup still knows countries by their common English name",
+            "status": "passed",
+            "title": "still knows countries by their common English name",
+            "duration": 443.55761000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC as UTC",
+            "status": "failed",
+            "title": "reads UTC as UTC",
+            "duration": 9.331594999999652,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:202:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads utc as UTC",
+            "status": "failed",
+            "title": "reads utc as UTC",
+            "duration": 1.0267330000001493,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:202:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads Z as UTC",
+            "status": "failed",
+            "title": "reads Z as UTC",
+            "duration": 0.6573600000001534,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:202:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads Zulu as UTC",
+            "status": "failed",
+            "title": "reads Zulu as UTC",
+            "duration": 0.4872760000002927,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:202:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads GMT0 as UTC",
+            "status": "failed",
+            "title": "reads GMT0 as UTC",
+            "duration": 0.47244399999999587,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:202:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC+0 as UTC",
+            "status": "failed",
+            "title": "reads UTC+0 as UTC",
+            "duration": 0.5008579999998801,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:202:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads GMT-0 as UTC",
+            "status": "failed",
+            "title": "reads GMT-0 as UTC",
+            "duration": 0.46227300000009564,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:202:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC±00:00 as UTC",
+            "status": "failed",
+            "title": "reads UTC±00:00 as UTC",
+            "duration": 0.5459089999999378,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:202:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC 0 as UTC",
+            "status": "failed",
+            "title": "reads UTC 0 as UTC",
+            "duration": 0.4843319999999949,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:202:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads +00:00 as UTC",
+            "status": "failed",
+            "title": "reads +00:00 as UTC",
+            "duration": 0.4074120000000221,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:202:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads What time is it in UTC? as UTC",
+            "status": "failed",
+            "title": "reads What time is it in UTC? as UTC",
+            "duration": 0.5404910000002019,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:202:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC time as UTC",
+            "status": "failed",
+            "title": "reads UTC time as UTC",
+            "duration": 0.4600980000000163,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:202:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads GMT as a fixed time, not as British time",
+            "status": "failed",
+            "title": "reads GMT as a fixed time, not as British time",
+            "duration": 0.6165710000000217,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:210:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads GMT+1 with a plus sign for ahead of UTC",
+            "status": "failed",
+            "title": "reads GMT+1 with a plus sign for ahead of UTC",
+            "duration": 0.5803369999998722,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:231:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads utc+1 with a plus sign for ahead of UTC",
+            "status": "failed",
+            "title": "reads utc+1 with a plus sign for ahead of UTC",
+            "duration": 0.4540680000000066,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:231:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC +01:00 with a plus sign for ahead of UTC",
+            "status": "failed",
+            "title": "reads UTC +01:00 with a plus sign for ahead of UTC",
+            "duration": 0.3979739999999765,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:231:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC+0100 with a plus sign for ahead of UTC",
+            "status": "failed",
+            "title": "reads UTC+0100 with a plus sign for ahead of UTC",
+            "duration": 0.434465000000273,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:231:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads +02:00 with a plus sign for ahead of UTC",
+            "status": "failed",
+            "title": "reads +02:00 with a plus sign for ahead of UTC",
+            "duration": 0.35787699999991673,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:231:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC-5 with a plus sign for ahead of UTC",
+            "status": "failed",
+            "title": "reads UTC-5 with a plus sign for ahead of UTC",
+            "duration": 0.3397220000001653,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:231:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC−5 with a plus sign for ahead of UTC",
+            "status": "failed",
+            "title": "reads UTC−5 with a plus sign for ahead of UTC",
+            "duration": 1.7160760000001574,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:231:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads time in GMT-12 with a plus sign for ahead of UTC",
+            "status": "failed",
+            "title": "reads time in GMT-12 with a plus sign for ahead of UTC",
+            "duration": 0.5253190000003087,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:231:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC+14 with a plus sign for ahead of UTC",
+            "status": "failed",
+            "title": "reads UTC+14 with a plus sign for ahead of UTC",
+            "duration": 0.49424999999973807,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:231:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC+5:45 with a plus sign for ahead of UTC",
+            "status": "failed",
+            "title": "reads UTC+5:45 with a plus sign for ahead of UTC",
+            "duration": 0.3577999999997701,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:231:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC+5.75 with a plus sign for ahead of UTC",
+            "status": "failed",
+            "title": "reads UTC+5.75 with a plus sign for ahead of UTC",
+            "duration": 0.4187170000000151,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:231:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads GMT-3:30 with a plus sign for ahead of UTC",
+            "status": "failed",
+            "title": "reads GMT-3:30 with a plus sign for ahead of UTC",
+            "duration": 0.37747600000011516,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:231:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations says that the sign in Etc/GMT+1 is reversed",
+            "status": "failed",
+            "title": "says that the sign in Etc/GMT+1 is reversed",
+            "duration": 133.86155700000018,
+            "failureMessages": [
+              "AssertionError: expected null to be 'Etc/GMT+1 is 1 hour behind UTC: IANA …' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:243:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations refuses an offset that no clock keeps",
+            "status": "failed",
+            "title": "refuses an offset that no clock keeps",
+            "duration": 8.880255999999918,
+            "failureMessages": [
+              "AssertionError: UTC+15: expected '\\'query\\' must be a country, a major …' to contain 'from UTC-12 to UTC+14'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:251:143\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations keeps CET at UTC+1 in summer, and says that the IANA zone CET was not used",
+            "status": "failed",
+            "title": "keeps CET at UTC+1 in summer, and says that the IANA zone CET was not used",
+            "duration": 0.8300429999999324,
+            "failureMessages": [
+              "CapabilityRefusalError: 'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.ts:351:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at lookup (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:15:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:259:25\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations gives every abbreviation the offset of a zone that uses it",
+            "status": "failed",
+            "title": "gives every abbreviation the offset of a zone that uses it",
+            "duration": 0.6527129999999488,
+            "failureMessages": [
+              "TypeError: Cannot convert undefined or null to object\n    at Function.keys (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:284:56\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations refuses an abbreviation with several meanings and names them",
+            "status": "failed",
+            "title": "refuses an abbreviation with several meanings and names them",
+            "duration": 8.985739000000194,
+            "failureMessages": [
+              "AssertionError: expected '\\'query\\' must be a country, a major …' to contain 'IST can mean India Standard Time (UTC…'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:300:36\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations takes no country code or ordinary word for an abbreviation",
+            "status": "failed",
+            "title": "takes no country code or ordinary word for an abbreviation",
+            "duration": 0.5434519999998884,
+            "failureMessages": [
+              "TypeError: Cannot convert undefined or null to object\n    at Function.keys (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:312:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798118825446,
+        "endTime": 1798118827285.5435,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts"
+      }
+    ]
+  }
+}

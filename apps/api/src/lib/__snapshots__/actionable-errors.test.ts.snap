@@ -50,7 +50,7 @@ exports[`common error envelopes remain stable with additive advice 1`] = `
   },
   {
     "details": {
-      "fix": "Ask the account owner to raise 'max_spend_total_cents' with PATCH /v1/api-keys/:id using the primary key, or use another key.",
+      "fix": "This limit covers the key's lifetime, so waiting does not free it. Ask the account owner to raise 'max_spend_total_cents' with PATCH /v1/api-keys/:id using the primary key, or use another key.",
       "limit_cents": 10,
       "requested_cents": 5,
       "retryable": false,

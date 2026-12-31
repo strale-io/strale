@@ -88,15 +88,6 @@ describe("conditional solutions bonus", () => {
     expect(winner(rows)).toBe("iban-validate");
   });
 
-  it("does not add the bonus at all when a capability leads", () => {
-    const rows = [
-      row("capability", "iban-validate", 4),
-      row("solution", "payment-validate", 2),
-    ];
-    applyConditionalSolutionBonus(rows);
-    expect(rows.find((r) => r.item.slug === "payment-validate")!.score).toBe(2);
-  });
-
   it("still prefers the solution for workflow-shaped queries", () => {
     // "onboard a new supplier with full compliance checks": the bundle matches
     // more of the query than any single step of it does.

@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("sql-generate", async (input: CapabilityInput) => {
   const query = ((input.natural_language_query as string) ?? (input.query as string) ?? (input.task as string) ?? "").trim();
@@ -14,7 +15,7 @@ registerCapability("sql-generate", async (input: CapabilityInput) => {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
 
-  const schemaSection = tableSchema ? `\nTable schema:\n${tableSchema.slice(0, 6000)}` : "";
+  const schemaSection = tableSchema ? `\nTable schema:\n${wholeText(tableSchema, 6000, "table_schema", "the table schema")}` : "";
 
   const client = createAnthropicClient({ apiKey });
   const output = await extractJsonWithLlm({

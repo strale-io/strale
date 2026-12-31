@@ -7,6 +7,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { getExecutor } from "./index.js";
+import { AMBIGUOUS_FORMS, COMPANY_FORMS } from "./lib/screening-input.js";
 import { MAX_INPUT_ENTRIES, MAX_SCREENED, selectOfficers } from "./officer-pep-screen.js";
 
 const savedKey = process.env.DILISENSE_API_KEY;
@@ -121,6 +122,58 @@ describe("selectOfficers: who on the list is screened", () => {
     expect(screen.map((o) => o.name)).toEqual(["Nguyen Van SA", "Lee Min AS"]);
   });
 
+  it.each([...COMPANY_FORMS])("Acme %s is left out as an organisation, but not when it is all in capitals", (form) => {
+    expect(selectOfficers([`Acme ${form} (Director)`]).skipped).toEqual([{ name: `Acme ${form}`, role: "Director", reason: "organisation" }]);
+    expect(selectOfficers([`PERERA ${form.toUpperCase()} (Director)`]).screen).toHaveLength(1);
+  });
+
+  it.each([...AMBIGUOUS_FORMS, ...[...COMPANY_FORMS].map((form) => form.toUpperCase())])(
+    "a name ending in %s comes after clear personal names of the same rank",
+    (form) => {
+      const { screen } = selectOfficers([`PERERA ${form} (Director)`, "Jan Jansen (Director)", "Piet Pietersen (Secretary)"]);
+      expect(screen.map((o) => o.name)).toEqual(["Jan Jansen", `PERERA ${form}`, "Piet Pietersen"]);
+    },
+  );
+
+  it("sees a legal form after a comma, before the name is put in natural order", () => {
+    const { screen } = selectOfficers(["ACME, LTD (Director)", "John Smith t/a Smith Plumbing Ltd (Director)", "SE, Kim (Director)", "Jan Jansen (Director)"]);
+    // "SURNAME, Given" is a person, also when the surname is a legal form.
+    expect(screen.map((o) => o.name)).toEqual(["Kim SE", "Jan Jansen", "LTD ACME", "John Smith t/a Smith Plumbing Ltd"]);
+  });
+
+  it("takes a name in capitals for a person's when the list also has it in a person's spelling", () => {
+    const { screen } = selectOfficers(["KIM SE (Director)", "Kim Se (Director)", ...Array.from({ length: 5 }, (_, i) => `Board Member${i} (Director)`)]);
+    expect(screen[0].name).toBe("KIM SE");
+  });
+
+  it("does not let companies in capitals take the places of people", () => {
+    const { screen, skipped } = selectOfficers([...["ONE", "TWO", "THREE", "FOUR", "FIVE"].map((n) => `ACME ${n} LIMITED (Director)`), "Jan Jansen (Director)", "SMITH, John (Director)"]);
+    expect(screen.slice(0, 2).map((o) => o.name)).toEqual(["Jan Jansen", "John SMITH"]);
+    expect(skipped.map((s) => [s.name, s.reason])).toEqual([["ACME FOUR LIMITED", "over_limit"], ["ACME FIVE LIMITED", "over_limit"]]);
+  });
+
+  it.each([...[...AMBIGUOUS_FORMS].map((form) => `Perera ${form}`), "PERERA JSC", "王小明 LLC", "Fernando L.L.C.", "Ronald Corp", "Anna Berg & Co", "John Smith t/a Smith Plumbing Ltd", "Suresh Kumar K.K.", "Suresh Kumar KK", "Venkata Rao N.V.", "Hiroshi Ken ASA", "Mei Ling SIA", "Kim Min SE", "Paulo de SA", "Krishna Murthy B.V.", "Jean Dupont EIRL", "Anna Maria Co."])(
+    "%s is screened, not left out as an organisation",
+    (name) => {
+      const { screen, skipped } = selectOfficers([`${name} (Director)`]);
+      expect(screen.map((o) => o.name)).toEqual([name]);
+      expect(skipped).toEqual([]);
+    },
+  );
+
+  it("takes people before possible companies of the same rank, and lists whoever did not fit", () => {
+    const { screen, skipped } = selectOfficers([
+      ...Array.from({ length: 5 }, (_, i) => `Holding Number${i} B.V. (Director)`),
+      "Jan Jansen (Director)",
+      "Piet Pietersen (Secretary)",
+    ]);
+    expect(screen.map((o) => o.name)).toEqual(["Jan Jansen", ...Array.from({ length: 4 }, (_, i) => `Holding Number${i} B.V.`)]);
+    expect(skipped).toEqual([
+      { name: "Holding Number4 B.V.", role: "Director", reason: "over_limit" },
+      { name: "Piet Pietersen", role: "Secretary", reason: "over_limit" },
+    ]);
+  });
+
   it("puts managing directors first in the Nordic, Baltic, Central European and Greek role names", () => {
     for (const role of ["Direktør", "Verkställande direktör", "juhatuse liige", "jednatel", "Prezes zarządu", "toimitusjohtaja", "Amministratore unico", "Bestuurder", "Μέλος Δ.Σ."]) {
       const list = [...Array.from({ length: 5 }, (_, i) => `Auditor Person${i} (Revisor)`), `Real Boss (${role})`];
@@ -208,6 +261,30 @@ describe("officer-pep-screen executor", () => {
     expect(out.all_people_screened).toBe(false);
     expect(out.unscreened_count).toBe(1);
     expect(out.skipped).toEqual([{ name: "", role: null, reason: "unreadable" }]);
+  });
+
+  it("reports the PEP whose name ends in initials that are also a legal form", async () => {
+    for (const name of ["Venkata Rao N.V.", "Perera JSC", "Fernando L.L.C.", "Silva PLC", "Bandara LLP", "Dias OOO", "Anna Berg & Co"]) {
+      stubDilisense([name]);
+      const out = (await run({ officers: [`${name} (Director)`, "Ola Nordmann (Director)"] })).output as Record<string, any>;
+      expect(out).toMatchObject({ any_pep: true, pep_officers: [name], screened_count: 2, skipped: [], all_people_screened: true });
+    }
+  });
+
+  it("shows an organisation it left out, and still says everyone was screened", async () => {
+    stubDilisense();
+    const out = (await run({ officers: ["Ola Nordmann", "Acme Holdings Ltd (corporate-director)"] })).output as Record<string, any>;
+    expect(out.skipped).toEqual([{ name: "Acme Holdings Ltd", role: "corporate-director", reason: "organisation" }]);
+    expect(out).toMatchObject({ skipped_count: 1, all_people_screened: true, unscreened_count: 0 });
+  });
+
+  it("never claims everyone was screened when possible companies fill the places", async () => {
+    stubDilisense();
+    const holdings = Array.from({ length: 5 }, (_, i) => `Holding Number${i} B.V. (Director)`);
+    const out = (await run({ officers: [...holdings, "Piet Pietersen (Secretary)"] })).output as Record<string, any>;
+    expect(screened).toHaveLength(MAX_SCREENED);
+    expect(out).toMatchObject({ any_pep: false, all_people_screened: false, unscreened_count: 1 });
+    expect(out.skipped).toEqual([{ name: "Piet Pietersen", role: "Secretary", reason: "over_limit" }]);
   });
 
   it("says a screen with people left out is not complete, even with no match", async () => {

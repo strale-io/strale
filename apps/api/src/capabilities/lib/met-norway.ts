@@ -364,18 +364,6 @@ export function currentWeather(steps: MetStep[], now: number): CurrentWeather {
 
 // ── Local days ───────────────────────────────────────────────────────────────
 
-/** Whether the runtime knows an IANA time zone name. */
-export function isTimeZone(name: unknown): name is string {
-  if (typeof name !== "string" || name === "") return false;
-  try {
-    new Intl.DateTimeFormat("en-US", { timeZone: name });
-    return true;
-  } catch {
-    // degraded-ok: a classifier, not a fetch: Intl throws for a name it does not know, and the caller then takes the zone from the boundary data.
-    return false;
-  }
-}
-
 /** Formats an instant as the zone's calendar date, YYYY-MM-DD. */
 function localDateFormatter(timeZone: string): (ms: number) => string {
   const format = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });

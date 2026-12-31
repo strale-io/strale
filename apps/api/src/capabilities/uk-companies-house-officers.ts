@@ -1,8 +1,8 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { ukCompanyNumberFrom } from "../lib/uk-company-number.js";
 
 // Reuses Companies House API — same free key as uk-company-data
 const API = "https://api.company-information.service.gov.uk";
-const COMPANY_NUMBER_RE = /^(SC|NI|OC|SO|NC|R|IP|SP|RS|NO|NP)?\d{6,8}$/i;
 
 function getApiKey(): string {
   const key = process.env.COMPANIES_HOUSE_API_KEY;
@@ -19,10 +19,10 @@ registerCapability("uk-companies-house-officers", async (input: CapabilityInput)
   if (!raw) throw new Error("'company_number' or 'company_name' is required.");
 
   const key = getApiKey();
-  let companyNumber = raw.replace(/[\s.-]/g, "").toUpperCase();
+  let companyNumber = ukCompanyNumberFrom(raw, input);
 
   // If not a company number, search for it
-  if (!COMPANY_NUMBER_RE.test(companyNumber)) {
+  if (!companyNumber) {
     const searchUrl = `${API}/search/companies?q=${encodeURIComponent(raw)}&items_per_page=1`;
     const sr = await fetch(searchUrl, {
       headers: { Accept: "application/json", Authorization: authHeader(key) },
@@ -31,9 +31,7 @@ registerCapability("uk-companies-house-officers", async (input: CapabilityInput)
     if (!sr.ok) throw new Error(`Companies House search returned HTTP ${sr.status}`);
     const sd = (await sr.json()) as any;
     if (!sd?.items?.length) throw new Error(`No UK company found matching "${raw}".`);
-    companyNumber = sd.items[0].company_number;
-  } else {
-    companyNumber = companyNumber.padStart(8, "0");
+    companyNumber = sd.items[0].company_number as string;
   }
 
   // Fetch officers

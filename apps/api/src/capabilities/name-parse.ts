@@ -1,4 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+
+const MAX_NAME_LENGTH = 1_000;
 
 const PREFIXES = new Set(["mr", "mrs", "ms", "miss", "dr", "prof", "rev", "sir", "dame", "lord", "lady", "hon", "judge", "justice", "capt", "col", "gen", "lt", "sgt", "cpl", "pvt", "cmdr", "adm", "herr", "frau", "fru", "hr"]);
 const SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv", "v", "esq", "phd", "md", "dds", "dvm", "jd", "cpa", "rn", "pe"]);
@@ -7,6 +10,10 @@ const PARTICLES = new Set(["von", "van", "de", "del", "della", "di", "da", "dos"
 registerCapability("name-parse", async (input: CapabilityInput) => {
   const fullName = ((input.full_name as string) ?? (input.name as string) ?? (input.task as string) ?? "").trim();
   if (!fullName) throw new Error("'full_name' is required.");
+
+  if (fullName.length > MAX_NAME_LENGTH) {
+    throw inputRefusal(`'full_name' must be ${MAX_NAME_LENGTH} characters or fewer.`, "full_name", "Send 'full_name' as the name of one person, not a list or a document.");
+  }
 
   const result = parseName(fullName);
 

@@ -17,6 +17,7 @@ export interface AuditStep {
   transparency: "algorithmic" | "llm_assisted";
   transparency_description: string;
   latency_ms?: number;
+  status?: "completed" | "failed" | "skipped" | "unavailable";
   schema_valid: boolean;
 }
 
@@ -28,10 +29,12 @@ export interface AuditRecord {
   timestamp_start: string;
   timestamp_end: string;
   latency_s: number;
-  sources_checked: number;
+  sources_checked: number | null;
   ai_involvement: string;
   ai_steps_count: number;
   total_steps: number;
+  steps_recorded: number | null;
+  steps_completed: number | null;
   jurisdiction: string;
   processing_location: string;
   schema_validated: boolean;
@@ -155,6 +158,7 @@ export type AuditOutcome =
   | { kind: "record"; audit: AuditRecord; removal: ContentRemoval | null; transactionStatus: string | null }
   | { kind: "pending" }
   | { kind: "expired" }
+  | { kind: "rate_limited" }
   | { kind: "not_found" }
   | { kind: "unavailable" };
 
@@ -169,6 +173,7 @@ export function auditOutcome(status: number, body: unknown): AuditOutcome {
   if (status === 202 || (status >= 200 && status < 300 && b.status === "pending")) return { kind: "pending" };
   if (status === 410) return { kind: "expired" };
   if (status === 404) return { kind: "not_found" };
+  if (status === 429) return { kind: "rate_limited" };
   if (status >= 200 && status < 300) {
     // content_redacted: the row's content was removed (the retention rule, an erasure request or an
     // account closure). The record is still drawn, with the page's own notice saying which.
@@ -186,13 +191,33 @@ export function auditOutcome(status: number, body: unknown): AuditOutcome {
 /**
  * The result line of § 1, from the execution status GET /v1/audit/:id returns beside the record
  * (`completed`, `failed`, `executing`). Only a completed run reads "Completed"; a failed one says
- * so, and an answer without a status claims nothing.
+ * so, and an answer without a status claims nothing. A bundled check's row says `completed` when
+ * any step worked, so its line comes from the step counts, and claims nothing when they are missing.
  */
-export function resultLabel(isCapability: boolean, transactionStatus: string | null): { text: string; ok: boolean } {
-  if (transactionStatus === "completed") return { text: isCapability ? "Completed" : "All steps completed", ok: true };
+export function resultLabel(
+  isCapability: boolean,
+  transactionStatus: string | null,
+  steps: Partial<Pick<AuditRecord, "steps_recorded" | "steps_completed">> = {},
+): { text: string; ok: boolean } {
+  if (transactionStatus === "completed") {
+    if (isCapability) return { text: "Completed", ok: true };
+    const { steps_recorded: recorded, steps_completed: done } = steps;
+    if (recorded == null || done == null) return { text: "Step results not available", ok: false };
+    return done === recorded
+      ? { text: "All steps completed", ok: true }
+      : { text: `Partly completed: ${done} of ${recorded} steps`, ok: false };
+  }
   if (transactionStatus === "failed") return { text: "Failed", ok: false };
   if (transactionStatus === "executing") return { text: "Still running", ok: false };
   return { text: "Status not recorded", ok: false };
+}
+
+/** The tag beside a bundled check's step that did not complete; null when it did or when nothing is stored. */
+export function stepStatusLabel(status: AuditStep["status"]): string | null {
+  if (status === "failed") return "Failed";
+  if (status === "skipped") return "Not run";
+  if (status === "unavailable") return "Unavailable";
+  return null;
 }
 
 /** A data-source link only when it is http(s); anything else (javascript:, data:) renders as text. */

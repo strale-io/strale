@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("release-notes-generate", async (input: CapabilityInput) => {
   const commits = ((input.commits as string) ?? (input.changelog as string) ?? (input.task as string) ?? "").trim();
@@ -21,7 +22,7 @@ registerCapability("release-notes-generate", async (input: CapabilityInput) => {
     prompt: `Generate release notes from these commits/changes. Use Keep a Changelog format. Return ONLY valid JSON.
 ${version ? `\nVersion: ${version}` : ""}
 Commits/Changes:
-${commits.slice(0, 5000)}
+${wholeText(commits, 5000, "commits", "the commit log")}
 
 Return JSON:
 {

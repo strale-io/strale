@@ -1,0 +1,1608 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2efe3c7975651dc7f0914a644c2b7bc1e7ccf0b5"
+  },
+  "at": "2026-12-23T19:51:29.133Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/page-speed/out/r2-after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 32,
+    "numPassedTestSuites": 32,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 126,
+    "numPassedTests": 126,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798055449743,
+    "success": true
+  },
+  "topic": "page-speed-own-lighthouse-r2",
+  "raw": {
+    "numTotalTestSuites": 32,
+    "numPassedTestSuites": 32,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 126,
+    "numPassedTests": 126,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798055449743,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a normal page"
+            ],
+            "fullName": "a normal page returns the fields it always had, and says how they were measured",
+            "status": "passed",
+            "title": "returns the fields it always had, and says how they were measured",
+            "duration": 8.991183999999521,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a normal page"
+            ],
+            "fullName": "a normal page measures the caller's strategy as an openly named bot, over the shared browser service",
+            "status": "passed",
+            "title": "measures the caller's strategy as an openly named bot, over the shared browser service",
+            "duration": 10.08744900000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a score that was not measured is null with a reason, never filled in"
+            ],
+            "fullName": "a score that was not measured is null with a reason, never filled in names the metric Lighthouse could not measure and keeps the ones it could",
+            "status": "passed",
+            "title": "names the metric Lighthouse could not measure and keeps the ones it could",
+            "duration": 0.824333999999908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a score that was not measured is null with a reason, never filled in"
+            ],
+            "fullName": "a score that was not measured is null with a reason, never filled in a score of 0 stays 0",
+            "status": "passed",
+            "title": "a score of 0 stays 0",
+            "duration": 0.4259089999995922,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a score that was not measured is null with a reason, never filled in"
+            ],
+            "fullName": "a score that was not measured is null with a reason, never filled in nothing measured is an unbilled failure that counts against us",
+            "status": "passed",
+            "title": "nothing measured is an unbilled failure that counts against us",
+            "duration": 1.104073000000426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a score that was not measured is null with a reason, never filled in"
+            ],
+            "fullName": "a score that was not measured is null with a reason, never filled in Lighthouse's own fault is an unbilled failure that counts against us",
+            "status": "passed",
+            "title": "Lighthouse's own fault is an unbilled failure that counts against us",
+            "duration": 0.5143580000003567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page FAILED_DOCUMENT_REQUEST",
+            "status": "passed",
+            "title": "FAILED_DOCUMENT_REQUEST",
+            "duration": 6.955367999999908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page ERRORED_DOCUMENT_REQUEST",
+            "status": "passed",
+            "title": "ERRORED_DOCUMENT_REQUEST",
+            "duration": 10.038943000000472,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page DNS_FAILURE",
+            "status": "passed",
+            "title": "DNS_FAILURE",
+            "duration": 1.0242859999998473,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page NO_FCP",
+            "status": "passed",
+            "title": "NO_FCP",
+            "duration": 0.7954970000000685,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page NOT_HTML",
+            "status": "passed",
+            "title": "NOT_HTML",
+            "duration": 0.7882310000004509,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a call without a url",
+            "status": "passed",
+            "title": "a call without a url",
+            "duration": 4.72137500000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for an unknown strategy",
+            "status": "passed",
+            "title": "an unknown strategy",
+            "duration": 0.2932520000003933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a blocklisted site",
+            "status": "passed",
+            "title": "a blocklisted site",
+            "duration": 0.27109999999993306,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a private address",
+            "status": "passed",
+            "title": "a private address",
+            "duration": 0.34214199999951234,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a page robots.txt disallows",
+            "status": "passed",
+            "title": "a page robots.txt disallows",
+            "duration": 0.16662900000028458,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a site that blocks a plain visit",
+            "status": "passed",
+            "title": "a site that blocks a plain visit",
+            "duration": 0.12330800000017916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a first look answered with HTTP 404 text/html",
+            "status": "passed",
+            "title": "a first look answered with HTTP 404 text/html",
+            "duration": 0.22633899999982532,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a first look answered with HTTP 410 text/html; charset=utf-8",
+            "status": "passed",
+            "title": "a first look answered with HTTP 410 text/html; charset=utf-8",
+            "duration": 0.12408500000037748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a first look answered with HTTP 200 application/pdf",
+            "status": "passed",
+            "title": "a first look answered with HTTP 200 application/pdf",
+            "duration": 0.33065500000066095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a first look answered with HTTP 206 application/json",
+            "status": "passed",
+            "title": "a first look answered with HTTP 206 application/json",
+            "duration": 0.25644199999987904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a missing browser service",
+            "status": "passed",
+            "title": "a missing browser service",
+            "duration": 0.3916400000007343,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a call with too little time, naming the setting to change",
+            "status": "passed",
+            "title": "a call with too little time, naming the setting to change",
+            "duration": 0.793137999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a first look answered with HTTP 206 text/html is measured",
+            "status": "passed",
+            "title": "a first look answered with HTTP 206 text/html is measured",
+            "duration": 4.559057999999823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a first look answered with HTTP 200 application/xhtml+xml is measured",
+            "status": "passed",
+            "title": "a first look answered with HTTP 200 application/xhtml+xml is measured",
+            "duration": 0.3871870000002673,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a first look answered with HTTP 200  is measured",
+            "status": "passed",
+            "title": "a first look answered with HTTP 200  is measured",
+            "duration": 0.26610100000016246,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a first look answered with HTTP 416 text/plain is measured",
+            "status": "passed",
+            "title": "a first look answered with HTTP 416 text/plain is measured",
+            "duration": 0.3438350000005812,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a first look answered with HTTP 503 text/plain is measured",
+            "status": "passed",
+            "title": "a first look answered with HTTP 503 text/plain is measured",
+            "duration": 0.2687900000000809,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take fits the 50 seconds that POST /v1/do and x402 give it, with room to answer",
+            "status": "passed",
+            "title": "fits the 50 seconds that POST /v1/do and x402 give it, with room to answer",
+            "duration": 0.451043999999456,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take timeout_seconds 60, which the timeout message advises, does give a slow page longer",
+            "status": "passed",
+            "title": "timeout_seconds 60, which the timeout message advises, does give a slow page longer",
+            "duration": 4.605258999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take a shorter budget from the caller shortens the measurement",
+            "status": "passed",
+            "title": "a shorter budget from the caller shortens the measurement",
+            "duration": 0.4416449999998804,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take the least time it accepts is enough for a whole run",
+            "status": "passed",
+            "title": "the least time it accepts is enough for a whole run",
+            "duration": 0.35578500000065105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take a page still loading when the load wait ends gets no score and no charge",
+            "status": "passed",
+            "title": "a page still loading when the load wait ends gets no score and no charge",
+            "duration": 4.856891999999789,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take running out of time and an unreachable browser are unbilled and count against us",
+            "status": "passed",
+            "title": "running out of time and an unreachable browser are unbilled and count against us",
+            "duration": 0.7562180000004446,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the page does while it is measured"
+            ],
+            "fullName": "what the page does while it is measured every address goes through the private-address check; a redirect also through the blocklist and robots.txt",
+            "status": "passed",
+            "title": "every address goes through the private-address check; a redirect also through the blocklist and robots.txt",
+            "duration": 2.3425450000004275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the page does while it is measured"
+            ],
+            "fullName": "what the page does while it is measured a block status or a challenge page is the site's refusal, not a slow page",
+            "status": "passed",
+            "title": "a block status or a challenge page is the site's refusal, not a slow page",
+            "duration": 5.307913000000553,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798055455796,
+        "endTime": 1798055455872.3079,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "BROWSERLESS_LAUNCH_ARGS"
+            ],
+            "fullName": "BROWSERLESS_LAUNCH_ARGS contains the four flags required for Railway-hosted chromium to launch",
+            "status": "passed",
+            "title": "contains the four flags required for Railway-hosted chromium to launch",
+            "duration": 1.8036089999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "LAUNCH_QUERY_PARAM"
+            ],
+            "fullName": "LAUNCH_QUERY_PARAM is a base64-encoded JSON object with an `args` array equal to BROWSERLESS_LAUNCH_ARGS",
+            "status": "passed",
+            "title": "is a base64-encoded JSON object with an `args` array equal to BROWSERLESS_LAUNCH_ARGS",
+            "duration": 0.40242000000000644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "LAUNCH_QUERY_PARAM"
+            ],
+            "fullName": "LAUNCH_QUERY_PARAM does not contain raw special characters that would need URL-encoding (the whole point of base64)",
+            "status": "passed",
+            "title": "does not contain raw special characters that would need URL-encoding (the whole point of base64)",
+            "duration": 0.2974750000000199,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBrowserlessRequestUrl"
+            ],
+            "fullName": "buildBrowserlessRequestUrl composes baseUrl + path + token + launch query in the canonical order",
+            "status": "passed",
+            "title": "composes baseUrl + path + token + launch query in the canonical order",
+            "duration": 0.17087200000003122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBrowserlessRequestUrl"
+            ],
+            "fullName": "buildBrowserlessRequestUrl URL-encodes tokens with reserved characters",
+            "status": "passed",
+            "title": "URL-encodes tokens with reserved characters",
+            "duration": 0.19451100000003407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBrowserlessRequestUrl"
+            ],
+            "fullName": "buildBrowserlessRequestUrl works against the public hosted Browserless URL shape (regression for the post-flip rollback path)",
+            "status": "passed",
+            "title": "works against the public hosted Browserless URL shape (regression for the post-flip rollback path)",
+            "duration": 0.09605099999998856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stripToken"
+            ],
+            "fullName": "stripToken redacts ?token=<value> when token is the first query param",
+            "status": "passed",
+            "title": "redacts ?token=<value> when token is the first query param",
+            "duration": 7.696878999999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stripToken"
+            ],
+            "fullName": "stripToken redacts &token=<value> when token is not the first query param",
+            "status": "passed",
+            "title": "redacts &token=<value> when token is not the first query param",
+            "duration": 0.19790399999999408,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stripToken"
+            ],
+            "fullName": "stripToken redacts URL-encoded tokens too (the encodeURIComponent path in buildBrowserlessRequestUrl)",
+            "status": "passed",
+            "title": "redacts URL-encoded tokens too (the encodeURIComponent path in buildBrowserlessRequestUrl)",
+            "duration": 0.5115839999999707,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stripToken"
+            ],
+            "fullName": "stripToken is a no-op on URLs with no token query param",
+            "status": "passed",
+            "title": "is a no-op on URLs with no token query param",
+            "duration": 0.14737000000002354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stripToken"
+            ],
+            "fullName": "stripToken redacts capitalised forms (Token=, TOKEN=) — exported helper must not silently miss case variants from upstream callers",
+            "status": "passed",
+            "title": "redacts capitalised forms (Token=, TOKEN=) — exported helper must not silently miss case variants from upstream callers",
+            "duration": 0.13819899999998597,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stripToken"
+            ],
+            "fullName": "stripToken preserves the launch payload so the base64 still decodes to the canonical Chrome flags (Phase 2 diagnostic contract)",
+            "status": "passed",
+            "title": "preserves the launch payload so the base64 still decodes to the canonical Chrome flags (Phase 2 diagnostic contract)",
+            "duration": 0.26317299999999477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBrowserlessSocketUrl"
+            ],
+            "fullName": "buildBrowserlessSocketUrl is one session with its own time limit, the same launch flags, and no private names",
+            "status": "passed",
+            "title": "is one session with its own time limit, the same launch flags, and no private names",
+            "duration": 0.9730099999999879,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBrowserlessSocketUrl"
+            ],
+            "fullName": "buildBrowserlessSocketUrl keeps the browser from private addresses, and only from those",
+            "status": "passed",
+            "title": "keeps the browser from private addresses, and only from those",
+            "duration": 35.91540900000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBrowserlessSocketUrl"
+            ],
+            "fullName": "buildBrowserlessSocketUrl goes over ws:// on the private network, and stripToken hides its token",
+            "status": "passed",
+            "title": "goes over ws:// on the private network, and stripToken hides its token",
+            "duration": 0.3402910000000361,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798055456307,
+        "endTime": 1798055456357.3403,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/lib/browserless-launch.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "honest identification"
+            ],
+            "fullName": "honest identification the plain fetch sends the Strale user agent",
+            "status": "passed",
+            "title": "the plain fetch sends the Strale user agent",
+            "duration": 62.186688000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "honest identification"
+            ],
+            "fullName": "honest identification the Browserless route sends the Strale user agent in its body",
+            "status": "passed",
+            "title": "the Browserless route sends the Strale user agent in its body",
+            "duration": 2.042790999999852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "honest identification"
+            ],
+            "fullName": "honest identification the user agent says what it is",
+            "status": "passed",
+            "title": "the user agent says what it is",
+            "duration": 0.47651599999994687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "robots.txt is honoured before the first request"
+            ],
+            "fullName": "robots.txt is honoured before the first request REGRESSION: a Disallow refuses without fetching the page on any route",
+            "status": "passed",
+            "title": "REGRESSION: a Disallow refuses without fetching the page on any route",
+            "duration": 6.711705999999822,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "robots.txt is honoured before the first request"
+            ],
+            "fullName": "robots.txt is honoured before the first request applies to the Browserless-only path too, before the preflight",
+            "status": "passed",
+            "title": "applies to the Browserless-only path too, before the preflight",
+            "duration": 7.5902810000000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "robots.txt is honoured before the first request"
+            ],
+            "fullName": "robots.txt is honoured before the first request an allowed path is fetched normally",
+            "status": "passed",
+            "title": "an allowed path is fetched normally",
+            "duration": 1.2299309999998513,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a block stops the chain (no other route is tried)"
+            ],
+            "fullName": "a block stops the chain (no other route is tried) REGRESSION: a plain-fetch HTTP 401 is refused and NOT sent to Browserless",
+            "status": "passed",
+            "title": "REGRESSION: a plain-fetch HTTP 401 is refused and NOT sent to Browserless",
+            "duration": 9.39966800000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a block stops the chain (no other route is tried)"
+            ],
+            "fullName": "a block stops the chain (no other route is tried) REGRESSION: a plain-fetch HTTP 403 is refused and NOT sent to Browserless",
+            "status": "passed",
+            "title": "REGRESSION: a plain-fetch HTTP 403 is refused and NOT sent to Browserless",
+            "duration": 0.6590269999999236,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a block stops the chain (no other route is tried)"
+            ],
+            "fullName": "a block stops the chain (no other route is tried) REGRESSION: a plain-fetch HTTP 407 is refused and NOT sent to Browserless",
+            "status": "passed",
+            "title": "REGRESSION: a plain-fetch HTTP 407 is refused and NOT sent to Browserless",
+            "duration": 0.7126819999998588,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a block stops the chain (no other route is tried)"
+            ],
+            "fullName": "a block stops the chain (no other route is tried) REGRESSION: a plain-fetch HTTP 429 is refused and NOT sent to Browserless",
+            "status": "passed",
+            "title": "REGRESSION: a plain-fetch HTTP 429 is refused and NOT sent to Browserless",
+            "duration": 0.7009700000000976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a block stops the chain (no other route is tried)"
+            ],
+            "fullName": "a block stops the chain (no other route is tried) REGRESSION: a challenge page served with 200 is refused, not handed to the real browser",
+            "status": "passed",
+            "title": "REGRESSION: a challenge page served with 200 is refused, not handed to the real browser",
+            "duration": 0.7099550000000363,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a block stops the chain (no other route is tried)"
+            ],
+            "fullName": "a block stops the chain (no other route is tried) REGRESSION: a challenge page served with a 5xx is refused too",
+            "status": "passed",
+            "title": "REGRESSION: a challenge page served with a 5xx is refused too",
+            "duration": 0.6501960000000508,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a block stops the chain (no other route is tried)"
+            ],
+            "fullName": "a block stops the chain (no other route is tried) a 400 is terminal (no other route), with the ordinary not-loaded wording",
+            "status": "passed",
+            "title": "a 400 is terminal (no other route), with the ordinary not-loaded wording",
+            "duration": 11.975108999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a block stops the chain (no other route is tried)"
+            ],
+            "fullName": "a block stops the chain (no other route is tried) REGRESSION: Browserless reporting the target's 403 in X-Response-Code is refused without a retry",
+            "status": "passed",
+            "title": "REGRESSION: Browserless reporting the target's 403 in X-Response-Code is refused without a retry",
+            "duration": 1.0897280000001501,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a block stops the chain (no other route is tried)"
+            ],
+            "fullName": "a block stops the chain (no other route is tried) Browserless reporting the target's 429 is refused too",
+            "status": "passed",
+            "title": "Browserless reporting the target's 429 is refused too",
+            "duration": 0.6155660000001717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a block stops the chain (no other route is tried)"
+            ],
+            "fullName": "a block stops the chain (no other route is tried) a challenge in the rendered page is refused",
+            "status": "passed",
+            "title": "a challenge in the rendered page is refused",
+            "duration": 3.262128000000075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "escalation that is NOT routing around a block still works"
+            ],
+            "fullName": "escalation that is NOT routing around a block still works a JavaScript shell (200, almost no text) is rendered by Browserless",
+            "status": "passed",
+            "title": "a JavaScript shell (200, almost no text) is rendered by Browserless",
+            "duration": 0.6030269999998836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "escalation that is NOT routing around a block still works"
+            ],
+            "fullName": "escalation that is NOT routing around a block still works a plain 5xx (not a challenge) falls through to Browserless",
+            "status": "passed",
+            "title": "a plain 5xx (not a challenge) falls through to Browserless",
+            "duration": 0.6174560000001748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "escalation that is NOT routing around a block still works"
+            ],
+            "fullName": "escalation that is NOT routing around a block still works Jina is never called on the way",
+            "status": "passed",
+            "title": "Jina is never called on the way",
+            "duration": 0.49114699999995537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "escalation that is NOT routing around a block still works"
+            ],
+            "fullName": "escalation that is NOT routing around a block still works an X-Response-Code of 200 is an ordinary render",
+            "status": "passed",
+            "title": "an X-Response-Code of 200 is an ordinary render",
+            "duration": 0.5335709999999381,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site block is a refusal to every health consumer"
+            ],
+            "fullName": "a site block is a refusal to every health consumer breaker, trust surfaces, taxonomy and floor all exempt it",
+            "status": "passed",
+            "title": "breaker, trust surfaces, taxonomy and floor all exempt it",
+            "duration": 0.7157810000001064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site block is a refusal to every health consumer"
+            ],
+            "fullName": "a site block is a refusal to every health consumer still recognised when an executor wraps the message in its own sentence",
+            "status": "passed",
+            "title": "still recognised when an executor wraps the message in its own sentence",
+            "duration": 0.23321600000008402,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site block is a refusal to every health consumer"
+            ],
+            "fullName": "a site block is a refusal to every health consumer NEGATIVE CONTROL: a genuine upstream failure still counts",
+            "status": "passed",
+            "title": "NEGATIVE CONTROL: a genuine upstream failure still counts",
+            "duration": 1.1279159999999138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "redirects are held to the final URL's robots.txt"
+            ],
+            "fullName": "redirects are held to the final URL's robots.txt REGRESSION: an allowed URL that redirects to a disallowed one is refused",
+            "status": "passed",
+            "title": "REGRESSION: an allowed URL that redirects to a disallowed one is refused",
+            "duration": 12.807285000000093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "redirects are held to the final URL's robots.txt"
+            ],
+            "fullName": "redirects are held to the final URL's robots.txt a redirect to an allowed URL is fine",
+            "status": "passed",
+            "title": "a redirect to an allowed URL is fine",
+            "duration": 0.6439490000000205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "redirects are held to the final URL's robots.txt"
+            ],
+            "fullName": "redirects are held to the final URL's robots.txt REGRESSION: Browserless landing on a disallowed URL (X-Response-URL) is refused",
+            "status": "passed",
+            "title": "REGRESSION: Browserless landing on a disallowed URL (X-Response-URL) is refused",
+            "duration": 0.7295560000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a non-block 4xx is terminal but stays an ordinary failure"
+            ],
+            "fullName": "a non-block 4xx is terminal but stays an ordinary failure a 400 is not a site-access refusal",
+            "status": "passed",
+            "title": "a 400 is not a site-access refusal",
+            "duration": 11.313846999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a block on a source STRALE chose is a capability fault, not a refusal"
+            ],
+            "fullName": "a block on a source STRALE chose is a capability fault, not a refusal REGRESSION: source: \"strale\" turns the block into SourceBlockedError, which counts",
+            "status": "passed",
+            "title": "REGRESSION: source: \"strale\" turns the block into SourceBlockedError, which counts",
+            "duration": 0.7807729999999538,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a block on a source STRALE chose is a capability fault, not a refusal"
+            ],
+            "fullName": "a block on a source STRALE chose is a capability fault, not a refusal the trust surfaces label it upstream, not a Strale defect",
+            "status": "passed",
+            "title": "the trust surfaces label it upstream, not a Strale defect",
+            "duration": 0.5589730000001509,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a block on a source STRALE chose is a capability fault, not a refusal"
+            ],
+            "fullName": "a block on a source STRALE chose is a capability fault, not a refusal a robots.txt disallow on a Strale-chosen source counts too",
+            "status": "passed",
+            "title": "a robots.txt disallow on a Strale-chosen source counts too",
+            "duration": 0.4692019999999957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a block on a source STRALE chose is a capability fault, not a refusal"
+            ],
+            "fullName": "a block on a source STRALE chose is a capability fault, not a refusal fetchCompanyPage (registries) is always a Strale-chosen source",
+            "status": "passed",
+            "title": "fetchCompanyPage (registries) is always a Strale-chosen source",
+            "duration": 0.7903479999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first REGRESSION: a challenge served to the plain look stops skipFallback before Browserless",
+            "status": "passed",
+            "title": "REGRESSION: a challenge served to the plain look stops skipFallback before Browserless",
+            "duration": 8.650683000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first REGRESSION: a non-default waitUntil (no tier 1) gets the same plain look",
+            "status": "passed",
+            "title": "REGRESSION: a non-default waitUntil (no tier 1) gets the same plain look",
+            "duration": 0.5598219999999401,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first a challenge served with a 503 is refused too",
+            "status": "passed",
+            "title": "a challenge served with a 503 is refused too",
+            "duration": 0.3943460000000414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first a redirect robots.txt disallows is refused",
+            "status": "passed",
+            "title": "a redirect robots.txt disallows is refused",
+            "duration": 0.36068999999997686,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first an ordinary page passes, and so does a plain 5xx (the render may still work)",
+            "status": "passed",
+            "title": "an ordinary page passes, and so does a plain 5xx (the render may still work)",
+            "duration": 1.8921069999998963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first a transport failure is left to the rendered route (timeout, DNS, TLS, parser, dual-stack, a long chain)",
+            "status": "passed",
+            "title": "a transport failure is left to the rendered route (timeout, DNS, TLS, parser, dual-stack, a long chain)",
+            "duration": 11.90498199999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first REGRESSION: a connection-time SSRF refusal is passed on as itself, not swallowed or left as 'fetch failed'",
+            "status": "passed",
+            "title": "REGRESSION: a connection-time SSRF refusal is passed on as itself, not swallowed or left as 'fetch failed'",
+            "duration": 0.3354580000000169,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first REGRESSION: a refusal is decided on its code, not on words in the caller's URL",
+            "status": "passed",
+            "title": "REGRESSION: a refusal is decided on its code, not on words in the caller's URL",
+            "duration": 0.32958000000007814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first REGRESSION: a non-block 4xx is the target's final answer, as in tier 1 (no render)",
+            "status": "passed",
+            "title": "REGRESSION: a non-block 4xx is the target's final answer, as in tier 1 (no render)",
+            "duration": 4.554923999999801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first a 416, which a ranged GET can draw by itself, still renders on the fetchPage route",
+            "status": "passed",
+            "title": "a 416, which a ranged GET can draw by itself, still renders on the fetchPage route",
+            "duration": 0.8233050000001185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first the preflight itself refuses only blocks and challenges; a 404 is the caller's to judge",
+            "status": "passed",
+            "title": "the preflight itself refuses only blocks and challenges; a 404 is the caller's to judge",
+            "duration": 0.27936399999998685,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first follows a redirect chain as long as Chrome would (20 hops)",
+            "status": "passed",
+            "title": "follows a redirect chain as long as Chrome would (20 hops)",
+            "duration": 0.2737369999999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first a cached render is served without a new preflight",
+            "status": "passed",
+            "title": "a cached render is served without a new preflight",
+            "duration": 0.502636000000166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first a page that ignores Range is read only to the cap",
+            "status": "passed",
+            "title": "a page that ignores Range is read only to the cap",
+            "duration": 0.8999269999999342,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a rendered route with no plain tier looks at the site plainly first"
+            ],
+            "fullName": "a rendered route with no plain tier looks at the site plainly first a block's body is released before the refusal",
+            "status": "passed",
+            "title": "a block's body is released before the refusal",
+            "duration": 0.34339300000010553,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a Browserless redirect is held to the blocklist"
+            ],
+            "fullName": "a Browserless redirect is held to the blocklist REGRESSION: landing on a blocklisted host (X-Response-URL) is refused",
+            "status": "passed",
+            "title": "REGRESSION: landing on a blocklisted host (X-Response-URL) is refused",
+            "duration": 0.4374440000001414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a Browserless redirect is held to the blocklist"
+            ],
+            "fullName": "a Browserless redirect is held to the blocklist an ordinary final URL passes",
+            "status": "passed",
+            "title": "an ordinary final URL passes",
+            "duration": 0.23353400000019064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tier 1 never hands Strale's own refusals to Chrome"
+            ],
+            "fullName": "tier 1 never hands Strale's own refusals to Chrome REGRESSION: a blocklisted host on a redirect hop is refused, and Chrome is not asked",
+            "status": "passed",
+            "title": "REGRESSION: a blocklisted host on a redirect hop is refused, and Chrome is not asked",
+            "duration": 0.51122700000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tier 1 never hands Strale's own refusals to Chrome"
+            ],
+            "fullName": "tier 1 never hands Strale's own refusals to Chrome REGRESSION: a connection-time SSRF block is refused as itself, and Chrome is not asked",
+            "status": "passed",
+            "title": "REGRESSION: a connection-time SSRF block is refused as itself, and Chrome is not asked",
+            "duration": 0.37499800000000505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tier 1 never hands Strale's own refusals to Chrome"
+            ],
+            "fullName": "tier 1 never hands Strale's own refusals to Chrome REGRESSION: a name that does not resolve is reported, not rendered (undici's message is only 'fetch failed')",
+            "status": "passed",
+            "title": "REGRESSION: a name that does not resolve is reported, not rendered (undici's message is only 'fetch failed')",
+            "duration": 0.5094940000001316,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tier 1 never hands Strale's own refusals to Chrome"
+            ],
+            "fullName": "tier 1 never hands Strale's own refusals to Chrome REGRESSION: after a tier-1 transport failure, a challenge seen by the plain look stops the call",
+            "status": "passed",
+            "title": "REGRESSION: after a tier-1 transport failure, a challenge seen by the plain look stops the call",
+            "duration": 8.263539000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tier 1 never hands Strale's own refusals to Chrome"
+            ],
+            "fullName": "tier 1 never hands Strale's own refusals to Chrome a tier-1 timeout still reaches Chrome once the plain look also fails in transport",
+            "status": "passed",
+            "title": "a tier-1 timeout still reaches Chrome once the plain look also fails in transport",
+            "duration": 0.8083480000000236,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tier 1 never hands Strale's own refusals to Chrome"
+            ],
+            "fullName": "tier 1 never hands Strale's own refusals to Chrome REGRESSION: a body that breaks off mid-read ('terminated': a reset, a bad encoding) still renders, after a plain look",
+            "status": "passed",
+            "title": "REGRESSION: a body that breaks off mid-read ('terminated': a reset, a bad encoding) still renders, after a plain look",
+            "duration": 5.700027999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tier 1 never hands Strale's own refusals to Chrome"
+            ],
+            "fullName": "tier 1 never hands Strale's own refusals to Chrome a refused connection is reported, not rendered",
+            "status": "passed",
+            "title": "a refused connection is reported, not rendered",
+            "duration": 0.5898529999999482,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tier 1 never hands Strale's own refusals to Chrome"
+            ],
+            "fullName": "tier 1 never hands Strale's own refusals to Chrome a redirect to an invalid URL ends the call with a readable sentence",
+            "status": "passed",
+            "title": "a redirect to an invalid URL ends the call with a readable sentence",
+            "duration": 0.3877270000000408,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tier 1 never hands Strale's own refusals to Chrome"
+            ],
+            "fullName": "tier 1 never hands Strale's own refusals to Chrome a page tier 1 saw (a JavaScript shell) is rendered without a second plain look",
+            "status": "passed",
+            "title": "a page tier 1 saw (a JavaScript shell) is rendered without a second plain look",
+            "duration": 0.6030700000001161,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798055457673,
+        "endTime": 1798055457882.603,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/web-provider-access.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "one measurement"
+            ],
+            "fullName": "one measurement returns the worker's report; the child gets a capped heap and nothing of our settings",
+            "status": "passed",
+            "title": "returns the worker's report; the child gets a capped heap and nothing of our settings",
+            "duration": 150.89139999999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one measurement"
+            ],
+            "fullName": "one measurement a run past its deadline is killed and fails as a timeout, not retried",
+            "status": "passed",
+            "title": "a run past its deadline is killed and fails as a timeout, not retried",
+            "duration": 227.05986699999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one measurement"
+            ],
+            "fullName": "one measurement is not started without the time for a whole run, about 35 seconds",
+            "status": "passed",
+            "title": "is not started without the time for a whole run, about 35 seconds",
+            "duration": 9.143135000000257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one measurement"
+            ],
+            "fullName": "one measurement a worker that dies or loses the browser fails plainly",
+            "status": "passed",
+            "title": "a worker that dies or loses the browser fails plainly",
+            "duration": 297.363558,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one measurement"
+            ],
+            "fullName": "one measurement a browser that cannot be reached is retryable, and its token stays out of the error and the log",
+            "status": "passed",
+            "title": "a browser that cannot be reached is retryable, and its token stays out of the error and the log",
+            "duration": 135.01505799999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "addresses the page asks for"
+            ],
+            "fullName": "addresses the page asks for a refused redirect ends the measurement with that refusal",
+            "status": "passed",
+            "title": "a refused redirect ends the measurement with that refusal",
+            "duration": 271.2835990000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "addresses the page asks for"
+            ],
+            "fullName": "addresses the page asks for a refused part of the page is only left out",
+            "status": "passed",
+            "title": "a refused part of the page is only left out",
+            "duration": 602.4368329999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "addresses the page asks for"
+            ],
+            "fullName": "addresses the page asks for a site block ends the measurement",
+            "status": "passed",
+            "title": "a site block ends the measurement",
+            "duration": 129.42538100000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the queue"
+            ],
+            "fullName": "the queue three calls at once from one customer all run at once",
+            "status": "passed",
+            "title": "three calls at once from one customer all run at once",
+            "duration": 3272.958915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the queue"
+            ],
+            "fullName": "the queue a large batch from one customer leaves a place for another",
+            "status": "passed",
+            "title": "a large batch from one customer leaves a place for another",
+            "duration": 6386.611525999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the queue"
+            ],
+            "fullName": "the queue a call that can no longer have a whole run is refused straight away, unbilled, and never run late",
+            "status": "passed",
+            "title": "a call that can no longer have a whole run is refused straight away, unbilled, and never run late",
+            "duration": 2621.490800999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the queue"
+            ],
+            "fullName": "the queue a page gets the same load wait whether its call waited or not",
+            "status": "passed",
+            "title": "a page gets the same load wait whether its call waited or not",
+            "duration": 1878.43592,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798055454248,
+        "endTime": 1798055470231.436,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/engine.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the requests of one page"
+            ],
+            "fullName": "the requests of one page asks about each host once and about every navigation",
+            "status": "passed",
+            "title": "asks about each host once and about every navigation",
+            "duration": 7.454073000000051,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the requests of one page"
+            ],
+            "fullName": "the requests of one page stops at a number of hosts, but the ones it knows keep loading",
+            "status": "passed",
+            "title": "stops at a number of hosts, but the ones it knows keep loading",
+            "duration": 28.762562000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the requests of one page"
+            ],
+            "fullName": "the requests of one page stops at a number of navigations",
+            "status": "passed",
+            "title": "stops at a number of navigations",
+            "duration": 0.5059109999999691,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the requests of one page"
+            ],
+            "fullName": "the requests of one page refuses an overlong address without asking, but not a data: image",
+            "status": "passed",
+            "title": "refuses an overlong address without asking, but not a data: image",
+            "duration": 0.44763399999999365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798055458189,
+        "endTime": 1798055458226.4478,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/guard.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "measures a page as ourselves and keeps it to the addresses it may reach",
+            "status": "passed",
+            "title": "measures a page as ourselves and keeps it to the addresses it may reach",
+            "duration": 16222.095207999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "says so when the page was still loading as its wait ended",
+            "status": "passed",
+            "title": "says so when the page was still loading as its wait ended",
+            "duration": 9660.940266999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798055454241,
+        "endTime": 1798055480123.9402,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/worker.test.ts"
+      }
+    ]
+  }
+}
