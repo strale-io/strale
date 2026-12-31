@@ -21,6 +21,7 @@ import { BUNDLES_WITHOUT_RECORD_GATE, SOLUTIONS } from "../db/solution-catalogue
 import { COMPANY_RECORD_FIELD, NO_COMPANY_RECORD, buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 
 const held = vi.hoisted(() => ({ db: null as unknown }));
+const CLAIM = vi.hoisted(() => "44444444-4444-4444-4444-444444444444");
 vi.mock("../db/index.js", () => ({ getDb: () => held.db }));
 vi.mock("../capabilities/guarded-executor.js", async (original) => ({
   ...(await original<Record<string, unknown>>()),
@@ -33,7 +34,7 @@ vi.mock("../lib/x402-gateway.js", async (original) => ({
 }));
 vi.mock("../lib/x402-payment-claims.js", async (original) => ({
   ...(await original<Record<string, unknown>>()),
-  claimX402Payment: async () => "44444444-4444-4444-4444-444444444444",
+  claimX402Payment: async () => CLAIM,
   findCachedX402Response: async () => null,
   beginX402Execution: async () => undefined,
   releaseX402Claim: async () => undefined,
@@ -118,6 +119,8 @@ let register: (slug: string, input: Answer) => Answer | Promise<Answer> = down;
 const checked = (): Answer => ({ checked: true });
 let owners: (input: Answer) => Answer | Promise<Answer> = checked;
 let ran: string[] = [];
+/** The name each check was given to look for, by step, in the order they ran. */
+let lookedFor: Array<[slug: string, name: unknown]> = [];
 const noNetwork = async (..._request: unknown[]): Promise<Response> => {
   throw new Error("no network in this test");
 };
@@ -141,8 +144,9 @@ beforeAll(async () => {
   for (const slug of new Set(SEEDED.flatMap((b) => b.steps.map((s) => s.capabilitySlug)))) {
     registerCapability(slug, async (input) => {
       ran.push(slug);
+      if (!isRegister(slug) && ("name" in input || "company_name" in input)) lookedFor.push([slug, input.name ?? input.company_name]);
       const output = isRegister(slug) ? await register(slug, input) : slug === "beneficial-ownership-lookup" ? await owners(input) : checked();
-      return { output, provenance: { source: "test", fetched_at: new Date().toISOString() } };
+      return { output, provenance: { source: "test", fetched_at: new Date().toISOString(), ...(isRegister(slug) && { attribution: "Source: Example Register" }) } };
     });
     await pg.query(
       `INSERT INTO capabilities (slug, name, description, category, input_schema, output_schema, price_cents, is_active, visible,
@@ -177,6 +181,7 @@ beforeAll(async () => {
 beforeEach(() => {
   __resetX402CacheForTests();
   ran = [];
+  lookedFor = [];
   network.mockReset().mockImplementation(noNetwork);
   register = down;
   owners = checked;
@@ -454,6 +459,17 @@ describe("a company check with a company record", { timeout: 300_000 }, () => {
     expect(wrong).toEqual([]);
   });
 
+  it("stops, uncharged, in them too when the number came as a JSON number", async () => {
+    register = withoutName(null);
+    const wrong: string[] = [];
+    for (const [slug, , , more] of TYPED) {
+      ran = [];
+      const { wallet, x402 } = await sell(bundle(slug), { ...VARIANTS[1][1](bundle(slug)), ...more, company_name: 1234567 });
+      if (wallet.spent || x402.settled || ran.includes("sanctions-check")) wrong.push(`${slug}: wallet ${wallet.spent}, x402 settled ${x402.settled}, ran ${ran.join(" ")}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
   it("goes on in them, at full price, when the buyer typed a name, also one with digits", async () => {
     register = withoutName(null);
     for (const [slug, , name, more] of TYPED) {
@@ -474,6 +490,85 @@ describe("a company check with a company record", { timeout: 300_000 }, () => {
       const { wallet, x402 } = await sell(b, { ...VARIANTS[1][1](b), ...more, company_name: number });
       expect(wallet, slug).toMatchObject({ spent: b.priceCents });
       expect(x402, slug).toMatchObject({ http: 200, settled: 1 });
+    }
+  });
+
+  it.each<[string, (number: string) => string]>([
+    ["another company's name", () => "Wrong Company AB"],
+    ["a register number", (number) => number],
+  ])("looks for the company that the register named, when the buyer typed %s", async (_label, typedFor) => {
+    const wrong: string[] = [];
+    for (const b of BUNDLES) {
+      const first = firstStep(b).capabilitySlug;
+      const named = "Registered Example SA";
+      // The people have a name of their own, so without them only the company is looked for.
+      register = () => ({ [COMPANY_RECORD_FIELD[first]]: "1", company_name: named, directors: [], legal_representatives: [] });
+      const [, number = "1", , more] = TYPED.find(([slug]) => slug === b.slug) ?? [];
+      const { contact_name: _person, ...inputs } = VARIANTS[1][1](b);
+      lookedFor = [];
+      const { wallet, x402 } = await sell(b, { ...inputs, ...more, ...("company_name" in schemaOf(b).properties && { company_name: typedFor(number) }) });
+      if (!lookedFor.some(([slug]) => slug === "sanctions-check") || wallet.spent !== b.priceCents || x402.settled !== 1) wrong.push(`${b.slug}: not screened, or not sold`);
+      for (const [slug, name] of lookedFor) if (name !== named) wrong.push(`${b.slug}: ${slug} looked for ${name}`);
+    }
+    expect([...new Set(wrong)]).toEqual([]);
+  });
+
+  const MISMATCH = "company_name_mismatch";
+  const recordOf = (b: Bundle, steps: unknown) => (steps as Record<string, Record<string, unknown>>)[firstStep(b).capabilitySlug];
+
+  it("says so on both rails, and in the stored run, when the typed name is not the register's, in the two bundles that ask for both", async () => {
+    const named = "REGISTERED EXAMPLE LTD";
+    register = (slug) => ({ ...FULL, [COMPANY_RECORD_FIELD[slug]]: "1", company_name: named });
+    const told: string[] = [];
+    for (const b of BUNDLES) {
+      const [, , , more] = TYPED.find(([slug]) => slug === b.slug) ?? [];
+      const { wallet, x402 } = await sell(b, { ...VARIANTS[1][1](b), ...more, ...("company_name" in schemaOf(b).properties && { company_name: "Wrong Company Ltd" }) });
+      expect(wallet, b.slug).toMatchObject({ spent: b.priceCents });
+      expect(x402, b.slug).toMatchObject({ http: 200, settled: 1 });
+      const said = recordOf(b, wallet.result.steps)[MISMATCH];
+      expect(recordOf(b, x402.body.steps)[MISMATCH], b.slug).toEqual(said);
+      if (!said) continue;
+      told.push(b.slug);
+      expect(said).toEqual({ typed_name: "Wrong Company Ltd", register_name: named, note: expect.stringContaining(`use "${named}", not "Wrong Company Ltd"`) });
+      // The record and the notice its source asks for are still there, and nothing counts as failed.
+      const notices = [{ tool: firstStep(b).capabilitySlug, attribution: "Source: Example Register" }];
+      expect(wallet.result).toMatchObject({ provenance: { attributions: notices } });
+      expect(x402.body).toMatchObject({ _meta: { provenance: { attributions: notices } } });
+      expect(recordOf(b, wallet.result.steps)).toMatchObject({ company_name: named });
+      expect(wallet.result).toMatchObject({ status: "completed" });
+      const { rows } = await pg.query<{ output: unknown }>(`SELECT output FROM transactions WHERE solution_slug = $1 AND user_id IS NOT NULL ORDER BY created_at DESC LIMIT 1`, [b.slug]);
+      expect(recordOf(b, rows[0].output)[MISMATCH]).toEqual(said);
+    }
+    expect(told.sort()).toEqual(["enhanced-due-diligence", "vendor-onboard"]);
+  });
+
+  it("stores and sells the run when a long typed name is cut at an emoji", async () => {
+    register = (slug) => ({ ...FULL, [COMPANY_RECORD_FIELD[slug]]: "1", company_name: "REGISTERED EXAMPLE LTD" });
+    for (const slug of ["enhanced-due-diligence", "vendor-onboard"]) {
+      const b = bundle(slug);
+      // The row that the real claim of a payment leaves for the finished run.
+      await pg.query(`DELETE FROM transactions WHERE id = $1`, [CLAIM]);
+      await pg.query(`INSERT INTO transactions (id, solution_slug, status, input, price_cents, payment_method) VALUES ($1, $2, 'executing', '{}', 0, 'x402')`, [CLAIM, slug]);
+      const { wallet, x402 } = await sell(b, { ...VARIANTS[1][1](b), company_name: `${"x".repeat(299)}😀${"y".repeat(50)}` });
+      const said = expect.objectContaining({ typed_name: `${"x".repeat(299)}…` });
+      expect(wallet, slug).toMatchObject({ http: 200, spent: b.priceCents });
+      expect(x402, slug).toMatchObject({ http: 200, settled: 1 });
+      expect(recordOf(b, wallet.result.steps)[MISMATCH]).toEqual(said);
+      expect(recordOf(b, x402.body.steps)[MISMATCH]).toEqual(said);
+      const { rows } = await pg.query<{ output: unknown; payment_method: string }>(
+        `SELECT output, payment_method FROM transactions WHERE solution_slug = $1 AND status = 'completed' AND output::text LIKE '%xxx…%' ORDER BY payment_method`, [slug]);
+      expect(rows.map((row) => row.payment_method), slug).toEqual(["wallet", "x402"]);
+      for (const { output } of rows) expect(JSON.stringify(output)).toContain(`"typed_name":"${"x".repeat(299)}…"`);
+    }
+  });
+
+  it("says nothing when the typed name is the register's in another spelling", async () => {
+    register = (slug) => ({ ...FULL, [COMPANY_RECORD_FIELD[slug]]: "1", company_name: "REGISTERED EXAMPLE LTD" });
+    for (const slug of ["enhanced-due-diligence", "vendor-onboard"]) {
+      const b = bundle(slug);
+      const { wallet, x402 } = await sell(b, { ...VARIANTS[1][1](b), company_name: "Registered Example Limited" });
+      expect(recordOf(b, wallet.result.steps), slug).not.toHaveProperty(MISMATCH);
+      expect(recordOf(b, x402.body.steps), slug).not.toHaveProperty(MISMATCH);
     }
   });
 
@@ -532,10 +627,42 @@ describe("enhanced-due-diligence, where the company number is optional", { timeo
   ])("runs on %s, costs its price, and says that no company record was looked up", async (_label, inputs) => {
     const { wallet, x402 } = await sell(dueDiligence, inputs);
     expect([...ran].sort()).toEqual([...others, ...others].sort());
+    expect([...lookedFor].sort()).toEqual([...others, ...others].sort().map((slug) => [slug, named.company_name]));
     const steps = { "uk-company-data": { skipped: true, reason: NO_NUMBER }, "sanctions-check": { checked: true } };
     expect(wallet).toMatchObject({ http: 200, spent: dueDiligence.priceCents, result: { status: "completed", steps } });
     expect(wallet.result).not.toHaveProperty("gated");
     expect(x402).toMatchObject({ http: 200, settled: 1, body: { steps } });
+  });
+
+  it.each<[string, unknown]>([
+    ["a UK company number", "01234567"],
+    ["a UK company number as a JSON number", 1234567],
+    ["a blank text", " "],
+    ["a list", ["Example Ltd"]],
+    ["an object", { name: "Example Ltd" }],
+    ["true", true],
+  ])("stops without a number when the name is %s, runs nothing, costs nothing and says why", async (_label, company_name) => {
+    const why = "We could not read a company name in `company_name`, so no check was run. " +
+      "Send the company's name there as text; a UK company number goes in `company_number`.";
+    const { wallet, x402 } = await sell(dueDiligence, { ...named, company_name });
+    expect(ran).toEqual([]);
+    const notRun = (end: string) => Object.fromEntries(others.map((slug) => [slug, { skipped: true, reason: `Not run — ${why} ${end}` }]));
+    expect(wallet).toMatchObject({
+      spent: 0,
+      result: { price_cents: 0, steps: notRun("You were not charged."), gated: { reason: `${why} You were not charged.`, charged: false } },
+    });
+    expect(x402).toMatchObject({
+      http: 502, settled: 0,
+      body: { error: `Solution could not run: ${why} No payment was taken.`, failure_class: "gate_tripped", steps: notRun("No payment was taken."), details: { retryable: false } },
+    });
+    // The usual line says that the other checks used the name, which they did not.
+    for (const steps of [wallet.result.steps, x402.body.steps]) expect(JSON.stringify(steps)).not.toContain("The other checks used");
+  });
+
+  it("goes on without a number for a company whose name opens with one", async () => {
+    const { wallet, x402 } = await sell(dueDiligence, { company_name: "1234567 Ontario Inc.", country_code: "CA" });
+    expect(wallet).toMatchObject({ spent: dueDiligence.priceCents, result: { status: "completed" } });
+    expect(x402.settled).toBe(1);
   });
 
   it.each([

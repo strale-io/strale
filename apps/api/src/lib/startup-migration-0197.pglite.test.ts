@@ -140,11 +140,13 @@ describe("block 0197: what it covers", () => {
     expect(BLOCK_RUN_POLICY.runMigration0197_pauseSwedishBundles?.policy).toBe("once");
   });
 
-  it("names exactly the bundles that start with the lookup and take the company name from it", () => {
+  it("names exactly the bundles that start with the lookup and have the company name from it only", () => {
     const all = [...SOLUTIONS, ...buildAllKybSolutions()];
     const dependent = all
       .filter((s) => s.steps[0]?.capabilitySlug === "swedish-company-data")
       .filter((s) => s.steps.some((st) => st.capabilitySlug === "sanctions-check" && Object.values(st.inputMap).some((v) => v.startsWith("$steps[0]"))))
+      // vendor-onboard asks the buyer for the name too, and falls back on it.
+      .filter((s) => !("company_name" in (s.inputSchema as { properties: object }).properties))
       .map((s) => s.slug);
     expect([...SWEDISH_BUNDLES_0197].sort()).toEqual(dependent.sort());
     expect([...SWEDISH_BUNDLES_0197]).toEqual(PAUSED);

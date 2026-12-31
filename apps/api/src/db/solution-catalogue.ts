@@ -1687,21 +1687,23 @@ export const SOLUTIONS: SolutionDef[] = [
         parallelGroup: 1,
         // The number of the company that the register step found, so that both
         // answers are about the same company. Without one, the name is looked up.
-        inputMap: { company_name: "$input.company_name", jurisdiction: "$input.country_code", company_number: "$steps[0].company_number" },
+        // The name of all three checks is the register's; the typed one is used
+        // when the register was not asked (the executor's $input fallback).
+        inputMap: { company_name: "$steps[0].company_name", jurisdiction: "$input.country_code", company_number: "$steps[0].company_number" },
       },
       {
         capabilitySlug: "sanctions-check",
         stepOrder: 3,
         canParallel: true,
         parallelGroup: 1,
-        inputMap: { name: "$input.company_name" },
+        inputMap: { name: "$steps[0].company_name" },
       },
       {
         capabilitySlug: "adverse-media-check",
         stepOrder: 4,
         canParallel: true,
         parallelGroup: 1,
-        inputMap: { name: "$input.company_name" },
+        inputMap: { name: "$steps[0].company_name" },
       },
     ],
   },
@@ -1966,7 +1968,8 @@ export const SOLUTIONS: SolutionDef[] = [
         stepOrder: 4,
         canParallel: true,
         parallelGroup: 1,
-        inputMap: { name: "$input.company_name" },
+        // The register's name; the typed one only when the register gave none.
+        inputMap: { name: "$steps[0].company_name" },
       },
       {
         capabilitySlug: "address-validate",

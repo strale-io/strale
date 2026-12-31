@@ -172,8 +172,8 @@ describe("the seeded bundles", () => {
       .map((s) => `${b.slug}: ${s.capabilitySlug}(${Object.entries(s.inputMap).map(([field, ref]) => `${field}=${ref}`).sort().join(", ")})`));
     expect(mixed.sort()).toEqual([
       "dependency-risk-check: license-compatibility-check(licenses=$steps[0].license.spdx_list, use_case=$input.use_case)",
-      // Keeps the company name, so it runs without a number too.
-      "enhanced-due-diligence: beneficial-ownership-lookup(company_name=$input.company_name, company_number=$steps[0].company_number, jurisdiction=$input.country_code)",
+      // The name falls back on the one the caller typed, so it runs without a number too.
+      "enhanced-due-diligence: beneficial-ownership-lookup(company_name=$steps[0].company_name, company_number=$steps[0].company_number, jurisdiction=$input.country_code)",
       "invoice-process: currency-convert(amount=$steps[0].total_amount, from=$steps[0].currency, to=$input.target_currency)",
       // One of the two files is enough for the audit.
       "repo-health-check: dependency-audit(package_json=$steps[0].package_json, requirements_txt=$steps[0].requirements_txt)",

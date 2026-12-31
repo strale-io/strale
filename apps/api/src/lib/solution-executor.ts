@@ -35,6 +35,7 @@ import {
   type StepBasis,
 } from "./execution-outcome.js";
 import { missingNameGate, registerGap } from "./register-gap.js";
+import { NAME_MISMATCH_FIELD, typedNameNote } from "./typed-name-note.js";
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
 import { bundleStepOutput } from "./bundle-step-fields.js";
@@ -695,6 +696,7 @@ export async function executeSolution(
   const basisOfSteps: Array<StepBasis | undefined> = new Array(steps.length).fill(undefined);
   const basis: Record<string, StepBasis> = {};
   const inputMaps = steps.map((step) => (step.inputMap ?? {}) as Record<string, string>);
+  const shape = steps.map((step, i) => ({ capabilitySlug: step.capabilitySlug, inputMap: inputMaps[i]! }));
   const hasSubject = takesSubject(inputMaps);
   warnUnsortedInputs(solutionId, inputMaps);
   /** What a step answered; null when it failed or did not run. */
@@ -1031,20 +1033,16 @@ export async function executeSolution(
     // and the caller is refunded upstream (routes/solution-execute.ts). Without
     // this, a bundle whose first step legitimately reports "there is nothing
     // here" ran and billed for every step behind it.
-    // First, a step that ran on nothing says so where its gate allows that.
-    for (const step of groupSteps) {
-      const reason = starved[stepIndex.get(step)!] && parseGateCondition(step.gateCondition)?.without_input;
-      if (reason) stepResults[step.capabilitySlug] = { skipped: true, reason };
-    }
     gated = evaluateGates(groupSteps.map((step) => ({
       capabilitySlug: step.capabilitySlug,
       gateCondition: step.gateCondition,
       output: (stepResults[step.capabilitySlug] ?? null) as Record<string, unknown> | null,
       hadNoInput: starved[stepIndex.get(step)!] !== undefined,
     }))) ?? missingNameGate({
-      steps: steps.map((step, i) => ({ capabilitySlug: step.capabilitySlug, inputMap: inputMaps[i]! })),
+      steps: shape,
       settled: groupSteps.map((step) => stepIndex.get(step)!),
       answerOf: (n) => answered(n, completedSteps),
+      notAsked: (n) => starved[n] !== undefined,
       valueOf: (ref) => resolveInputRef(ref, inputs, completedSteps, stepResults),
     }) ?? undefined;
     if (gated) {
@@ -1053,6 +1051,21 @@ export async function executeSolution(
       });
       markSkippedByGate(steps.map((s) => s.capabilitySlug), stepResults, gated.reason);
       break;
+    }
+    for (const step of groupSteps) {
+      const index = stepIndex.get(step)!;
+      // A step that ran on nothing says so where its gate allows that. Not in a
+      // run that stopped: the text says what the other checks went on with.
+      const reason = starved[index] && parseGateCondition(step.gateCondition)?.without_input;
+      if (reason) stepResults[step.capabilitySlug] = { skipped: true, reason };
+      // The register's name is not the one the caller typed: the record says so.
+      const answer = answered(index, completedSteps);
+      const mismatch = answer && typedNameNote({ steps: shape, step: index, answer, typed: inputs.company_name });
+      if (mismatch) {
+        const shown = { ...answer, [NAME_MISMATCH_FIELD]: mismatch };
+        provenanceOf.set(shown, provenanceOf.get(answer));
+        stepResults[step.capabilitySlug] = completedSteps[index] = shown;
+      }
     }
 
     // After first group completes, extract entity context for downstream propagation

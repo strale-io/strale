@@ -1,8 +1,8 @@
 /**
  * What the startup blocks leave behind is what gets sold. Block 0196 repairs
- * bundles that already exist, block 0198 writes the record gates, and block 0199
- * changes texts and step inputs of five bundles; they ship in one release or in
- * several. From the rows as production holds them before either,
+ * bundles that already exist, block 0198 writes the record gates, block 0199
+ * changes texts and step inputs of five bundles, and block 0214 the company name
+ * that two of them look for; they ship in one release or in several. From the rows as production holds them before either,
  * through the real planning of the runner, every way ends at the definitions: every
  * bundle with a company register is gated, and none is charged without a record.
  *
@@ -30,6 +30,7 @@ import {
   AGENT_DESCRIPTIONS_0199, DESCRIPTIONS_0199, GREEK_EXAMPLES_0199, LONG_DESCRIPTIONS_0199, NUMBER_FIELD_0199, OWNERS_INPUT_0199,
   REGISTER_INPUT_0199, runMigration0199_diligenceBundleRecords,
 } from "../startup-migrations/blocks/0199-diligence-bundle-records.js";
+import { STEP_INPUTS_0214, runMigration0214_bundleRegisterNameFirst } from "../startup-migrations/blocks/0214-bundle-register-name-first.js";
 import { BLOCKS } from "../lib/startup-migrations.js";
 
 const held = vi.hoisted(() => ({ db: null as unknown }));
@@ -79,9 +80,9 @@ const REPAIRED = new Map(BUNDLE_REPAIRS_0196.map((r) => [r.slug, r]));
 const OLD_VAT_TEXT = new Map(VAT_INPUT_TEXTS_0196.map((t) => [t.slug, t.from]));
 const COMPANY_CHECKS = CATALOGUE.filter((b) => b.steps.some((s) => isRegister(s.capabilitySlug)));
 const oldOf = (changes: ReadonlyArray<{ slug: string; from: string }>, slug: string) => changes.find((c) => c.slug === slug)?.from;
-/** The input map a step had before block 0199. */
+/** The input map a step had before blocks 0199 and 0214. */
 const oldInputMap = (bundle: string, step: string) =>
-  [REGISTER_INPUT_0199, OWNERS_INPUT_0199].find((c) => c.slug === bundle && c.capability === step)?.from;
+  [REGISTER_INPUT_0199, OWNERS_INPUT_0199, ...STEP_INPUTS_0214].find((c) => c.slug === bundle && c.capability === step)?.from;
 /** Every bundle that starts from a register, and every other one that block 0196 writes. */
 const SEEDED = [...COMPANY_CHECKS, ...CATALOGUE.filter((b) => REPAIRED.has(b.slug) && !COMPANY_CHECKS.includes(b))];
 
@@ -91,7 +92,7 @@ const stepsOf = (b: SolutionDef) =>
     input_map: s.inputMap, gate_condition: s.gateCondition ?? null,
   }));
 
-/** Production before the three blocks: old steps and texts where 0196 or 0199 changes them, and no gate on any register. */
+/** Production before the four blocks: old steps and texts where 0196, 0199 or 0214 changes them, and no gate on any register. */
 async function production(): Promise<PGlite> {
   const pg = await realSchemaDb();
   for (const slug of new Set(SEEDED.flatMap((b) => b.steps.map((s) => s.capabilitySlug)))) {
@@ -151,8 +152,11 @@ type Block = (typeof BLOCKS)[number];
 const release = (...blocks: Block[]) => BLOCKS.filter((b) => [runMigration0131_startupMigrationApplied, ...blocks].includes(b));
 const REPAIRS = release(runMigration0196_repairBundleInputs);
 const WITH_GATES = release(runMigration0196_repairBundleInputs, runMigration0198_companyRecordGate);
-const ALL = release(runMigration0196_repairBundleInputs, runMigration0198_companyRecordGate, runMigration0199_diligenceBundleRecords);
-const WITHOUT_REPAIRS = release(runMigration0198_companyRecordGate, runMigration0199_diligenceBundleRecords);
+const WITH_TEXTS = release(runMigration0196_repairBundleInputs, runMigration0198_companyRecordGate, runMigration0199_diligenceBundleRecords);
+const ALL = release(
+  runMigration0196_repairBundleInputs, runMigration0198_companyRecordGate, runMigration0199_diligenceBundleRecords, runMigration0214_bundleRegisterNameFirst,
+);
+const WITHOUT_REPAIRS = ALL.filter((b) => b !== runMigration0196_repairBundleInputs);
 
 /** One start of the API: plan, run and record each block as runStartupMigrations does. */
 async function boot(pg: PGlite, blocks: Block[]): Promise<Record<string, string>> {
@@ -178,7 +182,7 @@ async function liveSteps(pg: PGlite) {
   return bySlug;
 }
 
-/** The columns the three blocks write texts to. */
+/** The columns the blocks write texts to. */
 async function liveTexts(pg: PGlite) {
   const { rows } = await pg.query<{ slug: string }>(
     `SELECT slug, description, long_description, agent_description, input_schema, example_input, example_output FROM solutions`,
@@ -238,11 +242,11 @@ describe("company checks after the startup blocks", { timeout: 300_000 }, () => 
   afterEach(() => vi.unstubAllGlobals());
 
   it.each<[string, Block[][]]>([
-    ["one boot with all three blocks", [ALL]],
-    ["one boot per release: repairs, gates, then the diligence bundles", [REPAIRS, WITH_GATES, ALL]],
-    ["the same three, and a restart", [REPAIRS, WITH_GATES, ALL, ALL]],
-    ["a boot with the repairs, then one with the other two", [REPAIRS, ALL]],
-    ["a boot with the other two, then one with the repairs", [WITHOUT_REPAIRS, ALL]],
+    ["one boot with all four blocks", [ALL]],
+    ["one boot per release: repairs, gates, the diligence bundles, then the register's name", [REPAIRS, WITH_GATES, WITH_TEXTS, ALL]],
+    ["the same four, and a restart", [REPAIRS, WITH_GATES, WITH_TEXTS, ALL, ALL]],
+    ["a boot with the repairs, then one with the other three", [REPAIRS, ALL]],
+    ["a boot with the other three, then one with the repairs", [WITHOUT_REPAIRS, ALL]],
   ])("after %s every row is as defined, every company check is gated, and none is charged without a record", async (_l, boots) => {
     const pg = await production();
     const outcomes: Record<string, string> = {};
@@ -251,6 +255,7 @@ describe("company checks after the startup blocks", { timeout: 300_000 }, () => 
     }
     expect(outcomes.runMigration0196_repairBundleInputs).toContain(`${BUNDLE_REPAIRS_0196.length} bundle(s) repaired`);
     expect(outcomes.runMigration0199_diligenceBundleRecords).toContain("changed: ");
+    expect(outcomes.runMigration0214_bundleRegisterNameFirst).toBe(`changed: ${STEP_INPUTS_0214.map((s) => `${s.slug} ${s.capability}`).join(", ")}`);
     for (const outcome of Object.values(outcomes)) expect(outcome).not.toContain("left alone");
 
     const live = await liveSteps(pg);
