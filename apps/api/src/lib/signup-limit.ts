@@ -6,8 +6,9 @@
  *    not at all. A refusal, an exception, a crash or a lost connection before
  *    the commit gives the day back with nothing to clean up, and a second
  *    simultaneous sign-up waits on the row and then sees the first one's
- *    result. Counted per exact address under the key the endpoint has always
- *    used, so instances of the old and new version never allow one each.
+ *    result. Counted per exact address. The key is not the endpoint's old one
+ *    (`signup:`): that counted every request, so its rows do not say that an
+ *    account was created.
  *
  *  - TEN ATTEMPTS, whatever their outcome (`limitSignupAttempts`). A mistake
  *    must not cost the day's account, so attempts need a limit of their own.
@@ -41,7 +42,7 @@ const UNAVAILABLE_RETRY_SECONDS = 30;
 
 type Executor = { execute(query: SQL): PromiseLike<unknown> };
 
-const accountKey = (ipHash: string) => `signup:${ipHash}`;
+const accountKey = (ipHash: string) => `signup-account:${ipHash}`;
 
 /** This address has created its account for the day. */
 export class DailySignupUsedError extends Error {}

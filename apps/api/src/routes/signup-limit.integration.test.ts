@@ -86,7 +86,7 @@ describeMaybe("POST /v1/signup limits against a real database", () => {
   const accounts = async (...labels: string[]) =>
     Number((await client`SELECT count(*)::int AS n FROM users WHERE email = ANY(${labels.map(emailFor)})`)[0]!.n);
 
-  const dailyKey = (ip: string) => `signup:${hashIp(ip)}`;
+  const dailyKey = (ip: string) => `signup-account:${hashIp(ip)}`;
   const today = () => new Date(Math.floor(Date.now() / (DAY * 1000)) * DAY * 1000).toISOString();
   async function dailyCount(ip: string): Promise<number> {
     const rows = await client`
@@ -177,6 +177,16 @@ describeMaybe("POST /v1/signup limits against a real database", () => {
 
     await expectDailyRefusal(await signup(ip, { email: emailFor("walk-second") }));
     expect(await accounts("walk", "walk-second")).toBe(1);
+  });
+
+  it("does not take the old version's count of requests for an account", async () => {
+    // Before this limit `signup:<hash>` counted every request, refused ones too.
+    const ip = freshIp();
+    await madeAFreeCall(ip);
+    await client`INSERT INTO rate_limit_counters (bucket_key, window_start, count, updated_at)
+                 VALUES (${`signup:${hashIp(ip)}`}, ${today()}::timestamptz, 1, now())`;
+    expect((await signup(ip, { email: emailFor("deploy-day") })).status).toBe(201);
+    await expectDailyRefusal(await signup(ip, { email: emailFor("deploy-day-second") }));
   });
 
   it("tells an address that used its account today nothing about other emails", async () => {
