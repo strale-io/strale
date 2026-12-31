@@ -1,6 +1,6 @@
 Intent: make `fda-safety-search` find a firm's recalls however the firm's name is written, so that the tool can be listed. Its launch is approved; it is not on sale yet, and this change does not list it.
 
-It uses the name rules in `apps/api/src/capabilities/lib/openfda-phrase.ts` from #1292, which is on main, and lands after #1350. This note replaces what #1292's note says about this tool.
+It uses the name rules in `apps/api/src/capabilities/lib/openfda-phrase.ts` from #1292, which is on main. #1350 is on main since 2026-12-31. This note replaces what #1292's note says about this tool.
 
 ## What was wrong
 
@@ -64,7 +64,7 @@ openFDA matches exact phrases, so a firm's full legal name gave a convincing, ch
 
 ## Next
 
-1. #1350 merges first, then this.
+1. This merges. #1350, which had to come first, is on main.
 2. After the deploy, the boot sync (`apps/api/src/lib/manifest-text-sync.ts`) writes the new schema and limitations to the hidden row. It does not write the personal-data label, and an onboarding run in `backfill` mode is refused while the row says something else than the manifest. So startup block 0209 writes the label to the row, which was onboarded on 2026-09-06 with `false`.
 3. An onboarding run in `backfill` mode, with discover on: it writes the new known answer.
 4. The listing step is on the branch `claude/list-us-openfda-tools`.
