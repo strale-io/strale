@@ -38,10 +38,7 @@ output_schema:
     company_name: Example Company (invented)
     timespan: 7d
     articles_found: 1
-    sentiment_summary:
-      average_tone: 2.5
-      label: positive
-      articles_analyzed: 1
+    sentiment_summary: null
     articles:
       - title: Example Company (invented) opens a second warehouse
         url: https://news.example.com/second-warehouse
@@ -49,9 +46,7 @@ output_schema:
         language: English
         country: United Kingdom
         date: "2026-01-01T09:00:00Z"
-        tone:
-          score: 2.5
-          label: positive
+        tone: null
         image: null
   properties:
     company_name:
@@ -59,7 +54,7 @@ output_schema:
     articles_found:
       type: number
     sentiment_summary:
-      type: object
+      type: [object, "null"]
     articles:
       type: array
 # SA.2b: per-capability PII classification (F-A-003, F-A-009)

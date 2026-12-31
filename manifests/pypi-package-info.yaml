@@ -19,65 +19,33 @@ input_schema:
 output_schema:
   type: object
   example:
-    name: pip
-    author: The pip developers <distutils-sig@python.org>
-    license: null
-    summary: The PyPA recommended tool for installing Python packages.
-    version: 26.3.1
-    homepage: https://pypi.org/project/pip/
-    keywords: []
-    package_url: https://pypi.org/project/pip/
-    dependencies: []
+    name: example-package-(invented)
+    author: Jane Example
+    license: MIT License
+    summary: An invented package that shows what the answer looks like.
+    version: 1.1.0
+    homepage: https://example.com
+    keywords:
+      - example
+      - invented
+    package_url: https://pypi.org/project/example-package-(invented)/
+    dependencies:
+      - example-dependency-(invented)>=2.0
     project_urls:
-      Changelog: https://pip.pypa.io/en/stable/news/
-      Documentation: https://pip.pypa.io
-      Homepage: https://pip.pypa.io/
-      Source: https://github.com/pypa/pip
-    total_releases: 162
+      Documentation: https://example.com/docs
+    total_releases: 2
     python_versions:
-      - "3"
-      - Only
-      - "3.10"
-      - "3.11"
       - "3.12"
       - "3.13"
-      - "3.14"
-      - "3.15"
-      - CPython
-      - PyPy
     recent_releases:
-      - version: 9.0.3
-        upload_date: "2018-03-22T01:09:39.999512Z"
-        python_requires: ">=2.6,!=3.0.*,!=3.1.*,!=3.2.*"
-      - version: 9.0.2
-        upload_date: "2018-03-17T03:40:44.170876Z"
-        python_requires: ">=2.6,!=3.0.*,!=3.1.*,!=3.2.*"
-      - version: 9.0.1
-        upload_date: "2016-11-06T18:51:46.325407Z"
-        python_requires: ">=2.6,!=3.0.*,!=3.1.*,!=3.2.*"
-      - version: 9.0.0
-        upload_date: "2016-11-02T18:24:13.838119Z"
-        python_requires: ">=2.6,!=3.0.*,!=3.1.*,!=3.2.*"
-      - version: 8.1.2
-        upload_date: "2016-05-11T00:40:59.205444Z"
-        python_requires: null
-      - version: 8.1.1
-        upload_date: "2016-03-17T13:53:43.930269Z"
-        python_requires: null
-      - version: 8.1.0
-        upload_date: "2016-03-05T16:57:24.463525Z"
-        python_requires: null
-      - version: 8.0.3
-        upload_date: "2016-02-25T17:19:05.770642Z"
-        python_requires: null
-      - version: 8.0.2
-        upload_date: "2016-01-21T23:49:36.011163Z"
-        python_requires: null
-      - version: 8.0.1
-        upload_date: "2016-01-21T19:35:44.204866Z"
-        python_requires: null
+      - version: 1.1.0
+        upload_date: "2025-10-01T09:00:00.000000Z"
+        python_requires: ">=3.10"
+      - version: 1.0.0
+        upload_date: "2025-01-01T09:00:00.000000Z"
+        python_requires: ">=3.10"
     requires_python: ">=3.10"
-    description_content_type: text/x-rst
+    description_content_type: text/markdown
   properties:
     name:
       type: string
