@@ -113,6 +113,15 @@ describe("us-drug-label-lookup", () => {
     expect(label.warnings.text.match(/ask a doctor or pharmacist before use/gi)?.length).toBe(1);
   });
 
+  it("[success] shows at most five labels, also when more are asked for", async () => {
+    const seven = Array.from({ length: 7 }, (_, i) => ({ ...live.original.results[0], id: `label-${i}`, set_id: `label-${i}` }));
+    serve({ body: { ...live.original, meta: { ...live.original.meta, results: { skip: 0, limit: 5, total: 7 } }, results: seven } }, NONE);
+    const { output } = await run({ brand_name: "Eliquis", limit: 50 });
+    expect(output).toMatchObject({ labels_total: 7, labels_returned: 5 });
+    expect(output.labels).toHaveLength(5);
+    expect(calls.map((c) => c.searchParams.get("limit"))).toEqual(["5", "5"]);
+  });
+
   it("[success] says when a label was found only by its own text", async () => {
     serve(NONE, { body: { ...live.other, results: [live.other.results[1]] } });
     const { output } = await run({ brand_name: "Eliquis", limit: 1 });
@@ -305,6 +314,11 @@ describe("a longer name than the one given", () => {
   });
 
   it("is not claimed for an ingredient that another one on the label has", () => {
+    // Made of the caller's words only, yet another ingredient when the one named is there too.
+    expect(ingredientsBeyondName(["ESTRADIOL", "ETHINYL ESTRADIOL"], readQuery({ generic_name: "ethinyl estradiol" }))).toEqual({ not_named: ["ESTRADIOL"], longer: [] });
+    expect(ingredientsBeyondName(["ESTRADIOL", "ETHINYL ESTRADIOL"], readQuery({ generic_name: "ethinyl estradiol and estradiol" }))).toEqual({ not_named: [], longer: [] });
+    expect(ingredientsBeyondName(["METOPROLOL", "METOPROLOL TARTRATE"], readQuery({ generic_name: "metoprolol tartrate" }))).toEqual({ not_named: [], longer: [] });
+    expect(ingredientsBeyondName(["INSULIN HUMAN"], readQuery({ generic_name: "insulin human regular" }))).toEqual({ not_named: [], longer: [] });
     expect(ingredientsBeyondName(["TRASTUZUMAB", "TRASTUZUMAB EMTANSINE", "WATER"], readQuery({ generic_name: "trastuzumab" }))).toEqual({
       not_named: ["WATER"],
       longer: ["TRASTUZUMAB EMTANSINE"],
@@ -666,6 +680,34 @@ describe("label sections", () => {
     const label = mapLabel({ boxed_warning: ["w ".repeat(6_000)] }, q, 200);
     expect(label.boxed_warning!.cut).toBe(true);
     expect(label.boxed_warning!.text.length).toBeGreaterThan(9_900);
+  });
+
+  it("a boxed warning that the record holds only as a table never looks absent", () => {
+    const table = ["<table><tr><td>WARNING: LIVER FAILURE</td></tr></table>"];
+    const label = mapLabel({ openfda: { brand_name: ["EXAMPLE"] }, boxed_warning_table: table, warnings: ["Do not swallow"] }, q, 200);
+    expect(label.boxed_warning).toBeNull();
+    expect(label.other_sections).toEqual(["boxed_warning_table"]);
+    expect(label.notes).toContain("This label has a boxed warning, but the FDA's record holds it only as a table, which is not returned here. Read it on the label itself.");
+    // An empty section is no section.
+    expect(mapLabel({ boxed_warning: [], boxed_warning_table: table }, q, 200).other_sections).toContain("boxed_warning_table");
+  });
+
+  it("a table is left out only where its section is there", () => {
+    const both = mapLabel({ openfda: { brand_name: ["EXAMPLE"] }, boxed_warning: ["WARNING"], boxed_warning_table: ["<table/>"], description: ["White"], description_table: ["<table/>"] }, q, 200);
+    expect(both.other_sections).toEqual(["description"]);
+    expect(both.notes.join(" ")).not.toMatch(/table/);
+    const alone = mapLabel({ openfda: { brand_name: ["EXAMPLE"] }, warnings_table: ["<table/>"], drug_interactions_table: ["<table/>"], precautions: ["Take care"] }, q, 200);
+    expect(alone.other_sections).toEqual(["warnings_table", "drug_interactions_table", "precautions"]);
+    expect(alone.notes.join(" ")).toContain("holds these sections only as tables, which are not returned here: warnings, drug_interactions.");
+    expect(alone.notes.join(" ")).not.toMatch(/no (warnings|interactions) section of its own/);
+  });
+
+  it("lists the NDCs asked for first, also when the label has more than it shows", () => {
+    const all = Array.from({ length: 25 }, (_, i) => `0003-${String(1000 + i)}`);
+    const label = mapLabel({ openfda: { brand_name: ["EXAMPLE"], product_ndc: all } }, readQuery({ ndc: "0003-1024" }), 200);
+    expect(label.ndcs[0]).toBe("0003-1024");
+    expect(label.ndcs.slice(1)).toEqual(all.slice(0, 19));
+    expect(label.ndcs_total).toBe(25);
   });
 
   it("points to Precautions when a label has no interactions section", () => {
