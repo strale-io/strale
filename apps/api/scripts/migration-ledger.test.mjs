@@ -250,6 +250,17 @@ test("a ledger row whose block no longer exists in source fails LEDGER_BLOCK_GON
   });
 });
 
+test("two ledger rows with one id fail DUPLICATE_LEDGER_ID, also when nothing else is wrong", () => {
+  const ledger = computeLedgerFor(TWO_BLOCK_SOURCE);
+  ledger.blocks[1].id = ledger.blocks[0].id;
+  withFixture(TWO_BLOCK_SOURCE, ledger, (root) => {
+    const { findings } = checkLedger(root);
+    assert.deepEqual(findings.map((f) => f.code), ["DUPLICATE_LEDGER_ID"]);
+    assert.equal(findings[0].block, "M001");
+    assert.match(findings[0].detail, /runMigration0001_widgetFlag, runMigration0002_widgetName/);
+  });
+});
+
 test("two blocks writing the same column fail DUPLICATE_COLUMN_WRITER; a known_overlaps entry silences it", () => {
   const ledger = computeLedgerFor(TWO_BLOCK_SOURCE);
   // Force both rows to claim the same column, as if two blocks really did derive it.

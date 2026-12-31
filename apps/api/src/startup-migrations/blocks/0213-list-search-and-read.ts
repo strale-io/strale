@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { getExecutor } from "../../capabilities/index.js";
-import { PROMOTION_EVIDENCE_SQL, isEnforceMode, toPromotionStats, type PromotionEvidenceRow } from "../../jobs/capability-promotion.js";
+import { LISTING_EVENT_MATCH_SQL, PROMOTION_EVIDENCE_SQL, isEnforceMode, toPromotionStats, type PromotionEvidenceRow } from "../../jobs/capability-promotion.js";
 import { DEFAULT_PROMOTION_CONFIG, evaluatePromotion } from "../../lib/capability-promotion.js";
 import { paidCheckEvidence } from "../../lib/paid-check-evidence.js";
 import { sourceTermsFor, VENDOR_TERMS_RECORDS } from "../../lib/vendor-terms.js";
@@ -21,7 +21,8 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * evaluatePromotion(): the counts of the paid check stand in for the week of
  * test results, and no other number is changed. So an earlier takedown, an open
  * circuit breaker, a tool that is not marketplace eligible and a fragile source
- * all stop it. The same goes for:
+ * all stop it. Like the job, the UPDATE looks at the breaker and at the last
+ * takedown once more, for one that came in between. The same goes for:
  *   - promotion is armed (CAPABILITY_PROMOTION_ENFORCE is "true");
  *   - the search vendor's terms are recorded as permitting resale;
  *   - the row has the exact dark shape onboarding leaves (active, not visible,
@@ -82,6 +83,7 @@ export async function runMigration0213_listSearchAndRead(
     : null;
   let reason = "";
   let checkEventId = "";
+  let lastListingEventId: string | null = null;
   if (!blocked) {
     const check = await paidCheckEvidence(tx, slug);
     if (!check.ok) {
@@ -103,6 +105,7 @@ export async function runMigration0213_listSearchAndRead(
       );
       if (decision?.action === "promote" && decision.enableX402) {
         checkEventId = check.checkEventId;
+        lastListingEventId = decision.lastListingEventId;
         reason = `Paid check passed: ${n} of ${n} reviewed known answers, run from production. The scheduled tests never run a tool that costs money per call, so there is no green week.`;
       } else {
         // The job's own sentences speak of a week of results, which this tool does not have.
@@ -141,6 +144,15 @@ export async function runMigration0213_listSearchAndRead(
            AND EXISTS (
              SELECT 1 FROM capability_limitations l WHERE l.capability_slug = c.slug AND l.active = true
            )
+           AND NOT EXISTS (
+             SELECT 1 FROM source_health h WHERE h.capability_slug = c.slug AND h.state <> 'closed'
+           )
+           AND (
+             SELECT e.id FROM health_monitor_events e
+              WHERE e.capability_slug = c.slug AND ${sql.raw(LISTING_EVENT_MATCH_SQL)}
+              ORDER BY e.created_at DESC
+              LIMIT 1
+           ) IS NOT DISTINCT FROM ${lastListingEventId}::uuid
          RETURNING c.slug
       ), ledger AS (
         INSERT INTO startup_migration_ledger (block, rows_affected)
@@ -178,7 +190,7 @@ export async function runMigration0213_listSearchAndRead(
     `),
   );
   if (!row) return done("waiting: not onboarded yet; nothing written");
-  if (!row.settled) return done(`waiting: ${blocked ?? "the row is not complete or not in the state onboarding leaves"}; nothing written`);
+  if (!row.settled) return done(`waiting: ${blocked ?? "the row is not complete or not in the state onboarding leaves, or it was taken down or its circuit breaker opened during this start"}; nothing written`);
   await tx.execute(sql`
     INSERT INTO startup_migration_ledger (block, rows_affected)
     VALUES (${BLOCK}, 0)

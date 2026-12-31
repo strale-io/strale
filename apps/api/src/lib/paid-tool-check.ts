@@ -20,7 +20,11 @@
  *     workflow log and artifact, and a supplier's text can name a person. So every
  *     text in the result is one of the fixed sentences below (REFUSED_OR_STOPPED,
  *     publicReason), with numbers, a manifest field name or a row id filled in.
- *     Never pass on an error's message, not even a part of it.
+ *     Never pass on an error's message, not even a part of it;
+ *   - store the tool's answer. The public example output reads test_results, and
+ *     an answer can hold text of web pages or a supplier that nobody has reviewed.
+ *     What is kept is whether each reviewed answer held, why not, and a hash of
+ *     the whole answer.
  *
  * Where the outcome is kept: one test_results row per answer, a test_run_log row
  * with tier "paid_check", and one health_monitor_events row of type
@@ -89,7 +93,7 @@ type EndCode = keyof typeof REFUSED_OR_STOPPED;
 export interface PaidToolCheckAnswer {
   /** Its place in the manifest's list of known answers, from 1. */
   known_answer: number;
-  /** The test_results row, which has the full reason and the answer. */
+  /** The test_results row, which has the full reason and a hash of the answer. */
   test_result_id: string;
   passed: boolean;
   /** Why it failed, in our own words only (publicReason). Null when it passed. */
@@ -263,6 +267,33 @@ interface Plan {
   outputSchema: Record<string, unknown> | null;
 }
 
+/** The manifest's known answers that say what to expect, each with its place in the list. */
+function reviewedAnswers(manifest: Manifest): Array<{ place: number; answer: unknown }> {
+  return getKnownAnswerFixtures(manifest)
+    .map((f, i) => ({ ...f, place: i + 1 }))
+    .filter((f) => f.expected_fields?.length)
+    .map((f) => ({ place: f.place, answer: asStored({ input: f.input, checks: expectedFieldsToChecks(f.expected_fields!) }) }));
+}
+
+/**
+ * The stored known answers in the manifest's order, or null when they are not
+ * exactly the manifest's: a question or expected answer differs, or one is
+ * missing or extra. The listing asks this too (lib/paid-check-evidence.ts).
+ */
+export function matchReviewedAnswers<S extends { input: unknown; validationRules: unknown }>(
+  manifest: Manifest,
+  stored: S[],
+): Array<S & { place: number }> | null {
+  const reviewed = reviewedAnswers(manifest);
+  const unmatched = [...stored];
+  const suites = reviewed.flatMap(({ place, answer }) => {
+    const at = unmatched.findIndex((suite) =>
+      isDeepStrictEqual(answer, asStored({ input: suite.input, checks: (suite.validationRules as { checks?: unknown } | null)?.checks })));
+    return at < 0 ? [] : [{ ...unmatched.splice(at, 1)[0], place }];
+  });
+  return suites.length < reviewed.length || unmatched.length > 0 ? null : suites;
+}
+
 /** Everything that can refuse the run, before a call is made. */
 async function planCheck(db: Database, manifest: Manifest): Promise<Plan> {
   const slug = manifest.slug;
@@ -280,25 +311,14 @@ async function planCheck(db: Database, manifest: Manifest): Promise<Plan> {
   const readiness = await checkReadiness(slug, db);
   if (!readiness.ready) throw new Refusal(end("not_ready", readiness.issues.length));
 
-  const reviewed = getKnownAnswerFixtures(manifest)
-    .map((f, i) => ({ ...f, place: i + 1 }))
-    .filter((f) => f.expected_fields?.length)
-    .map((f) => ({ place: f.place, answer: asStored({ input: f.input, checks: expectedFieldsToChecks(f.expected_fields!) }) }));
-  if (reviewed.length === 0) throw new Refusal(end("no_known_answers"));
+  if (reviewedAnswers(manifest).length === 0) throw new Refusal(end("no_known_answers"));
   const stored = await db
     .select()
     .from(testSuites)
     .where(and(eq(testSuites.capabilitySlug, slug), eq(testSuites.testType, "known_answer"), eq(testSuites.active, true)))
     .orderBy(testSuites.testName);
-  const unmatched = [...stored];
-  const suites = reviewed.flatMap(({ place, answer }) => {
-    const at = unmatched.findIndex((suite) =>
-      isDeepStrictEqual(answer, asStored({ input: suite.input, checks: (suite.validationRules as { checks?: unknown } | null)?.checks })));
-    return at < 0 ? [] : [{ ...unmatched.splice(at, 1)[0], place }];
-  });
-  if (suites.length < reviewed.length || unmatched.length > 0) {
-    throw new Refusal(end("answers_differ"));
-  }
+  const suites = matchReviewedAnswers(manifest, stored);
+  if (!suites) throw new Refusal(end("answers_differ"));
   if (suites.some((s) => s.testStatus === "quarantined")) {
     throw new Refusal(end("answer_quarantined"));
   }
@@ -376,7 +396,8 @@ async function runAnswer(
       testSuiteId: suite.id,
       capabilitySlug: slug,
       passed,
-      actualOutput: answer?.output ?? null,
+      // Never the answer itself: see the header.
+      actualOutput: null,
       failureReason,
       responseTimeMs,
       outputHash: answer ? createHash("sha256").update(JSON.stringify(answer.output)).digest("hex") : null,

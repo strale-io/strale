@@ -8,13 +8,17 @@
  *   - the latest check passed, and is no older than PAID_CHECK_VALID_DAYS;
  *   - it covers every active known answer the tool has today, and none of them
  *     is quarantined;
- *   - each question and expected answer is the one that was checked;
+ *   - each question and expected answer is the one that was checked, and they
+ *     are still the ones in the deployed manifest;
  *   - each stored test result is there and says passed.
  * It writes nothing and calls nobody.
  */
+import { readFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
+import * as yaml from "js-yaml";
 import type { MigrationExecutor } from "../startup-migrations/types.js";
-import { knownAnswerHash, PAID_TOOL_CHECK_EVENT } from "./paid-tool-check.js";
+import type { Manifest } from "./capability-manifest-types.js";
+import { knownAnswerHash, matchReviewedAnswers, PAID_TOOL_CHECK_EVENT } from "./paid-tool-check.js";
 
 /** Test results and events are deleted after 30 days, and a tool should be listed on fresh evidence. */
 export const PAID_CHECK_VALID_DAYS = 7;
@@ -25,6 +29,15 @@ export type PaidCheckEvidence =
   | { ok: false; reason: string };
 
 const rowsOf = <T>(res: unknown): T[] => (Array.isArray(res) ? (res as T[]) : []);
+
+/** The manifest this version was deployed with, or null. The same path in src/ and dist/; the Dockerfile copies manifests/. */
+function deployedManifest(slug: string): Manifest | null {
+  try {
+    return yaml.load(readFileSync(new URL(`../../../../manifests/${slug}.yaml`, import.meta.url), "utf8")) as Manifest;
+  } catch {
+    return null;
+  }
+}
 
 export async function paidCheckEvidence(tx: MigrationExecutor, slug: string): Promise<PaidCheckEvidence> {
   const [event] = rowsOf<{ id: string; action_taken: string; details: unknown; fresh: boolean }>(
@@ -65,6 +78,11 @@ export async function paidCheckEvidence(tx: MigrationExecutor, slug: string): Pr
     }
     const stored = results.find((r) => r.id === entry.test_result_id && r.test_suite_id === suite.id);
     if (!stored?.passed) return { ok: false, reason: "a result of the latest paid check is missing or did not pass" };
+  }
+  const manifest = deployedManifest(slug);
+  if (!manifest) return { ok: false, reason: "the deployed manifest cannot be read" };
+  if (!matchReviewedAnswers(manifest, suites.map((s) => ({ input: s.input, validationRules: s.validation_rules })))) {
+    return { ok: false, reason: "the stored known answers are not the ones in the deployed manifest" };
   }
   return { ok: true, answers: suites.length, checkEventId: event.id };
 }

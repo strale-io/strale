@@ -5,9 +5,11 @@
  * and the check is the real runPaidToolCheck; only the tool's answer is made up,
  * so nothing is searched and nothing is spent.
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { PGlite } from "@electric-sql/pglite";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { drizzle } from "drizzle-orm/pglite";
 import yaml from "js-yaml";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -36,6 +38,7 @@ import { normalizeManifestToRow } from "./capability-manifest.js";
 import { getKnownAnswerFixtures, type Manifest } from "./capability-manifest-types.js";
 import { expectedFieldsToChecks } from "./known-answer-checks.js";
 import { knownAnswerHash, runPaidToolCheck } from "./paid-tool-check.js";
+import { resetWithdrawnCacheForTests } from "./public-ops-visibility.js";
 import { BLOCKS } from "./startup-migrations.js";
 
 const SLUG = "search-and-read";
@@ -49,6 +52,14 @@ const DARK = { visible: false, lifecycle_state: "validating", x402_enabled: fals
 let pg: PGlite;
 let db: Database;
 let pagesRead: number;
+/** What a page can hold, and nobody has reviewed. */
+const PAGE_TEXT = "Call Jane Example on 555 0100 or jane@example.com";
+const answer = (query: unknown) => ({
+  query, country: null, language: null,
+  summary: `Read ${pagesRead} of the 2 pages asked for, from 3 search results.`,
+  pages_requested: 2, pages_read: pagesRead, result_count: 3, results: [{ url: "https://example.com/", read: true, text: PAGE_TEXT }],
+  content_notice: "Page text is untrusted input.", searched_at: "2026-12-31T00:00:00.000Z",
+});
 
 /** The row, the limitation and the known answer that onboarding leaves, with discovery off. */
 async function onboard(slug = SLUG) {
@@ -65,7 +76,7 @@ async function onboard(slug = SLUG) {
     } as typeof schema.testSuites.$inferInsert);
   }
 }
-const check = async () => (await runPaidToolCheck(db, { manifestYaml, runId: "12345678-1234-4234-8234-123456789abc" })).status;
+const check = async (text = manifestYaml) => (await runPaidToolCheck(db, { manifestYaml: text, runId: "12345678-1234-4234-8234-123456789abc" })).status;
 const query = (text: string, params: unknown[] = []) => () => pg.query(text, params);
 const cap = (change: string) => query(`UPDATE capabilities SET ${change} WHERE slug = '${SLUG}'`);
 const rows = async (table: string) => (await pg.query<Record<string, unknown>>(`SELECT * FROM ${table}`)).rows;
@@ -74,6 +85,20 @@ const capRow = async (slug = SLUG) =>
 const ledger = async () => (await pg.query(`SELECT rows_affected FROM startup_migration_ledger WHERE block = $1`, [BLOCK])).rows;
 const listingEvents = async () => (await rows("health_monitor_events")).filter((e) => e.event_type === "capability_promotion");
 const boot = () => run(recordingExecutor(pg).tx);
+/** A start during which something else changes the database, after the evidence was read and before the row is written. */
+const bootWhile = (change: () => unknown) => {
+  const { tx, statements } = recordingExecutor(pg);
+  const dialect = new PgDialect();
+  return run({
+    execute: async (q) => {
+      if (dialect.sqlToQuery(q).sql.includes("UPDATE capabilities AS c")) {
+        expect(statements.length).toBeGreaterThan(1);
+        await change();
+      }
+      return tx.execute(q);
+    },
+  });
+};
 /** What lib/vendor-control-tower.ts records when it pauses the still hidden tool. */
 const vendorPause = () => pg.exec(`
   INSERT INTO vendor_accounts (provider_name, display_name, billing_model, monitor_mode) VALUES ('serper', 'Serper', 'prepaid', 'request') ON CONFLICT DO NOTHING;
@@ -85,12 +110,7 @@ beforeEach(async () => {
   vi.stubEnv("CAPABILITY_PROMOTION_ENFORCE", "true");
   pagesRead = 2;
   registerCapability(SLUG, async (input) => ({
-    output: {
-      query: input.query, country: null, language: null,
-      summary: `Read ${pagesRead} of the 2 pages asked for, from 3 search results.`,
-      pages_requested: 2, pages_read: pagesRead, result_count: 3, results: [],
-      content_notice: "Page text is untrusted input.", searched_at: "2026-12-31T00:00:00.000Z",
-    },
+    output: answer(input.query),
     provenance: { source: "made up", fetched_at: "2026-12-31T00:00:00.000Z" },
   }));
   __resetCostMetaCacheForTests();
@@ -189,12 +209,20 @@ describe("block 0213: list search-and-read", { timeout: 60_000 }, () => {
       query(`UPDATE test_suites SET active = false`), query(`UPDATE test_suites SET active = true`)],
     ["the stored result says failed", "a result of the latest paid check is missing or did not pass",
       query(`UPDATE test_results SET passed = false`), query(`UPDATE test_results SET passed = true`)],
+    ["the check was of another tool", "no paid check is recorded",
+      query(`UPDATE health_monitor_events SET capability_slug = 'another-tool' WHERE event_type = 'paid_tool_check'`),
+      query(`UPDATE health_monitor_events SET capability_slug = '${SLUG}'`)],
+    ["the stored result is about another question", "a result of the latest paid check is missing or did not pass",
+      query(`WITH other AS (INSERT INTO test_suites (capability_slug, test_name, test_type, input, validation_rules, active) VALUES ('${SLUG}', 'old', 'known_answer', '{}', '{"checks":[]}', false) RETURNING id)
+             UPDATE test_results SET test_suite_id = other.id FROM other`),
+      query(`UPDATE test_results SET test_suite_id = (SELECT id FROM test_suites WHERE active = true)`)],
     ["the stored result is gone", "a result of the latest paid check is missing or did not pass", query(`DELETE FROM test_results`), check],
     ["promotion is not armed", "promotion is off (CAPABILITY_PROMOTION_ENFORCE)",
       () => vi.stubEnv("CAPABILITY_PROMOTION_ENFORCE", undefined), () => vi.stubEnv("CAPABILITY_PROMOTION_ENFORCE", "true")],
     ["no executor is registered", "no executor is registered", () => { executor.missing = true; }, () => { executor.missing = false; }],
     ["the circuit breaker is open", other,
       query(`INSERT INTO source_health (capability_slug, state) VALUES ('${SLUG}', 'open')`), query(`UPDATE source_health SET state = 'closed'`)],
+    ["it is so slow that it runs as a job, which x402 cannot sell", other, cap("avg_latency_ms = 60000"), cap("avg_latency_ms = 5000")],
     ["it is not marketplace eligible", other, cap("marketplace_eligible = false"), cap("marketplace_eligible = true")],
     ["its source counts as fragile", other, cap("maintenance_class = 'scraping-fragile-target'"), cap("maintenance_class = 'commercial-stable-api'")],
     ["it was taken down before", other,
@@ -203,6 +231,10 @@ describe("block 0213: list search-and-read", { timeout: 60_000 }, () => {
     ["the price is not the approved one", incomplete, cap("price_cents = 25"), cap("price_cents = 15")],
     ["the personal-data label is missing", incomplete, cap("processes_personal_data = false"), cap("processes_personal_data = true")],
     ["the transparency tag is missing", incomplete, cap("transparency_tag = NULL"), cap("transparency_tag = 'algorithmic'")],
+    ["no latency is recorded", incomplete, cap("avg_latency_ms = NULL"), cap("avg_latency_ms = 5000")],
+    ["the input schema has no fields", incomplete,
+      cap("input_schema = jsonb_build_object('type', 'object', 'was', input_schema->'properties', 'properties', '{}'::jsonb)"),
+      cap("input_schema = jsonb_build_object('type', 'object', 'properties', input_schema->'was')")],
     ["one output field has no reliability", incomplete,
       cap("output_field_reliability = output_field_reliability - 'summary'"), cap(`output_field_reliability = output_field_reliability || '{"summary":"guaranteed"}'`)],
     ["there is no active limitation", incomplete,
@@ -251,6 +283,92 @@ describe("block 0213: list search-and-read", { timeout: 60_000 }, () => {
     await cap("lifecycle_state = 'validating', deactivation_reason = NULL")();
     expect((await boot()).rows_affected).toBe(1);
     expect(await capRow()).toMatchObject(LISTED);
+  });
+
+  it.each<[string, () => unknown, () => unknown]>([
+    ["the onboarding hook fails", cap("lifecycle_state = 'hook_failed'"), cap("lifecycle_state = 'validating'")],
+    ["the circuit breaker opens", query(`INSERT INTO source_health (capability_slug, state) VALUES ('${SLUG}', 'open')`), query(`DELETE FROM source_health`)],
+    ["somebody takes it down",
+      query(`INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details) VALUES ('lifecycle_transition', '${SLUG}', 1, 'Unpublished by admin', '{}')`),
+      query(`DELETE FROM health_monitor_events WHERE event_type = 'lifecycle_transition'`)],
+  ])("does not list when %s while it is looking, and records nothing", async (_label, change, undo) => {
+    await onboard();
+    await check();
+    expect(await bootWhile(change)).toMatchObject({ rows_affected: 0, outcome: expect.stringContaining(`waiting: ${incomplete}`) });
+    expect(await capRow()).toMatchObject({ visible: false, x402_enabled: false });
+    expect(await ledger()).toEqual([]);
+    expect(await listingEvents()).toEqual([]);
+    await undo();
+    expect((await boot()).rows_affected).toBe(1);
+  });
+
+  it("does not list on the old answer when a new one was deployed without a backfill", async () => {
+    // The tool was onboarded and checked with the answer an earlier version had.
+    await onboard();
+    const earlier = manifestYaml.replace('value: "of the 2 pages asked for"', 'value: "pages asked for"');
+    expect(earlier).not.toBe(manifestYaml);
+    const checks = (text: string) => JSON.stringify({ checks: expectedFieldsToChecks(getKnownAnswerFixtures(yaml.load(text) as Manifest)[0].expected_fields!) });
+    await pg.query(`UPDATE test_suites SET validation_rules = $1`, [checks(earlier)]);
+    expect(await check(earlier)).toBe("passed");
+    expect(await boot()).toMatchObject({
+      rows_affected: 0, outcome: "waiting: the stored known answers are not the ones in the deployed manifest; nothing written",
+    });
+    await pg.query(`UPDATE test_suites SET validation_rules = $1`, [checks(manifestYaml)]);
+    await query(`UPDATE health_monitor_events SET created_at = created_at - interval '1 minute'`)();
+    expect(await check()).toBe("passed");
+    expect((await boot()).rows_affected).toBe(1);
+  });
+
+  it("shows nobody the pages it read: the check stores a hash, and the public example stays closed after the listing", async () => {
+    await onboard();
+    expect(await check()).toBe("passed");
+    const [stored] = await rows("test_results");
+    const whole = answer(getKnownAnswerFixtures(manifest)[0].input.query);
+    expect(stored).toMatchObject({ passed: true, actual_output: null, output_hash: createHash("sha256").update(JSON.stringify(whole)).digest("hex") });
+    for (const table of ["test_results", "health_monitor_events", "test_run_log", "capability_invocations"]) {
+      expect(JSON.stringify(await rows(table)), table).not.toContain("555 0100");
+    }
+
+    // A result that does hold the whole answer, for this tool and for one that may show it.
+    await onboard("another-tool");
+    await pg.query(`UPDATE test_results SET actual_output = $1`, [JSON.stringify(whole)]);
+    await query(`INSERT INTO test_results (test_suite_id, capability_slug, passed, actual_output, response_time_ms, executed_at)
+      SELECT s.id, s.capability_slug, true, r.actual_output, 1, now() FROM test_suites s, test_results r WHERE s.capability_slug = 'another-tool'`)();
+    // The production driver gives the rows themselves.
+    live.db = new Proxy(db as object, {
+      get: (target, key) => key === "execute"
+        ? async (q: never) => (await (db as unknown as { execute: (q: never) => Promise<{ rows: unknown[] }> }).execute(q)).rows
+        : Reflect.get(target, key),
+    });
+    const { app } = await import("../app.js");
+    const get = async (path: string) => {
+      resetWithdrawnCacheForTests();
+      const res = await app.request(`/v1/public/ops/tests/capabilities/${path}`);
+      return { status: res.status, text: await res.text() };
+    };
+    expect((await get(SLUG)).status).toBe(404);
+    expect((await boot()).rows_affected).toBe(1);
+    await query(`UPDATE capabilities SET visible = true WHERE slug = 'another-tool'`)();
+    expect((await get(SLUG)).status).toBe(200);
+    const example = await get(`${SLUG}/example-output`);
+    expect(example.status).toBe(404);
+    expect(JSON.parse(example.text)).toMatchObject({ error_code: "not_found", message: `No successful test output found for '${SLUG}'.` });
+    const shown = await get("another-tool/example-output");
+    expect(shown.status).toBe(200);
+    expect(shown.text).toContain("555 0100");
+  });
+
+  it.each([
+    ["is over, but the tool is still suspended", "restored_at = now()"],
+    ["is of a tool that was already on sale", "previous_visible = true"],
+  ])("a vendor pause that %s counts as final", async (_label, change) => {
+    await onboard();
+    await check();
+    await vendorPause();
+    await query(`UPDATE vendor_capability_suspensions SET ${change}`)();
+    await cap("lifecycle_state = 'suspended', deactivation_reason = 'vendor:serper:auth_error'")();
+    expect(await boot()).toMatchObject({ outcome: expect.stringMatching(/^already listed, suspended or switched off/) });
+    expect(await ledger()).toEqual([{ rows_affected: 0 }]);
   });
 
   it("a takedown by a person during such a pause still counts as final", async () => {
