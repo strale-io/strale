@@ -91,8 +91,8 @@ describe("onboarding workflow client", () => {
     for (const value of ["first-tool,second-tool", "all", ""]) expect(() => parseSlugs(value, "check")).toThrow("one tool a run");
   });
   it.each([
-    [{ status: "success", result: { status: "passed", answers: [{ test_name: "a-1", passed: true, reason: null }] }, errors: [] }, 0, "- a-1: passed"],
-    [{ status: "failed", result: { status: "failed", answers: [{ test_name: "a-1", passed: false, reason: "count: expected > 0, got 0" }] }, errors: [{ code: "answer_failed", message: "1 of 1 known answers failed." }] }, 1, "- a-1: failed. count: expected > 0, got 0"],
+    [{ status: "success", result: { status: "passed", answers: [{ known_answer: 1, passed: true, reason: null }] }, errors: [] }, 0, "- Known answer 1: passed"],
+    [{ status: "failed", result: { status: "failed", answers: [{ known_answer: 1, passed: false, reason: "The call ended with an error." }] }, errors: [{ code: "answer_failed", message: "1 of 1 known answers failed." }] }, 1, "- Known answer 1: failed. The call ended with an error."],
     [{ status: "failed", result: { status: "refused", answers: [] }, errors: [{ code: "over_budget", message: "Try again tomorrow." }] }, 1, "Nothing was run."],
   ])("check mode reports each answer and fails the job unless all pass (%#)", async (body, code, line) => {
     const request = vi.fn().mockResolvedValue({ http: 200, body: { busy: false, ...body } });

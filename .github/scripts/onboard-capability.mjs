@@ -105,7 +105,7 @@ export async function runWorkflow(
           const answers = result.answers ?? [];
           summary(answers.length ? `Known answers run for real: ${answers.length}.` : "Nothing was run.");
           for (const answer of answers)
-            summary(`- ${answer.test_name}: ${answer.passed === true ? "passed" : `failed. ${String(answer.reason ?? "No reason given.").replace(/[\r\n]/g, " ")}`}`);
+            summary(`- Known answer ${answer.known_answer}: ${answer.passed === true ? "passed" : `failed. ${String(answer.reason ?? "No reason given.").replace(/[\r\n]/g, " ")}`}`);
         } else {
           summary(
             `Generated test types: ${

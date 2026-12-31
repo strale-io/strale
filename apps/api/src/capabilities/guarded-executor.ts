@@ -543,48 +543,48 @@ export class PaidCheckBudgetError extends Error {
   }
 }
 
-/** How many calls the daily cap allows at this recorded cost per call. */
-export function paidCheckDailyCalls(slug: string, costCents: number): number {
-  if (!Number.isInteger(costCents) || costCents < 1) {
-    throw new PaidCheckBudgetError(slug, "its manifest records no cost per call (external_cost_cents)");
-  }
-  return Math.floor(PAID_CHECK_DAILY_CAP_CENTS / costCents);
-}
+/** The budget counts whole cents, so a tool with no recorded cost cannot be checked. */
+export const isUsableCost = (costCents: number): boolean => Number.isInteger(costCents) && costCents >= 1;
 
 /** Calls left today, from the same counter the reservation below takes from. Writes nothing. */
 export async function paidCheckCallsLeft(slug: string, costCents: number, scope: ExecutionScope = {}): Promise<number> {
-  const cap = paidCheckDailyCalls(slug, costCents);
   const windowStart = computeWindowStart("daily", null).toISOString();
   const result = await (scope.db ?? getDb()).execute(sql`
     SELECT test_count FROM capability_budget_counters
      WHERE capability_slug = ${slug} AND window_start = ${windowStart} AND window_kind = 'daily'
   `);
   const rows = Array.isArray(result) ? result : (result as { rows?: unknown[] })?.rows ?? [];
-  return Math.max(0, cap - Number((rows[0] as { test_count?: number } | undefined)?.test_count ?? 0));
+  const spent = Number((rows[0] as { test_count?: number } | undefined)?.test_count ?? 0);
+  return Math.max(0, Math.floor((PAID_CHECK_DAILY_CAP_CENTS - spent) / costCents));
 }
 
 /**
- * Take one call from the day's budget before the executor runs, in the counter
- * table every other test budget uses. paid_prepaid tools never use that table
- * otherwise. The conditional update is atomic, so two runs cannot both take the
- * last call. A slot is not given back when the call fails: it may have cost money.
+ * Take one call's recorded cost from the day's budget before the executor runs,
+ * in the counter table every other test budget uses. For these tools, which no
+ * other test may run, test_count and budget_cap hold euro cents: a recorded cost
+ * that is corrected during the day then cannot stretch the cap. The conditional
+ * update is atomic, so two checks cannot both take the last cent. Nothing is
+ * given back when the call fails: it may have cost money.
  */
 async function reservePaidCheckCall(slug: string, costCents: number, scope: ExecutionScope): Promise<void> {
-  const cap = paidCheckDailyCalls(slug, costCents);
+  if (!isUsableCost(costCents)) {
+    throw new PaidCheckBudgetError(slug, "its manifest records no cost per call (external_cost_cents)");
+  }
+  const cap = PAID_CHECK_DAILY_CAP_CENTS;
   const windowStart = computeWindowStart("daily", null).toISOString();
-  const taken = cap < 1 ? [] : await (scope.db ?? getDb()).execute(sql`
+  const taken = costCents > cap ? [] : await (scope.db ?? getDb()).execute(sql`
     INSERT INTO capability_budget_counters (capability_slug, window_start, window_kind, test_count, budget_cap)
-    VALUES (${slug}, ${windowStart}, 'daily', 1, ${cap})
+    VALUES (${slug}, ${windowStart}, 'daily', ${costCents}, ${cap})
     ON CONFLICT (capability_slug, window_start, window_kind)
-    DO UPDATE SET test_count = capability_budget_counters.test_count + 1, budget_cap = ${cap}, updated_at = NOW()
-      WHERE capability_budget_counters.test_count < ${cap}
+    DO UPDATE SET test_count = capability_budget_counters.test_count + ${costCents}, budget_cap = ${cap}, updated_at = NOW()
+      WHERE capability_budget_counters.test_count + ${costCents} <= ${cap}
     RETURNING test_count
   `);
   const rows = Array.isArray(taken) ? taken : (taken as { rows?: unknown[] })?.rows ?? [];
   if (rows.length === 0) {
     throw new PaidCheckBudgetError(
       slug,
-      `its checks may cost ${PAID_CHECK_DAILY_CAP_CENTS} cents a day and one call costs ${costCents}. Try again tomorrow (UTC)`,
+      `its checks may cost ${cap} cents a day and one call costs ${costCents}. Try again tomorrow (UTC)`,
     );
   }
 }

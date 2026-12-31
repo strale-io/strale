@@ -335,6 +335,11 @@ async function main() {
   const { startPaidMonitors } = await import("./jobs/paid-monitors.js");
   startPaidMonitors();
 
+  // Reads the open notices for uk-tender-search ten seconds after boot and again
+  // every half hour, unless the catalogue has that tool switched off.
+  const { startUkTenderList } = await import("./jobs/uk-tender-list.js");
+  startUkTenderList();
+
   // Monthly REINDEX CONCURRENTLY on `transactions` — prevents B-tree
   // bloat drift that caused the 2026-04-16 outage. Uses the dedicated-
   // connection advisory-lock pattern because REINDEX CONCURRENTLY can't

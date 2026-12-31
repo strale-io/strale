@@ -12,10 +12,15 @@
  *   - run anything but the known answers in the deployed manifest, and only when
  *     the stored suites hold the same questions and the same expected answers;
  *   - touch a tool that is on sale, switched off, incomplete or not paid per call;
- *   - spend above MAX_CALLS_PER_RUN calls a run or the daily cap in
- *     capabilities/guarded-executor.ts, both counted at the cost the manifest records;
+ *   - run the tool more than MAX_CALLS_PER_RUN times, or spend more a day than the
+ *     cap in capabilities/guarded-executor.ts, counted at the cost the manifest records;
  *   - change an expected answer, a baseline, an example output or a listing;
- *   - charge a wallet, write a transaction or count as a customer's call.
+ *   - charge a wallet, write a transaction or count as a customer's call;
+ *   - publish anything the supplier sent. What this returns ends up in a public
+ *     workflow log and artifact, and a supplier's text can name a person. So every
+ *     text in the result is one of the fixed sentences below (REFUSED_OR_STOPPED,
+ *     publicReason), with numbers, a manifest field name or a row id filled in.
+ *     Never pass on an error's message, not even a part of it.
  *
  * Where the outcome is kept: one test_results row per answer, a test_run_log row
  * with tier "paid_check", and one health_monitor_events row of type
@@ -27,7 +32,7 @@
  * last answer, so a result never lacks its mark. A run cut off before then keeps
  * only its budget counter, and has to be started again.
  */
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import * as yaml from "js-yaml";
 import { and, eq } from "drizzle-orm";
@@ -39,13 +44,14 @@ import {
   PAID_CHECK_DAILY_CAP_CENTS,
   PaidCheckBudgetError,
   paidCheckCallsLeft,
-  paidCheckDailyCalls,
+  isUsableCost,
 } from "../capabilities/guarded-executor.js";
 import { setCostDeadline, snapshotCallCost, withCallCost } from "./call-cost.js";
 import { getKnownAnswerFixtures, type Manifest } from "./capability-manifest-types.js";
 import { checkReadiness } from "./capability-readiness.js";
 import { EUR_USD_RATE } from "./currency.js";
-import { expectedFieldsToChecks } from "./known-answer-checks.js";
+import { checkGuaranteedFieldsPresent } from "./guaranteed-fields-sentinel.js";
+import { expectedFieldsToChecks, isCheckEnforced, runKnownAnswerCheck, type KnownAnswerCheck } from "./known-answer-checks.js";
 import { log } from "./log.js";
 import { withinOnboardingBudget } from "./onboarding-budget.js";
 import { validateResult } from "./test-runner.js";
@@ -59,10 +65,34 @@ export const PAID_TOOL_CHECK_TIER = "paid_check";
 /** How long one answer may take. */
 const ANSWER_TIMEOUT_MS = 60_000;
 
+/** Every sentence a run can end with besides its answers. Only numbers are filled in. */
+const REFUSED_OR_STOPPED = {
+  not_onboarded: () => "The tool has no row yet. Run onboard first.",
+  not_hidden: () => "The tool is on sale already. This check is only for a hidden tool.",
+  not_waiting: () => "The tool is switched off, taken down or half onboarded, so it is not waiting to be listed.",
+  not_paid_per_call: () => "This check is only for a tool whose source charges us per call (cost_class paid_prepaid).",
+  not_ready: (issues: number) => `The tool is not complete (open issues: ${issues}). Run backfill with discover off and fix on: its summary lists them.`,
+  no_known_answers: () => "The manifest has no known answers to check.",
+  answers_differ: () => "The stored known answers are not the ones in the deployed manifest. Run backfill with discover off and fix on, then check again.",
+  answer_quarantined: () => "One of the known answers is quarantined. Find out why before you pay to run it.",
+  no_recorded_cost: () => "The manifest records no cost per call (external_cost_cents), so the check cannot keep to its budget.",
+  over_run_cap: (answers: number, cents: number, most: number) =>
+    `The tool has ${answers} known answers at ${cents} cents each. One check may run the tool ${MAX_CALLS_PER_RUN} times and one day may cost ${PAID_CHECK_DAILY_CAP_CENTS} cents, so at most ${most} fit.`,
+  over_budget: (needed: number, left: number) =>
+    `The check needs ${needed} more calls and today's budget for this tool has ${left} left. Try again tomorrow (UTC).`,
+  cost_above_record: (cents: number) => `The call cost more than the ${cents} cents the manifest records. Correct external_cost_cents before checking again.`,
+  not_all_run: (missing: number, all: number) => `${missing} of ${all} known answers were not run.`,
+  answer_failed: (failed: number, run: number) => `${failed} of ${run} known answers failed.`,
+} satisfies Record<string, (...numbers: number[]) => string>;
+type EndCode = keyof typeof REFUSED_OR_STOPPED;
+
 export interface PaidToolCheckAnswer {
-  test_name: string;
+  /** Its place in the manifest's list of known answers, from 1. */
+  known_answer: number;
+  /** The test_results row, which has the full reason and the answer. */
+  test_result_id: string;
   passed: boolean;
-  /** Why it failed, without the text that came back. Null when it passed. */
+  /** Why it failed, in our own words only (publicReason). Null when it passed. */
   reason: string | null;
   response_time_ms: number;
   /** What the call's own cost record says, in euro cents; null when it does not know. */
@@ -75,12 +105,17 @@ export interface PaidToolCheckResult {
   status: "passed" | "failed" | "refused";
   recorded_cost_cents_per_call: number | null;
   answers: PaidToolCheckAnswer[];
-  errors: Array<{ code: string; message: string }>;
+  errors: Array<{ code: EndCode; message: string }>;
 }
 
+const end = <C extends EndCode>(code: C, ...numbers: Parameters<(typeof REFUSED_OR_STOPPED)[C]>) => ({
+  code,
+  message: (REFUSED_OR_STOPPED[code] as (...n: number[]) => string)(...numbers),
+});
+
 class Refusal extends Error {
-  constructor(public code: string, message: string) {
-    super(message);
+  constructor(readonly end: { code: EndCode; message: string }) {
+    super(end.message);
   }
 }
 
@@ -90,6 +125,9 @@ const asStored = (value: unknown): unknown => JSON.parse(JSON.stringify(value ??
 /**
  * Which question and expected answer a result is about. Kept with the outcome,
  * so that a passed check cannot vouch for a known answer that was changed later.
+ * Always give it the test_suites row as read from the database. The database
+ * orders the keys of a stored question its own way, so the same question taken
+ * from the manifest can give another hash.
  */
 export function knownAnswerHash(suite: { input: unknown; validationRules: unknown }): string {
   const checks = (suite.validationRules as { checks?: unknown } | null)?.checks ?? null;
@@ -97,17 +135,32 @@ export function knownAnswerHash(suite: { input: unknown; validationRules: unknow
 }
 
 /**
- * The reason without the text that came back. The workflow's log is public and
- * an answer can name a person. A number or a true/false says enough and stays.
+ * Why an answer failed, for the public log: which kind of failure, the HTTP
+ * status when the error names one, and where the full reason is stored. It is
+ * worked out from the outcome and holds no part of the error or the answer.
+ * A field name comes from the manifest's own reviewed checks.
  */
-export function reasonWithoutAnswer(reason: string | null): string | null {
-  if (!reason) return null;
-  const at = reason.indexOf(", got ");
-  const got = at < 0 ? "" : reason.slice(at + 6).replace(/^'(.*)'$/s, "$1");
-  const kept = at < 0 || /^(-?\d+(\.\d+)?|true|false|null|undefined)$/.test(got)
-    ? reason
-    : `${reason.slice(0, at)}, got something else (see the stored test result)`;
-  return kept.length > 300 ? `${kept.slice(0, 297)}...` : kept;
+function publicReason(
+  outcome: { output: CapabilityResult | null; error: string | null; timedOut: boolean },
+  suite: Suite,
+  plan: Plan,
+  testResultId: string,
+): string {
+  const { output, error, timedOut } = outcome;
+  const kind = (): string => {
+    if (timedOut) return `No answer within ${ANSWER_TIMEOUT_MS / 1000} seconds.`;
+    if (error !== null) {
+      const status = /\bHTTP (?:status )?([1-5]\d\d)\b/.exec(error)?.[1];
+      return `The call ended with an error${status ? ` (HTTP ${status})` : ""}.`;
+    }
+    if (!output) return "The tool returned nothing.";
+    const checks = (suite.validationRules as { checks: KnownAnswerCheck[] }).checks;
+    const wrong = checks.find((c) => !runKnownAnswerCheck(c, output.output).passed && isCheckEnforced(c, plan.reliability, suite.testType));
+    if (wrong) return `The answer in field ${wrong.field} is not the reviewed one.`;
+    if (!checkGuaranteedFieldsPresent(output.output, plan.reliability).passed) return "A field the tool always promises is missing.";
+    return "The answer did not meet the test's rules.";
+  };
+  return `${kind()} Full reason: test_results row ${testResultId}.`;
 }
 
 export async function runPaidToolCheck(
@@ -130,23 +183,26 @@ export async function runPaidToolCheck(
   try {
     plan = await planCheck(db, manifest);
   } catch (err) {
-    if (err instanceof Refusal) result.errors.push({ code: err.code, message: err.message });
-    else if (err instanceof PaidCheckBudgetError) result.errors.push({ code: "over_budget", message: err.message });
-    else throw err;
+    if (!(err instanceof Refusal)) throw err;
+    result.errors.push(err.end);
     return result;
   }
 
   const startedAt = new Date();
   const rows: Array<typeof testResults.$inferInsert> = [];
-  for (const suite of plan.suites) {
+  for (const [done, suite] of plan.suites.entries()) {
     signal?.throwIfAborted();
     const answer = await runAnswer(db, slug, suite, plan, runId, signal);
-    if (answer.row && answer.report) {
-      rows.push(answer.row);
-      result.answers.push(answer.report);
+    if (!answer) {
+      // Another check took the calls this one had counted on.
+      const left = await paidCheckCallsLeft(slug, plan.costCents, { db });
+      result.errors.push(end("over_budget", plan.suites.length - done, left));
+      break;
     }
-    if (answer.stop) {
-      result.errors.push(answer.stop);
+    rows.push(answer.row);
+    result.answers.push(answer.report);
+    if (answer.costAboveRecord) {
+      result.errors.push(end("cost_above_record", plan.costCents));
       break;
     }
   }
@@ -156,19 +212,16 @@ export async function runPaidToolCheck(
   const complete = result.answers.length === plan.suites.length;
   result.status = complete && passed === plan.suites.length && result.errors.length === 0 ? "passed" : "failed";
   if (!complete) {
-    result.errors.push({
-      code: "not_all_run",
-      message: `${plan.suites.length - result.answers.length} of ${plan.suites.length} known answers were not run.`,
-    });
+    result.errors.push(end("not_all_run", plan.suites.length - result.answers.length, plan.suites.length));
   }
   if (passed < result.answers.length) {
-    result.errors.push({ code: "answer_failed", message: `${result.answers.length - passed} of ${result.answers.length} known answers failed.` });
+    result.errors.push(end("answer_failed", result.answers.length - passed, result.answers.length));
   }
 
   signal?.throwIfAborted();
   const spent = result.answers.length * plan.costCents;
   await db.transaction(async (tx) => {
-    const stored = await tx.insert(testResults).values(rows).returning({ id: testResults.id, suiteId: testResults.testSuiteId });
+    await tx.insert(testResults).values(rows);
     await tx.insert(testRunLog).values({
       tier: PAID_TOOL_CHECK_TIER,
       startedAt,
@@ -189,7 +242,7 @@ export async function runPaidToolCheck(
         recorded_cost_cents_per_call: plan.costCents,
         results: rows.map((row) => ({
           test_suite_id: row.testSuiteId,
-          test_result_id: stored.find((s) => s.suiteId === row.testSuiteId)?.id ?? null,
+          test_result_id: row.id,
           passed: row.passed,
           answer_hash: knownAnswerHash(plan.suites.find((s) => s.id === row.testSuiteId)!),
         })),
@@ -201,8 +254,10 @@ export async function runPaidToolCheck(
   return result;
 }
 
+type Suite = typeof testSuites.$inferSelect;
 interface Plan {
-  suites: Array<typeof testSuites.$inferSelect>;
+  /** In the manifest's order, each with its place in the manifest's list. */
+  suites: Array<Suite & { place: number }>;
   costCents: number;
   reliability: Record<string, string> | null;
   outputSchema: Record<string, unknown> | null;
@@ -212,54 +267,51 @@ interface Plan {
 async function planCheck(db: Database, manifest: Manifest): Promise<Plan> {
   const slug = manifest.slug;
   const [row] = await db.select().from(capabilities).where(eq(capabilities.slug, slug)).limit(1);
-  if (!row) throw new Refusal("not_onboarded", "The tool has no row yet. Run onboard first.");
+  if (!row) throw new Refusal(end("not_onboarded"));
   if (row.visible || row.x402Enabled) {
-    throw new Refusal("not_hidden", "The tool is on sale already. This check is only for a hidden tool.");
+    throw new Refusal(end("not_hidden"));
   }
   if (!row.isActive || row.deactivationReason || !["validating", "probation"].includes(row.lifecycleState)) {
-    throw new Refusal("not_waiting", "The tool is switched off, taken down or half onboarded, so it is not waiting to be listed.");
+    throw new Refusal(end("not_waiting"));
   }
   if (row.costClass !== "paid_prepaid" || manifest.cost_class !== "paid_prepaid") {
-    throw new Refusal("not_paid_per_call", "This check is only for a tool whose source charges us per call (cost_class paid_prepaid).");
+    throw new Refusal(end("not_paid_per_call"));
   }
   const readiness = await checkReadiness(slug, db);
-  if (!readiness.ready) throw new Refusal("not_ready", `The tool is not complete: ${readiness.issues.join("; ")}`);
+  if (!readiness.ready) throw new Refusal(end("not_ready", readiness.issues.length));
 
   const reviewed = getKnownAnswerFixtures(manifest)
+    .map((f, i) => ({ ...f, place: i + 1 }))
     .filter((f) => f.expected_fields?.length)
-    .map((f) => asStored({ input: f.input, checks: expectedFieldsToChecks(f.expected_fields!) }));
-  if (reviewed.length === 0) throw new Refusal("no_known_answers", "The manifest has no known answers to check.");
-  const suites = await db
+    .map((f) => ({ place: f.place, answer: asStored({ input: f.input, checks: expectedFieldsToChecks(f.expected_fields!) }) }));
+  if (reviewed.length === 0) throw new Refusal(end("no_known_answers"));
+  const stored = await db
     .select()
     .from(testSuites)
     .where(and(eq(testSuites.capabilitySlug, slug), eq(testSuites.testType, "known_answer"), eq(testSuites.active, true)))
     .orderBy(testSuites.testName);
-  const unmatched = [...reviewed];
-  const allReviewed = suites.every((suite) => {
-    const stored = asStored({ input: suite.input, checks: (suite.validationRules as { checks?: unknown } | null)?.checks });
-    const at = unmatched.findIndex((r) => isDeepStrictEqual(r, stored));
-    if (at >= 0) unmatched.splice(at, 1);
-    return at >= 0;
+  const unmatched = [...stored];
+  const suites = reviewed.flatMap(({ place, answer }) => {
+    const at = unmatched.findIndex((suite) =>
+      isDeepStrictEqual(answer, asStored({ input: suite.input, checks: (suite.validationRules as { checks?: unknown } | null)?.checks })));
+    return at < 0 ? [] : [{ ...unmatched.splice(at, 1)[0], place }];
   });
-  if (!allReviewed || unmatched.length > 0) {
-    throw new Refusal("answers_differ", "The stored known answers are not the ones in the deployed manifest. Run backfill with discover off and fix on, then check again.");
+  if (suites.length < reviewed.length || unmatched.length > 0) {
+    throw new Refusal(end("answers_differ"));
   }
   if (suites.some((s) => s.testStatus === "quarantined")) {
-    throw new Refusal("answer_quarantined", "One of the known answers is quarantined. Find out why before you pay to run it.");
+    throw new Refusal(end("answer_quarantined"));
   }
 
   const costCents = manifest.external_cost_cents ?? 0;
-  const perDay = paidCheckDailyCalls(slug, costCents); // Refuses a missing or zero cost.
-  const most = Math.min(MAX_CALLS_PER_RUN, perDay);
+  if (!isUsableCost(costCents)) throw new Refusal(end("no_recorded_cost"));
+  const most = Math.min(MAX_CALLS_PER_RUN, Math.floor(PAID_CHECK_DAILY_CAP_CENTS / costCents));
   if (suites.length > most) {
-    throw new Refusal(
-      "over_run_cap",
-      `The tool has ${suites.length} known answers at ${costCents} cents each. One run may make ${MAX_CALLS_PER_RUN} calls and one day may cost ${PAID_CHECK_DAILY_CAP_CENTS} cents, so at most ${most} fit.`,
-    );
+    throw new Refusal(end("over_run_cap", suites.length, costCents, most));
   }
   const left = await paidCheckCallsLeft(slug, costCents, { db });
   if (suites.length > left) {
-    throw new Refusal("over_budget", `The run needs ${suites.length} calls and today's budget for this tool has ${left} left. Try again tomorrow (UTC).`);
+    throw new Refusal(end("over_budget", suites.length, left));
   }
   return {
     suites,
@@ -269,18 +321,24 @@ async function planCheck(db: Database, manifest: Manifest): Promise<Plan> {
   };
 }
 
-/** Buy one answer and judge it with the test runner's own rules. No retry: a retry would cost again. */
+/**
+ * Buy one answer and judge it with the test runner's own rules. Null when the
+ * day's budget refused it, so nothing ran. The tool is run once and not again.
+ * It may still make several requests itself, for instance when its supplier
+ * answers with an error; the time limit ends the wait, not the tool.
+ */
 async function runAnswer(
   db: Database,
   slug: string,
-  suite: typeof testSuites.$inferSelect,
+  suite: Plan["suites"][number],
   plan: Plan,
   runId: string,
   signal: AbortSignal | undefined,
-): Promise<{ row?: typeof testResults.$inferInsert; report?: PaidToolCheckAnswer; stop?: { code: string; message: string } }> {
+): Promise<{ row: typeof testResults.$inferInsert; report: PaidToolCheckAnswer; costAboveRecord: boolean } | null> {
   let output: CapabilityResult | null = null;
   let executionError: string | null = null;
-  let budgetError: PaidCheckBudgetError | null = null;
+  let refused = false;
+  let timedOut = false;
   const began = Date.now();
   const measured = await withCallCost(async () => {
     setCostDeadline(ANSWER_TIMEOUT_MS);
@@ -293,8 +351,9 @@ async function runAnswer(
       );
     } catch (err) {
       signal?.throwIfAborted();
-      if (err instanceof PaidCheckBudgetError) budgetError = err;
-      executionError = timeout.aborted
+      refused = err instanceof PaidCheckBudgetError;
+      timedOut = timeout.aborted;
+      executionError = timedOut
         ? `No answer within ${ANSWER_TIMEOUT_MS / 1000} seconds`
         : err instanceof Error ? err.message : String(err);
     }
@@ -306,16 +365,14 @@ async function runAnswer(
     };
   }, EUR_USD_RATE);
   const responseTimeMs = Date.now() - began;
-  // The gate refused before the executor ran: no call, so no result.
-  if (budgetError) return { stop: { code: "over_budget", message: (budgetError as PaidCheckBudgetError).message } };
+  if (refused) return null;
 
   const answer = output as CapabilityResult | null;
   const { passed, failureReason } = validateResult(suite, answer, executionError, plan.reliability, plan.outputSchema);
-  const stop = measured.atLeast > plan.costCents
-    ? { code: "cost_above_record", message: `The call cost more than the ${plan.costCents} cents the manifest records. Correct external_cost_cents before checking again.` }
-    : undefined;
+  const testResultId = randomUUID();
   return {
     row: {
+      id: testResultId,
       testSuiteId: suite.id,
       capabilitySlug: slug,
       passed,
@@ -325,12 +382,13 @@ async function runAnswer(
       outputHash: answer ? createHash("sha256").update(JSON.stringify(answer.output)).digest("hex") : null,
     },
     report: {
-      test_name: suite.testName,
+      known_answer: suite.place,
+      test_result_id: testResultId,
       passed,
-      reason: reasonWithoutAnswer(failureReason),
+      reason: passed ? null : publicReason({ output: answer, error: executionError, timedOut }, suite, plan, testResultId),
       response_time_ms: responseTimeMs,
       measured_cost_cents: measured.total,
     },
-    ...(stop ? { stop } : {}),
+    costAboveRecord: measured.atLeast > plan.costCents,
   };
 }
