@@ -25,6 +25,7 @@ import {
 import { generateTestInput } from "../lib/test-input-generator.js";
 import { categorizeFailureReason, toLegacyCategory, sanitizeErrorMessage } from "../lib/trust-helpers.js";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
+import { mayPublishExampleOutput } from "../lib/example-output-policy.js";
 import { runDependencyHealthChecks } from "../lib/dependency-health.js";
 import { getCredentialStatus } from "../lib/credential-health.js";
 import { classifyFieldVolatility, makeVolatilityAwareCheck } from "../lib/field-volatility.js";
@@ -693,6 +694,10 @@ internalTestsRoute.get("/solutions/:slug/runs", async (c) => {
 // passing example. Prefers known_answer tests as the most representative pairing.
 internalTestsRoute.get("/capabilities/:slug/example-output", async (c) => {
   const slug = c.req.param("slug");
+
+  if (!mayPublishExampleOutput(slug)) {
+    return c.json(apiError("not_found", `No successful test output found for '${slug}'.`), 404);
+  }
 
   const cacheKey = `example-output:${slug}`;
   const cached = getCached<any>(cacheKey);
