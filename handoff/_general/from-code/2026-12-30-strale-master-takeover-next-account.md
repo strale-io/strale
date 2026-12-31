@@ -2,6 +2,13 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+# Status 31 December 08:35
+
+- **Open question to Petter, before all others:** may the daily AI spending limit (Railway variable `AI_DAILY_SPEND_CAP_CENTS` on the `strale` service, default 500) go to 2500 until 01:00 on 1 January? The alerts at 50% and 80% came this morning. At the limit every AI tool refuses calls until 01:00, uncharged. DEC-20261221-A says the number is Petter's. On yes: set it, check that `translate` answers, set it back just after 01:00, then propose a lasting limit.
+- **Being built:** a fix for `translate`, where a few answers can't be read by our code (probably broken JSON around long text); four review points on #1485; the second batch on failed calls.
+- **#1483 has GO at 70fbdb40, round 2**, receipt 0. It merges after #1481.
+- **#1486** (x402 samples for the two US tools) is green and needs its review. Merge before 4 January 14:41.
+
 # Status 31 December 08:20
 
 - **Waiting only for the merge call (Petter can allow each):** #1477, #1481, #1482, and now #1484 (failed calls leave a log line with tool and cause; GO round 1 at 8adf8a88, receipt 0).
