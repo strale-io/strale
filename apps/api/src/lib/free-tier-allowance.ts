@@ -22,7 +22,7 @@ export function freeTierMonth(now = new Date()) {
 }
 
 /** Capped atomic reservation: rejected requests cannot overflow the counter. */
-async function reserve(db: { execute(query: SQL): PromiseLike<unknown> }, key: string, start: Date, limit: number) {
+export async function reserveCounter(db: { execute(query: SQL): PromiseLike<unknown> }, key: string, start: Date, limit: number) {
   const rows = await db.execute(sql`
     INSERT INTO rate_limit_counters (bucket_key, window_start, count, updated_at)
     VALUES (${key}, ${start.toISOString()}::timestamptz, 1, NOW())
@@ -31,7 +31,7 @@ async function reserve(db: { execute(query: SQL): PromiseLike<unknown> }, key: s
     WHERE rate_limit_counters.count < ${limit}
     RETURNING count
   `);
-  const result = rows as Array<{ count: number }>;
+  const result = (Array.isArray(rows) ? rows : (rows as { rows: unknown[] }).rows) as Array<{ count: number }>;
   return result[0] ? Number(result[0].count) : null;
 }
 
@@ -55,9 +55,9 @@ export async function enforceFreeTierAllowance(c: Context, db: ReturnType<typeof
     // Lock the monthly row first on every request. If the hourly guard refuses,
     // throw to roll back the monthly reservation; abuse cannot consume the allowance.
     const count = await db.transaction(async tx => {
-      const monthly = await reserve(tx, `free-tier:month:${identity}`, month.start, limit);
+      const monthly = await reserveCounter(tx, `free-tier:month:${identity}`, month.start, limit);
       if (monthly === null) return null;
-      const hourly = await reserve(tx, `free-tier:hour:${identity}`, hour, hourlyGuard);
+      const hourly = await reserveCounter(tx, `free-tier:hour:${identity}`, hour, hourlyGuard);
       if (hourly === null) throw new HourlyGuardReached();
       return monthly;
     });

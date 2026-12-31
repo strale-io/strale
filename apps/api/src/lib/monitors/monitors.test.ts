@@ -108,7 +108,7 @@ describe("what can be monitored", () => {
   it("lists paid web tools only, none hourly-or-faster below the floor", () => {
     const slugs = monitorableSlugs();
     expect(slugs).toContain("uptime-check");
-    expect(slugs).not.toContain("page-speed-test"); // Google PSI terms check still pending
+    expect(slugs).not.toContain("page-speed-test"); // not planned as a monitor yet: each run holds a browser for up to 50 seconds
     expect(slugs).not.toContain("dns-lookup"); // free tool
     for (const s of slugs) expect(monitorableTool(s)!.minIntervalSeconds).toBeGreaterThanOrEqual(MIN_INTERVAL_SECONDS);
   });

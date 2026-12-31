@@ -4,6 +4,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { readArray } from "../lib/capability-input.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("changelog-generate", async (input: CapabilityInput) => {
   const commits = readArray(input.commits, "commits") as Array<{ message: string; author?: string; date?: string }>;
@@ -21,7 +22,7 @@ registerCapability("changelog-generate", async (input: CapabilityInput) => {
       return parts.join(" ");
     }).join("\n");
   } else if (rawLog) {
-    commitText = rawLog.slice(0, 10000);
+    commitText = wholeText(rawLog, 10000, "raw_log", "the git log");
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY;

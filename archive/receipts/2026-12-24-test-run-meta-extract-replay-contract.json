@@ -1,0 +1,2841 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "c760e632381eb9b8cdbc937ac2e70213f97baafd"
+  },
+  "at": "2026-12-24T11:58:01.071Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/me-r1d.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 19,
+    "numPassedTestSuites": 19,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 228,
+    "numPassedTests": 228,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798113458445,
+    "success": true
+  },
+  "topic": "meta-extract-replay-contract",
+  "raw": {
+    "numTotalTestSuites": 19,
+    "numPassedTestSuites": 19,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 228,
+    "numPassedTests": 228,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798113458445,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract [success] keeps the fields it has always returned",
+            "status": "passed",
+            "title": "[success] keeps the fields it has always returned",
+            "duration": 93.38080899999932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract [success] adds the language alternates and the JSON-LD details",
+            "status": "passed",
+            "title": "[success] adds the language alternates and the JSON-LD details",
+            "duration": 9.12272699999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract compares the self-reference with the address the page was finally read at",
+            "status": "passed",
+            "title": "compares the self-reference with the address the page was finally read at",
+            "duration": 1.5805770000006305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract lists no property as missing when the page has it, with 25 events that only name their hall",
+            "status": "passed",
+            "title": "lists no property as missing when the page has it, with 25 events that only name their hall",
+            "duration": 8.271367999999711,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract finds the page's own address as WordPress writes it, and leaves canonical_url as it was",
+            "status": "passed",
+            "title": "finds the page's own address as WordPress writes it, and leaves canonical_url as it was",
+            "duration": 16.94317299999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract names in limits_reached: more objects with one @id than are read together",
+            "status": "passed",
+            "title": "names in limits_reached: more objects with one @id than are read together",
+            "duration": 17.952538999999888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract names in limits_reached: more than 20 types in a block",
+            "status": "passed",
+            "title": "names in limits_reached: more than 20 types in a block",
+            "duration": 1.055558000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract names in limits_reached: a language code over 100 characters",
+            "status": "passed",
+            "title": "names in limits_reached: a language code over 100 characters",
+            "duration": 5.290512999999919,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract names in limits_reached: an hreflang tag over 8 KB",
+            "status": "passed",
+            "title": "names in limits_reached: an hreflang tag over 8 KB",
+            "duration": 1.297921000000315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract [not-found] a page with none of it returns empty lists, not an error",
+            "status": "passed",
+            "title": "[not-found] a page with none of it returns empty lists, not an error",
+            "duration": 0.8993610000006811,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract [upstream-failure] a page that answers with an error fails the call",
+            "status": "passed",
+            "title": "[upstream-failure] a page that answers with an error fails the call",
+            "duration": 4.888040999999248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract answers a large malformed page in seconds, and says what was not read",
+            "status": "passed",
+            "title": "answers a large malformed page in seconds, and says what was not read",
+            "duration": 482.4517139999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract lets other requests go on while it reads a large malformed page",
+            "status": "passed",
+            "title": "lets other requests go on while it reads a large malformed page",
+            "duration": 2137.915744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798113464255,
+        "endTime": 1798113467035.9158,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/meta-extract.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors judges at least 79 executors",
+            "status": "passed",
+            "title": "judges at least 79 executors",
+            "duration": 1.0973600000000943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors has no stale NOT_OFFLINE entry",
+            "status": "passed",
+            "title": "has no stale NOT_OFFLINE entry",
+            "duration": 0.7408619999999928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors covers no executor that reaches the network by another route",
+            "status": "passed",
+            "title": "covers no executor that reaches the network by another route",
+            "duration": 4.584917000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors age-verify meets its known answer offline",
+            "status": "passed",
+            "title": "age-verify meets its known answer offline",
+            "duration": 10.460071999999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors aml-risk-score meets its known answer offline",
+            "status": "passed",
+            "title": "aml-risk-score meets its known answer offline",
+            "duration": 12.28266199999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors bank-bic-lookup meets its known answer offline",
+            "status": "passed",
+            "title": "bank-bic-lookup meets its known answer offline",
+            "duration": 15.353839999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors bitcoin-address-validate meets its known answer offline",
+            "status": "passed",
+            "title": "bitcoin-address-validate meets its known answer offline",
+            "duration": 68.20110299999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors company-id-detect meets its known answer offline",
+            "status": "passed",
+            "title": "company-id-detect meets its known answer offline",
+            "duration": 17.5451250000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors company-name-match meets its known answer offline",
+            "status": "passed",
+            "title": "company-name-match meets its known answer offline",
+            "duration": 24.390476000000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors country-tax-rates meets its known answer offline",
+            "status": "passed",
+            "title": "country-tax-rates meets its known answer offline",
+            "duration": 18.837616000000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors credit-score-band meets its known answer offline",
+            "status": "passed",
+            "title": "credit-score-band meets its known answer offline",
+            "duration": 8.932690999999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors cron-explain meets its known answer offline",
+            "status": "passed",
+            "title": "cron-explain meets its known answer offline",
+            "duration": 70.80860199999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors csv-clean meets its known answer offline",
+            "status": "passed",
+            "title": "csv-clean meets its known answer offline",
+            "duration": 40.061636000000135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors csv-to-json meets its known answer offline",
+            "status": "passed",
+            "title": "csv-to-json meets its known answer offline",
+            "duration": 24.087465000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors cz-bank-account-validate meets its known answer offline",
+            "status": "passed",
+            "title": "cz-bank-account-validate meets its known answer offline",
+            "duration": 34.28539100000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors cz-birth-number-validate meets its known answer offline",
+            "status": "passed",
+            "title": "cz-birth-number-validate meets its known answer offline",
+            "duration": 13.019743999999946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors cz-datova-schranka-id-validate meets its known answer offline",
+            "status": "passed",
+            "title": "cz-datova-schranka-id-validate meets its known answer offline",
+            "duration": 20.08896300000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors cz-ico-validate meets its known answer offline",
+            "status": "passed",
+            "title": "cz-ico-validate meets its known answer offline",
+            "duration": 15.62151300000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors dangerous-goods-classify meets its known answer offline",
+            "status": "passed",
+            "title": "dangerous-goods-classify meets its known answer offline",
+            "duration": 96.27083100000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors data-protection-authority-lookup meets its known answer offline",
+            "status": "passed",
+            "title": "data-protection-authority-lookup meets its known answer offline",
+            "duration": 26.278567000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors data-quality-check meets its known answer offline",
+            "status": "passed",
+            "title": "data-quality-check meets its known answer offline",
+            "duration": 28.40386199999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors date-parse meets its known answer offline",
+            "status": "passed",
+            "title": "date-parse meets its known answer offline",
+            "duration": 39.08907900000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors deduplicate meets its known answer offline",
+            "status": "passed",
+            "title": "deduplicate meets its known answer offline",
+            "duration": 80.964246,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors diff-json meets its known answer offline",
+            "status": "passed",
+            "title": "diff-json meets its known answer offline",
+            "duration": 24.92904599999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors dogecoin-address-validate meets its known answer offline",
+            "status": "passed",
+            "title": "dogecoin-address-validate meets its known answer offline",
+            "duration": 28.02714200000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors employment-cost-estimate meets its known answer offline",
+            "status": "passed",
+            "title": "employment-cost-estimate meets its known answer offline",
+            "duration": 61.76646299999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors eth-address-validate meets its known answer offline",
+            "status": "passed",
+            "title": "eth-address-validate meets its known answer offline",
+            "duration": 1216.8007820000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors eu-ai-act-classify meets its known answer offline",
+            "status": "passed",
+            "title": "eu-ai-act-classify meets its known answer offline",
+            "duration": 87.95579099999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors financial-year-dates meets its known answer offline",
+            "status": "passed",
+            "title": "financial-year-dates meets its known answer offline",
+            "duration": 137.27208699999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors flatten-json meets its known answer offline",
+            "status": "passed",
+            "title": "flatten-json meets its known answer offline",
+            "duration": 33.50005200000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors gitignore-generate meets its known answer offline",
+            "status": "passed",
+            "title": "gitignore-generate meets its known answer offline",
+            "duration": 31.80609000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors http-to-curl meets its known answer offline",
+            "status": "passed",
+            "title": "http-to-curl meets its known answer offline",
+            "duration": 21.90928699999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors iban-to-bank meets its known answer offline",
+            "status": "passed",
+            "title": "iban-to-bank meets its known answer offline",
+            "duration": 45.83246000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors iban-validate meets its known answer offline",
+            "status": "passed",
+            "title": "iban-validate meets its known answer offline",
+            "duration": 102.12888100000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors id-number-validate meets its known answer offline",
+            "status": "passed",
+            "title": "id-number-validate meets its known answer offline",
+            "duration": 9.408046000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors incoterms-explain meets its known answer offline",
+            "status": "passed",
+            "title": "incoterms-explain meets its known answer offline",
+            "duration": 51.45916500000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors invoice-validate meets its known answer offline",
+            "status": "passed",
+            "title": "invoice-validate meets its known answer offline",
+            "duration": 29.737467999999808,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors isbn-validate meets its known answer offline",
+            "status": "passed",
+            "title": "isbn-validate meets its known answer offline",
+            "duration": 62.460871000000225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors iso-country-lookup meets its known answer offline",
+            "status": "passed",
+            "title": "iso-country-lookup meets its known answer offline",
+            "duration": 45.518964000000324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors json-repair meets its known answer offline",
+            "status": "passed",
+            "title": "json-repair meets its known answer offline",
+            "duration": 71.47410800000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors json-schema-validate meets its known answer offline",
+            "status": "passed",
+            "title": "json-schema-validate meets its known answer offline",
+            "duration": 17.847949999999855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors json-to-csv meets its known answer offline",
+            "status": "passed",
+            "title": "json-to-csv meets its known answer offline",
+            "duration": 17.13147200000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors json-to-pydantic meets its known answer offline",
+            "status": "passed",
+            "title": "json-to-pydantic meets its known answer offline",
+            "duration": 22.142409000000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors json-to-typescript meets its known answer offline",
+            "status": "passed",
+            "title": "json-to-typescript meets its known answer offline",
+            "duration": 64.63824399999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors json-to-zod meets its known answer offline",
+            "status": "passed",
+            "title": "json-to-zod meets its known answer offline",
+            "duration": 12.425911999999698,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors jwt-decode meets its known answer offline",
+            "status": "passed",
+            "title": "jwt-decode meets its known answer offline",
+            "duration": 25.666529000000082,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors language-detect meets its known answer offline",
+            "status": "passed",
+            "title": "language-detect meets its known answer offline",
+            "duration": 174.05639500000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors license-compatibility-check meets its known answer offline",
+            "status": "passed",
+            "title": "license-compatibility-check meets its known answer offline",
+            "duration": 68.65184499999941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors llm-cost-calculate meets its known answer offline",
+            "status": "passed",
+            "title": "llm-cost-calculate meets its known answer offline",
+            "duration": 44.07271200000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors llm-output-validate meets its known answer offline",
+            "status": "passed",
+            "title": "llm-output-validate meets its known answer offline",
+            "duration": 36.48006600000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors log-parse meets its known answer offline",
+            "status": "passed",
+            "title": "log-parse meets its known answer offline",
+            "duration": 16.61639599999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors markdown-to-html meets its known answer offline",
+            "status": "passed",
+            "title": "markdown-to-html meets its known answer offline",
+            "duration": 5.584006000000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors marketplace-fee-calculate meets its known answer offline",
+            "status": "passed",
+            "title": "marketplace-fee-calculate meets its known answer offline",
+            "duration": 21.828354999999647,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors name-parse meets its known answer offline",
+            "status": "passed",
+            "title": "name-parse meets its known answer offline",
+            "duration": 7.954830000000584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors openapi-validate meets its known answer offline",
+            "status": "passed",
+            "title": "openapi-validate meets its known answer offline",
+            "duration": 9.86107600000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors password-strength meets its known answer offline",
+            "status": "passed",
+            "title": "password-strength meets its known answer offline",
+            "duration": 13.890316999999413,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors payment-reference-generate meets its known answer offline",
+            "status": "passed",
+            "title": "payment-reference-generate meets its known answer offline",
+            "duration": 10.226944999999432,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors phone-normalize meets its known answer offline",
+            "status": "passed",
+            "title": "phone-normalize meets its known answer offline",
+            "duration": 138.77900000000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors phone-type-detect meets its known answer offline",
+            "status": "passed",
+            "title": "phone-type-detect meets its known answer offline",
+            "duration": 68.47966199999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors phone-validate meets its known answer offline",
+            "status": "passed",
+            "title": "phone-validate meets its known answer offline",
+            "duration": 10.318967000000157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors schema-infer meets its known answer offline",
+            "status": "passed",
+            "title": "schema-infer meets its known answer offline",
+            "duration": 16.094221999999718,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors secure-random meets its known answer offline",
+            "status": "passed",
+            "title": "secure-random meets its known answer offline",
+            "duration": 52.80989099999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors sepa-xml-validate meets its known answer offline",
+            "status": "passed",
+            "title": "sepa-xml-validate meets its known answer offline",
+            "duration": 24.377784999999676,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors shipping-cost-estimate meets its known answer offline",
+            "status": "passed",
+            "title": "shipping-cost-estimate meets its known answer offline",
+            "duration": 11.212993000000097,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors shipping-track meets its known answer offline",
+            "status": "passed",
+            "title": "shipping-track meets its known answer offline",
+            "duration": 15.336599999999635,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors skill-extract meets its known answer offline",
+            "status": "passed",
+            "title": "skill-extract meets its known answer offline",
+            "duration": 35.69697199999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors skill-gap-analyze meets its known answer offline",
+            "status": "passed",
+            "title": "skill-gap-analyze meets its known answer offline",
+            "duration": 13.131014999999934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors solana-address-validate meets its known answer offline",
+            "status": "passed",
+            "title": "solana-address-validate meets its known answer offline",
+            "duration": 9.800768000000062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors swift-message-parse meets its known answer offline",
+            "status": "passed",
+            "title": "swift-message-parse meets its known answer offline",
+            "duration": 19.023277000000235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors swift-validate meets its known answer offline",
+            "status": "passed",
+            "title": "swift-validate meets its known answer offline",
+            "duration": 4.7579249999998865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors tax-id-validate meets its known answer offline",
+            "status": "passed",
+            "title": "tax-id-validate meets its known answer offline",
+            "duration": 7.275800000000345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors timezone-lookup meets its known answer offline",
+            "status": "passed",
+            "title": "timezone-lookup meets its known answer offline",
+            "duration": 44.91836400000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors timezone-meeting-find meets its known answer offline",
+            "status": "passed",
+            "title": "timezone-meeting-find meets its known answer offline",
+            "duration": 25.91113099999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors tool-call-validate meets its known answer offline",
+            "status": "passed",
+            "title": "tool-call-validate meets its known answer offline",
+            "duration": 19.39278800000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors tron-address-validate meets its known answer offline",
+            "status": "passed",
+            "title": "tron-address-validate meets its known answer offline",
+            "duration": 4.266787999999906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors unit-convert meets its known answer offline",
+            "status": "passed",
+            "title": "unit-convert meets its known answer offline",
+            "duration": 14.904489999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors vat-format-validate meets its known answer offline",
+            "status": "passed",
+            "title": "vat-format-validate meets its known answer offline",
+            "duration": 10.47732300000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors vat-rate-lookup meets its known answer offline",
+            "status": "passed",
+            "title": "vat-rate-lookup meets its known answer offline",
+            "duration": 82.13563799999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors work-permit-requirements meets its known answer offline",
+            "status": "passed",
+            "title": "work-permit-requirements meets its known answer offline",
+            "duration": 13.70473100000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors workflow-security-audit meets its known answer offline",
+            "status": "passed",
+            "title": "workflow-security-audit meets its known answer offline",
+            "duration": 98.01691100000062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors xml-to-json meets its known answer offline",
+            "status": "passed",
+            "title": "xml-to-json meets its known answer offline",
+            "duration": 22.077172999999675,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "offline contract: computed executors"
+            ],
+            "fullName": "offline contract: computed executors xrp-address-validate meets its known answer offline",
+            "status": "passed",
+            "title": "xrp-address-validate meets its known answer offline",
+            "duration": 54.68608099999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798113470501,
+        "endTime": 1798113474629.686,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/offline-contract.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors judges at least 29 executors",
+            "status": "passed",
+            "title": "judges at least 29 executors",
+            "duration": 8.955800999999838,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors records only active network executors, each on its current known_answer input",
+            "status": "passed",
+            "title": "records only active network executors, each on its current known_answer input",
+            "duration": 111.82333000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors records no executor that reaches the network without fetch",
+            "status": "passed",
+            "title": "records no executor that reaches the network without fetch",
+            "duration": 671.4383049999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors api-health-check meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "api-health-check meets its known answer on the recorded upstream",
+            "duration": 567.4584720000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors base64-encode-url meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "base64-encode-url meets its known answer on the recorded upstream",
+            "duration": 122.48337100000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors breach-exposure-check meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "breach-exposure-check meets its known answer on the recorded upstream",
+            "duration": 98.16417700000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors charity-lookup-uk meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "charity-lookup-uk meets its known answer on the recorded upstream",
+            "duration": 80.52601000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors country-economic-indicators meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "country-economic-indicators meets its known answer on the recorded upstream",
+            "duration": 111.90347500000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors currency-convert meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "currency-convert meets its known answer on the recorded upstream",
+            "duration": 143.05614700000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cve-details meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "cve-details meets its known answer on the recorded upstream",
+            "duration": 131.95587299999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cve-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "cve-lookup meets its known answer on the recorded upstream",
+            "duration": 49.592673000000104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cz-unreliable-vat-payer meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "cz-unreliable-vat-payer meets its known answer on the recorded upstream",
+            "duration": 65.27397199999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors eori-validate meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "eori-validate meets its known answer on the recorded upstream",
+            "duration": 86.28978200000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors exchange-rate meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "exchange-rate meets its known answer on the recorded upstream",
+            "duration": 42.57496199999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors food-safety-rating-uk meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "food-safety-rating-uk meets its known answer on the recorded upstream",
+            "duration": 43.34892200000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors forex-history meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "forex-history meets its known answer on the recorded upstream",
+            "duration": 63.92193199999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors gleif-l2-children-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "gleif-l2-children-lookup meets its known answer on the recorded upstream",
+            "duration": 51.82193299999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors gleif-l2-ubo-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "gleif-l2-ubo-lookup meets its known answer on the recorded upstream",
+            "duration": 37.711765000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors lei-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "lei-lookup meets its known answer on the recorded upstream",
+            "duration": 86.71489900000051,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors meta-extract meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "meta-extract meets its known answer on the recorded upstream",
+            "duration": 1392.074428,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors no-bankruptcy-check meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "no-bankruptcy-check meets its known answer on the recorded upstream",
+            "duration": 110.0497519999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors og-image-check meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "og-image-check meets its known answer on the recorded upstream",
+            "duration": 125.64758800000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors page-exists meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "page-exists meets its known answer on the recorded upstream",
+            "duration": 175.90559499999927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors postal-code-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "postal-code-lookup meets its known answer on the recorded upstream",
+            "duration": 132.79086199999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors pypi-package-info meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "pypi-package-info meets its known answer on the recorded upstream",
+            "duration": 92.8874539999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors robots-txt-parse meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "robots-txt-parse meets its known answer on the recorded upstream",
+            "duration": 97.73045300000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors sitemap-parse meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "sitemap-parse meets its known answer on the recorded upstream",
+            "duration": 141.99076400000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors ted-procurement meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "ted-procurement meets its known answer on the recorded upstream",
+            "duration": 149.86689300000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors url-to-text meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "url-to-text meets its known answer on the recorded upstream",
+            "duration": 61.76346399999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors us-product-recall-search meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "us-product-recall-search meets its known answer on the recorded upstream",
+            "duration": 67.24934699999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors usgs-earthquake-search meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "usgs-earthquake-search meets its known answer on the recorded upstream",
+            "duration": 98.25976100000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors website-carbon-estimate meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "website-carbon-estimate meets its known answer on the recorded upstream",
+            "duration": 127.64156300000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors api-health-check fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "api-health-check fails its known answer when the upstream content is gone",
+            "duration": 184.89064899999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors base64-encode-url fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "base64-encode-url fails its known answer when the upstream content is gone",
+            "duration": 148.31552999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors breach-exposure-check fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "breach-exposure-check fails its known answer when the upstream content is gone",
+            "duration": 141.86854200000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors charity-lookup-uk fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "charity-lookup-uk fails its known answer when the upstream content is gone",
+            "duration": 106.66862000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors country-economic-indicators fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "country-economic-indicators fails its known answer when the upstream content is gone",
+            "duration": 159.86263100000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors currency-convert fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "currency-convert fails its known answer when the upstream content is gone",
+            "duration": 194.17438599999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cve-details fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "cve-details fails its known answer when the upstream content is gone",
+            "duration": 82.39955900000041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cve-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "cve-lookup fails its known answer when the upstream content is gone",
+            "duration": 148.64930100000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cz-unreliable-vat-payer fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "cz-unreliable-vat-payer fails its known answer when the upstream content is gone",
+            "duration": 147.99859800000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors eori-validate fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "eori-validate fails its known answer when the upstream content is gone",
+            "duration": 250.35541899999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors exchange-rate fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "exchange-rate fails its known answer when the upstream content is gone",
+            "duration": 98.59523300000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors food-safety-rating-uk fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "food-safety-rating-uk fails its known answer when the upstream content is gone",
+            "duration": 104.3973649999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors forex-history fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "forex-history fails its known answer when the upstream content is gone",
+            "duration": 203.68189500000153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors gleif-l2-children-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "gleif-l2-children-lookup fails its known answer when the upstream content is gone",
+            "duration": 117.18510400000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors gleif-l2-ubo-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "gleif-l2-ubo-lookup fails its known answer when the upstream content is gone",
+            "duration": 212.37700500000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors lei-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "lei-lookup fails its known answer when the upstream content is gone",
+            "duration": 142.91664599999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors meta-extract fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "meta-extract fails its known answer when the upstream content is gone",
+            "duration": 330.2083189999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors no-bankruptcy-check fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "no-bankruptcy-check fails its known answer when the upstream content is gone",
+            "duration": 142.054943000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors og-image-check fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "og-image-check fails its known answer when the upstream content is gone",
+            "duration": 203.96189400000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors page-exists fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "page-exists fails its known answer when the upstream content is gone",
+            "duration": 269.48779099999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors postal-code-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "postal-code-lookup fails its known answer when the upstream content is gone",
+            "duration": 137.3568899999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors pypi-package-info fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "pypi-package-info fails its known answer when the upstream content is gone",
+            "duration": 213.26336900000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors robots-txt-parse fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "robots-txt-parse fails its known answer when the upstream content is gone",
+            "duration": 213.23024599999917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors sitemap-parse fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "sitemap-parse fails its known answer when the upstream content is gone",
+            "duration": 195.75701000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors ted-procurement fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "ted-procurement fails its known answer when the upstream content is gone",
+            "duration": 111.4762529999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors url-to-text fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "url-to-text fails its known answer when the upstream content is gone",
+            "duration": 210.73665099999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors us-product-recall-search fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "us-product-recall-search fails its known answer when the upstream content is gone",
+            "duration": 202.5243989999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors usgs-earthquake-search fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "usgs-earthquake-search fails its known answer when the upstream content is gone",
+            "duration": 209.45267299999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors website-carbon-estimate fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "website-carbon-estimate fails its known answer when the upstream content is gone",
+            "duration": 150.37204500000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798113460324,
+        "endTime": 1798113470710.372,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/upstream-replay-contract.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "bundleStepOutput"
+            ],
+            "fullName": "bundleStepOutput a bundle returns meta-extract as it was before its new fields",
+            "status": "passed",
+            "title": "a bundle returns meta-extract as it was before its new fields",
+            "duration": 5.467909000000191,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundleStepOutput"
+            ],
+            "fullName": "bundleStepOutput a bundle still says when one of the fields it returns was cut",
+            "status": "passed",
+            "title": "a bundle still says when one of the fields it returns was cut",
+            "duration": 1.034230000000207,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundleStepOutput"
+            ],
+            "fullName": "bundleStepOutput leaves every other tool's output alone, the same fields included",
+            "status": "passed",
+            "title": "leaves every other tool's output alone, the same fields included",
+            "duration": 0.23208999999997104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798113474872,
+        "endTime": 1798113474878.2322,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/bundle-step-fields.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup",
+            "duration": 14.016020000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect",
+            "status": "passed",
+            "title": "company-id-detect",
+            "duration": 0.28159900000002835,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify",
+            "status": "passed",
+            "title": "dangerous-goods-classify",
+            "duration": 0.2688059999999268,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain",
+            "status": "passed",
+            "title": "incoterms-explain",
+            "duration": 0.13477000000000317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup",
+            "status": "passed",
+            "title": "iso-country-lookup",
+            "duration": 0.12888099999997848,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse",
+            "status": "passed",
+            "title": "name-parse",
+            "duration": 0.15365799999995033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract",
+            "status": "passed",
+            "title": "skill-extract",
+            "duration": 0.13419299999998202,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup declares every key production returned",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup declares every key production returned",
+            "duration": 0.9547719999999345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect declares every key production returned",
+            "status": "passed",
+            "title": "company-id-detect declares every key production returned",
+            "duration": 0.5238640000000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify declares every key production returned",
+            "status": "passed",
+            "title": "dangerous-goods-classify declares every key production returned",
+            "duration": 0.2139190000000326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain declares every key production returned",
+            "status": "passed",
+            "title": "incoterms-explain declares every key production returned",
+            "duration": 0.16045699999995122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup declares every key production returned",
+            "status": "passed",
+            "title": "iso-country-lookup declares every key production returned",
+            "duration": 23.482092999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse declares every key production returned",
+            "status": "passed",
+            "title": "name-parse declares every key production returned",
+            "duration": 0.24179300000002968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract declares every key production returned",
+            "status": "passed",
+            "title": "skill-extract declares every key production returned",
+            "duration": 0.19466400000010253,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup annotates reliability for exactly its declared fields",
+            "duration": 0.7524599999999282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "company-id-detect annotates reliability for exactly its declared fields",
+            "duration": 0.0984689999999091,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "dangerous-goods-classify annotates reliability for exactly its declared fields",
+            "duration": 0.12774100000001454,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "incoterms-explain annotates reliability for exactly its declared fields",
+            "duration": 0.06425100000001294,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "iso-country-lookup annotates reliability for exactly its declared fields",
+            "duration": 0.05490199999997003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "name-parse annotates reliability for exactly its declared fields",
+            "duration": 0.05273899999997411,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "skill-extract annotates reliability for exactly its declared fields",
+            "duration": 0.054016000000046915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor iso-country-lookup: an empty envelope still fails the sentinel",
+            "status": "passed",
+            "title": "iso-country-lookup: an empty envelope still fails the sentinel",
+            "duration": 0.11516800000003968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor dangerous-goods-classify: losing `matches` entirely still fails",
+            "status": "passed",
+            "title": "dangerous-goods-classify: losing `matches` entirely still fails",
+            "duration": 0.2305109999999786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor incoterms-explain: a hollowed-out response still fails on null ratio",
+            "status": "passed",
+            "title": "incoterms-explain: a hollowed-out response still fails on null ratio",
+            "duration": 0.09824399999990874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor name-parse: losing the actual name parts still fails",
+            "status": "passed",
+            "title": "name-parse: losing the actual name parts still fails",
+            "duration": 0.06381199999998444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor name-parse: an ordinary name with no prefix or nickname PASSES",
+            "status": "passed",
+            "title": "name-parse: an ordinary name with no prefix or nickname PASSES",
+            "duration": 0.05569800000000669,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor skill-extract: extracting nothing from a real résumé still fails",
+            "status": "passed",
+            "title": "skill-extract: extracting nothing from a real résumé still fails",
+            "duration": 0.06040700000005472,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor beneficial-ownership-lookup: dropping the identity fields still fails",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup: dropping the identity fields still fails",
+            "duration": 0.0675099999999702,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor company-id-detect: dropping the echo or the verdict still fails",
+            "status": "passed",
+            "title": "company-id-detect: dropping the echo or the verdict still fails",
+            "duration": 0.1320980000000418,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor company-id-detect: the not-detected branch is legitimate and passes",
+            "status": "passed",
+            "title": "company-id-detect: the not-detected branch is legitimate and passes",
+            "duration": 0.06552799999997205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/beneficial-ownership-lookup.yaml matches",
+            "status": "passed",
+            "title": "manifests/beneficial-ownership-lookup.yaml matches",
+            "duration": 17.41294199999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/company-id-detect.yaml matches",
+            "status": "passed",
+            "title": "manifests/company-id-detect.yaml matches",
+            "duration": 13.152826000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/dangerous-goods-classify.yaml matches",
+            "status": "passed",
+            "title": "manifests/dangerous-goods-classify.yaml matches",
+            "duration": 0.8843409999999494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/incoterms-explain.yaml matches",
+            "status": "passed",
+            "title": "manifests/incoterms-explain.yaml matches",
+            "duration": 1.0262179999999717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/iso-country-lookup.yaml matches",
+            "status": "passed",
+            "title": "manifests/iso-country-lookup.yaml matches",
+            "duration": 0.7860309999999799,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/name-parse.yaml matches",
+            "status": "passed",
+            "title": "manifests/name-parse.yaml matches",
+            "duration": 17.137969999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/skill-extract.yaml matches",
+            "status": "passed",
+            "title": "manifests/skill-extract.yaml matches",
+            "duration": 3.56120599999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module no manifest still carries a placeholder known-answer input",
+            "status": "passed",
+            "title": "no manifest still carries a placeholder known-answer input",
+            "duration": 26.032795999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798113467631,
+        "endTime": 1798113467758.0327,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/capability-output-contracts.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only)"
+            ],
+            "fullName": "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only) passes when every guaranteed field is present as a key",
+            "status": "passed",
+            "title": "passes when every guaranteed field is present as a key",
+            "duration": 1.6355720000000247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only)"
+            ],
+            "fullName": "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only) fails when actual_output is an array (CH bad-fixture root shape)",
+            "status": "passed",
+            "title": "fails when actual_output is an array (CH bad-fixture root shape)",
+            "duration": 0.2386549999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only)"
+            ],
+            "fullName": "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only) fails when a declared guaranteed field key is absent (the 4 real-bug class)",
+            "status": "passed",
+            "title": "fails when a declared guaranteed field key is absent (the 4 real-bug class)",
+            "duration": 0.17098300000000677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only)"
+            ],
+            "fullName": "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only) passes when guaranteed fields are present with empty / null values (the validator/scanner semantic)",
+            "status": "passed",
+            "title": "passes when guaranteed fields are present with empty / null values (the validator/scanner semantic)",
+            "duration": 0.15603800000002366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only)"
+            ],
+            "fullName": "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only) passes when no field is declared guaranteed (no-op on caps without reliability data)",
+            "status": "passed",
+            "title": "passes when no field is declared guaranteed (no-op on caps without reliability data)",
+            "duration": 0.45002999999999815,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only)"
+            ],
+            "fullName": "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only) fails when output is null and at least one field is guaranteed",
+            "status": "passed",
+            "title": "fails when output is null and at least one field is guaranteed",
+            "duration": 0.11924799999999891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "resolves dotted paths exactly like the runner and reports every missing field",
+            "status": "passed",
+            "title": "resolves dotted paths exactly like the runner and reports every missing field",
+            "duration": 1.0480009999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798113469526,
+        "endTime": 1798113469530.048,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/guaranteed-fields-sentinel.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "manifest completeness gate (Phase 4b.1)"
+            ],
+            "fullName": "manifest completeness gate (Phase 4b.1) loads at least 275 manifests (catalog size guard)",
+            "status": "passed",
+            "title": "loads at least 275 manifests (catalog size guard)",
+            "duration": 14.9609260000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest completeness gate (Phase 4b.1)"
+            ],
+            "fullName": "manifest completeness gate (Phase 4b.1) every manifest passes validateManifest() in strict (non-discover) mode",
+            "status": "passed",
+            "title": "every manifest passes validateManifest() in strict (non-discover) mode",
+            "duration": 12.273689999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest completeness gate (Phase 4b.1)"
+            ],
+            "fullName": "manifest completeness gate (Phase 4b.1) every manifest slug matches its filename",
+            "status": "passed",
+            "title": "every manifest slug matches its filename",
+            "duration": 0.501198999999815,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798113473259,
+        "endTime": 1798113473286.5012,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/manifest-completeness.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "updates only reviewed text and limitations, preserves ALL serving and DB-owned columns, and skips the second run",
+            "status": "passed",
+            "title": "updates only reviewed text and limitations, preserves ALL serving and DB-owned columns, and skips the second run",
+            "duration": 31.023231000000123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "compliance/methodology and DB classification guards report without writing",
+            "status": "passed",
+            "title": "compliance/methodology and DB classification guards report without writing",
+            "duration": 3.8995689999992464,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "rolls back a failed row, continues to the next, and warns on zero progress",
+            "status": "passed",
+            "title": "rolls back a failed row, continues to the next, and warns on zero progress",
+            "duration": 7.126330999999482,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "bounds writes per boot and prioritises remaining work on the next boot",
+            "status": "passed",
+            "title": "bounds writes per boot and prioritises remaining work on the next boot",
+            "duration": 8876.90836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "hash ignores YAML object key order and includes limitations",
+            "status": "passed",
+            "title": "hash ignores YAML object key order and includes limitations",
+            "duration": 0.8694020000002638,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "bounds compliance reporting as well as writes",
+            "status": "passed",
+            "title": "bounds compliance reporting as well as writes",
+            "duration": 2214.841667999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "is wired after listen with no awaited sync before serve",
+            "status": "passed",
+            "title": "is wired after listen with no awaited sync before serve",
+            "duration": 0.913152999997692,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "loads the shipped source/dist manifest layout and validates actual reviewed text",
+            "status": "passed",
+            "title": "loads the shipped source/dist manifest layout and validates actual reviewed text",
+            "duration": 409.37470499999836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uses NO KEY UPDATE and holds the session advisory lock across the run",
+            "status": "passed",
+            "title": "uses NO KEY UPDATE and holds the session advisory lock across the run",
+            "duration": 1.8157260000007227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "skips at info without reading manifests or writing when another boot owns the lock",
+            "status": "passed",
+            "title": "skips at info without reading manifests or writing when another boot owns the lock",
+            "duration": 1.08451100000093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "status": "passed",
+            "title": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "duration": 1.9588699999985693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "status": "passed",
+            "title": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "duration": 2.7458800000022165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "logs failure names, PG codes and zod paths without error values, and releases on failure",
+            "status": "passed",
+            "title": "logs failure names, PG codes and zod paths without error values, and releases on failure",
+            "duration": 3.259680000002845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "strict sweep goes green after complete sync despite report-only and non-synced drift; writable drift fails",
+            "status": "passed",
+            "title": "strict sweep goes green after complete sync despite report-only and non-synced drift; writable drift fails",
+            "duration": 2.243752999998833,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "keeps a runtime-captured output_schema example on write and in report-only comparison",
+            "status": "passed",
+            "title": "keeps a runtime-captured output_schema example on write and in report-only comparison",
+            "duration": 1.5955840000024182,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798113463905,
+        "endTime": 1798113475466.5957,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/manifest-text-sync.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "capability declaration ↔ schema parity"
+            ],
+            "fullName": "capability declaration ↔ schema parity every capabilities column is classified",
+            "status": "passed",
+            "title": "every capabilities column is classified",
+            "duration": 1.9309450000000652,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability declaration ↔ schema parity"
+            ],
+            "fullName": "capability declaration ↔ schema parity every classified column still exists in the schema",
+            "status": "passed",
+            "title": "every classified column still exists in the schema",
+            "duration": 0.26343500000007225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability declaration ↔ schema parity"
+            ],
+            "fullName": "capability declaration ↔ schema parity a column claiming to be in the declaration is actually in the digest",
+            "status": "passed",
+            "title": "a column claiming to be in the declaration is actually in the digest",
+            "duration": 0.5511489999998958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability declaration ↔ schema parity"
+            ],
+            "fullName": "capability declaration ↔ schema parity a key in the digest is a column that claims to be in the declaration",
+            "status": "passed",
+            "title": "a key in the digest is a column that claims to be in the declaration",
+            "duration": 0.23767399999996996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability declaration ↔ schema parity"
+            ],
+            "fullName": "capability declaration ↔ schema parity each of the three fields Phase 4 excluded now moves the digest",
+            "status": "passed",
+            "title": "each of the three fields Phase 4 excluded now moves the digest",
+            "duration": 1.9812549999999192,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability declaration ↔ schema parity"
+            ],
+            "fullName": "capability declaration ↔ schema parity dataset_last_updated is bound as a stable UTC string, not a Date",
+            "status": "passed",
+            "title": "dataset_last_updated is bound as a stable UTC string, not a Date",
+            "duration": 0.5085690000000795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798113469325,
+        "endTime": 1798113469330.5085,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/receipt/manifest-declaration-parity.test.ts"
+      }
+    ]
+  }
+}

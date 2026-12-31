@@ -1,0 +1,86 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "ef074e54944abff91e7f814fe206a7313c941563"
+  },
+  "at": "2026-12-23T22:41:42.071Z",
+  "inputs": {
+    "source": "solution-execute.ts, client packages, their charge-safety tests, solution-idempotency.integration.test.ts"
+  },
+  "summary": {
+    "numTotalTests": 376,
+    "numPassedTests": 366,
+    "numFailedTests": 10,
+    "numPendingTests": 0,
+    "note": "The new tests against the code at ef074e54, one test file per package. The two-customers test passes there: it guards the lookup."
+  },
+  "topic": "client-charge-safety-2-error-texts-fail-before",
+  "raw": {
+    "numTotalTests": 376,
+    "numPassedTests": 366,
+    "numFailedTests": 10,
+    "numPendingTests": 0,
+    "note": "The new tests against the code at ef074e54, one test file per package. The two-customers test passes there: it guards the lookup.",
+    "suites": {
+      "packages/langchain-strale": {
+        "passed": 71,
+        "failed": 1,
+        "failing": [
+          "an error that repeats the request headers is shown without the key [JSON]"
+        ]
+      },
+      "packages/crewai-strale": {
+        "passed": 41,
+        "failed": 2,
+        "failing": [
+          "an error that repeats the request headers is shown without the key [JSON]",
+          "the key is taken out of text and of JSON"
+        ]
+      },
+      "packages/sdk-python": {
+        "passed": 62,
+        "failed": 2,
+        "failing": [
+          "an error that repeats the request headers is shown without the key [JSON]",
+          "the key is taken out of text and of JSON"
+        ]
+      },
+      "packages/sdk-typescript": {
+        "passed": 45,
+        "failed": 1,
+        "failing": [
+          "an error that repeats the request headers is shown without the key"
+        ]
+      },
+      "packages/langchain": {
+        "passed": 57,
+        "failed": 1,
+        "failing": [
+          "an error that repeats the request headers is shown without the key"
+        ]
+      },
+      "packages/ai-sdk-strale": {
+        "passed": 23,
+        "failed": 1,
+        "failing": [
+          "an error that repeats the request headers is shown without the key"
+        ]
+      },
+      "packages/mcp-server": {
+        "passed": 53,
+        "failed": 1,
+        "failing": [
+          "an error that repeats the request headers is shown without the key"
+        ]
+      },
+      "apps/api, database: solution-idempotency": {
+        "passed": 14,
+        "failed": 1,
+        "failing": [
+          "a refusal whose details hold text that the database cannot store still gives the partial answer (500 instead of 200)"
+        ]
+      }
+    }
+  }
+}

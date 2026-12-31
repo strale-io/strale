@@ -7,6 +7,7 @@ import {
   COMPANY_NAME_PEP_SLUGS,
   runMigration0161_dropCompanyNamePepSteps,
 } from "../startup-migrations/blocks/0161-drop-company-name-pep-steps.js";
+import { US_COPY_CHANGES } from "../startup-migrations/blocks/0188-fr-insolvency-step-us-copy.js";
 
 describe("block 0161: company-name PEP steps (audit item 3)", () => {
   it("is registered after block 0160 with run policy once", () => {
@@ -20,7 +21,11 @@ describe("block 0161: company-name PEP steps (audit item 3)", () => {
     expect(BUNDLE_COPY_UPDATES.map((u) => u.slug)).toEqual([...COMPANY_NAME_PEP_SLUGS]);
     for (const u of BUNDLE_COPY_UPDATES) {
       const def = SOLUTIONS.find((s) => s.slug === u.slug)!;
-      expect(def.description).toBe(u.toDescription);
+      // Block 0188 later narrowed the US text; its changes apply on top of this copy.
+      const description = US_COPY_CHANGES
+        .filter((c) => c.slug === u.slug && c.column === "description")
+        .reduce((text, c) => text.replace(c.change.from, c.change.to), u.toDescription);
+      expect(def.description).toBe(description);
       if (u.longDescription) expect(def.longDescription).toBe(u.longDescription.to);
       if (u.agentDescription) expect(def.agentDescription).toBe(u.agentDescription.to);
       expect(def.steps.some((st) => st.capabilitySlug === "pep-check")).toBe(false);

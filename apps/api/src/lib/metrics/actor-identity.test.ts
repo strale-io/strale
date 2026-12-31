@@ -10,49 +10,8 @@
  */
 import { describe, it, expect } from "vitest";
 import {
-  resolveActor, ACTOR_KEY_SQL, ACTOR_KIND_SQL, ACTOR_KEY_VERSION,
+  ACTOR_KEY_SQL, ACTOR_KIND_SQL, ACTOR_KEY_VERSION,
 } from "./actor-identity.js";
-
-describe("resolving who did something", () => {
-  it("prefers the account over the wallet when both are present", () => {
-    // One person may pay from several wallets; the account is the thing they
-    // logged into, so it is the stronger claim.
-    const a = resolveActor({ userId: "u-1", x402PayerHash: "deadbeef" });
-    expect(a.kind).toBe("user");
-    expect(a.key).toBe(`user:${ACTOR_KEY_VERSION}:u-1`);
-  });
-
-  it("falls back to the wallet when there is no account", () => {
-    const a = resolveActor({ x402PayerHash: "e9e672ef719e" });
-    expect(a.kind).toBe("x402_wallet");
-    expect(a.key).toBe(`x402:${ACTOR_KEY_VERSION}:e9e672ef719e`);
-  });
-
-  it("leaves an unidentifiable call unattributed rather than inventing an identity", () => {
-    // The rejected alternative was a user-agent/IP fingerprint. It would build
-    // exactly the cross-session profile the daily IP salt exists to prevent,
-    // and it is unnecessary for counting paying customers.
-    const a = resolveActor({});
-    expect(a.key).toBeNull();
-    expect(a.kind).toBe("unattributed");
-  });
-
-  it("never lets two different actors collide on one key", () => {
-    const keys = [
-      resolveActor({ userId: "u-1" }).key,
-      resolveActor({ userId: "u-2" }).key,
-      resolveActor({ x402PayerHash: "u-1" }).key, // same string, different rail
-    ];
-    expect(new Set(keys).size).toBe(3);
-  });
-
-  it("carries a version marker, so a future rule change cannot merge actors", () => {
-    const key = resolveActor({ userId: "u-1" }).key!;
-    expect(key).toContain(`:${ACTOR_KEY_VERSION}:`);
-    // A v2 key for the same user must not equal the v1 key.
-    expect(key).not.toBe(`user:v2:u-1`);
-  });
-});
 
 describe("the SQL and TypeScript definitions cannot drift apart", () => {
   it("agrees on both prefixes and the version", () => {
@@ -73,8 +32,7 @@ describe("the SQL and TypeScript definitions cannot drift apart", () => {
     }
   });
 
-  it("resolves NULL in SQL exactly where TypeScript resolves null", () => {
-    expect(resolveActor({}).key).toBeNull();
+  it("resolves an unidentifiable row to NULL in SQL", () => {
     expect(ACTOR_KEY_SQL).toMatch(/ELSE\s+NULL/);
   });
 

@@ -256,18 +256,6 @@ describe("us-carrier-check verdicts", () => {
     expect(output.reasons.join(" ")).toMatch(/out-of-service order dated 2026-12-20 is in force \(reason: Unsatisfactory = Unfit\)/);
   });
 
-  it("an out-of-service order overrides even an active authority", async () => {
-    serve({
-      [DATASETS.census]: { body: [FEDEX_CENSUS] },
-      [DATASETS.authority]: { body: FEDEX_AUTHORITY },
-      [DATASETS.outOfService]: { body: [{ dot_number: "239039", oos_date: "2026-12-20", oos_reason: "Imminent hazard" }] },
-    });
-    const { output } = await run({ usdot_number: "239039" });
-    expect(output.for_hire_authority).toBe("active");
-    expect(output.may_haul).toBe(false);
-    expect(output.active).toBe(false);
-  });
-
   it("an order in force beside an active authority says the sources disagree", async () => {
     serve({
       [DATASETS.census]: { body: [FEDEX_CENSUS] },
@@ -275,6 +263,8 @@ describe("us-carrier-check verdicts", () => {
       [DATASETS.outOfService]: { body: [{ dot_number: "239039", oos_date: "2025-05-02", oos_reason: "New Entrant Revoked" }] },
     });
     const { output } = await run({ usdot_number: "239039" });
+    expect(output.for_hire_authority).toBe("active");
+    expect(output.active).toBe(false);
     expect(output.may_haul).toBe(false);
     expect(output.reasons.join(" ")).toMatch(/order and the authority data disagree.*Confirm with FMCSA/);
   });

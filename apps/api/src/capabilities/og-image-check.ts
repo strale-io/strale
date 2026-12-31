@@ -6,6 +6,7 @@ import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { targetUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { UrlValidationError, validateUrl } from "../lib/url-validator.js";
 import { toFetchUrl } from "../lib/target-input.js";
+import { livePage, openTags, type HtmlTag } from "./lib/html-tags.js";
 
 registerCapability("og-image-check", async (input: CapabilityInput) => {
   const rawUrl = ((input.url as string) ?? (input.task as string) ?? "").trim();
@@ -49,17 +50,18 @@ registerCapability("og-image-check", async (input: CapabilityInput) => {
   }
 
   // Extract Open Graph meta tags
-  const ogImageUrl = extractMeta(html, "og:image", "property");
-  const ogWidth = extractMeta(html, "og:image:width", "property");
-  const ogHeight = extractMeta(html, "og:image:height", "property");
-  const ogAlt = extractMeta(html, "og:image:alt", "property");
-  const ogTitle = extractMeta(html, "og:title", "property");
-  const ogDescription = extractMeta(html, "og:description", "property");
+  const metas = openTags(livePage(html), "meta");
+  const ogImageUrl = extractMeta(metas, "og:image", "property");
+  const ogWidth = extractMeta(metas, "og:image:width", "property");
+  const ogHeight = extractMeta(metas, "og:image:height", "property");
+  const ogAlt = extractMeta(metas, "og:image:alt", "property");
+  const ogTitle = extractMeta(metas, "og:title", "property");
+  const ogDescription = extractMeta(metas, "og:description", "property");
 
   // Extract Twitter Card meta tags
-  const twitterCard = extractMeta(html, "twitter:card", "name");
-  const twitterImage = extractMeta(html, "twitter:image", "name");
-  const twitterAlt = extractMeta(html, "twitter:image:alt", "name");
+  const twitterCard = extractMeta(metas, "twitter:card", "name");
+  const twitterImage = extractMeta(metas, "twitter:image", "name");
+  const twitterAlt = extractMeta(metas, "twitter:image:alt", "name");
 
   // Resolve image URL (may be relative)
   const resolvedOgImage = ogImageUrl ? resolveUrl(ogImageUrl, url) : null;
@@ -279,32 +281,14 @@ async function failsUrlGuard(url: string): Promise<boolean> {
   }
 }
 
-function extractMeta(html: string, name: string, attr: string = "name"): string | null {
-  // Match both orderings: attr before content, and content before attr
-  const re1 = new RegExp(
-    `<meta[^>]*${attr}=["']${escapeRegex(name)}["'][^>]*content=["']([^"']+)`,
-    "i",
-  );
-  const re2 = new RegExp(
-    `<meta[^>]*content=["']([^"']+)["'][^>]*${attr}=["']${escapeRegex(name)}["']`,
-    "i",
-  );
-  const m = html.match(re1) ?? html.match(re2);
-  return m ? decodeEntities(m[1]) : null;
-}
-
-function escapeRegex(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function decodeEntities(s: string): string {
-  return s
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
+/** The content of the first meta tag naming this key and holding a value. */
+function extractMeta(metas: HtmlTag[], name: string, attr: string = "name"): string | null {
+  for (const meta of metas) {
+    if (meta.attr(attr)?.toLowerCase() !== name) continue;
+    const content = meta.attr("content");
+    if (content) return content;
+  }
+  return null;
 }
 
 function resolveUrl(href: string, base: string): string {

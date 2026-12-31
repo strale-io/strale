@@ -66,6 +66,8 @@ describe("processing-location", () => {
 
   describe("getStraleJurisdiction", () => {
     it("returns US when Railway region is us-east", () => {
+      // The actual production region. Regression guard for F-AUDIT-01:
+      // "EU" was hardcoded while the platform processed in US East.
       process.env.RAILWAY_REPLICA_REGION = "us-east4-eqdc4a";
       expect(getStraleJurisdiction()).toBe("US");
     });
@@ -77,15 +79,6 @@ describe("processing-location", () => {
 
     it("returns 'unknown' when no env var set (does not fabricate)", () => {
       expect(getStraleJurisdiction()).toBe("unknown");
-    });
-
-    it("the actual production deploy (Railway us-east-4) is NOT EU — regression guard for F-AUDIT-01", () => {
-      // This test exists explicitly to prevent the original bug recurring:
-      // hardcoded "EU" when the platform actually processes in US East.
-      process.env.RAILWAY_REPLICA_REGION = "us-east4-eqdc4a";
-      const j = getStraleJurisdiction();
-      expect(j).not.toBe("EU");
-      expect(j).toBe("US");
     });
   });
 });

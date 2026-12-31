@@ -1,0 +1,39 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "dd9022915f871e47e2f550b70a83ff7b2b31e82a"
+  },
+  "at": "2026-12-24T11:55:32.933Z",
+  "inputs": {
+    "runner": "vitest",
+    "note": "bundle-attributions.pglite.test.ts with solution-executor.ts, solution-execute.ts, x402-gateway-v2.ts and settle.ts from main at 1467fd83"
+  },
+  "summary": {
+    "numTotalTests": 11,
+    "numPassedTests": 3,
+    "numFailedTests": 8,
+    "numPendingTests": 0,
+    "success": false
+  },
+  "topic": "bundle-attributions-old-code",
+  "raw": {
+    "files": [
+      {
+        "file": "apps/api/src/routes/bundle-attributions.pglite.test.ts",
+        "passed": 3,
+        "failed": 8
+      }
+    ],
+    "failed_tests": [
+      "wallet returns and stores the notices; steps and charge are as before",
+      "wallet returns them on an idempotent replay, without a second run or charge",
+      "wallet returns them when the stored run is read back",
+      "wallet returns them with the steps of a run a gate stopped, which is not charged",
+      "wallet names no source whose step failed",
+      "x402 solutions/noticed returns and stores the notices, and a replay returns them",
+      "x402 v2/solutions/noticed returns and stores the notices, and a replay returns them",
+      "x402 returns them with the steps of a run a gate stopped, which is not settled"
+    ]
+  }
+}

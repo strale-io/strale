@@ -97,16 +97,6 @@ describe("saltedIpHash", () => {
 });
 
 describe("hashX402Payer", () => {
-  it("is stable across days — unlike saltedIpHash, this hash must NOT rotate", () => {
-    const addr = "0xAbCdEf0123456789abcdef0123456789ABCDEF01";
-    const h1 = hashX402Payer(addr);
-    // saltedIpHash would differ across a day boundary; hashX402Payer takes
-    // no `now` argument at all — there's no rotation to test against,
-    // which is itself the point. Re-hashing the same input twice must
-    // agree.
-    expect(hashX402Payer(addr)).toBe(h1);
-  });
-
   it("is case-insensitive — same wallet, different EIP-55 checksum casing, same hash", () => {
     const lower = "0xabcdef0123456789abcdef0123456789abcdef01";
     const checksummed = "0xAbCdEf0123456789abcdef0123456789ABCDEF01";

@@ -105,7 +105,13 @@ data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
-processes_personal_data: false
+# Recalling firms are companies, but a few are named after a person, and the
+# answer gives the firm's city and state. The founder approved the launch with
+# this label on 2026-12-30 ("Launch the five tools").
+processes_personal_data: true
+personal_data_categories:
+  - name
+  - address
 geography: us
 test_fixtures:
   known_answer:

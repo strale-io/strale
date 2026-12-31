@@ -335,6 +335,7 @@ internalHealthMonitorRoute.post("/capabilities/:slug/publish", async (c) => {
 
 // ─── POST /v1/internal/capabilities/:slug/unpublish ────────────────────────
 // Unpublish a capability (set visible=false) without changing lifecycle state.
+// An already hidden capability gets the takedown on record too.
 
 internalHealthMonitorRoute.post("/capabilities/:slug/unpublish", async (c) => {
   const auth = c.req.header("Authorization");
@@ -355,7 +356,21 @@ internalHealthMonitorRoute.post("/capabilities/:slug/unpublish", async (c) => {
     return c.json(apiError("not_found", `Capability '${slug}' not found.`), 404);
   }
 
+  const takedown = {
+    eventType: "lifecycle_transition",
+    capabilitySlug: slug,
+    tier: 2,
+    actionTaken: `Unpublished: removed from catalog (lifecycle_state remains '${cap.lifecycleState}')`,
+    details: { action: "unpublish", triggered_by: "admin" },
+    humanOverride: true,
+  } as const;
+
   if (!cap.visible) {
+    // Something else may have hidden it, such as the quality floor, which the
+    // promotion job reverses by itself. That job holds a tool only while a
+    // person's takedown is its latest listing event, so every unpublish is
+    // recorded; a repeat renews the hold.
+    await logHealthEvent({ ...takedown, details: { ...takedown.details, already_hidden: true } });
     return c.json({ slug, already_hidden: true, message: `Capability '${slug}' is already hidden.` });
   }
 
@@ -364,14 +379,7 @@ internalHealthMonitorRoute.post("/capabilities/:slug/unpublish", async (c) => {
     .set({ visible: false, updatedAt: new Date() })
     .where(eq(capabilities.slug, slug));
 
-  await logHealthEvent({
-    eventType: "lifecycle_transition",
-    capabilitySlug: slug,
-    tier: 2,
-    actionTaken: `Unpublished: removed from catalog (lifecycle_state remains '${cap.lifecycleState}')`,
-    details: { action: "unpublish", triggered_by: "admin" },
-    humanOverride: true,
-  });
+  await logHealthEvent(takedown);
 
   return c.json({
     slug,

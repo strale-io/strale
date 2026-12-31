@@ -1,6 +1,6 @@
-Intent: make `fda-safety-search` find a firm's recalls however the firm's name is written, so that the tool can be listed. It is not on sale, and this change does not list it.
+Intent: make `fda-safety-search` find a firm's recalls however the firm's name is written, so that the tool can be listed. Its launch is approved; it is not on sale yet, and this change does not list it.
 
-Stacked on #1292, whose name rules (`apps/api/src/capabilities/lib/openfda-phrase.ts`) it uses. This note replaces what #1292's note says about this tool.
+It uses the name rules in `apps/api/src/capabilities/lib/openfda-phrase.ts` from #1292, which is on main, and lands after #1350. This note replaces what #1292's note says about this tool.
 
 ## What was wrong
 
@@ -55,13 +55,19 @@ openFDA matches exact phrases, so a firm's full legal name gave a convincing, ch
 - A name written as one word does not find it as two: "BioRad Laboratories, Inc." gives 0. "Siemens Healthineers AG" and "GE HealthCare Technologies Inc." also give 0, because these records use other names. The manifest says so.
 - "DePuy Synthes, part of Johnson & Johnson" (no "a") and "X Division of Y" without a comma are searched as typed.
 - A short name can take in other firms: "Merck KGaA" is searched as "Merck" too. The answer names the phrase and says so.
-- The manifest has `processes_personal_data: false`. The answer includes the recalling firm's name, city and state, and a firm can be named after a person; `us-medical-device-check` was classed as handling names for that reason. This was not changed here and needs an answer before listing.
+- `x instanceof Response` is false in the API server, because `@hono/node-server` replaces the global. This tool has no such check. Its known answer passed live on 2026-12-31 in a process with that replacement loaded.
+- A tool with the personal-data label gets no sample request in x402 listings unless a reviewed one is listed. This one's is "aspirin" (`apps/api/src/lib/x402-discovery-metadata.ts`).
+
+## Decided
+
+- **Launch, price and personal data.** The founder approved it on 2026-12-30: "Launch the five tools". That covers €0.05 a call and the personal-data label. The categories are `name`, because a firm can be named after a person, and `address`, because the answer gives the firm's city and state.
 
 ## Next
 
-1. #1292 merges first. Then point this pull request at `main` and have it reviewed.
-2. After the deploy, the boot sync (`apps/api/src/lib/manifest-text-sync.ts`) writes the new schema and limitations to the hidden row. No migration, environment variable or job is added.
-3. Listing is separate: a backfill and a listing block, as in `docs/research/2026-12-23-unsold-tools.md`.
+1. #1350 merges first, then this.
+2. After the deploy, the boot sync (`apps/api/src/lib/manifest-text-sync.ts`) writes the new schema and limitations to the hidden row. It does not write the personal-data label, and an onboarding run in `backfill` mode is refused while the row says something else than the manifest. So startup block 0209 writes the label to the row, which was onboarded on 2026-09-06 with `false`.
+3. An onboarding run in `backfill` mode, with discover on: it writes the new known answer.
+4. The listing step is on the branch `claude/list-us-openfda-tools`.
 
 ## Evidence
 

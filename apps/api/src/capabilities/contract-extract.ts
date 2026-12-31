@@ -10,6 +10,8 @@ import {
   readBodyWithLimit,
 } from "../lib/resource-limits.js";
 import { messageText } from "../lib/llm-response.js";
+import { CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("contract-extract", async (input: CapabilityInput) => {
   const pdfUrl = (input.pdf_url as string)?.trim() ?? (input.url as string)?.trim();
@@ -81,15 +83,21 @@ registerCapability("contract-extract", async (input: CapabilityInput) => {
       });
     }
   } else {
-    messages.push({ role: "user", content: `${EXTRACT_PROMPT}\n\nContract text:\n${text!.slice(0, 12000)}` });
+    messages.push({ role: "user", content: `${EXTRACT_PROMPT}\n\nContract text:\n${wholeText(text!, 100000, "text", "the contract text")}` });
   }
 
   const r = await client.messages.create({
     model: MODELS.capability_default.id,
-    max_tokens: 2000,
+    max_tokens: 4000,
     messages,
   });
 
+  // Cut off mid-JSON: the input was too much for one answer, not a fault of ours.
+  if (r.stop_reason === "max_tokens") {
+    throw new CapabilityRefusalError(
+      "Extraction result too large for one call: the output exceeded the per-call budget before completing. Send the contract in shorter parts.",
+    );
+  }
   const responseText = messageText(r).trim();
   const output = extractJsonObject(responseText);
   if (!output) throw new Error("Failed to extract contract data.");

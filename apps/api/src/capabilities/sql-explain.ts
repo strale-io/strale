@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("sql-explain", async (input: CapabilityInput) => {
   const sql = ((input.sql as string) ?? (input.query as string) ?? (input.task as string) ?? "").trim();
@@ -21,7 +22,7 @@ registerCapability("sql-explain", async (input: CapabilityInput) => {
     prompt: `Explain this SQL query in plain language. Dialect: ${dialect}. Return ONLY valid JSON.
 
 SQL:
-${sql.slice(0, 5000)}
+${wholeText(sql, 5000, "sql", "the SQL")}
 
 Return JSON:
 {

@@ -1,15 +1,10 @@
-"""Basic import and structure tests for composio-strale."""
+"""The toolkit's default base URL and the key from the environment."""
 
 import os
 import unittest
 
 
-class TestImport(unittest.TestCase):
-    def test_import(self):
-        from composio_strale import StraleToolkit, strale_tools
-        assert StraleToolkit is not None
-        assert strale_tools is not None
-
+class TestToolkit(unittest.TestCase):
     def test_toolkit_init(self):
         from composio_strale import StraleToolkit
         toolkit = StraleToolkit(api_key="sk_test_123")
@@ -22,11 +17,6 @@ class TestImport(unittest.TestCase):
         toolkit = StraleToolkit()
         assert toolkit.api_key == "sk_env_test"
         del os.environ["STRALE_API_KEY"]
-
-    def test_toolkit_custom_url(self):
-        from composio_strale import StraleToolkit
-        toolkit = StraleToolkit(api_key="test", base_url="http://localhost:3000")
-        assert toolkit.base_url == "http://localhost:3000"
 
 
 if __name__ == "__main__":

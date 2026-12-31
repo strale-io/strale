@@ -24,9 +24,19 @@ export interface DiscoveryMetadata {
   outputOmission?: string;
 }
 
-const ajv = new Ajv({ strict: false, allErrors: true, validateFormats: true });
-addFormats(ajv);
-const validators = new WeakMap<object, ValidateFunction>();
+function newAjv(): Ajv {
+  const instance = new Ajv({ strict: false, allErrors: true, validateFormats: true });
+  addFormats(instance);
+  return instance;
+}
+// Ajv keeps every function it has compiled for the life of the instance, and
+// removeSchema does not free it. The x402 catalogue refresh and every 402 hand
+// us new objects for the same schemas, so compiled validators are cached by
+// content, failed compiles included. A full cache starts a new instance, which
+// releases the old code.
+let ajv = newAjv();
+const validators = new Map<string, ValidateFunction | string>();
+const MAX_VALIDATORS = 2048;
 function unsupportedFormat(value: unknown): string | undefined {
   if (!value || typeof value !== "object") return undefined;
   const node = value as Record<string, unknown>;
@@ -51,17 +61,32 @@ export function exampleFailure(schema: Record<string, unknown> | undefined, valu
   try {
     const unsupported = unsupportedFormat(schema);
     if (unsupported) return unsupported;
-    let validate = validators.get(schema);
-    if (!validate) {
-      validate = ajv.compile(schema);
-      // Ajv otherwise strongly retains a new DB schema on every cache refresh.
-      ajv.removeSchema(schema);
-      validators.set(schema, validate);
+    const key = JSON.stringify(schema);
+    let validate = validators.get(key);
+    if (validate === undefined) {
+      if (validators.size >= MAX_VALIDATORS) {
+        validators.clear();
+        ajv = newAjv();
+      }
+      try {
+        validate = ajv.compile(schema);
+        // Two different schemas may declare the same $id.
+        ajv.removeSchema(schema);
+      } catch (error) {
+        validate = unavailable(error);
+        // Ajv keeps what it read of a failed schema, its $id included.
+        ajv = newAjv();
+      }
+      validators.set(key, validate);
     }
+    if (typeof validate === "string") return validate;
     return validate(value) ? undefined : ajv.errorsText(validate.errors, { separator: "; " });
   } catch (error) {
-    return `schema validation unavailable: ${error instanceof Error ? error.message : String(error)}`;
+    return unavailable(error);
   }
+}
+function unavailable(error: unknown): string {
+  return `schema validation unavailable: ${error instanceof Error ? error.message : String(error)}`;
 }
 
 /** Pure, conservative public-example screen. Public company/VAT IDs are allowed;
@@ -217,6 +242,14 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
   "prompt-optimize": {
     value: { current_prompt: "Summarize this article in three bullet points." },
     reason: "A generic instruction with no person, place or contact in it. The value screen reads any two words as a possible personal name.",
+  },
+  "fda-safety-search": {
+    value: { query: "aspirin", domain: "drug", limit: 1 },
+    reason: "The name of a common medicine. The tool is labelled for personal data because a few recalling firms are named after a person; the sample names no firm and no person.",
+  },
+  "us-drug-label-lookup": {
+    value: { ndc: "0003-0894", limit: 1 },
+    reason: "A public product code (Eliquis), already quoted in the input schema description. The tool is labelled for personal data because a few manufacturers are named after a person; the code names no one.",
   },
 };
 

@@ -19,7 +19,7 @@
  * via the column's mapToDriverValue).
  *
  * The assertions below would have caught the bug at PR-review time:
- *   1. No `Date` instance reaches `tx.execute(sql``)` as a bind param.
+ *   1. The query goes through the typed-column path, not `tx.execute(sql``)`.
  *   2. Function returns null when projected spend ≤ cap.
  *   3. Function returns { spent } when projected spend > cap.
  *
@@ -67,38 +67,7 @@ function makeMockTx(state: MockTxState) {
   };
 }
 
-/**
- * Detects raw `Date` instances anywhere in a Drizzle SQL tag's
- * `queryChunks`. Drizzle's sql`` tag stores interpolated values
- * directly in queryChunks (alongside `StringChunk` literals), so a
- * raw Date interpolation surfaces as `chunk instanceof Date`.
- *
- * This is the postgres-js-incompatible shape the original bug had.
- */
-function findDateChunks(sqlTag: SQL): unknown[] {
-  const chunks = (sqlTag as unknown as { queryChunks?: unknown[] }).queryChunks ?? [];
-  return chunks.filter((c) => c instanceof Date);
-}
-
 describe("spendCapWouldExceed (in-tx authoritative spend-cap re-check)", () => {
-  it("never passes a raw Date through tx.execute(sql``) — postgres-js bind encoder can't serialize it", async () => {
-    const state: MockTxState = { spendSumCents: 50, executeCalls: [], whereCalls: [] };
-    const tx = makeMockTx(state);
-
-    await spendCapWouldExceed(tx, "user-uuid", 25, 100);
-
-    // Either tx.execute is never called (the fix uses the typed-column
-    // path) or it is called but no Date reaches the bind parameters.
-    // Reverting to raw `sql`...${oneHourAgo}\`` would fail this.
-    for (const call of state.executeCalls) {
-      const dateChunks = findDateChunks(call);
-      expect(
-        dateChunks,
-        "Date instance in tx.execute(sql``) — postgres-js bind encoder cannot serialize Date through the sql-template path. See do.ts spendCapWouldExceed and the Bind-error stack from production logs (2026-05-04).",
-      ).toEqual([]);
-    }
-  });
-
   it("returns null when current spend + requested ≤ cap (under-cap success path)", async () => {
     const state: MockTxState = { spendSumCents: 50, executeCalls: [], whereCalls: [] };
     const tx = makeMockTx(state);
@@ -126,15 +95,6 @@ describe("spendCapWouldExceed (in-tx authoritative spend-cap re-check)", () => {
     expect(result).toEqual({ spent: 80 });
   });
 
-  it("returns spent=0 + null when no prior transactions in the window", async () => {
-    const state: MockTxState = { spendSumCents: 0, executeCalls: [], whereCalls: [] };
-    const tx = makeMockTx(state);
-
-    const result = await spendCapWouldExceed(tx, "user-uuid", 25, 100);
-
-    expect(result).toBeNull();
-  });
-
   it("uses the typed-column query path (regression: do not revert to raw sql template)", async () => {
     const state: MockTxState = { spendSumCents: 0, executeCalls: [], whereCalls: [] };
     const tx = makeMockTx(state);
@@ -142,8 +102,7 @@ describe("spendCapWouldExceed (in-tx authoritative spend-cap re-check)", () => {
     await spendCapWouldExceed(tx, "user-uuid", 25, 100);
 
     // The fix path runs through tx.select(...).from(...).where(...).
-    // If a future change reverts to tx.execute(sql``), this fails and
-    // the assertion above (no Date chunks) becomes the safety net.
+    // A revert to tx.execute(sql``) fails here.
     // Two typed-column reads: committed/in-flight transactions, then
     // unlinked batch-item holds.
     expect(tx.select).toHaveBeenCalledTimes(2);

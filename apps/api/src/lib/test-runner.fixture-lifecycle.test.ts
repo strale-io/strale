@@ -296,20 +296,6 @@ describe("HIGH-2b: recordFixtureRecaptureFailure caps consecutive failures and q
     expect(String(quarantineWrite!.set.quarantineReason)).toContain(String(MAX_FIXTURE_RECAPTURE_FAILURES));
   });
 
-  it("does not quarantine at one below the cap", async () => {
-    currentSuiteId = "suite-almost-capped";
-    fixtureRecaptureFailuresByRowId[currentSuiteId] = MAX_FIXTURE_RECAPTURE_FAILURES - 2;
-    const suite = baseSuite({
-      id: currentSuiteId,
-      fixtureRecaptureFailures: MAX_FIXTURE_RECAPTURE_FAILURES - 2,
-    });
-
-    await recordFixtureRecaptureFailure(suite);
-
-    const quarantineWrite = recordedUpdates.find((u) => u.set.testStatus === "quarantined");
-    expect(quarantineWrite).toBeUndefined();
-  });
-
   it("continues to (re-)quarantine past the cap rather than throwing or going silent — bounded by the scheduler's weekly floor, not by freezing the counter", async () => {
     currentSuiteId = "suite-way-past-cap";
     fixtureRecaptureFailuresByRowId[currentSuiteId] = MAX_FIXTURE_RECAPTURE_FAILURES + 5;

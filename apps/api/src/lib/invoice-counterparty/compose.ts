@@ -40,6 +40,9 @@ export async function runInvoiceCounterpartyCheck(input: CapabilityInput, deps: 
   const incomplete = (check: CheckName): never => {
     throw new InvoiceCheckError("execution_failed", `${check} check did not complete. No result is billed. Retry when the source is available, or supply a company name if none was returned.`, { check, checks, ...summary(), findings });
   };
+  /** A number that company-status-check refuses for its check digit. That is an answer about the invoice, not a failed lookup. */
+  const breaksRegistryRule = (identifier: unknown) =>
+    typeof identifier === "string" && getRoute(parsed.country)?.follows_rule?.(identifier) === false;
   const call = async (check: CheckName, slug: string, args: CapabilityInput): Promise<CapabilityResult | undefined> => {
     checks[check] = { status: "not_available", source: slug, reason: "The underlying executor is not available." };
     const executor = deps.getExecutor(slug);
@@ -55,6 +58,11 @@ export async function runInvoiceCounterpartyCheck(input: CapabilityInput, deps: 
       return r;
     } catch (err) {
       const message = err instanceof Error ? err.message : typeof err === "string" ? err : "";
+      if (check === "registry_status" && isCapabilityRefusal(err) && breaksRegistryRule(args.identifier)) {
+        return { output: { found: false, breaks_rule: true }, provenance: {
+          source: slug, fetched_at: deps.now().toISOString(), acquisition_method: "unknown", data_access_lane: "allowed_with_checks", data_access_checks: "pending",
+        } };
+      }
       // company-status wraps the shared classifier's not-found replies in a refusal.
       // Do not mistake validation or access-policy refusals for a missing company.
       const notFound = check === "registry_status" && (classifyUpstreamMessage(message) === "not_found"
@@ -133,7 +141,9 @@ export async function runInvoiceCounterpartyCheck(input: CapabilityInput, deps: 
           identifier: registryId, identifier_source: parsed.companyId ? "company_id" : "tax_id_mapping",
           checked_at: registryResult.provenance.fetched_at,
         };
-        findings.push("The registry returned no record for this identifier");
+        findings.push(out.breaks_rule
+          ? "The registry number does not follow the registry's rule for its numbers, so the registry was not asked"
+          : "The registry returned no record for this identifier");
       } else if (!COMPANY_STATUSES.includes(out.status as typeof COMPANY_STATUSES[number]) || !out.insolvency || typeof out.insolvency !== "object") {
         malformed("registry_status", registryResult.provenance.source);
       } else {

@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { getNonCompliantRegister, searchNonCompliant } from "./lib/vasp-data.js";
+import { ESMA_REUSE_NOTICE, getNonCompliantRegister, searchNonCompliant } from "./lib/vasp-data.js";
 
 // F-0-006 Bucket D: reads from a local CASP dataset (lib/vasp-data.ts);
 // no outbound network call uses the user input as a destination.
@@ -57,6 +57,6 @@ registerCapability("vasp-non-compliant-check", async (input: CapabilityInput) =>
           }
         : {}),
     },
-    provenance: { source: "esma.europa.eu (MiCA non-compliant register)", fetched_at: now.toISOString() },
+    provenance: { source: "esma.europa.eu (MiCA non-compliant register)", fetched_at: now.toISOString(), ...ESMA_REUSE_NOTICE },
   };
 });

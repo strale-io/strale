@@ -130,6 +130,8 @@ describeMaybe("the monitors trial", () => {
   }, 120_000);
 
   beforeEach(async () => {
+    skipped = 0;
+    Date.now = () => realNow() + skipped;
     await clear();
     setSwitch(undefined);
     process.env.ONBOARDING_RUN_SECRET = SECRET;
@@ -143,6 +145,7 @@ describeMaybe("the monitors trial", () => {
 
   afterAll(async () => {
     vi.restoreAllMocks();
+    Date.now = realNow;
     setSwitch(undefined);
     delete process.env.ONBOARDING_RUN_SECRET;
     await clear();
@@ -168,8 +171,9 @@ describeMaybe("the monitors trial", () => {
    * Move the trial `seconds` into the past, less a millisecond that differs
    * each time: slots are told apart by their microsecond, as in real time.
    */
-  async function advance(userId: string, seconds: number) {
-    const by = `${seconds - ++nudge / 1000} seconds`;
+  const advance = (userId: string, seconds: number) => shift(userId, seconds - ++nudge / 1000);
+  async function shift(userId: string, seconds: number) {
+    const by = `${seconds} seconds`;
     await client`UPDATE monitors SET created_at = created_at - ${by}::interval, next_run_at = next_run_at - ${by}::interval,
       paused_at = paused_at - ${by}::interval, deleted_at = deleted_at - ${by}::interval WHERE user_id = ${userId}`;
     await client`UPDATE monitor_runs SET created_at = created_at - ${by}::interval, scheduled_for = scheduled_for - ${by}::interval,
@@ -178,9 +182,14 @@ describeMaybe("the monitors trial", () => {
     trial.resetTrialCache(); // it lives 30 s of real time
   }
 
-  /** The key's limit is 10 calls in a second of real time; real runs are an hour apart, and creating a monitor makes a free dry run. */
-  const breathe = (ms = 1_050) => new Promise((r) => setTimeout(r, ms));
-  const startAndWait = async () => { expect(await trial.startTrial()).toMatchObject({ not_created: [] }); await breathe(); };
+  const realNow = Date.now;
+  let skipped = 0;
+  /**
+   * The key's limit is 10 calls in a second; real runs are an hour apart, and creating a monitor makes a free dry run.
+   * The limiter counts on Date.now and the trial on the database clock, so the time passes on both without waiting for it.
+   */
+  const breathe = async (userId: string, ms = 1_050) => { skipped += ms; await shift(userId, ms / 1000); };
+  const startAndWait = async (userId: string) => { expect(await trial.startTrial()).toMatchObject({ not_created: [] }); await breathe(userId); };
 
   const post = (body: unknown, headers: Record<string, string> = { Authorization: `Bearer ${SECRET}` }) =>
     app.request("http://localhost/v1/internal/monitors-trial", {
@@ -210,9 +219,9 @@ describeMaybe("the monitors trial", () => {
       const [a, b] = await Promise.all([trial.startTrial(), trial.startTrial()]);
       expect("refused" in a || "refused" in b).toBe(false);
       // Two at once share the key's 10 calls a second; what one missed, the next start creates.
-      await breathe();
+      await breathe(userId);
       await trial.startTrial();
-      await breathe();
+      await breathe(userId);
       const res = await post({ action: "start" });
       expect(res.status).toBe(200);
       const text = await res.text();
@@ -303,7 +312,7 @@ describeMaybe("the monitors trial", () => {
 
   it("a whole week: every slot once, the cap and both alerts proven, the money adds up, and it ends by itself", async () => {
     const { userId } = await seedAccount(1_000);
-    await startAndWait();
+    await startAndWait(userId);
     // The switch is set some hours after the setup run.
     await advance(userId, 9 * HOUR + 1_200);
     setSwitch(`internal:${userId}`);
@@ -311,16 +320,16 @@ describeMaybe("the monitors trial", () => {
     await tick();
     await tick();
     expect(await runsOf(userId)).toHaveLength(6);
-    await breathe();
+    await breathe(userId);
 
     let paused: Date | null = null;
     for (let hour = 1; hour < 7 * 24; hour++) {
       await advance(userId, HOUR);
       const daily = hour % 24 === 15; // 24 hours after creation, not after the switch
-      if (daily) await breathe();
+      if (daily) await breathe(userId);
       await tick();
       if (daily) await tick();
-      await breathe(daily ? undefined : 220);
+      await breathe(userId, daily ? undefined : 220);
       if (hour === 6) {
         const flip = (await monitorsOf(userId)).find((m) => m.capabilitySlug === "url-health-check")!;
         expect(flip).toMatchObject({ status: "paused", pauseReason: "monthly_cap_reached" });
@@ -386,11 +395,11 @@ describeMaybe("the monitors trial", () => {
 
   it("the key's lifetime cap stops everything at 500 cents, whatever the monitors' own caps allow", async () => {
     const { userId } = await seedAccount(5_000);
-    await startAndWait();
+    await startAndWait(userId);
     await makeDear(userId);
     setSwitch(`internal:${userId}`);
     for (let hour = 0; hour < 4; hour++) {
-      for (let i = 0; i < 2; i++) { await tick(); await breathe(600); }
+      for (let i = 0; i < 2; i++) { await tick(); await breathe(userId, 600); }
       await advance(userId, HOUR);
     }
     expect(await balanceOf(userId)).toBe(5_000 - 500);
@@ -401,7 +410,7 @@ describeMaybe("the monitors trial", () => {
 
   it("a new calendar month resets the monitors' caps but not the 500 cents", async () => {
     const { userId } = await seedAccount(5_000);
-    await startAndWait();
+    await startAndWait(userId);
     await makeDear(userId);
     await client`UPDATE monitors SET status = 'paused' WHERE user_id = ${userId} AND capability_slug <> 'uptime-check'`;
     setSwitch(`internal:${userId}`);
@@ -416,7 +425,7 @@ describeMaybe("the monitors trial", () => {
       billed.push(5_000 - (await balanceOf(userId)));
       await advance(userId, 32 * DAY);
       await client`UPDATE monitors SET status = 'active', pause_reason = NULL, paused_at = NULL, next_run_at = now() WHERE user_id = ${userId} AND capability_slug = 'uptime-check'`;
-      await breathe(600);
+      await breathe(userId, 600);
     }
     expect(billed).toEqual([200, 400, 500, 500]);
   }, 120_000);
@@ -514,7 +523,7 @@ describeMaybe("the monitors trial", () => {
   it("counts in no customer figure: revenue, ranking, the shared customer rule, the public last customer call", async () => {
     const own = await seedAccount(1_000);
     const customer = await seedAccount(1_000, `customer-${randomUUID()}@example.test`);
-    await startAndWait();
+    await startAndWait(own.userId);
     setSwitch(`internal:${own.userId}`);
     const from = new Date(Date.now() - 60_000);
     await tick();

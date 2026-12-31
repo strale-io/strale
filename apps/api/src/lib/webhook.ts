@@ -17,6 +17,10 @@ function maskUrl(url: string): string {
   }
 }
 
+export function isWebhookConfigured(): boolean {
+  return Boolean(WEBHOOK_URL);
+}
+
 export async function sendWebhook(payload: Record<string, unknown>): Promise<void> {
   if (!WEBHOOK_URL) return;
 

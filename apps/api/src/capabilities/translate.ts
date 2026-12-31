@@ -5,10 +5,18 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { fenceUntrusted, singleLine } from "./lib/llm-structured.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
+import { TRANSLATE_DEFAULT_TIMEOUT_SECONDS } from "../lib/do/timeout.js";
 import { z } from "zod";
 
 /** Longest text one call will translate. Checked before the model is called (Principle B). */
 export const TRANSLATE_MAX_CHARS = 20_000;
+/**
+ * Output budget. 2,000 tokens cut off a translation at roughly 7,000
+ * characters although 20,000 are accepted, and the caller got no result.
+ * At most $0.02 of output at Haiku 4.5's price; the input adds up to about
+ * $0.01 for Latin scripts and $0.03 for dense ones. The call's price is EUR 0.05.
+ */
+export const TRANSLATE_MAX_TOKENS = 4000;
 
 const translateSchema = z
   .object({
@@ -42,11 +50,11 @@ registerCapability("translate", async (input: CapabilityInput) => {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
 
-  const client = createAnthropicClient({ apiKey });
+  const client = createAnthropicClient({ apiKey, timeout: TRANSLATE_DEFAULT_TIMEOUT_SECONDS * 1000 });
   const output = await extractJsonWithLlm({
     client,
     model: MODELS.capability_default.id,
-    maxTokens: 2000,
+    maxTokens: TRANSLATE_MAX_TOKENS,
     system: SYSTEM_RULES,
     schema: translateSchema,
     prompt: `Translate the text to ${targetLang}.${sourceLang ? ` The source language is ${sourceLang}.` : " Auto-detect the source language."}
@@ -60,7 +68,7 @@ Return ONLY valid JSON:
 }
 
 ${fenceUntrusted("text to translate", text)}`,
-    truncationGuidance: "Provide a shorter text excerpt per call.",
+    truncationGuidance: "Provide a shorter text excerpt per call; the translation itself must fit in the answer.",
     parseFailureError: () => new Error("Translation failed."),
   });
 

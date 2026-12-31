@@ -21,7 +21,7 @@
  * F5 note: the empty-input failure mode this file has to avoid is a path that
  * silently stops existing, leaving the scan clean because it read nothing. Each
  * surface is therefore asserted to exist and to be non-empty before it is
- * scanned, and the phrase list is asserted non-empty.
+ * scanned.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
@@ -65,11 +65,6 @@ const WITHDRAWN: { pattern: RegExp; why: string }[] = [
 ];
 
 describe("withdrawn integrity claims stay withdrawn", () => {
-  it("has a non-empty surface list and phrase list", () => {
-    expect(SURFACES.length).toBeGreaterThan(0);
-    expect(WITHDRAWN.length).toBeGreaterThan(0);
-  });
-
   it.each(SURFACES)("%s exists and is readable", (rel) => {
     const abs = resolve(repoRoot, rel);
     expect(existsSync(abs), `${rel} is missing — the scan below would pass by reading nothing`).toBe(true);

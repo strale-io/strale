@@ -572,7 +572,7 @@ export const SOLUTIONS: SolutionDef[] = [
     name: "US Company Verify",
     marketingName: "US Company Verification",
     description:
-      "Look up any US company using SEC EDGAR data, screen it against international sanctions lists, and scan for adverse media coverage. Filing data, company status, sanctions and media check.",
+      "Look up a US company that files with the SEC, using EDGAR data, screen it against international sanctions lists, and scan for adverse media coverage. Filing data and dates, sanctions and media check. SEC data does not show a company's legal status.",
     longDescription:
       "Queries SEC EDGAR for official filing data using a company name, ticker symbol, or CIK number, then screens the company against OFAC, EU, and UN sanctions lists. Returns company name, CIK, state of incorporation, and sanctions status. Use before doing business with a US entity.",
     agentDescription:
@@ -1951,7 +1951,7 @@ export const SOLUTIONS: SolutionDef[] = [
       "screen job candidate, HR background check, recruitment compliance, verify candidate email phone sanctions PEP, candidate screening pipeline",
     category: "data-research",
     priceCents: 80,
-    componentSumCents: 30,
+    componentSumCents: 75,
     valueTier: "verification",
     maintenanceLevel: "low",
     geography: "global",
@@ -1986,6 +1986,13 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { text: "$input.resume_text" },
+        // The sanctions and PEP checks need this name. Without the gate, a valid
+        // email address alone charged the full price for a screening nobody got.
+        gateCondition: {
+          field: "name",
+          equals: null,
+          reason: "The resume gave us no candidate name, so the sanctions and PEP checks could not run. You were not charged.",
+        },
       },
       {
         capabilitySlug: "email-validate",

@@ -105,7 +105,7 @@ jobs:
 
       # packages/langchain imports `straleio` via its built dist/index.d.ts, so
       # sdk-typescript has to exist on disk first. Same reasoning as the build
-      # ordering in ci.yml's `check` job.
+      # ordering in ci.yml's `gates` job.
       - name: Build sdk-typescript (dependency of langchain)
         if: steps.target.outputs.dir == 'packages/langchain'
         run: npm --workspace=packages/sdk-typescript run build

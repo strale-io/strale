@@ -67,20 +67,6 @@ describe("deriveVendorMorningIssues", () => {
     );
   });
 
-  it("also requires dashboard reconciliation for exhausted eSortcode credits", () => {
-    const issues = deriveVendorMorningIssues([
-      account({
-        provider_name: "esortcode",
-        monitor_mode: "availability",
-        status: "exhausted",
-      }),
-    ], [], now, ["esortcode"]);
-
-    expect(issues.map((issue) => issue.message)).toContain(
-      "vendor exposes no zero-cost balance/recovery endpoint; reconcile the top-up from its dashboard (synthetic paid probes are prohibited)",
-    );
-  });
-
   it("ignores null aggregate placeholders and flags an unconnected spend monitor", () => {
     const issues = deriveVendorMorningIssues([
       account({

@@ -1,0 +1,3318 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "1467fd8347c89b809e6363ead06245195a3099e0"
+  },
+  "at": "2026-12-23T22:22:33.168Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/amr/after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 35,
+    "numPassedTestSuites": 35,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 264,
+    "numPassedTests": 264,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798064156391,
+    "success": true
+  },
+  "topic": "adverse-media-routing-pass-after",
+  "raw": {
+    "numTotalTestSuites": 35,
+    "numPassedTestSuites": 35,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 264,
+    "numPassedTests": 264,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798064156391,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "adverse-media-check provenance names the answering vendor"
+            ],
+            "fullName": "adverse-media-check provenance names the answering vendor labels a Dilisense answer as Dilisense",
+            "status": "passed",
+            "title": "labels a Dilisense answer as Dilisense",
+            "duration": 81.48223999999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "adverse-media-check provenance names the answering vendor"
+            ],
+            "fullName": "adverse-media-check provenance names the answering vendor labels the Serper fallback as Serper",
+            "status": "passed",
+            "title": "labels the Serper fallback as Serper",
+            "duration": 1253.6572010000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064159736,
+        "endTime": 1798064161071.6572,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.provenance.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched covers about sixty names",
+            "status": "passed",
+            "title": "covers about sixty names",
+            "duration": 2.7995190000001458,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Volvo Cars AB: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Volvo Cars AB: a written legal form, searched as a company",
+            "duration": 78.70922799999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Siemens GmbH: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Siemens GmbH: a written legal form, searched as a company",
+            "duration": 6.737615999999889,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Tesco Stores Limited: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Tesco Stores Limited: a written legal form, searched as a company",
+            "duration": 1.0934250000000247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Rolls-Royce Holdings plc: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Rolls-Royce Holdings plc: a written legal form, searched as a company",
+            "duration": 3.47472300000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Vodafone Group Plc: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Vodafone Group Plc: a written legal form, searched as a company",
+            "duration": 0.9917319999999563,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Infosys Technologies Private Limited: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Infosys Technologies Private Limited: a written legal form, searched as a company",
+            "duration": 0.7884930000000168,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Tata Consultancy Services Limited: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Tata Consultancy Services Limited: a written legal form, searched as a company",
+            "duration": 8.98415900000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Singapore Airlines Limited: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Singapore Airlines Limited: a written legal form, searched as a company",
+            "duration": 1.2081510000000435,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Google Asia Pacific Pte. Ltd.: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Google Asia Pacific Pte. Ltd.: a written legal form, searched as a company",
+            "duration": 10.681326999999783,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Shell Eastern Trading Pte Ltd: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Shell Eastern Trading Pte Ltd: a written legal form, searched as a company",
+            "duration": 1.578691999999819,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Microsoft Corporation: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Microsoft Corporation: a written legal form, searched as a company",
+            "duration": 0.624176000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Amazon.com, Inc.: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Amazon.com, Inc.: a written legal form, searched as a company",
+            "duration": 22.73690899999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Alphabet Inc.: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Alphabet Inc.: a written legal form, searched as a company",
+            "duration": 0.6163629999998648,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Goldman Sachs & Co. LLC: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Goldman Sachs & Co. LLC: a written legal form, searched as a company",
+            "duration": 0.5997099999999591,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Deloitte LLP: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Deloitte LLP: a written legal form, searched as a company",
+            "duration": 0.5154849999998987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Novo Nordisk A/S: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Novo Nordisk A/S: a written legal form, searched as a company",
+            "duration": 0.4958930000000237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Gazprom Neft PJSC: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Gazprom Neft PJSC: a written legal form, searched as a company",
+            "duration": 0.4264029999999366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Nokia Solutions Oy: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Nokia Solutions Oy: a written legal form, searched as a company",
+            "duration": 0.4501829999999245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Assicurazioni Generali S.p.A.: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Assicurazioni Generali S.p.A.: a written legal form, searched as a company",
+            "duration": 0.37321700000006786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Koninklijke Philips N.V.: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Koninklijke Philips N.V.: a written legal form, searched as a company",
+            "duration": 0.350879999999961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Petronas Dagangan Bhd: a written legal form, searched as a company",
+            "status": "passed",
+            "title": "Petronas Dagangan Bhd: a written legal form, searched as a company",
+            "duration": 0.448910000000069,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched JURONG PORT LIMITED: could be either, searched both ways",
+            "status": "passed",
+            "title": "JURONG PORT LIMITED: could be either, searched both ways",
+            "duration": 6.825113000000101,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched TESCO PLC: could be either, searched both ways",
+            "status": "passed",
+            "title": "TESCO PLC: could be either, searched both ways",
+            "duration": 0.6473340000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched SINGAPORE AIRLINES LIMITED: could be either, searched both ways",
+            "status": "passed",
+            "title": "SINGAPORE AIRLINES LIMITED: could be either, searched both ways",
+            "duration": 0.5279209999998784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched INFOSYS PRIVATE LIMITED: could be either, searched both ways",
+            "status": "passed",
+            "title": "INFOSYS PRIVATE LIMITED: could be either, searched both ways",
+            "duration": 0.4614559999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched MICROSOFT CORPORATION: could be either, searched both ways",
+            "status": "passed",
+            "title": "MICROSOFT CORPORATION: could be either, searched both ways",
+            "duration": 0.4751579999999649,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched BP p.l.c.: could be either, searched both ways",
+            "status": "passed",
+            "title": "BP p.l.c.: could be either, searched both ways",
+            "duration": 0.43263500000011845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Guinness Unlimited Company: could be either, searched both ways",
+            "status": "passed",
+            "title": "Guinness Unlimited Company: could be either, searched both ways",
+            "duration": 0.46488799999997354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Ryanair DAC: could be either, searched both ways",
+            "status": "passed",
+            "title": "Ryanair DAC: could be either, searched both ways",
+            "duration": 0.6612720000000536,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Irish Water CLG: could be either, searched both ways",
+            "status": "passed",
+            "title": "Irish Water CLG: could be either, searched both ways",
+            "duration": 0.4987300000000232,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Blackstone Limited Partnership: could be either, searched both ways",
+            "status": "passed",
+            "title": "Blackstone Limited Partnership: could be either, searched both ways",
+            "duration": 1.49742399999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Volkswagen do Brasil Ltda: could be either, searched both ways",
+            "status": "passed",
+            "title": "Volkswagen do Brasil Ltda: could be either, searched both ways",
+            "duration": 0.5471060000002126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Samsung Electronics Magyar Kft: could be either, searched both ways",
+            "status": "passed",
+            "title": "Samsung Electronics Magyar Kft: could be either, searched both ways",
+            "duration": 0.4357190000000628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Allegro Sp. z o.o.: could be either, searched both ways",
+            "status": "passed",
+            "title": "Allegro Sp. z o.o.: could be either, searched both ways",
+            "duration": 0.4755569999999807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Orlen Sp. z o.o.: could be either, searched both ways",
+            "status": "passed",
+            "title": "Orlen Sp. z o.o.: could be either, searched both ways",
+            "duration": 4.634078000000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Rosneft: could be either, searched both ways",
+            "status": "passed",
+            "title": "Rosneft: could be either, searched both ways",
+            "duration": 0.5658699999999044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Deutsche Bank: could be either, searched both ways",
+            "status": "passed",
+            "title": "Deutsche Bank: could be either, searched both ways",
+            "duration": 0.47039300000005824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Spotify AB: could be either, searched both ways",
+            "status": "passed",
+            "title": "Spotify AB: could be either, searched both ways",
+            "duration": 0.45654100000001563,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Repsol SA: could be either, searched both ways",
+            "status": "passed",
+            "title": "Repsol SA: could be either, searched both ways",
+            "duration": 0.3991799999998875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Repsol S.A.: could be either, searched both ways",
+            "status": "passed",
+            "title": "Repsol S.A.: could be either, searched both ways",
+            "duration": 0.44796999999994114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Heineken N.V.: could be either, searched both ways",
+            "status": "passed",
+            "title": "Heineken N.V.: could be either, searched both ways",
+            "duration": 0.36720599999989645,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Jurong Port LIMITED: could be either, searched both ways",
+            "status": "passed",
+            "title": "Jurong Port LIMITED: could be either, searched both ways",
+            "duration": 0.42965400000002774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Tesco Stores Limited (UK): could be either, searched both ways",
+            "status": "passed",
+            "title": "Tesco Stores Limited (UK): could be either, searched both ways",
+            "duration": 4.528776000000107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Maria da Silva: could be either, searched both ways",
+            "status": "passed",
+            "title": "Maria da Silva: could be either, searched both ways",
+            "duration": 0.5160109999999349,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Lars Ab: could be either, searched both ways",
+            "status": "passed",
+            "title": "Lars Ab: could be either, searched both ways",
+            "duration": 0.4030439999999089,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Anna Co: could be either, searched both ways",
+            "status": "passed",
+            "title": "Anna Co: could be either, searched both ways",
+            "duration": 0.44310299999983727,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Maria DA SILVA: could be either, searched both ways",
+            "status": "passed",
+            "title": "Maria DA SILVA: could be either, searched both ways",
+            "duration": 1.391258999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched MARIA DA SILVA: could be either, searched both ways",
+            "status": "passed",
+            "title": "MARIA DA SILVA: could be either, searched both ways",
+            "duration": 0.4554800000000796,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Paulo DA COSTA: could be either, searched both ways",
+            "status": "passed",
+            "title": "Paulo DA COSTA: could be either, searched both ways",
+            "duration": 0.4515969999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Ahmad AS-SAYED: could be either, searched both ways",
+            "status": "passed",
+            "title": "Ahmad AS-SAYED: could be either, searched both ways",
+            "duration": 0.5078399999999874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Lee AG: could be either, searched both ways",
+            "status": "passed",
+            "title": "Lee AG: could be either, searched both ways",
+            "duration": 0.5032949999999801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Kim SE: could be either, searched both ways",
+            "status": "passed",
+            "title": "Kim SE: could be either, searched both ways",
+            "duration": 0.39774999999985994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Hiroshi ASA: could be either, searched both ways",
+            "status": "passed",
+            "title": "Hiroshi ASA: could be either, searched both ways",
+            "duration": 0.437940000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Peter SIA: could be either, searched both ways",
+            "status": "passed",
+            "title": "Peter SIA: could be either, searched both ways",
+            "duration": 0.34382000000005064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Jan SAS: could be either, searched both ways",
+            "status": "passed",
+            "title": "Jan SAS: could be either, searched both ways",
+            "duration": 0.35296900000003006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Anand S.A.: could be either, searched both ways",
+            "status": "passed",
+            "title": "Anand S.A.: could be either, searched both ways",
+            "duration": 0.4751200000000608,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Rao N.V.: could be either, searched both ways",
+            "status": "passed",
+            "title": "Rao N.V.: could be either, searched both ways",
+            "duration": 0.36621999999988475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Nair K.K: could be either, searched both ways",
+            "status": "passed",
+            "title": "Nair K.K: could be either, searched both ways",
+            "duration": 0.4082539999999426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Test Person: could be either, searched both ways",
+            "status": "passed",
+            "title": "Test Person: could be either, searched both ways",
+            "duration": 4.522662999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Jean de la Co: could be either, searched both ways",
+            "status": "passed",
+            "title": "Jean de la Co: could be either, searched both ways",
+            "duration": 0.5365779999999631,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched Inga Bv: could be either, searched both ways",
+            "status": "passed",
+            "title": "Inga Bv: could be either, searched both ways",
+            "duration": 0.41944899999998597,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched O'BRIEN SEAN: could be either, searched both ways",
+            "status": "passed",
+            "title": "O'BRIEN SEAN: could be either, searched both ways",
+            "duration": 0.42892699999993056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched 王小明: could be either, searched both ways",
+            "status": "passed",
+            "title": "王小明: could be either, searched both ways",
+            "duration": 5.611737999999832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched never searches only people unless the caller asks, and sends a name the same way as sanctions-check",
+            "status": "passed",
+            "title": "never searches only people unless the caller asks, and sends a name the same way as sanctions-check",
+            "duration": 81.6364930000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \"person\" decides",
+            "status": "passed",
+            "title": "entity_type \"person\" decides",
+            "duration": 6.093743000000131,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \"Individual\" decides",
+            "status": "passed",
+            "title": "entity_type \"Individual\" decides",
+            "duration": 0.5486899999998514,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \"natural_person\" decides",
+            "status": "passed",
+            "title": "entity_type \"natural_person\" decides",
+            "duration": 0.44479599999999664,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \"company\" decides",
+            "status": "passed",
+            "title": "entity_type \"company\" decides",
+            "duration": 0.3588769999998931,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \" ORGANISATION \" decides",
+            "status": "passed",
+            "title": "entity_type \" ORGANISATION \" decides",
+            "duration": 0.37166000000001986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \"both\" decides",
+            "status": "passed",
+            "title": "entity_type \"both\" decides",
+            "duration": 0.3703010000001541,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \"Any\" decides",
+            "status": "passed",
+            "title": "entity_type \"Any\" decides",
+            "duration": 0.3738980000000538,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type \"\" decides",
+            "status": "passed",
+            "title": "entity_type \"\" decides",
+            "duration": 0.30924000000004526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched entity_type null decides",
+            "status": "passed",
+            "title": "entity_type null decides",
+            "duration": 0.33610399999997753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which way a name is searched"
+            ],
+            "fullName": "which way a name is searched refuses an entity_type it does not know, before any search, in the words of sanctions-check",
+            "status": "passed",
+            "title": "refuses an entity_type it does not know, before any search, in the words of sanctions-check",
+            "duration": 0.7903709999998227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer reports coverage that only the company search finds",
+            "status": "passed",
+            "title": "reports coverage that only the company search finds",
+            "duration": 14.70967399999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer counts an article both searches list once, and says who found it",
+            "status": "passed",
+            "title": "counts an article both searches list once, and says who found it",
+            "duration": 0.9058430000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer does not reach the top risk level by counting six articles twice",
+            "status": "passed",
+            "title": "does not reach the top risk level by counting six articles twice",
+            "duration": 0.6698260000000573,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer does reach it with ten different articles over the two searches",
+            "status": "passed",
+            "title": "does reach it with ten different articles over the two searches",
+            "duration": 1.6532009999998536,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer past the ten listed articles, takes off what it can see and says the count may hold duplicates",
+            "status": "passed",
+            "title": "past the ten listed articles, takes off what it can see and says the count may hold duplicates",
+            "duration": 4.517669000000069,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer a long count on one side only is not in doubt",
+            "status": "passed",
+            "title": "a long count on one side only is not in doubt",
+            "duration": 0.6108420000000478,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer matches the vendor counts outside every category stay in the total, and are in doubt when both sides have them",
+            "status": "passed",
+            "title": "matches the vendor counts outside every category stay in the total, and are in doubt when both sides have them",
+            "duration": 1.6764200000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer matches articles without a link by the vendor's id, and never merges two that have neither",
+            "status": "passed",
+            "title": "matches articles without a link by the vendor's id, and never merges two that have neither",
+            "duration": 0.9614200000000892,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer lists an article found in two categories once, under the severe one",
+            "status": "passed",
+            "title": "lists an article found in two categories once, under the severe one",
+            "duration": 1.0055089999998472,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "two searches, one answer"
+            ],
+            "fullName": "two searches, one answer one search keeps the vendor's own counts",
+            "status": "passed",
+            "title": "one search keeps the vendor's own counts",
+            "duration": 0.5447110000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails 429 once: only that search is repeated, and the answer is whole",
+            "status": "passed",
+            "title": "429 once: only that search is repeated, and the answer is whole",
+            "duration": 13.954899999999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails 500 once: only that search is repeated, and the answer is whole",
+            "status": "passed",
+            "title": "500 once: only that search is repeated, and the answer is whole",
+            "duration": 1.2984519999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails 503 once: only that search is repeated, and the answer is whole",
+            "status": "passed",
+            "title": "503 once: only that search is repeated, and the answer is whole",
+            "duration": 2.1512629999999717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails reset once: only that search is repeated, and the answer is whole",
+            "status": "passed",
+            "title": "reset once: only that search is repeated, and the answer is whole",
+            "duration": 0.9556430000000091,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails person search fails for good (503), the other found nothing: the whole answer is the fallback's",
+            "status": "passed",
+            "title": "person search fails for good (503), the other found nothing: the whole answer is the fallback's",
+            "duration": 21.101644999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails company search fails for good (503), the other found nothing: the whole answer is the fallback's",
+            "status": "passed",
+            "title": "company search fails for good (503), the other found nothing: the whole answer is the fallback's",
+            "duration": 3.60626400000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails person search fails for good (\"timeout\"), the other found nothing: the whole answer is the fallback's",
+            "status": "passed",
+            "title": "person search fails for good (\"timeout\"), the other found nothing: the whole answer is the fallback's",
+            "duration": 10.996691000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails company search fails for good (\"timeout\"), the other found nothing: the whole answer is the fallback's",
+            "status": "passed",
+            "title": "company search fails for good (\"timeout\"), the other found nothing: the whole answer is the fallback's",
+            "duration": 30.83045600000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails company search fails for good ({\"broken\":{\"total_hits\":0}}), the other found nothing: the whole answer is the fallback's",
+            "status": "passed",
+            "title": "company search fails for good ({\"broken\":{\"total_hits\":0}}), the other found nothing: the whole answer is the fallback's",
+            "duration": 1.3805600000000595,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails company search fails for good ({\"broken\":{\"total_hits\":1,\"news_exposures\":{\"regulatory\":{}}}}), the other found nothing: the whole answer is the fallback's",
+            "status": "passed",
+            "title": "company search fails for good ({\"broken\":{\"total_hits\":1,\"news_exposures\":{\"regulatory\":{}}}}), the other found nothing: the whole answer is the fallback's",
+            "duration": 1.1976199999999153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails person search fails for good ({\"broken\":null}), the other found nothing: the whole answer is the fallback's",
+            "status": "passed",
+            "title": "person search fails for good ({\"broken\":null}), the other found nothing: the whole answer is the fallback's",
+            "duration": 1.0685640000001513,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails person search fails for good (503), the other found coverage: no answer, no charge, no weaker one in its place",
+            "status": "passed",
+            "title": "person search fails for good (503), the other found coverage: no answer, no charge, no weaker one in its place",
+            "duration": 6.114532000000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails company search fails for good (503), the other found coverage: no answer, no charge, no weaker one in its place",
+            "status": "passed",
+            "title": "company search fails for good (503), the other found coverage: no answer, no charge, no weaker one in its place",
+            "duration": 2.728007999999818,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails company search fails for good (timeout), the other found coverage: no answer, no charge, no weaker one in its place",
+            "status": "passed",
+            "title": "company search fails for good (timeout), the other found coverage: no answer, no charge, no weaker one in its place",
+            "duration": 1.6201960000000781,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails waits for the search still running before it lets the fallback answer",
+            "status": "passed",
+            "title": "waits for the search still running before it lets the fallback answer",
+            "duration": 3.8466459999999643,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails a refused request on one side fails the call and is not hidden by the fallback",
+            "status": "passed",
+            "title": "a refused request on one side fails the call and is not hidden by the fallback",
+            "duration": 0.5980779999999868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails fallback failing too: no answer",
+            "status": "passed",
+            "title": "fallback failing too: no answer",
+            "duration": 2.248732000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when one of the two searches fails"
+            ],
+            "fullName": "when one of the two searches fails the fallback search takes no type, and says it covers both",
+            "status": "passed",
+            "title": "the fallback search takes no type, and says it covers both",
+            "duration": 0.8687429999999949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "time and cost"
+            ],
+            "fullName": "time and cost runs the two searches at the same time, and gives a repeat less time than a first attempt",
+            "status": "passed",
+            "title": "runs the two searches at the same time, and gives a repeat less time than a first attempt",
+            "duration": 1.5315620000001218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "time and cost"
+            ],
+            "fullName": "time and cost Volvo Cars AB: 1 vendor searches, each in the cost record of the call",
+            "status": "passed",
+            "title": "Volvo Cars AB: 1 vendor searches, each in the cost record of the call",
+            "duration": 1.4391480000001593,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "time and cost"
+            ],
+            "fullName": "time and cost Rosneft: 2 vendor searches, each in the cost record of the call",
+            "status": "passed",
+            "title": "Rosneft: 2 vendor searches, each in the cost record of the call",
+            "duration": 0.7163050000001476,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064160527,
+        "endTime": 1798064160947.7163,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/adverse-media-check.routing.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened reads every registry shape the KYB bundles pass",
+            "status": "passed",
+            "title": "reads every registry shape the KYB bundles pass",
+            "duration": 9.852106999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened leaves out organisations, by registry type or legal form, and says so",
+            "status": "passed",
+            "title": "leaves out organisations, by registry type or legal form, and says so",
+            "duration": 0.7129630000001725,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened turns Companies House 'SURNAME, Given' into natural order and drops duplicates",
+            "status": "passed",
+            "title": "turns Companies House 'SURNAME, Given' into natural order and drops duplicates",
+            "duration": 2.2102400000001126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened drops an entry that is only a role, as French legal-person directors render",
+            "status": "passed",
+            "title": "drops an entry that is only a role, as French legal-person directors render",
+            "duration": 3.9857750000001033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened screens directors before other roles and reports everyone past the limit",
+            "status": "passed",
+            "title": "screens directors before other roles and reports everyone past the limit",
+            "duration": 0.9987319999997908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened recognises a comma-separated company name before reordering it",
+            "status": "passed",
+            "title": "recognises a comma-separated company name before reordering it",
+            "duration": 0.2986390000000938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened screens a person whose surname is also a short legal form",
+            "status": "passed",
+            "title": "screens a person whose surname is also a short legal form",
+            "duration": 0.1986789999998564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened puts managing directors first in the Nordic, Baltic, Central European and Greek role names",
+            "status": "passed",
+            "title": "puts managing directors first in the Nordic, Baltic, Central European and Greek role names",
+            "duration": 5.148005999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened keeps two people of the same name with different known birth dates",
+            "status": "passed",
+            "title": "keeps two people of the same name with different known birth dates",
+            "duration": 0.5766380000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened screens an undated namesake after a dated one, but not a dated one after an undated one",
+            "status": "passed",
+            "title": "screens an undated namesake after a dated one, but not a dated one after an undated one",
+            "duration": 0.37367699999981596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened keeps the director role when one person is listed as secretary and director",
+            "status": "passed",
+            "title": "keeps the director role when one person is listed as secretary and director",
+            "duration": 0.9373540000001412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened does not take an indirect owner for a director",
+            "status": "passed",
+            "title": "does not take an indirect owner for a director",
+            "duration": 0.21999600000003738,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened counts entries past the read limit instead of dropping them silently",
+            "status": "passed",
+            "title": "counts entries past the read limit instead of dropping them silently",
+            "duration": 3.5489390000000185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened screens without a registry date of birth it cannot read, rather than refusing",
+            "status": "passed",
+            "title": "screens without a registry date of birth it cannot read, rather than refusing",
+            "duration": 0.27985400000011396,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor screens each selected person once and names the PEPs",
+            "status": "passed",
+            "title": "screens each selected person once and names the PEPs",
+            "duration": 43.217795000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor never claims full coverage when an entry had no name it could read",
+            "status": "passed",
+            "title": "never claims full coverage when an entry had no name it could read",
+            "duration": 1.9528940000000148,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor says a screen with people left out is not complete, even with no match",
+            "status": "passed",
+            "title": "says a screen with people left out is not complete, even with no match",
+            "duration": 2.111069000000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor never calls the vendor more than the limit, however long the list",
+            "status": "passed",
+            "title": "never calls the vendor more than the limit, however long the list",
+            "duration": 3.3836069999999836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor refuses, before any vendor call, a missing list or one with no person on it",
+            "status": "passed",
+            "title": "refuses, before any vendor call, a missing list or one with no person on it",
+            "duration": 5.840701999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor fails the whole call when any one screen fails, so a partial screen never reads as clean",
+            "status": "passed",
+            "title": "fails the whole call when any one screen fails, so a partial screen never reads as clean",
+            "duration": 1058.0502399999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor fails on an answer without a record list instead of reporting no match",
+            "status": "passed",
+            "title": "fails on an answer without a record list instead of reporting no match",
+            "duration": 9.829753999999866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor accepts the bundle field names legal_representatives and directors",
+            "status": "passed",
+            "title": "accepts the bundle field names legal_representatives and directors",
+            "duration": 1.2193929999998545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064162840,
+        "endTime": 1798064163997.2195,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/officer-pep-screen.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "screenAs: which endpoints a name goes to"
+            ],
+            "fullName": "screenAs: which endpoints a name goes to does not read name particles or short surnames as legal forms",
+            "status": "passed",
+            "title": "does not read name particles or short surnames as legal forms",
+            "duration": 7.762406000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "screenAs: which endpoints a name goes to"
+            ],
+            "fullName": "screenAs: which endpoints a name goes to screens a name ending in a written legal form as a company",
+            "status": "passed",
+            "title": "screens a name ending in a written legal form as a company",
+            "duration": 0.5006519999999455,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "screenAs: which endpoints a name goes to"
+            ],
+            "fullName": "screenAs: which endpoints a name goes to screens a name without a legal form, or set in capitals, both ways",
+            "status": "passed",
+            "title": "screens a name without a legal form, or set in capitals, both ways",
+            "duration": 0.2785240000000613,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "screenAs: which endpoints a name goes to"
+            ],
+            "fullName": "screenAs: which endpoints a name goes to follows an explicit entity_type and refuses an unknown one",
+            "status": "passed",
+            "title": "follows an explicit entity_type and refuses an unknown one",
+            "duration": 9.259821999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseBirthDate"
+            ],
+            "fullName": "parseBirthDate converts YYYY-MM-DD for Dilisense",
+            "status": "passed",
+            "title": "converts YYYY-MM-DD for Dilisense",
+            "duration": 0.3914680000000317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseBirthDate"
+            ],
+            "fullName": "parseBirthDate refuses other shapes and impossible dates instead of dropping them",
+            "status": "passed",
+            "title": "refuses other shapes and impossible dates instead of dropping them",
+            "duration": 0.40655800000013187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check queries both endpoints for an untyped name and merges the matches",
+            "status": "passed",
+            "title": "queries both endpoints for an untyped name and merges the matches",
+            "duration": 63.51555600000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check keeps two different listed people who share a name on one list",
+            "status": "passed",
+            "title": "keeps two different listed people who share a name on one list",
+            "duration": 0.8201889999998002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check interleaves the sides so company hits are listed beside many person hits",
+            "status": "passed",
+            "title": "interleaves the sides so company hits are listed beside many person hits",
+            "duration": 1.381509000000051,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check fails, unbilled, when the vendor answers without a record list",
+            "status": "passed",
+            "title": "fails, unbilled, when the vendor answers without a record list",
+            "duration": 46.3564980000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check reports no birth-date filter when only company records were screened",
+            "status": "passed",
+            "title": "reports no birth-date filter when only company records were screened",
+            "duration": 0.7828609999999117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check names the field that held the bad date",
+            "status": "passed",
+            "title": "names the field that held the bad date",
+            "duration": 13.519588999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check queries only the company endpoint for a name with a legal form",
+            "status": "passed",
+            "title": "queries only the company endpoint for a name with a legal form",
+            "duration": 7.684177999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check sends a person's name with a lower-case particle to the person endpoint",
+            "status": "passed",
+            "title": "sends a person's name with a lower-case particle to the person endpoint",
+            "duration": 1.213119000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check refuses a birth date it cannot use, before any vendor call",
+            "status": "passed",
+            "title": "refuses a birth date it cannot use, before any vendor call",
+            "duration": 0.4212529999999788,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check says the country is not applied and when the list was cut",
+            "status": "passed",
+            "title": "says the country is not applied and when the list was cut",
+            "duration": 0.6774769999999535,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check fails the whole call when one side fails, rather than report half a screen",
+            "status": "passed",
+            "title": "fails the whole call when one side fails, rather than report half a screen",
+            "duration": 1017.4626230000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pep-check"
+            ],
+            "fullName": "pep-check refuses a birth date it cannot use, before any vendor call",
+            "status": "passed",
+            "title": "refuses a birth date it cannot use, before any vendor call",
+            "duration": 0.6027720000001864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pep-check"
+            ],
+            "fullName": "pep-check passes a valid date, marks the country unapplied and flags truncation",
+            "status": "passed",
+            "title": "passes a valid date, marks the country unapplied and flags truncation",
+            "duration": 0.9095640000000458,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064161954,
+        "endTime": 1798064163128.9097,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/sanctions-pep-screening.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen sends one lookup per person with the same parameters as before",
+            "status": "passed",
+            "title": "sends one lookup per person with the same parameters as before",
+            "duration": 143.81453899999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen five officers, one 429: five charged lookups, and only the failed one is repeated",
+            "status": "passed",
+            "title": "five officers, one 429: five charged lookups, and only the failed one is repeated",
+            "duration": 36.9536149999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen five officers, one 500: five charged lookups, and only the failed one is repeated",
+            "status": "passed",
+            "title": "five officers, one 500: five charged lookups, and only the failed one is repeated",
+            "duration": 10.60270700000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen five officers, one 502: five charged lookups, and only the failed one is repeated",
+            "status": "passed",
+            "title": "five officers, one 502: five charged lookups, and only the failed one is repeated",
+            "duration": 1.7176810000000842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen five officers, one 503: five charged lookups, and only the failed one is repeated",
+            "status": "passed",
+            "title": "five officers, one 503: five charged lookups, and only the failed one is repeated",
+            "duration": 7.1883020000000215,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen five officers, one 504: five charged lookups, and only the failed one is repeated",
+            "status": "passed",
+            "title": "five officers, one 504: five charged lookups, and only the failed one is repeated",
+            "duration": 6.899433999999928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen five officers, one reset: five charged lookups, and only the failed one is repeated",
+            "status": "passed",
+            "title": "five officers, one reset: five charged lookups, and only the failed one is repeated",
+            "duration": 1.3320699999999306,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen reports the match that only the repeated lookup found, in the registry's order",
+            "status": "passed",
+            "title": "reports the match that only the repeated lookup found, in the registry's order",
+            "duration": 1.3959100000001854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen keeps a match already in hand when another person's lookup is repeated",
+            "status": "passed",
+            "title": "keeps a match already in hand when another person's lookup is repeated",
+            "duration": 10.28877199999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen every person failing once still costs five charged lookups",
+            "status": "passed",
+            "title": "every person failing once still costs five charged lookups",
+            "duration": 7.052425000000312,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen a person who still fails (429) after the repeat fails the sale: no result, and no rerun",
+            "status": "passed",
+            "title": "a person who still fails (429) after the repeat fails the sale: no result, and no rerun",
+            "duration": 8.200058000000354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen a person who still fails (500) after the repeat fails the sale: no result, and no rerun",
+            "status": "passed",
+            "title": "a person who still fails (500) after the repeat fails the sale: no result, and no rerun",
+            "duration": 1.476857999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen a person who still fails (502) after the repeat fails the sale: no result, and no rerun",
+            "status": "passed",
+            "title": "a person who still fails (502) after the repeat fails the sale: no result, and no rerun",
+            "duration": 1.185540000000401,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen a person who still fails (503) after the repeat fails the sale: no result, and no rerun",
+            "status": "passed",
+            "title": "a person who still fails (503) after the repeat fails the sale: no result, and no rerun",
+            "duration": 5.250238999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen a person who still fails (504) after the repeat fails the sale: no result, and no rerun",
+            "status": "passed",
+            "title": "a person who still fails (504) after the repeat fails the sale: no result, and no rerun",
+            "duration": 1.2144579999999223,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen a person who still fails (reset) after the repeat fails the sale: no result, and no rerun",
+            "status": "passed",
+            "title": "a person who still fails (reset) after the repeat fails the sale: no result, and no rerun",
+            "duration": 10.349255000000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen timeout is not repeated, and fails the sale",
+            "status": "passed",
+            "title": "timeout is not repeated, and fails the sale",
+            "duration": 3.928480000000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen 400 is not repeated, and fails the sale",
+            "status": "passed",
+            "title": "400 is not repeated, and fails the sale",
+            "duration": 3.797059999999874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen 403 is not repeated, and fails the sale",
+            "status": "passed",
+            "title": "403 is not repeated, and fails the sale",
+            "duration": 4.000514000000294,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen no-list is not repeated, and fails the sale",
+            "status": "passed",
+            "title": "no-list is not repeated, and fails the sale",
+            "duration": 1.2438149999998132,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen buys no repeat for one person once another has failed for good",
+            "status": "passed",
+            "title": "buys no repeat for one person once another has failed for good",
+            "duration": 7.246996000000308,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company sends both lookups with the same parameters as before",
+            "status": "passed",
+            "title": "sends both lookups with the same parameters as before",
+            "duration": 1.695100000000366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company company side 429 once: two charged lookups, and its match is reported",
+            "status": "passed",
+            "title": "company side 429 once: two charged lookups, and its match is reported",
+            "duration": 5.852267000000211,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company company side 500 once: two charged lookups, and its match is reported",
+            "status": "passed",
+            "title": "company side 500 once: two charged lookups, and its match is reported",
+            "duration": 1.1463709999998173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company company side 502 once: two charged lookups, and its match is reported",
+            "status": "passed",
+            "title": "company side 502 once: two charged lookups, and its match is reported",
+            "duration": 4.405490999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company company side 503 once: two charged lookups, and its match is reported",
+            "status": "passed",
+            "title": "company side 503 once: two charged lookups, and its match is reported",
+            "duration": 4.8184110000001965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company company side 504 once: two charged lookups, and its match is reported",
+            "status": "passed",
+            "title": "company side 504 once: two charged lookups, and its match is reported",
+            "duration": 5.592626999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company company side reset once: two charged lookups, and its match is reported",
+            "status": "passed",
+            "title": "company side reset once: two charged lookups, and its match is reported",
+            "duration": 1.0264609999999266,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company person side 503 once: two charged lookups, repeated with its birth date",
+            "status": "passed",
+            "title": "person side 503 once: two charged lookups, repeated with its birth date",
+            "duration": 6.779195999999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company checkEntity still failing after the repeat fails the sale: no clean result, no rerun",
+            "status": "passed",
+            "title": "checkEntity still failing after the repeat fails the sale: no clean result, no rerun",
+            "duration": 1.6278090000000702,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company checkIndividual still failing after the repeat fails the sale: no clean result, no rerun",
+            "status": "passed",
+            "title": "checkIndividual still failing after the repeat fails the sale: no clean result, no rerun",
+            "duration": 1.4124579999997877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company timeout is not repeated, and fails the sale",
+            "status": "passed",
+            "title": "timeout is not repeated, and fails the sale",
+            "duration": 4.716492000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company 400 is not repeated, and fails the sale",
+            "status": "passed",
+            "title": "400 is not repeated, and fails the sale",
+            "duration": 20.53683000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company no-list is not repeated, and fails the sale",
+            "status": "passed",
+            "title": "no-list is not repeated, and fails the sale",
+            "duration": 1.0654269999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company a name that is clearly a company: one lookup, repeated once at most",
+            "status": "passed",
+            "title": "a name that is clearly a company: one lookup, repeated once at most",
+            "duration": 6.680480999999872,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pep-check and adverse-media-check: one charged Dilisense lookup per search"
+            ],
+            "fullName": "pep-check and adverse-media-check: one charged Dilisense lookup per search pep-check, one 503",
+            "status": "passed",
+            "title": "pep-check, one 503",
+            "duration": 3.959957999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pep-check and adverse-media-check: one charged Dilisense lookup per search"
+            ],
+            "fullName": "pep-check and adverse-media-check: one charged Dilisense lookup per search adverse-media-check: one lookup per side, and a 503 is repeated once before the news search",
+            "status": "passed",
+            "title": "adverse-media-check: one lookup per side, and a 503 is repeated once before the news search",
+            "duration": 9.710057000000234,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064159792,
+        "endTime": 1798064160149.71,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/screening-retry-cost.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "keyword-rank-check"
+            ],
+            "fullName": "Google /goto links never become a google.com answer keyword-rank-check reports the real competitor domains, not google.com, once resolved",
+            "status": "passed",
+            "title": "reports the real competitor domains, not google.com, once resolved",
+            "duration": 40.44807199999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "keyword-rank-check"
+            ],
+            "fullName": "Google /goto links never become a google.com answer keyword-rank-check refuses rather than reporting a possibly-wrong rank when a position stays opaque",
+            "status": "passed",
+            "title": "refuses rather than reporting a possibly-wrong rank when a position stays opaque",
+            "duration": 24.028827999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "keyword-rank-check"
+            ],
+            "fullName": "Google /goto links never become a google.com answer keyword-rank-check still answers when every unknown position sits below the match",
+            "status": "passed",
+            "title": "still answers when every unknown position sits below the match",
+            "duration": 1.4635920000000624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "keyword-rank-check"
+            ],
+            "fullName": "Google /goto links never become a google.com answer keyword-rank-check refuses when a position's host came only from Google's breadcrumb",
+            "status": "passed",
+            "title": "refuses when a position's host came only from Google's breadcrumb",
+            "duration": 1.2011309999998048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "keyword-rank-check"
+            ],
+            "fullName": "Google /goto links never become a google.com answer keyword-rank-check marks a breadcrumb-derived position when it sits below the match",
+            "status": "passed",
+            "title": "marks a breadcrumb-derived position when it sits below the match",
+            "duration": 1.7226809999997386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "keyword-rank-check"
+            ],
+            "fullName": "Google /goto links never become a google.com answer keyword-rank-check blocks by array index, not by position value",
+            "status": "passed",
+            "title": "blocks by array index, not by position value",
+            "duration": 0.8635730000000876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "serp-analyze"
+            ],
+            "fullName": "Google /goto links never become a google.com answer serp-analyze never lists google.com in top_domains",
+            "status": "passed",
+            "title": "never lists google.com in top_domains",
+            "duration": 14.708487000000332,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "serp-analyze"
+            ],
+            "fullName": "Google /goto links never become a google.com answer serp-analyze marks an unresolved result instead of attributing it to Google",
+            "status": "passed",
+            "title": "marks an unresolved result instead of attributing it to Google",
+            "duration": 1.4397360000002664,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "serp-analyze"
+            ],
+            "fullName": "Google /goto links never become a google.com answer serp-analyze does not emit a wrapped answerBox link as a source URL",
+            "status": "passed",
+            "title": "does not emit a wrapped answerBox link as a source URL",
+            "duration": 1.1038240000002588,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "backlink-check"
+            ],
+            "fullName": "Google /goto links never become a google.com answer backlink-check never counts google.com as a referring domain",
+            "status": "passed",
+            "title": "never counts google.com as a referring domain",
+            "duration": 94.49158699999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "backlink-check"
+            ],
+            "fullName": "Google /goto links never become a google.com answer backlink-check drops an unresolvable link and reports the absence rather than pushing google.com",
+            "status": "passed",
+            "title": "drops an unresolvable link and reports the absence rather than pushing google.com",
+            "duration": 46.44019100000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "link-returning tools hand back real URLs or a marked absence"
+            ],
+            "fullName": "Google /goto links never become a google.com answer link-returning tools hand back real URLs or a marked absence google-search resolves organic links and nulls what it cannot",
+            "status": "passed",
+            "title": "google-search resolves organic links and nulls what it cannot",
+            "duration": 1.8379100000001927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "link-returning tools hand back real URLs or a marked absence"
+            ],
+            "fullName": "Google /goto links never become a google.com answer link-returning tools hand back real URLs or a marked absence google-news-search resolves /news links",
+            "status": "passed",
+            "title": "google-news-search resolves /news links",
+            "duration": 0.9966229999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "link-returning tools hand back real URLs or a marked absence"
+            ],
+            "fullName": "Google /goto links never become a google.com answer link-returning tools hand back real URLs or a marked absence serp-related-questions never emits a wrapper as source_url",
+            "status": "passed",
+            "title": "serp-related-questions never emits a wrapper as source_url",
+            "duration": 17.096156000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "link-returning tools hand back real URLs or a marked absence"
+            ],
+            "fullName": "Google /goto links never become a google.com answer link-returning tools hand back real URLs or a marked absence adverse-media-check keeps the hit and marks the source link absent",
+            "status": "passed",
+            "title": "adverse-media-check keeps the hit and marks the source link absent",
+            "duration": 1.8735069999997904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "link-returning tools hand back real URLs or a marked absence"
+            ],
+            "fullName": "Google /goto links never become a google.com answer link-returning tools hand back real URLs or a marked absence adverse-media-check counts unresolved links over the ten articles it emits",
+            "status": "passed",
+            "title": "adverse-media-check counts unresolved links over the ten articles it emits",
+            "duration": 8.730172000000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "round-2 review findings"
+            ],
+            "fullName": "Google /goto links never become a google.com answer round-2 review findings google-search suppresses wrappers it forwards wholesale, not only results[]",
+            "status": "passed",
+            "title": "google-search suppresses wrappers it forwards wholesale, not only results[]",
+            "duration": 1.0275930000002518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "round-2 review findings"
+            ],
+            "fullName": "Google /goto links never become a google.com answer round-2 review findings google-search resolves a wrapped knowledgeGraph.website on the success path",
+            "status": "passed",
+            "title": "google-search resolves a wrapped knowledgeGraph.website on the success path",
+            "duration": 0.5513569999998253,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "round-2 review findings"
+            ],
+            "fullName": "Google /goto links never become a google.com answer round-2 review findings google-search counts the nulls the caller sees, not wrappers elsewhere",
+            "status": "passed",
+            "title": "google-search counts the nulls the caller sees, not wrappers elsewhere",
+            "duration": 0.5332650000000285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "round-2 review findings"
+            ],
+            "fullName": "Google /goto links never become a google.com answer round-2 review findings google-news-search does not count entries it never returns",
+            "status": "passed",
+            "title": "google-news-search does not count entries it never returns",
+            "duration": 0.4934840000000804,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "round-2 review findings"
+            ],
+            "fullName": "Google /goto links never become a google.com answer round-2 review findings backlink-check drops an entry with a breadcrumb but no link at all",
+            "status": "passed",
+            "title": "backlink-check drops an entry with a breadcrumb but no link at all",
+            "duration": 2.977278999999726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google /goto links never become a google.com answer",
+              "round-2 review findings"
+            ],
+            "fullName": "Google /goto links never become a google.com answer round-2 review findings serp-analyze reports where each host came from",
+            "status": "passed",
+            "title": "serp-analyze reports where each host came from",
+            "duration": 0.6923590000001241,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064163100,
+        "endTime": 1798064163384.6924,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/serper-goto-links.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts publishes the thirteen slugs found to differ, and none of the excluded ones",
+            "status": "passed",
+            "title": "publishes the thirteen slugs found to differ, and none of the excluded ones",
+            "duration": 3.1232670000003964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts adverse-media-check: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "adverse-media-check: publishes exactly what the manifest text sync would write",
+            "duration": 35.85154199999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts beneficial-ownership-lookup: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup: publishes exactly what the manifest text sync would write",
+            "duration": 14.798154999999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts breach-exposure-check: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "breach-exposure-check: publishes exactly what the manifest text sync would write",
+            "duration": 2.7568599999999606,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts eu-regulation-search: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "eu-regulation-search: publishes exactly what the manifest text sync would write",
+            "duration": 12.077668999999787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts fr-bodacc-lookup: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "fr-bodacc-lookup: publishes exactly what the manifest text sync would write",
+            "duration": 4.904207999999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts french-insolvency-check: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "french-insolvency-check: publishes exactly what the manifest text sync would write",
+            "duration": 4.446378000000095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts gdpr-website-check: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "gdpr-website-check: publishes exactly what the manifest text sync would write",
+            "duration": 8.155860000000303,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts gleif-l2-children-lookup: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "gleif-l2-children-lookup: publishes exactly what the manifest text sync would write",
+            "duration": 14.5487949999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts gleif-l2-ubo-lookup: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "gleif-l2-ubo-lookup: publishes exactly what the manifest text sync would write",
+            "duration": 9.61520100000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts insolvency-check: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "insolvency-check: publishes exactly what the manifest text sync would write",
+            "duration": 9.599272000000383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts no-bankruptcy-check: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "no-bankruptcy-check: publishes exactly what the manifest text sync would write",
+            "duration": 3.769000000000233,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts risk-narrative-generate: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "risk-narrative-generate: publishes exactly what the manifest text sync would write",
+            "duration": 8.393183000000136,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts uk-disqualified-director-check: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "uk-disqualified-director-check: publishes exactly what the manifest text sync would write",
+            "duration": 3.609997000000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts writes output_schema only for the three slugs whose schema differs, and reliability only for two",
+            "status": "passed",
+            "title": "writes output_schema only for the three slugs whose schema differs, and reliability only for two",
+            "duration": 0.28450500000008105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts declares a reliability for every top-level output field where both are published",
+            "status": "passed",
+            "title": "declares a reliability for every top-level output field where both are published",
+            "duration": 0.5810480000000098,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts runs one statement per slug, each scoped to its own slug, writing only the listed capability columns",
+            "status": "passed",
+            "title": "runs one statement per slug, each scoped to its own slug, writing only the listed capability columns",
+            "duration": 33.17604600000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts never touches the columns the sync owns that already match",
+            "status": "passed",
+            "title": "never touches the columns the sync owns that already match",
+            "duration": 10.137624999999844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts writes no updated_at and binds only strings, integers and null (DEC-20260504-A)",
+            "status": "passed",
+            "title": "writes no updated_at and binds only strings, integers and null (DEC-20260504-A)",
+            "duration": 46.58295700000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts binds every limitation in manifest order, with its index as sort_order",
+            "status": "passed",
+            "title": "binds every limitation in manifest order, with its index as sort_order",
+            "duration": 6.746186000000307,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts reports the rows it changed, and no change on a second run",
+            "status": "passed",
+            "title": "reports the rows it changed, and no change on a second run",
+            "duration": 8.860851999999795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts is disjoint from M050 where it writes capability columns",
+            "status": "passed",
+            "title": "is disjoint from M050 where it writes capability columns",
+            "duration": 0.3348390000001018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts names no slug another output_schema, reliability or limitations writer touches (ledger known_overlaps)",
+            "status": "passed",
+            "title": "names no slug another output_schema, reliability or limitations writer touches (ledger known_overlaps)",
+            "duration": 0.34795500000018365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts is registered after block 0167 with run policy once",
+            "status": "passed",
+            "title": "is registered after block 0167 with run policy once",
+            "duration": 0.18793700000014724,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts puts adverse-media-check's source enum back on source, not on the boolean link_resolution_attempted",
+            "status": "passed",
+            "title": "puts adverse-media-check's source enum back on source, not on the boolean link_resolution_attempted",
+            "duration": 0.12725799999998344,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts publishes no-bankruptcy-check's deletion fields with their reliability",
+            "status": "passed",
+            "title": "publishes no-bankruptcy-check's deletion fields with their reliability",
+            "duration": 0.09164499999997133,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts carries the #1207 limitations and the UK-only ownership coverage",
+            "status": "passed",
+            "title": "carries the #1207 limitations and the UK-only ownership coverage",
+            "duration": 0.13669500000014523,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064166332,
+        "endTime": 1798064166578.188,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/startup-migration-0169.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "1-2: guaranteed output fields are keys the executor really returns"
+            ],
+            "fullName": "1-2: guaranteed output fields are keys the executor really returns google-search no longer declares total_results_estimate (Serper does not give one)",
+            "status": "passed",
+            "title": "google-search no longer declares total_results_estimate (Serper does not give one)",
+            "duration": 39.91319000000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "1-2: guaranteed output fields are keys the executor really returns"
+            ],
+            "fullName": "1-2: guaranteed output fields are keys the executor really returns sql-explain: every declared output field is a key the executor produces",
+            "status": "passed",
+            "title": "sql-explain: every declared output field is a key the executor produces",
+            "duration": 12.644904000000224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "1-2: guaranteed output fields are keys the executor really returns"
+            ],
+            "fullName": "1-2: guaranteed output fields are keys the executor really returns sql-optimize: every declared output field is a key the executor produces",
+            "status": "passed",
+            "title": "sql-optimize: every declared output field is a key the executor produces",
+            "duration": 1.358502000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "1-2: guaranteed output fields are keys the executor really returns"
+            ],
+            "fullName": "1-2: guaranteed output fields are keys the executor really returns schema-migration-generate: every declared output field is a key the executor produces",
+            "status": "passed",
+            "title": "schema-migration-generate: every declared output field is a key the executor produces",
+            "duration": 10.981710999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "1-2: guaranteed output fields are keys the executor really returns"
+            ],
+            "fullName": "1-2: guaranteed output fields are keys the executor really returns annual-report-extract: every declared output field is a key the executor produces",
+            "status": "passed",
+            "title": "annual-report-extract: every declared output field is a key the executor produces",
+            "duration": 2.210837999999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "1-2: guaranteed output fields are keys the executor really returns"
+            ],
+            "fullName": "1-2: guaranteed output fields are keys the executor really returns model-generated fields are not guaranteed; executor-set ones are",
+            "status": "passed",
+            "title": "model-generated fields are not guaranteed; executor-set ones are",
+            "duration": 3.030594999999721,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id danish-company-data: primary_registration_id falls back to cvr_number",
+            "status": "passed",
+            "title": "danish-company-data: primary_registration_id falls back to cvr_number",
+            "duration": 0.38676699999996345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id estonian-company-data: primary_registration_id falls back to registry_code",
+            "status": "passed",
+            "title": "estonian-company-data: primary_registration_id falls back to registry_code",
+            "duration": 0.2074200000001838,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id finnish-company-data: primary_registration_id falls back to business_id",
+            "status": "passed",
+            "title": "finnish-company-data: primary_registration_id falls back to business_id",
+            "duration": 0.4248569999999745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id french-company-data: primary_registration_id falls back to siren",
+            "status": "passed",
+            "title": "french-company-data: primary_registration_id falls back to siren",
+            "duration": 0.208777000000282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id irish-company-data: primary_registration_id falls back to cro_number",
+            "status": "passed",
+            "title": "irish-company-data: primary_registration_id falls back to cro_number",
+            "duration": 0.1897009999997863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id lithuanian-company-data: primary_registration_id falls back to company_code",
+            "status": "passed",
+            "title": "lithuanian-company-data: primary_registration_id falls back to company_code",
+            "duration": 0.13913800000000265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id croatian-company-data: primary_registration_id falls back to oib",
+            "status": "passed",
+            "title": "croatian-company-data: primary_registration_id falls back to oib",
+            "duration": 0.16470500000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id applies the chain the way the executors do (the danish case)",
+            "status": "passed",
+            "title": "applies the chain the way the executors do (the danish case)",
+            "duration": 0.1908579999999347,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "4: dangerous-goods-classify has one envelope for a single hit"
+            ],
+            "fullName": "4: dangerous-goods-classify has one envelope for a single hit returns matches and total_matches alongside match",
+            "status": "passed",
+            "title": "returns matches and total_matches alongside match",
+            "duration": 4.3620520000004035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "4: dangerous-goods-classify has one envelope for a single hit"
+            ],
+            "fullName": "4: dangerous-goods-classify has one envelope for a single hit still returns the same envelope for many hits and for none",
+            "status": "passed",
+            "title": "still returns the same envelope for many hits and for none",
+            "duration": 0.7982640000000174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "5: currency-convert same-currency branch carries the guaranteed keys"
+            ],
+            "fullName": "5: currency-convert same-currency branch carries the guaranteed keys returns rate_source and rate_date",
+            "status": "passed",
+            "title": "returns rate_source and rate_date",
+            "duration": 1.5257190000002083,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "6: a failed upstream leg is marked, never silent"
+            ],
+            "fullName": "6: a failed upstream leg is marked, never silent nl-housing-stats flags the stock leg when only it failed",
+            "status": "passed",
+            "title": "nl-housing-stats flags the stock leg when only it failed",
+            "duration": 24.166012000000137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "6: a failed upstream leg is marked, never silent"
+            ],
+            "fullName": "6: a failed upstream leg is marked, never silent nl-housing-stats flags the price leg when only it failed",
+            "status": "passed",
+            "title": "nl-housing-stats flags the price leg when only it failed",
+            "duration": 0.8616210000000137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "6: a failed upstream leg is marked, never silent"
+            ],
+            "fullName": "6: a failed upstream leg is marked, never silent nl-housing-stats: one leg failing while the other is empty is an upstream failure, not 'no data'",
+            "status": "passed",
+            "title": "nl-housing-stats: one leg failing while the other is empty is an upstream failure, not 'no data'",
+            "duration": 0.8622270000000753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "6: a failed upstream leg is marked, never silent"
+            ],
+            "fullName": "6: a failed upstream leg is marked, never silent nl-housing-stats: both legs healthy but empty is still a plain 'no data' answer",
+            "status": "passed",
+            "title": "nl-housing-stats: both legs healthy but empty is still a plain 'no data' answer",
+            "duration": 5.792887999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "6: a failed upstream leg is marked, never silent"
+            ],
+            "fullName": "6: a failed upstream leg is marked, never silent nl-housing-stats fails (not billed) when both legs failed, and marks both false when healthy",
+            "status": "passed",
+            "title": "nl-housing-stats fails (not billed) when both legs failed, and marks both false when healthy",
+            "duration": 11.022952999999688,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "6: a failed upstream leg is marked, never silent"
+            ],
+            "fullName": "6: a failed upstream leg is marked, never silent latvian-company-data marks officers_unavailable when the officers query fails",
+            "status": "passed",
+            "title": "latvian-company-data marks officers_unavailable when the officers query fails",
+            "duration": 16.248527999999624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "6: a failed upstream leg is marked, never silent"
+            ],
+            "fullName": "6: a failed upstream leg is marked, never silent latvian-company-data reports officers_unavailable false when the query worked",
+            "status": "passed",
+            "title": "latvian-company-data reports officers_unavailable false when the query worked",
+            "duration": 1.1183610000002773,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "7: input schemas accept what the executors accept"
+            ],
+            "fullName": "7: input schemas accept what the executors accept eurostat-data takes half-year periods and a GEO key in any case",
+            "status": "passed",
+            "title": "eurostat-data takes half-year periods and a GEO key in any case",
+            "duration": 146.1386010000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "7: input schemas accept what the executors accept"
+            ],
+            "fullName": "7: input schemas accept what the executors accept domain-contact-extract accepts an alias-only caller, and still refuses none",
+            "status": "passed",
+            "title": "domain-contact-extract accepts an alias-only caller, and still refuses none",
+            "duration": 29.799560999999812,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "7: input schemas accept what the executors accept"
+            ],
+            "fullName": "7: input schemas accept what the executors accept llm-output-validate accepts llm_output or the output alias, and its health check validates",
+            "status": "passed",
+            "title": "llm-output-validate accepts llm_output or the output alias, and its health check validates",
+            "duration": 17.144905000000108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "7: input schemas accept what the executors accept"
+            ],
+            "fullName": "7: input schemas accept what the executors accept entity-resolve ignores extra keys instead of forbidding them",
+            "status": "passed",
+            "title": "entity-resolve ignores extra keys instead of forbidding them",
+            "duration": 11.292963000000327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "7: input schemas accept what the executors accept"
+            ],
+            "fullName": "7: input schemas accept what the executors accept adverse-media-check reads entity_type the way screenAs does (case, synonyms)",
+            "status": "passed",
+            "title": "adverse-media-check reads entity_type the way screenAs does (case, synonyms)",
+            "duration": 25.900437000000238,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798064158812,
+        "endTime": 1798064159190.9004,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/tool-contracts-round2.test.ts"
+      }
+    ]
+  }
+}

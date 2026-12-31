@@ -6,13 +6,68 @@ import { apiError } from "../lib/errors.js";
 import { authMiddleware } from "../lib/middleware.js";
 import { getAllHealth } from "../lib/circuit-breaker.js";
 import { internalAccountEmailExclusionSql } from "../lib/internal-accounts.js";
+import { logError } from "../lib/log.js";
+import { withDeadline } from "../lib/with-deadline.js";
 import type { AppEnv } from "../types.js";
 
 // Capabilities are public — no auth required (lets developers browse before signing up)
 export const capabilitiesRoute = new Hono<AppEnv>();
 
-// GET /v1/capabilities — List available capabilities
-capabilitiesRoute.get("/", async (c) => {
+// The list is the same for every caller and costly to build, so it is kept in
+// memory. From LIST_FRESH_MS a request still gets the kept copy and starts one
+// shared rebuild; from LIST_MAX_AGE_MS requests wait for the rebuild. A rebuild
+// is given up after LIST_REBUILD_DEADLINE_MS: statement_timeout does not end a
+// query on a connection that stops answering, and everyone would wait on it.
+const LIST_FRESH_MS = 60_000;
+const LIST_MAX_AGE_MS = 120_000;
+const LIST_REBUILD_DEADLINE_MS = 35_000;
+
+// last_customer_call_at reads every completed transaction, by far the slowest
+// part of a rebuild, so its result is kept longer than the list itself.
+const LAST_CALL_MAX_AGE_MS = 10 * 60_000;
+
+type CapabilityList = Awaited<ReturnType<typeof loadCapabilityList>>;
+let keptList: { list: CapabilityList; asOf: number } | null = null;
+let listRebuild: Promise<CapabilityList> | null = null;
+type LastCalls = Map<string, Date | string>;
+let keptLastCalls: { byCapId: LastCalls; asOf: number } | null = null;
+
+export function __resetCapabilityListCacheForTests(): void {
+  keptList = null;
+  listRebuild = null;
+  keptLastCalls = null;
+}
+
+function rebuildCapabilityList(): Promise<CapabilityList> {
+  if (listRebuild) return listRebuild;
+  const asOf = Date.now();
+  const rebuild: Promise<CapabilityList> = withDeadline(
+    "capability-list-rebuild",
+    LIST_REBUILD_DEADLINE_MS,
+    loadCapabilityList(),
+  )
+    .then((list) => {
+      keptList = { list, asOf };
+      return list;
+    })
+    .finally(() => {
+      listRebuild = null;
+    });
+  listRebuild = rebuild;
+  return rebuild;
+}
+
+async function capabilityList(): Promise<CapabilityList> {
+  const age = keptList ? Date.now() - keptList.asOf : Infinity;
+  if (!keptList || age >= LIST_MAX_AGE_MS) return rebuildCapabilityList();
+  if (age >= LIST_FRESH_MS && !listRebuild) {
+    // Nobody waits for this one, so its failure is handled here.
+    rebuildCapabilityList().catch((err) => logError("capability-list-rebuild-failed", err));
+  }
+  return keptList.list;
+}
+
+async function loadCapabilityList() {
   const db = getDb();
   const rows = await db
     .select({
@@ -50,37 +105,9 @@ capabilitiesRoute.get("/", async (c) => {
       ),
     );
 
-  // Phase A0c.1.v3: batch-fetch last_customer_call_at per capability via a
-  // single GROUP BY query. Same filter convention as the detail handler
-  // (lib/daily-digest/fetch-platform.ts:20-24): exclude transactions of
-  // Strale's own accounts (lib/internal-accounts.ts), the test runner's
-  // included. Customer paths set user_id = real_user or NULL (free-tier).
-  //
-  // Performance note: the new compound index
-  // `transactions_capability_id_created_at_idx` (Block 0078, added in this
-  // PR) makes the GROUP BY an index-only aggregate. Without it the query
-  // would seq-scan the status='completed' filtered set, which is fine at
-  // pre-launch scale but degrades as transactions grow.
-  const lccRows = await db.execute(sql`
-    SELECT t.capability_id, MAX(t.created_at) AS last_customer_call_at
-      FROM transactions t
-     WHERE t.status = 'completed'
-       AND (t.user_id IS NULL OR t.user_id NOT IN (
-         SELECT id FROM users WHERE ${internalAccountEmailExclusionSql()}
-       ))
-     GROUP BY t.capability_id
-  `);
-  const lccResultRows = Array.isArray(lccRows)
-    ? lccRows
-    : (lccRows as { rows?: unknown[] })?.rows ?? [];
-  const lccByCapId = new Map<string, Date | string>();
-  for (const row of lccResultRows as Array<{ capability_id?: string; last_customer_call_at?: Date | string | null }>) {
-    if (row.capability_id && row.last_customer_call_at != null) {
-      lccByCapId.set(row.capability_id, row.last_customer_call_at);
-    }
-  }
+  const lccByCapId = await lastCustomerCalls();
 
-  const capabilitiesList = rows.map((r) => ({
+  return rows.map((r) => ({
     slug: r.slug,
     name: r.name,
     description: r.description,
@@ -98,8 +125,63 @@ capabilitiesRoute.get("/", async (c) => {
     cost_class: r.cost_class,
     last_customer_call_at: lccByCapId.get(r.id) ?? null,
   }));
+}
 
-  return c.json({ capabilities: capabilitiesList });
+// Phase A0c.1.v3: batch-fetch last_customer_call_at per capability via a
+// single GROUP BY query. Same filter convention as the detail handler
+// (lib/daily-digest/fetch-platform.ts:20-24): exclude transactions of
+// Strale's own accounts (lib/internal-accounts.ts), the test runner's
+// included. Customer paths set user_id = real_user or NULL (free-tier).
+//
+// This reads every completed transaction: the index on
+// (capability_id, created_at) does not cover the status and user_id filters.
+// The result is therefore reused for LAST_CALL_MAX_AGE_MS. A failed refresh
+// falls back to the previous result and the next rebuild tries again.
+async function lastCustomerCalls(): Promise<LastCalls> {
+  const asOf = Date.now();
+  if (keptLastCalls && asOf - keptLastCalls.asOf < LAST_CALL_MAX_AGE_MS) {
+    return keptLastCalls.byCapId;
+  }
+  let byCapId: LastCalls;
+  try {
+    byCapId = await queryLastCustomerCalls();
+  } catch (err) {
+    if (!keptLastCalls) throw err;
+    logError("capability-last-call-refresh-failed", err);
+    return keptLastCalls.byCapId;
+  }
+  // A rebuild given up at its deadline keeps running and can answer after a
+  // newer one, so an older result never replaces a newer one.
+  if (!keptLastCalls || asOf >= keptLastCalls.asOf) keptLastCalls = { byCapId, asOf };
+  return byCapId;
+}
+
+async function queryLastCustomerCalls(): Promise<LastCalls> {
+  const db = getDb();
+  const lccRows = await db.execute(sql`
+    SELECT t.capability_id, MAX(t.created_at) AS last_customer_call_at
+      FROM transactions t
+     WHERE t.status = 'completed'
+       AND (t.user_id IS NULL OR t.user_id NOT IN (
+         SELECT id FROM users WHERE ${internalAccountEmailExclusionSql()}
+       ))
+     GROUP BY t.capability_id
+  `);
+  const lccResultRows = Array.isArray(lccRows)
+    ? lccRows
+    : (lccRows as { rows?: unknown[] })?.rows ?? [];
+  const byCapId: LastCalls = new Map();
+  for (const row of lccResultRows as Array<{ capability_id?: string; last_customer_call_at?: Date | string | null }>) {
+    if (row.capability_id && row.last_customer_call_at != null) {
+      byCapId.set(row.capability_id, row.last_customer_call_at);
+    }
+  }
+  return byCapId;
+}
+
+// GET /v1/capabilities — List available capabilities
+capabilitiesRoute.get("/", async (c) => {
+  return c.json({ capabilities: await capabilityList() });
 });
 
 // GET /v1/capabilities/health — Circuit breaker health status (auth required)

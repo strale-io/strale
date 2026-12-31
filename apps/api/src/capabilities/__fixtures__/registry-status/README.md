@@ -44,9 +44,10 @@ Membership end/deletion dates describe appointments, not birth dates.
 - Ireland: live CRO datastore response confirms `company_status: Dissolved`.
   [Official status vocabulary](https://services.cro.ie/companystatuses.aspx/1000).
   `Ceased IRL` means ceased Irish registration, not proven termination abroad.
-- Brazil: live ReceitaWS response confirms `situacao: BAIXADA`; all other
-  response fields are omitted. The first attempted CNPJ lookup returned 400;
-  the captured successful lookup is identified in its metadata.
+- Brazil: live OpenCNPJ response confirms `situacao_cadastral: Baixada`; the
+  company name is a placeholder and all other response fields are omitted.
+  Re-recorded 2026-12-23, when the tool moved to this source; the earlier
+  recording of the same CNPJ gave the same status.
 - Australia: a live ABR public record confirms `Cancelled`. The recorded value
   is placed in a minimal synthetic XML envelope for the production XML parser;
   the XML API requires a GUID and was not called live.

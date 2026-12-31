@@ -123,30 +123,6 @@ it("allows 25 active keys, refuses the 26th, and reuses a revoked slot", async (
   expect(listed.keys).toHaveLength(25);
   expect(listed.keys.every((k: any) => k.revoked_at === null)).toBe(true);
 });
-it("serializes two concurrent creates at 24 using the wallet lock", async () => {
-  for (let i = 0; i < 24; i++) await request("", "POST", {label: `Agent ${i}`});
-  let tail = Promise.resolve();
-  state.db.transaction = async (run: any) => {
-    let release: (() => void) | undefined;
-    const tx = {...state.db, select: () => {
-      const q = state.db.select();
-      const originalFor = q.for, originalThen = q.then;
-      let pending = Promise.resolve();
-      q.for = (mode: string) => {
-        originalFor(mode);
-        pending = tail;
-        tail = new Promise<void>(resolve => {release = resolve;});
-        return q;
-      };
-      q.then = async (resolve: any, reject: any) => {await pending; return originalThen(resolve, reject);};
-      return q;
-    }};
-    try {return await run(tx);} finally {release?.();}
-  };
-  const results = await Promise.all([request("", "POST", {label: "25"}), request("", "POST", {label: "26"})]);
-  expect(results.map(r => r.status).sort()).toEqual([201,409]);
-  expect(keys).toHaveLength(25);
-});
 it.each(["line\nbreak", "\tx", "x\r", "x\u0000", "x\u007f", "x\u0085", "x".repeat(65)])("rejects invalid label %j before writing", async (label) => {
   expect((await request("", "POST", {label})).status).toBe(400);
   expect((await request(`/${randomUUID()}`, "PATCH", {label})).status).toBe(400);

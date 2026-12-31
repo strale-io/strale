@@ -1,0 +1,47 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9a754b645cec43faf5214fc3749449f1c5ba0ac7"
+  },
+  "at": "2026-12-23T21:08:26.189Z",
+  "inputs": {
+    "source": "local merge of 9a754b64 with 277574fd, not pushed"
+  },
+  "summary": {
+    "numTotalTests": 36,
+    "numPassedTests": 36,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "note": "The fix commit 9a754b64 merged locally with the head of #1315 (277574fd), not pushed, with the seeded first step of solution-idempotency mapped to the input of the caller (as committed next). Throwaway local PostgreSQL 16, stub tools and a stub facilitator. The first answer and the repeat were compared field by field, with a gate added to the bundle in between."
+  },
+  "topic": "client-charge-safety-2-with-1315",
+  "raw": {
+    "numTotalTests": 36,
+    "numPassedTests": 36,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "note": "The fix commit 9a754b64 merged locally with the head of #1315 (277574fd), not pushed, with the seeded first step of solution-idempotency mapped to the input of the caller (as committed next). Throwaway local PostgreSQL 16, stub tools and a stub facilitator. The first answer and the repeat were compared field by field, with a gate added to the bundle in between.",
+    "suites": {
+      "bundle-subject.billing (from #1315) and solution-idempotency": {
+        "passed": 33,
+        "failed": 0
+      },
+      "three comparisons added for this run": {
+        "passed": 3,
+        "failed": 0,
+        "cases": [
+          "wallet: a step skipped for a missing value: partial both times, and the skipped step listed",
+          "wallet: only general information came back: refunded, same reason both times, not called stopped",
+          "x402: a step skipped for a missing value: the skipped step listed both times, one settlement"
+        ]
+      },
+      "control, the stored answer ignored": {
+        "cases": [
+          "wallet: the skipped step is missing and the repeat reads as completed",
+          "wallet: the reason is missing and the repeat reads as stopped by the later gate"
+        ]
+      }
+    }
+  }
+}

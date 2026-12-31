@@ -182,7 +182,7 @@ def test_keyless_paid_call_returns_payment_guidance(monkeypatch):
 def test_gated_solution_is_not_ok():
     responses.post(
         f"{BASE}/v1/solutions/kyb-essentials-se/execute",
-        json={"result": {"status": "completed", "gated": {"reason": "company not found"}, "steps": []}},
+        json={"result": {"transaction_id": "tx_1", "status": "completed", "gated": {"reason": "company not found"}, "steps": []}},
     )
     tool = StraleExecuteTool(client=StraleToolkit(api_key="sk_test_fixture", base_url=BASE)._get_client())
     msg = tool.invoke(
@@ -209,7 +209,8 @@ def test_network_failure_becomes_error_tool_message():
     )
     assert isinstance(msg, ToolMessage)
     assert msg.status == "error"
-    assert "Do not retry a paid tool" in msg.content
+    assert "may still have completed and been charged" in msg.content
+    assert responses.calls[-1].request.headers["Idempotency-Key"] in msg.content
 
 
 @responses.activate
@@ -232,7 +233,7 @@ def test_per_capability_tool_through_fake_model():
             ]
         },
     )
-    responses.post(f"{BASE}/v1/do", json={"result": {"status": "completed", "output": {"valid": True}}, "meta": {}})
+    responses.post(f"{BASE}/v1/do", json={"result": {"transaction_id": "tx_1", "status": "completed", "output": {"valid": True}}, "meta": {}})
     tools = StraleToolkit(api_key="sk_test_fixture", base_url=BASE).get_tools()
     assert [t.name for t in tools] == ["vat-format-validate", "strale_search", "strale_execute", "strale_balance"]
     model = ToolCallingFakeModel(
@@ -287,7 +288,7 @@ def test_keyless_x402_challenge_is_an_error_on_both_paths(monkeypatch):
 
 @responses.activate
 def test_omitted_optional_fields_are_not_sent_as_null():
-    responses.post(f"{BASE}/v1/do", json={"result": {"status": "completed", "output": {}}})
+    responses.post(f"{BASE}/v1/do", json={"result": {"transaction_id": "tx_1", "status": "completed", "output": {}}})
     tool = capability_tool(
         {"type": "object", "properties": {"company_number": {"type": "string"}, "include_officers": {"type": "boolean"}}, "required": ["company_number"]},
         api_key="sk_test_fixture",
@@ -297,9 +298,10 @@ def test_omitted_optional_fields_are_not_sent_as_null():
 
 
 @responses.activate
-def test_per_capability_timeout_warns_against_retry():
+def test_per_capability_timeout_gives_the_key():
     responses.post(f"{BASE}/v1/do", body=requests.Timeout("read timed out"))
     tool = capability_tool({"type": "object", "properties": {"company_number": {"type": "string"}}}, api_key="sk_test_fixture")
     msg = tool.invoke({"name": tool.name, "args": {"company_number": "00000006"}, "id": "c1", "type": "tool_call"})
     assert msg.status == "error"
-    assert "Do not retry a paid tool" in msg.content
+    assert "may still have completed and been charged" in msg.content
+    assert responses.calls[-1].request.headers["Idempotency-Key"] in msg.content

@@ -46,20 +46,8 @@ function startServer(handler: http.RequestListener): Promise<string> {
 
 // ── Suite 1: scheme rejection ────────────────────────────────────────────────
 describe("safeFetch — scheme rejection (F-0-006)", () => {
-  it("rejects file://", async () => {
-    await expect(safeFetch("file:///etc/passwd")).rejects.toThrow(/scheme/i);
-  });
-
-  it("rejects gopher://", async () => {
-    await expect(safeFetch("gopher://example.com/")).rejects.toThrow(/scheme/i);
-  });
-
-  it("rejects javascript:", async () => {
-    await expect(safeFetch("javascript:alert(1)")).rejects.toThrow(/scheme/i);
-  });
-
-  it("rejects data:", async () => {
-    await expect(safeFetch("data:text/plain,hi")).rejects.toThrow(/scheme/i);
+  it.each(["file:///etc/passwd", "gopher://example.com/", "javascript:alert(1)", "data:text/plain,hi"])("rejects %s", async (url) => {
+    await expect(safeFetch(url)).rejects.toThrow(/scheme/i);
   });
 });
 
@@ -106,6 +94,18 @@ describe("followRedirects — loop mechanics (F-0-006)", () => {
     );
     expect(response.status).toBe(200);
     expect(await response.text()).toBe("final");
+  });
+
+  it.each([["UTF-8", "utf8", "/caf%C3%A9"], ["Latin-1", "latin1", "/caf%E9"]] as const)("follows a Location with raw %s bytes as they are, like a browser", async (_name, encoding, path) => {
+    const asked: string[] = [];
+    const base = await startServer((req, res) => {
+      asked.push(req.url!);
+      // node:http refuses to send such a header, so the answer is written by hand.
+      if (req.url === "/start") req.socket.end(Buffer.concat([Buffer.from("HTTP/1.1 302 Found\r\nLocation: "), Buffer.from("/café", encoding), Buffer.from("\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")]));
+      else res.end("final");
+    });
+    await followRedirects(`${base}/start`, {}, 3, async () => {});
+    expect(asked).toEqual(["/start", path]);
   });
 
   it("throws when more than maxRedirects hops are required", async () => {

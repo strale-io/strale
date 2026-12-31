@@ -1,8 +1,10 @@
 import { createHealthJobsRoute } from "./routes/health-jobs.js";
 import { apiKeysRoute } from "./routes/api-keys.js";
+import { accountRoute } from "./routes/account.js";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { bodyLimit } from "hono/body-limit";
+import { compress } from "hono/compress";
 import { MAX_DECODED_DOCUMENT_BYTES } from "./lib/resource-limits.js";
 import { HTTPException } from "hono/http-exception";
 import { versionMiddleware } from "./lib/versioning.js";
@@ -78,6 +80,27 @@ export const app = new Hono<AppEnv>();
 // middleware/request-context.ts. Mounted first so every subsequent handler
 // has a populated `c.get("log")`.
 app.use("*", requestContext());
+
+// gzip for the large public catalogue documents; nothing in front of the API
+// compresses. Exact GET paths only: a paid or per-account answer must never be
+// added here. Mounted early so it sees the headers every later layer sets.
+const COMPRESSED_PATHS = [
+  "/openapi.json",
+  "/v1/capabilities",
+  "/v1/solutions",
+  "/.well-known/agent-card.json",
+  "/.well-known/agent.json",
+  "/x402/catalog",
+  "/.well-known/x402",
+];
+const gzip = compress({ encoding: "gzip" });
+app.on("GET", COMPRESSED_PATHS, async (c, next) => {
+  await next();
+  // A 304 carries the Vary its 200 would. Errors stay plain: hono's size
+  // threshold needs a Content-Length, which these responses do not set.
+  if (c.res.status === 304) c.header("Vary", "Accept-Encoding", { append: true });
+  else if (c.res.status === 200) await gzip(c, async () => {});
+});
 
 // Global error handler — never leak internals to client.
 //
@@ -567,6 +590,7 @@ app.route("/v1", jobsRoute);
 app.route("/v1", monitorsRoute);
 app.route("/v1/auth", authRoute);
 app.route("/v1/api-keys", apiKeysRoute);
+app.route("/v1/account", accountRoute);
 // F-0-002: DB-backed 1/day limit (survives Railway restarts; in-memory
 // would reset on every redeploy, letting an attacker re-signup by timing
 // their burst around a deploy).
@@ -622,6 +646,7 @@ const PUBLIC_OPS_ALLOWLIST: RegExp[] = [
   /^\/v1\/public\/ops\/trust\/capabilities\/batch$/,
   /^\/v1\/public\/ops\/trust\/solutions\/batch$/,
   // limitations/ — public GETs (quality/ and trust/ retired with SQS engine)
+  // These two also admit the batch reads, /limitations/batch[/solutions].
   /^\/v1\/public\/ops\/limitations\/[^/]+$/,
   /^\/v1\/public\/ops\/limitations\/[^/]+\/[^/]+$/,
   // onboarding/readiness — anonymous read (capability readiness only).

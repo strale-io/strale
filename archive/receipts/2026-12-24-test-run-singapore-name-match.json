@@ -1,0 +1,2429 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "a912426cee2fed202e532af6dca7ba6466d29582"
+  },
+  "at": "2026-12-24T03:04:20.175Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/s/after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 20,
+    "numPassedTestSuites": 20,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 196,
+    "numPassedTests": 196,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798080688355,
+    "success": true
+  },
+  "topic": "singapore-name-match",
+  "raw": {
+    "numTotalTestSuites": 20,
+    "numPassedTestSuites": 20,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 196,
+    "numPassedTests": 196,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798080688355,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "ambiguous company names carry candidates as data"
+            ],
+            "fullName": "ambiguous company names carry candidates as data lists each tied entity with its id and the field to resend it in",
+            "status": "passed",
+            "title": "lists each tied entity with its id and the field to resend it in",
+            "duration": 3.958406999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ambiguous company names carry candidates as data"
+            ],
+            "fullName": "ambiguous company names carry candidates as data reaches the caller through refusalDetails, the path every paid rail uses",
+            "status": "passed",
+            "title": "reaches the caller through refusalDetails, the path every paid rail uses",
+            "duration": 1.0277480000000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ambiguous company names carry candidates as data"
+            ],
+            "fullName": "ambiguous company names carry candidates as data offers no candidates to pick from when nothing matches confidently",
+            "status": "passed",
+            "title": "offers no candidates to pick from when nothing matches confidently",
+            "duration": 0.31611200000000395,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ambiguous company names carry candidates as data"
+            ],
+            "fullName": "ambiguous company names carry candidates as data keeps the old shape for a caller that names no id field",
+            "status": "passed",
+            "title": "keeps the old shape for a caller that names no id field",
+            "duration": 0.17604000000000042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ambiguous company names carry candidates as data"
+            ],
+            "fullName": "ambiguous company names carry candidates as data caps the list and drops duplicate or id-less entries",
+            "status": "passed",
+            "title": "caps the list and drops duplicate or id-less entries",
+            "duration": 0.4858820000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798080689351,
+        "endTime": 1798080689356.4858,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/company-name-match.candidates.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName"
+            ],
+            "fullName": "normalizeCompanyName strips English corporate suffixes",
+            "status": "passed",
+            "title": "strips English corporate suffixes",
+            "duration": 2.927925000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName"
+            ],
+            "fullName": "normalizeCompanyName strips Nordic and continental legal forms",
+            "status": "passed",
+            "title": "strips Nordic and continental legal forms",
+            "duration": 0.4740819999999957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName"
+            ],
+            "fullName": "normalizeCompanyName does NOT strip a bare 'as' — it is an ordinary English word",
+            "status": "passed",
+            "title": "does NOT strip a bare 'as' — it is an ordinary English word",
+            "duration": 0.21415600000000268,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName"
+            ],
+            "fullName": "normalizeCompanyName is punctuation- and case-insensitive",
+            "status": "passed",
+            "title": "is punctuation- and case-insensitive",
+            "duration": 0.1189200000000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must resolve real single-token queries"
+            ],
+            "fullName": "classifyNameMatch — must resolve real single-token queries \"Telenor\" matches \"TELENOR ASA\"",
+            "status": "passed",
+            "title": "\"Telenor\" matches \"TELENOR ASA\"",
+            "duration": 0.18290000000000362,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must resolve real single-token queries"
+            ],
+            "fullName": "classifyNameMatch — must resolve real single-token queries \"Equinor\" matches \"EQUINOR ASA\"",
+            "status": "passed",
+            "title": "\"Equinor\" matches \"EQUINOR ASA\"",
+            "duration": 0.09619100000000458,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must resolve real single-token queries"
+            ],
+            "fullName": "classifyNameMatch — must resolve real single-token queries \"Nokia\" matches \"Nokia Oyj\"",
+            "status": "passed",
+            "title": "\"Nokia\" matches \"Nokia Oyj\"",
+            "duration": 0.1112849999999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must resolve real single-token queries"
+            ],
+            "fullName": "classifyNameMatch — must resolve real single-token queries \"Kone\" matches \"Kone Oyj\"",
+            "status": "passed",
+            "title": "\"Kone\" matches \"Kone Oyj\"",
+            "duration": 0.11175599999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must resolve real single-token queries"
+            ],
+            "fullName": "classifyNameMatch — must resolve real single-token queries \"Maersk\" matches \"Maersk\"",
+            "status": "passed",
+            "title": "\"Maersk\" matches \"Maersk\"",
+            "duration": 0.28288600000000486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must resolve real single-token queries"
+            ],
+            "fullName": "classifyNameMatch — must resolve real single-token queries \"Apple\" matches \"Apple Inc.\"",
+            "status": "passed",
+            "title": "\"Apple\" matches \"Apple Inc.\"",
+            "duration": 0.14355300000001137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must resolve real single-token queries"
+            ],
+            "fullName": "classifyNameMatch — must resolve real single-token queries \"Norsk Hydro\" matches \"Norsk Hydro ASA\"",
+            "status": "passed",
+            "title": "\"Norsk Hydro\" matches \"Norsk Hydro ASA\"",
+            "duration": 0.131645000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must refuse the wrong entities"
+            ],
+            "fullName": "classifyNameMatch — must refuse the wrong entities \"Nokia\" does NOT confidently match \"Fysios Mehiläinen Oy\" (PRH returned this for Nokia)",
+            "status": "passed",
+            "title": "\"Nokia\" does NOT confidently match \"Fysios Mehiläinen Oy\" (PRH returned this for Nokia)",
+            "duration": 0.6660779999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must refuse the wrong entities"
+            ],
+            "fullName": "classifyNameMatch — must refuse the wrong entities \"Nokia\" does NOT confidently match \"Nokian Vuokrakodit Oy\" (different company, similar prefix)",
+            "status": "passed",
+            "title": "\"Nokia\" does NOT confidently match \"Nokian Vuokrakodit Oy\" (different company, similar prefix)",
+            "duration": 0.16125999999999863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must refuse the wrong entities"
+            ],
+            "fullName": "classifyNameMatch — must refuse the wrong entities \"Telenor\" does NOT confidently match \"NITO TELENOR\" (union chapter, not the operator)",
+            "status": "passed",
+            "title": "\"Telenor\" does NOT confidently match \"NITO TELENOR\" (union chapter, not the operator)",
+            "duration": 0.10789800000000582,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must refuse the wrong entities"
+            ],
+            "fullName": "classifyNameMatch — must refuse the wrong entities \"Telenor\" does NOT confidently match \"TEKNA TELENOR\" (union chapter)",
+            "status": "passed",
+            "title": "\"Telenor\" does NOT confidently match \"TEKNA TELENOR\" (union chapter)",
+            "duration": 0.06629700000002003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must refuse the wrong entities"
+            ],
+            "fullName": "classifyNameMatch — must refuse the wrong entities \"Norsk Hydro\" does NOT confidently match \"NORSK HYDROGENBILFORENING\" (hydrogen-car association)",
+            "status": "passed",
+            "title": "\"Norsk Hydro\" does NOT confidently match \"NORSK HYDROGENBILFORENING\" (hydrogen-car association)",
+            "duration": 0.06521599999999239,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must refuse the wrong entities"
+            ],
+            "fullName": "classifyNameMatch — must refuse the wrong entities \"Statoil\" does NOT confidently match \"NEGOTIA STATOIL\" (union chapter)",
+            "status": "passed",
+            "title": "\"Statoil\" does NOT confidently match \"NEGOTIA STATOIL\" (union chapter)",
+            "duration": 0.060005999999987125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must refuse the wrong entities"
+            ],
+            "fullName": "classifyNameMatch — must refuse the wrong entities \"Stripe\" does NOT confidently match \"Stripe Financial Holdings\" (single shared token, different entity)",
+            "status": "passed",
+            "title": "\"Stripe\" does NOT confidently match \"Stripe Financial Holdings\" (single shared token, different entity)",
+            "duration": 0.0741779999999892,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — edge cases"
+            ],
+            "fullName": "classifyNameMatch — edge cases rates a genuine multi-token overlap as high",
+            "status": "passed",
+            "title": "rates a genuine multi-token overlap as high",
+            "duration": 0.08658700000000863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — edge cases"
+            ],
+            "fullName": "classifyNameMatch — edge cases returns low for empty input on either side",
+            "status": "passed",
+            "title": "returns low for empty input on either side",
+            "duration": 0.0836840000000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — edge cases"
+            ],
+            "fullName": "classifyNameMatch — edge cases returns low when a name is nothing but a legal form",
+            "status": "passed",
+            "title": "returns low when a name is nothing but a legal form",
+            "duration": 0.05575999999999226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms \"Nestlé S.A.\" -> \"nestle\"",
+            "status": "passed",
+            "title": "\"Nestlé S.A.\" -> \"nestle\"",
+            "duration": 0.0554949999999792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms \"Ørsted A/S\" -> \"orsted\"",
+            "status": "passed",
+            "title": "\"Ørsted A/S\" -> \"orsted\"",
+            "duration": 0.052518999999989546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms \"Mehiläinen Oy\" -> \"mehilainen\"",
+            "status": "passed",
+            "title": "\"Mehiläinen Oy\" -> \"mehilainen\"",
+            "duration": 0.04107600000000389,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms \"Ålandsbanken Abp\" -> \"alandsbanken\"",
+            "status": "passed",
+            "title": "\"Ålandsbanken Abp\" -> \"alandsbanken\"",
+            "duration": 0.07938799999999446,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms \"Heineken N.V.\" -> \"heineken\"",
+            "status": "passed",
+            "title": "\"Heineken N.V.\" -> \"heineken\"",
+            "duration": 0.05223000000000866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms \"Société Générale\" -> \"societe generale\"",
+            "status": "passed",
+            "title": "\"Société Générale\" -> \"societe generale\"",
+            "duration": 0.045430000000010295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms keeps a single-letter name rather than normalising it away",
+            "status": "passed",
+            "title": "keeps a single-letter name rather than normalising it away",
+            "duration": 0.05483300000000213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms keeps an alphanumeric short name",
+            "status": "passed",
+            "title": "keeps an alphanumeric short name",
+            "duration": 0.043115000000000236,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — ASCII query against native spelling"
+            ],
+            "fullName": "classifyNameMatch — ASCII query against native spelling \"Nestle\" matches \"Nestlé S.A.\"",
+            "status": "passed",
+            "title": "\"Nestle\" matches \"Nestlé S.A.\"",
+            "duration": 0.07465900000002534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — ASCII query against native spelling"
+            ],
+            "fullName": "classifyNameMatch — ASCII query against native spelling \"Orsted\" matches \"Ørsted A/S\"",
+            "status": "passed",
+            "title": "\"Orsted\" matches \"Ørsted A/S\"",
+            "duration": 0.04349500000000717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — ASCII query against native spelling"
+            ],
+            "fullName": "classifyNameMatch — ASCII query against native spelling \"Mehilainen\" matches \"Mehiläinen Oy\"",
+            "status": "passed",
+            "title": "\"Mehilainen\" matches \"Mehiläinen Oy\"",
+            "duration": 0.05117200000000821,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — ASCII query against native spelling"
+            ],
+            "fullName": "classifyNameMatch — ASCII query against native spelling folding does not make unrelated entities match",
+            "status": "passed",
+            "title": "folding does not make unrelated entities match",
+            "duration": 0.08370800000000145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — German legal forms (P1 2026-08-12)"
+            ],
+            "fullName": "normalizeCompanyName — German legal forms (P1 2026-08-12) strips German forms so bare queries match full legal names",
+            "status": "passed",
+            "title": "strips German forms so bare queries match full legal names",
+            "duration": 0.08481299999999692,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — German legal forms (P1 2026-08-12)"
+            ],
+            "fullName": "normalizeCompanyName — German legal forms (P1 2026-08-12) a name made entirely of suffix-list tokens must not normalize to empty",
+            "status": "passed",
+            "title": "a name made entirely of suffix-list tokens must not normalize to empty",
+            "duration": 0.05206499999999892,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — German legal forms (P1 2026-08-12)"
+            ],
+            "fullName": "normalizeCompanyName — German legal forms (P1 2026-08-12) sibling German entities must NOT collapse into a false exact match",
+            "status": "passed",
+            "title": "sibling German entities must NOT collapse into a false exact match",
+            "duration": 0.7458839999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — German legal forms (P1 2026-08-12)"
+            ],
+            "fullName": "normalizeCompanyName — German legal forms (P1 2026-08-12) leading suffix-shaped tokens in real names survive comparison",
+            "status": "passed",
+            "title": "leading suffix-shaped tokens in real names survive comparison",
+            "duration": 0.16929299999998193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pickByName"
+            ],
+            "fullName": "pickByName resolves an unambiguous exact match",
+            "status": "passed",
+            "title": "resolves an unambiguous exact match",
+            "duration": 0.43872799999999756,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pickByName"
+            ],
+            "fullName": "pickByName refuses when two distinct entities tie at the same confidence",
+            "status": "passed",
+            "title": "refuses when two distinct entities tie at the same confidence",
+            "duration": 0.74738499999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pickByName"
+            ],
+            "fullName": "pickByName a duplicate listing of the SAME id is not a tie",
+            "status": "passed",
+            "title": "a duplicate listing of the SAME id is not a tie",
+            "duration": 0.15421200000000113,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pickByName"
+            ],
+            "fullName": "pickByName refuses a single-token partial overlap (Stripe-vs-Stripe-Holdings guard)",
+            "status": "passed",
+            "title": "refuses a single-token partial overlap (Stripe-vs-Stripe-Holdings guard)",
+            "duration": 0.16651300000000901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pickByName"
+            ],
+            "fullName": "pickByName refuses when nothing in the page matches, naming the closest and the disambiguator",
+            "status": "passed",
+            "title": "refuses when nothing in the page matches, naming the closest and the disambiguator",
+            "duration": 0.18209200000001147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pickByName"
+            ],
+            "fullName": "pickByName accepts a high-confidence multi-token match",
+            "status": "passed",
+            "title": "accepts a high-confidence multi-token match",
+            "duration": 0.11319499999999039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pickByName"
+            ],
+            "fullName": "pickByName skips candidates missing a name or id rather than throwing",
+            "status": "passed",
+            "title": "skips candidates missing a name or id rather than throwing",
+            "duration": 0.06805300000002035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSingleResultMatch"
+            ],
+            "fullName": "assertSingleResultMatch returns the confidence band on a genuine match",
+            "status": "passed",
+            "title": "returns the confidence band on a genuine match",
+            "duration": 0.1193500000000256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSingleResultMatch"
+            ],
+            "fullName": "assertSingleResultMatch refuses a low-confidence single result, naming it and the extra clause (Danish shape)",
+            "status": "passed",
+            "title": "refuses a low-confidence single result, naming it and the extra clause (Danish shape)",
+            "duration": 0.17167100000000346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSingleResultMatch"
+            ],
+            "fullName": "assertSingleResultMatch refuses a low-confidence single result without the extra clause (Canadian shape)",
+            "status": "passed",
+            "title": "refuses a low-confidence single result without the extra clause (Canadian shape)",
+            "duration": 0.1369449999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSingleResultMatch"
+            ],
+            "fullName": "assertSingleResultMatch refuses cleanly when nothing was extracted at all (empty/null returned name)",
+            "status": "passed",
+            "title": "refuses cleanly when nothing was extracted at all (empty/null returned name)",
+            "duration": 0.24094799999997463,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798080689178,
+        "endTime": 1798080689190.241,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/company-name-match.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the registered name when called with the UEN 197200078R",
+            "status": "passed",
+            "title": "screens the registered name when called with the UEN 197200078R",
+            "duration": 22.945572999999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the registered name when called with the UEN 1972 00078-r",
+            "status": "passed",
+            "title": "screens the registered name when called with the UEN 1972 00078-r",
+            "duration": 1.9291579999999158,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the registered name when the typed name only leaves out the legal form",
+            "status": "passed",
+            "title": "screens the registered name when the typed name only leaves out the legal form",
+            "duration": 3.153614999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the typed name when the name search finds only another company, which is not returned",
+            "status": "passed",
+            "title": "screens the typed name when the name search finds only another company, which is not returned",
+            "duration": 6.752801999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the typed name when the register finds nothing",
+            "status": "passed",
+            "title": "screens the typed name when the register finds nothing",
+            "duration": 6.187289999999848,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the typed name when more than one company has it, and names them",
+            "status": "passed",
+            "title": "screens the typed name when more than one company has it, and names them",
+            "duration": 2.0004589999998643,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg a text that is not a UEN as a whole is searched for as a name: Acme Foods 197200078R",
+            "status": "passed",
+            "title": "a text that is not a UEN as a whole is searched for as a name: Acme Foods 197200078R",
+            "duration": 1.3896199999999226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg a text that is not a UEN as a whole is searched for as a name: 197200078RX",
+            "status": "passed",
+            "title": "a text that is not a UEN as a whole is searched for as a name: 197200078RX",
+            "duration": 1.0856529999998656,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the typed UEN, not a company name, when the register finds nothing",
+            "status": "passed",
+            "title": "screens the typed UEN, not a company name, when the register finds nothing",
+            "duration": 1.8775509999998121,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the typed UEN, not a company name, when the register returns the company of another UEN",
+            "status": "passed",
+            "title": "screens the typed UEN, not a company name, when the register returns the company of another UEN",
+            "duration": 1.243494999999939,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the registered name when called with the UEN 197200078R",
+            "status": "passed",
+            "title": "screens the registered name when called with the UEN 197200078R",
+            "duration": 0.973889999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the registered name when called with the UEN 1972 00078-r",
+            "status": "passed",
+            "title": "screens the registered name when called with the UEN 1972 00078-r",
+            "duration": 0.6734360000000379,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the registered name when the typed name only leaves out the legal form",
+            "status": "passed",
+            "title": "screens the registered name when the typed name only leaves out the legal form",
+            "duration": 0.6315900000001875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the typed name when the name search finds only another company, which is not returned",
+            "status": "passed",
+            "title": "screens the typed name when the name search finds only another company, which is not returned",
+            "duration": 1.112043999999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the typed name when the register finds nothing",
+            "status": "passed",
+            "title": "screens the typed name when the register finds nothing",
+            "duration": 1.0071579999998903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the typed name when more than one company has it, and names them",
+            "status": "passed",
+            "title": "screens the typed name when more than one company has it, and names them",
+            "duration": 1.1132560000000922,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg a text that is not a UEN as a whole is searched for as a name: Acme Foods 197200078R",
+            "status": "passed",
+            "title": "a text that is not a UEN as a whole is searched for as a name: Acme Foods 197200078R",
+            "duration": 0.9670880000001034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg a text that is not a UEN as a whole is searched for as a name: 197200078RX",
+            "status": "passed",
+            "title": "a text that is not a UEN as a whole is searched for as a name: 197200078RX",
+            "duration": 6.68703400000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the typed UEN, not a company name, when the register finds nothing",
+            "status": "passed",
+            "title": "screens the typed UEN, not a company name, when the register finds nothing",
+            "duration": 1.2663270000000466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the typed UEN, not a company name, when the register returns the company of another UEN",
+            "status": "passed",
+            "title": "screens the typed UEN, not a company name, when the register returns the company of another UEN",
+            "duration": 1.055276000000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the registered name when called with the UEN 197200078R",
+            "status": "passed",
+            "title": "screens the registered name when called with the UEN 197200078R",
+            "duration": 0.7075360000001183,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the registered name when called with the UEN 1972 00078-r",
+            "status": "passed",
+            "title": "screens the registered name when called with the UEN 1972 00078-r",
+            "duration": 0.6148670000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the registered name when the typed name only leaves out the legal form",
+            "status": "passed",
+            "title": "screens the registered name when the typed name only leaves out the legal form",
+            "duration": 0.5175890000000436,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the typed name when the name search finds only another company, which is not returned",
+            "status": "passed",
+            "title": "screens the typed name when the name search finds only another company, which is not returned",
+            "duration": 0.9509700000000976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the typed name when the register finds nothing",
+            "status": "passed",
+            "title": "screens the typed name when the register finds nothing",
+            "duration": 0.9160099999999147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the typed name when more than one company has it, and names them",
+            "status": "passed",
+            "title": "screens the typed name when more than one company has it, and names them",
+            "duration": 0.9101150000001326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg a text that is not a UEN as a whole is searched for as a name: Acme Foods 197200078R",
+            "status": "passed",
+            "title": "a text that is not a UEN as a whole is searched for as a name: Acme Foods 197200078R",
+            "duration": 0.8532850000001417,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg a text that is not a UEN as a whole is searched for as a name: 197200078RX",
+            "status": "passed",
+            "title": "a text that is not a UEN as a whole is searched for as a name: 197200078RX",
+            "duration": 0.7347039999999652,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the typed UEN, not a company name, when the register finds nothing",
+            "status": "passed",
+            "title": "screens the typed UEN, not a company name, when the register finds nothing",
+            "duration": 2.57171900000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the typed UEN, not a company name, when the register returns the company of another UEN",
+            "status": "passed",
+            "title": "screens the typed UEN, not a company name, when the register returns the company of another UEN",
+            "duration": 1.0925050000000738,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name repeats entity_name for a UEN lookup: {\"uen\":\"197200078R\"}",
+            "status": "passed",
+            "title": "repeats entity_name for a UEN lookup: {\"uen\":\"197200078R\"}",
+            "duration": 0.8755980000000818,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name repeats entity_name for a UEN lookup: {\"company_name\":\"197200078R\"}",
+            "status": "passed",
+            "title": "repeats entity_name for a UEN lookup: {\"company_name\":\"197200078R\"}",
+            "duration": 0.4426730000000134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name repeats entity_name for a UEN lookup: {\"task\":\"197200078R\"}",
+            "status": "passed",
+            "title": "repeats entity_name for a UEN lookup: {\"task\":\"197200078R\"}",
+            "duration": 0.29412600000000566,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name repeats entity_name for a UEN lookup: {\"company_name\":\" 1972-00078 r \"}",
+            "status": "passed",
+            "title": "repeats entity_name for a UEN lookup: {\"company_name\":\" 1972-00078 r \"}",
+            "duration": 0.32821400000011636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name repeats entity_name for a UEN lookup: {\"company_name\":\"UEN: 197200078R\"}",
+            "status": "passed",
+            "title": "repeats entity_name for a UEN lookup: {\"company_name\":\"UEN: 197200078R\"}",
+            "duration": 0.3040600000001632,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name finds a UEN among other words in free text, without calling the match certain",
+            "status": "passed",
+            "title": "finds a UEN among other words in free text, without calling the match certain",
+            "duration": 1.2575509999999213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name finds no UEN inside a longer word: check 197200078RX please",
+            "status": "passed",
+            "title": "finds no UEN inside a longer word: check 197200078RX please",
+            "duration": 1.5001600000000508,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name finds no UEN inside a longer word: check A197200078R please",
+            "status": "passed",
+            "title": "finds no UEN inside a longer word: check A197200078R please",
+            "duration": 0.5580919999999878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up 197200078R as a UEN",
+            "status": "passed",
+            "title": "looks up 197200078R as a UEN",
+            "duration": 0.43279499999994187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up 12345678A as a UEN",
+            "status": "passed",
+            "title": "looks up 12345678A as a UEN",
+            "duration": 0.3270629999999528,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up T08LL1234A as a UEN",
+            "status": "passed",
+            "title": "looks up T08LL1234A as a UEN",
+            "duration": 0.23720800000000963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up S99FC1234B as a UEN",
+            "status": "passed",
+            "title": "looks up S99FC1234B as a UEN",
+            "duration": 0.46143800000004376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up F12345678A as a UEN",
+            "status": "passed",
+            "title": "looks up F12345678A as a UEN",
+            "duration": 0.3121659999999338,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches for Starbucks as a name",
+            "status": "passed",
+            "title": "searches for Starbucks as a name",
+            "duration": 0.42965400000002774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches for Acme Foods as a name",
+            "status": "passed",
+            "title": "searches for Acme Foods as a name",
+            "duration": 0.322488999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches for Singapore Airlines as a name",
+            "status": "passed",
+            "title": "searches for Singapore Airlines as a name",
+            "duration": 0.30495700000005854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches for 1972000789 as a name",
+            "status": "passed",
+            "title": "searches for 1972000789 as a name",
+            "duration": 0.31368899999984023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches for F1234567A as a name",
+            "status": "passed",
+            "title": "searches for F1234567A as a name",
+            "duration": 0.2866599999999835,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds [\"ACME FOOD LLP\",\"ACME FOOD PTE. LTD.\"] repeats undefined, or is refused",
+            "status": "passed",
+            "title": "a name search for Acme Food that finds [\"ACME FOOD LLP\",\"ACME FOOD PTE. LTD.\"] repeats undefined, or is refused",
+            "duration": 0.5235020000000077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds [\"ACME FOOD PTE. LTD.\",\"ACME FOOD PTE. LTD.\"] repeats undefined, or is refused",
+            "status": "passed",
+            "title": "a name search for Acme Food that finds [\"ACME FOOD PTE. LTD.\",\"ACME FOOD PTE. LTD.\"] repeats undefined, or is refused",
+            "duration": 0.3678099999999631,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds [\"ACME FOOD PTE. LTD.\",\"ACME FOOD HOLDINGS PTE. LTD.\"] repeats ACME FOOD PTE. LTD., or is refused",
+            "status": "passed",
+            "title": "a name search for Acme Food that finds [\"ACME FOOD PTE. LTD.\",\"ACME FOOD HOLDINGS PTE. LTD.\"] repeats ACME FOOD PTE. LTD., or is refused",
+            "duration": 0.3006350000000566,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for ACME FOOD PTE. LTD. that finds [\"ACME FOOD PTE. LTD.\",\"ACME FOOD LLP\"] repeats ACME FOOD PTE. LTD., or is refused",
+            "status": "passed",
+            "title": "a name search for ACME FOOD PTE. LTD. that finds [\"ACME FOOD PTE. LTD.\",\"ACME FOOD LLP\"] repeats ACME FOOD PTE. LTD., or is refused",
+            "duration": 0.23132299999997485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food Pte Ltd that finds [\"ACME FOOD LLP\",\"ACME FOOD PTE. LTD.\"] repeats ACME FOOD PTE. LTD., or is refused",
+            "status": "passed",
+            "title": "a name search for Acme Food Pte Ltd that finds [\"ACME FOOD LLP\",\"ACME FOOD PTE. LTD.\"] repeats ACME FOOD PTE. LTD., or is refused",
+            "duration": 0.2258750000000873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for DBS Bank that finds only DBS BANK LTD.: same",
+            "status": "passed",
+            "title": "a name search for DBS Bank that finds only DBS BANK LTD.: same",
+            "duration": 0.3838749999999891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan & Sons that finds only TAN & SONS PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for Tan & Sons that finds only TAN & SONS PTE. LTD.: same",
+            "duration": 0.22868100000005143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for tan & sons private limited that finds only TAN & SONS PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for tan & sons private limited that finds only TAN & SONS PTE. LTD.: same",
+            "duration": 0.18913100000008853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan & Sons that finds only TAN & SONS LLP: same",
+            "status": "passed",
+            "title": "a name search for Tan & Sons that finds only TAN & SONS LLP: same",
+            "duration": 0.197847000000138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan & Sons that finds only TAN & SONS LP: same",
+            "status": "passed",
+            "title": "a name search for Tan & Sons that finds only TAN & SONS LP: same",
+            "duration": 0.19321199999990313,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan that finds only TAN HOLDINGS LTD: refused",
+            "status": "passed",
+            "title": "a name search for Tan that finds only TAN HOLDINGS LTD: refused",
+            "duration": 0.33855000000016844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan that finds only TAN GROUP PTE. LTD.: refused",
+            "status": "passed",
+            "title": "a name search for Tan that finds only TAN GROUP PTE. LTD.: refused",
+            "duration": 0.2597849999999653,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan 陈 that finds only TAN PTE. LTD.: refused",
+            "status": "passed",
+            "title": "a name search for Tan 陈 that finds only TAN PTE. LTD.: refused",
+            "duration": 1.195978999999852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan that finds only TAN 陈 PTE. LTD.: refused",
+            "status": "passed",
+            "title": "a name search for Tan that finds only TAN 陈 PTE. LTD.: refused",
+            "duration": 0.45556699999997363,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Müller that finds only M LLER PTE. LTD.: refused",
+            "status": "passed",
+            "title": "a name search for Müller that finds only M LLER PTE. LTD.: refused",
+            "duration": 0.4213160000001608,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan-Go that finds only TAN GO PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for Tan-Go that finds only TAN GO PTE. LTD.: same",
+            "duration": 0.31771500000013475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme (S) that finds only ACME (S) PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for Acme (S) that finds only ACME (S) PTE. LTD.: same",
+            "duration": 0.31508000000007996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan’s Food that finds only TAN'S FOOD PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for Tan’s Food that finds only TAN'S FOOD PTE. LTD.: same",
+            "duration": 0.25770600000009836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for C++ that finds only C++ PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for C++ that finds only C++ PTE. LTD.: same",
+            "duration": 0.25281999999992877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for C++ that finds only C PTE. LTD.: refused",
+            "status": "passed",
+            "title": "a name search for C++ that finds only C PTE. LTD.: refused",
+            "duration": 0.3650880000000143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan that finds only TAN++ PTE. LTD.: refused",
+            "status": "passed",
+            "title": "a name search for Tan that finds only TAN++ PTE. LTD.: refused",
+            "duration": 0.29488900000001195,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme+ Food that finds only ACME & FOOD PTE. LTD.: near",
+            "status": "passed",
+            "title": "a name search for Acme+ Food that finds only ACME & FOOD PTE. LTD.: near",
+            "duration": 1.7672900000000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan & Sons that finds only TAN SONS PTE. LTD.: near",
+            "status": "passed",
+            "title": "a name search for Tan & Sons that finds only TAN SONS PTE. LTD.: near",
+            "duration": 0.37805800000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for กา that finds only กี PTE. LTD.: refused",
+            "status": "passed",
+            "title": "a name search for กา that finds only กี PTE. LTD.: refused",
+            "duration": 0.3894540000001143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Müller that finds only MÜLLER PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for Müller that finds only MÜLLER PTE. LTD.: same",
+            "duration": 0.32871700000009696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Müller that finds only MÜLLER PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for Müller that finds only MÜLLER PTE. LTD.: same",
+            "duration": 0.2716329999998379,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Café that finds only CAFE PTE. LTD.: refused",
+            "status": "passed",
+            "title": "a name search for Café that finds only CAFE PTE. LTD.: refused",
+            "duration": 0.2768710000000283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Café Acme that finds only CAFE ACME PTE. LTD.: near",
+            "status": "passed",
+            "title": "a name search for Café Acme that finds only CAFE ACME PTE. LTD.: near",
+            "duration": 0.32412700000008954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan & Sons LLP that finds only TAN & SONS PTE. LTD.: refused",
+            "status": "passed",
+            "title": "a name search for Tan & Sons LLP that finds only TAN & SONS PTE. LTD.: refused",
+            "duration": 0.2856960000001436,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan & Sons Pte Ltd that finds only TAN & SONS: refused",
+            "status": "passed",
+            "title": "a name search for Tan & Sons Pte Ltd that finds only TAN & SONS: refused",
+            "duration": 0.3087949999999182,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Foods Pte Ltd that finds only ACME FOODS HOLDINGS LTD.: near",
+            "status": "passed",
+            "title": "a name search for Acme Foods Pte Ltd that finds only ACME FOODS HOLDINGS LTD.: near",
+            "duration": 0.33487399999989975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Foods Pte that finds only ACME FOODS HOLDINGS LTD.: near",
+            "status": "passed",
+            "title": "a name search for Acme Foods Pte that finds only ACME FOODS HOLDINGS LTD.: near",
+            "duration": 0.3060330000000704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan Holdings that finds only TAN LTD.: refused",
+            "status": "passed",
+            "title": "a name search for Tan Holdings that finds only TAN LTD.: refused",
+            "duration": 0.35156800000004296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan Group that finds only TAN GROUP HOLDINGS LTD.: near",
+            "status": "passed",
+            "title": "a name search for Tan Group that finds only TAN GROUP HOLDINGS LTD.: near",
+            "duration": 0.3451319999999214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan that finds only TAN & SONS PTE. LTD.: refused",
+            "status": "passed",
+            "title": "a name search for Tan that finds only TAN & SONS PTE. LTD.: refused",
+            "duration": 0.2841399999999794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for DBS Group that finds only DBS GROUP HOLDINGS LTD: near",
+            "status": "passed",
+            "title": "a name search for DBS Group that finds only DBS GROUP HOLDINGS LTD: near",
+            "duration": 0.2594080000001213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds only ACME FOOD TRADING PTE. LTD.: near",
+            "status": "passed",
+            "title": "a name search for Acme Food that finds only ACME FOOD TRADING PTE. LTD.: near",
+            "duration": 0.2858050000002095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds only ACME TRADING HOUSE FOOD COURT PTE. LTD.: refused",
+            "status": "passed",
+            "title": "a name search for Acme Food that finds only ACME TRADING HOUSE FOOD COURT PTE. LTD.: refused",
+            "duration": 0.2979040000000168,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search returns the only registered company of that name",
+            "status": "passed",
+            "title": "a name search returns the only registered company of that name",
+            "duration": 0.4495520000000397,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search returns the company of that name, although it is closed",
+            "status": "passed",
+            "title": "a name search returns the company of that name, although it is closed",
+            "duration": 0.317993000000115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search returns the one with the same initials",
+            "status": "passed",
+            "title": "a name search returns the one with the same initials",
+            "duration": 0.30795599999987644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds [[\"ACME FOOD LLP\",\"Registered\"],[\"ACME FOOD\",\"Deregistered\"],[\"ACME FOOD PTE. LTD.\",\"Registered\"]] is refused, with the matching ones as candidates",
+            "status": "passed",
+            "title": "a name search for Acme Food that finds [[\"ACME FOOD LLP\",\"Registered\"],[\"ACME FOOD\",\"Deregistered\"],[\"ACME FOOD PTE. LTD.\",\"Registered\"]] is refused, with the matching ones as candidates",
+            "duration": 0.5159140000000662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds [[\"ACME FOOD LLP\",\"Deregistered\"],[\"ACME FOOD TRADING LTD.\",\"Registered\"],[\"ACME FOOD\",\"Deregistered\"]] is refused, with the matching ones as candidates",
+            "status": "passed",
+            "title": "a name search for Acme Food that finds [[\"ACME FOOD LLP\",\"Deregistered\"],[\"ACME FOOD TRADING LTD.\",\"Registered\"],[\"ACME FOOD\",\"Deregistered\"]] is refused, with the matching ones as candidates",
+            "duration": 0.9114379999998619,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds [[\"K.H. ACME FOOD PTE. LTD.\",\"Deregistered\"],[\"ACME FOOD COURT PTE. LTD.\",\"Registered\"],[\"SUNRISE ACME FOOD LLP\",\"Registered\"],[\"UNRELATED PTE. LTD.\",\"Registered\"]] is refused, with the matching ones as candidates",
+            "status": "passed",
+            "title": "a name search for Acme Food that finds [[\"K.H. ACME FOOD PTE. LTD.\",\"Deregistered\"],[\"ACME FOOD COURT PTE. LTD.\",\"Registered\"],[\"SUNRISE ACME FOOD LLP\",\"Registered\"],[\"UNRELATED PTE. LTD.\",\"Registered\"]] is refused, with the matching ones as candidates",
+            "duration": 0.5529589999998734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of DBS BANK LTD.: dbs bank",
+            "status": "passed",
+            "title": "searches the names for all words of DBS BANK LTD.: dbs bank",
+            "duration": 0.44684000000006563,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of Acme Foods Private Limited: acme foods",
+            "status": "passed",
+            "title": "searches the names for all words of Acme Foods Private Limited: acme foods",
+            "duration": 0.37659800000005816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of Acme (Pte.) Ltd.: acme",
+            "status": "passed",
+            "title": "searches the names for all words of Acme (Pte.) Ltd.: acme",
+            "duration": 0.32307700000001205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of Limited: limited",
+            "status": "passed",
+            "title": "searches the names for all words of Limited: limited",
+            "duration": 0.3143079999999827,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of Acme-Foods: acme foods",
+            "status": "passed",
+            "title": "searches the names for all words of Acme-Foods: acme foods",
+            "duration": 0.440119999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of D'Acme & Sons: d acme sons",
+            "status": "passed",
+            "title": "searches the names for all words of D'Acme & Sons: d acme sons",
+            "duration": 0.3203639999999268,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of J.D. Acme: j.d. acme",
+            "status": "passed",
+            "title": "searches the names for all words of J.D. Acme: j.d. acme",
+            "duration": 0.27818100000013146,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of Café Acme: cafe acme",
+            "status": "passed",
+            "title": "searches the names for all words of Café Acme: cafe acme",
+            "duration": 0.33354800000006435,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of Acme \"Foods\": acme foods",
+            "status": "passed",
+            "title": "searches the names for all words of Acme \"Foods\": acme foods",
+            "duration": 1.6214729999999236,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search when the register has more matches than it returned: Sunrise",
+            "status": "passed",
+            "title": "a name search when the register has more matches than it returned: Sunrise",
+            "duration": 8.637267000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search when the register returned a full page and gives no total: Sunrise",
+            "status": "passed",
+            "title": "a name search when the register returned a full page and gives no total: Sunrise",
+            "duration": 3.1938590000002023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search when the legal form was sent: Sunrise LLP",
+            "status": "passed",
+            "title": "a name search when the legal form was sent: Sunrise LLP",
+            "duration": 3.5053439999999227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search when every match was returned: Sunrise",
+            "status": "passed",
+            "title": "a name search when every match was returned: Sunrise",
+            "duration": 2.8628470000001016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search when the page is not full and there is no total: Sunrise",
+            "status": "passed",
+            "title": "a name search when the page is not full and there is no total: Sunrise",
+            "duration": 2.7590280000001712,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up the one UEN in the uen field: UEN 197200078R",
+            "status": "passed",
+            "title": "looks up the one UEN in the uen field: UEN 197200078R",
+            "duration": 0.469052000000147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up the one UEN in the uen field: UEN: 197200078R",
+            "status": "passed",
+            "title": "looks up the one UEN in the uen field: UEN: 197200078R",
+            "duration": 0.32270999999991545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up the one UEN in the uen field: 197200078R (SIA)",
+            "status": "passed",
+            "title": "looks up the one UEN in the uen field: 197200078R (SIA)",
+            "duration": 0.33475099999986924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up the one UEN in the uen field: 197200078R,",
+            "status": "passed",
+            "title": "looks up the one UEN in the uen field: 197200078R,",
+            "duration": 0.278887000000168,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up the one UEN in the uen field: uen:197200078r / 197200078R",
+            "status": "passed",
+            "title": "looks up the one UEN in the uen field: uen:197200078r / 197200078R",
+            "duration": 0.31704599999989114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name never searches for a name sent as uen: Microsoft",
+            "status": "passed",
+            "title": "never searches for a name sent as uen: Microsoft",
+            "duration": 0.7618139999999585,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name never searches for a name sent as uen: Starbucks",
+            "status": "passed",
+            "title": "never searches for a name sent as uen: Starbucks",
+            "duration": 0.35589200000003984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name never searches for a name sent as uen: DBS Bank",
+            "status": "passed",
+            "title": "never searches for a name sent as uen: DBS Bank",
+            "duration": 0.32417899999995825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name never searches for a name sent as uen: 197200078",
+            "status": "passed",
+            "title": "never searches for a name sent as uen: 197200078",
+            "duration": 0.2543630000000121,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name never searches for a name sent as uen: 197200078RX",
+            "status": "passed",
+            "title": "never searches for a name sent as uen: 197200078RX",
+            "duration": 0.28361699999982193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name never searches for a name sent as uen: 197200078R or 200000001A",
+            "status": "passed",
+            "title": "never searches for a name sent as uen: 197200078R or 200000001A",
+            "duration": 0.23745099999996455,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name does not take a UEN out of a company name",
+            "status": "passed",
+            "title": "does not take a UEN out of a company name",
+            "duration": 0.5306299999999737,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name treats a record with another UEN, or none, as not found",
+            "status": "passed",
+            "title": "treats a record with another UEN, or none, as not found",
+            "duration": 0.7638119999999162,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name does not take a near match when the register has more companies than it returned",
+            "status": "passed",
+            "title": "does not take a near match when the register has more companies than it returned",
+            "duration": 0.725945000000138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name refuses when no record has a name",
+            "status": "passed",
+            "title": "refuses when no record has a name",
+            "duration": 0.4364590000000135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name is left out when the register has no name on the record",
+            "status": "passed",
+            "title": "is left out when the register has no name on the record",
+            "duration": 0.38880199999994147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798080689542,
+        "endTime": 1798080689676.389,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "the Latvian example uses an exact register lookup and distinguishes missing officers from failed retrieval",
+            "status": "passed",
+            "title": "the Latvian example uses an exact register lookup and distinguishes missing officers from failed retrieval",
+            "duration": 25.995308000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the Latvian guide name search picks a source record without a termination date",
+            "status": "passed",
+            "title": "the Latvian guide name search picks a source record without a termination date",
+            "duration": 1.4691119999999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the protocol fees example preserves USD totals and optional revenue without inventing breakdowns",
+            "status": "passed",
+            "title": "the protocol fees example preserves USD totals and optional revenue without inventing breakdowns",
+            "duration": 9.810330000000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the Singapore example maps the source record and does not promise missing details",
+            "status": "passed",
+            "title": "the Singapore example maps the source record and does not promise missing details",
+            "duration": 1.7967020000000957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the page-speed illustration matches lab-score mapping and units from the executor",
+            "status": "passed",
+            "title": "the page-speed illustration matches lab-score mapping and units from the executor",
+            "duration": 2.057525000000169,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the documented Singapore name example uses name search, also for a name with a nine-letter word",
+            "status": "passed",
+            "title": "the documented Singapore name example uses name search, also for a name with a nine-letter word",
+            "duration": 3.956912999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the HTTP example generates equivalent bodyless GET requests without contacting the target",
+            "status": "passed",
+            "title": "the HTTP example generates equivalent bodyless GET requests without contacting the target",
+            "duration": 2.7178059999998823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the Belgian example preserves the enterprise number and derives the displayed VAT number",
+            "status": "passed",
+            "title": "the Belgian example preserves the enterprise number and derives the displayed VAT number",
+            "duration": 1.1882829999999558,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the SEC example filters for the requested form and builds the documented filing link",
+            "status": "passed",
+            "title": "the SEC example filters for the requested form and builds the documented filing link",
+            "duration": 2.513399000000163,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the VAT example agrees with the VIES adapter and missing details are empty strings",
+            "status": "passed",
+            "title": "the VAT example agrees with the VIES adapter and missing details are empty strings",
+            "duration": 2.5431250000001455,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the AML landing-page example is computed by the real scoring rules",
+            "status": "passed",
+            "title": "the AML landing-page example is computed by the real scoring rules",
+            "duration": 0.5126760000000559,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the labelled sanctions illustration matches the executor's no-match response",
+            "status": "passed",
+            "title": "the labelled sanctions illustration matches the executor's no-match response",
+            "duration": 1.09561100000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798080689660,
+        "endTime": 1798080689716.0957,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/tool-page-examples.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore refuses Microsoft, which is not a UEN, and reports no other company's status",
+            "status": "passed",
+            "title": "refuses Microsoft, which is not a UEN, and reports no other company's status",
+            "duration": 4.773881999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore refuses Starbucks, which is not a UEN, and reports no other company's status",
+            "status": "passed",
+            "title": "refuses Starbucks, which is not a UEN, and reports no other company's status",
+            "duration": 0.538609000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore refuses 1972000789, which is not a UEN, and reports no other company's status",
+            "status": "passed",
+            "title": "refuses 1972000789, which is not a UEN, and reports no other company's status",
+            "duration": 0.41746999999998025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore refuses F1234567A, which is not a UEN, and reports no other company's status",
+            "status": "passed",
+            "title": "refuses F1234567A, which is not a UEN, and reports no other company's status",
+            "duration": 0.3760330000000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore reports the status of the company with the UEN 197200078R",
+            "status": "passed",
+            "title": "reports the status of the company with the UEN 197200078R",
+            "duration": 25.406399999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore reports the status of the company with the UEN 1972 00078-r",
+            "status": "passed",
+            "title": "reports the status of the company with the UEN 1972 00078-r",
+            "duration": 0.742787999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore reports the status of the company with the UEN UEN 197200078R",
+            "status": "passed",
+            "title": "reports the status of the company with the UEN UEN 197200078R",
+            "duration": 2.5235529999999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore does not report another company's status when the register does not know the UEN",
+            "status": "passed",
+            "title": "does not report another company's status when the register does not know the UEN",
+            "duration": 1.6303329999999505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore accepts the UEN formats ACRA issues, and no other text",
+            "status": "passed",
+            "title": "accepts the UEN formats ACRA issues, and no other text",
+            "duration": 0.576549,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798080689005,
+        "endTime": 1798080689041.6304,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/company-status/singapore-identifier.test.ts"
+      }
+    ]
+  }
+}
