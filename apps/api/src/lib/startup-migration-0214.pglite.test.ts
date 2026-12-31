@@ -49,8 +49,8 @@ async function production() {
       );
     }
   }
-  const { tx, params } = recordingExecutor(db);
-  return { db, params, boot: () => runMigration0214_bundleRegisterNameFirst(tx) };
+  const { tx, params, statements } = recordingExecutor(db);
+  return { db, tx, params, statements, boot: () => runMigration0214_bundleRegisterNameFirst(tx) };
 }
 
 type Row = Record<string, unknown> & { slug: string; capability_slug: string };
@@ -106,6 +106,28 @@ describe("block 0214 against the real schema", { timeout: 60_000 }, () => {
       expect(await stamped(db)).toEqual(step ? [step.slug] : []);
     }
   });
+
+  it("never leaves a changed step in a bundle without the time, wherever a start breaks off, and the next start does the rest", async () => {
+    const whole = await production();
+    await whole.boot();
+    const all = whole.statements.length;
+    expect(all).toBeGreaterThan(5);
+    for (let broken = 0; broken < all; broken++) {
+      const { db, tx, boot } = await production();
+      const old = await stepsOf(db);
+      let n = 0;
+      const breaking = { execute: async (q: Parameters<typeof tx.execute>[0]) => {
+        if (n++ === broken) throw new Error("the start broke off");
+        return tx.execute(q);
+      } };
+      await expect(runMigration0214_bundleRegisterNameFirst(breaking), `statement ${broken}`).rejects.toThrow("broke off");
+      const changedIn = (await stepsOf(db)).filter((step, i) => JSON.stringify(step) !== JSON.stringify(old[i])).map((step) => step.slug);
+      expect(await stamped(db), `statement ${broken}`).toEqual([...new Set(changedIn)].sort());
+      await boot();
+      expect(await stamped(db)).toEqual(NAMED);
+      expect((await db.query(`SELECT block FROM startup_migration_ledger`)).rows).toEqual([{ block: LEDGER_KEY_0214 }]);
+    }
+  }, 240_000);
 
   it("leaves a bundle that no longer starts with its register, and one that is gone", async () => {
     const { db, boot } = await production();

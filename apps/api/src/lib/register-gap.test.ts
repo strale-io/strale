@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_COMPANY_NAME, NO_PEOPLE, missingNameGate, registerGap } from "./register-gap.js";
+import { NO_COMPANY_NAME, NO_PEOPLE, NO_TYPED_NAME, missingNameGate, registerGap } from "./register-gap.js";
 import { readsRegisterNumber } from "./typed-register-number.js";
 
 const NUMBER_ONLY = { properties: { org_number: {} } };
@@ -62,7 +62,7 @@ describe("missingNameGate", () => {
   const REGISTER = { capabilitySlug: "swedish-company-data", inputMap: { org_number: "$input.org_number" } };
   const SANCTIONS = { capabilitySlug: "sanctions-check", inputMap: { name: "$steps[0].company_name" } };
   const run = (over: Partial<Parameters<typeof missingNameGate>[0]> = {}) =>
-    missingNameGate({ steps: [REGISTER, SANCTIONS], settled: [0], answerOf: () => ({ org_number: "1" }), valueOf: () => null, ...over });
+    missingNameGate({ steps: [REGISTER, SANCTIONS], settled: [0], answerOf: () => ({ org_number: "1" }), notAsked: () => false, valueOf: () => null, ...over });
   const stop = { capabilitySlug: "swedish-company-data", field: "company_name", observed: null, reason: NO_COMPANY_NAME };
 
   it.each([["null", null], ["an empty text", ""], ["a blank text", "  "], ["nothing", undefined]])("stops at the register when the name is %s", (_label, name) => {
@@ -84,8 +84,26 @@ describe("missingNameGate", () => {
       ["what the check falls back on is a register number", { valueOf: () => "12345" }],
       ["the check takes the name from the caller, who sent a register number", { steps: [REGISTER, FROM_CALLER], valueOf: () => " 12345 " }],
       ["the check takes the name from the caller, who sent none", { steps: [REGISTER, FROM_CALLER], valueOf: () => " " }],
+      ["the caller sent the number as a JSON number", { valueOf: () => 12345 }],
+      ["a JSON number lost the zeros it opens with", { steps: [{ ...REGISTER, capabilitySlug: "norwegian-company-data" }, SANCTIONS], valueOf: () => 1 }],
     ])("stops when %s", (_label, over) => {
-      expect(run(over)).toEqual(stop);
+      expect(run(over)).toEqual({ ...stop, capabilitySlug: over!.steps?.[0]!.capabilitySlug ?? stop.capabilitySlug });
+    });
+
+    describe("when the caller sent no number, so the register was not asked", () => {
+      // Like the real rules, this one also finds a number beside a word.
+      readsRegisterNumber("uk-company-data", (text) => /\d{6,}/.test(text));
+      const ASKED = { capabilitySlug: "uk-company-data", inputMap: { company_number: "$input.company_number" } };
+      const typed = (name: unknown) => run({ steps: [ASKED, SANCTIONS], answerOf: () => null, notAsked: () => true, valueOf: () => name });
+
+      it.each([["a number", "01234567"], ["a number with a prefix", "SC 123456"], ["a number with a check letter", "IP123456R"], ["a labelled number", "CRN: 01234567"],
+        ["a JSON number", 1234567], ["a blank text", " "], ["nothing", null]])("stops on %s for a name", (_label, name) => {
+        expect(typed(name)).toEqual({ capabilitySlug: "uk-company-data", field: "company_name", observed: null, reason: NO_TYPED_NAME });
+      });
+
+      it.each(["Example Ltd", "1234567 Ontario Inc.", "01234567 Limited", "1234567 BV", "Studio 5000000", "3M", "1664"])("goes on with %s", (name) => {
+        expect(typed(name)).toBeNull();
+      });
     });
 
     it.each<[string, Parameters<typeof run>[0]]>([
