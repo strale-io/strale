@@ -113,6 +113,21 @@ describe("GET /v1/transactions/:id — F-A-005 redaction", () => {
   });
 });
 
+describe("a transaction id that is not a UUID", () => {
+  it.each([
+    ["GET", "/v1/transactions/not-a-uuid"],
+    ["GET", "/v1/transactions/not-a-uuid/verify"],
+  ])("%s %s answers 400 without asking the database, and so does HEAD", async (method, path) => {
+    const app = await loadApp();
+    mockLimit.mockClear();
+    const res = await app.request(path, { method });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error_code: "invalid_request", message: "Transaction id must be a UUID.", details: { fix: expect.stringContaining("transaction_id") } });
+    expect((await app.request(path, { method: "HEAD" })).status).toBe(400);
+    expect(mockLimit).not.toHaveBeenCalled();
+  });
+});
+
 describe("POST /v1/transactions/:id/audit-token — F-A-006 re-issue", () => {
   // The re-issue endpoint requires authMiddleware. Testing the ownership /
   // happy-path cases requires mocking the users table lookup with a valid

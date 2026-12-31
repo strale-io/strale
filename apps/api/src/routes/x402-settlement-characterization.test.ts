@@ -253,6 +253,26 @@ describe.each(routes)("H7b %s settlement characterization", route => {
     expect(state.intents).toHaveLength(0); expect(state.settle).not.toHaveBeenCalled();
     expect(await observed(response)).toMatchSnapshot();
   });
+  it("a failed execution is one log line: the tool and a category, not the input or the error text", async () => {
+    const reason = "The register timed out for test.";
+    state.executor.mockRejectedValue(new Error(reason));
+    state.solution.mockResolvedValue({ steps: { "test-capability": { error: reason } }, errors: [`test-capability: ${reason}`], failures: [stepFailure("test-capability", new Error(reason))], step_count: 1, basis: {}, latency_ms: 7 });
+    const response = await request(route);
+    const [rail, slug, status] = { do: ["do_x402", "test-capability", 500], capability: ["x402_gateway", "test-capability", 400], solution: ["x402_solution", "test-solution", 502] }[route];
+    expect(response.status).toBe(status);
+    expect(state.settle).not.toHaveBeenCalled();
+    expect(state.logWarn.mock.calls.filter(([label]) => label === "execution-failed")).toEqual([["execution-failed", "a tool execution failed",
+      { rail, slug, category: "timeout", http_status: status, duration_ms: expect.any(Number), charged: false, ...(route === "solution" ? { failed_steps: ["test-capability"] } : {}) }]]);
+  });
+});
+
+it("a call that fails after its payment settled is logged as charged", async () => {
+  // Not serialisable, so the answer cannot be sent although the payment was taken.
+  state.executor.mockResolvedValue({ output: { answer: 1n }, provenance: { source: "test" } });
+  const response = await request("do");
+  expect(response.status).toBe(500);
+  expect(state.settle).toHaveBeenCalledTimes(1);
+  expect(state.logWarn).toHaveBeenCalledWith("execution-failed", "a tool execution failed", expect.objectContaining({ rail: "do_x402", http_status: 500, charged: true }));
 });
 
 // Promise-audit T1 follow-up 42: an unbillable bundle answered retryable for

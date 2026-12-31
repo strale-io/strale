@@ -1,5 +1,10 @@
-import { describe, expect, it } from "vitest";
-import { buildFailureDigest, normalizeErrorSignature, renderFailureDigest, SIGNATURE_MAX } from "./failure-digest.js";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../db/index.js", () => ({ getDb: () => ({ execute: async () => [{ slug: "test-tool", status: "failed", error: "upstream exploded", n: 3 }] }) }));
+vi.mock("./alert-bus.js", async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), deliverToBus: async () => true }));
+
+import { buildFailureDigest, normalizeErrorSignature, renderFailureDigest, sendFailureDigest, SIGNATURE_MAX } from "./failure-digest.js";
+import { observeJobOutcome } from "./job-run-context.js";
 
 /** Strings that must never survive normalisation, whatever the message around them says. */
 const SECRETS = [
@@ -133,4 +138,10 @@ describe("normalizeErrorSignature — SDK errors that open with a bare status", 
     expect(out).toContain("[HTTP 400]");
     expect(out).not.toContain("anything");
   });
+});
+
+it("a digest that lists failed calls is not a failed run of the job", async () => {
+  const run = await observeJobOutcome(() => sendFailureDigest());
+  expect(run.value).toEqual({ outcome: "delivered", failed_attempts: 3 });
+  expect(run.failed).toBe(false);
 });
