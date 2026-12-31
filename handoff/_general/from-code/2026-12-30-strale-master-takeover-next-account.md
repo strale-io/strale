@@ -2,13 +2,12 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
-# Status 31 December 04:55
+# Status 31 December 05:00
 
-- **Queued to merge with Petter's permission:** #1475 (text versions of pages), #1476 (sign-up), #1479 (pages with a very long character number crash nine tools). After each deploy: check live, tell Petter. For #1476 no real sign-up in production.
-- **Reviewed, green, receipt complete, not merged yet:** #1338 (FDA safety search, GO at e451d854; merge first, before 14:41 today), #1316 (UK tenders, GO at a3e856af), #1477 (personal-data labels, GO at ca301c8d; it will conflict with #1338 in the migration lists). This session's permission check refuses some merge calls; Petter is then asked and can allow them. Don't look for another way in.
-- **Wrong step in earlier notes:** onboarding an existing hidden tool is mode `backfill` with discover **off** and fix **on**. Discovery replaces the reviewed known answer with a check that fields are present. This happened to `us-drug-label-lookup` (run 52891785747): run it again that way when no deploy is under way, and read the stored answer. The link checker kept its reviewed answer.
+- **Live and checked on the real site:** #1475 (all 485 pages in the sitemap answer as Markdown), #1476 (two refused sign-ups in a row gave the normal error; no real sign-up made), #1479 (the page reader works on normal pages; no page with the fault was available to test on).
+- **Reviewed, green, GO and receipt recorded, not merged yet:** #1338 (FDA safety search, e451d854; merge first, before 14:41 today), #1334 (search-and-read, b4fcc10a), #1316 (UK tenders, a3e856af), #1477 (personal-data labels, ca301c8d). #1477 conflicts with #1338 in the migration lists; #1334, #1316 and #1477 conflict with each other in the generated authority inventory. This session's permission check refuses some merge calls; Petter is then asked and can allow them. Don't look for another way in.
+- **Onboarding step:** an existing hidden tool is mode `backfill` with discover **off** and fix **on**. Discovery replaces the reviewed known answer with a check that fields are present. `us-drug-label-lookup` had that fault; the reviewed answer is back and passed live (run 52896322820). The link checker kept its reviewed answer, because discovery failed there and then changes nothing.
 - **Being fixed:** #1480 (listing of the two openFDA tools: NO-GO round 1, the ledger doesn't cover the code that writes); #1369 and #1478 (Hong Kong: the personal-data label must name both name and address. On 24 December Petter was told only about addresses, so tell him that names are covered too).
-- **In review:** #1334 round 2 at b4fcc10a.
 - **Listing dates told to Petter:** US drug labels 4 January at the earliest; FDA safety search 7 January if it is live and hidden before 14:41 today, otherwise 8 January. Both need #1480. Check that the hidden FDA row is `validating` or `probation` before #1480 merges.
 
 # Status 31 December 04:20
