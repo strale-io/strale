@@ -36,15 +36,17 @@ already happened.
 3. Click **Run workflow**. Keep the branch set to **main**.
 4. In **slug**, type the capability slug, such as `eurostat-data`. For several
    capabilities, separate slugs with commas. Maximum: 50 for onboard/backfill,
-   or 1000 for limitations; no duplicates. Only limitations accepts `all`.
+   1000 for limitations, one for check; no duplicates. Only limitations accepts `all`.
 5. Choose **onboard** to create a capability, or **backfill** to update an
    existing capability's tests, reliability, personal-data classification and
    limitations. Backfill preserves database-owned settings such as pricing.
    Choose **limitations** when only the limitation text needs updating.
+   Choose **check** to run a hidden paid tool's known answers for real; it costs
+   a few cents, see "Check a hidden paid tool" below.
    Choosing backfill acknowledges the existing CLI's manifest-drift warning;
    the manifest and column-authority checks still run.
-6. Leave **discover** checked for a new capability. In **limitations** mode,
-   **discover** and **fix** are ignored, so either checkbox setting is safe.
+6. Leave **discover** checked for a new capability. In **limitations** and
+   **check** mode, **discover** and **fix** are ignored, so either checkbox setting is safe.
    Discovery in onboard/backfill executes the capability using
    its manifest fixtures and returns suggested fixtures and reliability values.
 7. Leave **fix** unchecked unless you want high-confidence fixture corrections
@@ -88,6 +90,36 @@ Each slug is saved as one transaction: if it fails, that slug keeps its previous
 limitations. Earlier successful slugs remain saved. After the run, the
 maintainer verifies the served text through **GET /v1/capabilities**.
 
+## Check a hidden paid tool
+
+Our own tests never spend money, so a tool whose source charges us per call
+(`cost_class: paid_prepaid`) has no test results. Before such a tool is listed,
+someone can run its reviewed known answers for real, from production's network.
+
+Choose mode **check** and enter one slug. The tool must be onboarded, complete
+and hidden. The run:
+
+- calls the tool once for each known answer in the deployed manifest, inside the
+  API server, with the same executor a customer's call uses;
+- compares each answer with the reviewed one. It never changes a known answer
+  and never tries a failed one again;
+- makes at most 3 calls, and costs at most 5 cents a day for one tool, counted at
+  the manifest's `external_cost_cents`. The whole run is counted first, and
+  refused if it does not fit. A call that was counted is not given back;
+- stops when a call turns out to cost more than the manifest says;
+- charges no wallet, writes no transaction and does not list the tool. Nothing
+  starts it on a schedule.
+
+The summary gives **passed** or **failed** with the reason for each answer, and
+the job fails if any of them failed. The log is public, so a reason leaves out
+the text that came back; that is in the stored result.
+
+The results are kept as normal test results. A `health_monitor_events` row of
+type `paid_tool_check` names them, so a later listing can point to them. Test
+results and these events are deleted after 30 days, so list the tool before then
+or run the check again. A run that is cut off by the time limit stores nothing but
+the calls it counted.
+
 ## Read the result
 
 - **Completed:** limitations synced or already matched; in onboard/backfill,
@@ -102,6 +134,10 @@ maintainer verifies the served text through **GET /v1/capabilities**.
   execution refusals, transient errors and mismatches without strict mode.
   This runner preserves that behavior and reports it honestly, even if
   readiness passes. Ask the maintainer to inspect the JSON result.
+- **Refused in check mode:** nothing was run and nothing was spent. The reason
+  says what is missing: the tool is on sale already, is not complete, has other
+  known answers stored than the manifest (run backfill first), or today's budget
+  is used up (it starts again at midnight UTC).
 - **Needs attention:** the job fails. Follow the summary's explanation, then
   ask the maintainer if needed. A failed hook or readiness check can follow
   committed rows; inspect the result before retrying. If creation already
@@ -154,6 +190,11 @@ must return **401**, with code `unauthorized`. Repeat with
 `-H 'Authorization: Bearer intentionally-wrong'`; expect **401**. These requests
 cannot start onboarding. A **404** means this version is not deployed; an admin
 message instead of the onboarding-specific message means wiring needs review.
+
+To confirm that check mode is deployed without spending anything, run the workflow
+in mode **check** for a tool that is on sale, such as `iban-validate`. The job
+must fail with "Nothing was run" and "The tool is on sale already". An `invalid_body` error means the deployed
+version does not have the mode yet.
 
 The runtime uses the API's existing connection and vendor keys. It records the
 existing `capability_onboarding` authority under DEC-20260812-A in structured

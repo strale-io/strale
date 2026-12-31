@@ -5,7 +5,8 @@
  * service's answer is made up. "@hono/node-server" is imported because the
  * server replaces the global Response class, and the check runs in the server.
  */
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import "@hono/node-server";
 import yaml from "js-yaml";
@@ -29,6 +30,9 @@ import { normalizeManifestToRow } from "./capability-manifest.js";
 import { getKnownAnswerFixtures, type Manifest } from "./capability-manifest-types.js";
 import { expectedFieldsToChecks } from "./known-answer-checks.js";
 import { reasonWithoutAnswer, runPaidToolCheck } from "./paid-tool-check.js";
+import { createOnboardingRunRoute } from "../routes/internal-onboarding.js";
+// @ts-expect-error plain Node workflow script
+import { runWorkflow } from "../../../../.github/scripts/onboard-capability.mjs";
 
 const SLUG = "google-news-search";
 const manifestYaml = readFileSync(resolve(import.meta.dirname, `../../../../manifests/${SLUG}.yaml`), "utf8");
@@ -116,6 +120,50 @@ describe("one-off check of a hidden paid tool", { timeout: 60_000 }, () => {
     // Neither the question, the expected answer, the baseline nor the listing moved.
     expect(await rows("test_suites")).toEqual(suitesBefore);
     expect(await rows("capabilities")).toEqual(capBefore);
+  });
+
+  it("goes from the workflow's own script through the route to the check, and back into the summary", async () => {
+    await onboard();
+    const secret = "s".repeat(40);
+    const route = createOnboardingRunRoute({ secret: () => secret, database: () => db });
+    const request = async (method: string, path: string, body?: unknown) => {
+      const response = await route.request(path.replace("/v1/internal/onboarding", ""), {
+        method,
+        headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      });
+      return { http: response.status, body: await response.json() };
+    };
+    const cwd = process.cwd();
+    const directory = mkdtempSync(resolve(tmpdir(), "paid-check-"));
+    const start = async (name: string) => {
+      const GITHUB_STEP_SUMMARY = resolve(directory, name);
+      const exitCode = await runWorkflow(
+        { INPUT_SLUGS: SLUG, INPUT_MODE: "check", INPUT_DISCOVER: "true", INPUT_FIX: "true", ONBOARDING_RUN_SECRET: secret, GITHUB_STEP_SUMMARY },
+        request,
+        () => new Promise((done) => setTimeout(done, 50)),
+      );
+      return { exitCode, summary: readFileSync(GITHUB_STEP_SUMMARY, "utf8") };
+    };
+    process.chdir(directory);
+    try {
+      const good = await start("good.md");
+      expect(good.summary).toContain("Known answers run for real: 1.");
+      expect(good.summary).toContain(": passed");
+      expect(good.summary).toContain(`${SLUG}: Completed`);
+      expect(good.exitCode).toBe(0);
+
+      await update("UPDATE capabilities SET visible = true");
+      const onSale = await start("on-sale.md");
+      expect(onSale.summary).toContain("Nothing was run.");
+      expect(onSale.summary).toContain("The tool is on sale already.");
+      expect(onSale.exitCode).toBe(1);
+    } finally {
+      process.chdir(cwd);
+      rmSync(directory, { recursive: true, force: true });
+    }
+    expect(fetched).toHaveBeenCalledTimes(1);
+    expect(await rows("test_results")).toHaveLength(1);
   });
 
   it("reports a wrong answer as failed, with the reason, and keeps the expected answer", async () => {
