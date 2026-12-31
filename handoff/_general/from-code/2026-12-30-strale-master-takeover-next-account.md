@@ -2,6 +2,15 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+# Status 31 December 08:20
+
+- **Waiting only for the merge call (Petter can allow each):** #1477, #1481, #1482, and now #1484 (failed calls leave a log line with tool and cause; GO round 1 at 8adf8a88, receipt 0).
+- **Do not run the real paid check for `search-and-read` until #1483 is settled.** Review round 1 found that listing would have made the check's whole answer public through `example-output`. Fixed at 70fbdb40 (ledger id M153, only a hash is stored); round 2 is running.
+- **Bundles:** #1368 (b98a7367) and #1370 (490cdb77) have GO, round 2. The list of old and new texts is corrected; Petter sees it as question 4, then they can merge. #1485 (b8dcc911, block 0214, ledger id M152) makes `vendor-onboard` and `enhanced-due-diligence` screen the name in the register first; first review running, and Petter hears about the changed results in the same question.
+- **Being built:** true x402 samples for the two US tools, before 4 January; a second batch on failed calls, stacked on #1484.
+- **#1314 (1 January price)** already conflicts with main in the migration ledger. Take main in on the evening of 31 December, after #1477 if it has landed by then.
+- **Health check 08:10:** nothing new. Mail sweep done: only sales pitches. The o11 draft is still unsent.
+
 # Status 31 December 06:15
 
 - **On sale by themselves, if their daily tests keep passing:** link checker 3 January, UK tenders and Hong Kong 4 January, all in the 14:41 listing run. #1316, #1369 and #1478 are live; Hong Kong was onboarded in backfill mode with discover off (run 52904956996) and its known answer passed. Petter has all these dates. Scheduled checks: 3 and 4 January, 14:55.
