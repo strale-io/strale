@@ -44,7 +44,7 @@ vi.mock("../capabilities/lib/ocr/engine.js", async (original) => ({
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-01-01T09:00:00Z") });
   vi.stubGlobal("fetch", web);
-  for (const key of ["GEOAPIFY_API_KEY", "OPENREGISTER_API_KEY", "GEMI_API_KEY", "NTA_HOUJIN_APP_ID", "COMPANIES_HOUSE_API_KEY", "ANTHROPIC_API_KEY"]) vi.stubEnv(key, "invented");
+  for (const key of ["GEOAPIFY_API_KEY", "OPENREGISTER_API_KEY", "GEMI_API_KEY", "NTA_HOUJIN_APP_ID", "COMPANIES_HOUSE_API_KEY", "ANTHROPIC_API_KEY", "DILISENSE_API_KEY"]) vi.stubEnv(key, "invented");
 });
 afterEach(() => {
   vi.useRealTimers();
