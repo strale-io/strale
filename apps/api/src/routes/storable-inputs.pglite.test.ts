@@ -29,7 +29,7 @@ vi.mock("../capabilities/guarded-executor.js", async (original) => ({
   ...(await original<Record<string, unknown>>()),
   assertGuardedAllow: async () => undefined,
 }));
-const verify = vi.hoisted(() => vi.fn(async () => ({ valid: true, verified: { payload: {}, requirements: {} } })));
+const verify = vi.hoisted(() => vi.fn<() => Promise<{ valid: boolean; verified?: unknown; error?: string }>>());
 vi.mock("../lib/x402-gateway.js", async (original) => ({
   ...(await original<Record<string, unknown>>()),
   verifyX402PaymentOnly: verify,
@@ -42,6 +42,8 @@ const settle = vi.hoisted(() => vi.fn(async ({ policy }: { policy: { setReleaseC
 vi.mock("../lib/x402-settle.js", () => ({ settleX402Execution: settle }));
 
 const { registerCapability } = await import("../capabilities/index.js");
+await import("../capabilities/diff-json.js");
+const { captureX402RecordingFailure } = await import("../lib/x402-recording.js");
 const { __resetX402CacheForTests, x402GatewayV2 } = await import("./x402-gateway-v2.js");
 const { solutionExecuteRoute } = await import("./solution-execute.js");
 const { doRoute } = await import("./do.js");
@@ -66,13 +68,16 @@ const BUNDLE_PRICE = 50;
 let pg: PGlite;
 let ran: unknown[] = [];
 let toolFails = false;
+let answer: Record<string, unknown> = {};
 
 beforeEach(async () => {
   __resetX402CacheForTests();
   settle.mockClear();
-  verify.mockClear();
+  verify.mockReset();
+  verify.mockResolvedValue({ valid: true, verified: { payload: {}, requirements: {} } });
   ran = [];
   toolFails = false;
+  answer = { found: true };
   pg = await realSchemaDb();
   const db = drizzle(pg, { schema });
   // postgres-js hands back the rows themselves; PGlite wraps them.
@@ -95,7 +100,7 @@ beforeEach(async () => {
     registerCapability(slug, async (input) => {
       ran.push(input);
       if (toolFails) throw new Error("The source did not answer.");
-      return { output: { found: true }, provenance: { source: "test", fetched_at: "2026-12-31T00:00:00.000Z" } };
+      return { output: answer, provenance: { source: "test", fetched_at: "2026-12-31T00:00:00.000Z" } };
     });
     await pg.query(
       `INSERT INTO capabilities (slug, name, description, category, input_schema, output_schema, price_cents, is_active, visible,
@@ -105,6 +110,13 @@ beforeEach(async () => {
       [slug, price, price === 0, latency],
     );
   }
+  await pg.query(
+    `INSERT INTO capabilities (slug, name, description, category, input_schema, output_schema, price_cents, is_active, visible,
+                               x402_enabled, marketplace_eligible, lifecycle_state, is_free_tier, avg_latency_ms)
+     VALUES ('diff-json', 'diff-json', 'd', 'validation', '{"type":"object","properties":{"before":{},"after":{}},"required":["before","after"]}',
+             '{"type":"object","properties":{}}', $1, true, true, true, true, 'active', false, 50)`,
+    [PRICE],
+  );
   const { rows: [user] } = await pg.query<{ id: string }>(
     `INSERT INTO users (email, api_key_hash, key_prefix) VALUES ('buyer@example.com', $1, $2) RETURNING id`,
     [hashApiKey(KEY), getKeyPrefix(KEY)],
@@ -136,6 +148,12 @@ const spent = async () => START - (await pg.query<{ balance_cents: number }>(`SE
 interface Row { status: string; price_cents: number; input: unknown; audit_trail: { input_hash?: string } | null; x402_settlement_id: string | null }
 const stored = async () =>
   (await pg.query<Row>(`SELECT status, price_cents, input, audit_trail, x402_settlement_id FROM transactions ORDER BY created_at`)).rows;
+
+const orphans = async () => (await pg.query<{ raw_args: Record<string, unknown>; failure_reason: string }>(`SELECT raw_args, failure_reason FROM x402_orphan_settlements`)).rows;
+
+/** `text` inside lists, this many levels deep. */
+const nestedList = (levels: number, text = "x\u0000"): unknown =>
+  JSON.parse("[".repeat(levels) + JSON.stringify(text) + "]".repeat(levels));
 
 const hashOf = (input: unknown) => `sha256:${createHash("sha256").update(JSON.stringify(input)).digest("hex")}`;
 /** What is sent, and what is kept of it. */
@@ -176,6 +194,7 @@ const RAILS: Rail[] = [
   { name: "POST /v1/solutions/:slug/execute", price: BUNDLE_PRICE, noHash: true, call: (inputs) => post("/v1/solutions/probe-bundle/execute", { inputs, max_price_cents: START }, keyed()) },
   { name: "POST /x402/v2/:slug", price: PRICE, x402: true, call: (inputs) => post("/x402/v2/probe", inputs, { "x-payment": "placeholder" }) },
   { name: "POST /x402/v2/solutions/:slug", price: BUNDLE_PRICE, x402: true, noHash: true, call: (inputs) => post("/x402/v2/solutions/probe-bundle", inputs, { "x-payment": "placeholder" }) },
+  { name: "POST /x402/v2/:slug, free tool", price: 0, noReplay: true, call: (inputs) => post("/x402/v2/probe-free", inputs) },
   {
     name: "A2A", price: PRICE, overRpc: true,
     call: (data) => post("/a2a", {
@@ -230,22 +249,118 @@ describe.each(RAILS)("$name", { timeout: 60_000 }, (rail) => {
     expect(await spent()).toBe(0);
   });
 
-  it("an input nested too deep to be recorded is refused before anything is paid or run", async () => {
-    const nested = (levels: number) => JSON.parse(`{"company_name":"A","more":${"[".repeat(levels - 1)}"\\u0000"${"]".repeat(levels - 1)}}`);
-    const refused = await rail.call(nested(201));
-    expect(refused.text).toContain("nested more than 200 levels deep. Nothing was run or charged.");
+  it("an input nested too deep is refused before anything is claimed, run or paid", async () => {
+    const nested = (levels: number) => ({ company_name: "A", more: nestedList(levels - 1) });
+    const refused = await rail.call(nested(101));
+    expect(refused.text).toContain("nested more than 100 levels deep. Nothing was run or charged.");
     if (!rail.overRpc) expect(refused.http).toBe(400);
-    expect(verify).not.toHaveBeenCalled();
+    expect(settle).not.toHaveBeenCalled();
     expect(ran).toEqual([]);
     expect(await stored()).toEqual([]);
     expect(await spent()).toBe(0);
 
     // The deepest that is taken is recorded, with the character at the bottom left out.
-    await rail.call(nested(200));
+    await rail.call(nested(100));
     const rows = await settledRows(rail);
     expect(rows).toHaveLength(1);
     expect(rows[0].status).toBe("completed");
-    expect(JSON.stringify(rows[0].input)).toContain('[""]');
+    expect(JSON.stringify(rows[0].input)).toContain('["x"]');
+  });
+
+  it("an answer nested too deep to be recorded is a failure of ours, and costs nothing", async () => {
+    answer = { found: true, more: nestedList(200) };
+    const first = await rail.call({ company_name: "A" });
+    const rows = await settledRows(rail);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ status: "failed", x402_settlement_id: null });
+    if (!rail.background) expect(first.text).toMatch(/not charged/i);
+    expect(ran).toHaveLength(1);
+    expect(settle).not.toHaveBeenCalled();
+    expect(await spent()).toBe(0);
+    expect(await orphans()).toEqual([]);
+    // Nothing is held against the tool.
+    const { rows: verdicts } = await pg.query(`SELECT failure_class, fault, counts_against_capability FROM capability_invocations`);
+    expect(verdicts).toEqual([{ failure_class: "internal_error", fault: "strale", counts_against_capability: false }]);
+  });
+
+  it("the deepest answer that is taken is paid for and recorded", async () => {
+    answer = { found: true, more: nestedList(199) };
+    await rail.call({ company_name: "A" });
+    const rows = await settledRows(rail);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ status: "completed", price_cents: rail.price });
+  });
+});
+
+describe.each(RAILS.filter((r) => r.x402))("$name: the payment is looked at first", { timeout: 60_000 }, (rail) => {
+  it("a payment that does not verify gets its 402, whatever the input", async () => {
+    verify.mockResolvedValueOnce({ valid: false, error: "bad signature" });
+    const res = await rail.call({ company_name: "A", more: nestedList(600) });
+    expect(res.http, res.text).toBe(402);
+    expect(res.text).toContain("bad signature");
+    expect(await stored()).toEqual([]);
+  });
+
+  it("one that verifies is checked, and then the input is refused", async () => {
+    const res = await rail.call({ company_name: "A", more: nestedList(600) });
+    expect(res.http, res.text).toBe(400);
+    expect(verify).toHaveBeenCalledTimes(1);
+    expect(settle).not.toHaveBeenCalled();
+    expect(await stored()).toEqual([]);
+  });
+});
+
+it.each(["/x402/v2/probe", "/x402/v2/solutions/probe-bundle"])("%s: the body is not read before the payment verifies", async (path) => {
+  verify.mockResolvedValueOnce({ valid: false, error: "bad signature" });
+  const request = new Request(`http://strale-api.test${path}`, {
+    method: "POST", headers: { "content-type": "application/json", "x-payment": "placeholder" }, body: JSON.stringify({ company_name: "A" }),
+  });
+  expect((await app.request(request)).status).toBe(402);
+  expect(request.bodyUsed).toBe(false);
+});
+
+describe.each(["/x402/v2/diff-json", "/v1/do"])("diff-json over %s, which hands its input back", { timeout: 60_000 }, (path) => {
+  const call = (inputs: Record<string, unknown>) =>
+    post(path, path === "/v1/do" ? { capability_slug: "diff-json", inputs } : inputs, { "x-payment": "placeholder" });
+  // `after` is one level of the input, its key another.
+  const echoed = (levels: number) => ({ before: {}, after: { k: nestedList(levels - 2) } });
+
+  it("an input at the limit is paid for, recorded and repeatable", async () => {
+    const first = await call(echoed(100));
+    expect(first.http, first.text).toBe(200);
+    expect(await stored()).toMatchObject([{ status: "completed", price_cents: PRICE, x402_settlement_id: "0xplaceholder" }]);
+    expect((await call(echoed(100))).http).toBe(200);
+    expect(settle).toHaveBeenCalledTimes(1);
+    expect(await orphans()).toEqual([]);
+  });
+
+  it("200 levels in all is refused, and nothing is paid", async () => {
+    expect((await call(echoed(200))).http).toBe(400);
+    expect(settle).not.toHaveBeenCalled();
+    expect(await stored()).toEqual([]);
+  });
+
+  it("JSON sent as text, 250 levels deep, is an answer that cannot be kept: not paid, and recorded as failed", async () => {
+    const res = await call({ before: "{}", after: JSON.stringify({ k: nestedList(249) }) });
+    expect(res.text).toContain("Strale could not record the answer: it has lists or objects nested more than 200 levels deep. You were not charged.");
+    expect(settle).not.toHaveBeenCalled();
+    expect(await stored()).toMatchObject([{ status: "failed", x402_settlement_id: null }]);
+  });
+});
+
+describe("a settled call whose record could not be written", () => {
+  const settled = (output: unknown) => captureX402RecordingFailure(state.db as never, {
+    settlementId: "0xplaceholder", capabilityId: null, solutionSlug: "probe-bundle", slug: "probe-bundle",
+    priceUsd: 0.5, priceCents: BUNDLE_PRICE, inputs: { company_name: "Wrong \u0000 Co" }, output,
+  } as never, new Error("could not write \u0000"));
+
+  it.each([1, 150, 201, 300, 20_000])("is kept for us to settle by hand, with an answer %i levels deep", async (levels) => {
+    await settled({ found: "yes \u0000", more: nestedList(levels) });
+    const [row, ...others] = await orphans();
+    expect(others).toEqual([]);
+    expect(row.failure_reason).toBe("could not write ");
+    expect(row.raw_args).toMatchObject({ slug: "probe-bundle", inputs: { company_name: "Wrong  Co" }, output: { found: "yes " } });
+    expect(JSON.stringify(row.raw_args)).toContain(levels > 190 ? "[nested too deep to be recorded]" : '["x"]');
   });
 });
 
