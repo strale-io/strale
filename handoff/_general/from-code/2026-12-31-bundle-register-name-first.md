@@ -55,7 +55,8 @@ The test of block 0199 passed when only its first update lacked `updated_at`, be
 `archive/receipts/2026-12-31-test-run-register-name-first-round2-*.json`. Each names the commit it ran on.
 
 - `round2-record-before` and `round2-block-0214-before`: commit 2e8189cb, which adds only tests. Five tests of the bundles and one of the block fail, for the four faults below the first one.
-- `round2-record`, `round2-block-0214`, `round2-block-0199`, `round2-after-boot`: commit 5b3de776, the finished code.
+- `round2-record`, `round2-block-0214`, `round2-block-0199`, `round2-after-boot`: commit 5b3de776. Block 0214 has not changed since.
+- `round3-record`: commit 68958cd0, the finished code of the bundles.
 
 The five without `round2` are from the first version of this branch. They were written before that version was committed, so they name the commit below it (490cdb77) and not the code they ran on. A receipt is never edited; use the `round2` ones. `record-before` ran the first test on the old steps: two of 39 fail, naming the four checks.
 
