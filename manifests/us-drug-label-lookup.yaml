@@ -251,7 +251,7 @@ output_schema:
           application_numbers: { type: array, items: { type: string }, description: "NDA, ANDA or BLA number, or the over-the-counter monograph." }
           ndcs: { type: array, items: { type: string }, description: "At most 20, the ones asked for first." }
           ndcs_total: { type: integer }
-          boxed_warning: { type: [object, "null"], description: "text, the label's section names it is from, its full length in characters, and cut (true when text was shortened). null when the record has no such section." }
+          boxed_warning: { type: [object, "null"], description: "text, the label's section names it is from, its full length in characters, and cut (true when text was shortened). null when the record has no such section, or has it only as a table; a note says so." }
           indications: { type: [object, "null"], description: "As boxed_warning." }
           warnings: { type: [object, "null"], description: "As boxed_warning." }
           interactions: { type: [object, "null"], description: "As boxed_warning. On an over-the-counter label this is the part headed \"Ask a doctor or pharmacist before use\"." }
@@ -362,7 +362,8 @@ limitations:
   - title: Long sections are shortened
     text: >-
       A section longer than section_characters is shortened and marked cut, with its full length. Shortened text can leave
-      out a warning. Tables are not returned as tables.
+      out a warning. Tables are not returned as tables. A section that the record holds only as a table is null here; it is
+      named in other_sections, ending in _table, and in a note.
     category: coverage
     severity: warning
     workaround: Raise section_characters, up to 20,000.
@@ -373,6 +374,12 @@ limitations:
     category: coverage
     severity: info
     workaround: Try the generic name, the US name or the NDC.
+  - title: A not-found answer is charged
+    text: >-
+      When openFDA answers that no label matches, the result is not_found and the call is charged. If openFDA fails or
+      sends a reply that cannot be read, the call fails and is not charged.
+    category: accuracy
+    severity: info
   - title: Shared daily allowance
     text: >-
       openFDA allows a limited number of keyless requests a day, and one call uses two to five. When the

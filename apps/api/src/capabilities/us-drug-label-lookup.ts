@@ -437,7 +437,13 @@ function compareIngredients(substances: string[], q: LabelQuery) {
   return namesGiven(q).map((name) => {
     const spelled = written(name).map(wordsOf);
     const having = (kind: "exact" | "longer") => substances.filter((s) => spelled.some((part) => compareName(s, part, callersWords) === kind));
-    return { exact: having("exact"), longer: having("longer") };
+    // Next to ETHINYL ESTRADIOL, ESTRADIOL is not "ethinyl estradiol" but another ingredient.
+    const covers = (s: string) => {
+      const theirs = wordsOf(withoutSuffix(s));
+      return spelled.some((part) => part.every((word) => theirs.includes(word) || SALTS_AND_ESTERS.has(word) || SOLVATES.has(word)));
+    };
+    const exact = having("exact");
+    return { exact: exact.some(covers) ? exact.filter(covers) : exact, longer: having("longer") };
   });
 }
 
@@ -543,9 +549,18 @@ export function mapLabel(r: Row, q: LabelQuery, max: number) {
     interactions: section(r, strings(r.drug_interactions).length > 0 ? ["drug_interactions"] : ["ask_doctor_or_pharmacist"], max),
   };
   const used = new Set([...Object.values(sections).flatMap((s) => s?.from ?? []), ...WARNING_SECTIONS]);
-  const others = Object.keys(r).filter((k) => !NOT_SECTIONS.has(k) && !k.endsWith("_table") && !used.has(k));
+  // openFDA repeats a section's tables under "<section>_table". Without the section itself, the table is all there is.
+  const tableOnly = Object.keys(r).filter((k) => k.endsWith("_table") && strings(r[k.slice(0, -"_table".length)]).length === 0);
+  const others = Object.keys(r).filter((k) => !NOT_SECTIONS.has(k) && !used.has(k) && (!k.endsWith("_table") || tableOnly.includes(k)));
 
   const notes: string[] = [];
+  if (tableOnly.includes("boxed_warning_table")) {
+    notes.push("This label has a boxed warning, but the FDA's record holds it only as a table, which is not returned here. Read it on the label itself.");
+  }
+  const otherTables = tableOnly.filter((k) => k !== "boxed_warning_table");
+  if (otherTables.length > 0) {
+    notes.push(`The FDA's record holds these sections only as tables, which are not returned here: ${otherTables.map((k) => k.slice(0, -"_table".length)).join(", ")}.`);
+  }
   if (!identified) {
     notes.push(
       "Found by words in the label's own text: the FDA attaches no name, manufacturer, route or NDC data to this record. " +
@@ -587,11 +602,11 @@ export function mapLabel(r: Row, q: LabelQuery, max: number) {
   if (identified && q.ndc && q.ndc.packages.length > 0 && !q.ndc.packages.some((p) => ndcs.includes(p))) {
     notes.push(`This label lists the product but not the package code you gave.`);
   }
-  if (!sections.interactions && others.includes("precautions")) {
+  if (!sections.interactions && !tableOnly.includes("drug_interactions_table") && others.includes("precautions")) {
     notes.push("This label has no interactions section of its own. Its Precautions section, which is not returned here, may cover them.");
   }
   const elsewhere = MAY_HOLD_WARNINGS.filter((name) => others.includes(name));
-  if (!sections.warnings && elsewhere.length > 0) {
+  if (!sections.warnings && !WARNING_SECTIONS.some((name) => tableOnly.includes(`${name}_table`)) && elsewhere.length > 0) {
     notes.push(`This label has no warnings section of its own. These sections, which are not returned here, may hold warnings: ${elsewhere.join(", ")}.`);
   }
 
