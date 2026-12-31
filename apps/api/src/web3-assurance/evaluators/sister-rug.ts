@@ -23,6 +23,7 @@
  */
 
 import { registerEvaluator } from "./index.js";
+import { CHECK_NOT_RUN } from "../types.js";
 import { etherscanFetch } from "../../capabilities/lib/etherscan-client.js";
 import type { Evaluator } from "../types.js";
 
@@ -65,7 +66,7 @@ const evaluator: Evaluator = {
         evidence: {
           target: ctx.target,
           enabled: false,
-          note: "Sister-rug detector requires ETHERSCAN_API_KEY. Returning enabled:false; verdict treats as neutral.",
+          note: CHECK_NOT_RUN,
         },
         provenance: { source: "etherscan.io", fetched_at: now },
       };

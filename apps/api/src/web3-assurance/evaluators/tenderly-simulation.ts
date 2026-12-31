@@ -12,6 +12,7 @@
  */
 
 import { registerEvaluator } from "./index.js";
+import { CHECK_NOT_RUN } from "../types.js";
 import type { Evaluator } from "../types.js";
 
 const TIMEOUT_MS = 10000;
@@ -46,7 +47,7 @@ const evaluator: Evaluator = {
         evidence: {
           target: ctx.target,
           enabled: false,
-          note: "Tenderly simulation disabled — TENDERLY_ACCOUNT / TENDERLY_PROJECT / TENDERLY_ACCESS_KEY not configured. Verdict treats as neutral.",
+          note: CHECK_NOT_RUN,
         },
         provenance: { source: "tenderly.co", fetched_at: now },
       };

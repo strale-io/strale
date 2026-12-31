@@ -26,6 +26,7 @@ import { generateTestInput } from "../lib/test-input-generator.js";
 import { categorizeFailureReason, toLegacyCategory, sanitizeErrorMessage } from "../lib/trust-helpers.js";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
 import { mayPublishExampleOutput } from "../lib/example-output-policy.js";
+import { withoutSettingNames } from "../lib/settings-error-text.js";
 import { runDependencyHealthChecks } from "../lib/dependency-health.js";
 import { getCredentialStatus } from "../lib/credential-health.js";
 import { classifyFieldVolatility, makeVolatilityAwareCheck } from "../lib/field-volatility.js";
@@ -358,7 +359,7 @@ internalTestsRoute.get("/capabilities/:slug/runs", async (c) => {
           return {
             test_name: f.test_name,
             test_type: f.test_type,
-            failure_reason: sanitizeErrorMessage(f.failure_reason) ?? f.failure_reason,
+            failure_reason: f.failure_reason && withoutSettingNames(sanitizeErrorMessage(f.failure_reason) ?? f.failure_reason),
             failure_category: cat,
             failure_category_legacy: toLegacyCategory(cat),
           };
@@ -659,7 +660,7 @@ internalTestsRoute.get("/solutions/:slug/runs", async (c) => {
             test_type: f.test_type,
             capability_slug: f.capability_slug,
             capability_name: f.capability_name ?? f.capability_slug,
-            failure_reason: sanitizeErrorMessage(f.failure_reason) ?? f.failure_reason,
+            failure_reason: f.failure_reason && withoutSettingNames(sanitizeErrorMessage(f.failure_reason) ?? f.failure_reason),
             failure_category: cat,
             failure_category_legacy: toLegacyCategory(cat),
           };
@@ -831,7 +832,7 @@ internalTestsRoute.get("/dependency-health/summary", async (c) => {
       healthy: d.healthy,
       latency_ms: d.latency_ms,
       checked_at: row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt),
-      ...(d.error ? { error: d.error } : {}),
+      ...(d.error ? { error: withoutSettingNames(d.error, "This source isn't available right now.") } : {}),
     });
   }
 
@@ -895,7 +896,7 @@ internalTestsRoute.get("/dependency-health/history", async (c) => {
       checked_at: row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt),
       healthy: d.healthy,
       latency_ms: d.latency_ms,
-      ...(d.error ? { error: d.error } : {}),
+      ...(d.error ? { error: withoutSettingNames(d.error, "This source isn't available right now.") } : {}),
     };
   });
 

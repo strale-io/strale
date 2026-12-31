@@ -2,6 +2,7 @@ import { eq, and, desc, asc, sql, inArray } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { testSuites, testResults } from "../db/schema.js";
 import { sanitizeFailureReason } from "./sanitize.js";
+import { isSettingFailureText } from "./settings-error-text.js";
 
 // ─── Batch test results (replaces N+1 per-suite loop) ────────────────────────
 
@@ -402,6 +403,7 @@ export function categorizeFailureReason(reason: string | null): FailureCategory 
 
   // 1. dependency_missing — env var / credential not configured
   if (/not (configured|set)|is required/i.test(reason) && /[A-Z_]{3,}/.test(reason)) return "dependency_missing";
+  if (isSettingFailureText(reason)) return "dependency_missing";
   if (lower.includes("enoent")) return "dependency_missing";
 
   // 2. auth_expired — credentials present but rejected

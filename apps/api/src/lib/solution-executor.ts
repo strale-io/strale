@@ -26,6 +26,7 @@ import {
   BudgetExhaustedError,
 } from "../capabilities/guarded-executor.js";
 import { sanitizeFailureReason } from "./sanitize.js";
+import { namesOurSetting, withoutSettingNames } from "./settings-error-text.js";
 import { sliceStorable } from "./storable-json.js";
 import { stepFailure, type StepFailure } from "./solution-step-failure.js";
 import {
@@ -738,7 +739,7 @@ export async function executeSolution(
           err instanceof CapabilityNotClassifiedError ||
           err instanceof BudgetExhaustedError
         ) {
-          stepErrors.push(`${step.capabilitySlug}: ${err.message}`);
+          stepErrors.push(`${step.capabilitySlug}: ${withoutSettingNames(err.message)}`);
           stepFailures.push(stepFailure(step.capabilitySlug, err, { final: true }));
           // Same audit-visibility rule as the executor-unavailable branch.
           stepResults[step.capabilitySlug] = {
@@ -874,7 +875,10 @@ export async function executeSolution(
           outcome:
             phase === "executor" ? outcomeFromError(err) : outcomeFromPlatformFault(err),
         });
-        stepErrors.push(`${step.capabilitySlug}: ${sliceStorable(msg, 200)}`);
+        // Everything kept of a step holds the customer's text, so this line is
+        // the only record of which setting it was.
+        if (namesOurSetting(msg)) logWarn("solution-step-setting", sliceStorable(msg, 300), { capability_slug: step.capabilitySlug });
+        stepErrors.push(`${step.capabilitySlug}: ${sliceStorable(withoutSettingNames(msg), 200)}`);
         if (err instanceof FileOutputError) {
           stepFailures.push(stepFailure(step.capabilitySlug, err, { final: true }));
           stepResults[step.capabilitySlug] = {

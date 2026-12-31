@@ -17,6 +17,7 @@
 import { recoveryDetails } from "./errors.js";
 import { refusalDetails } from "./capability-refusal.js";
 import { sanitizeFailureReason } from "./sanitize.js";
+import { withoutSettingNames } from "./settings-error-text.js";
 import { sourceBlockDetails } from "./site-access.js";
 import { UpstreamUnavailableError } from "./upstream-result.js";
 import { sliceStorable } from "./storable-json.js";
@@ -38,7 +39,7 @@ const NO_RETRY_NEXT_STEP = "A retry with the same input gets the same answer for
  */
 export function stepFailure(capabilitySlug: string, err: unknown, opts: { final?: boolean } = {}): StepFailure {
   const message = err instanceof Error ? err.message : String(err);
-  const error = sanitizeFailureReason(sliceStorable(message, 200));
+  const error = sanitizeFailureReason(sliceStorable(withoutSettingNames(message), 200));
   const refusal = refusalDetails(err);
   // Read from the object, not the truncated message: a long hostname can cut
   // the marker a source block is recognised by (follow-up 51).

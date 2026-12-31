@@ -12,6 +12,7 @@
 
 import type { CapabilityResult } from "../capabilities/index.js";
 import { log, logWarn } from "./log.js";
+import { withoutSettingNames } from "./settings-error-text.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -106,7 +107,7 @@ export async function executeWithFallback(
         provider_type: provider.type,
         fallback_used: errors.length > 0,
         ...(errors.length > 0
-          ? { fallback_reason: errors[errors.length - 1].error }
+          ? { fallback_reason: withoutSettingNames(errors[errors.length - 1].error, "The source before this one wasn't available.") }
           : {}),
         latency_ms: latencyMs,
       };

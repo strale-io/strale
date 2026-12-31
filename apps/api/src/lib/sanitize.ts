@@ -4,6 +4,7 @@
  */
 
 import { sliceStorable } from "./storable-json.js";
+import { namesOurSetting, SETTING_FAILURE_TEXT, SETTING_FAILURE_TEXT_NOT_CHARGED } from "./settings-error-text.js";
 
 const NETWORK_ERROR_PATTERN =
   /\b(getaddrinfo|ENOTFOUND|ECONNRESET|ETIMEDOUT|ECONNREFUSED|EPIPE|EAI_AGAIN)\b/i;
@@ -383,10 +384,14 @@ function namePrefix(msg: string): string {
  * named themselves in one of the tool's own fields stays readable ({@link callerHostsIn}). Every
  * surface that serves that caller the same failure must pass it, the receipt
  * included, or the texts differ. Leave it out on anything someone else can read
- * (audit bodies, trust pages, aggregates): then every host is masked.
+ * (audit bodies, trust pages, aggregates): then every host is masked. Passing it
+ * also says that the failed call was not charged, so pass it for no other row.
  */
 export function sanitizeFailureReason(raw: string | null, call?: CallerCall): string {
   if (!raw) return "Unknown error";
+  // Our own setting is the cause: nothing in the raw text helps a caller. Only
+  // the call's own caller is told about the charge (settings-error-text.ts).
+  if (namesOurSetting(raw)) return call ? SETTING_FAILURE_TEXT_NOT_CHARGED : SETTING_FAILURE_TEXT;
 
   // Strip stack traces first: they can contain both hostnames and the network
   // tokens the branches test for, and none of it should influence either.

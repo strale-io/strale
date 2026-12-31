@@ -270,6 +270,40 @@ describeMaybe("GET /v1/transactions/:id does not leak the raw error", () => {
     }
   });
 
+  it("a missing setting of ours: a plain sentence on every read, the real reason only in the row", async () => {
+    const raw = "SERPER_API_KEY is not set, so Google cannot be searched.";
+    await seedCapability();
+    registerCapability(boomSlug, async () => { throw new Error(raw); });
+    const { doBody, txBody, txnId } = await failThenFetch(await seedUser());
+
+    const plain = "This tool isn't available right now. This isn't caused by your input, and you were not charged.";
+    expect(doBody.details.error).toBe(plain);
+    expect(txBody.error).toBe(plain);
+    expect(txBody.details).toMatchObject({ retryable: true, error: plain });
+    for (const body of [doBody, txBody]) expect(allStrings(body).filter((s) => s.includes("SERPER"))).toEqual([]);
+
+    const [stored] = await db.select({ error: transactions.error, auditTrail: transactions.auditTrail })
+      .from(transactions).where(eq(transactions.id, txnId));
+    expect(stored.error).toBe(raw);
+    expect(allStrings(stored.auditTrail).filter((s) => s.includes("SERPER"))).toEqual([]);
+  });
+
+  it("an old bundle run that holds a setting's name in a step is served without it, and makes no claim about the charge", async () => {
+    const apiKey = await seedUser();
+    const { userId } = seeded[seeded.length - 1];
+    const id = randomUUID();
+    await db.insert(transactions).values({
+      id, userId, solutionSlug: "a-bundle", status: "completed", input: {}, priceCents: 50,
+      output: { "google-search": { error: "SERPER_API_KEY is required." }, "vat-validate": { valid: true } },
+      transparencyMarker: "algorithmic", dataJurisdiction: "EU", auditTrail: {}, completedAt: new Date(),
+    });
+    const body: any = await (await app.request(`http://localhost/v1/transactions/${id}`, { headers: { Authorization: `Bearer ${apiKey}` } })).json();
+    expect(body.output).toEqual({
+      "google-search": { error: "This tool isn't available right now. This isn't caused by your input." },
+      "vat-validate": { valid: true },
+    });
+  });
+
   it("SERVE SIDE: a legacy row stored RAW is redacted on the way out", async () => {
     // The other half, pinned on its own. The 51 rows written before the write
     // fix carry a raw error_message and CANNOT be rewritten -- audit_trail is
