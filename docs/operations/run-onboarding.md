@@ -110,27 +110,48 @@ tool with a list of them; ask the maintainer.
 Then choose mode **check** and enter one slug. The tool must be complete and hidden.
 The run:
 
-- calls the tool once for each known answer in the deployed manifest, inside the
+- runs the tool once for each known answer in the deployed manifest, inside the
   API server, with the same executor a customer's call uses;
 - compares each answer with the reviewed one. It never changes a known answer
-  and never tries a failed one again;
-- makes at most 3 calls, and costs at most 5 cents a day for one tool, counted at
-  the manifest's `external_cost_cents`. The whole run is counted first, and
-  refused if it does not fit. A call that was counted is not given back;
-- stops when a call turns out to cost more than the manifest says;
+  and never runs the tool again for a failed one;
+- runs the tool at most 3 times, and spends at most 5 cents a day on one tool,
+  counted at the manifest's `external_cost_cents`. A run of the tool that was
+  counted is not given back;
+- stops when a run of the tool turns out to cost more than the manifest says;
 - charges no wallet, writes no transaction and does not list the tool. Nothing
   starts it on a schedule.
 
-The summary gives **passed** or **failed** with the reason for each answer, and
-the job fails if any of them failed. The log is public, so a reason leaves out
-the text that came back; that is in the stored result.
+What the budget does not promise:
+
+- It counts runs of the tool, not requests to the supplier. A tool may ask its
+  supplier twice in one run, for instance when the first reply is an error.
+- Before it starts, the check looks whether all its runs fit in what is left of
+  the day, and refuses if not. That is a look, not a reservation. Two checks at
+  once stay within the 5 cents together, but each can end part-finished, which
+  counts as failed.
+- An answer may take 60 seconds. After that it has failed, but the tool is not
+  stopped and may still finish its requests.
+
+The summary gives **passed** or **failed** for each answer, by its place in the
+manifest's list, and the job fails if any of them failed. The log and the artifact
+are public. So a reason says only what kind of failure it was, the HTTP status if
+there was one, and which `test_results` row has the full text. What the supplier or
+the tool wrote is never in it.
+
+**Read the stored result of every failed check before you list the tool.** Once a
+tool is listed, the public test pages can show its results from the last 30 days,
+failed checks included, and a supplier's error text can name a person.
 
 The results are kept as normal test results. A `health_monitor_events` row of
 type `paid_tool_check` names them, with a hash of each question and expected
 answer. A later listing can point to them, and see that a known answer was
 changed after the check. Test results and these events are deleted after 30 days,
-so list the tool before then or run the check again. A run that is cut off by the time limit stores nothing but
-the calls it counted.
+so list the tool before then or run the check again. A check that is cut off by the
+time limit stores nothing but the runs it counted.
+
+A passed check is a test result like any other for a solution that is switched off
+and waits for each of its tools to have a recent pass. It can be the last thing such
+a solution waited for.
 
 ## Read the result
 
