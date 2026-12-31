@@ -93,6 +93,10 @@ const REVIEWED_NOT_DECIDING = new Set([
   // hidden row onboarding leaves, and to see that the row was moved another way
   // and must be left alone. No request path calls it.
   "startup-migrations/blocks/0191-list-us-medical-device-check.ts",
+  // 0206 WRITES one transition, once: the switched-off hong-kong-company-data row
+  // to 'validating', the hidden state onboarding starts from. It never writes
+  // visible or x402_enabled, so it cannot put the row on sale.
+  "startup-migrations/blocks/0206-hong-kong-row-for-onboarding.ts",
   // Writes and reverses vendor-owned suspensions. It never gates a request;
   // the shared serving predicates observe the resulting capability state.
   "lib/vendor-control-tower.ts",
