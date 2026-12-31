@@ -11,7 +11,9 @@
  */
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
 import postgres from "postgres";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
@@ -230,27 +232,26 @@ describeMaybe("POST /v1/signup limits against a real database", () => {
   it("gets the day's account when the sign-up in progress crashes before it commits", async () => {
     const ip = freshIp();
     await madeAFreeCall(ip);
-    // The other sign-up's process dies: its connection ends with the row held.
-    const dying = postgres(DATABASE_URL_TEST!, { max: 1, onnotice: () => {} });
-    const [{ pid }] = (await dying`SELECT pg_backend_pid() AS pid`) as unknown as [{ pid: number }];
-    let holding!: () => void;
-    const held = new Promise<void>((r) => (holding = r));
-    const crashed = dying
-      .begin(async (tx) => {
-        await tx`INSERT INTO rate_limit_counters (bucket_key, window_start, count, updated_at)
-                 VALUES (${dailyKey(ip)}, ${today()}::timestamptz, 1, now())`;
-        holding();
-        await tx`SELECT pg_sleep(30)`;
-      })
-      .catch(() => "crashed");
-    await held;
-    const waiting = Promise.resolve(signup(ip, { email: emailFor("behind-crash") }));
-    await untilOneWaits();
-    await client`SELECT pg_terminate_backend(${pid})`;
-    expect(await crashed).toBe("crashed");
-    expect((await waiting).status).toBe(201);
-    expect(await dailyCount(ip)).toBe(1);
-    await dying.end({ timeout: 1 }).catch(() => {});
+    // Another process holds the day's row in an open transaction, and is killed.
+    const holder = spawn(process.execPath, ["--input-type=module", "-e", `
+      import postgres from "postgres";
+      const [url, key, start] = process.argv.slice(1);
+      await postgres(url, { max: 1 }).begin(async (tx) => {
+        await tx\`INSERT INTO rate_limit_counters (bucket_key, window_start, count, updated_at)
+                 VALUES (\${key}, \${start}::timestamptz, 1, now())\`;
+        console.log("holding");
+        await new Promise((r) => setTimeout(r, 60_000));
+      });`, DATABASE_URL_TEST!, dailyKey(ip), today()], { stdio: ["ignore", "pipe", "inherit"] });
+    try {
+      await once(holder.stdout, "data");
+      const waiting = Promise.resolve(signup(ip, { email: emailFor("behind-crash") }));
+      await untilOneWaits();
+      holder.kill("SIGKILL");
+      expect((await waiting).status).toBe(201);
+      expect(await dailyCount(ip)).toBe(1);
+    } finally {
+      holder.kill("SIGKILL");
+    }
   });
 
   // ── An error after the day's place is taken ───────────────────────────────
