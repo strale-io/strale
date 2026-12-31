@@ -19,7 +19,8 @@
  *
  * Where the outcome is kept: one test_results row per answer, a test_run_log row
  * with tier "paid_check", and one health_monitor_events row of type
- * PAID_TOOL_CHECK_EVENT whose details name those test_results rows. The event is
+ * PAID_TOOL_CHECK_EVENT whose details name those test_results rows, each with a
+ * hash of the question and expected answer it is about. The event is
  * the mark that says which results came from this kind of run: a listing block
  * reads it. Each call also leaves an invocation fact with context "paid_check",
  * which the quality floor does not read. The three are written together after the
@@ -85,6 +86,15 @@ class Refusal extends Error {
 
 /** Compare as stored: jsonb keeps no key order and no undefined. */
 const asStored = (value: unknown): unknown => JSON.parse(JSON.stringify(value ?? null));
+
+/**
+ * Which question and expected answer a result is about. Kept with the outcome,
+ * so that a passed check cannot vouch for a known answer that was changed later.
+ */
+export function knownAnswerHash(suite: { input: unknown; validationRules: unknown }): string {
+  const checks = (suite.validationRules as { checks?: unknown } | null)?.checks ?? null;
+  return createHash("sha256").update(JSON.stringify([suite.input ?? null, checks])).digest("hex");
+}
 
 /**
  * The reason without the text that came back. The workflow's log is public and
@@ -181,6 +191,7 @@ export async function runPaidToolCheck(
           test_suite_id: row.testSuiteId,
           test_result_id: stored.find((s) => s.suiteId === row.testSuiteId)?.id ?? null,
           passed: row.passed,
+          answer_hash: knownAnswerHash(plan.suites.find((s) => s.id === row.testSuiteId)!),
         })),
         errors: result.errors.map((e) => e.code),
       },

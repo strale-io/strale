@@ -29,7 +29,7 @@ import "../capabilities/google-news-search.js";
 import { normalizeManifestToRow } from "./capability-manifest.js";
 import { getKnownAnswerFixtures, type Manifest } from "./capability-manifest-types.js";
 import { expectedFieldsToChecks } from "./known-answer-checks.js";
-import { reasonWithoutAnswer, runPaidToolCheck } from "./paid-tool-check.js";
+import { knownAnswerHash, reasonWithoutAnswer, runPaidToolCheck } from "./paid-tool-check.js";
 import { runOnboarding } from "./onboarding-pipeline.js";
 import { createOnboardingRunRoute } from "../routes/internal-onboarding.js";
 // @ts-expect-error plain Node workflow script
@@ -110,7 +110,7 @@ describe("one-off check of a hidden paid tool", { timeout: 60_000 }, () => {
     const [event] = await rows("health_monitor_events");
     expect(event).toMatchObject({
       event_type: "paid_tool_check", capability_slug: SLUG, action_taken: "passed",
-      details: { run_id: RUN, errors: [], results: [{ test_suite_id: suitesBefore[0].id, test_result_id: stored.id, passed: true }] },
+      details: { run_id: RUN, errors: [], results: [{ test_suite_id: suitesBefore[0].id, test_result_id: stored.id, passed: true, answer_hash: expect.stringMatching(/^[0-9a-f]{64}$/) }] },
     });
     expect(await rows("test_run_log")).toMatchObject([{ tier: "paid_check", total_tests: 1, passed: 1, failed: 0, actual_cost_cents: 1 }]);
     expect(await rows("capability_budget_counters")).toMatchObject([{ capability_slug: SLUG, window_kind: "daily", test_count: 1, budget_cap: 5 }]);
@@ -282,6 +282,16 @@ describe("one-off check of a hidden paid tool", { timeout: 60_000 }, () => {
     await expect(check(manifest(), stop.signal)).rejects.toThrow();
     expect(await rows("test_results")).toEqual([]);
     expect((await rows("capability_budget_counters"))[0]).toMatchObject({ test_count: 1 }); // The call is still counted.
+  });
+});
+
+describe("knownAnswerHash", () => {
+  const suite = { input: { query: "a" }, validationRules: { checks: [{ field: "query", operator: "equals", value: "a" }] } };
+  it("changes with the question and with the expected answer, and with nothing else", () => {
+    const hash = knownAnswerHash(suite);
+    expect(knownAnswerHash({ ...suite, input: { query: "b" } })).not.toBe(hash);
+    expect(knownAnswerHash({ ...suite, validationRules: { checks: [{ field: "query", operator: "not_null" }] } })).not.toBe(hash);
+    expect(knownAnswerHash({ ...suite, testName: "renamed", updatedAt: new Date() } as typeof suite)).toBe(hash);
   });
 });
 
