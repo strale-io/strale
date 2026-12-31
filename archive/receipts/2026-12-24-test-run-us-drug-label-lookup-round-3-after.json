@@ -1,0 +1,1601 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "f602388a16c5292bb46ba32b161cd63afe638ded"
+  },
+  "at": "2026-12-24T11:11:27.493Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/lookup-pdf/r3-after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 128,
+    "numPassedTests": 128,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798110670440,
+    "success": true
+  },
+  "topic": "us-drug-label-lookup-round-3-after",
+  "raw": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 128,
+    "numPassedTests": 128,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798110670440,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [success] returns every matching label, the original packager's first, and picks none",
+            "status": "passed",
+            "title": "[success] returns every matching label, the original packager's first, and picks none",
+            "duration": 156.6541229999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [success] the manifest's known answer holds on the recorded reply",
+            "status": "passed",
+            "title": "[success] the manifest's known answer holds on the recorded reply",
+            "duration": 48.910637000000406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [success] the manifest's example is what the tool returns for the recorded reply",
+            "status": "passed",
+            "title": "[success] the manifest's example is what the tool returns for the recorded reply",
+            "duration": 49.94059600000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [success] shortens long sections and says so, but not the boxed warning",
+            "status": "passed",
+            "title": "[success] shortens long sections and says so, but not the boxed warning",
+            "duration": 20.93003200000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [success] reads an over-the-counter label: no boxed warning, interactions under their own heading",
+            "status": "passed",
+            "title": "[success] reads an over-the-counter label: no boxed warning, interactions under their own heading",
+            "duration": 4.130921999999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [success] says when a label was found only by its own text",
+            "status": "passed",
+            "title": "[success] says when a label was found only by its own text",
+            "duration": 1.6775350000002618,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [not-found] openFDA's NOT_FOUND reply is an answer: no label with these words",
+            "status": "passed",
+            "title": "[not-found] openFDA's NOT_FOUND reply is an answer: no label with these words",
+            "duration": 5.303052000000207,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [success] says when a label has more active ingredients than the generic name given",
+            "status": "passed",
+            "title": "[success] says when a label has more active ingredients than the generic name given",
+            "duration": 4.3955269999996744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] HTTP 503 on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] HTTP 503 on either request fails the call, uncharged, and never reads as no label",
+            "duration": 11.26175000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a timeout on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] a timeout on either request fails the call, uncharged, and never reads as no label",
+            "duration": 3.563672000000224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a refused connection on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] a refused connection on either request fails the call, uncharged, and never reads as no label",
+            "duration": 2.0241970000001857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a 404 that is not NOT_FOUND on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] a 404 that is not NOT_FOUND on either request fails the call, uncharged, and never reads as no label",
+            "duration": 6.073084000000108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a JSON 404 with another error code on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] a JSON 404 with another error code on either request fails the call, uncharged, and never reads as no label",
+            "duration": 1.5848309999996673,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a count above 0 with an empty list on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] a count above 0 with an empty list on either request fails the call, uncharged, and never reads as no label",
+            "duration": 16.11992700000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a reply over the size limit on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] a reply over the size limit on either request fails the call, uncharged, and never reads as no label",
+            "duration": 6.906052999999702,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a 200 without a result list on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] a 200 without a result list on either request fails the call, uncharged, and never reads as no label",
+            "duration": 2.0741539999999077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] the used-up shared allowance (429) on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] the used-up shared allowance (429) on either request fails the call, uncharged, and never reads as no label",
+            "duration": 1.8958360000001448,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a used-up allowance with a wait of hours",
+            "status": "passed",
+            "title": "[upstream-failure] a used-up allowance with a wait of hours",
+            "duration": 7.456016999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a used-up allowance with a short wait",
+            "status": "passed",
+            "title": "[upstream-failure] a used-up allowance with a short wait",
+            "duration": 0.7506269999998949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a used-up allowance with no wait given",
+            "status": "passed",
+            "title": "[upstream-failure] a used-up allowance with no wait given",
+            "duration": 0.6444769999998243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two searches"
+            ],
+            "fullName": "the two searches go to the fixed host, newest first, with the caller's words inside quoted phrases",
+            "status": "passed",
+            "title": "go to the fixed host, newest first, with the caller's words inside quoted phrases",
+            "duration": 8.01641299999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two searches"
+            ],
+            "fullName": "the two searches also ask for labels without the FDA's name data, by their own text",
+            "status": "passed",
+            "title": "also ask for labels without the FDA's name data, by their own text",
+            "duration": 0.39489999999977954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two searches"
+            ],
+            "fullName": "the two searches join name and code with AND, and drop the apostrophe as the FDA does",
+            "status": "passed",
+            "title": "join name and code with AND, and drop the apostrophe as the FDA does",
+            "duration": 0.7375959999999395,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "salts written in short and in full"
+            ],
+            "fullName": "salts written in short and in full sertraline HCl is searched both ways, in every field",
+            "status": "passed",
+            "title": "sertraline HCl is searched both ways, in every field",
+            "duration": 4.787391999999727,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "salts written in short and in full"
+            ],
+            "fullName": "salts written in short and in full Sertraline Hydrochloride is searched both ways, in every field",
+            "status": "passed",
+            "title": "Sertraline Hydrochloride is searched both ways, in every field",
+            "duration": 0.3832900000002155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "salts written in short and in full"
+            ],
+            "fullName": "salts written in short and in full dextromethorphan HBr is searched both ways, in every field",
+            "status": "passed",
+            "title": "dextromethorphan HBr is searched both ways, in every field",
+            "duration": 4.438517999999931,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "salts written in short and in full"
+            ],
+            "fullName": "salts written in short and in full dextromethorphan hydrobromide is searched both ways, in every field",
+            "status": "passed",
+            "title": "dextromethorphan hydrobromide is searched both ways, in every field",
+            "duration": 0.42614199999979974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "salts written in short and in full"
+            ],
+            "fullName": "salts written in short and in full both ways in each part of a combination, and in a brand name",
+            "status": "passed",
+            "title": "both ways in each part of a combination, and in a brand name",
+            "duration": 1.5878550000002178,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "salts written in short and in full"
+            ],
+            "fullName": "salts written in short and in full only as whole words",
+            "status": "passed",
+            "title": "only as whole words",
+            "duration": 0.4582869999999275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given trastuzumab: TRASTUZUMAB EMTANSINE is shown as longer",
+            "status": "passed",
+            "title": "trastuzumab: TRASTUZUMAB EMTANSINE is shown as longer",
+            "duration": 0.6183949999999641,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given trastuzumab: TRASTUZUMAB DERUXTECAN is shown as longer",
+            "status": "passed",
+            "title": "trastuzumab: TRASTUZUMAB DERUXTECAN is shown as longer",
+            "duration": 0.3507439999998496,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given insulin: INSULIN GLARGINE is shown as longer",
+            "status": "passed",
+            "title": "insulin: INSULIN GLARGINE is shown as longer",
+            "duration": 0.30680400000028385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given insulin: INSULIN HUMAN is shown as longer",
+            "status": "passed",
+            "title": "insulin: INSULIN HUMAN is shown as longer",
+            "duration": 0.30489299999999275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given estradiol: ETHINYL ESTRADIOL is shown as longer",
+            "status": "passed",
+            "title": "estradiol: ETHINYL ESTRADIOL is shown as longer",
+            "duration": 0.4218359999999848,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given estrogens: ESTROGENS, CONJUGATED is shown as longer",
+            "status": "passed",
+            "title": "estrogens: ESTROGENS, CONJUGATED is shown as longer",
+            "duration": 6.880012999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given tenofovir: TENOFOVIR ALAFENAMIDE FUMARATE is shown as longer",
+            "status": "passed",
+            "title": "tenofovir: TENOFOVIR ALAFENAMIDE FUMARATE is shown as longer",
+            "duration": 0.49985300000025745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given penicillin G: PENICILLIN G BENZATHINE is shown as longer",
+            "status": "passed",
+            "title": "penicillin G: PENICILLIN G BENZATHINE is shown as longer",
+            "duration": 0.5165860000001885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given vitamin: VITAMIN D is shown as longer",
+            "status": "passed",
+            "title": "vitamin: VITAMIN D is shown as longer",
+            "duration": 0.37952899999982037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given zinc: ZINC SULFATE is shown as longer",
+            "status": "passed",
+            "title": "zinc: ZINC SULFATE is shown as longer",
+            "duration": 0.5370250000000851,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given zinc: ZINC OXIDE is shown as longer",
+            "status": "passed",
+            "title": "zinc: ZINC OXIDE is shown as longer",
+            "duration": 0.26340899999968315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given metoprolol: METOPROLOL TARTRATE is not",
+            "status": "passed",
+            "title": "metoprolol: METOPROLOL TARTRATE is not",
+            "duration": 0.6544989999997597,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given metoprolol: METOPROLOL SUCCINATE is not",
+            "status": "passed",
+            "title": "metoprolol: METOPROLOL SUCCINATE is not",
+            "duration": 0.32283800000004703,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given metoprolol succinate: METOPROLOL SUCCINATE is not",
+            "status": "passed",
+            "title": "metoprolol succinate: METOPROLOL SUCCINATE is not",
+            "duration": 0.35214600000017526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given sertraline: SERTRALINE HYDROCHLORIDE is not",
+            "status": "passed",
+            "title": "sertraline: SERTRALINE HYDROCHLORIDE is not",
+            "duration": 8.88338799999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given sertraline HCl: SERTRALINE HYDROCHLORIDE is not",
+            "status": "passed",
+            "title": "sertraline HCl: SERTRALINE HYDROCHLORIDE is not",
+            "duration": 0.5820600000001832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given thiamine hydrochloride: THIAMINE HCL is not",
+            "status": "passed",
+            "title": "thiamine hydrochloride: THIAMINE HCL is not",
+            "duration": 0.331072999999833,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given amlodipine: AMLODIPINE BESYLATE is not",
+            "status": "passed",
+            "title": "amlodipine: AMLODIPINE BESYLATE is not",
+            "duration": 0.30271600000014587,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given olmesartan: OLMESARTAN MEDOXOMIL is not",
+            "status": "passed",
+            "title": "olmesartan: OLMESARTAN MEDOXOMIL is not",
+            "duration": 0.2633179999997992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given clopidogrel: CLOPIDOGREL BISULFATE is not",
+            "status": "passed",
+            "title": "clopidogrel: CLOPIDOGREL BISULFATE is not",
+            "duration": 0.25111599999991085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given atorvastatin: ATORVASTATIN CALCIUM TRIHYDRATE is not",
+            "status": "passed",
+            "title": "atorvastatin: ATORVASTATIN CALCIUM TRIHYDRATE is not",
+            "duration": 0.30003099999976257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given atorvastatin calcium: ATORVASTATIN CALCIUM PROPYLENE GLYCOL SOLVATE is not",
+            "status": "passed",
+            "title": "atorvastatin calcium: ATORVASTATIN CALCIUM PROPYLENE GLYCOL SOLVATE is not",
+            "duration": 0.39354999999977736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given estradiol: ESTRADIOL VALERATE is not",
+            "status": "passed",
+            "title": "estradiol: ESTRADIOL VALERATE is not",
+            "duration": 0.3765990000001693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given fluticasone: FLUTICASONE PROPIONATE is not",
+            "status": "passed",
+            "title": "fluticasone: FLUTICASONE PROPIONATE is not",
+            "duration": 0.44102299999985917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given magnesium sulfate: MAGNESIUM SULFATE HEPTAHYDRATE is not",
+            "status": "passed",
+            "title": "magnesium sulfate: MAGNESIUM SULFATE HEPTAHYDRATE is not",
+            "duration": 0.3205110000003515,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given echinacea: ECHINACEA, UNSPECIFIED is not",
+            "status": "passed",
+            "title": "echinacea: ECHINACEA, UNSPECIFIED is not",
+            "duration": 3.086921000000075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given trastuzumab: TRASTUZUMAB-STRF is not",
+            "status": "passed",
+            "title": "trastuzumab: TRASTUZUMAB-STRF is not",
+            "duration": 0.2499960000000101,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given trastuzumab: TRASTUZUMAB-DTTB is not",
+            "status": "passed",
+            "title": "trastuzumab: TRASTUZUMAB-DTTB is not",
+            "duration": 0.2624200000000201,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given trastuzumab-dttb: TRASTUZUMAB is not",
+            "status": "passed",
+            "title": "trastuzumab-dttb: TRASTUZUMAB is not",
+            "duration": 0.23353800000040792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given insulin glargine: INSULIN GLARGINE-YFGN is not",
+            "status": "passed",
+            "title": "insulin glargine: INSULIN GLARGINE-YFGN is not",
+            "duration": 0.3012429999998858,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given is not claimed for an ingredient that another one on the label has",
+            "status": "passed",
+            "title": "is not claimed for an ingredient that another one on the label has",
+            "duration": 5.781131000000187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given comes after the name itself, also when the newest labels are all longer names",
+            "status": "passed",
+            "title": "comes after the name itself, also when the newest labels are all longer names",
+            "duration": 5.843637999999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given needs every ingredient of a combination under its own name",
+            "status": "passed",
+            "title": "needs every ingredient of a combination under its own name",
+            "duration": 12.138409999999567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given is read from the generic name when the FDA lists no ingredients, and such labels stand between",
+            "status": "passed",
+            "title": "is read from the generic name when the FDA lists no ingredients, and such labels stand between",
+            "duration": 9.218434999999772,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given keeps the usual order when no label has the name itself, and says that all are longer",
+            "status": "passed",
+            "title": "keeps the usual order when no label has the name itself, and says that all are longer",
+            "duration": 2.1941020000003846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given costs no further request when the labels shown already have the name itself",
+            "status": "passed",
+            "title": "costs no further request when the labels shown already have the name itself",
+            "duration": 5.164300999999796,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given [upstream-failure] a failure of the further request (names) fails the call, uncharged",
+            "status": "passed",
+            "title": "[upstream-failure] a failure of the further request (names) fails the call, uncharged",
+            "duration": 1.5453450000004523,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given [upstream-failure] a failure of the further request (exactOriginal) fails the call, uncharged",
+            "status": "passed",
+            "title": "[upstream-failure] a failure of the further request (exactOriginal) fails the call, uncharged",
+            "duration": 1.833415000000059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone and acetaminophen",
+            "status": "passed",
+            "title": "hydrocodone and acetaminophen",
+            "duration": 3.210573000000295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several trimethoprim/sulfamethoxazole",
+            "status": "passed",
+            "title": "trimethoprim/sulfamethoxazole",
+            "duration": 0.22177799999917625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone-acetaminophen",
+            "status": "passed",
+            "title": "hydrocodone-acetaminophen",
+            "duration": 0.120176000000356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several aspirin, caffeine, and codeine",
+            "status": "passed",
+            "title": "aspirin, caffeine, and codeine",
+            "duration": 0.09787200000027951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several aspirin w/ codeine",
+            "status": "passed",
+            "title": "aspirin w/ codeine",
+            "duration": 0.08767799999986892,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several amlodipine & benazepril with x + y",
+            "status": "passed",
+            "title": "amlodipine & benazepril with x + y",
+            "duration": 0.12518100000033883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several amlodipine; benazepril plus x",
+            "status": "passed",
+            "title": "amlodipine; benazepril plus x",
+            "duration": 0.08817799999997078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several lidocaine - epinephrine",
+            "status": "passed",
+            "title": "lidocaine - epinephrine",
+            "duration": 0.08975400000053924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone‐acetaminophen",
+            "status": "passed",
+            "title": "hydrocodone‐acetaminophen",
+            "duration": 4.17167100000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone‑acetaminophen",
+            "status": "passed",
+            "title": "hydrocodone‑acetaminophen",
+            "duration": 0.25271799999973155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone‒acetaminophen",
+            "status": "passed",
+            "title": "hydrocodone‒acetaminophen",
+            "duration": 0.12737800000013522,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone–acetaminophen",
+            "status": "passed",
+            "title": "hydrocodone–acetaminophen",
+            "duration": 0.1242259999999078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone—acetaminophen",
+            "status": "passed",
+            "title": "hydrocodone—acetaminophen",
+            "duration": 0.10116199999993114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone―acetaminophen",
+            "status": "passed",
+            "title": "hydrocodone―acetaminophen",
+            "duration": 1.0117159999999785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several lidocaine – epinephrine",
+            "status": "passed",
+            "title": "lidocaine – epinephrine",
+            "duration": 0.8665529999998398,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several insulin 70/30",
+            "status": "passed",
+            "title": "insulin 70/30",
+            "duration": 0.16833300000052986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several co-trimoxazole",
+            "status": "passed",
+            "title": "co-trimoxazole",
+            "duration": 2.853353999999854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several co‑trimoxazole",
+            "status": "passed",
+            "title": "co‑trimoxazole",
+            "duration": 0.16914799999995012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several surplus example",
+            "status": "passed",
+            "title": "surplus example",
+            "duration": 0.09678100000019185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several aspirin / aspirin",
+            "status": "passed",
+            "title": "aspirin / aspirin",
+            "duration": 0.08827500000006694,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several apixaban",
+            "status": "passed",
+            "title": "apixaban",
+            "duration": 0.07464799999979732,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several search for every part in any order, or for the whole name, by name data and by text",
+            "status": "passed",
+            "title": "search for every part in any order, or for the whole name, by name data and by text",
+            "duration": 1.0248680000004242,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several keep the whole name, for one ingredient that is written with a comma or an \"and\"",
+            "status": "passed",
+            "title": "keep the whole name, for one ingredient that is written with a comma or an \"and\"",
+            "duration": 1.4539569999997184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several are split in a brand name too",
+            "status": "passed",
+            "title": "are split in a brand name too",
+            "duration": 2.3619019999996453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone and acetaminophen against [\"ACETAMINOPHEN\",\"HYDROCODONE BITARTRATE\"] leaves [] not named",
+            "status": "passed",
+            "title": "hydrocodone and acetaminophen against [\"ACETAMINOPHEN\",\"HYDROCODONE BITARTRATE\"] leaves [] not named",
+            "duration": 0.6442229999993287,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone against [\"ACETAMINOPHEN\",\"HYDROCODONE BITARTRATE\"] leaves [\"ACETAMINOPHEN\"] not named",
+            "status": "passed",
+            "title": "hydrocodone against [\"ACETAMINOPHEN\",\"HYDROCODONE BITARTRATE\"] leaves [\"ACETAMINOPHEN\"] not named",
+            "duration": 0.2571319999997286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several conjugated estrogens against [\"ESTROGENS, CONJUGATED\"] leaves [] not named",
+            "status": "passed",
+            "title": "conjugated estrogens against [\"ESTROGENS, CONJUGATED\"] leaves [] not named",
+            "duration": 0.27679299999999785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several estrogens, conjugated against [\"ESTROGENS, CONJUGATED\",\"MEDROXYPROGESTERONE ACETATE\"] leaves [\"MEDROXYPROGESTERONE ACETATE\"] not named",
+            "status": "passed",
+            "title": "estrogens, conjugated against [\"ESTROGENS, CONJUGATED\",\"MEDROXYPROGESTERONE ACETATE\"] leaves [\"MEDROXYPROGESTERONE ACETATE\"] not named",
+            "duration": 0.46353999999973894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several sennosides A and B against [\"SENNOSIDES A AND B\",\"DOCUSATE SODIUM\"] leaves [\"DOCUSATE SODIUM\"] not named",
+            "status": "passed",
+            "title": "sennosides A and B against [\"SENNOSIDES A AND B\",\"DOCUSATE SODIUM\"] leaves [\"DOCUSATE SODIUM\"] not named",
+            "duration": 2.9276270000000295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several insulin human regular against [\"INSULIN HUMAN\"] leaves [] not named",
+            "status": "passed",
+            "title": "insulin human regular against [\"INSULIN HUMAN\"] leaves [] not named",
+            "duration": 0.4636030000001483,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several phenylephrine HCl against [\"PHENYLEPHRINE HYDROCHLORIDE\"] leaves [] not named",
+            "status": "passed",
+            "title": "phenylephrine HCl against [\"PHENYLEPHRINE HYDROCHLORIDE\"] leaves [] not named",
+            "duration": 0.42197699999996985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several brand Children’s Tylenol against [\"Childrens Tylenol\"] is same",
+            "status": "passed",
+            "title": "brand Children’s Tylenol against [\"Childrens Tylenol\"] is same",
+            "duration": 0.4593540000005305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several brand Tylenol against [\"Tylenol PM Extra Strength\"] is longer",
+            "status": "passed",
+            "title": "brand Tylenol against [\"Tylenol PM Extra Strength\"] is longer",
+            "duration": 0.3708010000000286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several brand Tylenol Cold & Flu against [\"Tylenol Cold and Flu\"] is same",
+            "status": "passed",
+            "title": "brand Tylenol Cold & Flu against [\"Tylenol Cold and Flu\"] is same",
+            "duration": 0.47053799999957846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several brand Tylenol Cold & Flu against [\"Tylenol Cold Plus Flu Severe\"] is parts",
+            "status": "passed",
+            "title": "brand Tylenol Cold & Flu against [\"Tylenol Cold Plus Flu Severe\"] is parts",
+            "duration": 0.53870999999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several say on the label when the brand name is longer, and when the FDA lists no ingredients",
+            "status": "passed",
+            "title": "say on the label when the brand name is longer, and when the FDA lists no ingredients",
+            "duration": 0.6178530000006504,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input NDC 0003-0894",
+            "status": "passed",
+            "title": "NDC 0003-0894",
+            "duration": 0.35011800000029325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input NDC NDC 0003-0894-21",
+            "status": "passed",
+            "title": "NDC NDC 0003-0894-21",
+            "duration": 0.12716099999943253,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input NDC 00003-0894-21",
+            "status": "passed",
+            "title": "NDC 00003-0894-21",
+            "duration": 0.10054099999979371,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input NDC 00003089421",
+            "status": "passed",
+            "title": "NDC 00003089421",
+            "duration": 0.10589499999969121,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input NDC 12345-6789-01",
+            "status": "passed",
+            "title": "NDC 12345-6789-01",
+            "duration": 0.08266699999967386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input NDC 0003089421",
+            "status": "passed",
+            "title": "NDC 0003089421",
+            "duration": 0.24558600000000297,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input refuses the NDC \"123\" before any request",
+            "status": "passed",
+            "title": "refuses the NDC \"123\" before any request",
+            "duration": 0.3295400000006339,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input refuses the NDC \"abc\" before any request",
+            "status": "passed",
+            "title": "refuses the NDC \"abc\" before any request",
+            "duration": 0.14112700000077893,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input refuses the NDC \"0003-0894-2-1\" before any request",
+            "status": "passed",
+            "title": "refuses the NDC \"0003-0894-2-1\" before any request",
+            "duration": 0.11896800000067742,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input refuses the NDC \"12345-6789-21\" before any request",
+            "status": "passed",
+            "title": "refuses the NDC \"12345-6789-21\" before any request",
+            "duration": 0.10451100000045699,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input refuses the NDC \"\" before any request",
+            "status": "passed",
+            "title": "refuses the NDC \"\" before any request",
+            "duration": 0.6452170000002297,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input needs a name or a code",
+            "status": "passed",
+            "title": "needs a name or a code",
+            "duration": 6.655119999999442,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections adds warnings that stand only in their own parts, and none twice",
+            "status": "passed",
+            "title": "adds warnings that stand only in their own parts, and none twice",
+            "duration": 0.3220339999998032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections never cuts inside a character, and cuts at a space where it can",
+            "status": "passed",
+            "title": "never cuts inside a character, and cuts at a space where it can",
+            "duration": 0.2938080000003538,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections shortened strengths and product text say that they are",
+            "status": "passed",
+            "title": "shortened strengths and product text say that they are",
+            "duration": 0.3829489999998259,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections a boxed warning is cut only beyond 10,000 characters, and says so",
+            "status": "passed",
+            "title": "a boxed warning is cut only beyond 10,000 characters, and says so",
+            "duration": 0.7610740000000078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections points to Precautions when a label has no interactions section",
+            "status": "passed",
+            "title": "points to Precautions when a label has no interactions section",
+            "duration": 0.3204799999994066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections says that precautions may hold warnings when a label has no warnings section",
+            "status": "passed",
+            "title": "says that precautions may hold warnings when a label has no warnings section",
+            "duration": 0.24382199999945442,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections says that general_precautions may hold warnings when a label has no warnings section",
+            "status": "passed",
+            "title": "says that general_precautions may hold warnings when a label has no warnings section",
+            "duration": 0.13128799999958574,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections says that contraindications may hold warnings when a label has no warnings section",
+            "status": "passed",
+            "title": "says that contraindications may hold warnings when a label has no warnings section",
+            "duration": 0.11161100000026636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections says that user_safety_warnings may hold warnings when a label has no warnings section",
+            "status": "passed",
+            "title": "says that user_safety_warnings may hold warnings when a label has no warnings section",
+            "duration": 0.10868900000059512,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections says that safe_handling_warning may hold warnings when a label has no warnings section",
+            "status": "passed",
+            "title": "says that safe_handling_warning may hold warnings when a label has no warnings section",
+            "duration": 0.1647419999999329,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections says that spl_unclassified_section may hold warnings when a label has no warnings section",
+            "status": "passed",
+            "title": "says that spl_unclassified_section may hold warnings when a label has no warnings section",
+            "duration": 0.15530600000056438,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections does not say so when the label has warnings, or has nothing that may hold them",
+            "status": "passed",
+            "title": "does not say so when the label has warnings, or has nothing that may hold them",
+            "duration": 0.27293699999972887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections says when the label lists the product but not the package",
+            "status": "passed",
+            "title": "says when the label lists the product but not the package",
+            "duration": 0.22767099999964557,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798110674378,
+        "endTime": 1798110674879.273,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts"
+      }
+    ]
+  }
+}
