@@ -179,6 +179,7 @@ import { runMigration0191_listUsMedicalDeviceCheck } from "../startup-migrations
 import { runMigration0193_repricePepCheck } from "../startup-migrations/blocks/0193-reprice-pep-check.js";
 import { runMigration0195_recallSearchReadsACopy } from "../startup-migrations/blocks/0195-recall-search-reads-a-copy.js";
 import { runMigration0197_pauseSwedishBundles } from "../startup-migrations/blocks/0197-pause-swedish-bundles.js";
+import { runMigration0201_pauseShippingCostEstimate } from "../startup-migrations/blocks/0201-pause-shipping-cost-estimate.js";
 import { runMigration0205_hrScreenNameGate } from "../startup-migrations/blocks/0205-hr-screen-name-gate.js";
 import { runMigration0209_fdaSafetySearchPersonalData } from "../startup-migrations/blocks/0209-fda-safety-search-personal-data.js";
 import { runMigration0211_listUsOpenFdaTools } from "../startup-migrations/blocks/0211-list-us-openfda-tools.js";
@@ -318,6 +319,7 @@ export * from "../startup-migrations/blocks/0191-list-us-medical-device-check.js
 export * from "../startup-migrations/blocks/0193-reprice-pep-check.js";
 export * from "../startup-migrations/blocks/0195-recall-search-reads-a-copy.js";
 export * from "../startup-migrations/blocks/0197-pause-swedish-bundles.js";
+export * from "../startup-migrations/blocks/0201-pause-shipping-cost-estimate.js";
 export * from "../startup-migrations/blocks/0205-hr-screen-name-gate.js";
 export * from "../startup-migrations/blocks/0209-fda-safety-search-personal-data.js";
 export * from "../startup-migrations/blocks/0211-list-us-openfda-tools.js";
@@ -460,6 +462,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0193_repricePepCheck,
   runMigration0195_recallSearchReadsACopy,
   runMigration0197_pauseSwedishBundles,
+  runMigration0201_pauseShippingCostEstimate,
   runMigration0205_hrScreenNameGate,
   runMigration0209_fdaSafetySearchPersonalData,
   runMigration0211_listUsOpenFdaTools,
