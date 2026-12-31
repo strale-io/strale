@@ -209,12 +209,13 @@ data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
-# Proposed; awaiting the founder. Not onboarded or listed before that answer.
+# Approved by Petter on 2026-12-30, for exactly these values, with the launch at
+# EUR 0.05 ("Launch the five tools").
 # Buyers write contact names, emails and phone numbers into the description,
 # which is read and searched but never returned. Emails and phone numbers in the
 # usual ways of writing are taken out of every field before the list is kept.
-# While the tool is active the server always holds a list, in memory only, each
-# for 60 minutes at most. A person's name in a description can still be matched,
+# Unless the tool is switched off the server always holds a list, in memory only,
+# each for 60 minutes at most. A person's name in a description can still be matched,
 # and one written in a title, buyer or reference is returned as published.
 processes_personal_data: true
 personal_data_categories:
@@ -224,35 +225,25 @@ personal_data_categories:
 geography: uk
 gdpr_art_22_classification: data_lookup
 test_fixtures:
+  # A list, also because onboarding with "discover" leaves a list as it is. It
+  # would otherwise pin truncated to today's value, and that changes when more
+  # cleaning tenders open.
   known_answer:
-    input:
-      keywords: cleaning
-      cpv_code: "90910000"
-      limit: 5
-    expected_fields:
-      - field: result
-        operator: equals
-        reliability: guaranteed
-        value: found
-      - field: total_matches
-        operator: gt
-        reliability: guaranteed
-        value: 0
-      - field: notices.0.cpv_match
-        operator: equals
-        reliability: guaranteed
-        value: code_or_narrower
-      - field: notices.0.notice_type
-        operator: equals
-        reliability: guaranteed
-        value: tender
-      - field: coverage_note
-        operator: contains
-        reliability: guaranteed
-        value: Find a Tender is not searched
-      - field: attribution
-        operator: not_null
-        reliability: guaranteed
+    - input: { keywords: cleaning, cpv_code: "90910000", limit: 5 }
+      expected_fields:
+        - { field: result, operator: equals, reliability: guaranteed, value: found }
+        - { field: total_matches, operator: gt, reliability: guaranteed, value: 0 }
+        - { field: notices.0.cpv_match, operator: equals, reliability: guaranteed, value: code_or_narrower }
+        - { field: notices.0.notice_type, operator: equals, reliability: guaranteed, value: tender }
+        - { field: coverage_note, operator: contains, reliability: guaranteed, value: Find a Tender is not searched }
+        - { field: attribution, operator: not_null, reliability: guaranteed }
+    # A CPV code alone: 45000000 is construction work.
+    - input: { cpv_code: "45000000", limit: 5 }
+      expected_fields:
+        - { field: result, operator: equals, reliability: guaranteed, value: found }
+        - { field: total_matches, operator: gt, reliability: guaranteed, value: 0 }
+        - { field: notices.0.cpv_match, operator: equals, reliability: guaranteed, value: code_or_narrower }
+        - { field: notices.0.notice_type, operator: equals, reliability: guaranteed, value: tender }
   health_check_input:
     keywords: cleaning
 output_field_reliability:

@@ -335,8 +335,8 @@ async function main() {
   const { startPaidMonitors } = await import("./jobs/paid-monitors.js");
   startPaidMonitors();
 
-  // Reads the open notices for uk-tender-search again every half hour, only
-  // while that tool is active in the catalogue. First tick two minutes after boot.
+  // Reads the open notices for uk-tender-search ten seconds after boot and again
+  // every half hour, unless the catalogue has that tool switched off.
   const { startUkTenderList } = await import("./jobs/uk-tender-list.js");
   startUkTenderList();
 

@@ -8,10 +8,14 @@
  * that the list was read before the restart, and would let only one process
  * read it.
  *
- * It reads the list again when it is about half an hour old, and only while
- * the tool is active in the catalogue. Callers never start a read while a list is at most an
- * hour old. After a failed read it waits 5 minutes, then 10, 20 and 40, then
- * an hour at a time. A free public API: no cost per read.
+ * It reads the list ten seconds after boot, so that it is normally there when
+ * the tests of a new deploy start at 30 seconds (lib/event-triggers.ts), and
+ * again when it is about half an hour old. It stops while the catalogue has the
+ * tool switched off. It does read for a tool that is not in the catalogue yet:
+ * onboarding runs the tool before it adds the row, and that run waits 13
+ * seconds at most, like a customer. Callers never start a read while a list is
+ * at most an hour old. After a failed read it waits 5 minutes, then 10, 20 and
+ * 40, then an hour at a time. A free public API: no cost per read.
  */
 import { eq } from "drizzle-orm";
 import { readListWhenOlderThan } from "../capabilities/uk-tender-search.js";
@@ -23,7 +27,7 @@ import { isShuttingDown } from "../lib/shutdown.js";
 
 const SLUG = "uk-tender-search";
 const MINUTE = 60_000;
-const STARTUP_DELAY_MS = 2 * MINUTE;
+const STARTUP_DELAY_MS = 10_000;
 const TICK_INTERVAL_MS = 5 * MINUTE;
 /** Half a tick under half an hour, so that a tick that comes a moment early still reads. */
 const READ_WHEN_OLDER_THAN_MS = 27.5 * MINUTE;
@@ -33,14 +37,14 @@ let running = false;
 let failures = 0;
 let waitUntil = 0;
 
-/** Whether calls or scheduled tests can reach the tool: the same rule as lib/test-runner.ts, which also tests a tool before it is listed. */
-async function toolIsActive(): Promise<boolean> {
+/** Whether onboarding, calls or scheduled tests can reach the tool: the same rule as lib/test-runner.ts, which also tests a tool before it is listed. */
+async function toolIsWanted(): Promise<boolean> {
   const [tool] = await getDb()
     .select({ isActive: capabilities.isActive, lifecycleState: capabilities.lifecycleState })
     .from(capabilities)
     .where(eq(capabilities.slug, SLUG))
     .limit(1);
-  return tool !== undefined && tool.isActive && !["suspended", "deactivated"].includes(tool.lifecycleState);
+  return tool === undefined || (tool.isActive && !["suspended", "deactivated"].includes(tool.lifecycleState));
 }
 
 /** One tick. The heartbeat is marked when the list is in order, or when there is nothing to do. */
@@ -48,7 +52,7 @@ async function tick(): Promise<void> {
   if (running || isShuttingDown() || Date.now() < waitUntil) return;
   running = true;
   try {
-    const outcome = (await toolIsActive()) ? await readListWhenOlderThan(READ_WHEN_OLDER_THAN_MS) : "off";
+    const outcome = (await toolIsWanted()) ? await readListWhenOlderThan(READ_WHEN_OLDER_THAN_MS) : "off";
     if (outcome === "resting") return;
     failures = 0;
     markJobSuccess("uk-tender-list");

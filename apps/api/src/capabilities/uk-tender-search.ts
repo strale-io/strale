@@ -12,12 +12,12 @@ import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
  * code, through its keyless search API.
  *
  * The whole open list is read in one request (635 notices, 2 MB, 5 to 20
- * seconds), kept in memory and shared by every caller. While the tool is
- * active, jobs/uk-tender-list.ts reads it again every half hour, so a call
- * seldom has to wait for it. All matching is done here. The source's own search
- * is not used: it joins words by rules it does not publish (LED gives lead),
- * drops IT, reads "children's" and "&" its own way, and refuses callers who ask
- * often.
+ * seconds), kept in memory and shared by every caller. Unless the tool is
+ * switched off, jobs/uk-tender-list.ts reads it ten seconds after boot and
+ * again every half hour, so a call seldom has to wait for it. All matching is
+ * done here. The source's own search is not used: it joins words by rules it
+ * does not publish (LED gives lead), drops IT, reads "children's" and "&" its
+ * own way, and refuses callers who ask often.
  *
  * Coverage: Contracts Finder only. Find a Tender, where notices under the
  * Procurement Act 2023 are published, has no search in its API, only a feed by
