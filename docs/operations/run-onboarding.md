@@ -132,6 +132,10 @@ What the budget does not promise:
 - An answer may take 60 seconds. After that it has failed, but the tool is not
   stopped and may still finish its requests.
 
+A check reaches the supplier the way a customer's call does. If the supplier
+refuses our key, every tool that needs that supplier is taken off sale until the key
+works again, just as after a customer's call.
+
 The summary gives **passed** or **failed** for each answer, by its place in the
 manifest's list, and the job fails if any of them failed. The log and the artifact
 are public. So a reason says only what kind of failure it was, the HTTP status if
