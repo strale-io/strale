@@ -21,7 +21,8 @@ import { toMarkdown } from "mdast-util-to-markdown";
 /** @typedef {{ type: string, tagName?: string, value?: string, properties?: Record<string, any>, children?: Node[] }} Node */
 
 /** Never content: controls, drawings, menus (breadcrumbs too) and scripts. A form's own sentences stay. */
-const DROP = new Set(["button", "datalist", "fieldset", "iframe", "input", "label", "nav", "noscript", "script", "select", "style", "svg", "template", "textarea"]);
+const DROP = new Set(["button", "datalist", "iframe", "input", "nav", "noscript", "script", "select", "style", "svg", "template", "textarea"]);
+const CONTROL = new Set(["input", "select", "textarea"]);
 const INLINE = new Set(["b", "em", "i", "span", "strong"]);
 const HEADING = /^h[1-6]$/;
 
@@ -40,6 +41,21 @@ function find(/** @type {Node} */ n, /** @type {(n: Node) => boolean} */ is) {
 }
 /** @returns {Node[]} */
 const findAll = (/** @type {Node} */ n, /** @type {(n: Node) => boolean} */ is) => [...(n.type === "element" && is(n) ? [n] : []), ...(n.children ?? []).flatMap((c) => findAll(c, is))];
+
+const hasControl = (/** @type {Node} */ n) => Boolean(find(n, (c) => CONTROL.has(c.tagName ?? "")));
+
+/** Text that only makes sense beside a control: its label, its group's name, and the help it points to. */
+function controlText(/** @type {Node} */ main) {
+  const labels = findAll(main, (n) => n.tagName === "label" && (n.properties?.htmlFor !== undefined || hasControl(n)));
+  const legends = findAll(main, (n) => n.tagName === "fieldset" && hasControl(n)).flatMap((f) => (f.children ?? []).filter((c) => c.tagName === "legend"));
+  const helpIds = new Set(findAll(main, (n) => CONTROL.has(n.tagName ?? "")).flatMap((c) => c.properties?.ariaDescribedBy ?? []));
+  return new Set([...labels, ...legends, ...findAll(main, (n) => helpIds.has(n.properties?.id))]);
+}
+
+/** The address in full, or undefined for one that cannot be read. */
+function absolute(/** @type {unknown} */ href, /** @type {string} */ base) {
+  return URL.canParse(String(href), base) ? new URL(String(href), base).href : undefined;
+}
 
 /** A cell that spans rows or columns is repeated in each place it covers: Markdown tables have no spans. */
 function unspan(/** @type {Node} */ table) {
@@ -70,11 +86,11 @@ function unspan(/** @type {Node} */ table) {
 }
 
 /** The nodes that stand for `n` in the text version. @returns {Node[]} */
-function tidy(/** @type {Node} */ n, /** @type {{ url: string, tabs: Map<string, string> }} */ page) {
+function tidy(/** @type {Node} */ n, /** @type {{ url: string, tabs: Map<string, string>, controlText: Set<Node> }} */ page) {
   if (n.type === "text") return [n];
   if (n.type !== "element" || !n.tagName) return [];
   const p = n.properties ?? {};
-  if (DROP.has(n.tagName) || p.dataTextVersion === "skip" || p.role === "tablist" || classes(n).includes("field")) return [];
+  if (DROP.has(n.tagName) || p.dataTextVersion === "skip" || p.role === "tablist" || page.controlText.has(n)) return [];
   // A tab that is not selected is hidden on the page but one press away, so it stays, under its own name.
   if (p.hidden !== undefined && p.hidden !== false && p.role !== "tabpanel") return [];
   if (p.ariaHidden === "true") {
@@ -87,9 +103,13 @@ function tidy(/** @type {Node} */ n, /** @type {{ url: string, tabs: Map<string,
   let children = apart((n.children ?? []).flatMap((c) => tidy(c, page)));
 
   if (HEADING.test(n.tagName)) children = children.map((c) => (c.tagName === "br" ? text(" ") : c));
-  if (n.tagName === "a") return link(children, p.href === undefined ? "" : new URL(String(p.href), page.url).href);
+  if (n.tagName === "a") return link(children, p.href === undefined ? undefined : absolute(p.href, page.url));
   if (INLINE.has(n.tagName) && !textOf(el("span", children)).trim()) return [];
-  if (n.tagName === "img") return p.alt ? [{ ...n, properties: { alt: p.alt, src: new URL(String(p.src), page.url).href } }] : [];
+  if (n.tagName === "img") {
+    const src = absolute(p.src, page.url);
+    if (!p.alt) return [];
+    return src ? [{ ...n, properties: { alt: p.alt, src } }] : [text(String(p.alt))];
+  }
   if (n.tagName === "table") {
     const caption = children.find((c) => c.tagName === "caption");
     if (caption) return [el("p", [el("strong", caption.children ?? [])]), { ...n, children }];
@@ -105,10 +125,11 @@ function tidy(/** @type {Node} */ n, /** @type {{ url: string, tabs: Map<string,
 
 /**
  * A link. On a card that is one big link, only the card's name carries it and the rest of the card is
- * ordinary text, so a list of tools reads as a list and not as whole paragraphs of link text.
+ * ordinary text, so a list of tools reads as a list and not as whole paragraphs of link text. Without an
+ * address that can be read, the text stays and is not a link.
  * @returns {Node[]}
  */
-function link(/** @type {Node[]} */ children, /** @type {string} */ href) {
+function link(/** @type {Node[]} */ children, /** @type {string | undefined} */ href) {
   const whole = textOf(el("a", children));
   if (!whole.trim()) return [];
   const linked = (/** @type {Node[]} */ inside) => (href ? el("a", inside, { href }) : el("span", inside));
@@ -168,7 +189,7 @@ export function textVersion(html) {
   if (url !== textVersionUrl(canonical)) throw new Error(`${url}: should be ${textVersionUrl(canonical)}`);
 
   const tabs = new Map(findAll(main, (n) => n.properties?.role === "tab").map((t) => [String(t.properties?.id), textOf(t).trim()]));
-  const tree = toMdast(/** @type {any} */ ({ type: "root", children: tidy(main, { url: canonical, tabs }) }));
+  const tree = toMdast(/** @type {any} */ ({ type: "root", children: tidy(main, { url: canonical, tabs, controlText: controlText(main) }) }));
   const body = toMarkdown(/** @type {any} */ (tree), { bullet: "-", emphasis: "_", rule: "-", listItemIndent: "one", extensions: [gfmTableToMarkdown({ tablePipeAlign: false }), gfmStrikethroughToMarkdown()] });
   if (!/^# /m.test(body)) throw new Error(`${url}: the text version has no page heading`);
   return { url, markdown: `---\ntitle: ${JSON.stringify(title)}\nurl: ${canonical}\n---\n\n${body}` };
@@ -178,7 +199,12 @@ export function textVersion(html) {
 export function writeTextVersions(/** @type {string} */ dist) {
   let written = 0;
   for (const file of readdirSync(dist, { recursive: true }).map(String).filter((f) => f.endsWith(".html"))) {
-    const version = textVersion(readFileSync(join(dist, file), "utf8"));
+    let version;
+    try {
+      version = textVersion(readFileSync(join(dist, file), "utf8"));
+    } catch (cause) {
+      throw new Error(`No Markdown version of ${file}: ${cause instanceof Error ? cause.message : cause}`, { cause });
+    }
     if (!version) continue;
     writeFileSync(join(dist, new URL(version.url).pathname), version.markdown);
     written++;

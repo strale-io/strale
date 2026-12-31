@@ -25,10 +25,10 @@ Astro, static output. Every catalogue fact on a page — tools, prices, countrie
 Each public page has a Markdown version at its own address plus `.md` (`/pricing.md`, `/tools/iban-validate.md`; the homepage is `/index.md`). After a build, `src/lib/text-version.mjs` reads every built page and writes the file from the page's own `<main>`, so a new page gets one without extra work. A page built with `noindex` has none. The build fails if a page cannot be converted.
 
 - `Base.astro` announces it with `<link rel="alternate" type="text/markdown">`, and `/llms.txt` says how to get it. `public/_headers` sets the content type and `noindex`, and it is not in the sitemap.
-- Menus, controls, scripts and `aria-hidden` decoration are left out. Put `data-text-version="skip"` on a block that repeats something else on the page, such as cards that stand in for a wide table on a phone.
+- Menus, controls with their labels and help, scripts and `aria-hidden` decoration are left out. `test-built/text-versions.test.ts` compares every other word with the page. Put `data-text-version="skip"` on a block that repeats something else on the page, such as cards that stand in for a wide table on a phone.
 - On a card that is one big link, the element whose class ends in `-title` or `-name` becomes the link.
 
-**Asking for Markdown at the normal address** (`Accept: text/markdown`) is not switched on; such a request gets the HTML page. It should not be done with a Pages Function: every page view would then count against the free plan's 100,000 requests a day, `_redirects` and `_headers` do not apply to what a Function serves, and there is no preview deployment to try it on. Two URL rewrite rules in the `strale.io` zone (Rules, Transform Rules, free) do it without code, and a request that matches neither gets the HTML page:
+**Asking for Markdown at the normal address** (`Accept: text/markdown`) is not switched on; such a request gets the HTML page. It should not be done with a Pages Function: every page view would then count against the free plan's 100,000 requests a day, `_redirects` and `_headers` do not apply to what a Function serves, and there is no preview deployment to try it on. Two URL rewrite rules in the `strale.io` zone (Rules, Transform Rules, free) do it without code, and a request that matches neither gets the HTML page. **They have not been tried**; the gap below comes with them:
 
 1. Homepage, rewrite the path to `/index.md`:
 
@@ -42,7 +42,9 @@ Each public page has a Markdown version at its own address plus `.md` (`/pricing
    http.host eq "strale.io" and not ends_with(http.request.uri.path, ".md") and not ends_with(http.request.uri.path, "/") and any(http.request.headers["accept"][*] contains "text/markdown") and (http.request.uri.path in {"/tools" "/company-data" "/use-cases" "/pricing" "/docs" "/guides" "/security" "/about" "/privacy" "/terms" "/signup" "/topup"} or starts_with(http.request.uri.path, "/tools/") or starts_with(http.request.uri.path, "/solutions/") or starts_with(http.request.uri.path, "/company-data/") or starts_with(http.request.uri.path, "/use-cases/") or starts_with(http.request.uri.path, "/guides/") or starts_with(http.request.uri.path, "/docs/"))
    ```
 
-The host condition matters: the API is in the same zone. Browsers never send `text/markdown`, and `Vary: Accept` in `_headers` keeps caches from mixing the two. After switching the rules on, check `curl -sI -H 'Accept: text/markdown' https://strale.io/pricing` and the same address without the header.
+The host condition matters: the API is in the same zone. Browsers do not ask for `text/markdown`. `Vary: Accept` in `_headers` asks caches to keep the two versions apart; not every cache follows it, so do not add a Cloudflare cache rule for these pages without checking that.
+
+These rules have never been tried, and they have a known gap: the rewrite comes before `_redirects`. A request for Markdown at an address in rule 2 that only exists as a hand-written redirect gets a 404 instead of the redirect (the generated off-sale redirects also cover the `.md` address). Give such redirects a `.md` twin before switching the rules on. After switching the rules on, check `curl -sI -H 'Accept: text/markdown' https://strale.io/pricing` and the same address without the header.
 
 ## Design
 

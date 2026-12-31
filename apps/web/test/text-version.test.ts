@@ -1,7 +1,10 @@
 // The Markdown version of a page (src/lib/text-version.mjs), made from small pages written here.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { textVersion, textVersionUrl } from "../src/lib/text-version.mjs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { textVersion, textVersionUrl, writeTextVersions } from "../src/lib/text-version.mjs";
 
 const HEAD = `<title>Prices · Strale</title><link rel="canonical" href="https://strale.io/pricing"><link rel="alternate" type="text/markdown" href="https://strale.io/pricing.md">`;
 const page = (main: string, head = HEAD) => `<!DOCTYPE html><html><head>${head}</head><body><header>Menu</header><main><h1>Prices</h1>${main}</main><footer>Footer</footer></body></html>`;
@@ -29,8 +32,28 @@ test("a page that cannot be converted stops the build", () => {
   assert.throws(() => textVersion(page("").replace("<h1>Prices</h1>", "")), /no page heading/);
 });
 
+test("an error while converting names the page's file", () => {
+  const dist = mkdtempSync(join(tmpdir(), "text-version-"));
+  try {
+    writeFileSync(join(dist, "pricing.html"), page("").replace("<h1>Prices</h1>", ""));
+    assert.throws(() => writeTextVersions(dist), /No Markdown version of pricing\.html: .*no page heading/);
+  } finally {
+    rmSync(dist, { recursive: true });
+  }
+});
+
+test("a link or picture whose address cannot be read stays as plain text", () => {
+  assert.equal(body(`<p>See <a href="https://[bad">the register</a> and <img src="http://[bad" alt="a map">.</p>`), "See the register and a map.");
+});
+
+test("a control's label, group name and help go with it; the same elements without a control stay", () => {
+  assert.equal(body(`<div class="field"><label for="a">Email</label><input id="a" aria-describedby="h"><p id="h">Work address.</p><p>We never share it.</p></div>
+    <fieldset><legend>Access</legend><label><input type="checkbox"> Free</label><p>Two kinds.</p></fieldset>`), "We never share it.\n\nTwo kinds.");
+  assert.equal(body(`<div class="field"><p>One.</p></div><fieldset><legend>Two.</legend></fieldset><p><label>Three.</label></p>`), "One.\n\nTwo.\n\nThree.");
+});
+
 test("menus, scripts, controls, decoration and hidden parts are left out", () => {
-  const out = body(`<nav>Crumbs</nav><script>var a</script><style>b{}</style><form><label>Email</label><input value="c"><button>Send</button><p>Free to try.</p></form>
+  const out = body(`<nav>Crumbs</nav><script>var a</script><style>b{}</style><form><label for="e">Email</label><input id="e" value="c"><button>Send</button><p>Free to try.</p></form>
     <svg><title>d</title></svg><span aria-hidden="true">1</span><p hidden>e</p><ul data-text-version="skip"><li>Shown twice</li></ul>`);
   assert.equal(out, "Free to try.");
 });

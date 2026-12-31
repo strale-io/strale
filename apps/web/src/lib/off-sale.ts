@@ -25,9 +25,10 @@ export const PAGES_DYNAMIC_LIMIT = 100;
 /**
  * A last stop against a wrong list of known slugs. It cannot notice a catalogue that came back
  * incomplete: the repository knows about 480 slugs in all (December 2026), so even an empty one stays
- * below it. loadLive catches that, by comparing the lists with the platform facts.
+ * below it. loadLive catches that, by comparing the lists with the platform facts. Half of what Pages reads,
+ * because each rule is written twice: for the page and for its Markdown version.
  */
-const MAX_OFF_SALE_RULES = 1000;
+const MAX_OFF_SALE_RULES = PAGES_STATIC_LIMIT / 2;
 
 /**
  * Bundles that exist only as database rows, with no definition in the repository. The live build

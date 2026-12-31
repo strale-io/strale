@@ -47,23 +47,74 @@ test("each version starts with the page's address, has one page heading and only
   }
 });
 
-test("prices and numbers are the page's own: none added, no price lost", () => {
-  type Node = { type: string; tagName?: string; value?: string; properties?: Record<string, unknown>; children?: Node[] };
-  const main = (n: Node): Node | undefined => (n.tagName === "main" ? n : n.children?.map(main).find(Boolean));
-  // Not content: decoration, controls (the homepage picture has a priced button per example) and parts a
-  // reader has not opened yet (the amounts on /topup), except a tab.
-  const left = (p: Record<string, unknown> = {}) => p.ariaHidden === "true" || (p.hidden === true && p.role !== "tabpanel");
-  const words = (n: Node): string => (["button", "script", "style", "template", "textarea"].includes(n.tagName ?? "") || left(n.properties) ? "" : n.type === "text" ? n.value! : (n.children ?? []).map(words).join(" "));
+type Node = { type: string; tagName?: string; value?: string; properties?: Record<string, unknown>; children?: Node[] };
+const all = (n: Node, is: (n: Node) => boolean): Node[] => [...(is(n) ? [n] : []), ...(n.children ?? []).flatMap((c) => all(c, is))];
+const main = (html: string) => all(fromHtml(html) as Node, (n) => n.tagName === "main")[0];
+const NOT_CONTENT = ["button", "nav", "noscript", "script", "select", "style", "svg", "template", "textarea"];
+/**
+ * What a reader sees: no menus, scripts, controls (the homepage picture has a priced button per example),
+ * decoration or parts not opened yet (the amounts on /topup), except a tab. Worked out here and not with the
+ * converter's own rules, so that a rule which drops too much shows.
+ */
+const shown = (n: Node, skip: "leave out repeated blocks" | "all" = "leave out repeated blocks"): string => {
+  const p = n.properties ?? {};
+  if (NOT_CONTENT.includes(n.tagName ?? "") || p.ariaHidden === "true" || (p.hidden === true && p.role !== "tabpanel")) return "";
+  if (skip !== "all" && p.dataTextVersion === "skip") return "";
+  return n.type === "text" ? n.value! : (n.children ?? []).map((c) => shown(c, skip)).join(" ");
+};
+const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+/** The words of a Markdown file, without its title block and, outside code, link addresses. Code keeps every character. */
+const wordsOf = (md: string) => {
+  const parts = md.replace(/^---\n[\s\S]*?\n---\n/, "").split(/^( *`{3,})(\w*)\n([\s\S]*?)^\1$/m);
+  // Each code block is three captures between two stretches of text: fence, language, code.
+  return parts.flatMap((part, i) => (i % 4 === 0 ? words(part.replace(/\]\([^)\s]*\)/g, "] ")) : i % 4 === 3 ? words(part) : []));
+};
+
+/** The only texts a version may leave out: labels and help of the forms on these pages. */
+const LEFT_OUT: [RegExp, string[]][] = [
+  [/^index\.html$/, ["Find a tool for a job"]],
+  [/^signup\.html$/, ["Email", "Name (optional)"]],
+  [/^topup\.html$/, ["Strale API key"]],
+  [/^tools\.html$/, ["Search tools", "Job", "Access", "Free to try", "Pay by wallet (x402)", "Company records for"]],
+  [/^tools\/[^/]+\.html$/, ["Inputs (JSON)", "Edit the values, then run."]],
+];
+
+test("every word of a page is in its Markdown version, except the listed form texts", () => {
+  for (const f of publicPages) {
+    const page = main(read(f)), md = wordsOf(read(textFile(f)));
+    const left = new Map<string, number>();
+    for (const w of md) left.set(w, (left.get(w) ?? 0) + 1);
+    const text = shown(page);
+    for (const [pages, texts] of LEFT_OUT) if (pages.test(f)) for (const t of texts) if (text.includes(t.split(" (")[0])) for (const w of words(t)) left.set(w, (left.get(w) ?? 0) + 1);
+    const lost = words(text).filter((w) => { const n = left.get(w) ?? 0; left.set(w, n - 1); return n < 1; });
+    assert.deepEqual(lost, [], `${f}: words missing from ${textFile(f)}`);
+    // A block marked as shown twice may only be left out if its words are elsewhere in the version.
+    const kept = new Set(md);
+    for (const block of all(page, (n) => n.properties?.dataTextVersion === "skip")) assert.deepEqual(words(shown(block, "all")).filter((w) => !kept.has(w)), [], `${f}: only in a skipped block`);
+  }
+});
+
+test("every limitation of every tool and bundle is in its Markdown version, word for word", () => {
+  const has = (n: Node, c: string) => ((n.properties?.className as string[] | undefined) ?? []).includes(c);
+  let withLimits = 0;
+  for (const f of publicPages.filter((f) => /^(tools|solutions)\//.test(f))) {
+    const page = main(read(f)), md = ` ${wordsOf(read(textFile(f))).join(" ")} `;
+    assert.ok(md.includes(" limitations "), f);
+    const limits = all(page, (n) => has(n, "limit"));
+    if (limits.length) withLimits++;
+    for (const text of limits.flatMap((l) => all(l, (n) => n.tagName === "p")).map((n) => shown(n))) assert.ok(md.includes(` ${words(text).join(" ")} `), `${f}: ${text}`);
+  }
+  assert.ok(withLimits > 200, `${withLimits} pages with limitations`);
+});
+
+test("no price or number is in a Markdown version that is not on its page", () => {
   const numbers = (s: string) => new Set(s.match(/[€$]?\d+(?:[.,]\d+)*/g));
   for (const f of publicPages) {
-    const html = read(f), md = read(textFile(f));
-    const shown = words(main(fromHtml(html) as Node)!);
+    const html = read(f), text = shown(main(html), "all");
     // The page's own source is in the comparison for the numbers inside link addresses.
-    const onPage = new Set([...numbers(html), ...numbers(shown), ...numbers(shown.replace(/ /g, ""))]);
+    const onPage = new Set([...numbers(html), ...numbers(text), ...numbers(text.replace(/ /g, ""))]);
     // List numbers ("2. ") are Markdown's, not the page's.
-    for (const n of numbers(md.replace(/^\s*\d+\. /gm, ""))) assert.ok(onPage.has(n), `${f}: ${n} is not on the page`);
-    const kept = numbers(md);
-    for (const n of numbers(shown)) if (/^[€$]/.test(n)) assert.ok(kept.has(n), `${f}: ${n} is missing`);
+    for (const n of numbers(read(textFile(f)).replace(/^\s*\d+\. /gm, ""))) assert.ok(onPage.has(n), `${f}: ${n} is not on the page`);
   }
 });
 
