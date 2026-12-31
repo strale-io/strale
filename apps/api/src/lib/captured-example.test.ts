@@ -17,13 +17,13 @@ let capture: typeof import("./test-runner.js")["captureExampleOutput"];
 beforeAll(async () => {
   const { registerDataAccess } = await import("./data-access.js");
   const { registerPersonalDataLabel } = await import("./example-output-policy.js");
-  const tool = (slug: string, acquisition_method: "computed" | "official_api", personal: boolean) => {
+  const tool = (slug: string, acquisition_method: "computed" | "primary_source", personal: boolean) => {
     registerDataAccess(slug, { lane: "not_applicable", acquisition_method });
     registerPersonalDataLabel(slug, personal);
   };
   tool("computes", "computed", false);
   tool("computes-on-people", "computed", true);
-  tool("fetches", "official_api", false);
+  tool("fetches", "primary_source", false);
   ({ captureExampleOutput: capture } = await import("./test-runner.js"));
 }, 60_000);
 beforeEach(() => {
