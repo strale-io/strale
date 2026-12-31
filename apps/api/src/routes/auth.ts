@@ -19,6 +19,8 @@ import {
 import { sendWebhook } from "../lib/webhook.js";
 import { sendWelcomeEmail, sendRecoveryEmail } from "../lib/welcome-email.js";
 import { getFreeTierSlugs } from "../lib/free-tier.js";
+import { getUpgradePrices, pricedExamples } from "../lib/do/upgrade.js";
+import { MIN_TOPUP_CENTS } from "../lib/pricing-constants.js";
 import { fireAndForget } from "../lib/fire-and-forget.js";
 import {
   createAccount,
@@ -50,6 +52,15 @@ export { TRIAL_CREDITS_CENTS };
 // differs from the date the public Terms page shows (LAST_UPDATED), so a
 // Terms change cannot ship while signups are stamped with the old version.
 export const CURRENT_TOS_VERSION = STATIC_FACTS.tos_version_current;
+
+/**
+ * Paid calls the registration answer suggests. No price here: the answer shows
+ * the live one (getUpgradePrices) and leaves out a tool that is not listed.
+ */
+const SIGNUP_PAID_EXAMPLES = [
+  { slug: "sanctions-check", description: "Screen against sanctions lists", inputs: { name: "John Smith" } },
+  { slug: "package-security-audit", description: "Audit an npm package for vulnerabilities", inputs: { name: "express" } },
+];
 
 export const authRoute = new Hono<AppEnv>();
 
@@ -180,6 +191,9 @@ authRoute.post(
     { label: "welcome-email-send", context: { userId: user.id } },
   );
 
+  // Never throws: without a price list the answer has no paid examples.
+  const paidExamples = pricedExamples(SIGNUP_PAID_EXAMPLES, await getUpgradePrices());
+
   return c.json(
     {
       user_id: user.id,
@@ -215,16 +229,11 @@ authRoute.post(
           description: "Validate a German IBAN (free, no credits used)",
           curl: `curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '{"capability_slug":"iban-validate","inputs":{"iban":"DE89370400440532013000"},"max_price_cents":100}'`,
         },
-        try_paid: [
-          {
-            description: "Screen against sanctions lists (€0.02)",
-            curl: `curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '{"capability_slug":"sanctions-check","inputs":{"name":"John Smith"},"max_price_cents":100}'`,
-          },
-          {
-            description: "Audit an npm package for vulnerabilities (€0.15)",
-            curl: `curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '{"capability_slug":"package-security-audit","inputs":{"name":"express"},"max_price_cents":100}'`,
-          },
-        ],
+        try_paid: paidExamples.map((e) => ({
+          description: `${e.description} (${e.price})`,
+          price_cents: e.price_cents,
+          curl: `curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '${JSON.stringify({ capability_slug: e.slug, inputs: e.inputs, max_price_cents: 100 })}'`,
+        })),
         browse_capabilities: "https://api.strale.io/v1/capabilities",
         docs: "https://strale.io/docs",
       },
@@ -665,6 +674,6 @@ export async function agentSignupHandler(c: Context) {
         }
       : {}),
     next_step: `Add "Authorization: Bearer ${apiKey}" to your requests to access paid tools.`,
-    top_up: "POST /v1/wallet/topup with amount_cents (min 1000) to add more credits.",
+    top_up: `POST /v1/wallet/topup with amount_cents (min ${MIN_TOPUP_CENTS}) to add more credits.`,
   }, 201);
 }

@@ -29,6 +29,7 @@ import { useTestDatabase } from "../test-support/integration-db.js";
 import {
   apiKeyRecoveryTokens,
   autoTopupSettings,
+  capabilities,
   disputeRequests,
   failedRequests,
   monitorRuns,
@@ -321,6 +322,47 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
       .where(eq(trialGrants.userId, body.user_id));
     expect(grants).toHaveLength(1);
     expect(grants[0]!.channel).toBe("register");
+  });
+
+  it("shows the paid examples at the live price and leaves out a tool that is not listed", async () => {
+    // The answer said €0.02 and €0.15 for tools sold at €0.20 and €0.05.
+    const { resetUpgradePricesForTest } = await import("../lib/do/upgrade.js");
+    const slugs = ["sanctions-check", "package-security-audit"];
+    const before = await db.select().from(capabilities).where(inArray(capabilities.slug, slugs));
+    const missing = slugs.filter((s) => !before.some((r) => r.slug === s));
+    for (const slug of missing) {
+      await db.insert(capabilities).values({
+        slug, name: slug, description: "d", category: "validation", inputSchema: {}, outputSchema: {}, priceCents: 1,
+      });
+    }
+    try {
+      await db.update(capabilities).set({ priceCents: 37, isActive: true, visible: true }).where(eq(capabilities.slug, "sanctions-check"));
+      await db.update(capabilities).set({ isActive: false, visible: false }).where(eq(capabilities.slug, "package-security-audit"));
+      resetUpgradePricesForTest();
+      const res = await register({ email: emailFor("examples") });
+      expect(res.status).toBe(201);
+      const { getting_started: started } = (await res.json()) as {
+        getting_started: { try_paid: Array<{ description: string; price_cents: number; curl: string }> };
+      };
+      expect(started.try_paid).toHaveLength(1);
+      expect(started.try_paid[0]).toMatchObject({
+        description: "Screen against sanctions lists (€0.37)",
+        price_cents: 37,
+        curl: expect.stringContaining(`-d '{"capability_slug":"sanctions-check","inputs":{"name":"John Smith"},"max_price_cents":100}'`),
+      });
+    } finally {
+      for (const r of before) {
+        await db.update(capabilities).set({ priceCents: r.priceCents, isActive: r.isActive, visible: r.visible }).where(eq(capabilities.id, r.id));
+      }
+      if (missing.length > 0) await db.delete(capabilities).where(inArray(capabilities.slug, missing));
+      resetUpgradePricesForTest();
+    }
+  });
+
+  it("writes no amount by hand in the sign-up answers", async () => {
+    const { readFileSync } = await import("node:fs");
+    const code = readFileSync(new URL("./auth.ts", import.meta.url), "utf8").replace(/^\s*(\/\/|\*).*$/gm, "");
+    expect(code.match(/(€|EUR )\d[\d.]*|\bmin \d+/g)).toBeNull();
   });
 
   it("leaves no user row behind when the wallet write fails", async () => {

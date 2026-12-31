@@ -239,7 +239,7 @@ describeMaybe("POST /v1/signup limits against a real database", () => {
       await postgres(url, { max: 1 }).begin(async (tx) => {
         await tx\`INSERT INTO rate_limit_counters (bucket_key, window_start, count, updated_at)
                  VALUES (\${key}, \${start}::timestamptz, 1, now())\`;
-        console.log("holding");
+        process.stdout.write("holding");
         await new Promise((r) => setTimeout(r, 60_000));
       });`, DATABASE_URL_TEST!, dailyKey(ip), today()], { stdio: ["ignore", "pipe", "inherit"] });
     try {
