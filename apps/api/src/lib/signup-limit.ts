@@ -98,13 +98,13 @@ export function dailySignupRefusal(c: Context) {
   return c.json(
     apiError(
       "rate_limited",
-      "This IP address has already created an account today. The limit is one new account per IP address per day (UTC).",
+      "This IP address has already created an account today. POST /v1/signup creates one new account per IP address per day (UTC).",
       {
         limit: 1,
         window: "day",
         resets_at: resetsAt,
         retry_after_seconds: retryAfterSeconds,
-        fix: `Use the API key from that sign-up. If you no longer have it, request a new one with POST /v1/auth/recover. To create another account from this IP address, retry after ${resetsAt}.`,
+        fix: `Use the API key from that sign-up. If you no longer have it, request a new one with POST /v1/auth/recover. To use POST /v1/signup again from this IP address, retry after ${resetsAt}.`,
       },
     ),
     429,

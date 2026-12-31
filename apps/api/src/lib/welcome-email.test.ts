@@ -51,11 +51,12 @@ describe("prices in the welcome email", () => {
 
   it("shows each example at its live price, and no other", async () => {
     const { text, html } = await welcome();
-    expect(text).toContain("THREE MORE THINGS TO TRY (each uses");
+    expect(text).toContain("THREE MORE THINGS TO TRY (paid from your €2.00 trial credits):");
     expect(text).toContain("1. Screen a name against sanctions lists (€0.37):\ncurl");
     expect(text).toContain("2. Look up a Swedish company (€0.41):\ncurl");
     expect(text).toContain("3. Audit an npm package for vulnerabilities (€0.43):\ncurl");
     expect(html).toContain("Three more things to try");
+    expect(html).toContain("Paid from your €2.00 trial credits.");
     for (const body of [text, html]) {
       expect([...new Set(body.match(/€\d+\.\d\d/g))].sort()).toEqual(["€0.37", "€0.41", "€0.43", "€2.00"]);
     }

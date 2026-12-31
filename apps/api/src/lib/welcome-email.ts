@@ -131,8 +131,8 @@ const PAID_HEADINGS = ["", "One more thing to try", "Two more things to try", "T
  * WP11: `grantedCents` is passed in rather than assumed.
  *
  * The trial grant is no longer unconditional — a withheld grant produces a
- * live account with a zero balance — so a mail that says "a few cents from
- * your EUR 2.00 trial credits" would be telling those customers something the
+ * live account with a zero balance — so a mail that says "paid from your
+ * EUR 2.00 trial credits" would be telling those customers something the
  * API response beside it correctly denies, and their first paid call would
  * fail on insufficient funds with no warning they had been given.
  */
@@ -155,11 +155,11 @@ export async function sendWelcomeEmail(
   const creditsEur = (grantedCents / 100).toFixed(2);
   const creditLine =
     grantedCents > 0
-      ? ` (each uses a few cents from your €${creditsEur} trial credits)`
+      ? ` (paid from your €${creditsEur} trial credits)`
       : " (your account has no trial credits — top up first with POST /v1/wallet/topup)";
   const creditHtml =
     grantedCents > 0
-      ? `Each uses a few cents from your €${creditsEur} trial credits.`
+      ? `Paid from your €${creditsEur} trial credits.`
       : "Your account has no trial credits — top up first with POST /v1/wallet/topup.";
 
   // Never throws: without a price list the email has no paid examples.

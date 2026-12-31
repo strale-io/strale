@@ -111,10 +111,15 @@ describeMaybe("POST /v1/signup limits against a real database", () => {
     const body = (await res.json()) as Refusal;
     const midnight = Date.parse(today()) + DAY * 1000;
     expect(body.error_code).toBe("rate_limited");
-    expect(body.message).toMatch(/already created an account today/i);
+    // The limit is this endpoint's: POST /v1/auth/register has its own.
+    expect(body.message).toBe(
+      "This IP address has already created an account today. POST /v1/signup creates one new account per IP address per day (UTC).",
+    );
     expect(body.details).toMatchObject({ limit: 1, window: "day", resets_at: new Date(midnight).toISOString() });
     expect(body.details.fix).toContain("POST /v1/auth/recover");
-    expect(body.details.fix).toContain(new Date(midnight).toISOString());
+    expect(body.details.fix).toContain(
+      `To use POST /v1/signup again from this IP address, retry after ${new Date(midnight).toISOString()}.`,
+    );
     const wait = Number(res.headers.get("Retry-After"));
     expect(wait).toBe(Math.ceil((midnight - Date.now()) / 1000));
     expect(body.details.retry_after_seconds).toBe(wait);
