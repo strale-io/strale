@@ -3153,7 +3153,7 @@ export const SOLUTIONS: SolutionDef[] = [
     description:
       "Check a public GitHub repository: activity and maintenance analysis, known vulnerabilities in the dependencies its root package.json or requirements.txt declares, license compatibility with your use, and a scan of its README for leaked secrets.",
     longDescription:
-      "Four checks on a public GitHub repository: (1) Repository analysis: stars, forks, open issues, recent commits, contributors and documentation, with an AI-written maintenance assessment. (2) Dependency audit: known vulnerabilities (OSV.dev), outdated and deprecated packages among the first 50 dependencies declared in the root package.json, or in the root requirements.txt when there is no package.json or it declares none; skipped when neither declares any. (3) License check: whether the license GitHub reports for the repository fits your use case. (4) Secret scan of the README text only; the rest of the code is not scanned.",
+      "Four checks on a public GitHub repository: (1) Repository analysis: stars, forks, open issues, recent commits, contributors and documentation, with an AI-written maintenance assessment. (2) Dependency audit: known vulnerabilities (OSV.dev) and outdated packages among the first 50 dependencies declared in the root package.json, or in the root requirements.txt when there is no package.json or it declares none; skipped when neither declares any. (3) License check: whether the license GitHub reports for the repository fits your use case. (4) Secret scan of the README text only; the rest of the code is not scanned.",
     agentDescription:
       "repo health check, GitHub repository audit, dependency scan, is this repo maintained, known vulnerabilities in a repo's dependencies, open source risk assessment",
     category: "security",
@@ -3215,7 +3215,7 @@ export const SOLUTIONS: SolutionDef[] = [
     description:
       "Checks on a pull request before merge: an AI review of the diff for bugs and security issues and a secret scan of the diff. When you send the files, also a dependency vulnerability check, a license compatibility check and a GitHub Actions workflow security audit.",
     longDescription:
-      "Up to five checks on a change before merge. Always, from the diff: (1) an AI review that flags bugs, security issues, missing error handling, test gaps and hardcoded values, with an approval recommendation; (2) a secret scan for leaked API keys, tokens and credentials. Only when you send the input it needs: (3) package_json or requirements_txt: known vulnerabilities, outdated and deprecated packages among the first 50 declared dependencies; (4) licenses: whether they are compatible with each other and with your use case; (5) workflow_yaml: unpinned actions, overly broad permissions, secret exposure and dangerous triggers like pull_request_target. A check whose input is missing is skipped, and the answer says so.",
+      "Up to five checks on a change before merge. Always, from the diff: (1) an AI review of its first 12,000 characters that flags bugs, security issues, missing error handling, test gaps and hardcoded values, with an approval recommendation; (2) a secret scan for leaked API keys, tokens and credentials. Only when you send the input it needs: (3) package_json or requirements_txt: known vulnerabilities and outdated packages among the first 50 declared dependencies; (4) licenses: whether they are compatible with each other and with your use case; (5) workflow_yaml: unpinned actions, overly broad permissions, secret exposure and dangerous triggers like pull_request_target. A check whose input is missing is skipped, and the answer says so.",
     agentDescription:
       "pre-merge check, PR review, code review, CI/CD check, merge safety, diff analysis, secret scan, dependency audit, license check, automated code review",
     category: "security",
@@ -3282,9 +3282,9 @@ export const SOLUTIONS: SolutionDef[] = [
     name: "API Quality Check",
     marketingName: "API Quality Check",
     description:
-      "Check an OpenAPI spec for missing required parts, write documentation for it with AI and, when you describe an endpoint, write test cases for that endpoint.",
+      "Check an OpenAPI spec for missing required parts, write documentation for it with AI (specs of up to 10,000 characters) and, when you describe an endpoint, write test cases for that endpoint.",
     longDescription:
-      "Up to three checks on an OpenAPI specification: (1) Validation: the version, info, title and paths fields must be there, with a warning for each operation without responses, operationId or summary and for a missing servers list. (2) Documentation written by AI from the first 10,000 characters of the spec. (3) Test cases written by AI for the endpoint you describe in endpoint_description (first 4,000 characters): the happy path, edge cases, boundaries and errors; skipped when you send no description.",
+      "Up to three checks on an OpenAPI specification in JSON or YAML: (1) Validation: errors for a missing version, info or title and, in OpenAPI 3, for missing paths (a 3.1 spec may hold components or webhooks instead); warnings for each operation without responses, an operationId, or a summary or description and, in OpenAPI 3, for a missing servers list. (2) Documentation written by AI, for a spec of up to 10,000 characters; for a longer one the answer says that this check did not run. (3) Test cases written by AI for the endpoint you describe in endpoint_description, in up to 4,000 characters: the happy path, edge cases, boundaries and errors; skipped when you send no description.",
     agentDescription:
       "API quality check, OpenAPI validation, API documentation, API test cases for an endpoint, swagger validate, API spec review",
     category: "security",
@@ -3300,7 +3300,7 @@ export const SOLUTIONS: SolutionDef[] = [
       type: "object",
       required: ["spec"],
       properties: {
-        spec: { type: "string", description: "OpenAPI spec as a JSON string" },
+        spec: { type: "string", description: "OpenAPI spec (JSON or YAML string)" },
         endpoint_description: {
           type: "string",
           description: "Optional. One endpoint to write test cases for, in plain words or as its signature (e.g. 'GET /users?limit={1-100} returns a list of users, 400 when limit is out of range')",

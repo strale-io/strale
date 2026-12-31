@@ -194,7 +194,7 @@ export const callerVatText = (prefix: string) =>
 
 /** vat-validate has no UK source yet (`capabilities/lib/vat-providers/hmrc.ts`), so a UK number ends in an error. */
 export const UK_VAT_TEXT =
-  "UK VAT numbers cannot be checked at present, so leave this out. If you send one, the VAT check returns an error and the other checks still run.";
+  "UK VAT numbers (GB) cannot be checked at present, so leave this out. If you send one, the VAT check returns an error and the other checks still run.";
 
 const vatInputText = (countryCode: string) => (countryCode === "uk" ? UK_VAT_TEXT : callerVatText(REGISTER_WITHOUT_VAT[countryCode]));
 

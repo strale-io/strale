@@ -159,5 +159,6 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0197_pauseSwedishBundles: { policy: "once", reason: "takes four named bundles off sale and is ledgered (0197_pauseSwedishBundles); a re-run must not pause them again after a later block has put them back" },
   runMigration0198_companyRecordGate: { policy: "once", reason: "writes a gate on the register step of named bundles that have none and is ledgered (0198_companyRecordGate); a re-run must not put back a gate that was removed or changed on purpose" },
   runMigration0199_diligenceBundleRecords: { policy: "once", reason: "guarded copy, example and step-input updates of five named bundles, ledgered (0199_diligenceBundleRecords); a re-run must not undo a value that was set back on purpose" },
+  runMigration0201_pauseShippingCostEstimate: { policy: "every_boot", reason: "returns normally with its work deferred when the boot sync has not cleared the capability yet; both steps are guarded on the withheld state and write only over no reason or a vendor: marker, so a re-run cannot undo a relisting or rewrite another deliberate reason" },
   runMigration0205_hrScreenNameGate: { policy: "once", reason: "sets one gate on a step that has none and is ledgered (0205_hrScreenNameGate); a re-run must not put back a gate that was removed or changed later" },
 };
