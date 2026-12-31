@@ -1324,7 +1324,7 @@ vendors:
       - state: active
         date: 2026-12-24
         decision: unknown
-        reason: "Source of hong-kong-company-data: the Companies Registry's open data on DATA.GOV.HK, no key. Petter accepted the uncapped liability clause of the terms on 2026-12-24, for Hong Kong only (docs/strategy/2026-12-24-hong-kong-register-approval.md). The tool is not on sale until he answers on its personal-data label and the launch."
+        reason: "Source of hong-kong-company-data: the Companies Registry's open data on DATA.GOV.HK, no key. Petter accepted the uncapped liability clause of the terms on 2026-12-24, for Hong Kong only (docs/strategy/2026-12-24-hong-kong-register-approval.md). He approved the launch and its personal-data label on 2026-12-30."
     reevaluation_triggers:
       - kind: licensing
         condition: The DATA.GOV.HK terms change; version 1.2 of 26 May 2025 was read.

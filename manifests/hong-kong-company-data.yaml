@@ -112,9 +112,9 @@ data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
-# Proposed, for the founder to decide before onboarding: the registered office of
-# a small company can be somebody's home. The data has no field for a person, but
-# a company name can contain a person's name.
+# The founder approved the launch with this label on 2026-12-30: the registered
+# office of a small company can be somebody's home. The data has no field for a
+# person, but a company name can contain a person's name.
 processes_personal_data: true
 personal_data_categories:
   - address

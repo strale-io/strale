@@ -3,7 +3,7 @@ Intent: build hong-kong-company-data, a lookup in the Hong Kong Companies Regist
 # Hong Kong company lookup
 
 - The approval, with the question and the answer as given, is in `docs/strategy/2026-12-24-hong-kong-register-approval.md`. It covers the liability clause of the DATA.GOV.HK terms for this one source.
-- Still the founder's: merging, the personal-data label (the manifest proposes "address") and the launch.
+- The founder approved the launch on 30 December 2026 ("Launch the five tools"): EUR 0.05, with the personal-data label, category "address". Nothing about this tool waits for him.
 - The register answers a search without a match and a request it does not accept with the same HTTP 400 page. A "no match" is therefore stated only after searches with a known answer got one and the question itself was asked once more: 21318567 (CLP Holdings, by number or by name), 00047436 (Bank of East Asia, for a name search with a comma in it) and, for a number, 75698252 on the list of foreign companies. If one of them leaves the register, every "no match" of its kind becomes an uncharged supplier failure, and `KNOWN` in the executor needs another company.
 - The foreign list can be searched by number only. Its name search gave the 400 page for all five names tried.
 - The register shows 100 companies at most for a name and does not say that it cut. A cut list is never read as complete.
@@ -13,9 +13,7 @@ Intent: build hong-kong-company-data, a lookup in the Hong Kong Companies Regist
 
 ## Before launch
 
-The database has a row for this slug from an early seed (deactivated, 80 cents, category data-extraction). `onboard.ts` skips a slug that exists, and its backfill does not write price or lifecycle. The launch needs a start-up block that sets the price to 5 cents and lists the tool. The next free one is 0205/M145 (0204/M144 is taken by PR 1371). It is not part of this change.
-
-After launch: `company-status-check` lists the countries it does not cover from the live tools. Add Hong Kong there (`EXCLUDED_COUNTRIES` in `apps/api/src/lib/company-status/routing.ts`, with its test snapshot); this source gives no company status.
+The database may have a row for this slug from an early seed (deactivated, 80 cents, category data-extraction). That could not be read from here: the public API answers 404 for a hidden row and for a missing one. The onboarding mode `onboard` skips a slug that exists, and `backfill` stops on the old category and does not write price or lifecycle. The start-up block 0206/M146 on the branch `claude/hong-kong-launch` corrects such a row and keeps it hidden. That branch also names Hong Kong among the countries `company-status-check` does not cover, because this source gives no company status. Its own note says which onboarding mode to run.
 
 `apps/api/src/jobs/fix-lifecycle-anomalies.ts`, a script from April that is run by hand, would have switched the tool off again. It no longer names it.
 

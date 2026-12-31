@@ -21,10 +21,12 @@ What the approval covers:
 - **Credit** to the Government, the Companies Registry and DATA.GOV.HK with every answer, and
   the facts passed on unchanged, with their source and date.
 
-What it does not cover, and what stays Petter's: merging the pull request, the personal-data
-label, and the run that puts the tool on sale. The manifest carries a proposal for the label:
-personal data yes, category address, because the registered office of a small company can be
-somebody's home.
+What it did not cover: merging the pull request, the personal-data label, and the run that puts
+the tool on sale. Petter approved those on 2026-12-30, about 18:47 Stockholm time, with
+**"Launch the five tools"**; the Hong Kong lookup was one of the five, at EUR 0.05 and with the
+personal-data label. The label is: personal data yes, category address, because the registered
+office of a small company can be somebody's home. The approval is recorded in
+`handoff/_general/from-code/2026-12-30-strale-master-takeover-next-account.md`.
 
 Where it lands: `manifests/hong-kong-company-data.yaml`, its executor, the terms record in
 `apps/api/src/lib/vendor-terms.data.json`, and `config/vendors.yaml`.
