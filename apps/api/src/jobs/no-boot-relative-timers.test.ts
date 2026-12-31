@@ -41,6 +41,9 @@ const EXEMPT: Record<string, string> = {
     "in memory, but runs on the first working tick after boot, so a restart only brings it forward",
   "async-jobs.ts": "60s tick loop (job callbacks, file purge) — restart costs one tick",
   "auto-topup.ts": "60s tick loop (auto top-up charges) — restart costs one tick",
+  "uk-tender-list.ts":
+    "5-minute tick loop that keeps a list in this process's memory (heartbeat uk-tender-list) — a restart loses the " +
+    "list itself, so a schedule that outlives the restart would be wrong for it",
   "paid-monitors.ts":
     "60s coordinator job (registerJobSync, no timer of its own), registered only when " +
     "STRALE_MONITORS_ENABLED is \"true\" or \"internal:<account ids>\", so the always-on registration check cannot cover it; " +
