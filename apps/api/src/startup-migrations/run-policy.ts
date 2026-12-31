@@ -161,4 +161,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0199_diligenceBundleRecords: { policy: "once", reason: "guarded copy, example and step-input updates of five named bundles, ledgered (0199_diligenceBundleRecords); a re-run must not undo a value that was set back on purpose" },
   runMigration0201_pauseShippingCostEstimate: { policy: "every_boot", reason: "returns normally with its work deferred when the boot sync has not cleared the capability yet; both steps are guarded on the withheld state and write only over no reason or a vendor: marker, so a re-run cannot undo a relisting or rewrite another deliberate reason" },
   runMigration0205_hrScreenNameGate: { policy: "once", reason: "sets one gate on a step that has none and is ledgered (0205_hrScreenNameGate); a re-run must not put back a gate that was removed or changed later" },
+  runMigration0209_fdaSafetySearchPersonalData: { policy: "once", reason: "labels one row, guarded on the old value; a re-run must not undo a later change. The row exists since 2026-09-06, and an onboarding run would write the label itself" },
 };
