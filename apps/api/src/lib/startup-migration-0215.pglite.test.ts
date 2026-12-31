@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as yaml from "js-yaml";
 import { beforeAll, describe, expect, it } from "vitest";
+import { runMigration0155_publishCzVatAndDomainReputationText } from "../startup-migrations/blocks/0155-publish-cz-vat-and-domain-reputation-text.js";
 import { runMigration0215_writtenExamples } from "../startup-migrations/blocks/0215-written-examples.js";
 import { EXAMPLE_OUTPUTS_0215 } from "../startup-migrations/data/example-outputs-0215.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
@@ -33,8 +34,8 @@ async function production(schemas: Record<string, unknown>) {
     );
   }
   const { tx, params } = recordingExecutor(db);
-  const rows = async () => Object.fromEntries((await db.query<{ slug: string }>(`SELECT * FROM capabilities`)).rows.map((r) => [r.slug, r]));
-  return { params, rows, boot: () => runMigration0215_writtenExamples(tx) };
+  const rows = async () => Object.fromEntries((await db.query<{ slug: string; output_schema: unknown }>(`SELECT * FROM capabilities`)).rows.map((r) => [r.slug, r]));
+  return { params, rows, boot: () => runMigration0215_writtenExamples(tx), boot0155: () => runMigration0155_publishCzVatAndDomainReputationText(tx) };
 }
 
 // Each test builds a PGlite database, which passes the 10 s default on a busy machine.
@@ -71,5 +72,26 @@ describe("block 0215 against the real schema", { timeout: 60_000 }, () => {
     const before = await rows();
     expect((await boot()).outcome).toContain("no change");
     expect(await rows()).toEqual(before);
+  });
+
+  // Block 0155 writes the whole output schema of this tool from a copy that has no example.
+  it("is not undone by block 0155, on a new database or in either order", async () => {
+    const slug = "cz-unreliable-vat-payer";
+    const { example, ...schema } = manifest(slug).output_schema;
+    const example0215 = EXAMPLE_OUTPUTS_0215[slug];
+    expect(example).toEqual(example0215);
+
+    // A new database: the row comes from today's manifest.
+    const fresh = await production({ [slug]: { ...schema, example } });
+    await fresh.boot0155();
+    await fresh.boot();
+    expect((await fresh.rows())[slug].output_schema).toEqual({ ...schema, example: example0215 });
+
+    // An older row with a captured example, and 0155 once more after 0215.
+    const older = await production({ [slug]: { type: "object", example: CAPTURED } });
+    await older.boot0155();
+    await older.boot();
+    await older.boot0155();
+    expect((await older.rows())[slug].output_schema).toEqual({ ...schema, example: example0215 });
   });
 });
