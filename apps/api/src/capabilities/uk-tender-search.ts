@@ -2,7 +2,7 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { InputShapeError, readBoundedInt } from "../lib/capability-input.js";
 import { logWarn } from "../lib/log.js";
-import { readJsonWithLimit } from "../lib/resource-limits.js";
+import { readJsonWithLimit, ResourceLimitError } from "../lib/resource-limits.js";
 import { discardBody } from "../lib/safe-fetch.js";
 import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../lib/upstream-result.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
@@ -49,6 +49,8 @@ const CALLER_WAIT_MS = 13_000;
 
 /** The source's own cap on one reply. */
 export const MAX_NOTICES = 1000;
+/** The most one call returns. The answer says so when there are more: there are no further pages. */
+const MAX_RETURNED = 100;
 /** Fewer open notices than this is a source with a fault, not an answer. Half of the 635 on 2026-12-23. */
 export const MIN_NOTICES = 300;
 
@@ -156,8 +158,9 @@ function readDate(value: unknown, field: string): string | null {
 }
 
 function readPounds(value: unknown, field: string): number | null {
-  if (value === undefined || value === null || value === "") return null;
-  const n = typeof value === "string" ? Number(value) : value;
+  const given = typeof value === "string" ? readText(value, field) : value;
+  if (given === undefined || given === null) return null;
+  const n = typeof given === "string" ? Number(given) : given;
   if (typeof n !== "number" || !Number.isFinite(n) || n < 0) {
     throw new InputShapeError(`'${field}' must be an amount in pounds, 0 or more.`);
   }
@@ -292,7 +295,8 @@ export function readQuery(input: CapabilityInput): TenderQuery {
     publishedFrom: readDate(input.published_from, "published_from"),
     deadlineFrom,
     deadlineTo,
-    limit: readBoundedInt(input.limit, "limit", { min: 1, max: 100, fallback: 25 }),
+    // A blank limit is one not given, as in the other fields; as a number it would be 0.
+    limit: readBoundedInt(typeof input.limit === "string" ? readText(input.limit, "limit") : input.limit, "limit", { min: 1, max: MAX_RETURNED, fallback: 25 }),
   };
 }
 
@@ -866,6 +870,10 @@ async function readOpenList(): Promise<OpenList> {
     reply = ((await readJsonWithLimit(res)) ?? {}) as typeof reply;
   } catch (err) {
     if (err instanceof SyntaxError) throw unexpected("not JSON");
+    // Its own text names a url input, which this tool has not, and it counts as the caller's doing. Not passed on as the cause either.
+    if (err instanceof ResourceLimitError) {
+      throw new UpstreamUnavailableError(LABEL, "its list of open notices was larger than expected.", { code: "list_too_large", retryable: false });
+    }
     throw fetchUnavailable(LABEL, err);
   }
   return { notices: await readNotices(reply), readAt };
@@ -1072,7 +1080,11 @@ registerCapability("uk-tender-search", async (input: CapabilityInput) => {
     q.terms.some((t) => t.parts.includes(IT) && !/\d/.test(t.text)) ? "IT is read as information technology and matched only where a notice writes it in capitals." : null,
     ...q.notes,
     q.ignoredWords.length > 0 ? `Common words not searched for: ${q.ignoredWords.join(", ")}.` : null,
-    notices.length < n ? `The list holds the first ${notices.length}; raise limit for more.` : null,
+    notices.length < n
+      ? q.limit < MAX_RETURNED
+        ? `The list holds the first ${notices.length}; raise limit for more.`
+        : `The list holds the first ${notices.length}, the most one call returns. To reach the others, narrow the search with region, value, dates or cpv_code.`
+      : null,
   ].filter(Boolean).join(" ");
 
   return {

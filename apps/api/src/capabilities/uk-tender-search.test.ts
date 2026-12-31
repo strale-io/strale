@@ -28,6 +28,7 @@ import {
   searchableText,
   withoutContacts,
 } from "./uk-tender-search.js";
+import { MAX_FETCHED_API_RESPONSE_BYTES } from "../lib/resource-limits.js";
 import { outcomeFromError, shouldCountAgainstCapability } from "../lib/execution-outcome.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { categorizeFailureReason, isRetryableFailure } from "../lib/trust-helpers.js";
@@ -548,7 +549,41 @@ describe("uk-tender-search", () => {
     serve({ body: list(FRAMEWORK, notice()) });
     const cut = (await run({ keywords: "security", limit: 1 })).output;
     expect(cut).toMatchObject({ total_matches: 2, returned: 1, truncated: true });
-    expect(cut.summary).toContain("raise limit");
+    expect(cut.summary).toContain("The list holds the first 1; raise limit for more.");
+  });
+
+  describe("more matches than one call returns", () => {
+    const many = Array.from({ length: 130 }, (_, i) => notice({ id: `many-${i}`, noticeIdentifier: `many-${i}` }));
+
+    it.each([100, 101, 200])("asked for %i, it does not advise a higher limit, which would sell the same 100 again", async (limit) => {
+      serve({ body: list(...many) });
+      const { output } = await run({ keywords: "cyber security", limit });
+      expect(output).toMatchObject({ total_matches: 130, returned: 100, truncated: true });
+      expect(output.summary).toContain("The list holds the first 100, the most one call returns. To reach the others, narrow the search with region, value, dates or cpv_code.");
+      expect(output.summary).not.toContain("raise limit");
+    });
+
+    it("asked for 99, it still says that a higher limit gives more", async () => {
+      serve({ body: list(...many) });
+      const { output } = await run({ keywords: "cyber security", limit: 99 });
+      expect(output.returned).toBe(99);
+      expect(output.summary).toContain("The list holds the first 99; raise limit for more.");
+      expect(output.summary).not.toContain("the most one call returns");
+    });
+
+    it("says neither when all 100 fit", async () => {
+      serve({ body: list(...many.slice(0, 100)) });
+      const { output } = await run({ keywords: "cyber security", limit: 100 });
+      expect(output).toMatchObject({ total_matches: 100, returned: 100, truncated: false });
+      expect(output.summary).not.toMatch(/raise limit|the most one call returns/);
+    });
+  });
+
+  it.each(["", " ", "\t"])("reads a blank value or limit (%j) as not given, like the other fields", async (blank) => {
+    serve({ body: list(notice({ valueLow: 0, valueHigh: 0 }), notice({ id: "second" })) });
+    const { output } = await run({ keywords: "cyber security", min_value_gbp: blank, max_value_gbp: blank, limit: blank, region: blank, deadline_to: blank });
+    expect(output.query).toMatchObject({ min_value_gbp: null, max_value_gbp: null, region: null, deadline_to: null });
+    expect(output).toMatchObject({ total_matches: 2, returned: 2, left_out: NONE_LEFT_OUT });
   });
 
   describe("IT, which is also the word 'it'", () => {
@@ -822,6 +857,16 @@ describe("uk-tender-search", () => {
     const { output } = await run({ keywords: "cyber security" });
     expect([output.total_matches, output.notices.length, output.open_notices_searched]).toEqual([1, 1, MIN_NOTICES + 1]);
     expect(output.matches_by_type.tender).toBe(1);
+  });
+
+  it("[upstream-failure] a reply over the size limit is the source's failure, not a fault in an input the tool has not got", async () => {
+    serve({ text: " ".repeat(MAX_FETCHED_API_RESPONSE_BYTES + 1) });
+    const err = (await failure({ keywords: "security" })) as Error;
+    expect(err).toMatchObject({ code: "list_too_large", retryable: false });
+    expect(err.message).toBe("Upstream unavailable: Contracts Finder: its list of open notices was larger than expected.");
+    expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "provider", counts_against_capability: true });
+    expect(shouldCountAgainstCapability(err)).toBe(true);
+    expect(isRetryableFailure(categorizeFailureReason(err.message))).toBe(true);
   });
 
   it("[upstream-failure] a list too long for one reply is not taken for a status code by the breaker", async () => {

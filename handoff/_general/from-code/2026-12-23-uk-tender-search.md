@@ -6,7 +6,7 @@ It searches the notices open now on Contracts Finder by keyword, reference, CPV 
 
 ## Go-live, in order
 
-1. Done: the founder approved the launch on 2026-12-30 ("Launch the five tools"), at €0.05 and with the personal-data label below.
+1. Done: the founder approved the launch on 2026-12-30 ("Launch the five tools"), at €0.05 and with the personal-data label below: `docs/strategy/2026-12-30-launch-five-tools-approval.md`.
 2. Merge the PR, after a review of the changes of 2026-12-31.
 3. Dispatch `onboard-capability.yml` for the slug (mode onboard, fix off, discover on or off), a minute or more after the deploy, so that the list has been read; the founder approves the run in GitHub.
 4. The test harness runs it, because `cost_class` is `free_unlimited`. After a green test week the promotion job lists it. There is no listing block.
@@ -33,6 +33,12 @@ The founder approved `processes_personal_data: true` with name, email and phone,
 - **The job also reads before the tool is onboarded.** Onboarding runs the tool before it adds the catalogue row, so its first run had to read the list itself and failed when that took over 13 seconds.
 - **The known answer is a list of two**, the second with a CPV code alone. Onboarding with "discover" replaces a single known answer by what it sees that day, and would have fixed `truncated` at false; that breaks as soon as more than 25 cleaning tenders are open (18 on this day). It leaves a list alone.
 - Onboarded for real into a local database, with live answers and the server's own Response object: ready, hidden, all seven tests of the five kinds passed, with discover on and off. `free_unlimited` tests run every hour, so a week gives far more than the 40 results that listing needs.
+
+After the review of `c76e3075`:
+
+- **An answer cut at 100 no longer says "raise limit for more".** 100 is the most one call returns, so the advice sold the same answer twice. It now says so and tells how to narrow the search. The manifest has it as a limitation.
+- **A reply over 4 MiB** is the source's failure (`list_too_large`), unbilled and counted against the tool. It used to name a `url` input that the tool has not got.
+- **A blank value or limit** counts as not given, as in the other fields. A blank minimum was read as 0, and a blank limit as 1.
 
 ## How it works
 
@@ -70,6 +76,11 @@ Nearly all missed notices come from electric/electrical/electricity, cleaner/cle
 - Measured on 2026-12-24: two reads took 10.7 and 6.1 seconds here (13 to 20 for the reviewer on 2026-12-23); an answer from memory 2 to 48 milliseconds, and 0.18 seconds for twelve words with `any_word`. One copy takes about 10 MB, for a moment two. Cleaning a new list takes 0.4 to 0.5 seconds of work in steps of 50 to 80 milliseconds. The read and all searches share one limit of 20 milliseconds at a time and wait in line for it: with 50 searches at once the longest stall was 14 to 47 milliseconds in three runs here; the reviewer measured 1.2 seconds before that. The source is free: about 48 requests of 2 MB a day per running instance.
 - Neither Contracts Finder nor Find a Tender lets users be charged for following a link to its pages without permission, so answers carry references and no link.
 - This branch no longer has `lib/upstream-cooldown.ts`; the list keeps its own pause. #1301 adds that file for its own tool. Both add rows to the shared registers: keep every row.
+
+## Known, left as it is
+
+- `freshness_category` stays `live-fetch`, though an answer can come from a list up to an hour old. The limitation "An answer can be up to an hour old" and `list_read_at` say so.
+- With a limit under 100 the answer says "raise limit for more" also when more than 100 match; it then gives at most 100.
 
 ## Not verified
 

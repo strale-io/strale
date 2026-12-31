@@ -210,7 +210,7 @@ transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
 # Approved by Petter on 2026-12-30, for exactly these values, with the launch at
-# EUR 0.05 ("Launch the five tools").
+# EUR 0.05 ("Launch the five tools"): docs/strategy/2026-12-30-launch-five-tools-approval.md.
 # Buyers write contact names, emails and phone numbers into the description,
 # which is read and searched but never returned. Emails and phone numbers in the
 # usual ways of writing are taken out of every field before the list is kept.
@@ -275,6 +275,13 @@ limitations:
       Northern Ireland also publish on their own portals, which are not searched.
     category: coverage
     severity: info
+  - title: At most 100 notices per call
+    text: >-
+      One call returns 100 notices at most, and there are no further pages. total_matches gives the full number, and
+      truncated is true when some are left out.
+    category: coverage
+    severity: info
+    workaround: Narrow the search with region, value, dates or cpv_code to reach the others.
   - title: No description, contact details or link
     text: >-
       Buyers write names, phone numbers and emails into the description, so it is searched but never returned. Emails and
