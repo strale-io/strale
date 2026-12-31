@@ -1,6 +1,13 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { withinOneCall } from "../lib/time-limit.js";
 
-registerCapability("flatten-json", async (input: CapabilityInput) => {
+registerCapability("flatten-json", async (input: CapabilityInput) => withinOneCall(
+  () => flattenInput(input),
+  () => inputRefusal("'data' must be an object that can be flattened in one call.", "data", "Send 'data' in smaller parts, with less nesting or shorter names."),
+));
+
+function flattenInput(input: CapabilityInput) {
   const data = input.data;
   if (data === undefined || data === null) throw new Error("'data' (nested JSON object) is required.");
 
@@ -46,4 +53,4 @@ registerCapability("flatten-json", async (input: CapabilityInput) => {
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };
-});
+}

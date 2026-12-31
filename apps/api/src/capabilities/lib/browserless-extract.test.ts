@@ -81,7 +81,6 @@ describe("htmlToText", () => {
   it("drops an unclosed script because its contents are not page text", () => {
     const html = "Before<script>const secret = '<p';";
     expect(htmlToText(html)).toBe("Before");
-    expect(oldHtmlToText(html)).toBe("Before const secret = '<p';");
   });
 
   it("falls back to the first tag end for an unmatched apostrophe", () => {
@@ -117,7 +116,6 @@ describe("htmlToText", () => {
   });
 
   it("retains the scanner's intentional handling of whitespace after <", () => {
-    expect(oldHtmlToText("Before< p>After")).toBe("Before After");
     expect(htmlToText("Before< p>After")).toBe("Before\nAfter");
   });
 

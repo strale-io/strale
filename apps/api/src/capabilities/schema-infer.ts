@@ -1,6 +1,14 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { withinOneCall } from "../lib/time-limit.js";
+import { detectDelimiter, parseCsv as readCsv } from "../lib/csv.js";
 
-registerCapability("schema-infer", async (input: CapabilityInput) => {
+registerCapability("schema-infer", async (input: CapabilityInput) => withinOneCall(
+  () => infer(input),
+  () => inputRefusal("'data' must be rows that can be read in one call.", "data", "Send 'data' as a smaller sample, with the same fields in every row."),
+));
+
+function infer(input: CapabilityInput) {
   const rawData = input.data;
   if (!rawData) throw new Error("'data' (JSON array or CSV string) is required.");
 
@@ -64,8 +72,8 @@ registerCapability("schema-infer", async (input: CapabilityInput) => {
     };
 
     if (numericValues.length > 0) {
-      field.min = Math.min(...numericValues);
-      field.max = Math.max(...numericValues);
+      field.min = numericValues.reduce((a, b) => Math.min(a, b));
+      field.max = numericValues.reduce((a, b) => Math.max(a, b));
       field.mean = Math.round((numericValues.reduce((a, b) => a + b, 0) / numericValues.length) * 100) / 100;
     }
 
@@ -81,31 +89,16 @@ registerCapability("schema-infer", async (input: CapabilityInput) => {
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };
-});
-
-function parseCsv(csv: string): Record<string, unknown>[] {
-  const lines = csv.split("\n").map((l) => l.trim()).filter(Boolean);
-  if (lines.length < 2) throw new Error("CSV must have at least a header row and one data row.");
-
-  const delimiter = csv.includes("\t") ? "\t" : csv.includes(";") ? ";" : ",";
-  const headers = splitCsvLine(lines[0], delimiter);
-  return lines.slice(1).map((line) => {
-    const values = splitCsvLine(line, delimiter);
-    const row: Record<string, unknown> = {};
-    headers.forEach((h, i) => { row[h] = values[i] ?? ""; });
-    return row;
-  });
 }
 
-function splitCsvLine(line: string, delimiter: string): string[] {
-  const result: string[] = [];
-  let current = "";
-  let inQuotes = false;
-  for (const char of line) {
-    if (char === '"') { inQuotes = !inQuotes; continue; }
-    if (char === delimiter && !inQuotes) { result.push(current.trim()); current = ""; continue; }
-    current += char;
+function parseCsv(csv: string): Record<string, unknown>[] {
+  const { rows, blank, badQuoteLine } = readCsv(csv, detectDelimiter(csv) ?? ",");
+  if (badQuoteLine !== null) {
+    throw inputRefusal(`'data' must be CSV with every quoted field closed: the quote opened on line ${badQuoteLine} is not.`, "data", "Send 'data' with every quoted field closed, and a quote inside a field written as two quotes.");
   }
-  result.push(current.trim());
-  return result;
+  const lines = rows.filter((_, i) => !blank[i]).map((r) => r.map((v) => v.trim()));
+  if (lines.length < 2) throw new Error("CSV must have at least a header row and one data row.");
+
+  const headers = lines[0]!;
+  return lines.slice(1).map((values) => Object.fromEntries(headers.map((h, i) => [h, values[i] ?? ""])));
 }

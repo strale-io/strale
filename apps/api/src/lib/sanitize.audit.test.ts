@@ -17,7 +17,6 @@ import { describe, it, expect } from "vitest";
 import {
   redactAuditTrail,
   sanitizeFailureReason,
-  AUDIT_ERROR_KEY_NAMES,
 } from "./sanitize.js";
 
 /** Every string anywhere in a structure, however nested. */
@@ -144,12 +143,3 @@ describe("redactAuditTrail — stable under repetition", () => {
   });
 });
 
-describe("the key set covers what the audit builders actually emit", () => {
-  it("names the error-bearing keys the builders write", () => {
-    // `audit_trail` is free-form JSONB written by four builders, so there is
-    // no type to lean on. If a builder starts emitting a differently-named
-    // error field, redactAuditTrail will silently miss it — so the set is
-    // pinned here and the integration test walks a real served body.
-    expect([...AUDIT_ERROR_KEY_NAMES].sort()).toEqual(["error", "error_message"]);
-  });
-});

@@ -1,0 +1,3784 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "fd2a505e1e66f14bfec1e28fb79ddcd1b12c1f9c"
+  },
+  "at": "2026-12-24T09:30:04.143Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-f.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 61,
+    "numPassedTestSuites": 61,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 304,
+    "numPassedTests": 304,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798104576158,
+    "success": true
+  },
+  "topic": "field-reliability",
+  "raw": {
+    "numTotalTestSuites": 61,
+    "numPassedTestSuites": 61,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 304,
+    "numPassedTests": 304,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798104576158,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns french-company-data, 51 directors",
+            "status": "passed",
+            "title": "french-company-data, 51 directors",
+            "duration": 13.629957999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns french-company-data, no directors",
+            "status": "passed",
+            "title": "french-company-data, no directors",
+            "duration": 7.767628999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns uk-company-data, one officer",
+            "status": "passed",
+            "title": "uk-company-data, one officer",
+            "duration": 3.4440440000000763,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns uk-company-data, no officers",
+            "status": "passed",
+            "title": "uk-company-data, no officers",
+            "duration": 8.057182000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns norwegian-company-data, a numbered company",
+            "status": "passed",
+            "title": "norwegian-company-data, a numbered company",
+            "duration": 2.8963079999998627,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns norwegian-company-data, no number in the record",
+            "status": "passed",
+            "title": "norwegian-company-data, no number in the record",
+            "duration": 4.185394999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns polish-company-data, a tax number",
+            "status": "passed",
+            "title": "polish-company-data, a tax number",
+            "duration": 9.148242999999866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns polish-company-data, no tax number",
+            "status": "passed",
+            "title": "polish-company-data, no tax number",
+            "duration": 1.6585019999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns cookie-scan, an analysed page",
+            "status": "passed",
+            "title": "cookie-scan, an analysed page",
+            "duration": 7.641450999999961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns cookie-scan, a page the analysis failed on",
+            "status": "passed",
+            "title": "cookie-scan, a page the analysis failed on",
+            "duration": 1.8469339999999193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns github-repo-analyze, a listed team",
+            "status": "passed",
+            "title": "github-repo-analyze, a listed team",
+            "duration": 11.146979999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns github-repo-analyze, contributors GitHub does not list",
+            "status": "passed",
+            "title": "github-repo-analyze, contributors GitHub does not list",
+            "duration": 16.757832000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns a field that was null in one of the answers is not promised in every answer",
+            "status": "passed",
+            "title": "a field that was null in one of the answers is not promised in every answer",
+            "duration": 9.867739000000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798104578212,
+        "endTime": 1798104578309.8677,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/output-field-reliability.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "recorded live registry status regressions"
+            ],
+            "fullName": "recorded live registry status regressions Norway no-deleted → 994387057 deleted",
+            "status": "passed",
+            "title": "Norway no-deleted → 994387057 deleted",
+            "duration": 14.036292000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded live registry status regressions"
+            ],
+            "fullName": "recorded live registry status regressions Norway no-active → 923609016 active",
+            "status": "passed",
+            "title": "Norway no-active → 923609016 active",
+            "duration": 1.5274070000000393,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded live registry status regressions"
+            ],
+            "fullName": "recorded live registry status regressions Norway bankruptcy check no-deleted preserves deletion",
+            "status": "passed",
+            "title": "Norway bankruptcy check no-deleted preserves deletion",
+            "duration": 1.9993300000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded live registry status regressions"
+            ],
+            "fullName": "recorded live registry status regressions Norway bankruptcy check no-active preserves deletion",
+            "status": "passed",
+            "title": "Norway bankruptcy check no-active preserves deletion",
+            "duration": 4.432023999999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded live registry status regressions"
+            ],
+            "fullName": "recorded live registry status regressions Poland pl-deleted",
+            "status": "passed",
+            "title": "Poland pl-deleted",
+            "duration": 2.116309999999885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded live registry status regressions"
+            ],
+            "fullName": "recorded live registry status regressions Poland pl-active",
+            "status": "passed",
+            "title": "Poland pl-active",
+            "duration": 0.6287220000001525,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded live registry status regressions"
+            ],
+            "fullName": "recorded live registry status regressions Poland pl-orlen",
+            "status": "passed",
+            "title": "Poland pl-orlen",
+            "duration": 4.361864000000196,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded live registry status regressions"
+            ],
+            "fullName": "recorded live registry status regressions Czechia cz-liquidation",
+            "status": "passed",
+            "title": "Czechia cz-liquidation",
+            "duration": 1.8202659999999469,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded live registry status regressions"
+            ],
+            "fullName": "recorded live registry status regressions Czechia cz-01819062",
+            "status": "passed",
+            "title": "Czechia cz-01819062",
+            "duration": 1.0351309999998648,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded live registry status regressions"
+            ],
+            "fullName": "recorded live registry status regressions Czechia cz-active",
+            "status": "passed",
+            "title": "Czechia cz-active",
+            "duration": 0.9369219999998677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded live registry status regressions"
+            ],
+            "fullName": "recorded live registry status regressions Finland fi-association",
+            "status": "passed",
+            "title": "Finland fi-association",
+            "duration": 1.3416919999999664,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded live registry status regressions"
+            ],
+            "fullName": "recorded live registry status regressions Finland fi-active",
+            "status": "passed",
+            "title": "Finland fi-active",
+            "duration": 0.4112079999999878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Norway {\"konkurs\":true}",
+            "status": "passed",
+            "title": "Norway {\"konkurs\":true}",
+            "duration": 0.4376809999998841,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Norway {\"underAvvikling\":true}",
+            "status": "passed",
+            "title": "Norway {\"underAvvikling\":true}",
+            "duration": 0.24481700000001183,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Norway {\"underTvangsavviklingEllerTvangsopplosning\":true}",
+            "status": "passed",
+            "title": "Norway {\"underTvangsavviklingEllerTvangsopplosning\":true}",
+            "duration": 0.2976859999998851,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Norway {\"slettedato\":\"2026-10-15\",\"konkurs\":true}",
+            "status": "passed",
+            "title": "Norway {\"slettedato\":\"2026-10-15\",\"konkurs\":true}",
+            "duration": 0.3277530000000297,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Norway {\"respons_klasse\":\"SlettetEnhet\"}",
+            "status": "passed",
+            "title": "Norway {\"respons_klasse\":\"SlettetEnhet\"}",
+            "duration": 0.3512229999998908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Finland situation {\"type\":\"KONK\"}",
+            "status": "passed",
+            "title": "Finland situation {\"type\":\"KONK\"}",
+            "duration": 0.3685299999999643,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Finland situation {\"type\":\"SELTILA\"}",
+            "status": "passed",
+            "title": "Finland situation {\"type\":\"SELTILA\"}",
+            "duration": 0.32435400000008485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Finland situation {\"type\":\"SANE\"}",
+            "status": "passed",
+            "title": "Finland situation {\"type\":\"SANE\"}",
+            "duration": 0.3685199999999895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Finland situation {\"type\":\"KONK\",\"endDate\":\"2020-01-01\"}",
+            "status": "passed",
+            "title": "Finland situation {\"type\":\"KONK\",\"endDate\":\"2020-01-01\"}",
+            "duration": 0.22669300000006842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Finland lifecycle {\"status\":\"5\"}",
+            "status": "passed",
+            "title": "Finland lifecycle {\"status\":\"5\"}",
+            "duration": 0.3194260000000213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Finland lifecycle {\"endDate\":\"2020-01-01\"}",
+            "status": "passed",
+            "title": "Finland lifecycle {\"endDate\":\"2020-01-01\"}",
+            "duration": 0.2077320000000782,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Finland lifecycle {\"status\":\"1\"}",
+            "status": "passed",
+            "title": "Finland lifecycle {\"status\":\"1\"}",
+            "duration": 0.33257099999991624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Finland lifecycle {\"status\":\"9\"}",
+            "status": "passed",
+            "title": "Finland lifecycle {\"status\":\"9\"}",
+            "duration": 0.25511699999992743,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Czechia ignores historical liquidators and name suffixes",
+            "status": "passed",
+            "title": "Czechia ignores historical liquidators and name suffixes",
+            "duration": 0.5799859999999626,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Czechia does not claim active when VR status evidence is unavailable",
+            "status": "passed",
+            "title": "Czechia does not claim active when VR status evidence is unavailable",
+            "duration": 0.6044939999999315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Czech insolvency source AKTIVNI",
+            "status": "passed",
+            "title": "Czech insolvency source AKTIVNI",
+            "duration": 0.53096400000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status precedence and missing signals (synthetic variants)"
+            ],
+            "fullName": "status precedence and missing signals (synthetic variants) Czech insolvency source ZANIKLY",
+            "status": "passed",
+            "title": "Czech insolvency source ZANIKLY",
+            "duration": 0.42146299999990333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GEMI status strings — synthetic only; no GEMI credential available"
+            ],
+            "fullName": "GEMI status strings — synthetic only; no GEMI credential available Ενεργή → active",
+            "status": "passed",
+            "title": "Ενεργή → active",
+            "duration": 1.2094190000000253,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GEMI status strings — synthetic only; no GEMI credential available"
+            ],
+            "fullName": "GEMI status strings — synthetic only; no GEMI credential available ΕΝΕΡΓΗ → active",
+            "status": "passed",
+            "title": "ΕΝΕΡΓΗ → active",
+            "duration": 0.4054689999998118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GEMI status strings — synthetic only; no GEMI credential available"
+            ],
+            "fullName": "GEMI status strings — synthetic only; no GEMI credential available Ενεργός → active",
+            "status": "passed",
+            "title": "Ενεργός → active",
+            "duration": 0.4607809999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GEMI status strings — synthetic only; no GEMI credential available"
+            ],
+            "fullName": "GEMI status strings — synthetic only; no GEMI credential available Ανενεργή → inactive",
+            "status": "passed",
+            "title": "Ανενεργή → inactive",
+            "duration": 0.5488350000000537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GEMI status strings — synthetic only; no GEMI credential available"
+            ],
+            "fullName": "GEMI status strings — synthetic only; no GEMI credential available Διαγραφή → dissolved",
+            "status": "passed",
+            "title": "Διαγραφή → dissolved",
+            "duration": 0.9614910000000236,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GEMI status strings — synthetic only; no GEMI credential available"
+            ],
+            "fullName": "GEMI status strings — synthetic only; no GEMI credential available Λύση → dissolved",
+            "status": "passed",
+            "title": "Λύση → dissolved",
+            "duration": 1.4831709999998566,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GEMI status strings — synthetic only; no GEMI credential available"
+            ],
+            "fullName": "GEMI status strings — synthetic only; no GEMI credential available Πτώχευση → bankrupt",
+            "status": "passed",
+            "title": "Πτώχευση → bankrupt",
+            "duration": 0.6764919999998256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GEMI status strings — synthetic only; no GEMI credential available"
+            ],
+            "fullName": "GEMI status strings — synthetic only; no GEMI credential available Εκκαθάριση → liquidation",
+            "status": "passed",
+            "title": "Εκκαθάριση → liquidation",
+            "duration": 0.31641400000012254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GEMI status strings — synthetic only; no GEMI credential available"
+            ],
+            "fullName": "GEMI status strings — synthetic only; no GEMI credential available Λύση και εκκαθάριση → liquidation",
+            "status": "passed",
+            "title": "Λύση και εκκαθάριση → liquidation",
+            "duration": 0.4152050000000145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GEMI status strings — synthetic only; no GEMI credential available"
+            ],
+            "fullName": "GEMI status strings — synthetic only; no GEMI credential available Άγνωστη κατάσταση → Άγνωστη κατάσταση",
+            "status": "passed",
+            "title": "Άγνωστη κατάσταση → Άγνωστη κατάσταση",
+            "duration": 0.4304749999998876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GEMI status strings — synthetic only; no GEMI credential available"
+            ],
+            "fullName": "GEMI status strings — synthetic only; no GEMI credential available  → unknown",
+            "status": "passed",
+            "title": " → unknown",
+            "duration": 0.28995199999985743,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798104579287,
+        "endTime": 1798104579335.4304,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/registry-status.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "cookie-scan failure: the cookie request that fails throws (row 9)"
+            ],
+            "fullName": "cookie-scan failure: the cookie request that fails throws (row 9) throws, unbilled and retryable, when the site's response is HTTP 503",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when the site's response is HTTP 503",
+            "duration": 8.654473999999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan failure: the cookie request that fails throws (row 9)"
+            ],
+            "fullName": "cookie-scan failure: the cookie request that fails throws (row 9) throws, unbilled and retryable, when the site's response is a network error",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when the site's response is a network error",
+            "duration": 1.358060999999907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan failure: the cookie request that fails throws (row 9)"
+            ],
+            "fullName": "cookie-scan failure: the cookie request that fails throws (row 9) throws, unbilled and retryable, when the site's response is a timeout",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when the site's response is a timeout",
+            "duration": 0.8595589999999902,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan failure: an unusable page analysis is null, not 'no banner' (row 9)"
+            ],
+            "fullName": "cookie-scan failure: an unusable page analysis is null, not 'no banner' (row 9) a model decline keeps the cookies, nulls the analysis and names it",
+            "status": "passed",
+            "title": "a model decline keeps the cookies, nulls the analysis and names it",
+            "duration": 3.4882350000000315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan failure: an unusable page analysis is null, not 'no banner' (row 9)"
+            ],
+            "fullName": "cookie-scan failure: an unusable page analysis is null, not 'no banner' (row 9) a reply that is not JSON keeps the cookies, nulls the analysis and names it",
+            "status": "passed",
+            "title": "a reply that is not JSON keeps the cookies, nulls the analysis and names it",
+            "duration": 1.2713670000000548,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan failure: an unusable page analysis is null, not 'no banner' (row 9)"
+            ],
+            "fullName": "cookie-scan failure: an unusable page analysis is null, not 'no banner' (row 9) a reply of the wrong shape keeps the cookies, nulls the analysis and names it",
+            "status": "passed",
+            "title": "a reply of the wrong shape keeps the cookies, nulls the analysis and names it",
+            "duration": 1.5382779999999912,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan negative: a site that sets no cookies keeps its exact output"
+            ],
+            "fullName": "cookie-scan negative: a site that sets no cookies keeps its exact output answers an empty inventory, billed",
+            "status": "passed",
+            "title": "answers an empty inventory, billed",
+            "duration": 0.9002949999999146,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan negative: a site that sets no cookies keeps its exact output"
+            ],
+            "fullName": "cookie-scan negative: a site that sets no cookies keeps its exact output still reports tracking cookies without a banner the analysis looked for",
+            "status": "passed",
+            "title": "still reports tracking cookies without a banner the analysis looked for",
+            "duration": 4.807099999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan passthrough: Strale's own Browserless state is not wrapped"
+            ],
+            "fullName": "cookie-scan passthrough: Strale's own Browserless state is not wrapped rethrows VendorUnavailableError unchanged",
+            "status": "passed",
+            "title": "rethrows VendorUnavailableError unchanged",
+            "duration": 1.3601209999999355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when UPCitemdb fails with HTTP 503 after OFF has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when UPCitemdb fails with HTTP 503 after OFF has none",
+            "duration": 3.4716399999999794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when UPCitemdb fails with HTTP 429 after OFF has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when UPCitemdb fails with HTTP 429 after OFF has none",
+            "duration": 0.7059469999999237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when UPCitemdb fails with a network error after OFF has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when UPCitemdb fails with a network error after OFF has none",
+            "duration": 0.4584479999998621,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when UPCitemdb fails with a timeout after OFF has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when UPCitemdb fails with a timeout after OFF has none",
+            "duration": 0.7039979999999559,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when Open Food Facts fails with HTTP 503 and UPCitemdb has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when Open Food Facts fails with HTTP 503 and UPCitemdb has none",
+            "duration": 0.6527320000000145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when Open Food Facts fails with HTTP 429 and UPCitemdb has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when Open Food Facts fails with HTTP 429 and UPCitemdb has none",
+            "duration": 0.42679099999986647,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when Open Food Facts fails with a network error and UPCitemdb has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when Open Food Facts fails with a network error and UPCitemdb has none",
+            "duration": 0.5559480000001713,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, unbilled and retryable, when Open Food Facts fails with a timeout and UPCitemdb has none",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when Open Food Facts fails with a timeout and UPCitemdb has none",
+            "duration": 0.40627600000016173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) names both databases when neither answers",
+            "status": "passed",
+            "title": "names both databases when neither answers",
+            "duration": 0.684983000000102,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup failure: a database that does not answer is never 'not found' (row 15)"
+            ],
+            "fullName": "barcode-lookup failure: a database that does not answer is never 'not found' (row 15) throws, not retryable, on a 200 reply that carries no product status",
+            "status": "passed",
+            "title": "throws, not retryable, on a 200 reply that carries no product status",
+            "duration": 0.8323439999999209,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup negative: both databases saying 'none' keeps the exact output"
+            ],
+            "fullName": "barcode-lookup negative: both databases saying 'none' keeps the exact output an unknown product answers found:false, billed",
+            "status": "passed",
+            "title": "an unknown product answers found:false, billed",
+            "duration": 0.6452520000002551,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup negative: both databases saying 'none' keeps the exact output"
+            ],
+            "fullName": "barcode-lookup negative: both databases saying 'none' keeps the exact output a code UPCitemdb rejects as INVALID_UPC answers found:false, billed",
+            "status": "passed",
+            "title": "a code UPCitemdb rejects as INVALID_UPC answers found:false, billed",
+            "duration": 0.5473280000001068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "barcode-lookup negative: both databases saying 'none' keeps the exact output"
+            ],
+            "fullName": "barcode-lookup negative: both databases saying 'none' keeps the exact output answers from UPCitemdb when Open Food Facts is down",
+            "status": "passed",
+            "title": "answers from UPCitemdb when Open Food Facts is down",
+            "duration": 0.7118550000000141,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' Serper HTTP 503 throws, unbilled and retryable",
+            "status": "passed",
+            "title": "Serper HTTP 503 throws, unbilled and retryable",
+            "duration": 1.0442699999998695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' Serper HTTP 429 throws, unbilled and retryable",
+            "status": "passed",
+            "title": "Serper HTTP 429 throws, unbilled and retryable",
+            "duration": 0.5356940000001487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' Serper a network error throws, unbilled and retryable",
+            "status": "passed",
+            "title": "Serper a network error throws, unbilled and retryable",
+            "duration": 0.3734180000001288,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' Serper a timeout throws, unbilled and retryable",
+            "status": "passed",
+            "title": "Serper a timeout throws, unbilled and retryable",
+            "duration": 0.332300000000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' an unset SERPER_API_KEY throws, unbilled, and classifies dependency_missing by the key's name",
+            "status": "passed",
+            "title": "an unset SERPER_API_KEY throws, unbilled, and classifies dependency_missing by the key's name",
+            "duration": 0.5646600000000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' a reply with no result list throws, not retryable",
+            "status": "passed",
+            "title": "a reply with no result list throws, not retryable",
+            "duration": 15.72575199999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' Strale's own VendorUnavailableError is rethrown unchanged",
+            "status": "passed",
+            "title": "Strale's own VendorUnavailableError is rethrown unchanged",
+            "duration": 4.5870780000000195,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' Strale's own PaidCallBlockedError is rethrown unchanged",
+            "status": "passed",
+            "title": "Strale's own PaidCallBlockedError is rethrown unchanged",
+            "duration": 0.29776799999990544,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' answers from Serper alone, with no Common Crawl request and no unavailable_sources",
+            "status": "passed",
+            "title": "answers from Serper alone, with no Common Crawl request and no unavailable_sources",
+            "duration": 1.807865999999649,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks'"
+            ],
+            "fullName": "tail2: backlink-check asks Serper only, and a Serper that did not answer is never 'no backlinks' Serper finding nothing is the real negative, billed with its exact output",
+            "status": "passed",
+            "title": "Serper finding nothing is the real negative, billed with its exact output",
+            "duration": 0.671085999999832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check normalises the domain before dropping its own hosts"
+            ],
+            "fullName": "tail2: backlink-check normalises the domain before dropping its own hosts google.com. drops google.com's own hosts and keeps look-alikes",
+            "status": "passed",
+            "title": "google.com. drops google.com's own hosts and keeps look-alikes",
+            "duration": 0.8936709999998129,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check normalises the domain before dropping its own hosts"
+            ],
+            "fullName": "tail2: backlink-check normalises the domain before dropping its own hosts Google.COM:443 drops google.com's own hosts and keeps look-alikes",
+            "status": "passed",
+            "title": "Google.COM:443 drops google.com's own hosts and keeps look-alikes",
+            "duration": 0.5143209999996543,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check normalises the domain before dropping its own hosts"
+            ],
+            "fullName": "tail2: backlink-check normalises the domain before dropping its own hosts https://Google.com:8443/path drops google.com's own hosts and keeps look-alikes",
+            "status": "passed",
+            "title": "https://Google.com:8443/path drops google.com's own hosts and keeps look-alikes",
+            "duration": 0.5940719999998691,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check normalises the domain before dropping its own hosts"
+            ],
+            "fullName": "tail2: backlink-check normalises the domain before dropping its own hosts GOOGLE.COM drops google.com's own hosts and keeps look-alikes",
+            "status": "passed",
+            "title": "GOOGLE.COM drops google.com's own hosts and keeps look-alikes",
+            "duration": 0.3873900000003232,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: backlink-check normalises the domain before dropping its own hosts"
+            ],
+            "fullName": "tail2: backlink-check normalises the domain before dropping its own hosts an internationalised domain is compared in its ASCII form",
+            "status": "passed",
+            "title": "an internationalised domain is compared in its ASCII form",
+            "duration": 0.7433520000004137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze failure: GitHub that does not answer fails the call (row 21)"
+            ],
+            "fullName": "github-repo-analyze failure: GitHub that does not answer fails the call (row 21) throws, unbilled and retryable, when the commit list is rate limited",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when the commit list is rate limited",
+            "duration": 1.8320510000003196,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze failure: GitHub that does not answer fails the call (row 21)"
+            ],
+            "fullName": "github-repo-analyze failure: GitHub that does not answer fails the call (row 21) throws, unbilled and retryable, when the README host answers 429",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when the README host answers 429",
+            "duration": 0.8385490000000573,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze failure: GitHub that does not answer fails the call (row 21)"
+            ],
+            "fullName": "github-repo-analyze failure: GitHub that does not answer fails the call (row 21) throws, unbilled and retryable, when the repo record answers 503",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when the repo record answers 503",
+            "duration": 0.6100639999999657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze failure: GitHub that does not answer fails the call (row 21)"
+            ],
+            "fullName": "github-repo-analyze failure: GitHub that does not answer fails the call (row 21) throws, unbilled and retryable, when the language breakdown times out",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when the language breakdown times out",
+            "duration": 0.611149999999725,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze failure: GitHub that does not answer fails the call (row 21)"
+            ],
+            "fullName": "github-repo-analyze failure: GitHub that does not answer fails the call (row 21) throws, unbilled and retryable, when package.json hits a network error",
+            "status": "passed",
+            "title": "throws, unbilled and retryable, when package.json hits a network error",
+            "duration": 0.5695120000000315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze failure: GitHub that does not answer fails the call (row 21)"
+            ],
+            "fullName": "github-repo-analyze failure: GitHub that does not answer fails the call (row 21) throws, not retryable, when GitHub refuses the repository (HTTP 451)",
+            "status": "passed",
+            "title": "throws, not retryable, when GitHub refuses the repository (HTTP 451)",
+            "duration": 0.5527759999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze failure: GitHub that does not answer fails the call (row 21)"
+            ],
+            "fullName": "github-repo-analyze failure: GitHub that does not answer fails the call (row 21) a contributor list GitHub will not produce is null and named, not 'no contributors'",
+            "status": "passed",
+            "title": "a contributor list GitHub will not produce is null and named, not 'no contributors'",
+            "duration": 1.0059229999997115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze negative: what GitHub says is absent keeps its output"
+            ],
+            "fullName": "github-repo-analyze negative: what GitHub says is absent keeps its output uses GitHub's preferred README endpoint with the raw media type",
+            "status": "passed",
+            "title": "uses GitHub's preferred README endpoint with the raw media type",
+            "duration": 3.4961249999996653,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze negative: what GitHub says is absent keeps its output"
+            ],
+            "fullName": "github-repo-analyze negative: what GitHub says is absent keeps its output never sends a configured GitHub token to caller-selected repositories",
+            "status": "passed",
+            "title": "never sends a configured GitHub token to caller-selected repositories",
+            "duration": 1.0535839999997734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze negative: what GitHub says is absent keeps its output"
+            ],
+            "fullName": "github-repo-analyze negative: what GitHub says is absent keeps its output a repository without a README, package.json or requirements.txt is analysed as such, billed",
+            "status": "passed",
+            "title": "a repository without a README, package.json or requirements.txt is analysed as such, billed",
+            "duration": 1.0799379999998564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze negative: what GitHub says is absent keeps its output"
+            ],
+            "fullName": "github-repo-analyze negative: what GitHub says is absent keeps its output an empty repository (commits 409, contributors 204) has no commits and no contributors",
+            "status": "passed",
+            "title": "an empty repository (commits 409, contributors 204) has no commits and no contributors",
+            "duration": 0.8757930000001579,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "github-repo-analyze negative: what GitHub says is absent keeps its output"
+            ],
+            "fullName": "github-repo-analyze negative: what GitHub says is absent keeps its output a repository GitHub does not show stays 'could not access'",
+            "status": "passed",
+            "title": "a repository GitHub does not show stays 'could not access'",
+            "duration": 0.6836100000000442,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23)"
+            ],
+            "fullName": "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23) robots.txt HTTP 503 nulls the two checks, names robots.txt and leaves them out of the score",
+            "status": "passed",
+            "title": "robots.txt HTTP 503 nulls the two checks, names robots.txt and leaves them out of the score",
+            "duration": 2.6375789999997323,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23)"
+            ],
+            "fullName": "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23) robots.txt HTTP 429 nulls the two checks, names robots.txt and leaves them out of the score",
+            "status": "passed",
+            "title": "robots.txt HTTP 429 nulls the two checks, names robots.txt and leaves them out of the score",
+            "duration": 1.5551359999999477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23)"
+            ],
+            "fullName": "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23) robots.txt a network error nulls the two checks, names robots.txt and leaves them out of the score",
+            "status": "passed",
+            "title": "robots.txt a network error nulls the two checks, names robots.txt and leaves them out of the score",
+            "duration": 0.6055010000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23)"
+            ],
+            "fullName": "seo-audit failure: an unreadable robots.txt is not 'No robots.txt' (row 23) robots.txt a timeout nulls the two checks, names robots.txt and leaves them out of the score",
+            "status": "passed",
+            "title": "robots.txt a timeout nulls the two checks, names robots.txt and leaves them out of the score",
+            "duration": 1.0564979999999196,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit negative: a site without robots.txt keeps its exact output"
+            ],
+            "fullName": "seo-audit negative: a site without robots.txt keeps its exact output robots.txt HTTP 404 is 'No robots.txt', billed",
+            "status": "passed",
+            "title": "robots.txt HTTP 404 is 'No robots.txt', billed",
+            "duration": 0.8602449999998498,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit negative: a site without robots.txt keeps its exact output"
+            ],
+            "fullName": "seo-audit negative: a site without robots.txt keeps its exact output robots.txt HTTP 403 is 'No robots.txt', billed",
+            "status": "passed",
+            "title": "robots.txt HTTP 403 is 'No robots.txt', billed",
+            "duration": 0.6261929999996028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit negative: a site without robots.txt keeps its exact output"
+            ],
+            "fullName": "seo-audit negative: a site without robots.txt keeps its exact output robots.txt HTTP 410 is 'No robots.txt', billed",
+            "status": "passed",
+            "title": "robots.txt HTTP 410 is 'No robots.txt', billed",
+            "duration": 0.5503189999999449,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit negative: a site without robots.txt keeps its exact output"
+            ],
+            "fullName": "seo-audit negative: a site without robots.txt keeps its exact output a robots.txt with a sitemap scores both",
+            "status": "passed",
+            "title": "a robots.txt with a sitemap scores both",
+            "duration": 9.100151000000096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) DNS ESERVFAIL throws, unbilled and retryable",
+            "status": "passed",
+            "title": "DNS ESERVFAIL throws, unbilled and retryable",
+            "duration": 0.8790579999999864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) DNS ETIMEOUT throws, unbilled and retryable",
+            "status": "passed",
+            "title": "DNS ETIMEOUT throws, unbilled and retryable",
+            "duration": 0.41013699999984965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) DNS ECONNREFUSED throws, unbilled and retryable",
+            "status": "passed",
+            "title": "DNS ECONNREFUSED throws, unbilled and retryable",
+            "duration": 0.2338009999998576,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) a name with no A record (ENODATA) is registered, so taken, not available",
+            "status": "passed",
+            "title": "a name with no A record (ENODATA) is registered, so taken, not available",
+            "duration": 0.8414440000001377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) a handle check that fails with HTTP 503 is null and named, neither available nor taken",
+            "status": "passed",
+            "title": "a handle check that fails with HTTP 503 is null and named, neither available nor taken",
+            "duration": 1.0530570000000807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) a handle check that fails with HTTP 429 is null and named, neither available nor taken",
+            "status": "passed",
+            "title": "a handle check that fails with HTTP 429 is null and named, neither available nor taken",
+            "duration": 0.6018439999998009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) a handle check that fails with a network error is null and named, neither available nor taken",
+            "status": "passed",
+            "title": "a handle check that fails with a network error is null and named, neither available nor taken",
+            "duration": 0.4921569999996791,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) a handle check that fails with a timeout is null and named, neither available nor taken",
+            "status": "passed",
+            "title": "a handle check that fails with a timeout is null and named, neither available nor taken",
+            "duration": 1.1033769999999095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24)"
+            ],
+            "fullName": "startup-domain-check failure: a resolver that does not answer is never 'available' (row 24) the unchecked X handle is not listed as taken",
+            "status": "passed",
+            "title": "the unchecked X handle is not listed as taken",
+            "duration": 0.5698780000002444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check negative: answers that were given keep their output"
+            ],
+            "fullName": "startup-domain-check negative: answers that were given keep their output NXDOMAIN plus RDAP not_found and 404 on every platform is all available, billed",
+            "status": "passed",
+            "title": "NXDOMAIN plus RDAP not_found and 404 on every platform is all available, billed",
+            "duration": 0.47395200000028126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check negative: answers that were given keep their output"
+            ],
+            "fullName": "startup-domain-check negative: answers that were given keep their output a resolving domain and a 200 handle are taken",
+            "status": "passed",
+            "title": "a resolving domain and a 200 handle are taken",
+            "duration": 0.6257190000001174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check negative: answers that were given keep their output"
+            ],
+            "fullName": "startup-domain-check negative: answers that were given keep their output NXDOMAIN plus RDAP found is taken without a website probe",
+            "status": "passed",
+            "title": "NXDOMAIN plus RDAP found is taken without a website probe",
+            "duration": 0.6904429999999593,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check negative: answers that were given keep their output"
+            ],
+            "fullName": "startup-domain-check negative: answers that were given keep their output NXDOMAIN plus an RDAP failure is unchecked and names RDAP",
+            "status": "passed",
+            "title": "NXDOMAIN plus an RDAP failure is unchecked and names RDAP",
+            "duration": 0.5544130000002951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check negative: answers that were given keep their output"
+            ],
+            "fullName": "startup-domain-check negative: answers that were given keep their output NXDOMAIN with no RDAP base is unchecked and names RDAP",
+            "status": "passed",
+            "title": "NXDOMAIN with no RDAP base is unchecked and names RDAP",
+            "duration": 0.5410219999998844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: github-repo-analyze 403s classify as transient, not auth_expired"
+            ],
+            "fullName": "review fix: github-repo-analyze 403s classify as transient, not auth_expired a rate-limited 403 is retryable and transient for the breaker",
+            "status": "passed",
+            "title": "a rate-limited 403 is retryable and transient for the breaker",
+            "duration": 0.5987500000001091,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: github-repo-analyze 403s classify as transient, not auth_expired"
+            ],
+            "fullName": "review fix: github-repo-analyze 403s classify as transient, not auth_expired a 403 on the repository record that is not a rate limit is retryable and transient",
+            "status": "passed",
+            "title": "a 403 on the repository record that is not a rate limit is retryable and transient",
+            "duration": 0.7221339999996417,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: github-repo-analyze 403s classify as transient, not auth_expired"
+            ],
+            "fullName": "review fix: github-repo-analyze 403s classify as transient, not auth_expired a contributors 403 whose body does not say 'too large' throws, retryable and transient",
+            "status": "passed",
+            "title": "a contributors 403 whose body does not say 'too large' throws, retryable and transient",
+            "duration": 1.7865900000001602,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: github-repo-analyze 403s classify as transient, not auth_expired"
+            ],
+            "fullName": "review fix: github-repo-analyze 403s classify as transient, not auth_expired GitHub's real 'too large to list contributors' 403 still nulls the contributors",
+            "status": "passed",
+            "title": "GitHub's real 'too large to list contributors' 403 still nulls the contributors",
+            "duration": 0.6920410000002448,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: cookie-scan failures of the caller's own site do not open the breaker"
+            ],
+            "fullName": "review fix: cookie-scan failures of the caller's own site do not open the breaker the site's HTTP 503 stays unbilled and reads as the target's failure",
+            "status": "passed",
+            "title": "the site's HTTP 503 stays unbilled and reads as the target's failure",
+            "duration": 0.45947300000034375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: cookie-scan failures of the caller's own site do not open the breaker"
+            ],
+            "fullName": "review fix: cookie-scan failures of the caller's own site do not open the breaker the site's a network error stays unbilled and reads as the target's failure",
+            "status": "passed",
+            "title": "the site's a network error stays unbilled and reads as the target's failure",
+            "duration": 0.3462859999999637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: cookie-scan failures of the caller's own site do not open the breaker"
+            ],
+            "fullName": "review fix: cookie-scan failures of the caller's own site do not open the breaker the site's a timeout stays unbilled and reads as the target's failure",
+            "status": "passed",
+            "title": "the site's a timeout stays unbilled and reads as the target's failure",
+            "duration": 0.3207820000002357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PR #1018 review S1: cookie-scan failures of the caller's own site do not count against the quality floor"
+            ],
+            "fullName": "PR #1018 review S1: cookie-scan failures of the caller's own site do not count against the quality floor the site's HTTP 503 is filed with fault target and counts_against_capability false",
+            "status": "passed",
+            "title": "the site's HTTP 503 is filed with fault target and counts_against_capability false",
+            "duration": 0.3098670000003949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PR #1018 review S1: cookie-scan failures of the caller's own site do not count against the quality floor"
+            ],
+            "fullName": "PR #1018 review S1: cookie-scan failures of the caller's own site do not count against the quality floor the site's a network error is filed with fault target and counts_against_capability false",
+            "status": "passed",
+            "title": "the site's a network error is filed with fault target and counts_against_capability false",
+            "duration": 0.2572900000000118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PR #1018 review S1: cookie-scan failures of the caller's own site do not count against the quality floor"
+            ],
+            "fullName": "PR #1018 review S1: cookie-scan failures of the caller's own site do not count against the quality floor the site's a timeout is filed with fault target and counts_against_capability false",
+            "status": "passed",
+            "title": "the site's a timeout is filed with fault target and counts_against_capability false",
+            "duration": 0.36166899999989255,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: startup-domain-check keeps the report when one extension's DNS fails"
+            ],
+            "fullName": "review fix: startup-domain-check keeps the report when one extension's DNS fails DNS ESERVFAIL for acme.io only nulls acme.io and names it",
+            "status": "passed",
+            "title": "DNS ESERVFAIL for acme.io only nulls acme.io and names it",
+            "duration": 0.558741999999711,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: startup-domain-check keeps the report when one extension's DNS fails"
+            ],
+            "fullName": "review fix: startup-domain-check keeps the report when one extension's DNS fails DNS ETIMEOUT for acme.io only nulls acme.io and names it",
+            "status": "passed",
+            "title": "DNS ETIMEOUT for acme.io only nulls acme.io and names it",
+            "duration": 0.4210320000001957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: startup-domain-check keeps the report when one extension's DNS fails"
+            ],
+            "fullName": "review fix: startup-domain-check keeps the report when one extension's DNS fails a failed .com lookup is never the best available domain",
+            "status": "passed",
+            "title": "a failed .com lookup is never the best available domain",
+            "duration": 0.30846900000005917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: seo-audit treats any non-refusal robots.txt error as unavailable"
+            ],
+            "fullName": "review fix: seo-audit treats any non-refusal robots.txt error as unavailable robots.txt too many redirects nulls the two checks and names robots.txt",
+            "status": "passed",
+            "title": "robots.txt too many redirects nulls the two checks and names robots.txt",
+            "duration": 0.628385999999864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: seo-audit treats any non-refusal robots.txt error as unavailable"
+            ],
+            "fullName": "review fix: seo-audit treats any non-refusal robots.txt error as unavailable robots.txt a redirect to a restricted address nulls the two checks and names robots.txt",
+            "status": "passed",
+            "title": "robots.txt a redirect to a restricted address nulls the two checks and names robots.txt",
+            "duration": 0.3499610000003486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: seo-audit treats any non-refusal robots.txt error as unavailable"
+            ],
+            "fullName": "review fix: seo-audit treats any non-refusal robots.txt error as unavailable a refusal on the page URL itself still refuses",
+            "status": "passed",
+            "title": "a refusal on the page URL itself still refuses",
+            "duration": 0.21000400000002628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: a retryable combined failure never quotes another leg's 401/403"
+            ],
+            "fullName": "review fix: a retryable combined failure never quotes another leg's 401/403 barcode-lookup: Open Food Facts 503 and UPCitemdb 403 is retryable for the breaker too",
+            "status": "passed",
+            "title": "barcode-lookup: Open Food Facts 503 and UPCitemdb 403 is retryable for the breaker too",
+            "duration": 0.3748279999999795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: cookie-scan reads an unstated consent banner as unknown"
+            ],
+            "fullName": "review fix: cookie-scan reads an unstated consent banner as unknown a missing consent_banner_detected is null and adds no 'no banner' issue",
+            "status": "passed",
+            "title": "a missing consent_banner_detected is null and adds no 'no banner' issue",
+            "duration": 0.7251259999998183,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review fix: cookie-scan reads an unstated consent banner as unknown"
+            ],
+            "fullName": "review fix: cookie-scan reads an unstated consent banner as unknown a consent_banner_detected of the string \"true\" reads as true",
+            "status": "passed",
+            "title": "a consent_banner_detected of the string \"true\" reads as true",
+            "duration": 4.474048999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: startup-domain-check keeps the caller's name out of error messages"
+            ],
+            "fullName": "tail: startup-domain-check keeps the caller's name out of error messages 'studio403' with every lookup failing (ETIMEOUT) is retryable for the breaker",
+            "status": "passed",
+            "title": "'studio403' with every lookup failing (ETIMEOUT) is retryable for the breaker",
+            "duration": 0.4589730000002419,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: startup-domain-check keeps the caller's name out of error messages"
+            ],
+            "fullName": "tail: startup-domain-check keeps the caller's name out of error messages 'studio403' with every lookup failing (ESERVFAIL) is retryable for the breaker",
+            "status": "passed",
+            "title": "'studio403' with every lookup failing (ESERVFAIL) is retryable for the breaker",
+            "duration": 0.2524109999999382,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: seo-audit robots.txt errors are logged, and our own defects are not hidden"
+            ],
+            "fullName": "tail: seo-audit robots.txt errors are logged, and our own defects are not hidden a fetch transport TypeError (fetch failed) is still unavailable, not a defect",
+            "status": "passed",
+            "title": "a fetch transport TypeError (fetch failed) is still unavailable, not a defect",
+            "duration": 0.33852699999988545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: seo-audit robots.txt errors are logged, and our own defects are not hidden"
+            ],
+            "fullName": "tail: seo-audit robots.txt errors are logged, and our own defects are not hidden a fetch transport TypeError (terminated) is still unavailable, not a defect",
+            "status": "passed",
+            "title": "a fetch transport TypeError (terminated) is still unavailable, not a defect",
+            "duration": 0.20737700000017867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: seo-audit robots.txt errors are logged, and our own defects are not hidden"
+            ],
+            "fullName": "tail: seo-audit robots.txt errors are logged, and our own defects are not hidden logs the error's name and class, never its message or the URL",
+            "status": "passed",
+            "title": "logs the error's name and class, never its message or the URL",
+            "duration": 0.46707999999989624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: cookie-scan reads a redirect loop on the caller's site as the target's failure"
+            ],
+            "fullName": "tail: cookie-scan reads a redirect loop on the caller's site as the target's failure safe-fetch's 'Too many redirects' stays unbilled and breaker-exempt",
+            "status": "passed",
+            "title": "safe-fetch's 'Too many redirects' stays unbilled and breaker-exempt",
+            "duration": 3.696417999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PR #1018 review round 2 nit: cookie-scan does not call an unresolvable host retryable"
+            ],
+            "fullName": "PR #1018 review round 2 nit: cookie-scan does not call an unresolvable host retryable the site's ENOTFOUND stays unbilled, the target's fault, and not retryable",
+            "status": "passed",
+            "title": "the site's ENOTFOUND stays unbilled, the target's fault, and not retryable",
+            "duration": 0.5115169999999125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: github-repo-analyze names a 403 only as what its body says"
+            ],
+            "fullName": "tail: github-repo-analyze names a 403 only as what its body says a 403 on the repository record with no rate-limit or abuse wording reads 'declined the request', retryable",
+            "status": "passed",
+            "title": "a 403 on the repository record with no rate-limit or abuse wording reads 'declined the request', retryable",
+            "duration": 0.8272860000001856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: github-repo-analyze names a 403 only as what its body says"
+            ],
+            "fullName": "tail: github-repo-analyze names a 403 only as what its body says a 403 on the contributor list with no rate-limit or abuse wording reads 'declined the request', retryable",
+            "status": "passed",
+            "title": "a 403 on the contributor list with no rate-limit or abuse wording reads 'declined the request', retryable",
+            "duration": 4.915497000000414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: github-repo-analyze names a 403 only as what its body says"
+            ],
+            "fullName": "tail: github-repo-analyze names a 403 only as what its body says a 403 on the README host with no rate-limit or abuse wording reads 'declined the request', retryable",
+            "status": "passed",
+            "title": "a 403 on the README host with no rate-limit or abuse wording reads 'declined the request', retryable",
+            "duration": 0.6564319999997679,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail: github-repo-analyze names a 403 only as what its body says"
+            ],
+            "fullName": "tail: github-repo-analyze names a 403 only as what its body says a 403 whose body names abuse detection says so",
+            "status": "passed",
+            "title": "a 403 whose body names abuse detection says so",
+            "duration": 3.481162999999924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: seo-audit degrades on a TypeError from the robots.txt fetch itself"
+            ],
+            "fullName": "tail2: seo-audit degrades on a TypeError from the robots.txt fetch itself a robots.txt redirect to an unparseable Location ('http://exa mple.com/') is unavailable, not a throw",
+            "status": "passed",
+            "title": "a robots.txt redirect to an unparseable Location ('http://exa mple.com/') is unavailable, not a throw",
+            "duration": 0.6165369999998802,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: seo-audit degrades on a TypeError from the robots.txt fetch itself"
+            ],
+            "fullName": "tail2: seo-audit degrades on a TypeError from the robots.txt fetch itself any TypeError the fetch call throws is the site's, not ours",
+            "status": "passed",
+            "title": "any TypeError the fetch call throws is the site's, not ours",
+            "duration": 0.29954700000007506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail2: seo-audit degrades on a TypeError from the robots.txt fetch itself"
+            ],
+            "fullName": "tail2: seo-audit degrades on a TypeError from the robots.txt fetch itself a defect while reading the body is still rethrown",
+            "status": "passed",
+            "title": "a defect while reading the body is still rethrown",
+            "duration": 0.35811999999987165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail3: seo-audit separates the site's robots.txt errors from our own defects"
+            ],
+            "fullName": "tail3: seo-audit separates the site's robots.txt errors from our own defects a ReferenceError from the robots.txt fetch is rethrown",
+            "status": "passed",
+            "title": "a ReferenceError from the robots.txt fetch is rethrown",
+            "duration": 0.3071780000000217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail3: seo-audit separates the site's robots.txt errors from our own defects"
+            ],
+            "fullName": "tail3: seo-audit separates the site's robots.txt errors from our own defects a SyntaxError from the robots.txt fetch is rethrown",
+            "status": "passed",
+            "title": "a SyntaxError from the robots.txt fetch is rethrown",
+            "duration": 0.18805199999997058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail3: seo-audit separates the site's robots.txt errors from our own defects"
+            ],
+            "fullName": "tail3: seo-audit separates the site's robots.txt errors from our own defects the malformed-redirect TypeError (ERR_INVALID_URL) from the fetch still degrades",
+            "status": "passed",
+            "title": "the malformed-redirect TypeError (ERR_INVALID_URL) from the fetch still degrades",
+            "duration": 0.24252400000023044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tail3: seo-audit separates the site's robots.txt errors from our own defects"
+            ],
+            "fullName": "tail3: seo-audit separates the site's robots.txt errors from our own defects an ERR_INVALID_URL thrown after the fetch, while reading the body, is rethrown",
+            "status": "passed",
+            "title": "an ERR_INVALID_URL thrown after the fetch, while reading the body, is rethrown",
+            "duration": 6.226852000000235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798104578334,
+        "endTime": 1798104578477.2268,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/web-and-lookup.upstream-failures.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps all Manifest snake_case fields to DB camelCase fields",
+            "status": "passed",
+            "title": "maps all Manifest snake_case fields to DB camelCase fields",
+            "duration": 10.247375999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) seeds search terms on create and never touches them on a backfill",
+            "status": "passed",
+            "title": "seeds search terms on create and never touches them on a backfill",
+            "duration": 1.865903000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) stamps lifecycleState='validating', visible=false, isActive=true on create",
+            "status": "passed",
+            "title": "stamps lifecycleState='validating', visible=false, isActive=true on create",
+            "duration": 0.38629500000001826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) applies default dataClassification='public' when not declared",
+            "status": "passed",
+            "title": "applies default dataClassification='public' when not declared",
+            "duration": 0.22976100000005317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) honors manifest's data_classification when declared",
+            "status": "passed",
+            "title": "honors manifest's data_classification when declared",
+            "duration": 0.2688009999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) applies default maintenance_class when missing",
+            "status": "passed",
+            "title": "applies default maintenance_class when missing",
+            "duration": 0.18917499999997744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: omits fields that are undefined (backfill doesn't clobber with nulls)",
+            "status": "passed",
+            "title": "partial mode: omits fields that are undefined (backfill doesn't clobber with nulls)",
+            "duration": 4.683977000000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: does NOT stamp lifecycleState/visible/isActive",
+            "status": "passed",
+            "title": "partial mode: does NOT stamp lifecycleState/visible/isActive",
+            "duration": 1.140090999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: preserves processes_personal_data=false (not treated as missing)",
+            "status": "passed",
+            "title": "partial mode: preserves processes_personal_data=false (not treated as missing)",
+            "duration": 0.6630650000000173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: omits processes_personal_data when undefined",
+            "status": "passed",
+            "title": "partial mode: omits processes_personal_data when undefined",
+            "duration": 0.3282859999999914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps data_source_type 'computed' → capabilityType 'deterministic'",
+            "status": "passed",
+            "title": "maps data_source_type 'computed' → capabilityType 'deterministic'",
+            "duration": 0.3365360000000237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps data_source_type 'scrape' → capabilityType 'scraping'",
+            "status": "passed",
+            "title": "maps data_source_type 'scrape' → capabilityType 'scraping'",
+            "duration": 6.571956999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps data_source_type 'ai_assisted' → capabilityType 'ai_assisted'",
+            "status": "passed",
+            "title": "maps data_source_type 'ai_assisted' → capabilityType 'ai_assisted'",
+            "duration": 0.1941110000000208,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps cost_class + quota_window + quota_cap + quota_reset_dom to camelCase row",
+            "status": "passed",
+            "title": "maps cost_class + quota_window + quota_cap + quota_reset_dom to camelCase row",
+            "duration": 0.24941000000001168,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) non-partial mode: emits null for missing cost_class fields (inverted default)",
+            "status": "passed",
+            "title": "non-partial mode: emits null for missing cost_class fields (inverted default)",
+            "duration": 0.22760399999998526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: omits cost_class fields when not declared (manifest authority preserved)",
+            "status": "passed",
+            "title": "partial mode: omits cost_class fields when not declared (manifest authority preserved)",
+            "duration": 0.2986060000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: passes through cost_class when declared",
+            "status": "passed",
+            "title": "partial mode: passes through cost_class when declared",
+            "duration": 0.28926899999999023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) dataSourceTypeToCapType falls back to 'stable_api' for unknown values",
+            "status": "passed",
+            "title": "dataSourceTypeToCapType falls back to 'stable_api' for unknown values",
+            "duration": 0.152245999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) passes processes_personal_data=true through to row",
+            "status": "passed",
+            "title": "passes processes_personal_data=true through to row",
+            "duration": 0.11041899999997895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) passes personal_data_categories through",
+            "status": "passed",
+            "title": "passes personal_data_categories through",
+            "duration": 0.15463499999998476,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: ignores FIELD_CATEGORIES when not partial (create mode passes everything)",
+            "status": "passed",
+            "title": "partial mode: ignores FIELD_CATEGORIES when not partial (create mode passes everything)",
+            "duration": 0.10245099999997365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: db-canonical price_cents is STRIPPED (Gate 2 footgun regression)",
+            "status": "passed",
+            "title": "partial mode: db-canonical price_cents is STRIPPED (Gate 2 footgun regression)",
+            "duration": 4.454519000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: manifest-canonical slug/name passes through when DB matches",
+            "status": "passed",
+            "title": "partial mode: manifest-canonical slug/name passes through when DB matches",
+            "duration": 0.18762299999997367,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: manifest-canonical name drift THROWS AuthorityViolationError",
+            "status": "passed",
+            "title": "partial mode: manifest-canonical name drift THROWS AuthorityViolationError",
+            "duration": 1.2943720000000098,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid freshness_category with DB null → kept (fills gap)",
+            "status": "passed",
+            "title": "partial mode: hybrid freshness_category with DB null → kept (fills gap)",
+            "duration": 0.24716799999998784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid freshness_category with DB set → stripped (preserve operator)",
+            "status": "passed",
+            "title": "partial mode: hybrid freshness_category with DB set → stripped (preserve operator)",
+            "duration": 0.16599899999999934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid geography with DB null → kept",
+            "status": "passed",
+            "title": "partial mode: hybrid geography with DB null → kept",
+            "duration": 0.11197099999998272,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid geography with DB set → stripped",
+            "status": "passed",
+            "title": "partial mode: hybrid geography with DB set → stripped",
+            "duration": 0.09117599999996173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: --force-override-authority keeps db fields (operator reset-to-manifest)",
+            "status": "passed",
+            "title": "partial mode: --force-override-authority keeps db fields (operator reset-to-manifest)",
+            "duration": 0.09197899999998072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: --force-override-authority does NOT bypass manifest-canonical drift",
+            "status": "passed",
+            "title": "partial mode: --force-override-authority does NOT bypass manifest-canonical drift",
+            "duration": 0.1731149999999957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode marketplace_eligible: maps snake_case manifest field to camelCase row",
+            "status": "passed",
+            "title": "marketplace_eligible: maps snake_case manifest field to camelCase row",
+            "duration": 0.10683199999999715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode marketplace_eligible: omitted manifest field → undefined in row → DB default true applies",
+            "status": "passed",
+            "title": "marketplace_eligible: omitted manifest field → undefined in row → DB default true applies",
+            "duration": 0.1562420000000202,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid marketplace_eligible with DB set → stripped (operator override preserved)",
+            "status": "passed",
+            "title": "partial mode: hybrid marketplace_eligible with DB set → stripped (operator override preserved)",
+            "duration": 0.12213600000001179,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid marketplace_eligible with DB null → kept (manifest fills the gap)",
+            "status": "passed",
+            "title": "partial mode: hybrid marketplace_eligible with DB null → kept (manifest fills the gap)",
+            "duration": 0.08115000000003647,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798104578575,
+        "endTime": 1798104578612.081,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/capability-manifest.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup",
+            "duration": 1.8711450000000127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect",
+            "status": "passed",
+            "title": "company-id-detect",
+            "duration": 0.30183099999999286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify",
+            "status": "passed",
+            "title": "dangerous-goods-classify",
+            "duration": 0.2893190000000061,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain",
+            "status": "passed",
+            "title": "incoterms-explain",
+            "duration": 0.1515190000000075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup",
+            "status": "passed",
+            "title": "iso-country-lookup",
+            "duration": 0.14385500000000206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse",
+            "status": "passed",
+            "title": "name-parse",
+            "duration": 0.24590699999998833,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract",
+            "status": "passed",
+            "title": "skill-extract",
+            "duration": 0.14868799999999283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup declares every key production returned",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup declares every key production returned",
+            "duration": 5.171391999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect declares every key production returned",
+            "status": "passed",
+            "title": "company-id-detect declares every key production returned",
+            "duration": 4.009241000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify declares every key production returned",
+            "status": "passed",
+            "title": "dangerous-goods-classify declares every key production returned",
+            "duration": 0.30026399999999853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain declares every key production returned",
+            "status": "passed",
+            "title": "incoterms-explain declares every key production returned",
+            "duration": 0.24227600000000393,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup declares every key production returned",
+            "status": "passed",
+            "title": "iso-country-lookup declares every key production returned",
+            "duration": 0.09115299999999138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse declares every key production returned",
+            "status": "passed",
+            "title": "name-parse declares every key production returned",
+            "duration": 0.16272600000002058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract declares every key production returned",
+            "status": "passed",
+            "title": "skill-extract declares every key production returned",
+            "duration": 0.18138299999998253,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup annotates reliability for exactly its declared fields",
+            "duration": 0.6690590000000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "company-id-detect annotates reliability for exactly its declared fields",
+            "duration": 0.09788999999997827,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "dangerous-goods-classify annotates reliability for exactly its declared fields",
+            "duration": 0.11614700000001221,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "incoterms-explain annotates reliability for exactly its declared fields",
+            "duration": 0.061034999999975525,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "iso-country-lookup annotates reliability for exactly its declared fields",
+            "duration": 0.04975699999999961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "name-parse annotates reliability for exactly its declared fields",
+            "duration": 0.04838799999998855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "skill-extract annotates reliability for exactly its declared fields",
+            "duration": 0.05001699999999687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor iso-country-lookup: an empty envelope still fails the sentinel",
+            "status": "passed",
+            "title": "iso-country-lookup: an empty envelope still fails the sentinel",
+            "duration": 0.16345499999999902,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor dangerous-goods-classify: losing `matches` entirely still fails",
+            "status": "passed",
+            "title": "dangerous-goods-classify: losing `matches` entirely still fails",
+            "duration": 0.221193999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor incoterms-explain: a hollowed-out response still fails on null ratio",
+            "status": "passed",
+            "title": "incoterms-explain: a hollowed-out response still fails on null ratio",
+            "duration": 0.08007800000001453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor name-parse: losing the actual name parts still fails",
+            "status": "passed",
+            "title": "name-parse: losing the actual name parts still fails",
+            "duration": 0.05754500000000462,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor name-parse: an ordinary name with no prefix or nickname PASSES",
+            "status": "passed",
+            "title": "name-parse: an ordinary name with no prefix or nickname PASSES",
+            "duration": 0.057290000000023156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor skill-extract: extracting nothing from a real résumé still fails",
+            "status": "passed",
+            "title": "skill-extract: extracting nothing from a real résumé still fails",
+            "duration": 0.06449399999999628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor beneficial-ownership-lookup: dropping the identity fields still fails",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup: dropping the identity fields still fails",
+            "duration": 0.06647999999998433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor company-id-detect: dropping the echo or the verdict still fails",
+            "status": "passed",
+            "title": "company-id-detect: dropping the echo or the verdict still fails",
+            "duration": 0.10973500000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor company-id-detect: the not-detected branch is legitimate and passes",
+            "status": "passed",
+            "title": "company-id-detect: the not-detected branch is legitimate and passes",
+            "duration": 0.08126400000000444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/beneficial-ownership-lookup.yaml matches",
+            "status": "passed",
+            "title": "manifests/beneficial-ownership-lookup.yaml matches",
+            "duration": 17.122265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/company-id-detect.yaml matches",
+            "status": "passed",
+            "title": "manifests/company-id-detect.yaml matches",
+            "duration": 1.404783000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/dangerous-goods-classify.yaml matches",
+            "status": "passed",
+            "title": "manifests/dangerous-goods-classify.yaml matches",
+            "duration": 2.5644550000000095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/incoterms-explain.yaml matches",
+            "status": "passed",
+            "title": "manifests/incoterms-explain.yaml matches",
+            "duration": 1.6411200000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/iso-country-lookup.yaml matches",
+            "status": "passed",
+            "title": "manifests/iso-country-lookup.yaml matches",
+            "duration": 0.8191260000000113,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/name-parse.yaml matches",
+            "status": "passed",
+            "title": "manifests/name-parse.yaml matches",
+            "duration": 5.34270699999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/skill-extract.yaml matches",
+            "status": "passed",
+            "title": "manifests/skill-extract.yaml matches",
+            "duration": 1.7263659999999845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module no manifest still carries a placeholder known-answer input",
+            "status": "passed",
+            "title": "no manifest still carries a placeholder known-answer input",
+            "duration": 22.63510199999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798104578104,
+        "endTime": 1798104578173.635,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/capability-output-contracts.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only)"
+            ],
+            "fullName": "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only) passes when every guaranteed field is present as a key",
+            "status": "passed",
+            "title": "passes when every guaranteed field is present as a key",
+            "duration": 1.6882349999999917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only)"
+            ],
+            "fullName": "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only) fails when actual_output is an array (CH bad-fixture root shape)",
+            "status": "passed",
+            "title": "fails when actual_output is an array (CH bad-fixture root shape)",
+            "duration": 0.4404169999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only)"
+            ],
+            "fullName": "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only) fails when a declared guaranteed field key is absent (the 4 real-bug class)",
+            "status": "passed",
+            "title": "fails when a declared guaranteed field key is absent (the 4 real-bug class)",
+            "duration": 0.165142000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only)"
+            ],
+            "fullName": "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only) passes when guaranteed fields are present with empty / null values (the validator/scanner semantic)",
+            "status": "passed",
+            "title": "passes when guaranteed fields are present with empty / null values (the validator/scanner semantic)",
+            "duration": 0.21072200000000407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only)"
+            ],
+            "fullName": "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only) passes when no field is declared guaranteed (no-op on caps without reliability data)",
+            "status": "passed",
+            "title": "passes when no field is declared guaranteed (no-op on caps without reliability data)",
+            "duration": 0.23567900000000463,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only)"
+            ],
+            "fullName": "checkGuaranteedFieldsPresent (Gate 3 — strict-missing-only) fails when output is null and at least one field is guaranteed",
+            "status": "passed",
+            "title": "fails when output is null and at least one field is guaranteed",
+            "duration": 0.12050399999998263,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "resolves dotted paths exactly like the runner and reports every missing field",
+            "status": "passed",
+            "title": "resolves dotted paths exactly like the runner and reports every missing field",
+            "duration": 1.0664150000000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798104578883,
+        "endTime": 1798104578887.0664,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/guaranteed-fields-sentinel.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "manifest completeness gate (Phase 4b.1)"
+            ],
+            "fullName": "manifest completeness gate (Phase 4b.1) loads at least 275 manifests (catalog size guard)",
+            "status": "passed",
+            "title": "loads at least 275 manifests (catalog size guard)",
+            "duration": 1.5362860000000182,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest completeness gate (Phase 4b.1)"
+            ],
+            "fullName": "manifest completeness gate (Phase 4b.1) every manifest passes validateManifest() in strict (non-discover) mode",
+            "status": "passed",
+            "title": "every manifest passes validateManifest() in strict (non-discover) mode",
+            "duration": 3.378947000000153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest completeness gate (Phase 4b.1)"
+            ],
+            "fullName": "manifest completeness gate (Phase 4b.1) every manifest slug matches its filename",
+            "status": "passed",
+            "title": "every manifest slug matches its filename",
+            "duration": 0.4523059999999077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798104580097,
+        "endTime": 1798104580102.4524,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/manifest-completeness.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "fails only on sync-writable fields; other manifest and DB/hybrid fields report",
+            "status": "passed",
+            "title": "fails only on sync-writable fields; other manifest and DB/hybrid fields report",
+            "duration": 11.266548000000057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "JSONB key order agrees, and incomplete sweeps fail closed",
+            "status": "passed",
+            "title": "JSONB key order agrees, and incomplete sweeps fail closed",
+            "duration": 0.22163000000000466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uses both DB and manifest publication guards for strict drift",
+            "status": "passed",
+            "title": "uses both DB and manifest publication guards for strict drift",
+            "duration": 0.4072280000000319,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a runtime-captured output_schema example is not drift unless the manifest declares one",
+            "status": "passed",
+            "title": "a runtime-captured output_schema example is not drift unless the manifest declares one",
+            "duration": 0.3326680000000124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798104579944,
+        "endTime": 1798104579956.3328,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/manifest-drift.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the field list is an allowlist, and it fails closed"
+            ],
+            "fullName": "the field list is an allowlist, and it fails closed refuses an unknown field",
+            "status": "passed",
+            "title": "refuses an unknown field",
+            "duration": 2.172951999999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the field list is an allowlist, and it fails closed"
+            ],
+            "fullName": "the field list is an allowlist, and it fails closed refuses a field that exists on the table but is not manifest-canonical",
+            "status": "passed",
+            "title": "refuses a field that exists on the table but is not manifest-canonical",
+            "duration": 18.663634000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the field list is an allowlist, and it fails closed"
+            ],
+            "fullName": "the field list is an allowlist, and it fails closed refuses an empty list",
+            "status": "passed",
+            "title": "refuses an empty list",
+            "duration": 0.3889210000000105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the field list is an allowlist, and it fails closed"
+            ],
+            "fullName": "the field list is an allowlist, and it fails closed refuses --fields with no value",
+            "status": "passed",
+            "title": "refuses --fields with no value",
+            "duration": 0.31562099999999305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the field list is an allowlist, and it fails closed"
+            ],
+            "fullName": "the field list is an allowlist, and it fails closed refuses a run with no scope at all",
+            "status": "passed",
+            "title": "refuses a run with no scope at all",
+            "duration": 0.793139999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the field list is an allowlist, and it fails closed"
+            ],
+            "fullName": "the field list is an allowlist, and it fails closed refuses --fields given twice rather than honouring the first",
+            "status": "passed",
+            "title": "refuses --fields given twice rather than honouring the first",
+            "duration": 0.2692129999999793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the field list is an allowlist, and it fails closed"
+            ],
+            "fullName": "the field list is an allowlist, and it fails closed refuses both flags at once rather than guessing",
+            "status": "passed",
+            "title": "refuses both flags at once rather than guessing",
+            "duration": 0.3548219999999844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the field list is an allowlist, and it fails closed"
+            ],
+            "fullName": "the field list is an allowlist, and it fails closed accepts one field, several fields, and the = form",
+            "status": "passed",
+            "title": "accepts one field, several fields, and the = form",
+            "duration": 0.7164339999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the field list is an allowlist, and it fails closed"
+            ],
+            "fullName": "the field list is an allowlist, and it fails closed --all-fields is explicit, and selects exactly the canonical set",
+            "status": "passed",
+            "title": "--all-fields is explicit, and selects exactly the canonical set",
+            "duration": 0.5609300000000133,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the field list is an allowlist, and it fails closed"
+            ],
+            "fullName": "the field list is an allowlist, and it fails closed records the mode so the audit line can distinguish the two",
+            "status": "passed",
+            "title": "records the mode so the audit line can distinguish the two",
+            "duration": 0.14691300000001206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the allowlist agrees with the authority taxonomy"
+            ],
+            "fullName": "the allowlist agrees with the authority taxonomy every manifest-canonical field is writable",
+            "status": "passed",
+            "title": "every manifest-canonical field is writable",
+            "duration": 0.21575500000000147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the allowlist agrees with the authority taxonomy"
+            ],
+            "fullName": "the allowlist agrees with the authority taxonomy the only non-manifest fields present are the two declared exceptions",
+            "status": "passed",
+            "title": "the only non-manifest fields present are the two declared exceptions",
+            "duration": 0.2060820000000092,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the allowlist agrees with the authority taxonomy"
+            ],
+            "fullName": "the allowlist agrees with the authority taxonomy nothing else is marked nonCanonical",
+            "status": "passed",
+            "title": "nothing else is marked nonCanonical",
+            "duration": 3.0536630000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "explicit null follows the old per-field behaviour"
+            ],
+            "fullName": "explicit null follows the old per-field behaviour writes null only where the previous UPDATE wrote it",
+            "status": "passed",
+            "title": "writes null only where the previous UPDATE wrote it",
+            "duration": 1.2887289999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assignments are derived from the selection and nothing else"
+            ],
+            "fullName": "assignments are derived from the selection and nothing else one requested field yields exactly one column",
+            "status": "passed",
+            "title": "one requested field yields exactly one column",
+            "duration": 0.13206299999998805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assignments are derived from the selection and nothing else"
+            ],
+            "fullName": "assignments are derived from the selection and nothing else UNREQUESTED DRIFT CANNOT BE OVERWRITTEN",
+            "status": "passed",
+            "title": "UNREQUESTED DRIFT CANNOT BE OVERWRITTEN",
+            "duration": 0.13590500000000816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assignments are derived from the selection and nothing else"
+            ],
+            "fullName": "assignments are derived from the selection and nothing else multiple explicitly requested fields are all written",
+            "status": "passed",
+            "title": "multiple explicitly requested fields are all written",
+            "duration": 0.07743300000001341,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assignments are derived from the selection and nothing else"
+            ],
+            "fullName": "assignments are derived from the selection and nothing else never returns a column outside the selection, for any selection",
+            "status": "passed",
+            "title": "never returns a column outside the selection, for any selection",
+            "duration": 0.707683000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assignments are derived from the selection and nothing else"
+            ],
+            "fullName": "assignments are derived from the selection and nothing else a selected field absent from the manifest is skipped, not written as undefined",
+            "status": "passed",
+            "title": "a selected field absent from the manifest is skipped, not written as undefined",
+            "duration": 0.2295689999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assignments are derived from the selection and nothing else"
+            ],
+            "fullName": "assignments are derived from the selection and nothing else an explicit null IS written, because null is a declared value",
+            "status": "passed",
+            "title": "an explicit null IS written, because null is a declared value",
+            "duration": 0.10071700000000305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the UPDATE sets only the selected columns"
+            ],
+            "fullName": "the UPDATE sets only the selected columns names exactly the requested column in the SET clause",
+            "status": "passed",
+            "title": "names exactly the requested column in the SET clause",
+            "duration": 0.34590300000002117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the UPDATE sets only the selected columns"
+            ],
+            "fullName": "the UPDATE sets only the selected columns NO SQL BUILDER FALLS BACK TO ALL FIELDS",
+            "status": "passed",
+            "title": "NO SQL BUILDER FALLS BACK TO ALL FIELDS",
+            "duration": 0.5187470000000189,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the UPDATE sets only the selected columns"
+            ],
+            "fullName": "the UPDATE sets only the selected columns sets several columns when several are authorised",
+            "status": "passed",
+            "title": "sets several columns when several are authorised",
+            "duration": 0.23186699999999405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the UPDATE sets only the selected columns"
+            ],
+            "fullName": "the UPDATE sets only the selected columns binds values as parameters rather than inlining them",
+            "status": "passed",
+            "title": "binds values as parameters rather than inlining them",
+            "duration": 0.1944119999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the UPDATE sets only the selected columns"
+            ],
+            "fullName": "the UPDATE sets only the selected columns passes json columns as OBJECTS, not pre-stringified JSON",
+            "status": "passed",
+            "title": "passes json columns as OBJECTS, not pre-stringified JSON",
+            "duration": 1.0770519999999806,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the UPDATE sets only the selected columns"
+            ],
+            "fullName": "the UPDATE sets only the selected columns REFUSES A HAND-BUILT COLUMN THAT WOULD WIDEN THE SET",
+            "status": "passed",
+            "title": "REFUSES A HAND-BUILT COLUMN THAT WOULD WIDEN THE SET",
+            "duration": 6.382699000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the UPDATE sets only the selected columns"
+            ],
+            "fullName": "the UPDATE sets only the selected columns refuses to run an UPDATE with an empty SET",
+            "status": "passed",
+            "title": "refuses to run an UPDATE with an empty SET",
+            "duration": 0.2752279999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the displayed diff and the executed write use the same set"
+            ],
+            "fullName": "the displayed diff and the executed write use the same set selectable and writable field sets are identical",
+            "status": "passed",
+            "title": "selectable and writable field sets are identical",
+            "duration": 0.786988000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798104577842,
+        "endTime": 1798104577883.787,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/manifest-sync-fields.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "1-2: guaranteed output fields are keys the executor really returns"
+            ],
+            "fullName": "1-2: guaranteed output fields are keys the executor really returns google-search no longer declares total_results_estimate (Serper does not give one)",
+            "status": "passed",
+            "title": "google-search no longer declares total_results_estimate (Serper does not give one)",
+            "duration": 10.363771999999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "1-2: guaranteed output fields are keys the executor really returns"
+            ],
+            "fullName": "1-2: guaranteed output fields are keys the executor really returns sql-explain: every declared output field is a key the executor produces",
+            "status": "passed",
+            "title": "sql-explain: every declared output field is a key the executor produces",
+            "duration": 4.263919999999871,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "1-2: guaranteed output fields are keys the executor really returns"
+            ],
+            "fullName": "1-2: guaranteed output fields are keys the executor really returns sql-optimize: every declared output field is a key the executor produces",
+            "status": "passed",
+            "title": "sql-optimize: every declared output field is a key the executor produces",
+            "duration": 1.340584999999919,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "1-2: guaranteed output fields are keys the executor really returns"
+            ],
+            "fullName": "1-2: guaranteed output fields are keys the executor really returns schema-migration-generate: every declared output field is a key the executor produces",
+            "status": "passed",
+            "title": "schema-migration-generate: every declared output field is a key the executor produces",
+            "duration": 1.3474049999999806,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "1-2: guaranteed output fields are keys the executor really returns"
+            ],
+            "fullName": "1-2: guaranteed output fields are keys the executor really returns annual-report-extract: every declared output field is a key the executor produces",
+            "status": "passed",
+            "title": "annual-report-extract: every declared output field is a key the executor produces",
+            "duration": 9.036605000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "1-2: guaranteed output fields are keys the executor really returns"
+            ],
+            "fullName": "1-2: guaranteed output fields are keys the executor really returns model-generated fields are not guaranteed; executor-set ones are",
+            "status": "passed",
+            "title": "model-generated fields are not guaranteed; executor-set ones are",
+            "duration": 2.7027510000000348,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id danish-company-data: primary_registration_id falls back to cvr_number",
+            "status": "passed",
+            "title": "danish-company-data: primary_registration_id falls back to cvr_number",
+            "duration": 7.6272570000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id estonian-company-data: primary_registration_id falls back to registry_code",
+            "status": "passed",
+            "title": "estonian-company-data: primary_registration_id falls back to registry_code",
+            "duration": 0.2729069999998046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id finnish-company-data: primary_registration_id falls back to business_id",
+            "status": "passed",
+            "title": "finnish-company-data: primary_registration_id falls back to business_id",
+            "duration": 0.4561909999999898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id french-company-data: primary_registration_id falls back to siren",
+            "status": "passed",
+            "title": "french-company-data: primary_registration_id falls back to siren",
+            "duration": 0.2043629999998302,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id irish-company-data: primary_registration_id falls back to cro_number",
+            "status": "passed",
+            "title": "irish-company-data: primary_registration_id falls back to cro_number",
+            "duration": 0.1961109999999735,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id lithuanian-company-data: primary_registration_id falls back to company_code",
+            "status": "passed",
+            "title": "lithuanian-company-data: primary_registration_id falls back to company_code",
+            "duration": 0.40155400000003283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id croatian-company-data: primary_registration_id falls back to oib",
+            "status": "passed",
+            "title": "croatian-company-data: primary_registration_id falls back to oib",
+            "duration": 0.1508960000001025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "3: canonical alias chain reaches each executor's own registry id"
+            ],
+            "fullName": "3: canonical alias chain reaches each executor's own registry id applies the chain the way the executors do (the danish case)",
+            "status": "passed",
+            "title": "applies the chain the way the executors do (the danish case)",
+            "duration": 0.1901789999999437,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "4: dangerous-goods-classify has one envelope for a single hit"
+            ],
+            "fullName": "4: dangerous-goods-classify has one envelope for a single hit returns matches and total_matches alongside match",
+            "status": "passed",
+            "title": "returns matches and total_matches alongside match",
+            "duration": 1.8253970000000663,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "4: dangerous-goods-classify has one envelope for a single hit"
+            ],
+            "fullName": "4: dangerous-goods-classify has one envelope for a single hit still returns the same envelope for many hits and for none",
+            "status": "passed",
+            "title": "still returns the same envelope for many hits and for none",
+            "duration": 4.828011999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "5: currency-convert same-currency branch carries the guaranteed keys"
+            ],
+            "fullName": "5: currency-convert same-currency branch carries the guaranteed keys returns rate_source and rate_date",
+            "status": "passed",
+            "title": "returns rate_source and rate_date",
+            "duration": 4.591081999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "6: a failed upstream leg is marked, never silent"
+            ],
+            "fullName": "6: a failed upstream leg is marked, never silent nl-housing-stats flags the stock leg when only it failed",
+            "status": "passed",
+            "title": "nl-housing-stats flags the stock leg when only it failed",
+            "duration": 12.607117000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "6: a failed upstream leg is marked, never silent"
+            ],
+            "fullName": "6: a failed upstream leg is marked, never silent nl-housing-stats flags the price leg when only it failed",
+            "status": "passed",
+            "title": "nl-housing-stats flags the price leg when only it failed",
+            "duration": 0.9818050000001222,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "6: a failed upstream leg is marked, never silent"
+            ],
+            "fullName": "6: a failed upstream leg is marked, never silent nl-housing-stats: one leg failing while the other is empty is an upstream failure, not 'no data'",
+            "status": "passed",
+            "title": "nl-housing-stats: one leg failing while the other is empty is an upstream failure, not 'no data'",
+            "duration": 1.1512629999999717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "6: a failed upstream leg is marked, never silent"
+            ],
+            "fullName": "6: a failed upstream leg is marked, never silent nl-housing-stats: both legs healthy but empty is still a plain 'no data' answer",
+            "status": "passed",
+            "title": "nl-housing-stats: both legs healthy but empty is still a plain 'no data' answer",
+            "duration": 12.938071000000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "6: a failed upstream leg is marked, never silent"
+            ],
+            "fullName": "6: a failed upstream leg is marked, never silent nl-housing-stats fails (not billed) when both legs failed, and marks both false when healthy",
+            "status": "passed",
+            "title": "nl-housing-stats fails (not billed) when both legs failed, and marks both false when healthy",
+            "duration": 3.7816640000000916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "6: a failed upstream leg is marked, never silent"
+            ],
+            "fullName": "6: a failed upstream leg is marked, never silent latvian-company-data marks officers_unavailable when the officers query fails",
+            "status": "passed",
+            "title": "latvian-company-data marks officers_unavailable when the officers query fails",
+            "duration": 9.364471000000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "6: a failed upstream leg is marked, never silent"
+            ],
+            "fullName": "6: a failed upstream leg is marked, never silent latvian-company-data reports officers_unavailable false when the query worked",
+            "status": "passed",
+            "title": "latvian-company-data reports officers_unavailable false when the query worked",
+            "duration": 1.3700600000001941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "7: input schemas accept what the executors accept"
+            ],
+            "fullName": "7: input schemas accept what the executors accept eurostat-data takes half-year periods and a GEO key in any case",
+            "status": "passed",
+            "title": "eurostat-data takes half-year periods and a GEO key in any case",
+            "duration": 70.74807399999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "7: input schemas accept what the executors accept"
+            ],
+            "fullName": "7: input schemas accept what the executors accept domain-contact-extract accepts an alias-only caller, and still refuses none",
+            "status": "passed",
+            "title": "domain-contact-extract accepts an alias-only caller, and still refuses none",
+            "duration": 22.16686299999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "7: input schemas accept what the executors accept"
+            ],
+            "fullName": "7: input schemas accept what the executors accept llm-output-validate accepts llm_output or the output alias, and its health check validates",
+            "status": "passed",
+            "title": "llm-output-validate accepts llm_output or the output alias, and its health check validates",
+            "duration": 16.046700999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "7: input schemas accept what the executors accept"
+            ],
+            "fullName": "7: input schemas accept what the executors accept entity-resolve ignores extra keys instead of forbidding them",
+            "status": "passed",
+            "title": "entity-resolve ignores extra keys instead of forbidding them",
+            "duration": 5.343830000000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "7: input schemas accept what the executors accept"
+            ],
+            "fullName": "7: input schemas accept what the executors accept adverse-media-check reads entity_type the way screenAs does (case, synonyms)",
+            "status": "passed",
+            "title": "adverse-media-check reads entity_type the way screenAs does (case, synonyms)",
+            "duration": 0.27795899999978246,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798104577415,
+        "endTime": 1798104577622.3438,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/tool-contracts-round2.test.ts"
+      }
+    ]
+  }
+}

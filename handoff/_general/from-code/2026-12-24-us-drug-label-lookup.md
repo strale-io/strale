@@ -1,8 +1,8 @@
-Intent: build us-drug-label-lookup, the text of US drug labels by brand name, generic name or NDC, from openFDA. Not on sale yet.
+Intent: build us-drug-label-lookup, the text of US drug labels by brand name, generic name or NDC, from openFDA. Its launch is approved; it is not on sale yet.
 
 # us-drug-label-lookup
 
-- Stacked on PR #1292 (`claude/new-tools-us-1`): it uses that branch's `apps/api/src/capabilities/lib/openfda-phrase.ts` and openFDA terms record. Merge after it.
+- It uses `apps/api/src/capabilities/lib/openfda-phrase.ts` and the openFDA terms record from #1292, which merged on 2026-12-25.
 - Price €0.04: `pubmed-search` and `clinical-trials-search` are €0.03 for one request; a call here uses two to five of the 1,000 openFDA requests a day that `fda-safety-search` and `us-medical-device-check` also use.
 - Two requests to start with, which never return the same label twice: the labels the FDA's data marks as an original packager's, then the other labels together with records that have no name data and are found by their own text. On 2026-12-24, 178,780 of 266,277 records had no name data, so a search on names alone would answer "no label" for drugs that have one. Every request must answer, or the call fails uncharged.
 - No label is picked: the answer gives the total, the order and, for a label found only by its text, a note to check it.
@@ -12,20 +12,26 @@ Intent: build us-drug-label-lookup, the text of US drug labels by brand name, ge
 - Long input is bounded. A name joins at most eight names, and a search that would make the address too long for openFDA (over 8,000 characters; 8,150 worked and 8,273 did not) is refused before any request, uncharged.
 - HCl and hydrochloride, HBr and hydrobromide are searched as the same, both ways.
 - A label without a warnings section gets a note naming the sections that may hold warnings. In the bulk download 9,735 records have no warnings section, and 4,880 of them have at least one of the six sections named.
-- `quota_cap` is 200: it counts calls, and one call makes two to five of the 1,000 requests a day. `manifests/us-medical-device-check.yaml` (PR #1292) says 1,000 calls but makes two requests a call, so it needs 500.
+- `quota_cap` is 200: it counts calls, and one call makes two to five of the 1,000 requests a day. `manifests/us-medical-device-check.yaml` says 500 for the same reason: two requests a call.
 - openFDA's 429 has one error code for both limits. Its Retry-After was 18,876 seconds when the day's allowance was used up; the answer names the daily limit only for a wait over two minutes.
 - Each section says which label sections it is from, its full length and whether it was cut. A boxed warning is cut only beyond 10,000 characters.
 - An 11-digit or unhyphenated NDC can be read in several ways. All are searched, and the answer lists them.
 - Tests: `apps/api/src/capabilities/us-drug-label-lookup.test.ts`, on recorded replies; receipts `archive/receipts/2026-12-24-test-run-us-drug-label-lookup.json` and, for the review's first round, `archive/receipts/2026-12-24-test-run-us-drug-label-lookup-round-2-before.json` and `archive/receipts/2026-12-24-test-run-us-drug-label-lookup-round-2-after.json`; for the second, `archive/receipts/2026-12-24-test-run-us-drug-label-lookup-round-3-before.json` and `archive/receipts/2026-12-24-test-run-us-drug-label-lookup-round-3-after.json`; for the third, `archive/receipts/2026-12-24-test-run-us-drug-label-lookup-round-4-before.json` and `archive/receipts/2026-12-24-test-run-us-drug-label-lookup-round-4-after.json`. The onboarding dry run was not possible here: it asks for the write credential.
 - Checked live on 2026-12-24: Eliquis 14 labels, ibuprofen 2,746, NDC 0003-0894-21 2, paracetamol 2 (by text only). With the second round's code: "sertraline HCl" 425 (3 before), propranolol HCl 378, venlafaxine HCl 505, diltiazem HCl 377, ciprofloxacin HCl 566; trastuzumab 13, the five shown all with trastuzumab itself; "estradiol and norethindrone" 264, the five shown all with estradiol itself.
 
-## Waiting for a decision
+- `x instanceof Response` is false in the API server, because `@hono/node-server` replaces the global. This tool has no such check. Its known answer passed live on 2026-12-31 in a process with that replacement loaded.
+- A tool with the personal-data label gets no sample request in x402 listings unless a reviewed one is listed. This one's is an NDC, which names no one (`apps/api/src/lib/x402-discovery-metadata.ts`).
 
-- **Personal data.** The manifest says `processes_personal_data: true` with `name`, as `us-medical-device-check` does, because a few manufacturers are named after a person. That classification needs Petter's yes. `fda-safety-search`, on the same source, says `false`; the two should agree.
+## Decided
+
+- **Launch, price and personal data.** The founder approved it on 2026-12-30: "Launch the five tools". That covers €0.04 a call and `processes_personal_data: true` with `name`, because a few manufacturers are named after a person. `fda-safety-search`, on the same source, gets the same label in #1338.
+
+## Known
+
 - **Label text and copyright.** openFDA's terms put its data under CC0 unless a warning in the documentation says otherwise, and the drug label page has none (read 2026-12-24). The terms also say that some data may be copies of copyrightable works made available by private entities, that rights to use such works may be limited, and that works outside CC0 are marked by a warning. Labels are written by companies. Recorded in `apps/api/src/lib/vendor-terms.data.json`.
 
 ## To get it listed
 
-1. Merge #1292, then this.
-2. After the yes on personal data, an onboarding run for the tool.
-3. `free_quota` tools run each live suite once a day, so they cannot reach the 40 results in seven days that the promotion job needs. #1292 lists its tool with a startup block of its own (0191). This branch adds none: listing needs a separate step.
+1. Merge this, then #1338.
+2. An onboarding run for the tool. It stays hidden.
+3. `free_quota` tools run each live suite once a day, so they cannot reach the 40 results in seven days that the promotion job needs. #1292 lists its tool with a startup block of its own (0191). This branch adds none: the branch `claude/list-us-openfda-tools` holds the listing step.

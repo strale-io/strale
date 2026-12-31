@@ -49,28 +49,18 @@ describe("canadian findRegistryNumber", () => {
 // The real form at fdrlCrpSrch.html is a POST with this exact field set —
 // verified live 2026-08-14 (see canadian-company-data.ts header comment).
 describe("canadian buildNameSearchBody", () => {
-  it("sets corpName to the query and every other visible/hidden field to empty", () => {
-    const body = buildNameSearchBody("Shopify");
-    expect(body.get("corpName")).toBe("Shopify");
-    expect(body.get("corpNumber")).toBe("");
-    expect(body.get("busNumber")).toBe("");
-    expect(body.get("corpAct")).toBe("");
-    expect(body.get("corpProvince")).toBe("");
-    expect(body.get("corpStatus")).toBe("");
-    expect(body.get("_page")).toBe("");
-    expect(body.get("_pageFlowMap")).toBe("");
-  });
-
-  it("sets the submit button field the server controller dispatches on", () => {
-    const body = buildNameSearchBody("Shopify");
-    expect(body.get("buttonNext")).toBe("Search");
-  });
-
-  it("carries exactly the 9 fields the real form submits — no more, no less", () => {
-    const body = buildNameSearchBody("Shopify");
-    expect([...body.keys()].sort()).toEqual(
-      ["_page", "_pageFlowMap", "busNumber", "buttonNext", "corpAct", "corpName", "corpNumber", "corpProvince", "corpStatus"].sort(),
-    );
+  it("sends exactly the nine fields the real form submits, with corpName and the submit button set", () => {
+    expect(Object.fromEntries(buildNameSearchBody("Shopify"))).toEqual({
+      corpName: "Shopify",
+      corpNumber: "",
+      busNumber: "",
+      corpAct: "",
+      corpProvince: "",
+      corpStatus: "",
+      _page: "",
+      _pageFlowMap: "",
+      buttonNext: "Search",
+    });
   });
 });
 

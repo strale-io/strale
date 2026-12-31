@@ -1,0 +1,89 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "277574fdf8bbe25b72b56173428190d05072c03e"
+  },
+  "at": "2026-12-23T20:51:46.048Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/d2/mut2.json"
+  },
+  "summary": {
+    "mutation_checks": 7,
+    "caught": 7,
+    "ok": true
+  },
+  "topic": "bundle-answers-review-2-mutations",
+  "raw": {
+    "summary": {
+      "mutation_checks": 7,
+      "caught": 7,
+      "ok": true
+    },
+    "inputs": {
+      "tests": [
+        "apps/api/src/routes/bundle-subject.billing.integration.test.ts",
+        "apps/api/src/lib/solution-step-basis.test.ts",
+        "apps/api/src/lib/solution-executor-retry.test.ts"
+      ]
+    },
+    "raw": [
+      {
+        "mutation": "a remaining subject no longer keeps a step running",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  6 failed | 53 passed (59)"
+        ]
+      },
+      {
+        "mutation": "only the caller's own input counts as a subject",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  2 failed | 35 passed (37)"
+        ]
+      },
+      {
+        "mutation": "any earlier value counts as a subject",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  3 failed | 56 passed (59)"
+        ]
+      },
+      {
+        "mutation": "an absent value counts as a subject",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  1 failed | 78 passed (79)"
+        ]
+      },
+      {
+        "mutation": "a gap behind a silent skip is dropped",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  1 failed | 19 passed (20)"
+        ]
+      },
+      {
+        "mutation": "a gap is listed behind a listed step too",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  2 failed | 40 passed (42)"
+        ]
+      },
+      {
+        "mutation": "a missing input map stops the whole run",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  1 failed | 19 passed (20)"
+        ]
+      }
+    ]
+  }
+}

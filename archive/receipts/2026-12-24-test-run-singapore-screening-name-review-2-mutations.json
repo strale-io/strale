@@ -1,0 +1,195 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "1bb1e571f2830ec33b7bfe4bf5a17f4699d842e8"
+  },
+  "at": "2026-12-24T00:10:47.964Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/sg3/mutations.json"
+  },
+  "summary": {
+    "mutation_checks": 27,
+    "caught": 27,
+    "ok": true
+  },
+  "topic": "singapore-screening-name-review-2-mutations",
+  "raw": {
+    "summary": {
+      "mutation_checks": 27,
+      "caught": 27,
+      "ok": true
+    },
+    "inputs": {
+      "tests": [
+        "apps/api/src/lib/singapore-bundle-subject.test.ts",
+        "apps/api/src/lib/tool-page-examples.test.ts",
+        "apps/api/src/lib/company-status/singapore-identifier.test.ts"
+      ]
+    },
+    "raw": [
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "limit: String(NAME_SEARCH_LIMIT)",
+        "replaced_by": "limit: \"1\"",
+        "failing_tests": 3
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "if (input.uen != null && uen === null) {",
+        "replaced_by": "if (false) {",
+        "failing_tests": 9
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "found.length !== 1",
+        "replaced_by": "found.length === 0",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": " && input.company_name == null",
+        "replaced_by": "",
+        "failing_tests": 4
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "sameName.length === 1 && ",
+        "replaced_by": "sameName.length > 0 && ",
+        "failing_tests": 5
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": " && sameName[0] === record",
+        "replaced_by": "",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": " && r.uen.trim().toUpperCase() === uen",
+        "replaced_by": "",
+        "failing_tests": 4
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "uen !== null || (same",
+        "replaced_by": "(same",
+        "failing_tests": 17
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "const certain = uen !==",
+        "replaced_by": "const certain = lookedUp !==",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": " && sawEveryNamesake",
+        "replaced_by": "",
+        "failing_tests": 2
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "!hasMore || LEGAL_FORM_RE.test(nameKey(trimmed))",
+        "replaced_by": "!hasMore",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "total > records.length : records.length >= NAME_SEARCH_LIMIT",
+        "replaced_by": "total > records.length : false",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "? total > records.length",
+        "replaced_by": "? false",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "records.length >= NAME_SEARCH_LIMIT",
+        "replaced_by": "true",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "  s.normalize(\"NFC\").",
+        "replaced_by": "  s.",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "/[\\s.,'\"()\\-\\u2010-\\u2015\\u2018-\\u201F]+/g",
+        "replaced_by": "/[^\\p{L}\\p{N}]+/gu",
+        "failing_tests": 4
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "(PTE|LTD|LLP|LP)",
+        "replaced_by": "(PTE|LTD|LLP|LP|HOLDINGS|GROUP)",
+        "failing_tests": 3
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "(PTE|LTD|LLP|LP)",
+        "replaced_by": "(PTE|LTD|LP)",
+        "failing_tests": 4
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "(PTE|LTD|LLP|LP)",
+        "replaced_by": "(PTE|LTD|LLP)",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/singapore-company-data.ts",
+        "code": "nameKey(sent) === name || ",
+        "replaced_by": "",
+        "failing_tests": 3
+      },
+      {
+        "file": "apps/api/src/lib/singapore-uen.ts",
+        "code": "[A-Z]\\\\d{8})[A-Z]\"",
+        "replaced_by": "[A-Z]\\\\d{7,8})[A-Z]\"",
+        "failing_tests": 3
+      },
+      {
+        "file": "apps/api/src/lib/singapore-uen.ts",
+        "code": "\"(?:\\\\d{8,9}|[A-Z]\\\\d{2}[A-Z]{2}\\\\d{4}|[A-Z]\\\\d{8})[A-Z]\"",
+        "replaced_by": "\"[A-Z0-9]{9,10}\"",
+        "failing_tests": 13
+      },
+      {
+        "file": "apps/api/src/lib/singapore-uen.ts",
+        "code": "(?![\\\\p{L}\\\\p{N}])`",
+        "replaced_by": "`",
+        "failing_tests": 2
+      },
+      {
+        "file": "apps/api/src/lib/singapore-uen.ts",
+        "code": "`(?<![\\\\p{L}\\\\p{N}])",
+        "replaced_by": "`",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/lib/singapore-uen.ts",
+        "code": ".replace(/^UEN\\b[\\s:.#-]*/i, \"\")",
+        "replaced_by": "",
+        "failing_tests": 2
+      },
+      {
+        "file": "apps/api/src/lib/singapore-uen.ts",
+        "code": "[...new Set(text.toUpperCase().match(UEN_IN_TEXT_RE) ?? [])]",
+        "replaced_by": "(text.toUpperCase().match(UEN_IN_TEXT_RE) ?? [])",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/lib/company-status/routing.ts",
+        "code": "normalise_identifier: asUen",
+        "replaced_by": "normalise_identifier: (raw) => (/^[A-Z0-9]{9,10}$/i.test(raw) ? raw.toUpperCase() : asUen(raw))",
+        "failing_tests": 5
+      }
+    ]
+  }
+}

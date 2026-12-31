@@ -1,0 +1,581 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b759d823ada3498b72ce05ffb14fd3a2b696938e"
+  },
+  "at": "2026-12-23T22:12:36.123Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/converter-builder/r1-pass.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 43,
+    "numPassedTests": 43,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798063818810,
+    "success": true
+  },
+  "topic": "converter-worker-loading-review-1",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 43,
+    "numPassedTests": 43,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798063818810,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker serves five pages from one caller exactly as the global queue did",
+            "status": "passed",
+            "title": "serves five pages from one caller exactly as the global queue did",
+            "duration": 137.71085200000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker evicts A's newest queued page and dispatches B next when A filled the queue",
+            "status": "passed",
+            "title": "evicts A's newest queued page and dispatches B next when A filled the queue",
+            "duration": 14.921846999999616,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker dispatches queued caller buckets A, B, C, A in round-robin order",
+            "status": "passed",
+            "title": "dispatches queued caller buckets A, B, C, A in round-robin order",
+            "duration": 2.0369459999992614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker unkeyed pages neither evict nor are evicted",
+            "status": "passed",
+            "title": "unkeyed pages neither evict nor are evicted",
+            "duration": 2.056900000000496,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker clears an evicted page's queue timer so it rejects only once",
+            "status": "passed",
+            "title": "clears an evicted page's queue timer so it rejects only once",
+            "duration": 14.636512999999468,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker cools down only after the production-duration timer expires",
+            "status": "passed",
+            "title": "cools down only after the production-duration timer expires",
+            "duration": 9.146552000000156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker a quick tooComplex worker reply does not cool down its caller",
+            "status": "passed",
+            "title": "a quick tooComplex worker reply does not cool down its caller",
+            "duration": 1.108723999999711,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker releases a keyed caller after every completion path except worker out-of-memory",
+            "status": "passed",
+            "title": "releases a keyed caller after every completion path except worker out-of-memory",
+            "duration": 2.9264119999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker derives busy refusal retry seconds from the converter limit",
+            "status": "passed",
+            "title": "derives busy refusal retry seconds from the converter limit",
+            "duration": 0.687141000000338,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker bounds caller cooldown bookkeeping at 10,000 entries",
+            "status": "passed",
+            "title": "bounds caller cooldown bookkeeping at 10,000 entries",
+            "duration": 1233.3283760000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker returns exactly what the in-process conversion returns",
+            "status": "passed",
+            "title": "returns exactly what the in-process conversion returns",
+            "duration": 2759.3113029999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker keeps the event loop responsive on a slow page and refuses it at the time limit",
+            "status": "passed",
+            "title": "keeps the event loop responsive on a slow page and refuses it at the time limit",
+            "duration": 3750.034072999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker recovers after terminating a worker: the next page converts",
+            "status": "passed",
+            "title": "recovers after terminating a worker: the next page converts",
+            "duration": 7207.424010999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker refuses at once when the queue is full, and never bills it",
+            "status": "passed",
+            "title": "refuses at once when the queue is full, and never bills it",
+            "duration": 6904.506056000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker the gap helper sees a block that ends as the work settles",
+            "status": "passed",
+            "title": "the gap helper sees a block that ends as the work settles",
+            "duration": 458.8513889999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker strips links and images in the worker, with the same result as in-process",
+            "status": "passed",
+            "title": "strips links and images in the worker, with the same result as in-process",
+            "duration": 3446.400929000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker keeps the event loop free while stripping links from a flood of '['",
+            "status": "passed",
+            "title": "keeps the event loop free while stripping links from a flood of '['",
+            "duration": 7339.478919000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker cuts input past maxInputChars at a tag boundary",
+            "status": "passed",
+            "title": "cuts input past maxInputChars at a tag boundary",
+            "duration": 0.3877250000005006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker cuts a long run of text at the limit rather than at a much earlier tag",
+            "status": "passed",
+            "title": "cuts a long run of text at the limit rather than at a much earlier tag",
+            "duration": 0.4037499999976717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker never splits a surrogate pair at the cut",
+            "status": "passed",
+            "title": "never splits a surrogate pair at the cut",
+            "duration": 0.21007899999676738,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker a worker that cannot start fails its job with a plain message, and the next job works",
+            "status": "passed",
+            "title": "a worker that cannot start fails its job with a plain message, and the next job works",
+            "duration": 2911.186560000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker the memory budget: one conversion at a time, heap sized for a 1 GB box",
+            "status": "passed",
+            "title": "the memory budget: one conversion at a time, heap sized for a 1 GB box",
+            "duration": 0.33572199999616714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker starts the next page only after a timed-out worker has exited",
+            "status": "passed",
+            "title": "starts the next page only after a timed-out worker has exited",
+            "duration": 1011.7750450000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker frees the slot if a stopped worker never reports its exit",
+            "status": "passed",
+            "title": "frees the slot if a stopped worker never reports its exit",
+            "duration": 5407.551801000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker gives the caller a plain message when the worker fails, and keeps the detail in the log",
+            "status": "passed",
+            "title": "gives the caller a plain message when the worker fails, and keeps the detail in the log",
+            "duration": 1.1144639999984065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker refuses a page that waits in the queue past maxQueueWaitMs",
+            "status": "passed",
+            "title": "refuses a page that waits in the queue past maxQueueWaitMs",
+            "duration": 5331.421533000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker passes a markup refusal from the worker back as HtmlTooComplexError",
+            "status": "passed",
+            "title": "passes a markup refusal from the worker back as HtmlTooComplexError",
+            "duration": 2223.2100810000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped never stops a worker before it is ready, at the time limit or in stopConversionWorkers",
+            "status": "passed",
+            "title": "never stops a worker before it is ready, at the time limit or in stopConversionWorkers",
+            "duration": 13.761710999999195,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped refuses the page as busy at the limit, and stops the worker only once it is ready",
+            "status": "passed",
+            "title": "refuses the page as busy at the limit, and stops the worker only once it is ready",
+            "duration": 5.174465000003693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped starts the exit watchdog when the worker is stopped, not when the page is refused",
+            "status": "passed",
+            "title": "starts the exit watchdog when the worker is stopped, not when the page is refused",
+            "duration": 7.009281999999075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stops a loaded worker at the limit, as before",
+            "status": "passed",
+            "title": "stops a loaded worker at the limit, as before",
+            "duration": 7.775565999996616,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stops a worker that never loads after loadWaitMs, and says so in the log",
+            "status": "passed",
+            "title": "stops a worker that never loads after loadWaitMs, and says so in the log",
+            "duration": 1.4941599999947357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped leaves a worker that fails while loading to exit by itself",
+            "status": "passed",
+            "title": "leaves a worker that fails while loading to exit by itself",
+            "duration": 10.177997999999207,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped frees the slot when a worker that failed while loading never exits",
+            "status": "passed",
+            "title": "frees the slot when a worker that failed while loading never exits",
+            "duration": 4.479757000000973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped frees the slot when the worker exits while loading",
+            "status": "passed",
+            "title": "frees the slot when the worker exits while loading",
+            "duration": 3.820395999995526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped refuses queued and arriving pages at once while it waits for the worker to load",
+            "status": "passed",
+            "title": "refuses queued and arriving pages at once while it waits for the worker to load",
+            "duration": 1.7309650000024703,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stopConversionWorkers waits for a loading worker before stopping it",
+            "status": "passed",
+            "title": "stopConversionWorkers waits for a loading worker before stopping it",
+            "duration": 6.057463999997708,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stopConversionWorkers during such a wait stops the worker once, when it is ready",
+            "status": "passed",
+            "title": "stopConversionWorkers during such a wait stops the worker once, when it is ready",
+            "duration": 0.7931220000027679,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stopConversionWorkers ends even if the worker never loads or exits",
+            "status": "passed",
+            "title": "stopConversionWorkers ends even if the worker never loads or exits",
+            "duration": 0.6390360000004875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stopConversionWorkers returns when a loading worker fails by itself",
+            "status": "passed",
+            "title": "stopConversionWorkers returns when a loading worker fails by itself",
+            "duration": 0.433617000002414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped keeps the process up while it waits for a worker to load, but not for its exit",
+            "status": "passed",
+            "title": "keeps the process up while it waits for a worker to load, but not for its exit",
+            "duration": 1.0563320000001113,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped the real worker has loaded everything a conversion needs when it says it is ready",
+            "status": "passed",
+            "title": "the real worker has loaded everything a conversion needs when it says it is ready",
+            "duration": 2157.206450999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped the real worker says it is ready before it is stopped",
+            "status": "passed",
+            "title": "the real worker says it is ready before it is stopped",
+            "duration": 2455.744212999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798063825319,
+        "endTime": 1798063880171.7441,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab97819cf7c3df91e/apps/api/src/capabilities/lib/readability-convert.test.ts"
+      }
+    ]
+  }
+}

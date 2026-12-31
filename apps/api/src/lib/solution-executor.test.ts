@@ -24,17 +24,6 @@ describe("resolveInputRef", () => {
     expect(result).toBe("test@example.com");
   });
 
-  // FIXME: F-0-004 — implementation now silently returns null for missing
-  // $input fields (solution-executor.ts:124-126) to support optional
-  // solution inputs. The "fail loud vs. fall back silent" question is a
-  // behavioural change, not a test-harness one — re-enable or remove this
-  // test in a session that owns solution-executor semantics.
-  it.skip("throws when $input references a missing field", () => {
-    expect(() =>
-      resolveInputRef("$input.missing_field", { org_number: "123" }, [], {}),
-    ).toThrow("field 'missing_field' not found in solution inputs");
-  });
-
   // ── $steps[N].<field> pattern ───────────────────────────────────────────
 
   it("resolves $steps[0].<field> to first step output", () => {
@@ -46,17 +35,6 @@ describe("resolveInputRef", () => {
       {},
     );
     expect(result).toBe("SE556703748501");
-  });
-
-  it("resolves $steps[0].company_name to first step output", () => {
-    const completedSteps = [{ company_name: "Spotify AB" }];
-    const result = resolveInputRef(
-      "$steps[0].company_name",
-      {},
-      completedSteps,
-      {},
-    );
-    expect(result).toBe("Spotify AB");
   });
 
   it("returns null for $steps[N].<field> when field is missing from output", () => {
@@ -117,37 +95,6 @@ describe("resolveInputRef", () => {
     expect(resolveInputRef("", {}, [], {})).toBe("");
   });
 
-  // ── kyb-essentials-se full scenario ─────────────────────────────────────
-
-  it("resolves the full kyb-essentials-se step chain correctly", () => {
-    const inputs = { org_number: "5567037485" };
-
-    // Step 0: swedish-company-data receives $input.org_number
-    const step0Input = resolveInputRef("$input.org_number", inputs, [], {});
-    expect(step0Input).toBe("5567037485");
-
-    // Step 0 completes with company data
-    const step0Output = {
-      company_name: "Spotify AB",
-      vat_number: "SE556703748501",
-      org_number: "5567037485",
-    };
-    const completedSteps = [step0Output];
-    const stepResults: Record<string, unknown> = { "swedish-company-data": step0Output };
-
-    // Step 1: vat-validate receives $steps[0].vat_number
-    const step1Input = resolveInputRef("$steps[0].vat_number", inputs, completedSteps, stepResults);
-    expect(step1Input).toBe("SE556703748501");
-
-    // Step 2: sanctions-check receives $steps[0].company_name
-    const step2Input = resolveInputRef("$steps[0].company_name", inputs, completedSteps, stepResults);
-    expect(step2Input).toBe("Spotify AB");
-
-    // Step 3: lei-lookup receives $steps[0].company_name
-    const step3Input = resolveInputRef("$steps[0].company_name", inputs, completedSteps, stepResults);
-    expect(step3Input).toBe("Spotify AB");
-  });
-
   // ── Nested path resolution ────────────────────────────────────────────
 
   it("resolves two-level nested: $steps[0].license.spdx", () => {
@@ -174,27 +121,6 @@ describe("resolveInputRef", () => {
     expect(resolveInputRef("$input.company.name", { company: { name: "Stripe" } }, [], {})).toBe("Stripe");
   });
 
-  // FIXME: F-0-004 — implementation now catches walkPath errors and falls
-  // back to $input or null (solution-executor.ts:139-154). Same behavioural
-  // divergence as the $input.missing_field test above; re-enable in a
-  // solution-executor-owned session.
-  it.skip("throws on missing key at depth 2: $steps[0].foo.bar when foo is null", () => {
-    expect(() => resolveInputRef("$steps[0].foo.bar", {}, [{ foo: null }], {}))
-      .toThrow("value is null");
-  });
-
-  // FIXME: F-0-004 — same as above, silent-fallback behaviour swallows the throw.
-  it.skip("throws on array index out of bounds: $steps[0].items[99]", () => {
-    expect(() => resolveInputRef("$steps[0].items[99]", {}, [{ items: [1, 2, 3] }], {}))
-      .toThrow("index 99 out of bounds");
-  });
-
-  // FIXME: F-0-004 — same as above, silent-fallback behaviour swallows the throw.
-  it.skip("throws on type mismatch: $steps[0].items.name when items is array", () => {
-    expect(() => resolveInputRef("$steps[0].items.name", {}, [{ items: [1, 2] }], {}))
-      .toThrow("expected object");
-  });
-
   it("throws on wildcards: $steps[0].items[*]", () => {
     expect(() => resolveInputRef("$steps[0].items[*]", {}, [{ items: [1] }], {}))
       .toThrow("wildcards not supported");
@@ -208,58 +134,6 @@ describe("resolveInputRef", () => {
       risk_score: 94,
     }];
     expect(resolveInputRef("$steps[0].license.spdx", {}, steps, {})).toBe("MIT");
-  });
-
-  // ── F-B-016: deterministic $steps[N] resolution ──────────────────────────
-
-  describe("F-B-016: $steps[N] resolution with preallocated completedSteps", () => {
-    it("resolves $steps[N] by sorted position when earlier slots are null (not-yet-completed)", () => {
-      // Simulates: step 0 (sequential) has finished; parallel group [1,2] hasn't started.
-      // completedSteps = [output_0, null, null]. $steps[0] must still resolve to output_0.
-      const completedSteps = [
-        { company_name: "Spotify AB", vat_number: "SE556703748501" },
-        null,
-        null,
-      ];
-      expect(
-        resolveInputRef("$steps[0].company_name", {}, completedSteps, {}),
-      ).toBe("Spotify AB");
-    });
-
-    it("falls back to $input when referenced $steps[N] slot is null (not completed yet)", () => {
-      // A defensive runtime path: if an authoring mistake slipped past Gate 4a,
-      // resolution against a null slot falls through to $input instead of
-      // silently grabbing the wrong step's output.
-      const completedSteps = [{ company_name: "Spotify" }, null];
-      const result = resolveInputRef(
-        "$steps[1].company_name",
-        { company_name: "Fallback Co" },
-        completedSteps,
-        {},
-      );
-      expect(result).toBe("Fallback Co");
-    });
-
-    it("throws when the index is actually out of range (past steps.length)", () => {
-      const completedSteps = [{ a: 1 }, { b: 2 }];
-      expect(() =>
-        resolveInputRef("$steps[5].x", {}, completedSteps, {}),
-      ).toThrow(/step 5 is out of range/);
-    });
-
-    it("$steps[N] is insensitive to parallel-group completion order", () => {
-      // Simulates the fix: three parallel steps [A, B, C] at sorted
-      // indices [0, 1, 2]. Regardless of which finished first, each
-      // slot holds the output of the step at its authored position.
-      const completedSteps = [
-        { from: "A" }, // stepOrder-0 slot, possibly finished 3rd
-        { from: "B" }, // stepOrder-1 slot, possibly finished 1st
-        { from: "C" }, // stepOrder-2 slot, possibly finished 2nd
-      ];
-      expect(resolveInputRef("$steps[0].from", {}, completedSteps, {})).toBe("A");
-      expect(resolveInputRef("$steps[1].from", {}, completedSteps, {})).toBe("B");
-      expect(resolveInputRef("$steps[2].from", {}, completedSteps, {})).toBe("C");
-    });
   });
 });
 

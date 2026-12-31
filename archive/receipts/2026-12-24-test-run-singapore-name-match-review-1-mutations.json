@@ -1,0 +1,283 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "ab052559f06b4ed0c20abf91c2e79dc876c9a016"
+  },
+  "at": "2026-12-24T05:42:34.179Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/s/mutations3-r.json"
+  },
+  "summary": {
+    "mutation_checks": 42,
+    "caught": 42,
+    "ok": true
+  },
+  "topic": "singapore-name-match-review-1-mutations",
+  "raw": {
+    "summary": {
+      "mutation_checks": 42,
+      "caught": 42,
+      "ok": true
+    },
+    "inputs": {
+      "tests": [
+        "singapore-bundle-subject.test.ts"
+      ]
+    },
+    "raw": [
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "if (false) {",
+        "caught": true,
+        "failed_tests": 3
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "if (!data.result?.records) {",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "if (false) {",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "  if (res.status === 429 && !res.ok) {",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "  if (false) {",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "removed: .replace(/\\b(pte|private)\\.(?=(?:ltd|limited)\\b)/g, \"$1 \")",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "/^(co\\.?|company)$/",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "/^(and|company)$/",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "/^(and|co|company)$/",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "/^(and|co\\.?)$/",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": ".join(\" \");",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "if (false) return",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "return { records, hasMore };",
+        "caught": true,
+        "failed_tests": 10
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "removed: if (!hasMore) return { records, hasMore };",
+        "caught": true,
+        "failed_tests": 17
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "return { records: named.records, hasMore };",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "...records",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "removed: .filter((s) => isSameName(sent, s))",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "spellings",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "const stems = [stem,",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "]",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "removed:  \" (PRIVATE) LIMITED\",",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "removed: .replace(/\\b(PTE|PRIVATE)\\.(?=(?:LTD|LIMITED)\\b)/g, \"$1 \")",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "removed: .replace(/(?<= )AND(?= )/g, \"&\")",
+        "caught": true,
+        "failed_tests": 5
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "removed: .replace(/\\bCOMPANY\\b/g, \"CO\")",
+        "caught": true,
+        "failed_tests": 3
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "name",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "length < 2",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "removed: if (marks(sentWords) !== marks(foundWords)) return null;",
+        "caught": true,
+        "failed_tests": 9
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "/^\\p{L}$/u",
+        "caught": true,
+        "failed_tests": 4
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "/\\p{N}|^[IVX]+$/u",
+        "caught": true,
+        "failed_tests": 5
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "/^\\p{L}$|^\\p{N}$|^[IVX]+$/u",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "/^\\p{L}$|\\p{N}/u",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "removed: if (sentWords.includes(\"CO\") && !foundWords.includes(\"CO\")) return null;",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "if (live.length === 0) {",
+        "caught": true,
+        "failed_tests": 6
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "nearest.length > 0 ? nearest : near",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "near",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "const reason = false",
+        "caught": true,
+        "failed_tests": 15
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "      : false\n",
+        "caught": true,
+        "failed_tests": 5
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "\"exact\"",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "isSameName",
+        "caught": true,
+        "failed_tests": 3
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "\"exact\"",
+        "caught": true,
+        "failed_tests": 4
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "const sawEveryNamesake =",
+        "caught": true,
+        "failed_tests": 18
+      },
+      {
+        "file": "src/capabilities/singapore-company-data.ts",
+        "change": "const sawEveryNamesake = true;",
+        "caught": true,
+        "failed_tests": 2
+      }
+    ]
+  }
+}

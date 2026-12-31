@@ -32,7 +32,7 @@ import { wasDeactivatedDeliberately } from "./solution-activation.js";
 
 const SLUGS = ["brazilian-company-data", "public-holiday-lookup", "holiday-calendar", "business-day-check"] as const;
 /** Tools still paused; remove a slug here in the change that relists it. */
-const PAUSED: readonly string[] = [...SLUGS];
+const PAUSED: readonly string[] = ["brazilian-company-data"];
 
 const dialect = new PgDialect();
 function recordingTx(counts: number[]) {

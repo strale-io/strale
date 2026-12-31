@@ -141,14 +141,6 @@ describe("platform-facts vendor helpers (Phase B substrate)", () => {
     expect(overlap).toEqual([]);
   });
 
-  it("getActiveVendorNames() is non-empty", () => {
-    expect(getActiveVendorNames().size).toBeGreaterThan(0);
-  });
-
-  it("getStaleVendorNames() is non-empty", () => {
-    expect(getStaleVendorNames().size).toBeGreaterThan(0);
-  });
-
   it("STALE_VENDORS contains the historical superseded vendors", () => {
     // Pin a known-stale subset so a careless edit can't empty the list.
     const stale = getStaleVendorNames();

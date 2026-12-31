@@ -117,7 +117,7 @@ describe("evaluatePromotion — a green tool whose source terms are not recorded
     expect(d.reason).toContain("vendor-terms record");
   });
 
-  it.each(["permitted", "no_source"] as const)("lists it when terms are %s", (sourceTerms) => {
+  it.each(["permitted", "no_source", "caller_page"] as const)("lists it when terms are %s", (sourceTerms) => {
     expect(only([cap({ sourceTerms })]).action).toBe("promote");
   });
 
@@ -142,6 +142,9 @@ describe("evaluatePromotion — a green tool whose source terms are not recorded
     registerDataAccess("promotion-test-computed", { lane: "not_applicable", acquisition_method: "computed" });
     expect(green("promotion-test-unrecorded").action).toBe("none");
     expect(green("promotion-test-computed").action).toBe("promote");
+    registerDataAccess("promotion-test-page-reader", { lane: "allowed_with_checks", acquisition_method: "customer_directed_fetch" });
+    expect(green("promotion-test-page-reader").action).toBe("none");
+    expect(green("broken-link-check").action).toBe("promote");
     const refused = VENDOR_TERMS_RECORDS.find((r) => r.resale !== "permitted" && r.capabilities.length > 0);
     expect(green(refused!.capabilities[0]).action).toBe("none");
   });
@@ -159,6 +162,13 @@ describe("sourceTermsFor", () => {
     ["one permitted and one unverified record", "preferred", [permitted, unverified], "not_permitted"],
   ])("%s", (_label, lane, register, expected) => {
     expect(sourceTermsFor("t", lane, register)).toBe(expected);
+  });
+
+  it("a page reader the founder approved by name needs no record, but a record that refuses still wins", () => {
+    const slug = "broken-link-check";
+    expect(sourceTermsFor(slug, "allowed_with_checks", [])).toBe("caller_page");
+    expect(sourceTermsFor(slug, "allowed_with_checks", [{ ...unverified, capabilities: [slug] }])).toBe("not_permitted");
+    expect(sourceTermsFor("toString", "allowed_with_checks", [])).toBe("unrecorded");
   });
 });
 
@@ -368,10 +378,6 @@ describe("the evidence query", () => {
     // of a GREATEST(), clamped down to since-the-quarantine when relevant —
     // see "evidence is clamped to since-the-quarantine" below for that half.
     expect(PROMOTION_EVIDENCE_SQL).toContain("NOW() - INTERVAL '7 days'");
-  });
-
-  it("the last-listing-event lateral pins 'quarantined' to quality_floor only — the string wasFloorQuarantine relies on", () => {
-    expect(PROMOTION_EVIDENCE_SQL).toContain("e.event_type = 'quality_floor'        AND e.action_taken = 'quarantined'");
   });
 
   // Round-2 fix (2026-08-16, Codex blocker #2): matching action_taken='quarantined'

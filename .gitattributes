@@ -75,3 +75,7 @@ design/brand-kit/open-flow/** text eol=lf
 design/brand-kit/open-flow/assets/** -text
 design/brand-kit/open-flow/fonts/** -text
 design/brand-kit/open-flow/screenshots/** -text
+
+# Copied byte for byte from pdfjs-dist (see the README there).
+apps/api/assets/pdf-cmaps/*.bcmap binary
+apps/api/assets/pdf-cmaps/LICENSE -text -whitespace

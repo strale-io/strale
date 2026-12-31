@@ -36,6 +36,7 @@ if (root) {
   const API = root.dataset.api!;
   const MIN_CENTS = Number(root.dataset.min);
   const MAX_CENTS = Number(root.dataset.max);
+  const AUTO_MAX_CENTS = Number(root.dataset.autoMax);
   // Present only while the top-up bonus and auto top-up are switched on (pages/topup.astro).
   const OFFERS: BonusTier[] | null = root.dataset.offers ? JSON.parse(root.dataset.offers) : null;
   const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
@@ -138,6 +139,7 @@ if (root) {
       $("[data-auto-card]").hidden = !s.apiKey || !s.autoStatus;
       if (s.autoStatus) $("[data-auto-summary]").textContent = autoTopUpSummary(s.autoStatus);
       $("[data-auto-off]").hidden = !s.autoStatus?.enabled;
+      $("[data-auto-setup]").hidden = !s.autoStatus || s.autoStatus.enabled;
       setBusy($<HTMLButtonElement>("[data-auto-off]"), s.autoBusy, "Turn off auto top-up", "Turning off…");
       setMessage($("[data-auto-error]"), s.autoError);
     }
@@ -341,7 +343,7 @@ if (root) {
 
   async function handleContinue() {
     const cents = amountCents();
-    const err = validateAmount(cents, { custom: s.selectedAmount === "custom", raw: s.customEuros, min: MIN_CENTS, max: MAX_CENTS });
+    const err = validateAmount(cents, { custom: s.selectedAmount === "custom", raw: s.customEuros, min: MIN_CENTS, max: MAX_CENTS, autoMax: OFFERS && s.autoEnabled ? AUTO_MAX_CENTS : undefined });
     if (err) {
       update({ amountValidationError: err });
       return;
@@ -383,7 +385,17 @@ if (root) {
   $("[data-continue]").addEventListener("click", () => void handleContinue());
   $("[data-banner-dismiss]").addEventListener("click", () => update({ returnBanner: null }));
   if (OFFERS) {
-    $<HTMLInputElement>("[data-auto-enable]").addEventListener("change", (e) => update({ autoEnabled: (e.target as HTMLInputElement).checked }));
+    $<HTMLInputElement>("[data-auto-enable]").addEventListener("change", (e) => update({ autoEnabled: (e.target as HTMLInputElement).checked, amountValidationError: "" }));
+    // Goes to the option and no further: ticking it stays the visitor's own act.
+    // The focus ring does not show after a tap, so the option is also highlighted for a moment.
+    const autoOption = $("[data-auto-option]");
+    let pointedTimer: ReturnType<typeof setTimeout> | undefined;
+    $("[data-auto-setup]").addEventListener("click", () => {
+      $<HTMLInputElement>("[data-auto-enable]").focus();
+      autoOption.classList.add("is-pointed");
+      clearTimeout(pointedTimer);
+      pointedTimer = setTimeout(() => autoOption.classList.remove("is-pointed"), 2000);
+    });
     $("[data-auto-off]").addEventListener("click", () => void fetchAutoTopUp(s.apiKey, "DELETE"));
   }
 

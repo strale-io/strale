@@ -1,5 +1,6 @@
 /** Public agent instructions, rendered from the same live facts as llms.txt. */
 import { Hono } from "hono";
+import { accountAllowanceText } from "../lib/account-free-calls.js";
 import { computePlatformFacts, type PlatformFacts } from "../lib/platform-facts.js";
 import { MIN_TOPUP_CENTS } from "../lib/pricing-constants.js";
 import { TRIAL_CREDITS_CENTS } from "../lib/trial-eligibility.js";
@@ -41,6 +42,7 @@ response carries your API key and \`wallet_balance_cents\`. Eligible first-time 
 ${euros(TRIAL_CREDITS_CENTS)} in trial credits; read the granted balance from the signup
 response rather than assuming eligibility. No credit card is required for the trial.
 Free tools can be called without an API key, with ${facts.static.free_tier_monthly_limit} calls per calendar month (UTC) per IP and an hourly anti-abuse guard.
+${accountAllowanceText("With an API key the same number of calls a month is free per account, shared by all free tools; each call after that costs the tool's list price, only if `max_price_cents` covers it. `free_calls` in the answer shows what is left.")}
 
 ## Call a tool: POST https://api.strale.io/v1/do?src=skill
 
@@ -84,7 +86,7 @@ Pay per call, with no subscription or contract.
 ${facts.price_floor_cents == null ? "No paid-tool price floor is currently available." : `Paid tools start at ${euros(facts.price_floor_cents)} per call in the current catalogue.`}
 The minimum card wallet top-up is ${euros(MIN_TOPUP_CENTS)}.
 A failed call is not charged; an asynchronous call holds its price until it finishes.
-A bundled check is not charged when it cannot deliver; a partial result is charged. Read the current price before calling.
+A bundled check is not charged when it cannot deliver, or when no check returned a result about what was sent; any other partial result is charged. Read the current price before calling.
 
 There are ${free.length} free-tier tools: ${free.length ? free.map((slug) => `\`${slug}\``).join(", ") : "none currently listed"}.
 `;

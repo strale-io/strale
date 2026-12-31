@@ -189,7 +189,7 @@ const SENIORITY_PATTERNS = [
   { pattern: /\b(head of)\b/i, level: "head" },
 ];
 
-const EXPERIENCE_RE = /(\d+)\+?\s*(?:years?|yrs?)\s*(?:of\s+)?(?:experience|exp)?/gi;
+const EXPERIENCE_RE = /(?<!\d)(\d+)\+?\s*(?:years?|yrs?)\s*(?:of\s+)?(?:experience|exp)?/gi;
 
 function matchSkills(text: string, taxonomy: string[]): string[] {
   const found: Set<string> = new Set();

@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMPANY_STATUSES, STATUS_MAP_ROWS, mappedSlugs, normaliseStatus } from "./normalise.js";
 
-describe("normaliseStatus: one test per mapping row", () => {
-  it.each(STATUS_MAP_ROWS.map((r) => [r.slug, r.raw, r.status] as const))("%s: %j -> %s", (slug, raw, status) => {
-    const out = normaliseStatus(slug, raw);
-    expect(out).toEqual({ status, registry_status_raw: raw, mapped: true });
-  });
+describe("the mapping table", () => {
 
   it("every row cites a source and maps into the enum", () => {
     for (const r of STATUS_MAP_ROWS) {

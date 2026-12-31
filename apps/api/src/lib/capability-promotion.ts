@@ -113,7 +113,8 @@
  *   thing that breaks the week after.
  * - Source terms (DEC-20261223-A, 2026-12-23): green tests say a tool works,
  *   not that Strale may sell it. A first listing needs a permitted record in
- *   vendor-terms.data.json, or a manifest that says the tool fetches nothing.
+ *   vendor-terms.data.json, a manifest that says the tool fetches nothing, or,
+ *   for a tool that reads the caller's page, the founder's yes by name.
  *   A record that says prohibited or unverified holds every listing. A tool
  *   the floor took down was already on sale before records were required, so a
  *   missing record alone does not stop its recovery.
@@ -297,7 +298,7 @@ export function evaluatePromotion(
       hold(
         r.sourceTerms === "not_permitted"
           ? `${pct(r.passRate)} over ${r.totalTests}, but its vendor-terms record does not permit resale`
-          : `${pct(r.passRate)} over ${r.totalTests}, but no vendor-terms record permits selling its source; add one to vendor-terms.data.json`,
+          : `${pct(r.passRate)} over ${r.totalTests}, but no vendor-terms record permits selling its source; add one to vendor-terms.data.json, or for a tool that reads the caller's page the founder's yes to APPROVED_CALLER_PAGE_TOOLS`,
       );
       continue;
     }

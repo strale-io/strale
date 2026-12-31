@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 const REDACTION_PROMPT = `You are a PII (Personally Identifiable Information) redaction system.
 
@@ -54,15 +55,15 @@ registerCapability("pii-redact", async (input: CapabilityInput) => {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required for pii-redact.");
 
-  // Truncate to prevent abuse (100k chars)
-  const truncated = text.length > 100000 ? text.slice(0, 100000) : text;
+  // Bounded to prevent abuse (100k chars); a longer text is refused, never cut.
+  const whole = wholeText(text, 100000, "text", "the text");
 
   const client = createAnthropicClient({ apiKey });
   const parsed = await extractJsonWithLlm({
     client,
     model: MODELS.capability_default.id,
     maxTokens: 4000,
-    prompt: `${REDACTION_PROMPT}\n\n--- TEXT TO REDACT ---\n${truncated}\n--- END TEXT ---`,
+    prompt: `${REDACTION_PROMPT}\n\n--- TEXT TO REDACT ---\n${whole}\n--- END TEXT ---`,
     truncationGuidance: "Provide a shorter text excerpt per call.",
     parseFailureError: (responseText) =>
       new Error(`Failed to parse redaction result as JSON. Raw: ${responseText.slice(0, 300)}`),

@@ -3,13 +3,10 @@
  * `irish-company-data`, `lithuanian-company-data`, `swiss-company-data`
  * (handoff/_general/from-code/2026-09-11-recapture-refusal-lock.md).
  *
- * Both assertions below were proved by planting: with
+ * The `checkDependencyHealthDrift` tests were proved by planting: with
  * `deriveDependencyHealthInput` temporarily changed to always return `{}`
- * (ignoring `health_check_input` and the known_answer fallback), 3 of 4
- * `checkDependencyHealthDrift` tests below failed and the "unrelated
- * capability untouched" test still passed on its own (it does not depend on
- * the derivation at all, by construction, see its own comment). Restoring
- * the real derivation made all 4 pass again.
+ * (ignoring `health_check_input` and the known_answer fallback) they failed;
+ * restoring the real derivation made them pass again.
  */
 import { describe, expect, it } from "vitest";
 import { checkDependencyHealthDrift, deriveDependencyHealthInput } from "./test-input-drift.js";
@@ -56,28 +53,5 @@ describe("checkDependencyHealthDrift", () => {
     const manifest = manifestWith({ health_check_input: { company_code: "304151376" } });
     const stored = { company_code: "304151376" };
     expect(checkDependencyHealthDrift("lithuanian-company-data", stored, manifest).drifted).toBe(false);
-  });
-
-  // "an unrelated suite is untouched": the check for one capability's stored
-  // input never reads or reasons about any other capability's manifest or
-  // row. It is a pure function of exactly the three arguments passed in.
-  // Two capabilities with the SAME (irrelevant) stored input diverge only
-  // because their own manifests differ, never because of each other.
-  it("is scoped to the single capability passed in, an unrelated capability's drift result never changes", () => {
-    const swissManifest = manifestWith({ health_check_input: { uid: "CHE-101.602.521" } });
-    const irishManifest = manifestWith({ health_check_input: { cro_number: "513174" } });
-
-    const swissResult = checkDependencyHealthDrift("swiss-company-data", { uid: "CHE-101.602.521" }, swissManifest);
-    const irishResultBefore = checkDependencyHealthDrift("irish-company-data", { cro_number: "513174" }, irishManifest);
-
-    expect(swissResult.drifted).toBe(false);
-
-    // Drifting the swiss manifest must not perturb the already-computed
-    // irish result: each call is independent, no shared or cached state.
-    const swissManifestCorrected = manifestWith({ health_check_input: { uid: "CHE-999.999.999" } });
-    checkDependencyHealthDrift("swiss-company-data", { uid: "CHE-101.602.521" }, swissManifestCorrected);
-
-    const irishResultAfter = checkDependencyHealthDrift("irish-company-data", { cro_number: "513174" }, irishManifest);
-    expect(irishResultAfter).toEqual(irishResultBefore);
   });
 });

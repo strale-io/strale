@@ -35,6 +35,9 @@ output_schema:
       type: string
     valid:
       type: boolean
+    domain:
+      type: string
+      description: The part after the @. Absent when the address has an invalid format.
     is_disposable:
       type: boolean
     has_mx_records:

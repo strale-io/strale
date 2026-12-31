@@ -23,18 +23,30 @@ input_schema:
 output_schema:
   type: object
   example:
-    error: Could not parse phone number. Provide a default_country code (e.g. 'SE') for numbers without international prefix.
-    input: test
-    valid: false
+    input: '+46701234567'
+    valid: true
+    e164: '+46701234567'
+    national_format: 070-123 45 67
+    international_format: +46 70 123 45 67
+    country_code: SE
+    calling_code: '+46'
+    type: MOBILE
+    is_possible: true
   properties:
     e164:
       type: string
     type:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the numbering plan does not tell the type.
     valid:
       type: boolean
     country_code:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the number belongs to no single country.
     national_format:
       type: string
     international_format:
@@ -99,8 +111,8 @@ limitations:
     severity: info
   - title: Numbers without a + prefix need country hints
     text: >-
-      Normalises to E.164 format — country code detection relies on input hints when the number
-      doesn't include a +prefix
+      A number without a + and its country calling code can only be read when default_country says which
+      country it is from. Otherwise the call is refused and not billed.
     category: coverage
     severity: info
     workaround: Always include the country code or specify the default_country parameter to avoid ambiguous normalisation

@@ -40,7 +40,8 @@ export function parseVerifyDepth(raw: string | undefined): number {
 export const verifyRoute = new Hono<AppEnv>();
 
 // F-A-012: 10 req/min per IP (was 30). See archive/sessions/audit-reports/F_A_012_a_audit.md.
-verifyRoute.use("*", rateLimitByIp(10, 60_000));
+// Its own bucket, for the reason given in audit.ts.
+verifyRoute.use("*", rateLimitByIp(10, 60_000, "verify"));
 
 verifyRoute.get("/:transactionId", async (c) => {
   const transactionId = c.req.param("transactionId");

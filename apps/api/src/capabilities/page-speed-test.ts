@@ -1,54 +1,180 @@
-import { assertRobotsAllowed } from "../lib/robots-txt.js";
-import { toFetchUrl } from "../lib/target-input.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import {
-  MAX_PAGESPEED_REPORT_BYTES,
-  readErrorTextTruncated,
-  readJsonWithLimit,
-  ResourceLimitError,
-} from "../lib/resource-limits.js";
+import { assertPlainPreflightAllowed } from "./lib/web-provider.js";
+import { getBrowserlessConfig } from "./lib/browserless-extract.js";
+import { measureWithLighthouse } from "./lib/lighthouse/engine.js";
+import { LOAD_WAIT_MS, type DocumentSeen, type LighthouseReport, type Strategy } from "./lib/lighthouse/shared.js";
+import { buildBrowserlessSocketUrl } from "../lib/browserless-launch.js";
+import { currentCallCost, remainingCallMs } from "../lib/call-cost.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { DO_MAX_TIMEOUT_SECONDS, PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS, PAGE_SPEED_MIN_TIMEOUT_SECONDS, PAGE_SPEED_TIMEOUT_ADVICE } from "../lib/do/timeout.js";
+import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
+import { assertRobotsAllowed } from "../lib/robots-txt.js";
+import { isBlockStatus, looksLikeJsChallenge, siteAccessRefusal } from "../lib/site-access.js";
+import { toFetchUrl } from "../lib/target-input.js";
 import { assertTargetAllowed } from "../lib/tos-blocklist.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
-
-/** The longest one report may take; Lighthouse on a heavy page needs most of it. */
-const PSI_MAX_MS = 60_000;
+import { validateUrl } from "../lib/url-validator.js";
+import { STRALE_LIGHTHOUSE_USER_AGENTS } from "../lib/user-agent.js";
 
 /**
- * Our own abort of a slow report, said as such. Not retryable: the rail's
- * second attempt would start another full Lighthouse run of the same page.
- * On POST /v1/do the call's own budget (lib/do/timeout.ts) ends first and is
- * answered there; this is the x402 and async case.
- * Every other error passes through unchanged.
+ * Measures a page with our own Lighthouse run (lib/lighthouse/engine.ts). The
+ * numbers are lab data: one simulated visit from Strale's server, never field
+ * data from real visitors, and `measurement` in the output says so.
+ *
+ * No score is ever filled in. A report without one returns null with the
+ * reason; a run that measured nothing throws, so it is not billed.
  */
-function slowReport(err: unknown): unknown {
-  const name = (err as { name?: unknown } | null)?.name;
-  if (name !== "TimeoutError" && name !== "AbortError") return err;
-  return new UpstreamUnavailableError(
-    "PageSpeed Insights",
-    `no report before the ${PSI_MAX_MS / 1000}-second timeout; the page may be very slow to load. Try again later.`,
-    { code: "timeout", retryable: false, cause: err },
+
+/** The time a call has unless it asked for another; the same number is this tool's budget on /v1/do and x402. */
+const DEFAULT_BUDGET_MS = PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS * 1000;
+/** A caller who asked for longer (timeout_seconds on /v1/do) gets it. */
+const MAX_BUDGET_MS = DO_MAX_TIMEOUT_SECONDS * 1000;
+/** Slack for the milliseconds between the route setting the deadline and this reading it. */
+const BUDGET_TOLERANCE_MS = 500;
+/** Kept back so our own answer, or our own failure, arrives before the rail's timeout. */
+const ANSWER_MARGIN_MS = 1_500;
+
+/** Where the browser service runs (Railway europe-west4, read 2026-12-23), not the API; change it if the service moves. */
+const LOCATION = "Strale's server in the Netherlands";
+
+/** What Lighthouse simulates for each strategy (its default phone and desktop settings). */
+const DEVICES: Record<Strategy, string> = {
+  mobile: "simulated phone (412x823 screen, slow 4G, 4x slower processor)",
+  desktop: "simulated desktop (1350x940 screen, fast connection)",
+};
+
+/** Lighthouse codes that mean the caller's page did not load or showed nothing. */
+const PAGE_NOT_LOADED = new Set([
+  "NO_DOCUMENT_REQUEST",
+  "FAILED_DOCUMENT_REQUEST",
+  "ERRORED_DOCUMENT_REQUEST",
+  "INSECURE_DOCUMENT_REQUEST",
+  "CHROME_INTERSTITIAL_ERROR",
+  "DNS_FAILURE",
+  "NOT_HTML",
+  "NO_FCP",
+]);
+
+/** Lighthouse codes that mean the page kept the browser too busy to be measured. */
+const PAGE_TOO_BUSY = new Set(["PAGE_HUNG", "PROTOCOL_TIMEOUT", "TARGET_CRASHED"]);
+
+const SCORED_METRICS = [
+  "largest-contentful-paint",
+  "first-contentful-paint",
+  "cumulative-layout-shift",
+  "total-blocking-time",
+  "speed-index",
+] as const;
+
+/** Lighthouse 13's successors to the page-loading audits this tool has always reported. */
+const INSIGHT_IDS = [
+  "render-blocking-insight",
+  "image-delivery-insight",
+  "font-display-insight",
+  "dom-size-insight",
+  "network-dependency-tree-insight",
+  "third-parties-insight",
+] as const;
+
+const DIAGNOSTIC_IDS = [
+  "mainthread-work-breakdown",
+  "bootup-time",
+  "unminified-css",
+  "unminified-javascript",
+  "unused-css-rules",
+  "unused-javascript",
+  ...INSIGHT_IDS,
+] as const;
+
+function gradeOf(score: number): string {
+  if (score >= 90) return "A";
+  if (score >= 70) return "B";
+  if (score >= 50) return "C";
+  if (score >= 30) return "D";
+  return "F";
+}
+
+function opportunitiesIn(audits: LighthouseReport["audits"]) {
+  const insights = new Set<string>(INSIGHT_IDS);
+  return Object.entries(audits)
+    .map(([id, audit]) => ({
+      title: audit.title,
+      savings_ms: Math.round(
+        audit.detailsType === "opportunity"
+          ? (audit.overallSavingsMs ?? 0)
+          : insights.has(id)
+            ? Math.max(0, audit.metricSavings.FCP ?? 0, audit.metricSavings.LCP ?? 0)
+            : 0,
+      ),
+      description: audit.description,
+    }))
+    .filter((o) => o.savings_ms > 0)
+    .sort((a, b) => b.savings_ms - a.savings_ms);
+}
+
+/** Why there is no score, in Lighthouse's own metric names. */
+function missingScoreReason(audits: LighthouseReport["audits"]): string {
+  const failed = SCORED_METRICS.filter((id) => audits[id]?.numericValue == null)
+    .map((id) => audits[id]?.title || id);
+  return failed.length > 0
+    ? `Lighthouse could not measure ${failed.join(", ")} on this page, so it gave no performance score.`
+    : "Lighthouse gave no performance score for this page.";
+}
+
+/** The caller's page, not our fault: named as their field so neither the breaker nor the quality floor counts it (#434 round 2). */
+function notLoadable(url: string): Error {
+  return inputRefusal(
+    `'url' must be a page Lighthouse can load. It could not load ${url}: the page ` +
+      "may be down, blocking automated visitors, behind a login, redirecting in a loop, empty, or not a web page.",
+    "url",
+    "Send 'url' as the address of a web page that opens in a browser without a login; nothing was charged.",
   );
 }
 
 /**
- * Only what this capability reads. PSI's report has hundreds of other fields;
- * naming the handful we consume keeps the `any` casts below honest about the
- * fact that everything past `audits` is vendor-shaped.
+ * What a visitor sees first was still missing when the fixed load wait ended,
+ * or the page kept the browser too busy to be measured. Its numbers would
+ * describe part of a page, usually far too kindly, so there is no score and no
+ * charge. The caller's site, like any other site that does not answer in time.
  */
-interface PageSpeedResponse {
-  lighthouseResult?: {
-    categories?: { performance?: { score?: number | null } };
-    audits?: Record<string, any>;
-  };
+function stillLoading(url: string): UpstreamUnavailableError {
+  return new UpstreamUnavailableError(
+    new URL(url).hostname,
+    `URL did not answer completely: the page was still loading or busy after ${LOAD_WAIT_MS / 1000} seconds, so it was not scored. You were not charged.`,
+    { code: "page_load_timeout", retryable: false, targetFault: true },
+  );
 }
 
-// F-0-006 Bucket D: user URL is url-encoded and sent to the HARDCODED
-// Google PageSpeed API endpoint. We never fetch the user's URL directly —
-// Google does, from their network.
+/** The last part of an address that sites send a browser to when they refuse to serve it: /supported-browsers, /unsupported_browser.html … */
+const UNSUPPORTED_BROWSER_PAGE =
+  /^(?:(?:un|not-?)?supported-?browsers?|browsers?-?(?:is-?)?(?:not-?supported|unsupported|support|upgrade|update)|(?:upgrade|update|outdated|old)-?(?:your-?)?browsers?)$/;
+
+/** Did the site send our browser to its page for browsers it does not serve? Never true for the page the caller asked for. */
+function isUnsupportedBrowserPage(asked: string, landed: string): boolean {
+  const path = new URL(landed).pathname.toLowerCase();
+  if (path === new URL(asked).pathname.toLowerCase()) return false;
+  const last = path.split("/").filter(Boolean).at(-1) ?? "";
+  return UNSUPPORTED_BROWSER_PAGE.test(last.replace(/\.[a-z]+$/, "").replaceAll("_", "-"));
+}
+
+/** A score would be that notice's, not the page's. */
+function unsupportedBrowser(url: string): UpstreamUnavailableError {
+  return new UpstreamUnavailableError(
+    new URL(url).hostname,
+    "URL did not answer with the page: the site sent our browser to a page for browsers it does not support, so there was nothing to score. You were not charged.",
+    { code: "browser_not_supported", retryable: false, targetFault: true },
+  );
+}
+
+/** Lighthouse refuses these answers too, but only after a browser has opened the page. */
+function isWebPage(status: number, contentType: string): boolean {
+  if (status >= 200 && status < 300) return contentType === "" || /html|xml/i.test(contentType);
+  // 416 answers the first look's request for only the start of the page; a 5xx may pass.
+  return status < 400 || status === 416 || status >= 500;
+}
+
 registerCapability("page-speed-test", async (input: CapabilityInput) => {
   const rawUrl = ((input.url as string) ?? (input.task as string) ?? "").trim();
-  // ToS gate: sending a prohibited URL to a vendor/API to fetch on our
-  // behalf is the same policy violation by proxy (money-integrity 2026-08-12).
   assertTargetAllowed(rawUrl);
   if (!rawUrl) throw new Error("'url' is required. Provide a URL to test page speed.");
 
@@ -58,171 +184,112 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
     throw new Error("'strategy' must be 'mobile' or 'desktop'.");
   }
 
-  // DEC-20261023-A: Google's Lighthouse fetches the page (identifying itself
-  // as Chrome-Lighthouse), but Strale directs that fetch, so the page's
-  // robots.txt is honoured first.
-  await assertRobotsAllowed(url);
-
-  // Build PageSpeed Insights API URL
-  let apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=${strategy}&category=performance`;
-
-  const apiKey = process.env.PAGESPEED_API_KEY;
-  if (apiKey) {
-    apiUrl += `&key=${apiKey}`;
-  }
-
-  // unguarded-fetch-ok: fixed googleapis.com PSI host; caller URL gated by assertTargetAllowed above
-  const resp = await fetch(apiUrl, {
-    headers: { "User-Agent": "Strale/1.0" },
-    signal: AbortSignal.timeout(PSI_MAX_MS),
-  }).catch((err: unknown) => {
-    throw slowReport(err);
-  });
-
-  if (!resp.ok) {
-    const err = await readErrorTextTruncated(resp);
-    // FAILED_DOCUMENT_REQUEST is Lighthouse saying it could not load the page
-    // the CALLER named — the single largest real failure mode here (138 of 363
-    // failures over 90 days, #434 round 2). It arrived as a raw Google 400
-    // payload, which classified `unclassified` by falling through every
-    // taxonomy rule rather than by any rule recognising it. Floor-exempt by
-    // luck, but NOT recognised by the circuit breaker, so three unloadable
-    // target pages in a row would suspend a capability that was working
-    // correctly — the #428 shape exactly.
-    //
-    // Naming the caller's field fixes both halves: the breaker and the floor
-    // both read it as caller input, and the caller gets an actionable sentence
-    // instead of 300 characters of vendor JSON.
-    // ERRORED_DOCUMENT_REQUEST (the page answered with an error status) and
-    // DNS_FAILURE (the name does not resolve) are the same story: the page the
-    // caller named could not be loaded.
-    if (/FAILED_DOCUMENT_REQUEST|ERRORED_DOCUMENT_REQUEST|DNS_FAILURE/.test(err)) {
-      throw new Error(
-        `'url' must be a page PageSpeed Insights can load. Lighthouse could not fetch ${url} — ` +
-          `it may be down, blocking automated visitors, behind authentication, or redirecting in a loop.`,
-      );
-    }
-    throw new Error(`PageSpeed Insights returned HTTP ${resp.status}: ${err.slice(0, 300)}`);
-  }
-
-  // Bounded (#434), closing the last sanctioned unbounded read in the
-  // caller-URL guard's ledger. PSI returns the whole Lighthouse report, of
-  // which this capability keeps about 2 KB — the largest output ever stored
-  // for it in production is 2,306 bytes.
-  //
-  // An oversize here is classified UPSTREAM, not caller_input, and that is a
-  // deliberate departure from every other cap in this family. The cap sits
-  // 1.8x above the mathematical ceiling of the report format (see
-  // MAX_PAGESPEED_REPORT_BYTES for the derivation), so no page a caller can
-  // name will reach it. A response above it means Google emitted something
-  // outside its own documented structure, which is a vendor anomaly and
-  // *should* count against the capability's health — blaming the caller here
-  // would be both inaccurate and a way of hiding a real upstream problem.
-  //
-  // Hence the plain Error rather than letting ResourceLimitError through: that
-  // class carries `isCapabilityRefusal`, which is exactly what this is not.
-  let data: PageSpeedResponse;
-  try {
-    data = await readJsonWithLimit<PageSpeedResponse>(resp, MAX_PAGESPEED_REPORT_BYTES);
-  } catch (err) {
-    if (!(err instanceof ResourceLimitError)) throw slowReport(err);
-    throw new Error(
-      `PageSpeed Insights returned a report larger than ${MAX_PAGESPEED_REPORT_BYTES / 1024 / 1024}MB, ` +
-        `beyond what Lighthouse can produce for any page — treating it as an upstream fault.`,
+  const budgetMs = remainingCallMs(currentCallCost()?.deadline === undefined ? DEFAULT_BUDGET_MS : MAX_BUDGET_MS);
+  if (budgetMs < PAGE_SPEED_MIN_TIMEOUT_SECONDS * 1000 - BUDGET_TOLERANCE_MS) {
+    // Not a refusal of the input: timeout_seconds belongs to the call, not to this tool's input.
+    throw new UpstreamUnavailableError(
+      "Lighthouse measurement",
+      `timeout: a page speed test needs at least ${PAGE_SPEED_MIN_TIMEOUT_SECONDS} seconds and this call had ${Math.floor(budgetMs / 1000)} left. Nothing was measured and you were not charged. ${PAGE_SPEED_TIMEOUT_ADVICE}`,
+      { code: "timeout", retryable: false, ownBudget: true },
     );
   }
-  const lighthouse = data.lighthouseResult;
-  if (!lighthouse) throw new Error("PageSpeed Insights did not return Lighthouse results.");
+  const deadline = Date.now() + budgetMs - ANSWER_MARGIN_MS;
 
-  // Performance score
-  const performanceScore = Math.round(
-    (lighthouse.categories?.performance?.score ?? 0) * 100,
-  );
+  // The same gates as every other tool that opens a caller's page in the
+  // browser: private addresses, robots.txt, and a plain look first, so a site
+  // that blocks us is never opened in Chrome (DEC-20261023-A).
+  await validateUrl(url);
+  await assertRobotsAllowed(url);
+  let webPage = true;
+  await assertPlainPreflightAllowed(url, {
+    opaqueRender: true,
+    onAnswer: (status, contentType) => { webPage = isWebPage(status, contentType); },
+  });
+  if (!webPage) throw notLoadable(url);
 
-  // Core Web Vitals + metrics
-  const audits = lighthouse.audits ?? {};
-  const lcp = audits["largest-contentful-paint"]?.numericValue ?? null;
-  const fcp = audits["first-contentful-paint"]?.numericValue ?? null;
+  const { url: browserUrl, key } = getBrowserlessConfig();
+  const socketUrl = buildBrowserlessSocketUrl(browserUrl, key, Math.max(1, deadline - Date.now()));
+
+  let report!: LighthouseReport;
+  // One browser session, counted like every other Browserless call.
+  await browserlessFetch(browserUrl, {}, 1, async () => {
+    report = await measureWithLighthouse({
+      browserWSEndpoint: socketUrl,
+      url,
+      strategy,
+      userAgent: STRALE_LIGHTHOUSE_USER_AGENTS[strategy],
+      deadline,
+      checkRequest: async (address, navigation) => {
+        await validateUrl(address);
+        if (!navigation || address === url) return;
+        // Chrome is being sent somewhere the caller did not name.
+        assertTargetAllowed(address);
+        await assertRobotsAllowed(address);
+      },
+      checkDocument: (seen: DocumentSeen) => {
+        if (isBlockStatus(seen.status)) throw siteAccessRefusal(seen.url, { kind: "http", status: seen.status });
+        if (seen.challenge || looksLikeJsChallenge(seen.head)) throw siteAccessRefusal(seen.url, { kind: "challenge" });
+        if (isUnsupportedBrowserPage(url, seen.url)) throw unsupportedBrowser(url);
+      },
+    });
+    return new Response(null, { status: 200 });
+  });
+
+  // Also reached by the page's own script, without a new page load.
+  if (isUnsupportedBrowserPage(url, report.finalUrl)) throw unsupportedBrowser(url);
+  // NO_FCP is also what a page that is merely slow to show anything gets.
+  if (report.loadCut && (report.runtimeErrorCode === null || report.runtimeErrorCode === "NO_FCP")) throw stillLoading(url);
+  if (report.runtimeErrorCode && PAGE_TOO_BUSY.has(report.runtimeErrorCode)) throw stillLoading(url);
+  if (report.runtimeErrorCode && PAGE_NOT_LOADED.has(report.runtimeErrorCode)) throw notLoadable(url);
+
+  const { audits } = report;
+  const measured = SCORED_METRICS.some((id) => audits[id]?.numericValue != null);
+  if (report.runtimeErrorCode || !measured) {
+    throw new UpstreamUnavailableError(
+      "Lighthouse measurement",
+      `no part of the page could be measured (${report.runtimeErrorCode ?? "no metrics"}). You were not charged.`,
+      { code: report.runtimeErrorCode ?? "no_metrics", retryable: false },
+    );
+  }
+
+  const score = report.score === null ? null : Math.round(report.score * 100);
+  const ms = (id: string): number | null => {
+    const value = audits[id]?.numericValue ?? null;
+    return value === null ? null : Math.round(value);
+  };
   const cls = audits["cumulative-layout-shift"]?.numericValue ?? null;
-  const tbt = audits["total-blocking-time"]?.numericValue ?? null;
-  const speedIndex = audits["speed-index"]?.numericValue ?? null;
-  const ttfb = audits["server-response-time"]?.numericValue ?? null;
-
-  // Opportunities (actionable items with savings)
-  const opportunities: Array<{ title: string; savings_ms: number; description: string }> = [];
-  for (const [, audit] of Object.entries(audits) as [string, any][]) {
-    if (
-      audit.details?.type === "opportunity" &&
-      audit.details?.overallSavingsMs > 0
-    ) {
-      opportunities.push({
-        title: audit.title ?? "",
-        savings_ms: Math.round(audit.details.overallSavingsMs),
-        description: audit.description ?? "",
-      });
-    }
-  }
-  opportunities.sort((a, b) => b.savings_ms - a.savings_ms);
-
-  // Diagnostics
-  const diagnostics: Array<{ title: string; description: string; displayValue: string | null }> = [];
-  const diagnosticIds = [
-    "dom-size",
-    "mainthread-work-breakdown",
-    "bootup-time",
-    "font-display",
-    "uses-passive-event-listeners",
-    "critical-request-chains",
-    "render-blocking-resources",
-    "uses-responsive-images",
-    "offscreen-images",
-    "unminified-css",
-    "unminified-javascript",
-    "unused-css-rules",
-    "unused-javascript",
-    "modern-image-formats",
-    "uses-optimized-images",
-    "uses-text-compression",
-    "uses-rel-preconnect",
-    "efficient-animated-content",
-    "third-party-summary",
-  ];
-  for (const id of diagnosticIds) {
-    const audit = audits[id];
-    if (audit && audit.score !== null && audit.score < 1) {
-      diagnostics.push({
-        title: audit.title ?? id,
-        description: audit.description ?? "",
-        displayValue: audit.displayValue ?? null,
-      });
-    }
-  }
-
-  // Grade based on performance score
-  let grade: string;
-  if (performanceScore >= 90) grade = "A";
-  else if (performanceScore >= 70) grade = "B";
-  else if (performanceScore >= 50) grade = "C";
-  else if (performanceScore >= 30) grade = "D";
-  else grade = "F";
 
   return {
     output: {
       url,
+      final_url: report.finalUrl,
       strategy,
-      performance_score: performanceScore,
+      performance_score: score,
+      performance_score_missing_reason: score === null ? missingScoreReason(audits) : null,
       metrics: {
-        lcp_ms: lcp !== null ? Math.round(lcp) : null,
-        fcp_ms: fcp !== null ? Math.round(fcp) : null,
-        cls_score: cls !== null ? +cls.toFixed(3) : null,
-        tbt_ms: tbt !== null ? Math.round(tbt) : null,
-        ttfb_ms: ttfb !== null ? Math.round(ttfb) : null,
-        speed_index: speedIndex !== null ? Math.round(speedIndex) : null,
+        lcp_ms: ms("largest-contentful-paint"),
+        fcp_ms: ms("first-contentful-paint"),
+        cls_score: cls === null ? null : +cls.toFixed(3),
+        tbt_ms: ms("total-blocking-time"),
+        ttfb_ms: ms("server-response-time"),
+        speed_index: ms("speed-index"),
       },
-      opportunities,
-      diagnostics,
-      grade,
+      opportunities: opportunitiesIn(audits),
+      diagnostics: DIAGNOSTIC_IDS.flatMap((id) => {
+        const audit = audits[id];
+        if (!audit || audit.score === null || audit.score >= 1) return [];
+        return [{ title: audit.title || id, description: audit.description, displayValue: audit.displayValue }];
+      }),
+      grade: score === null ? null : gradeOf(score),
+      measurement: {
+        tool: `Lighthouse ${report.lighthouseVersion}`,
+        browser: report.chromeVersion === null ? null : `Chrome ${report.chromeVersion}`,
+        data_type: "lab",
+        device: DEVICES[strategy],
+        location: LOCATION,
+        warnings: report.warnings,
+      },
     },
-    provenance: { source: "pagespeedonline.googleapis.com", fetched_at: new Date().toISOString() },
+    provenance: { source: "lighthouse", fetched_at: new Date().toISOString() },
   };
 });

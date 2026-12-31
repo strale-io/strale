@@ -1,0 +1,1331 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "a89813a32db2d0e822e699dc90dd3137d574ca63"
+  },
+  "at": "2026-12-24T01:05:32.269Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-r/after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 21,
+    "numPassedTestSuites": 21,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 104,
+    "numPassedTests": 104,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798074295332,
+    "success": true
+  },
+  "topic": "cron-explain-input-after",
+  "raw": {
+    "numTotalTestSuites": 21,
+    "numPassedTestSuites": 21,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 104,
+    "numPassedTests": 104,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798074295332,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "phone-type-detect uses the build that carries number types"
+            ],
+            "fullName": "phone-type-detect uses the build that carries number types classifies a Swedish mobile number instead of 'unknown'",
+            "status": "passed",
+            "title": "classifies a Swedish mobile number instead of 'unknown'",
+            "duration": 418.046279,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dependency-audit says when it audited only the first 50"
+            ],
+            "fullName": "dependency-audit says when it audited only the first 50 flags truncation for a package.json with 55 dependencies",
+            "status": "passed",
+            "title": "flags truncation for a package.json with 55 dependencies",
+            "duration": 135.26468699999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dependency-audit says when it audited only the first 50"
+            ],
+            "fullName": "dependency-audit says when it audited only the first 50 reports truncated false when everything was audited",
+            "status": "passed",
+            "title": "reports truncated false when everything was audited",
+            "duration": 31.55108299999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-validate CH path throws on an unreadable answer"
+            ],
+            "fullName": "vat-validate CH path throws on an unreadable answer throws instead of returning valid:false when the result tag is missing",
+            "status": "passed",
+            "title": "throws instead of returning valid:false when the result tag is missing",
+            "duration": 13.503497000000152,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-validate CH path throws on an unreadable answer"
+            ],
+            "fullName": "vat-validate CH path throws on an unreadable answer still returns valid:false for an explicit false",
+            "status": "passed",
+            "title": "still returns valid:false for an explicit false",
+            "duration": 2.2007820000001175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "mx-lookup reads DMARC from _dmarc.<domain>"
+            ],
+            "fullName": "mx-lookup reads DMARC from _dmarc.<domain> returns the record published at _dmarc and ignores the apex",
+            "status": "passed",
+            "title": "returns the record published at _dmarc and ignores the apex",
+            "duration": 21.50079299999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-extract and resume-parse send PDFs as documents"
+            ],
+            "fullName": "invoice-extract and resume-parse send PDFs as documents invoice-extract: base64 PDF becomes a document block with application/pdf",
+            "status": "passed",
+            "title": "invoice-extract: base64 PDF becomes a document block with application/pdf",
+            "duration": 124.5681770000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-extract and resume-parse send PDFs as documents"
+            ],
+            "fullName": "invoice-extract and resume-parse send PDFs as documents resume-parse: base64 PDF becomes a document block with application/pdf",
+            "status": "passed",
+            "title": "resume-parse: base64 PDF becomes a document block with application/pdf",
+            "duration": 13.60902800000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-extract and resume-parse send PDFs as documents"
+            ],
+            "fullName": "invoice-extract and resume-parse send PDFs as documents invoice-extract: a PNG stays an image",
+            "status": "passed",
+            "title": "invoice-extract: a PNG stays an image",
+            "duration": 6.529169000000138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data-cobalt never reports an empty result as found"
+            ],
+            "fullName": "us-company-data-cobalt never reports an empty result as found {results: []} is not an answer: unbilled throw, never found:true",
+            "status": "passed",
+            "title": "{results: []} is not an answer: unbilled throw, never found:true",
+            "duration": 378.433266,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data-cobalt never reports an empty result as found"
+            ],
+            "fullName": "us-company-data-cobalt never reports an empty result as found [] is not an answer: unbilled throw",
+            "status": "passed",
+            "title": "[] is not an answer: unbilled throw",
+            "duration": 13.66156100000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data-cobalt never reports an empty result as found"
+            ],
+            "fullName": "us-company-data-cobalt never reports an empty result as found the no-exact-match answer gives found:false",
+            "status": "passed",
+            "title": "the no-exact-match answer gives found:false",
+            "duration": 6.801877999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data-cobalt never reports an empty result as found"
+            ],
+            "fullName": "us-company-data-cobalt never reports an empty result as found prefers the exact-name match over the first row",
+            "status": "passed",
+            "title": "prefers the exact-name match over the first row",
+            "duration": 6.672596999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data does not invent an active status"
+            ],
+            "fullName": "belgian-company-data does not invent an active status returns status null when the upstream sends none",
+            "status": "passed",
+            "title": "returns status null when the upstream sends none",
+            "duration": 21.599265999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data refuses names, as its manifest now says"
+            ],
+            "fullName": "polish-company-data refuses names, as its manifest now says throws for a company name and the manifest asks only for the KRS number",
+            "status": "passed",
+            "title": "throws for a company name and the manifest asks only for the KRS number",
+            "duration": 44.26499100000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain does not echo an ignored timezone as applied"
+            ],
+            "fullName": "cron-explain does not echo an ignored timezone as applied reports UTC and that the requested timezone was not applied",
+            "status": "passed",
+            "title": "reports UTC and that the requested timezone was not applied",
+            "duration": 11.118558000000121,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain does not echo an ignored timezone as applied"
+            ],
+            "fullName": "cron-explain does not echo an ignored timezone as applied adds nothing extra when no timezone was requested",
+            "status": "passed",
+            "title": "adds nothing extra when no timezone was requested",
+            "duration": 4.831388999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "youtube-summarize returns no invented timestamps"
+            ],
+            "fullName": "youtube-summarize returns no invented timestamps drops timestamps_of_interest even if the model returns them",
+            "status": "passed",
+            "title": "drops timestamps_of_interest even if the model returns them",
+            "duration": 293.59169399999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074295883,
+        "endTime": 1798074297431.5918,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/capability-answers-a2.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish an unclosed CDATA section",
+            "status": "passed",
+            "title": "an unclosed CDATA section",
+            "duration": 3.719748999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish an unclosed comment",
+            "status": "passed",
+            "title": "an unclosed comment",
+            "duration": 0.41149400000006153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish an unclosed processing instruction",
+            "status": "passed",
+            "title": "an unclosed processing instruction",
+            "duration": 0.2166579999999385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish an unclosed closing tag",
+            "status": "passed",
+            "title": "an unclosed closing tag",
+            "duration": 0.2686039999999821,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a very long first company name",
+            "status": "passed",
+            "title": "a very long first company name",
+            "duration": 0.44768099999998867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a very long second company name",
+            "status": "passed",
+            "title": "a very long second company name",
+            "duration": 0.19590500000003885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a very long person name",
+            "status": "passed",
+            "title": "a very long person name",
+            "duration": 0.42990499999996246,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish more than 100 timezones",
+            "status": "passed",
+            "title": "more than 100 timezones",
+            "duration": 0.5949020000000473,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a wide header over many short rows",
+            "status": "passed",
+            "title": "a wide header over many short rows",
+            "duration": 6.325108999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish two very long cells",
+            "status": "passed",
+            "title": "two very long cells",
+            "duration": 3005.475998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a slow pattern in a rule",
+            "status": "passed",
+            "title": "a slow pattern in a rule",
+            "duration": 1001.6849550000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a slow pattern in a schema",
+            "status": "passed",
+            "title": "a slow pattern in a schema",
+            "duration": 1001.0121630000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a slow pattern in an expected schema",
+            "status": "passed",
+            "title": "a slow pattern in an expected schema",
+            "duration": 1004.7072410000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish many brackets that never close",
+            "status": "passed",
+            "title": "many brackets that never close",
+            "duration": 1002.1251849999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input many brackets that never close",
+            "status": "passed",
+            "title": "many brackets that never close",
+            "duration": 17.355851000000257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input a long run of digits",
+            "status": "passed",
+            "title": "a long run of digits",
+            "duration": 25.008327999999892,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input more rows than fit in one call's arguments",
+            "status": "passed",
+            "title": "more rows than fit in one call's arguments",
+            "duration": 155.7712590000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input normalises a very long name of single letters",
+            "status": "passed",
+            "title": "normalises a very long name of single letters",
+            "duration": 52.09768499999882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before xml-to-json",
+            "status": "passed",
+            "title": "xml-to-json",
+            "duration": 0.7035399999986112,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before company-name-match",
+            "status": "passed",
+            "title": "company-name-match",
+            "duration": 2.4769450000003417,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before llm-output-validate",
+            "status": "passed",
+            "title": "llm-output-validate",
+            "duration": 0.1842209999995248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before json-schema-validate",
+            "status": "passed",
+            "title": "json-schema-validate",
+            "duration": 0.3224610000015673,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before data-quality-check",
+            "status": "passed",
+            "title": "data-quality-check",
+            "duration": 0.7515419999999722,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before markdown-to-html",
+            "status": "passed",
+            "title": "markdown-to-html",
+            "duration": 0.6022830000001704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before name-parse",
+            "status": "passed",
+            "title": "name-parse",
+            "duration": 0.31161100000099395,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before deduplicate",
+            "status": "passed",
+            "title": "deduplicate",
+            "duration": 0.5330510000003414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "withTimeLimit"
+            ],
+            "fullName": "withTimeLimit stops synchronous work at the limit",
+            "status": "passed",
+            "title": "stops synchronous work at the limit",
+            "duration": 51.14704900000106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "withTimeLimit"
+            ],
+            "fullName": "withTimeLimit returns the result, and passes on an error from the work itself",
+            "status": "passed",
+            "title": "returns the result, and passes on an error from the work itself",
+            "duration": 3.3171800000000076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "withTimeLimit"
+            ],
+            "fullName": "withTimeLimit can be used inside itself, and again after a stop",
+            "status": "passed",
+            "title": "can be used inside itself, and again after a stop",
+            "duration": 22.215330000000904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance  / ",
+            "status": "passed",
+            "title": " / ",
+            "duration": 0.1333249999988766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance  / abc",
+            "status": "passed",
+            "title": " / abc",
+            "duration": 0.0536260000008042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance abc / ",
+            "status": "passed",
+            "title": "abc / ",
+            "duration": 0.041071999999985565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance kitten / sitting",
+            "status": "passed",
+            "title": "kitten / sitting",
+            "duration": 0.036578999999619555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance flaw / lawn",
+            "status": "passed",
+            "title": "flaw / lawn",
+            "duration": 0.04678299999977753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance same / same",
+            "status": "passed",
+            "title": "same / same",
+            "duration": 0.03458900000077847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance is not affected by a longer comparison before it",
+            "status": "passed",
+            "title": "is not affected by a longer comparison before it",
+            "duration": 4.6135489999996935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074296409,
+        "endTime": 1798074303776.6135,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns every 15 minutes",
+            "status": "passed",
+            "title": "every 15 minutes",
+            "duration": 11.04179099999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns the next minute, never the current one",
+            "status": "passed",
+            "title": "the next minute, never the current one",
+            "duration": 0.718674999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns weekdays, over a weekend",
+            "status": "passed",
+            "title": "weekdays, over a weekend",
+            "duration": 0.3117019999999684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns weekdays by name",
+            "status": "passed",
+            "title": "weekdays by name",
+            "duration": 0.19698600000003808,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns 7 as Sunday",
+            "status": "passed",
+            "title": "7 as Sunday",
+            "duration": 0.2172689999999875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns a stepped range",
+            "status": "passed",
+            "title": "a stepped range",
+            "duration": 0.12522999999998774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns a start with a step",
+            "status": "passed",
+            "title": "a start with a step",
+            "duration": 0.1337790000000041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns either day field when both are set",
+            "status": "passed",
+            "title": "either day field when both are set",
+            "duration": 0.10958500000003824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns both day fields when one starts with *",
+            "status": "passed",
+            "title": "both day fields when one starts with *",
+            "duration": 0.42547000000001844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns 29 February only in leap years",
+            "status": "passed",
+            "title": "29 February only in leap years",
+            "duration": 0.5799220000000105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns a month by name",
+            "status": "passed",
+            "title": "a month by name",
+            "duration": 0.27260200000000623,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns returns no runs for a date that never comes",
+            "status": "passed",
+            "title": "returns no runs for a date that never comes",
+            "duration": 20.205904000000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron */0 * * * *",
+            "status": "passed",
+            "title": "*/0 * * * *",
+            "duration": 0.28177099999993516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron */-1 * * * *",
+            "status": "passed",
+            "title": "*/-1 * * * *",
+            "duration": 0.07794999999998709,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron */0.00001 * * * *",
+            "status": "passed",
+            "title": "*/0.00001 * * * *",
+            "duration": 0.1304489999999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 60 * * * *",
+            "status": "passed",
+            "title": "60 * * * *",
+            "duration": 4.764063000000078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 24 * * *",
+            "status": "passed",
+            "title": "0 24 * * *",
+            "duration": 0.08951600000000326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 0 0 * *",
+            "status": "passed",
+            "title": "0 0 0 * *",
+            "duration": 0.05623400000001766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 0 * 13 *",
+            "status": "passed",
+            "title": "0 0 * 13 *",
+            "duration": 0.08507200000008197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 0 * * 8",
+            "status": "passed",
+            "title": "0 0 * * 8",
+            "duration": 0.05099299999994855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 30-10 * * * *",
+            "status": "passed",
+            "title": "30-10 * * * *",
+            "duration": 0.09113200000001598,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron *-5 * * * *",
+            "status": "passed",
+            "title": "*-5 * * * *",
+            "duration": 0.053606000000058884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron a * * * *",
+            "status": "passed",
+            "title": "a * * * *",
+            "duration": 0.04177199999992354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 1,,2 * * * *",
+            "status": "passed",
+            "title": "1,,2 * * * *",
+            "duration": 0.04358999999999469,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 0 L * *",
+            "status": "passed",
+            "title": "0 0 L * *",
+            "duration": 0.03880299999991621,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron * * *",
+            "status": "passed",
+            "title": "* * *",
+            "duration": 0.04809899999997924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a zero step",
+            "status": "passed",
+            "title": "refuses a zero step",
+            "duration": 1.3613639999999805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a negative step",
+            "status": "passed",
+            "title": "refuses a negative step",
+            "duration": 0.246120000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a fractional step",
+            "status": "passed",
+            "title": "refuses a fractional step",
+            "duration": 2.9175319999999374,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses an empty step",
+            "status": "passed",
+            "title": "refuses an empty step",
+            "duration": 0.16286300000001575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a step that is not a number",
+            "status": "passed",
+            "title": "refuses a step that is not a number",
+            "duration": 0.10992699999997058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a zero step in six fields",
+            "status": "passed",
+            "title": "refuses a zero step in six fields",
+            "duration": 0.17510300000003554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a value out of range",
+            "status": "passed",
+            "title": "refuses a value out of range",
+            "duration": 0.25417800000002444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a negative start",
+            "status": "passed",
+            "title": "refuses a negative start",
+            "duration": 0.11649099999999635,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a huge range",
+            "status": "passed",
+            "title": "refuses a huge range",
+            "duration": 0.30147900000008576,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a reversed range",
+            "status": "passed",
+            "title": "refuses a reversed range",
+            "duration": 0.14849800000001778,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a long list of values out of range",
+            "status": "passed",
+            "title": "refuses a long list of values out of range",
+            "duration": 17.47572200000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain names the field and shows what to send",
+            "status": "passed",
+            "title": "names the field and shows what to send",
+            "duration": 0.5045939999999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 0 L * *",
+            "status": "passed",
+            "title": "still explains another cron dialect, without run times: 0 0 L * *",
+            "duration": 0.5268559999999525,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 0 15W * *",
+            "status": "passed",
+            "title": "still explains another cron dialect, without run times: 0 0 15W * *",
+            "duration": 0.1877159999999094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 0 * * 5L",
+            "status": "passed",
+            "title": "still explains another cron dialect, without run times: 0 0 * * 5L",
+            "duration": 0.16623300000003383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 0 * * MON#2",
+            "status": "passed",
+            "title": "still explains another cron dialect, without run times: 0 0 * * MON#2",
+            "duration": 0.09144499999990785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 30 9 15 1 ?",
+            "status": "passed",
+            "title": "still explains another cron dialect, without run times: 0 30 9 15 1 ?",
+            "duration": 0.08150799999998526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 30 9 L 1 ? 2027",
+            "status": "passed",
+            "title": "still explains another cron dialect, without run times: 0 30 9 L 1 ? 2027",
+            "duration": 0.07596599999999398,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain reads long lists in every field",
+            "status": "passed",
+            "title": "reads long lists in every field",
+            "duration": 40.76484800000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain answers with no run times for a date that never comes",
+            "status": "passed",
+            "title": "answers with no run times for a date that never comes",
+            "duration": 1.1856450000000223,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain num_next -1 gives 0 run times",
+            "status": "passed",
+            "title": "num_next -1 gives 0 run times",
+            "duration": 0.26845400000001973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain num_next 1000000000 gives 20 run times",
+            "status": "passed",
+            "title": "num_next 1000000000 gives 20 run times",
+            "duration": 0.5836530000000266,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain num_next x gives 0 run times",
+            "status": "passed",
+            "title": "num_next x gives 0 run times",
+            "duration": 0.13748199999997723,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain num_next null gives 5 run times",
+            "status": "passed",
+            "title": "num_next null gives 5 run times",
+            "duration": 0.5040189999999711,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074296244,
+        "endTime": 1798074296353.5837,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts"
+      }
+    ]
+  }
+}

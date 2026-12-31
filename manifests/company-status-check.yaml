@@ -36,6 +36,8 @@ output_schema:
   example:
     status: active
     registry_status_raw: active
+    status_reason: null
+    status_note: null
     company_name: TESCO PLC
     registry:
       name: Companies House (UK Government)
@@ -63,6 +65,16 @@ output_schema:
       type:
         - string
         - "null"
+    status_reason:
+      type:
+        - string
+        - "null"
+      description: Why the status is unknown, where the registry lookup says so (Latvia); null otherwise
+    status_note:
+      type:
+        - string
+        - "null"
+      description: What the registry lookup says about the status, for example that a French status does not show insolvency; null otherwise
     company_name:
       type:
         - string
@@ -125,6 +137,8 @@ test_fixtures:
 output_field_reliability:
   status: guaranteed
   registry_status_raw: guaranteed
+  status_reason: rare
+  status_note: rare
   company_name: guaranteed
   registry: guaranteed
   identifier: guaranteed
@@ -143,7 +157,8 @@ limitations:
     text: >-
       Registries use different status terms and do not all publish every state; the original value is
       returned in `registry_status_raw`. Unrecognised values return unknown status with the original
-      value.
+      value. A Latvian company whose activity is suspended is still registered but reads `inactive`.
+      A French company in court-ordered liquidation can still read `active`, with the gazette notices listed beside it.
     category: coverage
     severity: info
     workaround: Read registry_status_raw when status is "unknown".
@@ -167,12 +182,14 @@ limitations:
   - title: Insolvency notice coverage varies by country
     text: >-
       Notices cover Companies House (GB), BODACC (FR), Norwegian bankruptcy and dissolution flags with
-      dates where supplied, and Swedish pending proceedings, where open konkurs or likvidation also
-      sets status; deletion alone in Norway is not insolvency, Czech registry insolvency still maps to
-      in_insolvency, and sole-trader notices can contain personal financial data. Other countries, and
-      Sweden when no proceeding is listed or the relevant record cannot be confirmed as loaded, return
-      `checked` false; an empty GB, FR or NO notice list means only that the connected source lists
-      none for this company.
+      dates where supplied, open Latvian insolvency or legal-protection proceedings (LV), and Swedish
+      pending proceedings, where open konkurs or likvidation also sets status; deletion alone in Norway
+      is not insolvency, Czech registry insolvency still maps to in_insolvency, and sole-trader notices
+      can contain personal financial data. A Latvian liquidation or suspension shows in the status, not as a notice.
+      Other countries, Latvia when its insolvency or officers register did not answer or the officers point to an
+      insolvency it does not list, and Sweden when no proceeding is listed or the relevant record cannot be confirmed as
+      loaded, return `checked` false; an empty GB, FR, LV or NO notice list means only that the
+      connected source lists none for this company. A failed Latvian bank can be missing from its register's list.
     category: coverage
     severity: warning
     workaround: Check the national insolvency register directly for countries marked checked false.
@@ -193,7 +210,8 @@ limitations:
   - title: BODACC window
     text: >-
       For France only the 100 most recent BODACC announcements for the company are read. A company with more
-      announcements than that returns a window_note, and older notices are not listed.
+      announcements than that returns a window_note. Its newest insolvency notice is listed even when it is older;
+      other older notices are not.
     category: coverage
     severity: info
     workaround: Query BODACC directly for the full history.
