@@ -22,6 +22,7 @@ An input without such a character is stored and hashed exactly as before.
 
 ## Left as it is
 
-- `POST /v1/monitors` stores `inputs` and `name` as sent, so such a character gives a 500 when the monitor is created. No money moves. A monitor runs on the stored input, so cleaning there would change what the tool gets; refusing with a plain 400 is probably right.
+- `POST /v1/monitors` (off unless `STRALE_MONITORS_ENABLED`) stores `inputs` and `name` as sent, so such a character will give a 500 when a monitor is created (read in the code, not run). No money moves. A monitor runs on the stored input, so cleaning there would change what the tool gets; refusing with a plain 400 is probably right.
+- `name-parse` and tools like it judge the input as sent: a name that is only a null character is not blank to them, so the call runs and is charged, and the record shows an empty name.
 - A null character in `capability_slug` still gives a 500 on `/v1/do`, uncharged.
 - `failed_requests.task` loses its log row for a task text with a null character.
