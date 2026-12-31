@@ -319,15 +319,6 @@ describeMaybe("POST /v1/do/batch — reserve once, capture per succeeded item", 
     expect(await balanceOf(walletId)).toBe(850);
   }, 60_000);
 
-  it("says for each failed item whether it can work later, and says the same on a replay", async () => {
-    const { apiKey } = await seed(1000);
-    const key = randomUUID();
-    const body = { inputs: [{ probe: "fail" }, { probe: "final" }], max_total_price_cents: 50 };
-    const advice = async () => (await (await batch(apiKey, body, key)).json()).results.map((r: any) => r.error.retryable);
-    expect(await advice()).toEqual([true, false]);
-    expect(await advice()).toEqual([true, false]);
-  }, 60_000);
-
   it("replays a batch for the same Idempotency-Key without charging again", async () => {
     const { walletId, apiKey } = await seed(1000);
     const key = randomUUID();
@@ -490,5 +481,15 @@ describeMaybe("POST /v1/do/batch — reserve once, capture per succeeded item", 
     expect(holds.every((h) => h.state === "released")).toBe(true);
     expect(await balanceOf(walletId)).toBe(1000);
     expect(await ledgerOf(walletId)).toHaveLength(0);
+  }, 60_000);
+
+  // Last: two more failures in a row would open the test tool's circuit breaker for the tests after it.
+  it("says for each failed item whether it can work later, and says the same on a replay", async () => {
+    const { apiKey } = await seed(1000);
+    const key = randomUUID();
+    const body = { inputs: [{ probe: "fail" }, { probe: "final" }], max_total_price_cents: 50 };
+    const advice = async () => (await (await batch(apiKey, body, key)).json()).results.map((r: any) => r.error.retryable);
+    expect(await advice()).toEqual([true, false]);
+    expect(await advice()).toEqual([true, false]);
   }, 60_000);
 });
