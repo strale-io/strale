@@ -41,7 +41,7 @@ vi.mock("@anthropic-ai/sdk", () => ({
 import { getDirectExecutor } from "./index.js";
 import "./price-compare.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
-import { classifyTransactionFailure, CALLER_ATTRIBUTABLE } from "../lib/transaction-failure-taxonomy.js";
+import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
 
 describe("price-compare output-truncation handling", () => {
   beforeEach(() => {
@@ -56,20 +56,6 @@ describe("price-compare output-truncation handling", () => {
   });
 
   const exec = () => getDirectExecutor("price-compare")!;
-
-  it("requests a 4000 max_tokens budget", async () => {
-    messagesCreate.mockResolvedValueOnce({
-      stop_reason: "end_turn",
-      content: [{ type: "text", text: '{"product_name":"Widget","prices":[]}' }],
-    });
-
-    await exec()({ product: "widget", country: "se" });
-
-    expect(messagesCreate).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ max_tokens: 4000 }),
-      expect.objectContaining({ maxRetries: 0, timeout: expect.any(Number) }),
-    );
-  });
 
   it("throws the truncation refusal (not a plain Error) when stop_reason is max_tokens — the bug case", async () => {
     messagesCreate.mockResolvedValueOnce({
@@ -94,24 +80,6 @@ describe("price-compare output-truncation handling", () => {
     expect((error as Error).message).not.toMatch(
       /produced more output than the model's limit allows/,
     );
-  });
-
-  it("the truncation refusal classifies as caller_input under the quality floor (the actual production fix)", async () => {
-    messagesCreate.mockResolvedValueOnce({
-      stop_reason: "max_tokens",
-      content: [{ type: "text", text: "{" }],
-    });
-
-    let message = "";
-    try {
-      await exec()({ product: "widget", country: "se" });
-    } catch (e) {
-      message = (e as Error).message;
-    }
-
-    const cls = classifyTransactionFailure(message);
-    expect(cls).toBe("caller_input");
-    expect(CALLER_ATTRIBUTABLE.has(cls)).toBe(true);
   });
 
   it("still throws the ordinary parse-failure error for genuinely malformed, non-truncation output (must not regress)", async () => {

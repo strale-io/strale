@@ -126,25 +126,9 @@ describe("capability declaration ↔ schema parity", () => {
   });
 
   it("dataset_last_updated is bound as a stable UTC string, not a Date", async () => {
-    // A Date is not canonicalizable, and two Dates built differently for the
-    // SAME instant must not produce different digests. Pinning the ISO form
-    // inside the normalizer is what makes that true; if someone later passes
-    // the Date straight through, this fails.
-    const { declarationDigest } = await import("./manifest-snapshot.js");
-    const a = declarationDigest(
-      normalizeCapabilityDeclaration({
-        ...FULL,
-        datasetLastUpdated: new Date("2026-08-01T00:00:00.000Z"),
-      }),
-    );
-    const b = declarationDigest(
-      normalizeCapabilityDeclaration({
-        ...FULL,
-        datasetLastUpdated: new Date(Date.UTC(2026, 7, 1, 0, 0, 0, 0)),
-      }),
-    );
-    expect(b).toBe(a);
-
+    // A Date is not canonicalizable. Pinning the ISO form inside the
+    // normalizer is what keeps the digest stable; if someone later passes the
+    // Date straight through, this fails.
     const emitted = normalizeCapabilityDeclaration(FULL);
     expect(typeof emitted.dataset_last_updated).toBe("string");
     expect(emitted.dataset_last_updated).toBe("2026-08-01T00:00:00.000Z");

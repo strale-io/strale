@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LIMIT_START_SENTENCE } from "../lib/free-calls-start.js";
 
 const { compute, record } = vi.hoisted(() => ({ compute: vi.fn(), record: vi.fn() }));
 vi.mock("../lib/platform-facts.js", () => ({ computePlatformFacts: compute, STATIC_FACTS: { free_tier_monthly_limit: 731 } }));
@@ -25,6 +26,7 @@ beforeEach(() => {
   compute.mockReset().mockResolvedValue(facts);
   vi.useRealTimers();
 });
+afterEach(() => { vi.unstubAllEnvs(); });
 
 describe("public agent skill", () => {
   it("serves both URLs as cached Markdown with front matter and live facts", async () => {
@@ -148,8 +150,32 @@ describe("API discovery messaging", () => {
     expect(card.metadata.free_tier).toEqual({
       slugs: ["test-free-a", "test-free-b"],
       monthly_limit_per_ip: 731,
+      monthly_limit_per_account: 731,
+      account_limit_note: LIMIT_START_SENTENCE,
       facts_url: "https://api.strale.io/v1/platform/facts",
     });
+  });
+
+  it("states when the account limit starts, and names no such limit while its switch is off", async () => {
+    const texts = async () => {
+      vi.resetModules();
+      const { llmsTxtRoute } = await import("./llms-txt.js");
+      const { skillRoute } = await import("./skill.js");
+      const { mcpServerCardRoute } = await import("./mcp-server-card.js");
+      const { openApiSpec } = await import("../openapi.js");
+      return [
+        await (await llmsTxtRoute.request("/llms.txt")).text(),
+        await (await skillRoute.request("/SKILL.md")).text(),
+        await (await mcpServerCardRoute.request("/")).text(),
+        JSON.stringify(openApiSpec),
+      ];
+    };
+    for (const text of await texts()) expect(text).toContain(LIMIT_START_SENTENCE);
+    vi.stubEnv("STRALE_ACCOUNT_FREE_CALL_LIMIT", "off");
+    for (const text of await texts()) {
+      expect(text).toContain("With an API key, free tools are free without a monthly limit.");
+      expect(text).not.toMatch(/allowance is per account|\(UTC\) per account|free per account|per_account|account's free calls|used up|limit (for accounts )?starts|2027/i);
+    }
   });
 
   it("lists the scoped MCP servers with a use-when line in llms.txt and the MCP card", async () => {

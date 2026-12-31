@@ -154,6 +154,7 @@ export const PROVIDERS: DependencyProvider[] = [
       "customs-duty-lookup",      // tariff rows require rendering; skipFallback: true
       "html-to-pdf",             // requires real Chromium PDF rendering
       "landing-page-roast",      // direct Browserless screenshot
+      "page-speed-test",         // our own Lighthouse run drives Browserless over its WebSocket
       "screenshot-url",          // requires real Chromium screenshots
       "web-extract",             // web-provider.ts with skipFallback: true — no plain-fetch/Jina tier, so still requires Browserless
     ],

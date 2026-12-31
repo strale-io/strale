@@ -15,6 +15,7 @@ import {
   classifyEvidenceReference,
   findBareTestCountHandoffs,
   findMutatedReceipts,
+  provenUntouchedReceipts,
   isBarePathCandidate,
   repoRootFrom,
 } from "./receipts-lib.mjs";
@@ -208,6 +209,8 @@ test("editing a committed receipt in a later commit is caught; an untouched rece
     const findings = findMutatedReceipts(root, new Set(["archive/receipts/2026-09-02-check-smoke.json"]));
     assert.equal(findings.length, 1);
     assert.equal(findings[0].code, "RECEIPT_MUTATED");
+    // The full check surfaces it too.
+    assert.ok(codes(root).includes("RECEIPT_MUTATED"));
   });
 });
 
@@ -222,17 +225,103 @@ test("an uncommitted new receipt is not flagged as mutated", () => {
   });
 });
 
-test("full check surfaces RECEIPT_MUTATED end to end", () => {
+test("the one-pass history read vouches only for a receipt added once and never touched again", () => {
   withRepo((root) => {
-    writeFiles(root, {
-      "archive/receipts/2026-09-02-check-smoke.json": JSON.stringify(receiptBody({ summary: { ok: true, n: 1 } }), null, 2),
+    const path = (topic) => `archive/receipts/2026-09-02-check-${topic}.json`;
+    const body = (n) => JSON.stringify(receiptBody({ summary: { ok: true, n } }), null, 2);
+    writeFiles(root, { [path("kept")]: body(1), [path("edited")]: body(2), [path("restored")]: body(3), [path("readded")]: body(4), "docs/outside.json": body(5) });
+    commitAll(root, "add receipts");
+    writeFiles(root, { [path("edited")]: body(20), [path("restored")]: body(30) });
+    git(root, ["rm", "-q", path("readded")]);
+    git(root, ["mv", "docs/outside.json", path("renamed-in")]);
+    commitAll(root, "edit, delete and rename");
+    writeFiles(root, { [path("restored")]: body(3), [path("readded")]: body(40) });
+    commitAll(root, "restore one, re-add another with new content");
+
+    assert.deepEqual([...provenUntouchedReceipts(root)].sort(), [path("kept"), "archive/receipts/receipt.schema.json"].sort());
+    const found = new Map(findMutatedReceipts(root).map((f) => [f.file, f.code]));
+    assert.deepEqual([...found].sort(), [
+      [path("edited"), "RECEIPT_MUTATED"],
+      [path("readded"), "RECEIPT_MUTATED"],
+    ]);
+  });
+});
+
+test("a receipt added with the same content on two merged lines of history is proven untouched; with other content it is not", () => {
+  for (const other of [1, 2]) {
+    withRepo((root) => {
+      const path = "archive/receipts/2026-09-02-check-smoke.json";
+      const body = (n) => JSON.stringify(receiptBody({ summary: { ok: true, n } }), null, 2);
+      writeFiles(root, { "archive/receipts/2026-09-02-check-older.json": body(1) });
+      commitAll(root, "an older receipt much like the new one");
+      const trunk = git(root, ["branch", "--show-current"]).trim();
+      git(root, ["checkout", "-q", "-b", "side"]);
+      writeFiles(root, { [path]: body(other) });
+      commitAll(root, "add on the branch");
+      git(root, ["checkout", "-q", trunk]);
+      writeFiles(root, { [path]: body(1) });
+      commitAll(root, "the same change, squashed");
+      git(root, ["merge", "-q", "--no-ff", "-X", "ours", "-m", "merge", "side"]);
+      assert.equal(provenUntouchedReceipts(root).has(path), other === 1);
+      assert.deepEqual(findMutatedReceipts(root).map((f) => f.code), other === 1 ? [] : ["RECEIPT_MUTATED"]);
     });
+  }
+});
+
+test("an edit is caught even when the receipt resembles an older one", () => {
+  withRepo((root) => {
+    const path = "archive/receipts/2026-09-02-check-smoke.json";
+    const body = (n) => JSON.stringify(receiptBody({ summary: { ok: true, n } }), null, 2);
+    writeFiles(root, { "archive/receipts/2026-09-02-check-older.json": body(1) });
+    commitAll(root, "an older receipt");
+    writeFiles(root, { [path]: body(2) });
+    commitAll(root, "add a receipt much like it");
+    assert.deepEqual(findMutatedReceipts(root), []);
+    writeFiles(root, { [path]: body(3) });
+    commitAll(root, "tamper with it");
+    assert.deepEqual(findMutatedReceipts(root).map((f) => [f.file, f.code]), [[path, "RECEIPT_MUTATED"]]);
+  });
+});
+
+test("a receipt that only a merge commit adds is accepted, and a later edit of it is caught", () => {
+  withRepo((root) => {
+    const path = "archive/receipts/2026-09-02-check-smoke.json";
+    const body = (n) => JSON.stringify(receiptBody({ summary: { ok: true, n } }), null, 2);
+    writeFiles(root, { "seed.txt": "seed" });
+    commitAll(root, "seed");
+    const trunk = git(root, ["branch", "--show-current"]).trim();
+    git(root, ["checkout", "-q", "-b", "side"]);
+    writeFiles(root, { "a.txt": "a" });
+    commitAll(root, "side work");
+    git(root, ["checkout", "-q", trunk]);
+    writeFiles(root, { "b.txt": "b" });
+    commitAll(root, "trunk work");
+    git(root, ["merge", "-q", "--no-commit", "--no-ff", "side"]);
+    writeFiles(root, { [path]: body(1) });
+    commitAll(root, "merge that adds a receipt");
+    assert.deepEqual(findMutatedReceipts(root), []);
+    writeFiles(root, { [path]: body(2) });
+    commitAll(root, "tamper with it");
+    assert.deepEqual(findMutatedReceipts(root).map((f) => f.code), ["RECEIPT_MUTATED"]);
+  });
+});
+
+test("an edit made inside a merge commit is still caught", () => {
+  withRepo((root) => {
+    const path = "archive/receipts/2026-09-02-check-smoke.json";
+    writeFiles(root, { [path]: JSON.stringify(receiptBody({ summary: { ok: true, n: 1 } }), null, 2) });
     commitAll(root, "add receipt");
-    writeFiles(root, {
-      "archive/receipts/2026-09-02-check-smoke.json": JSON.stringify(receiptBody({ summary: { ok: true, n: 2 } }), null, 2),
-    });
-    commitAll(root, "tamper with receipt");
-    assert.ok(codes(root).includes("RECEIPT_MUTATED"));
+    const trunk = git(root, ["branch", "--show-current"]).trim();
+    git(root, ["checkout", "-q", "-b", "side"]);
+    writeFiles(root, { "a.txt": "a" });
+    commitAll(root, "side work");
+    git(root, ["checkout", "-q", trunk]);
+    writeFiles(root, { "b.txt": "b" });
+    commitAll(root, "trunk work");
+    git(root, ["merge", "-q", "--no-commit", "--no-ff", "side"]);
+    writeFiles(root, { [path]: JSON.stringify(receiptBody({ summary: { ok: true, n: 2 } }), null, 2) });
+    commitAll(root, "merge with a hidden edit");
+    assert.deepEqual(findMutatedReceipts(root).map((f) => f.code), ["RECEIPT_MUTATED"]);
   });
 });
 

@@ -36,9 +36,22 @@ output_schema:
       type: string
     country_code:
       type: string
+    location_code:
+      type: string
+      description: Empty when the code is shorter than 8 characters
+    branch_code:
+      type:
+        - string
+        - "null"
+      description: Null when the code does not have 11 characters
     is_head_office:
       type: boolean
-data_source: Algorithmic validation (ISO 9362 SWIFT/BIC format rules)
+    errors:
+      type: array
+      items:
+        type: string
+      description: What is wrong with the code. Only present when valid is false
+data_source: Algorithmic validation (ISO 9362 SWIFT/BIC format rules, ISO 3166 country codes)
 data_source_type: computed
 transparency_tag: algorithmic
 freshness_category: computed
@@ -86,7 +99,10 @@ output_field_reliability:
   bank_code: guaranteed
   swift_code: guaranteed
   country_code: guaranteed
+  location_code: guaranteed
+  branch_code: common
   is_head_office: guaranteed
+  errors: rare
 limitations:
   - title: Code format does not confirm an active institution
     text: >-

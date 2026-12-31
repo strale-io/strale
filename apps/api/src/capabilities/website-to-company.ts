@@ -4,7 +4,8 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { registerCapability, type CapabilityInput, getExecutor } from "./index.js";
 import { messageText } from "../lib/llm-response.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
-import { toFetchUrl } from "../lib/target-input.js";
+import { domainToASCII } from "node:url";
+import { requireHost, toBareHost, toFetchUrl } from "../lib/target-input.js";
 
 // F-0-006 Bucket D: delegates to other capabilities (meta-extract,
 // url-to-markdown) that are themselves migrated. No direct fetch here.
@@ -62,14 +63,6 @@ export const COUNTRY_TO_CAPABILITY: Record<string, { slug: string; inputField: s
   US: { slug: "us-company-data", inputField: "company" },
   CA: { slug: "canadian-company-data", inputField: "corporation_number" },
 };
-
-function extractDomain(url: string): string {
-  let domain = url.trim();
-  domain = domain.replace(/^https?:\/\//i, "");
-  domain = domain.replace(/\/.*$/, "");
-  domain = domain.replace(/^www\./, "");
-  return domain.toLowerCase();
-}
 
 function detectCountryFromTLD(domain: string): string | null {
   // Check multi-part TLDs first (co.uk)
@@ -142,8 +135,12 @@ registerCapability("website-to-company", async (input: CapabilityInput) => {
     throw new Error("'url' is required. Provide a website URL or domain name.");
   }
 
-  const domain = extractDomain(rawUrl);
+  const domain = requireHost(toBareHost(rawUrl), "url", rawUrl);
   const fullUrl = toFetchUrl(rawUrl);
+  // The page and the domain must be of one site: refuse a value the URL parser
+  // would fetch from another host than the one looked up.
+  const pageHost = URL.canParse(fullUrl) ? toBareHost(new URL(fullUrl).hostname) : null;
+  if (pageHost !== null && pageHost !== domainToASCII(domain).replace(/\.+$/, "")) requireHost("", "url");
   const country = detectCountryFromTLD(domain);
 
   // Step 1: Extract company name from the website

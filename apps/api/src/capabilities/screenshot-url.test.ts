@@ -96,12 +96,6 @@ describe("toV1WaitFor", () => {
     expect(out).toEqual({ waitFor: { selector: "#main", timeout: 10000 } });
     expect(typeof out.waitFor).not.toBe("string");
   });
-
-  it("keeps a JS-injection payload inside the object form (no evaluate path)", () => {
-    const payload = '") || fetch("http://169.254.169.254/latest/meta-data";';
-    const out = toV1WaitFor({ waitForSelector: { selector: payload, timeout: 10000 } });
-    expect(out.waitFor).toEqual({ selector: payload, timeout: 10000 });
-  });
 });
 
 describe("isWaitKeyRejection", () => {

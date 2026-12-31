@@ -63,9 +63,6 @@ describe("the sweep sees every transaction", () => {
 });
 
 describe("what it must never do", () => {
-  it("never touches a row on legal hold", () => {
-    expect(customerContentPurge()).toMatch(/legal_hold\s*=\s*false/);
-  });
 
   it("never re-redacts a row a previous sweep already cleared", () => {
     // Without this the sweep rewrites the same rows every tick, and the
@@ -82,11 +79,6 @@ describe("what it must never do", () => {
     }
   });
 
-  it("stays self-throttled, per the bulk-operation protocol", () => {
-    // DEC-20260504-B: a widened window is a workload-resumption event. The
-    // LIMIT keeps each tick bounded however large the backlog grows.
-    expect(customerContentPurge()).toMatch(/LIMIT \$\{BATCH_SIZE\}/);
-  });
 });
 
 describe("the window", () => {

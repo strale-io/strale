@@ -11,7 +11,7 @@ const TIMEOUT_MS = 30_000;
  * between tries and gives up, failing the build, when the next try would start after budgetMs.
  * The five minutes are for each request, not for the build: an API that stays down fails the build
  * at the first request to run out, but several separate interruptions can add up to more. Cloudflare
- * Pages stops a build after 20 minutes, and an undisturbed one takes about five.
+ * Pages stops a build after 20 minutes, and an undisturbed one takes five or less.
  */
 export interface RetryPolicy { firstMs: number; maxMs: number; budgetMs: number }
 export const RETRY: RetryPolicy = { firstMs: 2_000, maxMs: 30_000, budgetMs: 300_000 };
@@ -33,7 +33,7 @@ function isTemporary(res: Response): boolean {
 
 /**
  * /v1/public/ops/* allows 120 requests a minute per IP (apps/api/src/app.ts).
- * The build makes several hundred of them, so it paces itself below that:
+ * The build can make several hundred of them (an API without the batch routes), so it paces itself below that:
  * one request start every OPS_INTERVAL_MS, shared across all concurrent calls.
  * The interval is a parameter so tests against a local API need not wait.
  */
@@ -121,6 +121,32 @@ function chunks<T>(items: T[], size: number): T[][] {
 }
 
 /**
+ * One value per slug from a batch route, 100 slugs a request. An answer that leaves out a requested
+ * slug fails the build: its page would read as having no limitations. The site and the API deploy
+ * separately, so where the API has no batch route yet (404) each slug is read by itself.
+ */
+async function readBySlug<B, V>(base: string, path: string, slugs: string[], retry: RetryPolicy, entries: (body: B) => (readonly [string, V])[], one: (slug: string) => Promise<V>): Promise<Map<string, V>> {
+  const out = new Map<string, V>();
+  const read = (body: B) => new Map(entries(body));
+  for (const batch of chunks(slugs, 100)) {
+    try {
+      const body = await getJson<B>(base, `${path}?slugs=${batch.map(encodeURIComponent).join(",")}`, retry, (b) => {
+        const got = read(b);
+        const missing = batch.filter((s) => !got.has(s));
+        return missing.length ? `the answer leaves out ${missing.join(", ")}` : null;
+      });
+      const got = read(body);
+      for (const s of batch) out.set(s, got.get(s)!);
+    } catch (e) {
+      if ((e as { status?: number }).status !== 404) throw e;
+      const values = await mapLimit(batch, 6, one);
+      batch.forEach((s, i) => out.set(s, values[i]));
+    }
+  }
+  return out;
+}
+
+/**
  * How far a list may be from the count in the platform facts: 5%, and at least 5. The facts are up to
  * five minutes old and count by a slightly different rule than the lists, so a few items either way
  * is normal; more means that one of the two answers is incomplete.
@@ -167,20 +193,24 @@ export async function loadLive(base: string, retry: RetryPolicy = RETRY) {
   });
 
   // Limitations are shown as written (SITE-STRUCTURE tool page §7), from the same table the API serves.
-  const limitations = new Map<string, Limitation[]>();
-  const capLimits = await mapLimit(caps.capabilities, 6, (c) =>
-    getJson<{ limitations: Limitation[] }>(base, `/v1/public/ops/limitations/capabilities/${encodeURIComponent(c.slug)}`),
+  const limitations = await readBySlug(
+    base, "/v1/public/ops/limitations/batch", caps.capabilities.map((c) => c.slug), retry,
+    (b: { capabilities?: { capability_slug: string; limitations: Limitation[] }[] }) =>
+      (b.capabilities ?? []).filter((e) => Array.isArray(e.limitations)).map((e) => [e.capability_slug, e.limitations] as const),
+    async (slug) => (await getJson<{ limitations: Limitation[] }>(base, `/v1/public/ops/limitations/capabilities/${encodeURIComponent(slug)}`, retry)).limitations ?? [],
   );
-  caps.capabilities.forEach((c, i) => limitations.set(c.slug, capLimits[i].limitations ?? []));
-  const solutionLimitations = new Map<string, Limitation[]>();
-  // The solutions route answers 404 for a bundle with no visible steps: that, and only that, means "none".
-  const solLimits = await mapLimit(sols.solutions, 6, (s) =>
-    getJson<{ steps: { capability_slug: string; limitations: Limitation[] }[] }>(base, `/v1/public/ops/limitations/solutions/${encodeURIComponent(s.slug)}`).catch((e: Error & { status?: number }) => {
+  type Steps = { capability_slug: string; limitations: Limitation[] }[];
+  const solutionSteps = await readBySlug<{ solutions?: { solution_slug: string; steps: Steps }[] }, Steps>(
+    base, "/v1/public/ops/limitations/batch/solutions", sols.solutions.map((s) => s.slug), retry,
+    (b) => (b.solutions ?? []).filter((e) => Array.isArray(e.steps)).map((e) => [e.solution_slug, e.steps] as const),
+    // The one-bundle route answers 404 for a bundle with no visible steps: that, and only that, means "none".
+    async (slug) => (await getJson<{ steps: Steps }>(base, `/v1/public/ops/limitations/solutions/${encodeURIComponent(slug)}`, retry).catch((e: Error & { status?: number }) => {
       if (e.status === 404) return { steps: [] };
       throw e;
-    }),
+    })).steps,
   );
-  sols.solutions.forEach((s, i) => solutionLimitations.set(s.slug, solLimits[i].steps.flatMap((st) => st.limitations.map((l) => ({ ...l, step: st.capability_slug })))));
+  const solutionLimitations = new Map<string, Limitation[]>();
+  for (const [slug, steps] of solutionSteps) solutionLimitations.set(slug, steps.flatMap((st) => st.limitations.map((l) => ({ ...l, step: st.capability_slug }))));
 
   return { facts, capabilities: caps.capabilities, solutions: sols.solutions, x402, trust, limitations, solutionLimitations };
 }

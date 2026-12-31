@@ -8,16 +8,19 @@
 //   {{price:slug}}   the tool's price per call, in euro ("€0.05"); refuses a free tool
 //   {{cost:slug}}    "free", or the price
 //   {{name:slug}}    the tool's name
-//   {{fact:free_limit|retention_days|pii_days|free_tools}}   platform facts (free_tools: linked names)
+//   {{fact:free_limit|free_calls_start|retention_days|pii_days|free_tools}}   platform facts (free_tools: linked names)
 //
-// A token for a tool the catalogue does not list fails the build, naming the guide.
+// A token for a tool that does not exist fails the build, naming the guide. A tool that exists but is
+// paused does not: a guide that cannot work without it is left out until it returns
+// (publishedGuides), and any other guide only loses its row in the tools table.
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
 import { REPO_ROOT, tools as allTools } from "./site-data.ts";
-import { FREE_TIER_MONTHLY_LIMIT } from "./code-facts.ts";
+import { FREE_CALLS_START, FREE_TIER_MONTHLY_LIMIT } from "./code-facts.ts";
 import { formatEur } from "./format.ts";
 import { escapeHtml } from "./highlight.ts";
+import { pausedSlugs } from "./off-sale.ts";
 import type { SiteData } from "./types.ts";
 
 export const GUIDES_DIR = resolve(REPO_ROOT, "apps/web/src/data/guides");
@@ -210,6 +213,25 @@ export function guidesForCountry(iso: string, guides: Guide[] = loadGuides()): G
   return guides.filter((g) => g.countries.includes(iso));
 }
 
+/** Whether a guide only works with this tool: its main tool, one a {{token}} names, or one its code calls. */
+function needs(g: Guide, tool: string): boolean {
+  if (g.tools[0] === tool) return true;
+  const text = JSON.stringify([g.summary, g.steps, g.sections]);
+  if ([...text.matchAll(TOKEN)].some((m) => m[1] !== "fact" && m[2] === tool)) return true;
+  return g.tools.includes(tool) && codeNames(g, tool);
+}
+
+function codeNames(g: Guide, slug: string): boolean {
+  const name = new RegExp(`(?<![\\w-])${slug}(?![\\w-])`);
+  return g.sections.some((s) => s.blocks.some((b) => b.kind === "code" && b.panels.some((p) => name.test(p.code))));
+}
+
+/** The guides to build now: all of them, except those that need a tool, or call a bundled check, that is paused. */
+export function publishedGuides(d: SiteData, guides: Guide[] = loadGuides()): Guide[] {
+  const paused = pausedSlugs(d);
+  return guides.filter((g) => ![...paused.tools].some((t) => needs(g, t)) && ![...paused.bundles].some((b) => codeNames(g, b)));
+}
+
 // ---------- resolving tokens against the catalogue ----------
 
 export interface ToolRow {
@@ -243,6 +265,7 @@ export function resolveTokens(text: string, d: SiteData, where: string): string 
         return tool(arg, token).name;
       case "fact": {
         if (arg === "free_limit") return String(FREE_TIER_MONTHLY_LIMIT);
+        if (arg === "free_calls_start") return FREE_CALLS_START;
         if (arg === "retention_days") return String(d.facts.static.retention_days_default);
         if (arg === "pii_days") return String(d.facts.static.pii_retention_days);
         if (arg === "free_tools") {
@@ -284,7 +307,8 @@ export function resolveGuide(g: Guide, d: SiteData): ResolvedGuide {
   const where = `guide "${g.slug}"`;
   const f = (s: string) => resolveTokens(s, d, where);
   const bySlug = new Map(allTools(d).map((t) => [t.slug, t]));
-  const toolRows = g.tools.map((slug) => {
+  const paused = pausedSlugs(d).tools;
+  const toolRows = g.tools.filter((slug) => !paused.has(slug)).map((slug) => {
     const t = bySlug.get(slug);
     if (!t) throw new Error(`${where}: tool "${slug}" is not a visible tool in the catalogue`);
     return { slug, name: t.name, free: t.free, priceCents: t.price_cents };

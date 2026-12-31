@@ -15,6 +15,8 @@
 
 import { Hono } from "hono";
 import { rateLimitByIp } from "../lib/rate-limit.js";
+import { accountFreeCallLimitOn } from "../lib/account-free-calls.js";
+import { limitStartNotice } from "../lib/free-calls-start.js";
 import { recordDiscoveryHit, type HeaderReader } from "../lib/attribution.js";
 import { log, logError } from "../lib/log.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -22,16 +24,12 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import {
   fetchCapabilities,
   fetchSolutions,
-  fetchTrustBatch,
-  fetchSolutionTrust,
   registerStraleTools,
   readPackageVersion,
-  STRALE_MCP_INSTRUCTIONS,
+  straleMcpInstructions,
   isConnectorExcluded,
   type Capability,
   type Solution,
-  type TrustBatchEntry,
-  type SolutionTrustEntry,
   type McpFunnelEvent,
 } from "strale-mcp/tools";
 import { findEntryPoint, registerEntryPointTools, type EntryPoint } from "strale-mcp/entry-points";
@@ -49,6 +47,7 @@ import { clientIpFromHeaders } from "../lib/client-ip.js";
 import { web3AssuranceEnabled } from "../web3-assurance/enabled.js";
 import { monitorsLaunched } from "../lib/monitors/config.js";
 import { registerMonitorTools } from "../lib/monitors/mcp-tools.js";
+import { hostedLostAnswers, noteCancelledCalls } from "../lib/hosted-lost-answers.js";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
@@ -71,78 +70,84 @@ const DEFAULT_MAX_PRICE_CENTS = parseInt(
 
 // ─── Capabilities + solutions cache ─────────────────────────────────────────
 
-let cachedCapabilities: Capability[] | null = null;
-let cachedSolutions: Solution[] | null = null;
-let cachedTrustData: Map<string, TrustBatchEntry> | null = null;
-let cachedSolutionTrustData: Map<string, SolutionTrustEntry> | null = null;
-let catalogLoadedAt = 0;
-const CAPABILITIES_TTL_MS = 10 * 60 * 1000; // refresh every 10 min
-
-async function getCatalog(): Promise<{
+interface Catalog {
   capabilities: Capability[];
   solutions: Solution[];
-  trustData: Map<string, TrustBatchEntry>;
-  solutionTrustData: Map<string, SolutionTrustEntry>;
-}> {
-  const now = Date.now();
-  // Require non-empty capabilities to count as a valid cache hit — empty arrays
-  // mean a prior fetch failed and should be retried immediately, not served for 10 min.
-  if (
-    cachedCapabilities && cachedCapabilities.length > 0 &&
-    cachedSolutions && cachedTrustData && cachedSolutionTrustData &&
-    now - catalogLoadedAt < CAPABILITIES_TTL_MS
-  ) {
-    return { capabilities: cachedCapabilities, solutions: cachedSolutions, trustData: cachedTrustData, solutionTrustData: cachedSolutionTrustData };
-  }
-
-  try {
-    const [caps, sols] = await Promise.all([
-      fetchCapabilities(STRALE_BASE_URL),
-      fetchSolutions(STRALE_BASE_URL),
-    ]);
-    // Fetch trust data after we know the slugs
-    const [trust, solTrust] = await Promise.all([
-      fetchTrustBatch(STRALE_BASE_URL, caps.map((c) => c.slug)),
-      fetchSolutionTrust(STRALE_BASE_URL, sols.map((s) => s.slug)),
-    ]);
-    cachedCapabilities = caps;
-    cachedSolutions = sols;
-    cachedTrustData = trust;
-    cachedSolutionTrustData = solTrust;
-    catalogLoadedAt = now;
-    log.info(
-      {
-        label: "mcp-http-catalog-loaded",
-        capabilities: caps.length,
-        solutions: sols.length,
-        cap_trust: trust.size,
-        sol_trust: solTrust.size,
-      },
-      "mcp-http-catalog-loaded",
-    );
-  } catch (err) {
-    logError("mcp-http-catalog-load-failed", err);
-    if (cachedCapabilities && cachedSolutions && cachedTrustData && cachedSolutionTrustData) {
-      return { capabilities: cachedCapabilities, solutions: cachedSolutions, trustData: cachedTrustData, solutionTrustData: cachedSolutionTrustData };
-    }
-    cachedCapabilities = cachedCapabilities ?? [];
-    cachedSolutions = cachedSolutions ?? [];
-    cachedTrustData = cachedTrustData ?? new Map();
-    cachedSolutionTrustData = cachedSolutionTrustData ?? new Map();
-    // Do NOT update catalogLoadedAt here — empty fallback arrays should not
-    // be cached for the full 10-min TTL. Leave it at 0 so the next request
-    // immediately retries (or at the previous successful load time).
-  }
-
-  return { capabilities: cachedCapabilities!, solutions: cachedSolutions!, trustData: cachedTrustData!, solutionTrustData: cachedSolutionTrustData! };
 }
 
-// Pre-warm cache on server start so first MCP session is instant
-getCatalog().then(() => {
-  log.info({ label: "mcp-http-prewarm-done" }, "mcp-http-prewarm-done");
-}).catch((err) => {
-  logError("mcp-http-prewarm-failed", err);
-});
+let cachedCatalog: Catalog | null = null; // never an empty catalogue
+let catalogLoadedAt = 0;
+let catalogFailedAt = 0;
+let catalogLoad: Promise<void> | null = null;
+const CAPABILITIES_TTL_MS = 10 * 60 * 1000; // refresh every 10 min
+// Up to this age a caller gets the old copy at once while it is refreshed.
+// Past it, the caller waits for the refresh.
+const CATALOG_MAX_AGE_MS = 30 * 60 * 1000;
+// After a failed load, how long the old copy is served before trying again.
+const CATALOG_RETRY_PAUSE_MS = 30 * 1000;
+// Every caller shares one load, so a load must not hang.
+const CATALOG_LOAD_TIMEOUT_MS = 30 * 1000;
+
+/** Loads the catalogue once, however many callers ask at the same time. Never rejects. */
+function loadCatalog(): Promise<void> {
+  catalogLoad ??= (async () => {
+    const startedAt = Date.now();
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      const [capabilities, solutions] = await Promise.race([
+        Promise.all([
+          fetchCapabilities(STRALE_BASE_URL),
+          fetchSolutions(STRALE_BASE_URL),
+        ]),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error("catalogue load timed out")), CATALOG_LOAD_TIMEOUT_MS);
+        }),
+      ]);
+      if (capabilities.length === 0) throw new Error("catalogue has no capabilities");
+      cachedCatalog = { capabilities, solutions };
+      catalogLoadedAt = startedAt;
+      log.info(
+        {
+          label: "mcp-http-catalog-loaded",
+          capabilities: capabilities.length,
+          solutions: solutions.length,
+        },
+        "mcp-http-catalog-loaded",
+      );
+    } catch (err) {
+      catalogFailedAt = Date.now();
+      logError("mcp-http-catalog-load-failed", err);
+    } finally {
+      clearTimeout(timer);
+      catalogLoad = null;
+    }
+  })();
+  return catalogLoad;
+}
+
+async function getCatalog(): Promise<Catalog> {
+  const copy = cachedCatalog;
+  const age = Date.now() - catalogLoadedAt;
+  if (copy && age < CAPABILITIES_TTL_MS) return copy;
+
+  // With no copy there is nothing to serve, so the pause does not apply.
+  const paused = copy !== null && Date.now() - catalogFailedAt < CATALOG_RETRY_PAUSE_MS;
+  const load = paused ? null : loadCatalog();
+  if (copy && age < CATALOG_MAX_AGE_MS) return copy;
+
+  await load;
+  // A failed load keeps the old copy, however old.
+  return cachedCatalog ?? { capabilities: [], solutions: [] };
+}
+
+/**
+ * Fill the cache at server start. Call it only once the server listens: the
+ * catalogue is read from this server's own API.
+ */
+export async function warmMcpCatalog(): Promise<void> {
+  await loadCatalog();
+  if (cachedCatalog) log.info({ label: "mcp-http-prewarm-done" }, "mcp-http-prewarm-done");
+}
 
 // ─── MCP funnel instrumentation (readiness P0, 2026-08-15) ─────────────────
 //
@@ -332,14 +337,15 @@ async function handleStatelessRequest(
   entry?: EntryPoint,
   connector = false,
 ): Promise<Response> {
+  const accountLimit = { accountLimitOff: !accountFreeCallLimitOn(), accountLimitStart: limitStartNotice(new Date()) };
   const server = new McpServer(
     { name: entry?.serverName ?? "strale", version: readPackageVersion() },
     // Only the broad server gets the instructions: they name tools the
     // connector and the narrow entry points do not register.
-    { capabilities: { tools: {} }, ...(entry || connector ? {} : { instructions: STRALE_MCP_INSTRUCTIONS }) },
+    { capabilities: { tools: {} }, ...(entry || connector ? {} : { instructions: straleMcpInstructions(accountLimit) }) },
   );
 
-  const { capabilities, solutions, trustData, solutionTrustData } = await getCatalog();
+  const { capabilities, solutions } = await getCatalog();
 
   // Same HeaderReader shape the initialize peek below uses — real headers,
   // no UA override (rejections happen well after any clientInfo we saw at
@@ -357,8 +363,10 @@ async function handleStatelessRequest(
     version: readPackageVersion(),
     src: venueSrc,
     connector,
+    ...accountLimit,
     // Listed only when POST /v1/web3-assurance is switched on.
     web3Assurance: web3AssuranceEnabled(),
+    lostAnswers: hostedLostAnswers(apiKey, funnelPrefix(entry, connector)),
     onFunnelEvent: (event: McpFunnelEvent) => {
       recordDiscoveryHit(funnelEventEndpoint(event, funnelPrefix(entry, connector)), headerReader, { ip: clientIp ?? undefined, src: venueSrc });
     },
@@ -370,7 +378,7 @@ async function handleStatelessRequest(
     // venue the client came from stays on this request's discovery rows.
     registerEntryPointTools(server, entry, capabilities, clientOpts);
   } else {
-    registerStraleTools(server, capabilities, solutions, clientOpts, trustData, solutionTrustData);
+    registerStraleTools(server, capabilities, solutions, clientOpts);
     // Broad server only: the Claude connector and the narrow entry points keep
     // their own tool sets (docs/strategy/2026-12-22-paid-monitors-design.md).
     if (!connector && monitorsLaunched()) registerMonitorTools(server, capabilities, clientOpts);
@@ -389,7 +397,10 @@ async function handleStatelessRequest(
   // any JSON-RPC events are sent (Content-Length: 0 symptom).
   if (response.body) {
     const { readable, writable } = new TransformStream();
-    response.body.pipeTo(writable).finally(() => {
+    response.body.pipeTo(writable).catch((err: unknown) => {
+      // The client closed the connection before the answer was sent.
+      log.info({ label: "mcp-http-client-left", reason: String(err) }, "mcp-http-client-left");
+    }).finally(() => {
       transport.close().catch((err: unknown) => logError("mcp-transport-close-failed", err));
       server.close().catch((err: unknown) => logError("mcp-server-close-failed", err));
     });
@@ -503,9 +514,9 @@ async function handleMcp(req: Request, entry?: EntryPoint, connector = false): P
     // above for what this captures and what it deliberately doesn't
     // (rejection outcomes, which come from the onFunnelEvent hook inside
     // handleStatelessRequest instead).
+    const body: unknown = await req.clone().json().catch(() => null);
     try {
-      const peek = (await req.clone().json().catch(() => null)) as McpPeekBody | null;
-      const classified = classifyMcpRequest(peek, funnelPrefix(entry, connector));
+      const classified = classifyMcpRequest(body as McpPeekBody | null, funnelPrefix(entry, connector));
       if (classified) {
         recordDiscoveryHit(classified.endpoint, {
           header: (n: string) =>
@@ -521,6 +532,7 @@ async function handleMcp(req: Request, entry?: EntryPoint, connector = false): P
       const challenge = await connectorAuthGate(req, apiKey, clientIp);
       if (challenge) return addCorsHeaders(challenge);
     }
+    if (apiKey) noteCancelledCalls(apiKey, path, body);
     const response = await handleStatelessRequest(req, apiKey, clientIp, entry, connector);
     return addCorsHeaders(response);
   }

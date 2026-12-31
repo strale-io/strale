@@ -209,7 +209,7 @@ async function seed() {
     const gateViolations = await validateSolution(
       sol.slug,
       sol.inputSchema,
-      sol.steps.map((s) => ({ capabilitySlug: s.capabilitySlug, stepOrder: s.stepOrder, inputMap: s.inputMap })),
+      sol.steps.map((s) => ({ capabilitySlug: s.capabilitySlug, stepOrder: s.stepOrder, parallelGroup: s.parallelGroup, inputMap: s.inputMap })),
     );
     try {
       enforceGates(gateViolations);

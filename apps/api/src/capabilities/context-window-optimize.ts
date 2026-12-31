@@ -4,6 +4,10 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { readArray } from "../lib/capability-input.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+
+/** Room for the document previews in the ranking prompt. */
+const PREVIEW_CHARS = 6000;
 
 registerCapability("context-window-optimize", async (input: CapabilityInput) => {
   const documents = readArray(input.documents, "documents") as Array<{ id: string; text: string }>;
@@ -27,7 +31,18 @@ registerCapability("context-window-optimize", async (input: CapabilityInput) => 
   // Build summary of docs for Claude to rank
   const docSummaries = docsWithTokens.map((d) =>
     `ID: ${d.id} | Tokens: ${d.token_count} | Preview: ${(d.text ?? "").slice(0, 200)}`
-  ).join("\n\n");
+  );
+  // The model is shown previews only, so a document whose preview does not fit
+  // was never read; it used to come back as "low relevance".
+  let used = 0;
+  const fit = docSummaries.findIndex((summary, i) => (used += summary.length + (i ? 2 : 0)) > PREVIEW_CHARS);
+  if (fit >= 0) {
+    throw inputRefusal(
+      `'documents' must be few enough for their previews to fit in one call: the first ${fit} of ${documents.length} fit.`,
+      "documents",
+      "Send 'documents' in smaller sets, one set per call.",
+    );
+  }
 
   const client = createAnthropicClient({ apiKey });
   const ranked = await extractJsonWithLlm({
@@ -40,7 +55,7 @@ Query: "${query}"
 Token budget: ${maxTokens}
 
 Documents:
-${docSummaries.slice(0, 6000)}
+${docSummaries.join("\n\n")}
 
 Return JSON:
 {

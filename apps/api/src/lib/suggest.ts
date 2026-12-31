@@ -154,6 +154,39 @@ function setQueryCache(key: string, response: SuggestResponse): void {
   });
 }
 
+/**
+ * Pass/total and last run per capability, from each active suite's newest result.
+ * One index probe per suite: sorting all of test_results to find those rows made
+ * the first caller after a catalogue expiry wait for it.
+ */
+export function suiteTestCountsQuery(slugs: string[]) {
+  return sql`
+    WITH latest_results AS (
+      SELECT latest.capability_slug, latest.passed, latest.executed_at
+      FROM test_suites ts
+      CROSS JOIN LATERAL (
+        SELECT tr.capability_slug, tr.passed, tr.executed_at
+        FROM test_results tr
+        WHERE tr.test_suite_id = ts.id
+          AND tr.capability_slug IN (${sql.join(
+            slugs.map((s) => sql`${s}`),
+            sql`, `
+          )})
+        ORDER BY tr.executed_at DESC
+        LIMIT 1
+      ) latest
+      WHERE ts.active = true
+    )
+    SELECT
+      capability_slug,
+      COUNT(*) FILTER (WHERE passed = true)::int AS passed,
+      COUNT(*)::int AS total,
+      MAX(executed_at) AS last_tested_at
+    FROM latest_results
+    GROUP BY capability_slug
+  `;
+}
+
 // ─── Catalog cache ──────────────────────────────────────────────────────────
 
 const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000; // Catalogue and trust data refresh together
@@ -332,29 +365,7 @@ async function loadCatalog(): Promise<CatalogItem[]> {
           : Promise.resolve([]),
         // Query 2: Batch test pass/fail counts + last tested (one query for all slugs)
         allSlugsNeeded.length > 0
-          ? db.execute(sql`
-              WITH latest_results AS (
-                SELECT DISTINCT ON (tr.test_suite_id)
-                  tr.capability_slug,
-                  tr.passed,
-                  tr.executed_at
-                FROM test_results tr
-                INNER JOIN test_suites ts ON ts.id = tr.test_suite_id
-                WHERE ts.active = true
-                  AND tr.capability_slug IN (${sql.join(
-                    allSlugsNeeded.map((s) => sql`${s}`),
-                    sql`, `
-                  )})
-                ORDER BY tr.test_suite_id, tr.executed_at DESC
-              )
-              SELECT
-                capability_slug,
-                COUNT(*) FILTER (WHERE passed = true)::int AS passed,
-                COUNT(*)::int AS total,
-                MAX(executed_at) AS last_tested_at
-              FROM latest_results
-              GROUP BY capability_slug
-            `)
+          ? db.execute(suiteTestCountsQuery(allSlugsNeeded))
           : Promise.resolve([]),
       ]);
 

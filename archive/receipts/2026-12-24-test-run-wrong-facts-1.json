@@ -1,0 +1,4273 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "263791d9edf6fca8fd92b2cb0a99546a2ac66d9f"
+  },
+  "at": "2026-12-24T08:08:01.993Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/after1.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 32,
+    "numPassedTestSuites": 32,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 379,
+    "numPassedTests": 379,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798099649847,
+    "success": true
+  },
+  "topic": "wrong-facts-1",
+  "raw": {
+    "numTotalTestSuites": 32,
+    "numPassedTestSuites": 32,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 379,
+    "numPassedTests": 379,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798099649847,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect never says high when several countries share the format",
+            "status": "passed",
+            "title": "never says high when several countries share the format",
+            "duration": 48.925974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect returns every country for ten plain digits and picks none",
+            "status": "passed",
+            "title": "returns every country for ten plain digits and picks none",
+            "duration": 0.6040810000001784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect knows Belgian numbers that start with 1, and that they have ten digits",
+            "status": "passed",
+            "title": "knows Belgian numbers that start with 1, and that they have ten digits",
+            "duration": 1.5512220000000525,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect keeps a telling format as the single best match",
+            "status": "passed",
+            "title": "keeps a telling format as the single best match",
+            "duration": 0.43406000000004497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect recognises an LEI by its check digits, not by its length alone",
+            "status": "passed",
+            "title": "recognises an LEI by its check digits, not by its length alone",
+            "duration": 1.2243700000001354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-id-detect"
+            ],
+            "fullName": "company-id-detect refuses, unbilled, a number that fits no format",
+            "status": "passed",
+            "title": "refuses, unbilled, a number that fits no format",
+            "duration": 0.45153000000004795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798099654907,
+        "endTime": 1798099654960.4514,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/company-id-detect.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "swift-validate"
+            ],
+            "fullName": "swift-validate accepts a BIC from every ISO country, and from Kosovo",
+            "status": "passed",
+            "title": "accepts a BIC from every ISO country, and from Kosovo",
+            "duration": 42.2279910000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-validate"
+            ],
+            "fullName": "swift-validate still rejects a country that does not exist",
+            "status": "passed",
+            "title": "still rejects a country that does not exist",
+            "duration": 25.965762000000268,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse reads an input message: block 1 is the sender",
+            "status": "passed",
+            "title": "reads an input message: block 1 is the sender",
+            "duration": 1.645893999999771,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse reads an output message: block 1 is the receiver, the sender is in the input reference",
+            "status": "passed",
+            "title": "reads an output message: block 1 is the receiver, the sender is in the input reference",
+            "duration": 28.836095000000114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse leaves the terminal letter out of the BIC and keeps the branch",
+            "status": "passed",
+            "title": "leaves the terminal letter out of the BIC and keeps the branch",
+            "duration": 0.5102560000000267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse does not say who the sender is without block 2",
+            "status": "passed",
+            "title": "does not say who the sender is without block 2",
+            "duration": 0.33614499999976033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse refuses, unbilled, text that is not an MT message",
+            "status": "passed",
+            "title": "refuses, unbilled, text that is not an MT message",
+            "duration": 1.423808999999892,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 12.ABC.345/01DE-35 (BR)",
+            "status": "passed",
+            "title": "accepts 12.ABC.345/01DE-35 (BR)",
+            "duration": 0.5356299999998555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 33.000.167/0001-01 (BR)",
+            "status": "passed",
+            "title": "accepts 33.000.167/0001-01 (BR)",
+            "duration": 16.70798599999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts T08GB0001A (SG)",
+            "status": "passed",
+            "title": "accepts T08GB0001A (SG)",
+            "duration": 0.28904599999987113,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 201812927R (SG)",
+            "status": "passed",
+            "title": "accepts 201812927R (SG)",
+            "duration": 0.2527660000000651,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 53312345X (SG)",
+            "status": "passed",
+            "title": "accepts 53312345X (SG)",
+            "duration": 0.08740099999977247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts M90312345X (SG)",
+            "status": "passed",
+            "title": "accepts M90312345X (SG)",
+            "duration": 0.06313700000009703,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts XI123456789 (undefined)",
+            "status": "passed",
+            "title": "accepts XI123456789 (undefined)",
+            "duration": 0.11036700000022392,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts BE 0404.616.494 (undefined)",
+            "status": "passed",
+            "title": "accepts BE 0404.616.494 (undefined)",
+            "duration": 0.157191000000239,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 0404.616.494 (BE)",
+            "status": "passed",
+            "title": "accepts 0404.616.494 (BE)",
+            "duration": 0.12439000000040323,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts EL123456789 (EL)",
+            "status": "passed",
+            "title": "accepts EL123456789 (EL)",
+            "duration": 0.13158400000020265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 123456789 (GR)",
+            "status": "passed",
+            "title": "accepts 123456789 (GR)",
+            "duration": 0.14590899999984686,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts SE556703748501 (undefined)",
+            "status": "passed",
+            "title": "accepts SE556703748501 (undefined)",
+            "duration": 0.0831119999998009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects 12.ABC.345/01DE-3A (BR)",
+            "status": "passed",
+            "title": "rejects 12.ABC.345/01DE-3A (BR)",
+            "duration": 0.12122199999976147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects XI12345 (XI)",
+            "status": "passed",
+            "title": "rejects XI12345 (XI)",
+            "duration": 0.07604600000013306,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects T08GB001A (SG)",
+            "status": "passed",
+            "title": "rejects T08GB001A (SG)",
+            "duration": 0.059329999999590655,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate names every country it has a format for",
+            "status": "passed",
+            "title": "names every country it has a format for",
+            "duration": 0.8425430000002052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate refuses, unbilled, a country it has no format for instead of calling the number invalid",
+            "status": "passed",
+            "title": "refuses, unbilled, a country it has no format for instead of calling the number invalid",
+            "duration": 0.44850399999995716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-filing-events"
+            ],
+            "fullName": "sec-filing-events knows the cybersecurity item and the asset-backed securities items",
+            "status": "passed",
+            "title": "knows the cybersecurity item and the asset-backed securities items",
+            "duration": 183.13911199999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands experian as its publisher does",
+            "status": "passed",
+            "title": "bands experian as its publisher does",
+            "duration": 1.5569150000001173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands equifax as its publisher does",
+            "status": "passed",
+            "title": "bands equifax as its publisher does",
+            "duration": 0.5468540000001667,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands fico as its publisher does",
+            "status": "passed",
+            "title": "bands fico as its publisher does",
+            "duration": 0.45225299999992785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band gives a percentile only where the share of people is published",
+            "status": "passed",
+            "title": "gives a percentile only where the share of people is published",
+            "duration": 22.61287100000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band refuses, unbilled, a score off the scale and a system it does not know",
+            "status": "passed",
+            "title": "refuses, unbilled, a score off the scale and a system it does not know",
+            "duration": 0.7007610000000568,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XI123456789",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XI123456789",
+            "duration": 0.3872550000000956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XI123456789012",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XI123456789012",
+            "duration": 0.1272079999998823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XIGD123",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XIGD123",
+            "duration": 0.07644900000013877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XIHA500",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XIHA500",
+            "duration": 0.06402399999979025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects XI12345",
+            "status": "passed",
+            "title": "rejects XI12345",
+            "duration": 0.08550999999988562,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects ES123456789",
+            "status": "passed",
+            "title": "rejects ES123456789",
+            "duration": 0.13517799999999625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects FROI123456789",
+            "status": "passed",
+            "title": "rejects FROI123456789",
+            "duration": 6.287154999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts ESA12345678",
+            "status": "passed",
+            "title": "still accepts ESA12345678",
+            "duration": 0.3047559999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts ES12345678A",
+            "status": "passed",
+            "title": "still accepts ES12345678A",
+            "duration": 0.13457299999981842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts FRXX123456789",
+            "status": "passed",
+            "title": "still accepts FRXX123456789",
+            "duration": 0.08654299999989234,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts FR12123456789",
+            "status": "passed",
+            "title": "still accepts FR12123456789",
+            "duration": 0.10132699999985562,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate refuses, unbilled, a prefix it has no format for",
+            "status": "passed",
+            "title": "refuses, unbilled, a prefix it has no format for",
+            "duration": 0.2012950000003002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798099653826,
+        "endTime": 1798099654166.2014,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track reads the country at the end of a postal number",
+            "status": "passed",
+            "title": "reads the country at the end of a postal number",
+            "duration": 43.289974999999686,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track follows the two special cases of the postal check digit",
+            "status": "passed",
+            "title": "follows the two special cases of the postal check digit",
+            "duration": 0.5615569999999934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track does not vouch for a postal number whose check digit is wrong",
+            "status": "passed",
+            "title": "does not vouch for a postal number whose check digit is wrong",
+            "duration": 0.5454220000001442,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track confirms a USPS number by its check digit",
+            "status": "passed",
+            "title": "confirms a USPS number by its check digit",
+            "duration": 0.569126999999753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track gives high confidence for a prefix only one carrier uses",
+            "status": "passed",
+            "title": "gives high confidence for a prefix only one carrier uses",
+            "duration": 0.31791000000021086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track returns every carrier that fits a plain number, and picks none of them",
+            "status": "passed",
+            "title": "returns every carrier that fits a plain number, and picks none of them",
+            "duration": 0.4444570000000567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track never says high for a match on length alone",
+            "status": "passed",
+            "title": "never says high for a match on length alone",
+            "duration": 3.2058780000002116,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track points at one carrier with medium confidence when only its published format fits",
+            "status": "passed",
+            "title": "points at one carrier with medium confidence when only its published format fits",
+            "duration": 0.39663900000005015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track does not read a TNT number as a confirmed postal number",
+            "status": "passed",
+            "title": "does not read a TNT number as a confirmed postal number",
+            "duration": 0.7462179999997716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track says that the parcel is not looked up",
+            "status": "passed",
+            "title": "says that the parcel is not looked up",
+            "duration": 0.1914769999998498,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-track"
+            ],
+            "fullName": "shipping-track refuses, unbilled, a number that fits no carrier",
+            "status": "passed",
+            "title": "refuses, unbilled, a number that fits no carrier",
+            "duration": 29.67857099999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798099653153,
+        "endTime": 1798099653232.6785,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/shipping-track.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup returns the zones of every ISO country code",
+            "status": "passed",
+            "title": "returns the zones of every ISO country code",
+            "duration": 4182.886893000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup names one zone only when the whole country keeps one time",
+            "status": "passed",
+            "title": "names one zone only when the whole country keeps one time",
+            "duration": 1595.3439690000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup gives the right offset beyond 12 hours and for quarter hours",
+            "status": "passed",
+            "title": "gives the right offset beyond 12 hours and for quarter hours",
+            "duration": 778.5921079999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup knows summer from winter on both sides of the equator",
+            "status": "passed",
+            "title": "knows summer from winter on both sides of the equator",
+            "duration": 59.356252999999924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup writes midnight as 00",
+            "status": "passed",
+            "title": "writes midnight as 00",
+            "duration": 3.457606999998461,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup reads coordinates",
+            "status": "passed",
+            "title": "reads coordinates",
+            "duration": 55.220439000000624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup does not take a longer name for the city inside it",
+            "status": "passed",
+            "title": "does not take a longer name for the city inside it",
+            "duration": 37.49073099999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup refuses, unbilled, a place it does not know",
+            "status": "passed",
+            "title": "refuses, unbilled, a place it does not know",
+            "duration": 41.399733999998716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup still knows countries by their common English name",
+            "status": "passed",
+            "title": "still knows countries by their common English name",
+            "duration": 4737.899034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798099653963,
+        "endTime": 1798099665454.899,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "lib/admin-auth supplies admin recovery without customer-key advice",
+            "status": "passed",
+            "title": "lib/admin-auth supplies admin recovery without customer-key advice",
+            "duration": 24.04932700000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "routes/internal-health-monitor supplies admin recovery without customer-key advice",
+            "status": "passed",
+            "title": "routes/internal-health-monitor supplies admin recovery without customer-key advice",
+            "duration": 6.834076000001005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "routes/internal-onboarding supplies admin recovery without customer-key advice",
+            "status": "passed",
+            "title": "routes/internal-onboarding supplies admin recovery without customer-key advice",
+            "duration": 0.6912540000012086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "MCP preserves the 429 funnel event with apiKey=",
+            "status": "passed",
+            "title": "MCP preserves the 429 funnel event with apiKey=",
+            "duration": 374.9709930000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "MCP preserves the 429 funnel event with apiKey=synthetic",
+            "status": "passed",
+            "title": "MCP preserves the 429 funnel event with apiKey=synthetic",
+            "duration": 1.5270170000003418,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "access refusal gives a different-source fix: Example: Terms of Service prohibit automated access",
+            "status": "passed",
+            "title": "access refusal gives a different-source fix: Example: Terms of Service prohibit automated access",
+            "duration": 7.030350000000908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "access refusal gives a different-source fix: robots.txt disallows this path; Strale stops at a site's block",
+            "status": "passed",
+            "title": "access refusal gives a different-source fix: robots.txt disallows this path; Strale stops at a site's block",
+            "duration": 0.22293200000058278,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "bare refusal text never treats a caller-supplied domain as a field",
+            "status": "passed",
+            "title": "bare refusal text never treats a caller-supplied domain as a field",
+            "duration": 1.1476329999968584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "legacy caller-input execution errors are not retryable",
+            "status": "passed",
+            "title": "legacy caller-input execution errors are not retryable",
+            "duration": 11.674394000001485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "solution retry advice follows refundRequired=true",
+            "status": "passed",
+            "title": "solution retry advice follows refundRequired=true",
+            "duration": 82.15247299999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "solution retry advice follows refundRequired=false",
+            "status": "passed",
+            "title": "solution retry advice follows refundRequired=false",
+            "duration": 59.220743999998376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a refunded bundle whose every step a retry cannot change is not retryable, and keeps each step's advice",
+            "status": "passed",
+            "title": "a refunded bundle whose every step a retry cannot change is not retryable, and keeps each step's advice",
+            "duration": 135.23911900000166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a refunded bundle without a failed step says it was not charged, and why",
+            "status": "passed",
+            "title": "a refunded bundle without a failed step says it was not charged, and why",
+            "duration": 41.671439999998256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "one retryable step makes a refunded bundle retryable",
+            "status": "passed",
+            "title": "one retryable step makes a refunded bundle retryable",
+            "duration": 32.64888200000132,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a tripped gate is final even when a failed step was transient, and the advice names the gate",
+            "status": "passed",
+            "title": "a tripped gate is final even when a failed step was transient, and the advice names the gate",
+            "duration": 47.37088399999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a withheld step is final even when another failed step was transient, and the advice says Strale withheld it",
+            "status": "passed",
+            "title": "a withheld step is final even when another failed step was transient, and the advice says Strale withheld it",
+            "duration": 29.09084100000109,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a step the platform stopped (withheld, not deployed, guarded refusal) advises no retry",
+            "status": "passed",
+            "title": "a step the platform stopped (withheld, not deployed, guarded refusal) advises no retry",
+            "duration": 0.5377910000024713,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "account spend cap advice points to support",
+            "status": "passed",
+            "title": "account spend cap advice points to support",
+            "duration": 0.1607049999984156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "unknown client IP requires a standard HTTP client",
+            "status": "passed",
+            "title": "unknown client IP requires a standard HTTP client",
+            "duration": 15.214533999998821,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "x402 schema advice ends with one period",
+            "status": "passed",
+            "title": "x402 schema advice ends with one period",
+            "duration": 3054.9149689999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: Name must be at least 2 characters for sanctions screening.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: Name must be at least 2 characters for sanctions screening.",
+            "duration": 0.722076999998535,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: Name must be at least 2 characters for PEP screening.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: Name must be at least 2 characters for PEP screening.",
+            "duration": 0.2561019999993732,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: Name must be at least 2 characters for adverse media screening.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: Name must be at least 2 characters for adverse media screening.",
+            "duration": 0.4681429999982356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: Invalid date format. Use YYYY-MM-DD.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: Invalid date format. Use YYYY-MM-DD.",
+            "duration": 0.2907180000001972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: CSV is empty.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: CSV is empty.",
+            "duration": 0.1742579999990994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: CSV has no data rows.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: CSV has no data rows.",
+            "duration": 0.11092199999984587,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: 'email' is required.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: 'email' is required.",
+            "duration": 0.09712799999761046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: Invalid URL: \"bad\".",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: Invalid URL: \"bad\".",
+            "duration": 0.10507700000016484,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: IP addresses have no email-authentication DNS records — provide a domain name.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: IP addresses have no email-authentication DNS records — provide a domain name.",
+            "duration": 0.3708890000016254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "other quality categories stay unchanged: HTTP 503",
+            "status": "passed",
+            "title": "other quality categories stay unchanged: HTTP 503",
+            "duration": 0.18227000000115368,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "other quality categories stay unchanged: timeout",
+            "status": "passed",
+            "title": "other quality categories stay unchanged: timeout",
+            "duration": 0.07168199999796343,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "other quality categories stay unchanged: rate limit",
+            "status": "passed",
+            "title": "other quality categories stay unchanged: rate limit",
+            "duration": 0.05771699999968405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "other quality categories stay unchanged: validation failed",
+            "status": "passed",
+            "title": "other quality categories stay unchanged: validation failed",
+            "duration": 0.07051400000273134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "other quality categories stay unchanged: Unexpected bug",
+            "status": "passed",
+            "title": "other quality categories stay unchanged: Unexpected bug",
+            "duration": 0.061927999999170424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-geocode.ts:100 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-geocode.ts:100 fix names its field and accepted format",
+            "duration": 36.03486800000246,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-geocode.ts:107 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-geocode.ts:107 fix names its field and accepted format",
+            "duration": 7.461439999999129,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-geocode.ts:110 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-geocode.ts:110 fix names its field and accepted format",
+            "duration": 25.672915999999532,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-parse.ts:11 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-parse.ts:11 fix names its field and accepted format",
+            "duration": 1.9226009999983944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-validate.ts:14 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-validate.ts:14 fix names its field and accepted format",
+            "duration": 15.196098000000347,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-validate.ts:36 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-validate.ts:36 fix names its field and accepted format",
+            "duration": 1.6807880000014848,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-validate.ts:39 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-validate.ts:39 fix names its field and accepted format",
+            "duration": 14.792797999998584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-validate.ts:46 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-validate.ts:46 fix names its field and accepted format",
+            "duration": 17.612941999999748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "adverse-media-check.ts:295 fix names its field and accepted format",
+            "status": "passed",
+            "title": "adverse-media-check.ts:295 fix names its field and accepted format",
+            "duration": 2.8267369999994116,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "adverse-media-check.ts:298 fix names its field and accepted format",
+            "status": "passed",
+            "title": "adverse-media-check.ts:298 fix names its field and accepted format",
+            "duration": 25.789362999999867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "api-health-check.ts:24 fix names its field and accepted format",
+            "status": "passed",
+            "title": "api-health-check.ts:24 fix names its field and accepted format",
+            "duration": 1.1143100000008417,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "business-day-check.ts:159 fix names its field and accepted format",
+            "status": "passed",
+            "title": "business-day-check.ts:159 fix names its field and accepted format",
+            "duration": 0.6635559999995166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "business-day-check.ts:165 fix names its field and accepted format",
+            "status": "passed",
+            "title": "business-day-check.ts:165 fix names its field and accepted format",
+            "duration": 1.915726999999606,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "business-day-check.ts:172 fix names its field and accepted format",
+            "status": "passed",
+            "title": "business-day-check.ts:172 fix names its field and accepted format",
+            "duration": 0.9824600000029022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "business-day-check.ts:191 fix names its field and accepted format",
+            "status": "passed",
+            "title": "business-day-check.ts:191 fix names its field and accepted format",
+            "duration": 0.8684790000006615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "business-day-check.ts:196 fix names its field and accepted format",
+            "status": "passed",
+            "title": "business-day-check.ts:196 fix names its field and accepted format",
+            "duration": 0.678951000001689,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "business-day-check.ts:199 fix names its field and accepted format",
+            "status": "passed",
+            "title": "business-day-check.ts:199 fix names its field and accepted format",
+            "duration": 0.5721109999976761,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "business-day-check.ts:204 fix names its field and accepted format",
+            "status": "passed",
+            "title": "business-day-check.ts:204 fix names its field and accepted format",
+            "duration": 24.848737000000256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "company-id-detect.ts:90 fix names its field and accepted format",
+            "status": "passed",
+            "title": "company-id-detect.ts:90 fix names its field and accepted format",
+            "duration": 0.7811709999987215,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "company-id-detect.ts:96 fix names its field and accepted format",
+            "status": "passed",
+            "title": "company-id-detect.ts:96 fix names its field and accepted format",
+            "duration": 1.4980610000020533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "company-news.ts:68 fix names its field and accepted format",
+            "status": "passed",
+            "title": "company-news.ts:68 fix names its field and accepted format",
+            "duration": 0.4971430000005057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "company-tech-stack.ts:25 fix names its field and accepted format",
+            "status": "passed",
+            "title": "company-tech-stack.ts:25 fix names its field and accepted format",
+            "duration": 0.6793959999995423,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "country-trade-data.ts:1030 fix names its field and accepted format",
+            "status": "passed",
+            "title": "country-trade-data.ts:1030 fix names its field and accepted format",
+            "duration": 0.915342000000237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "country-trade-data.ts:1043 fix names its field and accepted format",
+            "status": "passed",
+            "title": "country-trade-data.ts:1043 fix names its field and accepted format",
+            "duration": 19.01233499999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "credit-score-band.ts:83 fix names its field and accepted format",
+            "status": "passed",
+            "title": "credit-score-band.ts:83 fix names its field and accepted format",
+            "duration": 9.770635000000766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "credit-score-band.ts:88 fix names its field and accepted format",
+            "status": "passed",
+            "title": "credit-score-band.ts:88 fix names its field and accepted format",
+            "duration": 1.2280940000018745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "csv-clean.ts:6 fix names its field and accepted format",
+            "status": "passed",
+            "title": "csv-clean.ts:6 fix names its field and accepted format",
+            "duration": 0.8593459999974584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "csv-clean.ts:30 fix names its field and accepted format",
+            "status": "passed",
+            "title": "csv-clean.ts:30 fix names its field and accepted format",
+            "duration": 0.6684610000011162,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "csv-to-json.ts:6 fix names its field and accepted format",
+            "status": "passed",
+            "title": "csv-to-json.ts:6 fix names its field and accepted format",
+            "duration": 12.769322000000102,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "csv-to-json.ts:25 fix names its field and accepted format",
+            "status": "passed",
+            "title": "csv-to-json.ts:25 fix names its field and accepted format",
+            "duration": 0.761516999999003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "currency-convert.ts:9 fix names its field and accepted format",
+            "status": "passed",
+            "title": "currency-convert.ts:9 fix names its field and accepted format",
+            "duration": 0.8005950000006123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "currency-convert.ts:11 fix names its field and accepted format",
+            "status": "passed",
+            "title": "currency-convert.ts:11 fix names its field and accepted format",
+            "duration": 10.875471999999718,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "customs-duty-lookup.ts:172 fix names its field and accepted format",
+            "status": "passed",
+            "title": "customs-duty-lookup.ts:172 fix names its field and accepted format",
+            "duration": 1.044607999996515,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "customs-duty-lookup.ts:192 fix names its field and accepted format",
+            "status": "passed",
+            "title": "customs-duty-lookup.ts:192 fix names its field and accepted format",
+            "duration": 30.687463000002026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "customs-duty-lookup.ts:207 fix names its field and accepted format",
+            "status": "passed",
+            "title": "customs-duty-lookup.ts:207 fix names its field and accepted format",
+            "duration": 14.649384000000282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "date-parse.ts:21 fix names its field and accepted format",
+            "status": "passed",
+            "title": "date-parse.ts:21 fix names its field and accepted format",
+            "duration": 20.456229999999778,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "deduplicate.ts:7 fix names its field and accepted format",
+            "status": "passed",
+            "title": "deduplicate.ts:7 fix names its field and accepted format",
+            "duration": 0.8147939999980736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "deduplicate.ts:15 fix names its field and accepted format",
+            "status": "passed",
+            "title": "deduplicate.ts:15 fix names its field and accepted format",
+            "duration": 0.430582000000868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "dependency-audit.ts:196 fix names its field and accepted format",
+            "status": "passed",
+            "title": "dependency-audit.ts:196 fix names its field and accepted format",
+            "duration": 0.6217250000008789,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "dependency-audit.ts:201 fix names its field and accepted format",
+            "status": "passed",
+            "title": "dependency-audit.ts:201 fix names its field and accepted format",
+            "duration": 0.512894999999844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "dns-lookup.ts:18 fix names its field and accepted format",
+            "status": "passed",
+            "title": "dns-lookup.ts:18 fix names its field and accepted format",
+            "duration": 0.4519560000007914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "dns-lookup.ts:25 fix names its field and accepted format",
+            "status": "passed",
+            "title": "dns-lookup.ts:25 fix names its field and accepted format",
+            "duration": 0.42909399999916786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:83 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:83 fix names its field and accepted format",
+            "duration": 0.7871070000001055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:96 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:96 fix names its field and accepted format",
+            "duration": 12.97653899999932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:123 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:123 fix names its field and accepted format",
+            "duration": 0.8658590000013646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:132 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:132 fix names its field and accepted format",
+            "duration": 0.6603089999989606,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:135 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:135 fix names its field and accepted format",
+            "duration": 0.5946869999970659,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:138 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:138 fix names its field and accepted format",
+            "duration": 5.812825000000885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:156 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:156 fix names its field and accepted format",
+            "duration": 0.760032999998657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:169 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:169 fix names its field and accepted format",
+            "duration": 0.6294959999977436,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:179 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:179 fix names its field and accepted format",
+            "duration": 6.419626999999309,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:180 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:180 fix names its field and accepted format",
+            "duration": 0.6709910000026866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:186 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:186 fix names its field and accepted format",
+            "duration": 0.5270869999985734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:197 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:197 fix names its field and accepted format",
+            "duration": 0.5334080000029644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:201 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:201 fix names its field and accepted format",
+            "duration": 0.5179840000018885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "domain-age-check.ts:164 fix names its field and accepted format",
+            "status": "passed",
+            "title": "domain-age-check.ts:164 fix names its field and accepted format",
+            "duration": 0.30084200000055716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "domain-age-check.ts:222 fix names its field and accepted format",
+            "status": "passed",
+            "title": "domain-age-check.ts:222 fix names its field and accepted format",
+            "duration": 5.324637999998231,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "domain-age-check.ts:263 fix names its field and accepted format",
+            "status": "passed",
+            "title": "domain-age-check.ts:263 fix names its field and accepted format",
+            "duration": 0.4330299999965064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "domain-contact-extract.ts:379 fix names its field and accepted format",
+            "status": "passed",
+            "title": "domain-contact-extract.ts:379 fix names its field and accepted format",
+            "duration": 0.5677240000004531,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-auth-check.ts:111 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-auth-check.ts:111 fix names its field and accepted format",
+            "duration": 0.5824639999991632,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-auth-check.ts:115 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-auth-check.ts:115 fix names its field and accepted format",
+            "duration": 0.4808000000011816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-auth-check.ts:117 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-auth-check.ts:117 fix names its field and accepted format",
+            "duration": 0.45755799999824376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-auth-check.ts:123 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-auth-check.ts:123 fix names its field and accepted format",
+            "duration": 0.5952039999974659,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-deliverability-check.ts:68 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-deliverability-check.ts:68 fix names its field and accepted format",
+            "duration": 0.43475000000034925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-pattern-discover.ts:52 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-pattern-discover.ts:52 fix names its field and accepted format",
+            "duration": 17.400903000001563,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-reputation-score.ts:41 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-reputation-score.ts:41 fix names its field and accepted format",
+            "duration": 0.36448899999959394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-validate.ts:164 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-validate.ts:164 fix names its field and accepted format",
+            "duration": 0.3283270000029006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "eori-validate.ts:145 fix names its field and accepted format",
+            "status": "passed",
+            "title": "eori-validate.ts:145 fix names its field and accepted format",
+            "duration": 0.46210299999802373,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "exchange-rate.ts:9 fix names its field and accepted format",
+            "status": "passed",
+            "title": "exchange-rate.ts:9 fix names its field and accepted format",
+            "duration": 0.4392619999998715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:17 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:17 fix names its field and accepted format",
+            "duration": 14.250593000000663,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:18 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:18 fix names its field and accepted format",
+            "duration": 2.3152120000013383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:28 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:28 fix names its field and accepted format",
+            "duration": 10.605763000003208,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:31 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:31 fix names its field and accepted format",
+            "duration": 14.449296999999206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:34 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:34 fix names its field and accepted format",
+            "duration": 1.8821779999998398,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:38 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:38 fix names its field and accepted format",
+            "duration": 5.863731999997981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:60 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:60 fix names its field and accepted format",
+            "duration": 1.823978000000352,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:61 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:61 fix names its field and accepted format",
+            "duration": 14.342751000000135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:64 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:64 fix names its field and accepted format",
+            "duration": 29.516021000003093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:71 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:71 fix names its field and accepted format",
+            "duration": 6.781813000001421,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "french-company-data.ts:135 fix names its field and accepted format",
+            "status": "passed",
+            "title": "french-company-data.ts:135 fix names its field and accepted format",
+            "duration": 0.6573859999989509,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "google-news-search.ts:100 fix names its field and accepted format",
+            "status": "passed",
+            "title": "google-news-search.ts:100 fix names its field and accepted format",
+            "duration": 1.087469999998575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "iban-validate.ts:103 fix names its field and accepted format",
+            "status": "passed",
+            "title": "iban-validate.ts:103 fix names its field and accepted format",
+            "duration": 0.4247250000007625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "image-to-text.ts:80 fix names its field and accepted format",
+            "status": "passed",
+            "title": "image-to-text.ts:80 fix names its field and accepted format",
+            "duration": 0.3106889999980922,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "image-to-text.ts:106 fix names its field and accepted format",
+            "status": "passed",
+            "title": "image-to-text.ts:106 fix names its field and accepted format",
+            "duration": 0.2614209999992454,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "image-to-text.ts:122 fix names its field and accepted format",
+            "status": "passed",
+            "title": "image-to-text.ts:122 fix names its field and accepted format",
+            "duration": 12.62380000000121,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "image-to-text.ts:179 fix names its field and accepted format",
+            "status": "passed",
+            "title": "image-to-text.ts:179 fix names its field and accepted format",
+            "duration": 0.45722599999862723,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "invoice-extract.ts:164 fix names its field and accepted format",
+            "status": "passed",
+            "title": "invoice-extract.ts:164 fix names its field and accepted format",
+            "duration": 0.47203499999886844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "japanese-company-data.ts:11 fix names its field and accepted format",
+            "status": "passed",
+            "title": "japanese-company-data.ts:11 fix names its field and accepted format",
+            "duration": 1.0472889999982726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "japanese-company-data.ts:16 fix names its field and accepted format",
+            "status": "passed",
+            "title": "japanese-company-data.ts:16 fix names its field and accepted format",
+            "duration": 1.0730169999987993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "japanese-company-data.ts:21 fix names its field and accepted format",
+            "status": "passed",
+            "title": "japanese-company-data.ts:21 fix names its field and accepted format",
+            "duration": 13.204356000002008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "japanese-company-data.ts:24 fix names its field and accepted format",
+            "status": "passed",
+            "title": "japanese-company-data.ts:24 fix names its field and accepted format",
+            "duration": 1.1494080000011309,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "json-repair.ts:256 fix names its field and accepted format",
+            "status": "passed",
+            "title": "json-repair.ts:256 fix names its field and accepted format",
+            "duration": 0.6377969999994093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "json-repair.ts:286 fix names its field and accepted format",
+            "status": "passed",
+            "title": "json-repair.ts:286 fix names its field and accepted format",
+            "duration": 0.5185490000003483,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "officer-pep-screen.ts:221 fix names its field and accepted format",
+            "status": "passed",
+            "title": "officer-pep-screen.ts:221 fix names its field and accepted format",
+            "duration": 9.466846999999689,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "officer-pep-screen.ts:232 fix names its field and accepted format",
+            "status": "passed",
+            "title": "officer-pep-screen.ts:232 fix names its field and accepted format",
+            "duration": 1.0663609999974142,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "package-security-audit.ts:44 fix names its field and accepted format",
+            "status": "passed",
+            "title": "package-security-audit.ts:44 fix names its field and accepted format",
+            "duration": 0.7771619999984978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "pdf-extract.ts:21 fix names its field and accepted format",
+            "status": "passed",
+            "title": "pdf-extract.ts:21 fix names its field and accepted format",
+            "duration": 0.5947889999988547,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "pdf-extract.ts:39 fix names its field and accepted format",
+            "status": "passed",
+            "title": "pdf-extract.ts:39 fix names its field and accepted format",
+            "duration": 0.4647140000015497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "pep-check.ts:21 fix names its field and accepted format",
+            "status": "passed",
+            "title": "pep-check.ts:21 fix names its field and accepted format",
+            "duration": 12.766773999999714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "pep-check.ts:24 fix names its field and accepted format",
+            "status": "passed",
+            "title": "pep-check.ts:24 fix names its field and accepted format",
+            "duration": 0.7524879999982659,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "phone-validate.ts:29 fix names its field and accepted format",
+            "status": "passed",
+            "title": "phone-validate.ts:29 fix names its field and accepted format",
+            "duration": 0.43666299999676994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "places-search.ts:31 fix names its field and accepted format",
+            "status": "passed",
+            "title": "places-search.ts:31 fix names its field and accepted format",
+            "duration": 0.46032199999899603,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "places-search.ts:38 fix names its field and accepted format",
+            "status": "passed",
+            "title": "places-search.ts:38 fix names its field and accepted format",
+            "duration": 6.762320999998337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "places-search.ts:48 fix names its field and accepted format",
+            "status": "passed",
+            "title": "places-search.ts:48 fix names its field and accepted format",
+            "duration": 0.48857200000202283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "places-search.ts:58 fix names its field and accepted format",
+            "status": "passed",
+            "title": "places-search.ts:58 fix names its field and accepted format",
+            "duration": 0.37068400000134716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "places-search.ts:67 fix names its field and accepted format",
+            "status": "passed",
+            "title": "places-search.ts:67 fix names its field and accepted format",
+            "duration": 0.34642400000302587,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "places-search.ts:72 fix names its field and accepted format",
+            "status": "passed",
+            "title": "places-search.ts:72 fix names its field and accepted format",
+            "duration": 0.37118499999996857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "risk-narrative-generate.ts:482 fix names its field and accepted format",
+            "status": "passed",
+            "title": "risk-narrative-generate.ts:482 fix names its field and accepted format",
+            "duration": 0.3955599999972037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "sanctions-check.ts:32 fix names its field and accepted format",
+            "status": "passed",
+            "title": "sanctions-check.ts:32 fix names its field and accepted format",
+            "duration": 0.4879110000001674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "sanctions-check.ts:35 fix names its field and accepted format",
+            "status": "passed",
+            "title": "sanctions-check.ts:35 fix names its field and accepted format",
+            "duration": 0.4197989999993297,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "screenshot-url.ts:148 fix names its field and accepted format",
+            "status": "passed",
+            "title": "screenshot-url.ts:148 fix names its field and accepted format",
+            "duration": 16.846142000002146,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "screenshot-url.ts:152 fix names its field and accepted format",
+            "status": "passed",
+            "title": "screenshot-url.ts:152 fix names its field and accepted format",
+            "duration": 0.8099140000012994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "screenshot-url.ts:210 fix names its field and accepted format",
+            "status": "passed",
+            "title": "screenshot-url.ts:210 fix names its field and accepted format",
+            "duration": 0.5617420000016864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "sec-edgar-filings.ts:142 fix names its field and accepted format",
+            "status": "passed",
+            "title": "sec-edgar-filings.ts:142 fix names its field and accepted format",
+            "duration": 0.5580000000009022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "sec-edgar-filings.ts:169 fix names its field and accepted format",
+            "status": "passed",
+            "title": "sec-edgar-filings.ts:169 fix names its field and accepted format",
+            "duration": 0.5836180000005697,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "shipping-track.ts:173 fix names its field and accepted format",
+            "status": "passed",
+            "title": "shipping-track.ts:173 fix names its field and accepted format",
+            "duration": 13.22313000000213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "shipping-track.ts:178 fix names its field and accepted format",
+            "status": "passed",
+            "title": "shipping-track.ts:178 fix names its field and accepted format",
+            "duration": 0.9615630000007513,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "ssl-check.ts:10 fix names its field and accepted format",
+            "status": "passed",
+            "title": "ssl-check.ts:10 fix names its field and accepted format",
+            "duration": 0.6266620000023977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "startup-domain-check.ts:24 fix names its field and accepted format",
+            "status": "passed",
+            "title": "startup-domain-check.ts:24 fix names its field and accepted format",
+            "duration": 0.8147900000003574,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "swift-message-parse.ts:257 fix names its field and accepted format",
+            "status": "passed",
+            "title": "swift-message-parse.ts:257 fix names its field and accepted format",
+            "duration": 0.6591520000001765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "swift-message-parse.ts:273 fix names its field and accepted format",
+            "status": "passed",
+            "title": "swift-message-parse.ts:273 fix names its field and accepted format",
+            "duration": 4.856784999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "tax-id-validate.ts:17 fix names its field and accepted format",
+            "status": "passed",
+            "title": "tax-id-validate.ts:17 fix names its field and accepted format",
+            "duration": 0.6605000000017753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "tax-id-validate.ts:31 fix names its field and accepted format",
+            "status": "passed",
+            "title": "tax-id-validate.ts:31 fix names its field and accepted format",
+            "duration": 0.5095650000002934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "tax-id-validate.ts:40 fix names its field and accepted format",
+            "status": "passed",
+            "title": "tax-id-validate.ts:40 fix names its field and accepted format",
+            "duration": 0.6945639999976265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "tech-stack-detect.ts:104 fix names its field and accepted format",
+            "status": "passed",
+            "title": "tech-stack-detect.ts:104 fix names its field and accepted format",
+            "duration": 0.9439759999986563,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "timezone-lookup.ts:120 fix names its field and accepted format",
+            "status": "passed",
+            "title": "timezone-lookup.ts:120 fix names its field and accepted format",
+            "duration": 0.6713779999990948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "timezone-lookup.ts:180 fix names its field and accepted format",
+            "status": "passed",
+            "title": "timezone-lookup.ts:180 fix names its field and accepted format",
+            "duration": 13.006510999999591,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "timezone-lookup.ts:186 fix names its field and accepted format",
+            "status": "passed",
+            "title": "timezone-lookup.ts:186 fix names its field and accepted format",
+            "duration": 0.7349480000011681,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "timezone-lookup.ts:189 fix names its field and accepted format",
+            "status": "passed",
+            "title": "timezone-lookup.ts:189 fix names its field and accepted format",
+            "duration": 0.5217590000029304,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "translate.ts:32 fix names its field and accepted format",
+            "status": "passed",
+            "title": "translate.ts:32 fix names its field and accepted format",
+            "duration": 0.5649679999987711,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-company-data.ts:181 fix names its field and accepted format",
+            "status": "passed",
+            "title": "uk-company-data.ts:181 fix names its field and accepted format",
+            "duration": 0.7605699999985518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-cop-check.ts:91 fix names its field and accepted format",
+            "status": "passed",
+            "title": "uk-cop-check.ts:91 fix names its field and accepted format",
+            "duration": 5.145312999997259,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-cop-check.ts:98 fix names its field and accepted format",
+            "status": "passed",
+            "title": "uk-cop-check.ts:98 fix names its field and accepted format",
+            "duration": 1.001353999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-cop-check.ts:105 fix names its field and accepted format",
+            "status": "passed",
+            "title": "uk-cop-check.ts:105 fix names its field and accepted format",
+            "duration": 0.8458849999988161,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-cop-check.ts:112 fix names its field and accepted format",
+            "status": "passed",
+            "title": "uk-cop-check.ts:112 fix names its field and accepted format",
+            "duration": 0.822189000002254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-cop-check.ts:119 fix names its field and accepted format",
+            "status": "passed",
+            "title": "uk-cop-check.ts:119 fix names its field and accepted format",
+            "duration": 0.767202000002726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "url-to-markdown.ts:244 fix names its field and accepted format",
+            "status": "passed",
+            "title": "url-to-markdown.ts:244 fix names its field and accepted format",
+            "duration": 22.493484000002354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "url-to-text.ts:70 fix names its field and accepted format",
+            "status": "passed",
+            "title": "url-to-text.ts:70 fix names its field and accepted format",
+            "duration": 0.48203099999955157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "url-to-text.ts:74 fix names its field and accepted format",
+            "status": "passed",
+            "title": "url-to-text.ts:74 fix names its field and accepted format",
+            "duration": 0.35354500000175904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "url-to-text.ts:85 fix names its field and accepted format",
+            "status": "passed",
+            "title": "url-to-text.ts:85 fix names its field and accepted format",
+            "duration": 0.28634600000077626,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "url-to-text.ts:90 fix names its field and accepted format",
+            "status": "passed",
+            "title": "url-to-text.ts:90 fix names its field and accepted format",
+            "duration": 0.25779400000101305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:640 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:640 fix names its field and accepted format",
+            "duration": 9.197702999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:643 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:643 fix names its field and accepted format",
+            "duration": 0.6890040000034787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:646 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:646 fix names its field and accepted format",
+            "duration": 0.5891719999999623,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:658 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:658 fix names its field and accepted format",
+            "duration": 0.5775319999993371,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:661 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:661 fix names its field and accepted format",
+            "duration": 6.775707000000693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:669 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:669 fix names its field and accepted format",
+            "duration": 0.6869789999982459,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:679 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:679 fix names its field and accepted format",
+            "duration": 0.5093330000017886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:686 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:686 fix names its field and accepted format",
+            "duration": 0.4940600000008999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:810 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:810 fix names its field and accepted format",
+            "duration": 0.464336999997613,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "vat-format-validate.ts:84 fix names its field and accepted format",
+            "status": "passed",
+            "title": "vat-format-validate.ts:84 fix names its field and accepted format",
+            "duration": 16.631470000000263,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "vat-validate.ts:147 fix names its field and accepted format",
+            "status": "passed",
+            "title": "vat-validate.ts:147 fix names its field and accepted format",
+            "duration": 0.5057729999971343,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "vat-validate.ts:158 fix names its field and accepted format",
+            "status": "passed",
+            "title": "vat-validate.ts:158 fix names its field and accepted format",
+            "duration": 0.3669190000000526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "vat-validate.ts:166 fix names its field and accepted format",
+            "status": "passed",
+            "title": "vat-validate.ts:166 fix names its field and accepted format",
+            "duration": 0.28000600000086706,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "weather-lookup.ts:502 fix names its field and accepted format",
+            "status": "passed",
+            "title": "weather-lookup.ts:502 fix names its field and accepted format",
+            "duration": 1.0019560000000638,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "weather-lookup.ts:509 fix names its field and accepted format",
+            "status": "passed",
+            "title": "weather-lookup.ts:509 fix names its field and accepted format",
+            "duration": 9.612140999997791,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "weather-lookup.ts:530 fix names its field and accepted format",
+            "status": "passed",
+            "title": "weather-lookup.ts:530 fix names its field and accepted format",
+            "duration": 0.7579720000030647,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "web-extract.ts:24 fix names its field and accepted format",
+            "status": "passed",
+            "title": "web-extract.ts:24 fix names its field and accepted format",
+            "duration": 0.4280560000006517,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "web-extract.ts:38 fix names its field and accepted format",
+            "status": "passed",
+            "title": "web-extract.ts:38 fix names its field and accepted format",
+            "duration": 0.30897600000025705,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "whois-lookup.ts:89 fix names its field and accepted format",
+            "status": "passed",
+            "title": "whois-lookup.ts:89 fix names its field and accepted format",
+            "duration": 0.3592109999990498,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "workflow-security-audit.ts:273 fix names its field and accepted format",
+            "status": "passed",
+            "title": "workflow-security-audit.ts:273 fix names its field and accepted format",
+            "duration": 0.4810829999987618,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "french-company-data schema exposes the company-name alternative",
+            "status": "passed",
+            "title": "french-company-data schema exposes the company-name alternative",
+            "duration": 0.5763570000017353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-company-data schema exposes the company-name alternative",
+            "status": "passed",
+            "title": "uk-company-data schema exposes the company-name alternative",
+            "duration": 0.3707009999998263,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798099670246,
+        "endTime": 1798099674908.3706,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/actionable-errors-round2.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup",
+            "duration": 15.259375999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect",
+            "status": "passed",
+            "title": "company-id-detect",
+            "duration": 0.5507849999999053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify",
+            "status": "passed",
+            "title": "dangerous-goods-classify",
+            "duration": 0.2865649999998823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain",
+            "status": "passed",
+            "title": "incoterms-explain",
+            "duration": 0.19977499999981774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup",
+            "status": "passed",
+            "title": "iso-country-lookup",
+            "duration": 0.26377899999988585,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse",
+            "status": "passed",
+            "title": "name-parse",
+            "duration": 0.22913200000016332,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract",
+            "status": "passed",
+            "title": "skill-extract",
+            "duration": 0.21387800000002244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup declares every key production returned",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup declares every key production returned",
+            "duration": 6.906489999999849,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect declares every key production returned",
+            "status": "passed",
+            "title": "company-id-detect declares every key production returned",
+            "duration": 1.1117349999999533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify declares every key production returned",
+            "status": "passed",
+            "title": "dangerous-goods-classify declares every key production returned",
+            "duration": 0.3397139999999581,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain declares every key production returned",
+            "status": "passed",
+            "title": "incoterms-explain declares every key production returned",
+            "duration": 0.2829229999999825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup declares every key production returned",
+            "status": "passed",
+            "title": "iso-country-lookup declares every key production returned",
+            "duration": 0.15304599999990387,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse declares every key production returned",
+            "status": "passed",
+            "title": "name-parse declares every key production returned",
+            "duration": 0.2915179999999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract declares every key production returned",
+            "status": "passed",
+            "title": "skill-extract declares every key production returned",
+            "duration": 16.630314999999882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup annotates reliability for exactly its declared fields",
+            "duration": 1.1038160000000516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "company-id-detect annotates reliability for exactly its declared fields",
+            "duration": 0.17175300000008065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "dangerous-goods-classify annotates reliability for exactly its declared fields",
+            "duration": 0.23808400000007168,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "incoterms-explain annotates reliability for exactly its declared fields",
+            "duration": 0.12751300000013543,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "iso-country-lookup annotates reliability for exactly its declared fields",
+            "duration": 0.08709999999996398,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "name-parse annotates reliability for exactly its declared fields",
+            "duration": 0.08318200000007892,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "skill-extract annotates reliability for exactly its declared fields",
+            "duration": 0.08017799999993258,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor iso-country-lookup: an empty envelope still fails the sentinel",
+            "status": "passed",
+            "title": "iso-country-lookup: an empty envelope still fails the sentinel",
+            "duration": 0.16595299999994495,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor dangerous-goods-classify: losing `matches` entirely still fails",
+            "status": "passed",
+            "title": "dangerous-goods-classify: losing `matches` entirely still fails",
+            "duration": 0.3414139999999861,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor incoterms-explain: a hollowed-out response still fails on null ratio",
+            "status": "passed",
+            "title": "incoterms-explain: a hollowed-out response still fails on null ratio",
+            "duration": 0.4847639999998137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor name-parse: losing the actual name parts still fails",
+            "status": "passed",
+            "title": "name-parse: losing the actual name parts still fails",
+            "duration": 56.505042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor name-parse: an ordinary name with no prefix or nickname PASSES",
+            "status": "passed",
+            "title": "name-parse: an ordinary name with no prefix or nickname PASSES",
+            "duration": 0.2240110000000186,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor skill-extract: extracting nothing from a real résumé still fails",
+            "status": "passed",
+            "title": "skill-extract: extracting nothing from a real résumé still fails",
+            "duration": 0.16423499999996238,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor beneficial-ownership-lookup: dropping the identity fields still fails",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup: dropping the identity fields still fails",
+            "duration": 0.12058899999988171,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor company-id-detect: dropping the echo or the verdict still fails",
+            "status": "passed",
+            "title": "company-id-detect: dropping the echo or the verdict still fails",
+            "duration": 0.14842799999996714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor company-id-detect: a format several countries share is legitimate and passes",
+            "status": "passed",
+            "title": "company-id-detect: a format several countries share is legitimate and passes",
+            "duration": 0.10551199999986238,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/beneficial-ownership-lookup.yaml matches",
+            "status": "passed",
+            "title": "manifests/beneficial-ownership-lookup.yaml matches",
+            "duration": 75.07036900000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/company-id-detect.yaml matches",
+            "status": "passed",
+            "title": "manifests/company-id-detect.yaml matches",
+            "duration": 2.0999759999999696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/dangerous-goods-classify.yaml matches",
+            "status": "passed",
+            "title": "manifests/dangerous-goods-classify.yaml matches",
+            "duration": 34.28054999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/incoterms-explain.yaml matches",
+            "status": "passed",
+            "title": "manifests/incoterms-explain.yaml matches",
+            "duration": 1.7527110000000903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/iso-country-lookup.yaml matches",
+            "status": "passed",
+            "title": "manifests/iso-country-lookup.yaml matches",
+            "duration": 36.845265000000154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/name-parse.yaml matches",
+            "status": "passed",
+            "title": "manifests/name-parse.yaml matches",
+            "duration": 16.90956200000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/skill-extract.yaml matches",
+            "status": "passed",
+            "title": "manifests/skill-extract.yaml matches",
+            "duration": 1.4140419999998812,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module no manifest still carries a placeholder known-answer input",
+            "status": "passed",
+            "title": "no manifest still carries a placeholder known-answer input",
+            "duration": 105.88610900000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798099666530,
+        "endTime": 1798099666908.8862,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-output-contracts.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically is not billable even when steps behind the gate succeeded",
+            "status": "passed",
+            "title": "is not billable even when steps behind the gate succeeded",
+            "duration": 26.136257999998634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically gives one answer, so no rail can reach a different one",
+            "status": "passed",
+            "title": "gives one answer, so no rail can reach a different one",
+            "duration": 0.3385130000006029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically still bills a partially-successful run with no gate",
+            "status": "passed",
+            "title": "still bills a partially-successful run with no gate",
+            "duration": 0.2488229999999021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically bills nothing when no step produced usable output",
+            "status": "passed",
+            "title": "bills nothing when no step produced usable output",
+            "duration": 0.20997100000022328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) but the lookup itself is, as a single call",
+            "status": "passed",
+            "title": "but the lookup itself is, as a single call",
+            "duration": 0.906619999999748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when every other step failed, and says only what is known",
+            "status": "passed",
+            "title": "when every other step failed, and says only what is known",
+            "duration": 0.29438200000004144,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when the others failed or were skipped, and says only what is known",
+            "status": "passed",
+            "title": "when the others failed or were skipped, and says only what is known",
+            "duration": 0.2085160000005999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when there was no other step, and says only what is known",
+            "status": "passed",
+            "title": "when there was no other step, and says only what is known",
+            "duration": 0.20203399999991234,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when another step answered",
+            "status": "passed",
+            "title": "is charged as before when another step answered",
+            "duration": 27.83876599999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when the lookup found a_records",
+            "status": "passed",
+            "title": "is charged as before when the lookup found a_records",
+            "duration": 0.43145499999991443,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when the lookup found aaaa_records",
+            "status": "passed",
+            "title": "is charged as before when the lookup found aaaa_records",
+            "duration": 0.2707890000001498,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) applies to dns-lookup only: empty lists from another tool keep their price",
+            "status": "passed",
+            "title": "applies to dns-lookup only: empty lists from another tool keep their price",
+            "duration": 0.13229900000078487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself but it is billed as a single call",
+            "status": "passed",
+            "title": "but it is billed as a single call",
+            "duration": 0.096174999998766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself when every check failed",
+            "status": "passed",
+            "title": "when every check failed",
+            "duration": 0.13214800000059768,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself when the checks failed or were skipped",
+            "status": "passed",
+            "title": "when the checks failed or were skipped",
+            "duration": 0.1215120000015304,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself when there was no check at all",
+            "status": "passed",
+            "title": "when there was no check at all",
+            "duration": 0.07040000000051805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself advises a retry only when a check could answer the next time",
+            "status": "passed",
+            "title": "advises a retry only when a check could answer the next time",
+            "duration": 0.09001299999908952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself nor together with a domain lookup without an address, and names that reason",
+            "status": "passed",
+            "title": "nor together with a domain lookup without an address, and names that reason",
+            "duration": 0.16402200000084122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself is charged as before when one check answered",
+            "status": "passed",
+            "title": "is charged as before when one check answered",
+            "duration": 0.11131799999930081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a summary of the other steps never makes a bundle billable by itself"
+            ],
+            "fullName": "a summary of the other steps never makes a bundle billable by itself covers every tool a bundle hands all results to, and nothing else",
+            "status": "passed",
+            "title": "covers every tool a bundle hands all results to, and nothing else",
+            "duration": 1.9816200000004756,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable treats error + status as the failure it is",
+            "status": "passed",
+            "title": "treats error + status as the failure it is",
+            "duration": 30.637071000001015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric statusCode",
+            "status": "passed",
+            "title": "also covers error + numeric statusCode",
+            "duration": 0.21109900000010384,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric code",
+            "status": "passed",
+            "title": "also covers error + numeric code",
+            "duration": 0.10940499999924214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric http_status",
+            "status": "passed",
+            "title": "also covers error + numeric http_status",
+            "duration": 0.04850400000032096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric statusCode is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric statusCode is a verdict, and stays billable",
+            "duration": 0.06863200000043435,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric code is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric code is a verdict, and stays billable",
+            "duration": 0.03849199999967823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric http_status is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric http_status is a verdict, and stays billable",
+            "duration": 0.033627000000706175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable does NOT unbill an uptime check reporting a site down",
+            "status": "passed",
+            "title": "does NOT unbill an uptime check reporting a site down",
+            "duration": 0.05199200000060955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable does NOT swallow a soft verdict that carries an error string",
+            "status": "passed",
+            "title": "does NOT swallow a soft verdict that carries an error string",
+            "duration": 0.07339300000057847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable treats skipped and unavailable as unbillable, and skipped as unretryable",
+            "status": "passed",
+            "title": "treats skipped and unavailable as unbillable, and skipped as unretryable",
+            "duration": 0.10994699999901059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (null)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (null)",
+            "duration": 0.06023300000015297,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (undefined)",
+            "duration": 0.04338300000017625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (a string)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (a string)",
+            "duration": 0.06392400000004272,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (42)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (42)",
+            "duration": 0.047065000000657164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (undefined)",
+            "duration": 0.04148600000007718,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge reports a contract violation on a slug that declares one",
+            "status": "passed",
+            "title": "reports a contract violation on a slug that declares one",
+            "duration": 0.27642699999887554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge passes a contract-satisfying output",
+            "status": "passed",
+            "title": "passes a contract-satisfying output",
+            "duration": 0.12123000000065076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge does not treat a `common` field's absence as a violation",
+            "status": "passed",
+            "title": "does not treat a `common` field's absence as a violation",
+            "duration": 0.0621740000005957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge reports null — never false — when no contract is declared",
+            "status": "passed",
+            "title": "reports null — never false — when no contract is declared",
+            "duration": 0.04886400000032154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge does not block billing on a contract violation",
+            "status": "passed",
+            "title": "does not block billing on a contract violation",
+            "duration": 0.0682409999990341,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault refused: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "refused: unbillable, not retryable, not counted",
+            "duration": 0.2800260000003618,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault budget: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "budget: unbillable, not retryable, not counted",
+            "duration": 8.285480000000462,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault unclassified: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "unclassified: unbillable, not retryable, not counted",
+            "duration": 0.17555799999900046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats Request timed out after 15000ms as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats Request timed out after 15000ms as retryable provider unavailability",
+            "duration": 1.3769820000015898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats The operation was aborted as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats The operation was aborted as retryable provider unavailability",
+            "duration": 0.5373139999992418,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats fetch failed: ECONNRESET as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats fetch failed: ECONNRESET as retryable provider unavailability",
+            "duration": 0.4424699999999575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
+            "duration": 0.281528999999864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
+            "duration": 0.17035399999986112,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats socket hang up as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats socket hang up as retryable provider unavailability",
+            "duration": 0.0894270000007964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
+            "duration": 0.1383139999998093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 31.617270999999164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.2708520000014687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.12661499999921944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.08685900000091351,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame an exhausted quota is still not retryable",
+            "status": "passed",
+            "title": "an exhausted quota is still not retryable",
+            "duration": 0.17581199999949604,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats a definitive rejection as non-retryable",
+            "status": "passed",
+            "title": "treats a definitive rejection as non-retryable",
+            "duration": 0.08242000000063854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame never bills a thrown error, whatever its class",
+            "status": "passed",
+            "title": "never bills a thrown error, whatever its class",
+            "duration": 2.3690109999988636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it an internal failure becomes the caller's input, unbilled",
+            "status": "passed",
+            "title": "an internal failure becomes the caller's input, unbilled",
+            "duration": 430.83990000000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it an upstream failure keeps its class and its retry advice",
+            "status": "passed",
+            "title": "an upstream failure keeps its class and its retry advice",
+            "duration": 0.8317069999993691,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it an unusable answer does not count either",
+            "status": "passed",
+            "title": "an unusable answer does not count either",
+            "duration": 1.5586469999998371,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it inputs that match: counted as before",
+            "status": "passed",
+            "title": "inputs that match: counted as before",
+            "duration": 16.5417180000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it a tool without a schema: counted as before",
+            "status": "passed",
+            "title": "a tool without a schema: counted as before",
+            "duration": 0.18717699999979232,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it a schema that cannot be used: counted as before",
+            "status": "passed",
+            "title": "a schema that cannot be used: counted as before",
+            "duration": 64.62272000000121,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it a caller that passes no call: counted as before",
+            "status": "passed",
+            "title": "a caller that passes no call: counted as before",
+            "duration": 0.13855100000000675,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failure on inputs outside the tool's declared schema does not count against it"
+            ],
+            "fullName": "a failure on inputs outside the tool's declared schema does not count against it a good answer stays billable whatever the inputs were",
+            "status": "passed",
+            "title": "a good answer stays billable whatever the inputs were",
+            "duration": 0.13994000000093365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gate outcome"
+            ],
+            "fullName": "gate outcome does not blame the gate capability for answering",
+            "status": "passed",
+            "title": "does not blame the gate capability for answering",
+            "duration": 0.1469969999998284,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) does not blame the capability for a string no rule claims",
+            "status": "passed",
+            "title": "does not blame the capability for a string no rule claims",
+            "duration": 0.1906570000010106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) moves no money — the reclassification is not billable either way",
+            "status": "passed",
+            "title": "moves no money — the reclassification is not billable either way",
+            "duration": 0.09220699999968929,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) a positively identified crash still counts against the capability",
+            "status": "passed",
+            "title": "a positively identified crash still counts against the capability",
+            "duration": 0.23082699999940814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a blocked call never moves money, whichever side blocked it (failed-calls review)"
+            ],
+            "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) the target site's block is a non-billable, caller-fault refusal",
+            "status": "passed",
+            "title": "the target site's block is a non-billable, caller-fault refusal",
+            "duration": 0.11892400000033376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a blocked call never moves money, whichever side blocked it (failed-calls review)"
+            ],
+            "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) our own ToS blocklist is a non-billable, caller-fault refusal",
+            "status": "passed",
+            "title": "our own ToS blocklist is a non-billable, caller-fault refusal",
+            "duration": 0.12114500000097905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "own Anthropic account state is health-neutral"
+            ],
+            "fullName": "own Anthropic account state is health-neutral does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
+            "status": "passed",
+            "title": "does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
+            "duration": 0.08748299999933806,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "own Anthropic account state is health-neutral"
+            ],
+            "fullName": "own Anthropic account state is health-neutral does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+            "status": "passed",
+            "title": "does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+            "duration": 0.2585129999988567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
+            "status": "passed",
+            "title": "a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
+            "duration": 0.12480900000082329,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted an Anthropic 529 overload is retryable and counted",
+            "status": "passed",
+            "title": "an Anthropic 529 overload is retryable and counted",
+            "duration": 0.07147699999950419,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted the taxonomy and outcomeFromError agree that own-account errors do not count",
+            "status": "passed",
+            "title": "the taxonomy and outcomeFromError agree that own-account errors do not count",
+            "duration": 0.30409100000179023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798099664015,
+        "endTime": 1798099664694.3042,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/execution-outcome.test.ts"
+      }
+    ]
+  }
+}

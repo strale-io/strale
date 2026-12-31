@@ -131,7 +131,13 @@ registerCapability("eori-validate", async (input: CapabilityInput) => {
       output: {
         valid: false,
         eori_number: cleaned,
-        country_code: cleaned.slice(0, 2),
+        country_code: /^[A-Z]{2}/.test(cleaned) ? cleaned.slice(0, 2) : null,
+        trader_name: null,
+        trader_address: null,
+        street: null,
+        city: null,
+        postal_code: null,
+        country: null,
         error: "Invalid EORI format. Expected: 2-letter country code + up to 15 alphanumeric characters.",
       },
       provenance: {

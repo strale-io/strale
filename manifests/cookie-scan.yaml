@@ -112,6 +112,12 @@ test_fixtures:
       - field: cookies
         operator: not_null
         reliability: guaranteed
+      # Null when the page analysis failed. This check is what notices that:
+      # the analysis fields are "common", so the null-ratio gate skips them.
+      - field: consent_banner_detected
+        operator: in
+        reliability: common
+        values: [true, false]
   health_check_input:
     url: https://example.com
 output_field_reliability:
@@ -119,6 +125,9 @@ output_field_reliability:
   total_cookies: guaranteed
   tracking_scripts: common
   consent_banner_detected: common
+  consent_banner_text: common
+  third_party_domains: common
+  potential_issues: common
   unavailable_sources: rare
 limitations:
   - title: Only cookies set on initial page load are captured

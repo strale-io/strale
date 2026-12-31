@@ -1,0 +1,391 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "eafe2aee003bd8e6e2ed3429f8b0337c1d7e7804"
+  },
+  "at": "2026-12-23T17:55:44.197Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/page-speed/out/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 7,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 24,
+    "numPassedTests": 5,
+    "numFailedTests": 19,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798046575409,
+    "success": false
+  },
+  "topic": "page-speed-own-lighthouse-before",
+  "raw": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 7,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 24,
+    "numPassedTests": 5,
+    "numFailedTests": 19,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798046575409,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a normal page"
+            ],
+            "fullName": "a normal page returns the fields it always had, and says how they were measured",
+            "status": "failed",
+            "title": "returns the fields it always had, and says how they were measured",
+            "duration": 588.5171039999996,
+            "failureMessages": [
+              "Error: PageSpeed Insights returned HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Queries' and limit 'Queries per day' of service 'pagespeedonline.googleapis.com' for consumer 'project_number:583797351490'.\",\n    \"errors\": [\n      {\n        \"message\": \"Quota exceeded for quota metric 'Queries' and li\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.ts:105:11\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:82:36\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a normal page"
+            ],
+            "fullName": "a normal page measures the caller's strategy as an openly named bot, over the shared browser service",
+            "status": "failed",
+            "title": "measures the caller's strategy as an openly named bot, over the shared browser service",
+            "duration": 278.42065999999977,
+            "failureMessages": [
+              "Error: PageSpeed Insights returned HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Queries' and limit 'Queries per day' of service 'pagespeedonline.googleapis.com' for consumer 'project_number:583797351490'.\",\n    \"errors\": [\n      {\n        \"message\": \"Quota exceeded for quota metric 'Queries' and li\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.ts:105:11\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:108:24\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a score that was not measured is null with a reason, never filled in"
+            ],
+            "fullName": "a score that was not measured is null with a reason, never filled in names the metric Lighthouse could not measure and keeps the ones it could",
+            "status": "failed",
+            "title": "names the metric Lighthouse could not measure and keeps the ones it could",
+            "duration": 275.9858999999997,
+            "failureMessages": [
+              "Error: PageSpeed Insights returned HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Queries' and limit 'Queries per day' of service 'pagespeedonline.googleapis.com' for consumer 'project_number:583797351490'.\",\n    \"errors\": [\n      {\n        \"message\": \"Quota exceeded for quota metric 'Queries' and li\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.ts:105:11\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:122:24\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a score that was not measured is null with a reason, never filled in"
+            ],
+            "fullName": "a score that was not measured is null with a reason, never filled in a score of 0 stays 0",
+            "status": "failed",
+            "title": "a score of 0 stays 0",
+            "duration": 60.36217900000065,
+            "failureMessages": [
+              "Error: PageSpeed Insights returned HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Queries' and limit 'Queries per day' of service 'pagespeedonline.googleapis.com' for consumer 'project_number:583797351490'.\",\n    \"errors\": [\n      {\n        \"message\": \"Quota exceeded for quota metric 'Queries' and li\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.ts:105:11\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:129:13\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a score that was not measured is null with a reason, never filled in"
+            ],
+            "fullName": "a score that was not measured is null with a reason, never filled in nothing measured is an unbilled failure that counts against us",
+            "status": "failed",
+            "title": "nothing measured is an unbilled failure that counts against us",
+            "duration": 85.71661500000027,
+            "failureMessages": [
+              "AssertionError: expected Error: PageSpeed Insights returned HTTP 4… to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:138:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a score that was not measured is null with a reason, never filled in"
+            ],
+            "fullName": "a score that was not measured is null with a reason, never filled in Lighthouse's own fault is an unbilled failure that counts against us",
+            "status": "failed",
+            "title": "Lighthouse's own fault is an unbilled failure that counts against us",
+            "duration": 245.02385099999992,
+            "failureMessages": [
+              "AssertionError: expected Error: PageSpeed Insights returned HTTP 4… to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:138:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page FAILED_DOCUMENT_REQUEST",
+            "status": "failed",
+            "title": "FAILED_DOCUMENT_REQUEST",
+            "duration": 235.10991100000047,
+            "failureMessages": [
+              "AssertionError: expected 'PageSpeed Insights returned HTTP 429:…' to match /'url' must be a page Lighthouse can l…/\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:148:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page ERRORED_DOCUMENT_REQUEST",
+            "status": "failed",
+            "title": "ERRORED_DOCUMENT_REQUEST",
+            "duration": 54.09343600000102,
+            "failureMessages": [
+              "AssertionError: expected 'PageSpeed Insights returned HTTP 429:…' to match /'url' must be a page Lighthouse can l…/\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:148:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page DNS_FAILURE",
+            "status": "failed",
+            "title": "DNS_FAILURE",
+            "duration": 81.53956100000141,
+            "failureMessages": [
+              "AssertionError: expected 'PageSpeed Insights returned HTTP 429:…' to match /'url' must be a page Lighthouse can l…/\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:148:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page NO_FCP",
+            "status": "failed",
+            "title": "NO_FCP",
+            "duration": 62.214192999999796,
+            "failureMessages": [
+              "AssertionError: expected 'PageSpeed Insights returned HTTP 429:…' to match /'url' must be a page Lighthouse can l…/\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:148:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page NOT_HTML",
+            "status": "failed",
+            "title": "NOT_HTML",
+            "duration": 66.89500599999883,
+            "failureMessages": [
+              "AssertionError: expected 'PageSpeed Insights returned HTTP 429:…' to match /'url' must be a page Lighthouse can l…/\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:148:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a call without a url",
+            "status": "passed",
+            "title": "a call without a url",
+            "duration": 0.7209769999990385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for an unknown strategy",
+            "status": "passed",
+            "title": "an unknown strategy",
+            "duration": 0.27518199999940407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a blocklisted site",
+            "status": "passed",
+            "title": "a blocklisted site",
+            "duration": 1.356910999998945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a private address",
+            "status": "failed",
+            "title": "a private address",
+            "duration": 88.64690399999927,
+            "failureMessages": [
+              "AssertionError: expected Error: PageSpeed Insights returned HTTP 4… to be Error: refused // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:172:29\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a page robots.txt disallows",
+            "status": "passed",
+            "title": "a page robots.txt disallows",
+            "duration": 0.49988699999994424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a site that blocks a plain visit",
+            "status": "failed",
+            "title": "a site that blocks a plain visit",
+            "duration": 53.98285700000088,
+            "failureMessages": [
+              "AssertionError: expected Error: PageSpeed Insights returned HTTP 4… to be Error: refused // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:172:29\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a missing browser service",
+            "status": "passed",
+            "title": "a missing browser service",
+            "duration": 230.1215119999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a call with too little time, naming the field to change",
+            "status": "failed",
+            "title": "a call with too little time, naming the field to change",
+            "duration": 209.60446700000102,
+            "failureMessages": [
+              "AssertionError: expected 'PageSpeed Insights returned HTTP 429:…' to match /'timeout_seconds' must be at least 15/\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:180:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take fits the 50 seconds that POST /v1/do and x402 give it, with room to answer",
+            "status": "failed",
+            "title": "fits the 50 seconds that POST /v1/do and x402 give it, with room to answer",
+            "duration": 75.13886199999979,
+            "failureMessages": [
+              "Error: PageSpeed Insights returned HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Queries' and limit 'Queries per day' of service 'pagespeedonline.googleapis.com' for consumer 'project_number:583797351490'.\",\n    \"errors\": [\n      {\n        \"message\": \"Quota exceeded for quota metric 'Queries' and li\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.ts:105:11\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:189:5\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take a shorter budget from the caller shortens the measurement",
+            "status": "failed",
+            "title": "a shorter budget from the caller shortens the measurement",
+            "duration": 68.39257599999837,
+            "failureMessages": [
+              "Error: PageSpeed Insights returned HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Queries' and limit 'Queries per day' of service 'pagespeedonline.googleapis.com' for consumer 'project_number:583797351490'.\",\n    \"errors\": [\n      {\n        \"message\": \"Quota exceeded for quota metric 'Queries' and li\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.ts:105:11\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:196:5\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take running out of time and an unreachable browser are unbilled and count against us",
+            "status": "failed",
+            "title": "running out of time and an unreachable browser are unbilled and count against us",
+            "duration": 247.82452600000033,
+            "failureMessages": [
+              "AssertionError: expected 'upstream' to be 'timeout' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:203:54\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the page does while it is measured"
+            ],
+            "fullName": "what the page does while it is measured every address goes through the private-address check; a redirect also through the blocklist and robots.txt",
+            "status": "failed",
+            "title": "every address goes through the private-address check; a redirect also through the blocklist and robots.txt",
+            "duration": 230.8689919999997,
+            "failureMessages": [
+              "Error: PageSpeed Insights returned HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Queries' and limit 'Queries per day' of service 'pagespeedonline.googleapis.com' for consumer 'project_number:583797351490'.\",\n    \"errors\": [\n      {\n        \"message\": \"Quota exceeded for quota metric 'Queries' and li\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.ts:105:11\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:214:5\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the page does while it is measured"
+            ],
+            "fullName": "what the page does while it is measured a block status or a challenge page is the site's refusal, not a slow page",
+            "status": "failed",
+            "title": "a block status or a challenge page is the site's refusal, not a slow page",
+            "duration": 57.318795999999566,
+            "failureMessages": [
+              "Error: PageSpeed Insights returned HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Queries' and limit 'Queries per day' of service 'pagespeedonline.googleapis.com' for consumer 'project_number:583797351490'.\",\n    \"errors\": [\n      {\n        \"message\": \"Quota exceeded for quota metric 'Queries' and li\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.ts:105:11\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:228:5\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798046582313,
+        "endTime": 1798046585629.3188,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts"
+      }
+    ]
+  }
+}

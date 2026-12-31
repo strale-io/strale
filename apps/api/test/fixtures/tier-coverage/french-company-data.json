@@ -10,6 +10,7 @@
   "creation_date": "1954-01-01",
   "employee_range": "51",
   "status": "active",
+  "status_note": "Open in the French business register. This does not show insolvency proceedings; use french-insolvency-check for those.",
   "vat_number": "FR13542107651",
   "directors": "[REDACTED]",
   "directors_truncated": false,

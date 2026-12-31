@@ -392,6 +392,7 @@ function foldName(name: string): string {
   return name
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
+    .replace(/\u2019/g, "'")
     .toLowerCase()
     .trim();
 }
@@ -444,10 +445,56 @@ const ALIASES: Record<string, string> = {
   vatican: "VA",
   "u.s.": "US",
   "u.s.a.": "US",
+  usa: "US",
+  "united states of america": "US",
+  "republic of ireland": "IE",
+  "kingdom of sweden": "SE",
+  "kingdom of norway": "NO",
+  "kingdom of denmark": "DK",
+  "republic of finland": "FI",
+  "federal republic of germany": "DE",
+  "french republic": "FR",
+  "italian republic": "IT",
+  "kingdom of spain": "ES",
+  "kingdom of the netherlands": "NL",
+  "republic of poland": "PL",
+  "swiss confederation": "CH",
+  "united kingdom of great britain and northern ireland": "GB",
+  "people's republic of china": "CN",
+  "kingdom of saudi arabia": "SA",
+  "hong kong sar": "HK",
+  "hong kong, china": "HK",
+  "netherlands, the": "NL",
+  "kingdom of belgium": "BE",
+  "republic of austria": "AT",
+  "republic of singapore": "SG",
+  "republic of india": "IN",
+  "republic of south africa": "ZA",
+  "commonwealth of australia": "AU",
+  "grand duchy of luxembourg": "LU",
+  "state of israel": "IL",
+  "portuguese republic": "PT",
+  "hellenic republic": "GR",
+  "slovak republic": "SK",
+  "republic of bulgaria": "BG",
+  "republic of croatia": "HR",
+  "republic of slovenia": "SI",
+  "republic of estonia": "EE",
+  "republic of latvia": "LV",
+  "republic of lithuania": "LT",
+  "republic of malta": "MT",
+  "republic of cyprus": "CY",
+  "republic of korea": "KR",
+  "republic of indonesia": "ID",
+  "kingdom of thailand": "TH",
+  "federative republic of brazil": "BR",
+  "united mexican states": "MX",
   "congo-kinshasa": "CD",
   drc: "CD",
   "congo-brazzaville": "CG",
 };
+// So that "constructor" is not found as an alias.
+Object.setPrototypeOf(ALIASES, null);
 
 /**
  * Resolve a caller-supplied country to a canonical ISO 3166-1 alpha-2 code,
@@ -474,8 +521,14 @@ export function resolveCountryAlpha2(raw: string): string | null {
     (/^\d{3}$/.test(upper) ? resolveNumeric.get(upper) : undefined);
   if (byCode) return byCode;
 
-  const folded = foldName(trimmed);
-  return resolveName.get(folded) ?? ALIASES[folded] ?? null;
+  return resolveCountryName(trimmed);
+}
+
+/** The alpha-2 code of an exact country name or alias above; null for a code, a sentence or a partial name. */
+export function resolveCountryName(raw: string): string | null {
+  const folded = foldName(raw);
+  // hasOwn: "constructor" is a property of every object, not an alias.
+  return resolveName.get(folded) ?? (Object.hasOwn(ALIASES, folded) ? ALIASES[folded] : null);
 }
 
 /**

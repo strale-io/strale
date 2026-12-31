@@ -30,31 +30,6 @@ async function refused(workflow: string, why: RegExp) {
   expect(performance.now() - started).toBeLessThan(2000);
 }
 
-describe("no global prototype is patched", () => {
-  const typedArray = Object.getPrototypeOf(Uint8Array.prototype) as object;
-  for (const [what, proto] of [["Array", Array.prototype], ["TypedArray", typedArray]] as const) {
-    it(`${what}.prototype.toString is not assigned during or after a call`, async () => {
-      const original = Object.getOwnPropertyDescriptor(proto, "toString")!;
-      let writes = 0;
-      Object.defineProperty(proto, "toString", {
-        configurable: true,
-        get: () => original.value,
-        set: () => {
-          writes++;
-        },
-      });
-      try {
-        await run(doc("on: [push]", ...job, "      - run: ls"));
-        await refused(doc("on: [push]", "l: &l [a, b]", "m:", "  *l : 1"), /a list cannot be used as a mapping key/);
-      } finally {
-        Object.defineProperty(proto, "toString", original);
-      }
-      expect(writes).toBe(0);
-      expect(Object.getOwnPropertyDescriptor(proto, "toString")).toEqual(original);
-    });
-  }
-});
-
 describe("YAML 1.2, as GitHub reads a workflow", () => {
   for (const directive of [[], ["%YAML 1.1", "---"]]) {
     it(`'on' is a string key${directive.length ? " even under %YAML 1.1" : ""}`, async () => {

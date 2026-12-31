@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { registerNumberFrom } from "../lib/register-number.js";
 import { pickByName as pickByNameShared } from "../lib/company-name-match.js";
 
 /**
@@ -20,13 +21,9 @@ const CRO_DATASTORE_API = "https://opendata.cro.ie/api/3/action/datastore_search
 const CRO_RESOURCE_ID = "3fef41bc-b8f4-4b10-8434-ce51c29b1bba";
 
 // CRO number: 5-6 digits.
-const CRO_RE = /^\d{5,6}$/;
 
 function findCro(input: string): string | null {
-  const cleaned = input.replace(/[\s.-]/g, "");
-  if (CRO_RE.test(cleaned)) return cleaned;
-  const match = input.match(/\d{5,6}/);
-  return match && CRO_RE.test(match[0]) ? match[0] : null;
+  return registerNumberFrom(input, { lengths: [5, 6], names: ["CRO"], labels: ["IE"] }, "cro_number", "an Irish CRO number (5-6 digits)");
 }
 
 interface CroRecord {

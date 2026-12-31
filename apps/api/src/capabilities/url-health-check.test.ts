@@ -20,7 +20,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../lib/url-validator.js", () => ({
+vi.mock("../lib/url-validator.js", async (original) => ({
+  ...(await original<typeof import("../lib/url-validator.js")>()),
   validateUrl: vi.fn(async (u: string) => {
     if (/127\.0\.0\.1|::1|localhost/.test(String(u))) {
       throw new Error("This URL targets a restricted address.");
@@ -30,6 +31,11 @@ vi.mock("../lib/url-validator.js", () => ({
 
 import { getDirectExecutor } from "./index.js";
 import "./url-health-check.js";
+import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { sanitizeFailureReason } from "../lib/sanitize.js";
+import { isUserInputError } from "../lib/circuit-breaker.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { outcomeFromError } from "../lib/execution-outcome.js";
 
 describe("url-health-check", () => {
   let fetchMock: ReturnType<typeof vi.fn>;
@@ -104,4 +110,50 @@ describe("url-health-check", () => {
     expect(output.redirect_chain).toEqual([]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  // The guide check-websites-after-deploy promises a failed, unbilled item.
+  const fetchFailed = (cause: object) => Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error("x"), cause) });
+  it.each([
+    ["unknown host", fetchFailed({ code: "ENOTFOUND" }), "URL did not answer, its host name does not resolve", false],
+    ["refused", fetchFailed({ code: "ECONNREFUSED" }), "URL did not answer, the site refused the connection", true],
+    ["lookup failing for now", fetchFailed({ code: "EAI_AGAIN" }), "its host name could not be looked up for now", true],
+    ["expired certificate", fetchFailed({ code: "CERT_HAS_EXPIRED" }), "its certificate was not accepted (CERT_HAS_EXPIRED)", false],
+    ["self-signed certificate", fetchFailed({ code: "DEPTH_ZERO_SELF_SIGNED_CERT" }), "its certificate was not accepted", false],
+    ["incomplete certificate chain", fetchFailed({ code: "UNABLE_TO_VERIFY_LEAF_SIGNATURE" }), "its certificate was not accepted", false],
+    ["certificate for another name", fetchFailed({ code: "ERR_TLS_CERT_ALTNAME_INVALID" }), "its certificate was not accepted", false],
+    ["https to a plain http port", fetchFailed({ code: "ERR_SSL_WRONG_VERSION_NUMBER" }), "a secure connection could not be set up", false],
+    ["not HTTP, with a code", fetchFailed({ code: "HPE_INVALID_CONSTANT" }), "URL did not answer with a valid HTTP response", false],
+    ["not HTTP, no code", fetchFailed({}), "URL did not answer with a valid HTTP response", false],
+    ["timeout", new DOMException("The operation was aborted due to timeout", "TimeoutError"), "URL did not answer (timeout). Send a larger 'timeout'", false],
+  ])("a site that cannot be reached fails unbilled, says why and does not count against the tool: %s", async (_name, thrown, words, retryable) => {
+    fetchMock.mockRejectedValue(thrown);
+    for (const follow_redirects of [true, false]) {
+      const err = await failure({ url: "https://example.test/", follow_redirects });
+      expect(err).toBeInstanceOf(UpstreamUnavailableError);
+      expect(sanitizeFailureReason(err.message)).toContain(words);
+      expect((err as UpstreamUnavailableError).retryable).toBe(retryable);
+      expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "target", counts_against_capability: false });
+      expect(isUserInputError(err.message)).toBe(true);
+    }
+  });
+
+  it("refuses a port no web request may use, before any request", async () => {
+    const err = await failure({ url: "http://example.test:6000/" });
+    expect(isCapabilityRefusal(err)).toBe(true);
+    expect(err.message).toContain("port 6000");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("leaves an error that is not about the connection as it is", async () => {
+    const bug = new Error("something else");
+    fetchMock.mockRejectedValue(bug);
+    expect(await failure({ url: "https://example.test/" })).toBe(bug);
+  });
 });
+
+function failure(input: Record<string, unknown>): Promise<Error> {
+  return getDirectExecutor("url-health-check")!(input).then(
+    () => { throw new Error("expected a failure"); },
+    (e: Error) => e,
+  );
+}

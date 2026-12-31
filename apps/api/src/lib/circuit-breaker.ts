@@ -12,7 +12,11 @@ type CircuitState = "closed" | "open" | "half_open";
 
 // Thresholds
 const CONSECUTIVE_FAILURE_THRESHOLD = 3;
-/** Failures a retry cannot fix open the breaker sooner, but never on one call alone. */
+/**
+ * Failures a retry cannot fix open a closed breaker sooner, but never on one
+ * call alone. A breaker on trial (half-open, or open past its retry time) is
+ * different: any one failure reopens it.
+ */
 const NON_RETRYABLE_FAILURE_THRESHOLD = 2;
 const INITIAL_BACKOFF_MINUTES = 5;
 const MAX_BACKOFF_MINUTES = 30;
@@ -206,7 +210,7 @@ const USER_INPUT_ERROR_PATTERNS = [
 /**
  * Refusals the PLATFORM issued, as distinct from bad caller input.
  *
- * These are the three `guarded-executor.ts` error classes — the dispatcher gate
+ * The first three are the `guarded-executor.ts` error classes — the dispatcher gate
  * declining to spend vendor credits from a non-customer context, an
  * unclassified capability failing closed, and an exhausted test budget. Every
  * one of them means the gate worked. None is evidence the capability or its
@@ -230,6 +234,9 @@ const PLATFORM_REFUSAL_PATTERNS = [
   "refuses invocation from context kind", // CapabilityInvocationRefusedError
   "Non-customer invocations are refused", // CapabilityNotClassifiedError
   "test budget", // BudgetExhaustedError ("has exhausted its <window> test budget")
+  // capabilities/lib/cpsc-register.ts: our own copy is not read yet just after a
+  // deploy. Worded otherwise once a reading has failed, which does count.
+  "is still being read; send the call again",
 ];
 
 /** Exported so tests can assert the pattern list stays in sync with its producers. */
@@ -399,11 +406,13 @@ export async function recordFailure(slug: string, failureReason?: string): Promi
 
 /**
  * Record a successful test execution as evidence of capability health.
- * Only called for test types that prove end-to-end functionality
- * (known_answer, edge_case) — NOT for dry-run schema checks.
+ * Only called for known_answer tests, which prove end-to-end functionality
+ * (`shouldRecordTestEvidence` in test-runner.ts) — NOT for edge cases or
+ * dry-run schema checks.
  *
  * Transitions: open (past retry) → closed, open (in backoff) → half_open,
- * half_open → closed, closed → no-op.
+ * half_open → closed, closed → no-op. A closed breaker keeps its failure
+ * count: a passing scheduled test never clears customers' consecutive failures.
  */
 export async function recordTestEvidence(slug: string): Promise<void> {
   const db = getDb();
