@@ -6,6 +6,7 @@ import { inputForPersistence } from "../never-persist-inputs.js";
 import { getProcessingLocation } from "../processing-location.js";
 import { getProcessingJurisdictions, validateProvenanceAtBoundary } from "../provenance-builder.js";
 import { sanitizeFailureReason } from "../sanitize.js";
+import { quoteCallerNames } from "../settings-error-text.js";
 import type { CapabilityInfo } from "./types.js";
 import { AUDIT_REGULATION_TEXT } from "../audit-regulation-text.js";
 
@@ -309,7 +310,7 @@ export function buildFailureAudit(params: {
     // Same function as the response path, deliberately: one authority, not a
     // second sanitiser. Sanitising before truncating also matters — clipping
     // first can sever a hostname mid-token and defeat the stripper.
-    error_message: sanitizeFailureReason(errorMessage).substring(0, 500),
+    error_message: sanitizeFailureReason(quoteCallerNames(errorMessage, executionInput)).substring(0, 500),
     schema_validated: false,
     compliance: {
       ai_involvement: getAiDescription(capability.slug, marker),

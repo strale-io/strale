@@ -99,6 +99,21 @@ describe("follow-up 42: a failed step's own advice", () => {
     expect(state.executor).not.toHaveBeenCalled();
   });
 
+  it("a step refused before it ran names none of our settings, wherever its reason is given", async () => {
+    vi.mocked(assertGuardedAllow).mockRejectedValueOnce(new CapabilityInvocationRefusedError("test-llm", "SERPER_API_KEY is not set" as never, "customer_paid"));
+    const { errors, failures, steps } = (await executeSolution("test-solution", { text: "hello" }, { userId: null }))!;
+    expect(errors).toEqual(["test-llm: This tool isn't available right now. This isn't caused by your input."]);
+    expect(JSON.stringify({ errors, failures, steps })).not.toContain("SERPER");
+  });
+
+  it("a step's error that repeats what the caller sent is not taken for our fault", async () => {
+    state.executor.mockRejectedValueOnce(new Error("Cannot read SERPER_API_KEY=abc."));
+    const { errors, failures, steps } = (await executeSolution("test-solution", { text: "SERPER_API_KEY=abc" }, { userId: null }))!;
+    expect(errors).toEqual(["test-llm: Cannot read “SERPER_API_KEY”=abc."]);
+    expect(failures[0]!.details.error).toBe("Cannot read “SERPER_API_KEY”=abc.");
+    expect(steps["test-llm"]).toEqual({ error: "Cannot read “SERPER_API_KEY”=abc." });
+  });
+
   it.each([
     ["refused by the allow matrix", () => new CapabilityInvocationRefusedError("test-llm", "paid" as never, "customer_paid")],
     ["unclassified", () => new CapabilityNotClassifiedError("test-llm", { kind: "customer_paid", userId: null, transactionId: null })],

@@ -15,7 +15,7 @@ import {
 import { walkChain, isRowRedacted, redactionReasonText } from "./verify.js";
 import { generateAuditToken } from "../lib/audit-token.js";
 import { sanitizeFailureReason, redactAuditTrail } from "../lib/sanitize.js";
-import { storedBundleOutput, withoutSettingNames } from "../lib/settings-error-text.js";
+import { storedBundleOutput, storedProvenance, withoutSettingNames } from "../lib/settings-error-text.js";
 import type { AppEnv } from "../types.js";
 
 export const transactionsRoute = new Hono<AppEnv>();
@@ -130,7 +130,7 @@ transactionsRoute.get(
         price_cents: row.price_cents,
         ...chargedField(row.charged_cents),
         latency_ms: row.latency_ms,
-        provenance: row.provenance,
+        provenance: storedProvenance(row.provenance),
         // The stored audit body is sanitised at the point it is BUILT
         // (`buildFailureAudit`), which is the authority. This second
         // application exists for the rows written before that was true: 51 of

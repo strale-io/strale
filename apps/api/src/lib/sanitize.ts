@@ -4,7 +4,7 @@
  */
 
 import { sliceStorable } from "./storable-json.js";
-import { namesOurSetting, SETTING_FAILURE_TEXT, SETTING_FAILURE_TEXT_NOT_CHARGED } from "./settings-error-text.js";
+import { namesOurSetting, quoteCallerNames, reasonWithoutSettingNames, SETTING_FAILURE_TEXT, SETTING_FAILURE_TEXT_NOT_CHARGED } from "./settings-error-text.js";
 
 const NETWORK_ERROR_PATTERN =
   /\b(getaddrinfo|ENOTFOUND|ECONNRESET|ETIMEDOUT|ECONNREFUSED|EPIPE|EAI_AGAIN)\b/i;
@@ -232,6 +232,9 @@ function callerHostsIn(message: string, call: CallerCall | undefined): ReadonlyS
  */
 const AUDIT_ERROR_KEYS = new Set(["error_message", "error"]);
 
+/** Why a bundle stopped or was refunded. Written for the customer already, but older ones can name one of our settings. */
+const AUDIT_REASON_KEYS = new Set(["reason", "refund_reason"]);
+
 /**
  * Sanitise the failure messages inside a stored audit body, at the boundary.
  *
@@ -271,6 +274,8 @@ export function redactAuditTrail(auditTrail: unknown, depth = 0): unknown {
   for (const [key, value] of Object.entries(auditTrail as Record<string, unknown>)) {
     if (AUDIT_ERROR_KEYS.has(key) && typeof value === "string" && value !== "") {
       out[key] = sanitizeFailureReason(value);
+    } else if (AUDIT_REASON_KEYS.has(key) && typeof value === "string") {
+      out[key] = reasonWithoutSettingNames(value);
     } else {
       out[key] = redactAuditTrail(value, depth + 1);
     }
@@ -389,6 +394,7 @@ function namePrefix(msg: string): string {
  */
 export function sanitizeFailureReason(raw: string | null, call?: CallerCall): string {
   if (!raw) return "Unknown error";
+  if (call) raw = quoteCallerNames(raw, call.input);
   // Our own setting is the cause: nothing in the raw text helps a caller. Only
   // the call's own caller is told about the charge (settings-error-text.ts).
   if (namesOurSetting(raw)) return call ? SETTING_FAILURE_TEXT_NOT_CHARGED : SETTING_FAILURE_TEXT;

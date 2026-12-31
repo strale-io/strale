@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { getExecutor } from "../capabilities/index.js";
 import { executeWithFallback } from "./data-provider.js";
+import { buildFailureAudit } from "./do/audit.js";
 import { recoveryDetails } from "./errors.js";
 import { outcomeFromOutput } from "./execution-outcome.js";
 import { redactAuditTrail, sanitizeFailureReason } from "./sanitize.js";
@@ -64,6 +66,13 @@ describe("the list of settings", () => {
   });
 });
 
+it("no wallet check says in its answer which setting it lacks", () => {
+  const names = new RegExp(`\\b(?:${TOOL_SETTINGS.join("|")})\\b`);
+  const notes = sourceFiles(resolve(SRC, "web3-assurance/evaluators")).flatMap((file) => [...code(file).matchAll(/\bnote:\s*([^\n]*(?:\n\s+["`+][^\n]*)*)/g)].map((m) => m[1]!));
+  expect(notes.length).toBeGreaterThan(10);
+  expect(notes.filter((note) => names.test(note) || /_\*/.test(note))).toEqual([]);
+});
+
 describe("what the customer reads", () => {
   it("is a plain sentence, with the charge only for the call's own caller", () => {
     expect(sanitizeFailureReason("SERPER_API_KEY is required. Sign up at https://serper.dev (free tier: 2,500 queries/month).", call))
@@ -83,7 +92,7 @@ describe("what the customer reads", () => {
   it("leaves a fault in the caller's own file alone when it quotes one of these names", () => {
     for (const text of [
       `'workflow' must be valid YAML: duplicated mapping key "SERPER_API_KEY"`,
-      `Bad token: "- ANTHROPIC_API_KEY: x`,
+      `Bad token: "- ANTHROPIC_API_KEY: x...`,
       "must have required property 'BROWSERLESS_URL'",
       "'code' must not be empty.",
       "GITHUB_TOKEN is used twice.",
@@ -91,8 +100,40 @@ describe("what the customer reads", () => {
       expect(withoutSettingNames(text)).toBe(text);
       expect(isSettingFailureText(sanitizeFailureReason(text, call))).toBe(false);
     }
+    // A quotation that never closes hides nothing, unless the text was cut.
+    expect(namesOurSetting('The 5" screen needs SERPER_API_KEY')).toBe(true);
     // An apostrophe opens no quotation.
     expect(namesOurSetting("The tool isn't set up: it's missing SERPER_API_KEY, isn't it")).toBe(true);
+  });
+});
+
+describe("a tool that repeats the caller's text without quotes", () => {
+  const input = { json: "{\"json\":SERPER_API_KEY=abc}" };
+  const jsonCall = { input, inputSchema: { properties: { json: { type: "string" } } } };
+
+  it("json-repair does not blame us for the caller's own file, live, in the audit or read back", async () => {
+    await import("../capabilities/json-repair.js");
+    const raw = await getExecutor("json-repair")!(input).then(() => "", (err: Error) => err.message);
+    expect(raw).toContain("SERPER_API_KEY=abc");
+    const shown = sanitizeFailureReason(raw, jsonCall);
+    expect(shown).toMatch(/^Could not fully repair the JSON\..*“SERPER_API_KEY”=abc/);
+    const audit = buildFailureAudit({
+      transactionId: "t", startTime: Date.now(), executionInput: input, errorMessage: raw, executionMode: "sync",
+      capability: { slug: "json-repair", transparencyTag: "algorithmic" } as never,
+    });
+    for (const again of [sanitizeFailureReason(shown), (redactAuditTrail(audit) as { error_message: string }).error_message]) expect(again).toBe(shown);
+    expect(stepFailure("json-repair", new Error(raw), { input }).details.error).toMatch(/^Could not fully repair/);
+  });
+
+  it.each([
+    ["Unknown currency: SERPER_API_KEY.", { from: "SERPER_API_KEY" }],
+    ['Cannot read "a" b" SERPER_API_KEY here', { text: '"a" b" SERPER_API_KEY here' }],
+    ["Cannot read `` SERPER_API_KEY`", { text: "`` SERPER_API_KEY`" }],
+    ["No page called rejected the API key", { title: "rejected the API key" }],
+  ])("%s", (text, sent) => {
+    expect(isSettingFailureText(sanitizeFailureReason(text, { input: sent, inputSchema: null }))).toBe(false);
+    // The same words that the caller did not send are ours.
+    expect(isSettingFailureText(sanitizeFailureReason(text, call))).toBe(true);
   });
 });
 
@@ -133,6 +174,21 @@ describe("an answer from a second source", () => {
 });
 
 describe("bundles", () => {
+  it("a run that a gate stopped is replayed with the gate's sentence and without the setting", () => {
+    const reason = "test-register gave no result (COMPANIES_HOUSE_API_KEY is required), so the remaining checks were not run. You were not charged.";
+    const shown = reason.replace("COMPANIES_HOUSE_API_KEY is required", "This tool isn't available right now. This isn't caused by your input");
+    const prior = {
+      id: "t", status: "completed", error: null, priceCents: 0, latencyMs: 10, provenance: null,
+      output: { "test-register": { error: "COMPANIES_HOUSE_API_KEY is required" }, "test-vat": { skipped: true, reason: `Not run — ${reason}` } },
+    };
+    const gated = { stopped_at: "test-register", reason, charged: false };
+    for (const answer of [{ status: "completed", refund_reason: reason, errors: [], gated }, undefined]) {
+      const replay = replayedBundle(prior, redactAuditTrail({ refunded: true, stepsFailed: 1, ...(answer ? { answer } : {}) }), "uk-check", []);
+      expect(replay.result.gated?.reason).toBe(shown);
+      expect(JSON.stringify(replay)).not.toContain("COMPANIES_HOUSE");
+    }
+  });
+
   const raw = "COMPANIES_HOUSE_API_KEY is required. Register for free at https://developer.company-information.service.gov.uk/";
 
   it("a step's advice names no setting, however long the text is", () => {
