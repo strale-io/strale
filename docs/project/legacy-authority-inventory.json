@@ -382,7 +382,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "f1a33a578dad0919dd834c6a9613c034e5a1018ce46514d5be6a3ed2421a3c75",
+      "sha256": "e5055e517c51358195d466b5b84ab12d440bf194ef4339cbc4d1cab959fb3169",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
@@ -444,6 +444,7 @@
         "docs/research/2026-12-21-agentic-commerce-market.md",
         "docs/research/2026-12-21-agentic-commerce-standards.md",
         "docs/security/2026-12-20-public-events-log-exposure.md",
+        "manifests/uk-tender-search.yaml",
         "scripts/check-new-tools.test.mjs",
         "scripts/handoff/regenerate-indexes.test.mjs",
         "scripts/m2-closure-register-lib.mjs",
@@ -632,6 +633,7 @@
         "docs/strategy/2026-11-06-revenue-plan.md",
         "docs/strategy/2026-12-22-paid-monitors-design.md",
         "docs/strategy/2026-12-24-hong-kong-register-approval.md",
+        "docs/strategy/2026-12-30-launch-five-tools-approval.md",
         "docs/strategy/2026-12-30-search-and-read-decision.md",
         "package.json",
         "packages/zapier-strale/README.md",
