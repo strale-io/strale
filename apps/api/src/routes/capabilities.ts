@@ -82,6 +82,14 @@ function listedCapability() {
   );
 }
 
+// The names a near miss is picked from: the kept list's while it may still be
+// served, so that a wrong slug does not cost a second query over every tool.
+async function listedSlugs(): Promise<string[]> {
+  if (keptList && Date.now() - keptList.asOf < LIST_MAX_AGE_MS) return keptList.list.map((r) => r.slug);
+  const rows = await getDb().select({ slug: capabilities.slug }).from(capabilities).where(listedCapability());
+  return rows.map((r) => r.slug);
+}
+
 // No slug is longer than this, and none holds a control character (Postgres
 // refuses a NUL), so neither is worth a query.
 const MAX_SLUG_CHARS = 100;
@@ -256,8 +264,7 @@ capabilitiesRoute.get("/:slug", async (c) => {
   if (!cap) {
     // Only listed tools are offered, so a withdrawn or hidden one is answered
     // exactly as a slug that never existed.
-    const listed = await db.select({ slug: capabilities.slug }).from(capabilities).where(listedCapability());
-    return c.json(unknownSlugBody(slug, closestSlugs(slug, listed.map((r) => r.slug))), 404);
+    return c.json(unknownSlugBody(slug, closestSlugs(slug, await listedSlugs())), 404);
   }
 
   // Phase A0c.1: last_customer_call_at via the daily-digest filter

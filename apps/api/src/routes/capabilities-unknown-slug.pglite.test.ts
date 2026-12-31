@@ -11,7 +11,7 @@ vi.mock("../db/index.js", async (original) => ({
   getDb: () => live.db,
 }));
 
-const { capabilitiesRoute } = await import("./capabilities.js");
+const { capabilitiesRoute, __resetCapabilityListCacheForTests } = await import("./capabilities.js");
 
 let queries = 0;
 type Answer = { message: string; details: { capability_slug: string; did_you_mean: string[]; fix: string } };
@@ -62,6 +62,15 @@ describe("unknown capability slug", () => {
       expect(body.details.did_you_mean).toEqual(["email-validate"]);
     },
   );
+
+  it("takes the names from the kept list when it is warm, with no second query", async () => {
+    __resetCapabilityListCacheForTests();
+    expect((await capabilitiesRoute.request("/")).status).toBe(200);
+    const body = (await (await get("email-validator")).json()) as Answer;
+    expect(body.details.did_you_mean).toEqual(["email-validate"]);
+    expect(queries).toBe(1);
+    __resetCapabilityListCacheForTests();
+  });
 
   it("offers nothing when nothing is close", async () => {
     const body = (await (await get("zzzzzz")).json()) as Answer;

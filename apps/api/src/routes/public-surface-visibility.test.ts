@@ -215,12 +215,13 @@ describe("GET /v1/capabilities/:slug", () => {
     // correct on its own terms. Whatever the list refuses, the detail refuses.
     vi.doMock("../db/index.js", () => ({ getDb: () => makeDbStub([]) }));
     const { capabilitiesRoute } = await import("./capabilities.js");
-    await capabilitiesRoute.request("/");
+    // The unknown slug first: once the list is kept, its names are used instead.
     await capabilitiesRoute.request("/some-slug");
-    // The list, the detail, then the names offered for the unknown slug.
+    await capabilitiesRoute.request("/");
+    // The detail, the names offered for the unknown slug, then the list.
     expect(captured.length).toBe(3);
 
-    const [list, detail, suggested] = captured.map(rendered);
+    const [detail, suggested, list] = captured.map(rendered);
     for (const column of ["is_active", "visible", "marketplace_eligible", "lifecycle_state"]) {
       expect(list, `list must filter ${column}`).toContain(column);
       expect(detail, `detail must filter ${column}`).toContain(column);

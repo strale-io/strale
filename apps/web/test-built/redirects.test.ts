@@ -35,6 +35,8 @@ test("every hand-written redirect to this site lands on a built file, and on an 
     const [path, anchor] = r.to.split("#");
     const file = resolve(dist, path === "/" ? "index.html" : /\.\w+$/.test(path) ? path.slice(1) : `${path.slice(1)}.html`);
     if (path.startsWith("/guides/") && !existsSync(file)) continue; // a guide that steps aside with its tool
+    // A tool or solution that is off sale has no page; a generated rule carries it on.
+    if (/^\/(tools|solutions)\//.test(path) && !existsSync(file) && resolveRedirect(rules, path)) continue;
     assert.ok(existsSync(file), `${r.from} -> ${r.to}: no ${file}`);
     if (anchor) assert.match(readFileSync(file, "utf8"), new RegExp(`id="${anchor}"`), `${r.from} -> ${r.to}`);
   }

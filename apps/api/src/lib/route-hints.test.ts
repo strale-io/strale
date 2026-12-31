@@ -55,6 +55,23 @@ describe("route hints", () => {
     expect(noRouteDetails(path)).toMatchObject({ try: use, fix: `Use ${use}. The documentation is at ${DOCS_URL}.` });
   });
 
+  it.each([
+    ["/v1/do/batch", "POST /v1/do/batch"],
+    ["/v1/wallet/topup", "POST /v1/wallet/topup"],
+    ["/v1/wallet/top-up", "POST /v1/wallet/topup"],
+    ["/v1/suggest/typeahead", "GET /v1/suggest/typeahead"],
+  ])("the real route under a guess, %s, is pointed at %s", (path, use) => {
+    expect(registered(use)).toBe(true);
+    expect(noRouteDetails(path)).toMatchObject({ try: use });
+  });
+
+  it.each(["/v1/do/anything", "/v1/wallet/history", "/v1/search/companies"])(
+    "%s, below a guess with no items, gets the general answer",
+    (path) => {
+      expect(noRouteDetails(path)).not.toHaveProperty("try");
+    },
+  );
+
   it("a path that only starts like a guess gets the general answer", () => {
     expect(noRouteDetails("/v1/toolsmith")).toEqual({
       fix: `See ${DOCS_URL}, or list the tools with ${TOOL_LIST}.`,
