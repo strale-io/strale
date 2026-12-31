@@ -8,13 +8,21 @@
 const UNSTORABLE = /\u0000|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
 const HAS_UNSTORABLE = /\u0000|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 
-/** Lists and objects inside each other, at most: toStorableJson looks no deeper. */
+/** Lists and objects inside each other: toStorableJson looks no deeper than this. */
 export const MAX_STORABLE_DEPTH = 200;
+
+/**
+ * The most an input may nest. Half of the above, because a tool can hand its
+ * input back inside its answer, and the answer has to be recorded as well.
+ */
+export const MAX_INPUT_DEPTH = 100;
 
 export interface StorableResult<T> {
   value: T;
   /** Characters removed, across every string and key. */
   removed: number;
+  /** Something nests deeper than MAX_STORABLE_DEPTH, and was not cleaned. */
+  tooDeep: boolean;
 }
 
 /**
@@ -22,9 +30,13 @@ export interface StorableResult<T> {
  * key, walking arrays and plain objects only. Anything else (Dates, Buffers,
  * class instances) is passed through untouched. Copy-on-write: when nothing
  * needs removing, the same references come back.
+ *
+ * What nests deeper than MAX_STORABLE_DEPTH comes back as it is, or as
+ * `inPlaceOfTooDeep` when that is given.
  */
-export function toStorableJson<T>(value: T): StorableResult<T> {
+export function toStorableJson<T>(value: T, inPlaceOfTooDeep?: string): StorableResult<T> {
   let removed = 0;
+  let tooDeep = false;
   const clean = (text: string): string => {
     if (!HAS_UNSTORABLE.test(text)) return text;
     return text.replace(UNSTORABLE, () => {
@@ -34,7 +46,11 @@ export function toStorableJson<T>(value: T): StorableResult<T> {
   };
   const walk = (node: unknown, depth: number): unknown => {
     if (typeof node === "string") return clean(node);
-    if (depth > MAX_STORABLE_DEPTH || typeof node !== "object" || node === null) return node;
+    if (typeof node !== "object" || node === null) return node;
+    if (depth >= MAX_STORABLE_DEPTH) {
+      tooDeep = true;
+      return inPlaceOfTooDeep ?? node;
+    }
     if (Array.isArray(node)) {
       let copy: unknown[] | undefined;
       for (let i = 0; i < node.length; i++) {
@@ -66,33 +82,40 @@ export function toStorableJson<T>(value: T): StorableResult<T> {
     return copy;
   };
   const result = walk(value, 0) as T;
-  return { value: result, removed };
+  return { value: result, removed, tooDeep };
 }
 
-/**
- * True when lists and objects nest more than MAX_STORABLE_DEPTH levels in
- * `value`. Such an input is refused before anything is paid: what sits deeper is
- * not cleaned, and at a few thousand levels the row cannot be written at all.
- * Uses no recursion, so no depth can exhaust the stack.
- */
-export function nestsTooDeep(value: unknown): boolean {
-  let level: object[] = typeof value === "object" && value !== null ? [value] : [];
-  for (let depth = 1; level.length > 0; depth++) {
-    if (depth > MAX_STORABLE_DEPTH) return true;
-    const next: object[] = [];
-    for (const node of level) {
-      for (const child of Object.values(node)) if (typeof child === "object" && child !== null) next.push(child);
-    }
-    level = next;
-  }
+/** Lists and plain objects in `value` nest more than `levels` deep. Goes no deeper than that itself. */
+function nestsDeeperThan(value: unknown, levels: number): boolean {
+  if (typeof value !== "object" || value === null) return false;
+  if (levels === 0) return true;
+  if (Array.isArray(value)) return value.some((child) => nestsDeeperThan(child, levels - 1));
+  for (const key in value) if (nestsDeeperThan((value as Record<string, unknown>)[key], levels - 1)) return true;
   return false;
+}
+
+/** An input like this is refused on every rail, before anything is run or paid. */
+export function nestsTooDeep(input: unknown): boolean {
+  return nestsDeeperThan(input, MAX_INPUT_DEPTH);
 }
 
 /** What the caller is told, on every rail. */
 export const NESTS_TOO_DEEP = {
-  message: `The input has lists or objects nested more than ${MAX_STORABLE_DEPTH} levels deep. Nothing was run or charged.`,
-  fix: `Send an input with at most ${MAX_STORABLE_DEPTH} levels of nesting.`,
+  message: `The input has lists or objects nested more than ${MAX_INPUT_DEPTH} levels deep. Nothing was run or charged.`,
+  fix: `Send an input with at most ${MAX_INPUT_DEPTH} levels of nesting.`,
 };
+
+/**
+ * A tool's answer nests too deep to be cleaned, so the call could not be
+ * recorded. Thrown in place of the answer, before anything is settled or
+ * charged. A limit of ours: it never counts against the tool.
+ */
+export class AnswerTooDeepError extends Error {
+  constructor() {
+    super(`Strale could not record the answer: it has lists or objects nested more than ${MAX_STORABLE_DEPTH} levels deep. You were not charged.`);
+    this.name = "AnswerTooDeepError";
+  }
+}
 
 /**
  * `text.slice(0, max)`, backed off by one when the cut would land between the

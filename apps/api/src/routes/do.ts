@@ -266,7 +266,7 @@ doRoute.post(
   const capabilitySlug: string | undefined = body.capability_slug;
   const inputs: Record<string, unknown> | undefined = body.inputs;
   const maxPriceCents: number | undefined = body.max_price_cents;
-  if (nestsTooDeep(inputs)) return c.json(apiError("invalid_request", NESTS_TOO_DEEP.message, { fix: NESTS_TOO_DEEP.fix }), 400);
+  if (user && nestsTooDeep(inputs)) return c.json(apiError("invalid_request", NESTS_TOO_DEEP.message, { fix: NESTS_TOO_DEEP.fix }), 400);
   if (body.timeout_seconds !== undefined &&
       (typeof body.timeout_seconds !== "number" || !Number.isFinite(body.timeout_seconds) || body.timeout_seconds <= 0)) {
     return c.json(apiError("invalid_request", "'timeout_seconds' must be a positive finite number.",
@@ -374,7 +374,8 @@ doRoute.post(
     // Never-persisted fields (e.g. password-strength's password) are masked:
     // the fingerprint is stored on the row and an unsalted hash of a weak
     // secret is crackable. See lib/never-persist-inputs.ts.
-    inputs: inputForFingerprint(capabilitySlug, inputs),
+    // Without an account there is no key, so nothing is bound to the input.
+    inputs: user ? inputForFingerprint(capabilitySlug, inputs) : undefined,
     dryRun: body.dry_run === true,
     requireFresh: body.require_fresh === true,
   });
@@ -523,6 +524,10 @@ doRoute.post(
       } // close progressive unlock else
     }
   }
+
+  // Without an account the payment is checked first, so a bad one gets its 402.
+  // Nothing has been claimed, run or paid yet.
+  if (!user && nestsTooDeep(inputs)) return c.json(apiError("invalid_request", NESTS_TOO_DEEP.message, { fix: NESTS_TOO_DEEP.fix }), 400);
 
   // ── 3a. Match capability ─────────────────────────────────────────────
   const match = await matchCapability({

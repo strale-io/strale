@@ -46,6 +46,7 @@ const MAX_URL_LENGTH = 2048;
 export async function checkCallbackUrl(url: unknown): Promise<string | null> {
   if (typeof url !== "string" || url.length === 0) return "'callback_url' must be a non-empty string.";
   if (url.length > MAX_URL_LENGTH) return `'callback_url' must be at most ${MAX_URL_LENGTH} characters.`;
+  if (url.includes("\0")) return "'callback_url' contains a character that cannot be stored.";
   let parsed: URL;
   try {
     parsed = new URL(url);

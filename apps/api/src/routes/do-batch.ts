@@ -121,7 +121,7 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
   if (!Array.isArray(inputs) || inputs.length === 0 || inputs.length > BATCH_MAX_ITEMS) {
     return c.json(apiError("invalid_request", `'inputs' must be an array of 1 to ${BATCH_MAX_ITEMS} input objects.`, { fix: `Send between 1 and ${BATCH_MAX_ITEMS} items in 'inputs'; split larger jobs into several batches.`, max_items: BATCH_MAX_ITEMS }), 400);
   }
-  if (inputs.some(nestsTooDeep)) return c.json(apiError("invalid_request", NESTS_TOO_DEEP.message, { fix: NESTS_TOO_DEEP.fix }), 400);
+  if (inputs.some((input) => nestsTooDeep(input))) return c.json(apiError("invalid_request", NESTS_TOO_DEEP.message, { fix: NESTS_TOO_DEEP.fix }), 400);
   if (typeof maxTotal !== "number" || !Number.isSafeInteger(maxTotal) || maxTotal <= 0 || maxTotal > BATCH_MAX_TOTAL_CENTS) {
     return c.json(apiError("invalid_request", `'max_total_price_cents' is required and must be an integer between 1 and ${BATCH_MAX_TOTAL_CENTS}.`, { fix: "Set 'max_total_price_cents' to at least the tool's price_cents times the number of inputs.", max_allowed: BATCH_MAX_TOTAL_CENTS }), 400);
   }
