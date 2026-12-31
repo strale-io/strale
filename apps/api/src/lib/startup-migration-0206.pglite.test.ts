@@ -159,6 +159,16 @@ describe("the promotion job after block 0206", { timeout: 60_000 }, () => {
     expect(await decide(later.db)).toMatchObject([{ action: "promote", enableX402: true }]);
   });
 
+  it("names the listing event the promotion job reads, not a later move between hidden states", async () => {
+    const { db, run } = await boot();
+    for (const [action, at] of [["Unpublished: no source", "2026-04-22"], ["validating \u2192 probation: passed", "2026-04-23"]]) {
+      await db.query(
+        `INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details, created_at)
+         VALUES ('lifecycle_transition', $1, 1, $2, '{}', $3)`, [SLUG, action, at]);
+    }
+    expect((await run()).outcome).toContain("last listing event on record: Unpublished: no source");
+  });
+
   it("asks for a person when an old takedown is on record, which the block names", async () => {
     const { db, run } = await boot(
       `INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details)

@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { LISTING_EVENT_MATCH_SQL } from "../../jobs/capability-promotion.js";
 import type { MigrationExecutor, BlockResult } from "../types.js";
 
 /**
@@ -14,8 +15,10 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  *
  * It does not put the tool on sale. visible and x402_enabled must be false for the
  * row to be touched and are not written. After it, run the onboarding workflow in
- * mode `backfill`, which creates the tests and measures the known answer. The
- * daily promotion job lists the tool after its first green week (DEC-20260812-A).
+ * mode `backfill` with discover off and fix on, which creates the tests from the
+ * manifest and runs the known answer. Discover would replace the known answer's
+ * values with checks that a field is there. The daily promotion job lists the
+ * tool after its first green week (DEC-20260812-A).
  *
  * What it writes, for this slug only:
  *  - capabilities: ROW_0206, frozen here; a test holds it to the manifest.
@@ -30,8 +33,9 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * creates it. Once only, whatever it found (startup_migration_ledger key, run
  * policy "once"), so a later switch-off is never undone.
  *
- * The outcome names what the row was and the last listing event on record. If that
- * is a takedown, the promotion job asks for a person instead of listing the tool.
+ * The outcome names what the row was and the last listing event on record, read
+ * with the promotion job's own query. If that is a takedown, the job asks for a
+ * person instead of listing the tool.
  * No event is written here, because an event about a lifecycle move out of
  * "deactivated" would itself count as a takedown there.
  *
@@ -57,7 +61,7 @@ export const ROW_0206 = {
   quota_window: "none",
   avg_latency_ms: 4000,
   processes_personal_data: true,
-  personal_data_categories: ["address"],
+  personal_data_categories: ["name", "address"],
   search_tags: [
     "Hong Kong company lookup",
     "Hong Kong company registry",
@@ -101,7 +105,7 @@ export async function runMigration0206_hongKongRowForOnboarding(tx: MigrationExe
 
   let outcome: string;
   if (!old) {
-    outcome = "no row for hong-kong-company-data: nothing to correct, onboarding creates it (mode onboard)";
+    outcome = "no row for hong-kong-company-data: nothing to correct, onboarding creates it (mode onboard, discover off)";
   } else if (!old.is_off) {
     outcome = `left alone: the row is not switched off (lifecycle ${old.lifecycle_state}, ${old.price_cents} cents); check by hand`;
   } else {
@@ -145,15 +149,12 @@ export async function runMigration0206_hongKongRowForOnboarding(tx: MigrationExe
        WHERE capability_slug = ${SLUG}`);
     const [event] = rowsOf<{ action_taken: string }>(
       await tx.execute(sql`
-        SELECT action_taken FROM health_monitor_events
-         WHERE capability_slug = ${SLUG}
-           AND (event_type = 'lifecycle_transition'
-             OR (event_type = 'quality_floor' AND action_taken = 'quarantined' AND details->>'mode' = 'enforce')
-             OR (event_type = 'capability_promotion' AND action_taken LIKE 'promoted%' AND details->>'mode' = 'enforce'))
-         ORDER BY created_at DESC LIMIT 1`),
+        SELECT e.action_taken FROM health_monitor_events e
+         WHERE e.capability_slug = ${SLUG} AND ${sql.raw(LISTING_EVENT_MATCH_SQL)}
+         ORDER BY e.created_at DESC LIMIT 1`),
     );
     outcome =
-      `ready for onboarding in mode backfill, hidden, at ${ROW_0206.price_cents} cents; it was ${old.price_cents} cents, ` +
+      `ready for onboarding in mode backfill (discover off, fix on), hidden, at ${ROW_0206.price_cents} cents; it was ${old.price_cents} cents, ` +
       `category ${old.category}, lifecycle ${old.lifecycle_state}, reason ${old.deactivation_reason ?? "none"}; ` +
       `${suites.length} old test suite(s) switched off; last listing event on record: ${event?.action_taken ?? "none"}` +
       (old.marketplace_eligible ? "" : "; marketplace_eligible is false and was left so: the promotion job will not list the tool");
