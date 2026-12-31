@@ -2,6 +2,15 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+## Status 31 December 22:15
+
+- Petter, about 20:05: "Raise it until 01:00" (daily AI spending limit, EUR 5 to EUR 25). NOT done: the
+  Railway call needs a tap in the app, and the card closed unanswered twice. The setting is
+  `AI_DAILY_SPEND_CAP_CENTS` on the `strale` service (whole cents; unset means 500). If it was raised
+  to 2500, set it back to 500 just after 01:00 on 1 January; a reminder is set for 01:02.
+- PR 1314 (1 January price): head b1e8130d, GO recorded, checks green, no conflict. Merge after 01:00.
+- Health checks 20:36 and 22:11: nothing new. Production is main at 0d533574.
+
 # Status 31 December 18:15
 
 - **Still open:** the question about the daily AI limit (08:35 below). `translate` has had no paid traffic since about 10:10, so it is less urgent.
