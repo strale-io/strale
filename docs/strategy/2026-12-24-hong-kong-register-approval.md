@@ -24,9 +24,16 @@ What the approval covers:
 What it did not cover: merging the pull request, the personal-data label, and the run that puts
 the tool on sale. Petter approved those on 2026-12-30, about 18:47 Stockholm time, with
 **"Launch the five tools"**; the Hong Kong lookup was one of the five, at EUR 0.05 and with the
-personal-data label. The label is: personal data yes, category address, because the registered
-office of a small company can be somebody's home. The approval is recorded in
+personal-data label. The approval is recorded in
 `handoff/_general/from-code/2026-12-30-strale-master-takeover-next-account.md`.
+
+The label's categories were not part of either answer:
+
+- On 2026-12-24 Petter was told that the reason for the label is that "a registered address can
+  be someone's home".
+- On 2026-12-30 Petter approved the personal-data label. No categories were listed.
+- On 2026-12-31, after review, `name` was added to `address`, so that the receipt states
+  everything an answer can hold: a company name can contain a person's name.
 
 Where it lands: `manifests/hong-kong-company-data.yaml`, its executor, the terms record in
 `apps/api/src/lib/vendor-terms.data.json`, and `config/vendors.yaml`.

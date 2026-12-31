@@ -10,6 +10,8 @@ import { withCallCost, setCostDeadline } from "../lib/call-cost.js";
 import { isCapabilityRefusal, refusalDetails } from "../lib/capability-refusal.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { metadataFromManifest } from "../lib/x402-discovery-metadata.js";
+import yaml from "js-yaml";
 import { getDirectExecutor } from "./index.js";
 import "./hong-kong-company-data.js";
 
@@ -512,5 +514,21 @@ describe("hong-kong-company-data and time", () => {
     const { reads, start } = await call({ business_registration_number: "21318567" }, limitMs);
     expect(reads).toBe(2);
     expect(Math.max(...ended)).toBeLessThanOrEqual(start + 25_000);
+  });
+});
+
+describe("hong-kong-company-data as declared in its manifest", () => {
+  const manifest = yaml.load(readFileSync(new URL("../../../../manifests/hong-kong-company-data.yaml", import.meta.url), "utf8")) as any;
+
+  it("labels the names and the address an answer holds as personal data", () => {
+    // A company name can contain a person's name; a registered office can be somebody's home.
+    expect(Object.keys(manifest.output_schema.properties)).toEqual(expect.arrayContaining(["company_name", "registered_office_address"]));
+    expect(manifest.processes_personal_data).toBe(true);
+    expect(manifest.personal_data_categories).toEqual(["name", "address"]);
+  });
+  it("publishes the listed company's number as the x402 sample request, and no sample answer", () => {
+    const metadata = metadataFromManifest(manifest);
+    expect(metadata.inputExample).toEqual({ business_registration_number: "21318567" });
+    expect(metadata.outputExample).toBeUndefined();
   });
 });

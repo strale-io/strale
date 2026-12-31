@@ -3,7 +3,7 @@ Intent: build hong-kong-company-data, a lookup in the Hong Kong Companies Regist
 # Hong Kong company lookup
 
 - The approval, with the question and the answer as given, is in `docs/strategy/2026-12-24-hong-kong-register-approval.md`. It covers the liability clause of the DATA.GOV.HK terms for this one source.
-- The founder approved the launch on 30 December 2026 ("Launch the five tools"): EUR 0.05, with the personal-data label, category "address". Nothing about this tool waits for him.
+- The founder approved the launch on 30 December 2026 ("Launch the five tools"): EUR 0.05, with the personal-data label. No categories were listed then. The manifest has `name` and `address`: the registered office can be somebody's home, and a company name can contain a person's name. `name` was added on 31 December after review, so that the receipt states everything an answer can hold.
 - The register answers a search without a match and a request it does not accept with the same HTTP 400 page. A "no match" is therefore stated only after searches with a known answer got one and the question itself was asked once more: 21318567 (CLP Holdings, by number or by name), 00047436 (Bank of East Asia, for a name search with a comma in it) and, for a number, 75698252 on the list of foreign companies. If one of them leaves the register, every "no match" of its kind becomes an uncharged supplier failure, and `KNOWN` in the executor needs another company.
 - The foreign list can be searched by number only. Its name search gave the 400 page for all five names tried.
 - The register shows 100 companies at most for a name and does not say that it cut. A cut list is never read as complete.
