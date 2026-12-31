@@ -118,6 +118,8 @@ let register: (slug: string, input: Answer) => Answer | Promise<Answer> = down;
 const checked = (): Answer => ({ checked: true });
 let owners: (input: Answer) => Answer | Promise<Answer> = checked;
 let ran: string[] = [];
+/** The name each check was given to look for, by step, in the order they ran. */
+let lookedFor: Array<[slug: string, name: unknown]> = [];
 const noNetwork = async (..._request: unknown[]): Promise<Response> => {
   throw new Error("no network in this test");
 };
@@ -141,6 +143,7 @@ beforeAll(async () => {
   for (const slug of new Set(SEEDED.flatMap((b) => b.steps.map((s) => s.capabilitySlug)))) {
     registerCapability(slug, async (input) => {
       ran.push(slug);
+      if (!isRegister(slug) && ("name" in input || "company_name" in input)) lookedFor.push([slug, input.name ?? input.company_name]);
       const output = isRegister(slug) ? await register(slug, input) : slug === "beneficial-ownership-lookup" ? await owners(input) : checked();
       return { output, provenance: { source: "test", fetched_at: new Date().toISOString() } };
     });
@@ -177,6 +180,7 @@ beforeAll(async () => {
 beforeEach(() => {
   __resetX402CacheForTests();
   ran = [];
+  lookedFor = [];
   network.mockReset().mockImplementation(noNetwork);
   register = down;
   owners = checked;
@@ -477,6 +481,26 @@ describe("a company check with a company record", { timeout: 300_000 }, () => {
     }
   });
 
+  it.each<[string, (number: string) => string]>([
+    ["another company's name", () => "Wrong Company AB"],
+    ["a register number", (number) => number],
+  ])("looks for the company that the register named, when the buyer typed %s", async (_label, typedFor) => {
+    const wrong: string[] = [];
+    for (const b of BUNDLES) {
+      const first = firstStep(b).capabilitySlug;
+      const named = "Registered Example SA";
+      // The people have a name of their own, so without them only the company is looked for.
+      register = () => ({ [COMPANY_RECORD_FIELD[first]]: "1", company_name: named, directors: [], legal_representatives: [] });
+      const [, number = "1", , more] = TYPED.find(([slug]) => slug === b.slug) ?? [];
+      const { contact_name: _person, ...inputs } = VARIANTS[1][1](b);
+      lookedFor = [];
+      const { wallet, x402 } = await sell(b, { ...inputs, ...more, ...("company_name" in schemaOf(b).properties && { company_name: typedFor(number) }) });
+      if (!lookedFor.some(([slug]) => slug === "sanctions-check") || wallet.spent !== b.priceCents || x402.settled !== 1) wrong.push(`${b.slug}: not screened, or not sold`);
+      for (const [slug, name] of lookedFor) if (name !== named) wrong.push(`${b.slug}: ${slug} looked for ${name}`);
+    }
+    expect([...new Set(wrong)]).toEqual([]);
+  });
+
   it("lists each check that had to do without the register's people or VAT number, on both rails, at the full price", async () => {
     register = (slug) => ({ company_name: "Example AB", vat_number: null, directors: [], [COMPANY_RECORD_FIELD[slug]]: "1" });
     let withGaps = 0;
@@ -532,6 +556,7 @@ describe("enhanced-due-diligence, where the company number is optional", { timeo
   ])("runs on %s, costs its price, and says that no company record was looked up", async (_label, inputs) => {
     const { wallet, x402 } = await sell(dueDiligence, inputs);
     expect([...ran].sort()).toEqual([...others, ...others].sort());
+    expect([...lookedFor].sort()).toEqual([...others, ...others].sort().map((slug) => [slug, named.company_name]));
     const steps = { "uk-company-data": { skipped: true, reason: NO_NUMBER }, "sanctions-check": { checked: true } };
     expect(wallet).toMatchObject({ http: 200, spent: dueDiligence.priceCents, result: { status: "completed", steps } });
     expect(wallet.result).not.toHaveProperty("gated");

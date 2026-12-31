@@ -60,7 +60,7 @@ Merged as a trial in a throwaway clone, tests run on each merge and on all three
 
 ## Known, not fixed here
 
-- `vendor-onboard` and `enhanced-due-diligence` screen what was typed in `company_name`, also when the register gives a name. A number typed there next to a named record is screened as a name and charged. The rule above is about a register without a name.
+- `vendor-onboard` and `enhanced-due-diligence` screened what was typed in `company_name`, also when the register gave a name. Fixed in the next branch: `2026-12-31-bundle-register-name-first.md`.
 - A US ticker ("AAPL") typed in `company_name` counts as a name.
 - The bundles of countries whose field is a number (Norway, Denmark and others) have no rule for telling a name from a number. A buyer who also sends an unlisted `company_name` holding a number is not stopped.
 - The Irish, Canadian, Swiss, UK and Swedish tools also find a number inside a longer text ("Example 123456"). They look such a text up by number, so here it counts as a number: the run stops, uncharged.

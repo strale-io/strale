@@ -10,6 +10,7 @@ import {
   OWNERS_INPUT_0199, REGISTER_INPUT_0199,
   runMigration0199_diligenceBundleRecords,
 } from "../startup-migrations/blocks/0199-diligence-bundle-records.js";
+import { STEP_INPUTS_0214 } from "../startup-migrations/blocks/0214-bundle-register-name-first.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { BLOCKS } from "./startup-migrations.js";
 import { SOLUTIONS } from "../db/solution-catalogue.js";
@@ -28,6 +29,10 @@ const NAMED = [EDD, "prospect-profile", ...GREEK_EXAMPLES_0199.map((g) => g.slug
 const BUNDLES = CATALOGUE.filter((b) => [...NAMED, "kyb-essentials-uk", "vendor-onboard", "customer-risk-screen"].includes(b.slug));
 const before = (changes: ReadonlyArray<{ slug: string; from: string }>, slug: string, value: unknown) =>
   changes.find((c) => c.slug === slug)?.from ?? value;
+
+/** What a step gets once block 0199 has run. Block 0214 comes later and changes four of them. */
+const inputAfter = (slug: string, step: { capabilitySlug: string; inputMap: unknown }) =>
+  STEP_INPUTS_0214.find((c) => c.slug === slug && c.capability === step.capabilitySlug)?.from ?? step.inputMap;
 
 /** Rows as production has them once block 0198 has run: the definitions, with the old values. */
 async function production() {
@@ -53,7 +58,7 @@ async function production() {
         JSON.stringify(schema), JSON.stringify(example)],
     );
     for (const s of b.steps) {
-      const map = (b.slug === EDD && STEPS.find((c) => c.capability === s.capabilitySlug)?.from) || s.inputMap;
+      const map = (b.slug === EDD && STEPS.find((c) => c.capability === s.capabilitySlug)?.from) || inputAfter(b.slug, s);
       const gate = (s as { gateCondition?: unknown }).gateCondition;
       await db.query(
         `INSERT INTO solution_steps (solution_id, capability_slug, step_order, can_parallel, parallel_group, input_map, gate_condition)
@@ -100,7 +105,7 @@ describe("block 0199 against the real schema", { timeout: 60_000 }, () => {
       expect((await changedAt(row.slug)).getTime(), row.slug).toBeGreaterThan((row.updated_at as Date).getTime());
     }
     const stepOf = (row: Row) => defined(row.slug).steps.find((s) => s.stepOrder === row.step_order)!;
-    expect(await stepsOf(db)).toEqual(oldSteps.map((row) => ({ ...row, input_map: stepOf(row).inputMap })));
+    expect(await stepsOf(db)).toEqual(oldSteps.map((row) => ({ ...row, input_map: inputAfter(row.slug, stepOf(row)) })));
 
     const touched = (a: Row[], b: Row[]) => a.filter((row, i) => JSON.stringify(row) !== JSON.stringify(b[i])).map((row) => row.slug);
     expect(touched(await solutionsOf(db), oldRows)).toEqual([...NAMED].sort());
@@ -175,6 +180,32 @@ describe("block 0199 against the real schema", { timeout: 60_000 }, () => {
     const old = await state();
     expect(await boot()).toMatchObject({ rows_affected: 11 });
     expect(await state()).toEqual(old);
+  });
+
+  it("sets updated_at with each value it writes to a bundle, also when that is the only one", async () => {
+    const { db, boot } = await production();
+    await boot();
+    const text = (column: string, changes: ReadonlyArray<{ slug: string; from: string }>) =>
+      changes.map(({ slug, from }) => ({ label: `${slug} ${column.replace("_", " ")}`, slug, assign: `${column} = $2`, from }));
+    const values = [
+      ...text("description", DESCRIPTIONS_0199), ...text("long_description", LONG_DESCRIPTIONS_0199), ...text("agent_description", AGENT_DESCRIPTIONS_0199),
+      {
+        label: `${EDD} company_number text`, slug: EDD, from: NUMBER_FIELD_0199.from,
+        assign: "input_schema = jsonb_set(input_schema, '{properties,company_number,description}', to_jsonb($2::text))",
+      },
+      ...GREEK_EXAMPLES_0199.map(({ slug, from }) =>
+        ({ label: `${slug} example`, slug, from, assign: "example_input = jsonb_set(example_input, '{gemi_number}', to_jsonb($2::text))" })),
+    ];
+    // The two others are step inputs, and solution_steps has no such column.
+    expect([...values.map((v) => v.label), ...STEPS.map((s) => `${s.slug} ${s.step} step input`)].sort()).toEqual(ALL.split(", ").sort());
+    for (const { label, slug, assign, from } of values) {
+      await db.query(`DELETE FROM startup_migration_ledger`);
+      await db.query(`UPDATE solutions SET updated_at = '2026-01-01T00:00:00Z'`);
+      await db.query(`UPDATE solutions SET ${assign} WHERE slug = $1`, [slug, from]);
+      expect((await boot()).outcome).toMatch(new RegExp(`^changed: ${label}; already so: `));
+      const stamped = (await db.query<Row>(`SELECT slug FROM solutions WHERE updated_at > '2026-01-01T00:00:00Z'`)).rows.map((r) => r.slug);
+      expect(stamped, label).toEqual([slug]);
+    }
   });
 
   it("says that the values are there already after a stop before the ledger row", async () => {
