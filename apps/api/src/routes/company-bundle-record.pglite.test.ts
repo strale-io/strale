@@ -252,7 +252,7 @@ describe("a company check without a company record", { timeout: 300_000 }, () =>
       http: 502,
       settled: 0,
       body: {
-        error: `Solution could not run: ${reason} No payment was taken.`,
+        error: "Solution could not run: swedish-company-data gave no result (The register is not answering), so the remaining checks were not run. No payment was taken.",
         errors: ["swedish-company-data: The register is not answering."],
         failure_class: "gate_tripped",
         details: { retryable: true },
