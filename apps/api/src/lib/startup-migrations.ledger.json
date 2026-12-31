@@ -1843,6 +1843,14 @@
         "capabilities.processes_personal_data"
       ],
       "sha256": "3df531bbd5051416ede0d071203078ca6127a46f4c8a1fc63ff2a471212429f6"
+    },
+    {
+      "id": "M147",
+      "function": "runMigration0211_listUsOpenFdaTools",
+      "title": "List Us Open Fda Tools",
+      "added": "2026-12-31",
+      "columns_written": [],
+      "sha256": "dbd559226ae8449c14a4eb212762d1e5030171564ddef1e98f0c3bd0a41759f5"
     }
   ],
   "known_overlaps": [
