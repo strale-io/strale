@@ -93,7 +93,7 @@ export const EXAMPLE_CALLS: Record<string, ExampleCall> = {
       "https://api.gdeltproject.org/api/v2/doc/doc": {
         articles: [{
           title: `${COMPANY} opens a second warehouse`, url: "https://news.example.com/second-warehouse", domain: "news.example.com",
-          language: "English", sourcecountry: "United Kingdom", seendate: "20260101T090000Z", tone: "2.5", socialimage: "",
+          language: "English", sourcecountry: "United Kingdom", seendate: "20260101T090000Z", socialimage: "",
         }],
       },
     },

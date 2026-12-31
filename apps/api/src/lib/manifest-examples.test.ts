@@ -67,4 +67,14 @@ describe("the example in the manifest of a tool that may not show a stored answe
     if (slug === "insolvency-check") known.add("country_code");
     expect(Object.keys(example).filter((field) => !known.has(field))).toEqual([]);
   });
+
+  // The two are not run, and their schemas say nothing about the form of an ASN or the fields of a departure.
+  it("flight-status and ip-risk-score: the values the schema leaves open have the form the tool gives", () => {
+    const example = (slug: string) => manifests.find((m) => m.slug === slug)!.output_schema!.example!;
+    expect(example("ip-risk-score").asn).toMatch(/^\d+$/);
+    const { departure, arrival } = example("flight-status") as Record<string, Fields>;
+    for (const [field, value] of [...Object.entries(departure), ...Object.entries(arrival)]) {
+      if (value !== null) expect(typeof value, field).toBe(field === "delay_minutes" ? "number" : "string");
+    }
+  });
 });
