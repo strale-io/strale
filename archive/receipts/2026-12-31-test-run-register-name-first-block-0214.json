@@ -1,0 +1,197 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "490cdb770b35a2de9665c75dd4e139254585e16f"
+  },
+  "at": "2026-12-31T05:51:42.171Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/b1.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 11,
+    "numPassedTests": 11,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798696106023,
+    "success": true
+  },
+  "topic": "register-name-first-block-0214",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 11,
+    "numPassedTests": 11,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798696106023,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0214 against the real schema"
+            ],
+            "fullName": "block 0214 against the real schema turns the four inputs into what the definitions hold, and writes nothing else but updated_at",
+            "status": "passed",
+            "title": "turns the four inputs into what the definitions hold, and writes nothing else but updated_at",
+            "duration": 4252.513448,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0214 against the real schema"
+            ],
+            "fullName": "block 0214 against the real schema leaves 'enhanced-due-diligence' 'beneficial-ownership-lookup' alone when its input is not exactly the old one, and names it",
+            "status": "passed",
+            "title": "leaves 'enhanced-due-diligence' 'beneficial-ownership-lookup' alone when its input is not exactly the old one, and names it",
+            "duration": 543.8128980000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0214 against the real schema"
+            ],
+            "fullName": "block 0214 against the real schema leaves 'enhanced-due-diligence' 'sanctions-check' alone when its input is not exactly the old one, and names it",
+            "status": "passed",
+            "title": "leaves 'enhanced-due-diligence' 'sanctions-check' alone when its input is not exactly the old one, and names it",
+            "duration": 525.2852280000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0214 against the real schema"
+            ],
+            "fullName": "block 0214 against the real schema leaves 'enhanced-due-diligence' 'adverse-media-check' alone when its input is not exactly the old one, and names it",
+            "status": "passed",
+            "title": "leaves 'enhanced-due-diligence' 'adverse-media-check' alone when its input is not exactly the old one, and names it",
+            "duration": 488.3701400000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0214 against the real schema"
+            ],
+            "fullName": "block 0214 against the real schema leaves 'vendor-onboard' 'sanctions-check' alone when its input is not exactly the old one, and names it",
+            "status": "passed",
+            "title": "leaves 'vendor-onboard' 'sanctions-check' alone when its input is not exactly the old one, and names it",
+            "duration": 473.36498799999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0214 against the real schema"
+            ],
+            "fullName": "block 0214 against the real schema sets updated_at with each step it changes, also when that is the only one, and not without a change",
+            "status": "passed",
+            "title": "sets updated_at with each step it changes, also when that is the only one, and not without a change",
+            "duration": 551.2496879999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0214 against the real schema"
+            ],
+            "fullName": "block 0214 against the real schema leaves a bundle that no longer starts with its register, and one that is gone",
+            "status": "passed",
+            "title": "leaves a bundle that no longer starts with its register, and one that is gone",
+            "duration": 516.5551930000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0214 against the real schema"
+            ],
+            "fullName": "block 0214 against the real schema leaves a bundle that is not named, also when it has the steps of enhanced-due-diligence",
+            "status": "passed",
+            "title": "leaves a bundle that is not named, also when it has the steps of enhanced-due-diligence",
+            "duration": 686.4655180000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0214 against the real schema"
+            ],
+            "fullName": "block 0214 against the real schema leaves a bundle that is not named, also when it has the steps of vendor-onboard",
+            "status": "passed",
+            "title": "leaves a bundle that is not named, also when it has the steps of vendor-onboard",
+            "duration": 627.0368889999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0214 against the real schema"
+            ],
+            "fullName": "block 0214 against the real schema runs once: an input set back later stays",
+            "status": "passed",
+            "title": "runs once: an input set back later stays",
+            "duration": 761.5704259999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0214 against the real schema"
+            ],
+            "fullName": "block 0214 against the real schema comes after block 0199, whose owners input is the old one here",
+            "status": "passed",
+            "title": "comes after block 0199, whose owners input is the old one here",
+            "duration": 0.47652500000003783,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798696112123,
+        "endTime": 1798696121558.4766,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/startup-migration-0214.pglite.test.ts"
+      }
+    ]
+  }
+}
