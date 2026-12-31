@@ -382,7 +382,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "5abf8b28f8c14b5ed7a03075c9ba4abe46e21cac3fb62b47b290e680818cfe09",
+      "sha256": "224218fdb6087876fe5ffb20c693c3beb862fc96bfa00ebbde06f630212c6ac7",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
@@ -632,6 +632,7 @@
         "docs/strategy/2026-11-06-revenue-plan.md",
         "docs/strategy/2026-12-22-paid-monitors-design.md",
         "docs/strategy/2026-12-30-launch-five-tools-approval.md",
+        "docs/strategy/2026-12-30-search-and-read-decision.md",
         "package.json",
         "packages/zapier-strale/README.md",
         "packages/zapier-strale/test/fixtures/README.md",

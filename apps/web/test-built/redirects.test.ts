@@ -18,6 +18,7 @@ test("every tool without a page in this build goes to /tools with a 302, and eve
   const off = knownTools(repo).filter((s) => !pages.has(s));
   assert.ok(off.length > 0);
   for (const s of off) assert.deepEqual(resolveRedirect(rules, `/tools/${s}`), { status: 302, to: "/tools" }, s);
+  for (const s of off) assert.deepEqual(resolveRedirect(rules, `/tools/${s}.md`), { status: 302, to: "/tools.md" }, s);
   for (const s of pages) assert.equal(resolveRedirect(rules, `/tools/${s}`), null, s);
   for (const s of built("solutions")) assert.equal(resolveRedirect(rules, `/solutions/${s}`), null, s);
 });

@@ -58,9 +58,23 @@ describe("manifest data_access blocks (DEC-20261023-A)", () => {
 
   it("only a tool that reads the caller's page is listed on the founder's yes instead of recorded terms", () => {
     for (const slug of Object.keys(APPROVED_CALLER_PAGE_TOOLS)) {
+      if (slug === "search-and-read") continue; // the next test
       const access = parseDataAccess(manifests.find((m) => m.slug === slug)?.data_access);
       expect(access, slug).toMatchObject({ ok: true, value: { acquisition_method: "customer_directed_fetch", checks: "recorded" } });
     }
+  });
+
+  it("search-and-read alone may read pages its caller did not name, and its search still needs recorded terms (DEC-20261230-A)", () => {
+    expect(APPROVED_CALLER_PAGE_TOOLS["search-and-read"]).toBe("2026-12-30");
+    const manifest = manifests.find((m) => m.slug === "search-and-read");
+    expect(parseDataAccess(manifest?.data_access)).toMatchObject({
+      ok: true,
+      value: { acquisition_method: "vendor_api", upstream_vendor: "serper", checks: "recorded", checks_note: expect.stringContaining("DEC-20261230-A") },
+    });
+    expect(manifest).toMatchObject({ price_cents: 15, processes_personal_data: true });
+    // The founder's yes covers the pages, not the search: without the vendor's record the tool is not listed on terms.
+    const serper = VENDOR_TERMS_RECORDS.filter((r) => r.capabilities.includes("search-and-read"));
+    expect(serper.map((r) => [r.vendor, r.resale])).toEqual([[expect.stringMatching(/serper/i), "permitted"]]);
   });
 
   it("every block present on a deactivated manifest is still valid", () => {

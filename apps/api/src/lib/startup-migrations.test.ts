@@ -1612,6 +1612,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0197_pauseSwedishBundles",
       "runMigration0201_pauseShippingCostEstimate",
       "runMigration0205_hrScreenNameGate",
+      "runMigration0209_fdaSafetySearchPersonalData",
     ]);
   });
 });
@@ -2575,7 +2576,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(205);
+    expect(Math.max(...numbers)).toBe(209);
   });
 });
 
