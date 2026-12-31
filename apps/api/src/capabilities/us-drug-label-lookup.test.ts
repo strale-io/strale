@@ -692,6 +692,14 @@ describe("label sections", () => {
     expect(mapLabel({ boxed_warning: [], boxed_warning_table: table }, q, 200).other_sections).toContain("boxed_warning_table");
   });
 
+  it("an empty table is no table", () => {
+    for (const empty of [[], [""], null]) {
+      const label = mapLabel({ openfda: { brand_name: ["EXAMPLE"] }, boxed_warning_table: empty, drug_interactions_table: empty, warnings: ["Do not swallow"] }, q, 200);
+      expect(label.other_sections).toEqual([]);
+      expect(label.notes.join(" ")).not.toMatch(/boxed warning|table/);
+    }
+  });
+
   it("a table is left out only where its section is there", () => {
     const both = mapLabel({ openfda: { brand_name: ["EXAMPLE"] }, boxed_warning: ["WARNING"], boxed_warning_table: ["<table/>"], description: ["White"], description_table: ["<table/>"] }, q, 200);
     expect(both.other_sections).toEqual(["description"]);

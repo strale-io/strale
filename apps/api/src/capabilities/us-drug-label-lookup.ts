@@ -550,7 +550,7 @@ export function mapLabel(r: Row, q: LabelQuery, max: number) {
   };
   const used = new Set([...Object.values(sections).flatMap((s) => s?.from ?? []), ...WARNING_SECTIONS]);
   // openFDA repeats a section's tables under "<section>_table". Without the section itself, the table is all there is.
-  const tableOnly = Object.keys(r).filter((k) => k.endsWith("_table") && strings(r[k.slice(0, -"_table".length)]).length === 0);
+  const tableOnly = Object.keys(r).filter((k) => k.endsWith("_table") && strings(r[k]).length > 0 && strings(r[k.slice(0, -"_table".length)]).length === 0);
   const others = Object.keys(r).filter((k) => !NOT_SECTIONS.has(k) && !used.has(k) && (!k.endsWith("_table") || tableOnly.includes(k)));
 
   const notes: string[] = [];

@@ -595,12 +595,34 @@ export const X402_FREE_TIER_NOTE =
 
 const oversizedDiscoverySlugs = new Set<string>();
 
+/** A schema or field list without its notes. Field names, a field called "description" included, stay. */
+function withoutDescriptions(value: any): any {
+  if (Array.isArray(value)) return value.map(withoutDescriptions);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).filter(([key, item]) => !(key === "description" && typeof item === "string")).map(([key, item]) => [key, withoutDescriptions(item)]));
+}
+
 /** Apply the budget to the final challenge, including verification failures. */
 export function encodeBudgetedPaymentRequiredHeader(body: Record<string, any>, slug: string): string {
   const encode = () => encodePaymentRequiredHeader(body as never);
   const fits = () => Buffer.byteLength(encode()) <= 8192;
   const bazaar = body.extensions?.bazaar;
   if (!fits() && bazaar?.info?.output) delete bazaar.info.output.example;
+  // The input sample shows a buyer how to call the tool, so what describes the
+  // answer goes before it: the notes on its fields, then the repeated field
+  // lists (paymentRequirements repeats accepts, accepts repeats the extension),
+  // then the last one. GET /v1/capabilities/:slug has the whole output schema.
+  const accepts = body.accepts ?? [], repeated = body.paymentRequirements ?? [];
+  const answer = bazaar?.info?.input && bazaar.schema?.properties?.output?.properties;
+  if (answer && !fits()) {
+    answer.example = withoutDescriptions(answer.example);
+    for (const requirement of [...accepts, ...repeated]) {
+      const fields = requirement.outputSchema;
+      if (fields?.output) requirement.outputSchema = { ...fields, output: withoutDescriptions(fields.output) };
+    }
+    for (const copies of [repeated, accepts]) if (!fits()) for (const requirement of copies) requirement.outputSchema = {};
+    if (!fits()) answer.example = {};
+  }
   if (!fits() && bazaar?.info?.input) {
     const input = bazaar.info.input;
     if (["POST", "PUT", "PATCH"].includes(input.method)) {
@@ -611,7 +633,7 @@ export function encodeBudgetedPaymentRequiredHeader(body: Record<string, any>, s
   }
   if (!fits()) {
     // These are discovery-only legacy mirrors, never payment fields.
-    for (const requirement of [...(body.accepts ?? []), ...(body.paymentRequirements ?? [])]) requirement.outputSchema = {};
+    for (const requirement of [...accepts, ...repeated]) requirement.outputSchema = {};
   }
   if (!fits()) {
     if (!oversizedDiscoverySlugs.has(slug)) {
@@ -710,7 +732,8 @@ export function build402(
           error,
           resource: resourceInfo,
           accepts: [paymentRequirement],
-          paymentRequirements: [paymentRequirement],
+          // A copy: the header budget can shorten it and leave accepts whole.
+          paymentRequirements: [{ ...paymentRequirement }],
           extensions: v2Extensions,
         }
       : {

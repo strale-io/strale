@@ -408,7 +408,7 @@ import { encodePaymentRequiredHeader } from "@x402/core/http";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import yaml from "js-yaml";
-import { getDiscoveryMetadata, metadataFromManifest, type DiscoveryManifest } from "../lib/x402-discovery-metadata.js";
+import { REVIEWED_PUBLIC_INPUT_EXAMPLES, discoverySchema, getDiscoveryMetadata, metadataFromManifest, type DiscoveryManifest } from "../lib/x402-discovery-metadata.js";
 import { validateOfflineDiscovery } from "../test-helpers/x402-discovery-validator.js";
 const manifestDirectory = new URL("../../../../manifests/", import.meta.url);
 const discoveryManifests = readdirSync(manifestDirectory).filter(file => file.endsWith(".yaml"))
@@ -474,6 +474,38 @@ describe("D2 offline CDP/Bazaar discovery gate", () => {
       expect(JSON.stringify(extension.info.input)).not.toMatch(/example_\w+/);
     }
   }, 60_000);
+  // us-drug-label-lookup's schemas and fda-safety-search's POST quote were over the header budget,
+  // so their reviewed samples never reached a buyer (found 2026-12-30).
+  it.each(["us-drug-label-lookup", "fda-safety-search"].flatMap(slug => (["GET", "POST"] as const).flatMap(method => ([1, 2] as const).map(version => [slug, method, version] as const))))("shows the reviewed sample of %s in a %s quote, version %i", (slug, method, version) => {
+    const manifest = discoveryManifests.find(item => item.slug === slug)!;
+    const { body } = build402(manifest.name, manifest.description, .054, `https://api.strale.io/x402/${version === 2 ? "v2/" : ""}${slug}`, manifest.input_schema, method, manifest.output_schema, version, { kind: "capability", slug });
+    const extension = body.extensions.bazaar as any;
+    expect(extension.info.input[method === "POST" ? "body" : "queryParams"]).toEqual(REVIEWED_PUBLIC_INPUT_EXAMPLES[slug].value);
+    // What to send is still explained in full, and the answer's fields are still listed.
+    expect(extension.schema.properties.input.properties[method === "POST" ? "body" : "queryParams"].properties).toEqual(discoverySchema(manifest.input_schema).properties);
+    expect(Object.keys(extension.schema.properties.output.properties.example.properties)).toEqual(Object.keys((manifest.output_schema as any).properties));
+    // The answer names firms, so its sample stays withheld.
+    expect(extension.info.output.example).toBeUndefined();
+    expect(Buffer.byteLength(encodeBudgetedPaymentRequiredHeader(body, slug))).toBeLessThanOrEqual(8192);
+    if (version === 2) expect(validateOfflineDiscovery(body)).toEqual([]);
+  });
+  it("never drops a published input sample to fit the header", () => {
+    const lost: string[] = [];
+    for (const manifest of discoveryManifests) {
+      const sample = metadataFromManifest(manifest).inputExample;
+      if (sample === undefined) continue;
+      const { body } = build402(manifest.name, manifest.description, .054, `https://api.strale.io/x402/v2/${manifest.slug}`, manifest.input_schema, "POST", manifest.output_schema, 2, { kind: "capability", slug: manifest.slug });
+      if (JSON.stringify((body.extensions.bazaar as any)?.info.input.body) !== JSON.stringify(sample)) lost.push(manifest.slug);
+    }
+    expect(lost).toEqual([]);
+  }, 60_000);
+  it("shortens the notes on the answer, never a field called description", () => {
+    const output = { type: "object", properties: { description: { type: "string", description: "z".repeat(4000) }, price: { type: "number", description: "A price" } } };
+    const manifest = discoveryManifests.find(item => item.slug === "fda-safety-search")!;
+    const { body } = build402(manifest.name, manifest.description, .054, `https://api.strale.io/x402/v2/${manifest.slug}`, manifest.input_schema, "POST", output, 2, { kind: "capability", slug: manifest.slug });
+    expect((body.extensions.bazaar as any).schema.properties.output.properties.example).toEqual({ type: "object", properties: { description: { type: "string" }, price: { type: "number" } } });
+    expect(body.accepts[0].outputSchema).toMatchObject({ output: { description: { type: "string" }, price: { type: "number" } } });
+  });
   it("drops output before input as the header approaches its budget", () => {
     const manifest = discoveryManifests.find(item => {
       const metadata = metadataFromManifest(item);
