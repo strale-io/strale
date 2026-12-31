@@ -28,5 +28,6 @@
   "integrity-hash-retry": 30,
   "auto-topup": 60,
   "async-jobs": 120,
-  "paid-monitors": 300
+  "paid-monitors": 300,
+  "uk-tender-list": 1800
 }
