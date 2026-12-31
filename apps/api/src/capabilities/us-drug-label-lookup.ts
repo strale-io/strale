@@ -150,10 +150,13 @@ function nameParts(raw: unknown): string[] {
 function readName(raw: unknown, field: string): { name: string | null; parts: string[] } {
   if (!present(raw)) return { name: null, parts: [] };
   const text = bounded(raw, field, MAX_NAME_CHARACTERS);
+  // "'field' must be ..." is how the platform knows a refusal of the caller's input from a fault (lib/capability-refusal.ts).
+  // cleanPhrase words this one differently, and callers were then told to retry.
+  if (text.replace(/[^\p{L}\p{N}]/gu, "").length < 2) throw new Error(`'${field}' must be at least 2 letters or digits.`);
   const name = cleanPhrase(text, field);
   const parts = nameParts(text);
   if (parts.length > MAX_NAME_PARTS) {
-    throw new Error(`'${field}' can join at most ${MAX_NAME_PARTS} names, and this one joins ${parts.length}. Give fewer of them, or the NDC.`);
+    throw new Error(`'${field}' must be at most ${MAX_NAME_PARTS} joined names, and this one joins ${parts.length}. Give fewer of them, or the NDC.`);
   }
   return { name, parts };
 }
@@ -628,7 +631,8 @@ registerCapability("us-drug-label-lookup", async (input: CapabilityInput) => {
   const search = searches(q);
   // The second is the longest address without the FDA's own names, which are fitted to the room left.
   if (![search.original, search.other].every((s) => fits(s, limit))) {
-    throw new Error("These names make a search that is too long for openFDA. Give a shorter name, fewer ingredients, or the NDC alone.");
+    const longer = (q.generic_name ?? "").length >= (q.brand_name ?? "").length ? "generic_name" : "brand_name";
+    throw new Error(`'${longer}' must be shorter: these names make a search that is too long for openFDA. Give a shorter name, fewer ingredients, or the NDC alone.`);
   }
   // Every request must answer: half an answer would read as "no other label" for the rest.
   const deadline = AbortSignal.timeout(CALL_TIMEOUT_MS);

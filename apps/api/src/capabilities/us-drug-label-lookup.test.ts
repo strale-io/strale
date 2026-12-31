@@ -10,8 +10,10 @@ import yaml from "js-yaml";
 import "./us-drug-label-lookup.js";
 import { getExecutor } from "./index.js";
 import { ATTRIBUTION, NOT_MEDICAL_ADVICE, addedSalts, brandNameMatch, ingredientsBeyondName, mapLabel, ndcForms, readQuery, searches, section } from "./us-drug-label-lookup.js";
+import { refusalDetails } from "../lib/capability-refusal.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 import { getNestedValue } from "../lib/nested-value.js";
+import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 const live = JSON.parse(
@@ -602,11 +604,27 @@ describe("input", () => {
   it("refuses more than eight joined names, and a search too long for openFDA, before any request", async () => {
     serve(NONE, NONE);
     expect(readQuery({ generic_name: "a1, b2, c3, d4, e5, f6, g7 and h8" }).generic_parts).toHaveLength(8);
-    await expect(run({ generic_name: "a1, b2, c3, d4, e5, f6, g7, h8 and i9" })).rejects.toThrow("'generic_name' can join at most 8 names, and this one joins 9.");
+    await expect(run({ generic_name: "a1, b2, c3, d4, e5, f6, g7, h8 and i9" })).rejects.toThrow("'generic_name' must be at most 8 joined names, and this one joins 9.");
     const err = await run({ generic_name: "A.B. Smith's hcl & C.D. Jones' hbr and E.F. Example's" }).then(() => null, (e: unknown) => e);
     expect((err as Error).message).toMatch(/too long for openFDA/);
     expect(err).not.toBeInstanceOf(UpstreamUnavailableError);
     expect(outcomeFromError(err)).toMatchObject({ billable: false });
+    expect(calls).toHaveLength(0);
+  });
+
+  // Read by its words alone, as the health counts and the /v1/do answer do: anything else counts as the tool's fault and tells the caller to retry.
+  it.each([
+    [{ brand_name: "!!!" }, "brand_name"],
+    [{ generic_name: "7" }, "generic_name"],
+    [{ brand_name: "\u30A8\u30EA\u30AD" }, "brand_name"],
+    [{ generic_name: "a1, b2, c3, d4, e5, f6, g7, h8 and i9" }, "generic_name"],
+    [{ generic_name: "A.B. Smith's hcl & C.D. Jones' hbr and E.F. Example's" }, "generic_name"],
+    [{ ndc: "12" }, "ndc"],
+  ])("tells the caller that %j must change, not to retry", async (input, field) => {
+    serve(NONE, NONE);
+    const err = (await run(input).then(() => null, (e: unknown) => e)) as Error;
+    expect(classifyTransactionFailure(err.message)).toBe("caller_input");
+    expect(refusalDetails(err.message)).toMatchObject({ retryable: false, field });
     expect(calls).toHaveLength(0);
   });
 
