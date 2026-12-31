@@ -231,7 +231,7 @@ export async function getRegister(): Promise<Register> {
     // Not retried within the call: a second wait would not fit in its time. The first wording does not count against the
     // tool (PLATFORM_REFUSAL_PATTERNS in lib/circuit-breaker.ts), the second does: then the source may be down.
     const wait = failed ? "could not be read in time" : "is still being read";
-    timer = setTimeout(() => reject(new UpstreamUnavailableError(SOURCE, `its register ${wait}; send the call again in a minute`, { retryable: false, laterMayWork: true })), WAIT_MS);
+    timer = setTimeout(() => reject(new UpstreamUnavailableError(SOURCE, `its register ${wait}; send the call again in a minute`, { retryable: false })), WAIT_MS);
   });
   return Promise.race([reload(), patience]).finally(() => clearTimeout(timer));
 }

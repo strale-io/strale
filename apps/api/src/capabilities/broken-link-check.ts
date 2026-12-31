@@ -99,9 +99,10 @@ registerCapability("broken-link-check", async (input: CapabilityInput) => {
   const reasons = countReasons(notChecked);
   if (ok.length + broken.length === 0) {
     // Nothing was learned about any link, so there is nothing to sell.
+    const laterMayHelp = reasons.some((r) => ["no_answer", "server_error", "link_limit", "time_limit"].includes(r.reason));
     throw new CapabilityRefusalError(
       `'url' must be a page with at least one link that can be checked. None of its ${links.length} could be: ${reasons.map(r => `${r.count} ${r.reason}`).join(", ")}.`,
-      { field: "url", fix: "Send 'url' as a page with links to sites that allow automated requests, or try again later if the reason is no_answer, server_error, link_limit or time_limit." },
+      { field: "url", fix: "Send 'url' as a page with links to sites that allow automated requests, or try again later if the reason is no_answer, server_error, link_limit or time_limit.", retryable: laterMayHelp },
     );
   }
 

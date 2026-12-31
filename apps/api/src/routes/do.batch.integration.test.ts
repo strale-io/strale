@@ -15,6 +15,7 @@ import postgres from "postgres";
 import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
 import {
   apiKeys,
@@ -61,6 +62,7 @@ describeMaybe("POST /v1/do/batch — reserve once, capture per succeeded item", 
     registerCapability(slug, async (input: Record<string, unknown>) => {
       if (input.probe === 7) throw new TypeError("Cannot read properties of undefined (reading 'rows')");
       if (input.probe === "fail") throw new Error("upstream said no");
+      if (input.probe === "final") throw new UpstreamUnavailableError("the register", "HTTP 401.", { final: true });
       if (input.probe === "slow") await slowGate;
       if (input.probe === "files") {
         return {
@@ -315,6 +317,15 @@ describeMaybe("POST /v1/do/batch — reserve once, capture per succeeded item", 
     const res = await pending;
     expect((await res.json()).charged_cents).toBe(150);
     expect(await balanceOf(walletId)).toBe(850);
+  }, 60_000);
+
+  it("says for each failed item whether it can work later, and says the same on a replay", async () => {
+    const { apiKey } = await seed(1000);
+    const key = randomUUID();
+    const body = { inputs: [{ probe: "fail" }, { probe: "final" }], max_total_price_cents: 50 };
+    const advice = async () => (await (await batch(apiKey, body, key)).json()).results.map((r: any) => r.error.retryable);
+    expect(await advice()).toEqual([true, false]);
+    expect(await advice()).toEqual([true, false]);
   }, 60_000);
 
   it("replays a batch for the same Idempotency-Key without charging again", async () => {

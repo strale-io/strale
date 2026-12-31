@@ -49,7 +49,7 @@ export function createEutilsPacer(
       throw new UpstreamUnavailableError(
         UPSTREAM,
         `Strale paces PubMed requests to stay inside NCBI's limit of 3 a second and the queue is full; retry in ${Math.ceil(wait / 1000)} seconds.`,
-        { code: "rate_budget_spent", retryable: false, laterMayWork: true, ownBudget: true },
+        { code: "rate_budget_spent", retryable: false, ownBudget: true },
       );
     }
     nextSlot = slot + intervalMs;

@@ -3,19 +3,25 @@ import { recoveryDetails } from "./errors.js";
 import { sourceBlockDetails } from "./site-access.js";
 import { UpstreamUnavailableError } from "./upstream-result.js";
 
-/**
- * True when the tool itself said that the same call will fail again.
- *
- * `retryable: false` on an UpstreamUnavailableError only tells our own code not
- * to run the tool a second time inside one call. Where a later call can still
- * work, the error says `laterMayWork`, and the caller is not told otherwise.
- */
-export function isFinalFailure(err: unknown): boolean {
-  if (err instanceof UpstreamUnavailableError) return !err.laterMayWork;
-  return err instanceof Error && (err as { retryable?: unknown }).retryable === false;
-}
-
+/** The caller's own page or address is the cause. */
 export const FINAL_FAILURE_NEXT_STEP = "The same call is not expected to work if you send it again now. Check the input, or choose another tool.";
+/** Our key, our allowance or a source that is gone: nothing the caller sends can change it. */
+export const FINAL_NOT_INPUT_NEXT_STEP = "The same call is not expected to work right now. This is not caused by your input. Choose another tool.";
+
+/** Text that tells the caller to come back. */
+const SAYS_LATER = /\b(?:again|later|shortly|retry|right now|for now|temporar\w*)\b/i;
+
+/**
+ * What to say when the same call is known to fail again, else undefined.
+ *
+ * A wrong "no" stops a customer's automatic retries, so this needs the tool's
+ * own mark (`final`), and gives way to a message that says to try later: that
+ * sentence and `retryable: false` never go out together.
+ */
+export function finalAdvice(err: unknown): { retryable: false; next_step: string } | undefined {
+  if (!(err instanceof UpstreamUnavailableError) || !err.final || SAYS_LATER.test(err.message)) return undefined;
+  return { retryable: false, next_step: err.targetFault ? FINAL_FAILURE_NEXT_STEP : FINAL_NOT_INPUT_NEXT_STEP };
+}
 
 /**
  * What the caller of a failed tool should do next, read from the error object
@@ -23,18 +29,18 @@ export const FINAL_FAILURE_NEXT_STEP = "The same call is not expected to work if
  * change looks like one that can. Undefined when the object says nothing; then
  * `recoveryDetails` decides from the text.
  */
-export function failureAdvice(err: unknown, finalNextStep = FINAL_FAILURE_NEXT_STEP): Record<string, unknown> | undefined {
-  return refusalDetails(err) ?? sourceBlockDetails(err) ??
-    (isFinalFailure(err) ? { retryable: false, next_step: finalNextStep } : undefined);
+export function failureAdvice(err: unknown): Record<string, unknown> | undefined {
+  return refusalDetails(err) ?? sourceBlockDetails(err) ?? finalAdvice(err);
 }
 
 /**
  * The same advice for a failure read back from its row. `error` is the text as
- * the caller may see it; `auditTrail` keeps what the tool said about a retry
- * (buildFailureAudit). Rows from before that was kept go by the text alone.
+ * the caller may see it; `auditTrail` keeps what the caller was told when the
+ * failure was final. Rows from before that was kept go by the text alone.
  */
 export function storedFailureAdvice(error: string, auditTrail: unknown): Record<string, unknown> {
   const details = recoveryDetails("execution_failed", "", { error });
-  const final = (auditTrail as { retryable?: unknown } | null | undefined)?.retryable === false;
-  return final && details.retryable !== false ? { ...details, retryable: false, next_step: FINAL_FAILURE_NEXT_STEP } : details;
+  const kept = auditTrail as { retryable?: unknown; next_step?: unknown } | null | undefined;
+  return kept?.retryable === false && typeof kept.next_step === "string" && details.retryable !== false
+    ? { ...details, retryable: false, next_step: kept.next_step } : details;
 }

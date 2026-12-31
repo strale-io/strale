@@ -69,7 +69,7 @@ describe("a source that blocks Strale is retryable only when waiting can clear t
     expect((await (await app.request("/403")).json()).details).toMatchObject({ retryable: false, next_step: expect.stringMatching(/Choose another tool/) });
     expect((await (await app.request("/429")).json()).details).toMatchObject({ retryable: true, retry_after_seconds: 60 });
     // The rails themselves: a revert of either call site fails here.
-    for (const [file, call] of [["../routes/x402-gateway-v2.ts", /"execution_failed", failureAdvice\(err\)/], ["./do/batch.ts", /refusalDetails\(err\) \?\? sourceBlockDetails\(err\)/]] as const) {
+    for (const [file, call] of [["../routes/x402-gateway-v2.ts", /"execution_failed", failureAdvice\(err\)/], ["./do/batch.ts", /\.\.\.failureAdvice\(err\)/]] as const) {
       expect(readFileSync(new URL(file, import.meta.url), "utf8"), file).toMatch(call);
     }
   });

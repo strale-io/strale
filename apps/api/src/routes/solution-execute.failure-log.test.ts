@@ -6,10 +6,10 @@
 import { Hono } from "hono";
 import { beforeEach, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ execute: vi.fn(), logWarn: vi.fn(), failUpdate: false }));
+const state = vi.hoisted(() => ({ execute: vi.fn(), logWarn: vi.fn(), failUpdate: false, updates: [] as any[] }));
 
 vi.mock("../db/index.js", () => {
-  const update = () => ({ set: () => ({ where: async () => { if (state.failUpdate) throw new Error("connection to the database was lost"); } }) });
+  const update = () => ({ set: (values: unknown) => ({ where: async () => { state.updates.push(values); if (state.failUpdate) throw new Error("connection to the database was lost"); } }) });
   const tx = {
     execute: async () => [], update,
     select: () => ({ from: () => ({ where: () => ({ for: async () => [{ id: "wallet", balanceCents: 1000 }] }) }) }),
@@ -54,7 +54,7 @@ const lines = () => state.logWarn.mock.calls.filter(([label]) => label === "exec
 const line = (over: Record<string, unknown>) => ({ rail: "solution_execute", slug: "test-solution", duration_ms: expect.any(Number), charged: false, ...over });
 const reason = "The register timed out for SE556703748501.";
 
-beforeEach(() => { vi.clearAllMocks(); state.failUpdate = false; });
+beforeEach(() => { vi.clearAllMocks(); state.failUpdate = false; state.updates = []; });
 
 it.each([false, true])("a bundle that breaks: one line, also when the database refuses the failure (%s)", async (failUpdate) => {
   state.failUpdate = failUpdate;
@@ -83,7 +83,38 @@ it("a run that answered writes no line", async () => {
   expect(lines()).toEqual([]);
 });
 
-it("the answer says that a new attempt will not work when the tool said so", async () => {
-  state.execute.mockRejectedValue(new UpstreamUnavailableError("the register", "HTTP 503", { retryable: false }));
-  expect((await run()).body).toMatchObject({ error_code: "execution_failed", details: { retryable: false, next_step: expect.any(String) } });
+it("a run that answered but could not be stored is a failed run", async () => {
+  state.failUpdate = true;
+  state.execute.mockResolvedValue({ steps: { "vat-validate": { valid: true } }, errors: [], failures: [], step_count: 1, stepTimings: [], basis: {} });
+  const { status, body } = await run();
+  expect([status, body.error_code]).toEqual([500, "transaction_finalization_failed"]);
+  expect(lines()).toEqual([line({ category: expect.any(String), http_status: 500 })]);
+});
+
+const gated = (failed?: string) => ({
+  steps: { "vat-validate": { valid: false }, "company-data": { skipped: true, reason: "Not run" } }, errors: [], failures: [], step_count: 2, stepTimings: [], basis: {},
+  gated: { capabilitySlug: "vat-validate", field: "valid", observed: false, reason: "The VAT number is not valid.", ...(failed ? { failed } : {}) },
+});
+
+it("a gate that answered and stopped the run is no failure; a gate that failed is", async () => {
+  state.execute.mockResolvedValue(gated());
+  expect((await run()).body.result).toMatchObject({ price_cents: 0, gated: { stopped_at: "vat-validate" } });
+  expect(lines()).toEqual([]);
+  state.execute.mockResolvedValue(gated("timeout"));
+  await run();
+  expect(lines()).toHaveLength(1);
+});
+
+it("a stopped run that could not be stored is one line", async () => {
+  state.failUpdate = true;
+  state.execute.mockResolvedValue(gated());
+  expect((await run()).status).toBe(500);
+  expect(lines()).toEqual([line({ category: expect.any(String), http_status: 500 })]);
+});
+
+it("the answer and the stored run both say that a new attempt will not work when the tool said so", async () => {
+  state.execute.mockRejectedValue(new UpstreamUnavailableError("the register", "HTTP 401.", { final: true }));
+  const { body } = await run();
+  expect(body).toMatchObject({ error_code: "execution_failed", details: { retryable: false, next_step: expect.stringMatching(/not caused by your input/) } });
+  expect(state.updates.at(-1).auditTrail).toMatchObject({ retryable: false, next_step: body.details.next_step });
 });

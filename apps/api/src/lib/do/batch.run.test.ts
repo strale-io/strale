@@ -27,6 +27,7 @@ vi.mock("../quality-capture.js", () => ({ recordQuality: () => {} }));
 
 import { MAX_PER_CALLER } from "../../capabilities/lib/lighthouse/engine.js";
 import { log } from "../log.js";
+import { UpstreamUnavailableError } from "../upstream-result.js";
 import { BATCH_CONCURRENCY, BATCH_MAX_ITEMS, BATCH_TIME_BUDGET_MS, batchLimits, runBatch } from "./batch.js";
 
 const chain: any = { set: () => chain, values: () => chain, where: () => chain, then: (resolve: any) => Promise.resolve([]).then(resolve) };
@@ -100,4 +101,12 @@ it("a failed item is logged also when the failure cannot be written to the datab
     expect(failed).toBe(true);
     expect(warn.mock.calls.filter(([line]) => (line as { label?: string }).label === "execution-failed")).toHaveLength(1);
   } finally { warn.mockRestore(); }
+});
+
+it.each([
+  ["the register timed out", new UpstreamUnavailableError("the register", "timeout; retry shortly."), { retryable: true }],
+  ["our key is refused", new UpstreamUnavailableError("the register", "HTTP 401.", { final: true }), { retryable: false, next_step: expect.stringMatching(/not caused by your input/) }],
+  ["the input is wrong", new Error("'iban' is required."), { retryable: false }],
+])("an item says whether it can work later: %s", async (_name, failure, error) => {
+  expect((await run("vat-validate", 1, { failure }))[0]).toMatchObject({ status: "failed", price_cents: 0, error });
 });

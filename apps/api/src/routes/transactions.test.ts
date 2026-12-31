@@ -154,7 +154,7 @@ describe("a transaction id that is not a UUID", () => {
 
 describe("GET /v1/transactions/:id of a failed call", () => {
   it.each([
-    ["the tool said that a new attempt fails too", { retryable: false }, false],
+    ["the tool said that a new attempt fails too", { retryable: false, next_step: "Choose another tool." }, false],
     ["the tool did not say so, or the row is older", {}, true],
   ])("%s", async (_name, audit_trail, retryable) => {
     const app = await loadApp();
@@ -162,7 +162,7 @@ describe("GET /v1/transactions/:id of a failed call", () => {
     mockLimit.mockResolvedValueOnce([{ ...MOCK_FREE_TIER_ROW, status: "failed", is_free_tier: false, output: null, error: "The register answered HTTP 503.", audit_trail } as never]);
     const res = await app.request(`/v1/transactions/${MOCK_FREE_TIER_ROW.id}`, { headers });
     expect(res.status).toBe(200);
-    expect((await res.json()).details).toMatchObject({ retryable, next_step: expect.any(String) });
+    expect((await res.json()).details).toMatchObject({ retryable, next_step: retryable ? expect.stringMatching(/^Retry/) : "Choose another tool." });
   });
 });
 

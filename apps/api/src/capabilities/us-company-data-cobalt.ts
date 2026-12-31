@@ -719,9 +719,9 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
   const slot: MonthlyCapReservation = await reserveMonthlyVendorCall(COBALT_MONTHLY_CAP);
 
   /** Throw unbilled; `release` gives the slot back (Cobalt did not bill it). */
-  async function fail(release: boolean, detail: string, code: string, retryable = false): Promise<never> {
+  async function fail(release: boolean, detail: string, code: string, options: { retryable?: boolean; final?: boolean } = {}): Promise<never> {
     if (release) await slot.release();
-    throw new UpstreamUnavailableError(UPSTREAM, detail, { code, retryable });
+    throw new UpstreamUnavailableError(UPSTREAM, detail, { code, retryable: false, ...options });
   }
 
   async function send(url: string, polled: boolean): Promise<{ status: number; body: Body | null }> {
@@ -735,7 +735,7 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
         // Nothing left this process: give the slot back. Not retryable, as
         // the same request would be refused the same way.
         await slot.release();
-        throw new UpstreamUnavailableError(UPSTREAM, "the request to the lookup service could not be built, so nothing was sent. You were not charged.", { code: "request_not_built", retryable: false, cause: err });
+        throw new UpstreamUnavailableError(UPSTREAM, "the request to the lookup service could not be built, so nothing was sent. You were not charged.", { code: "request_not_built", final: true, cause: err });
       }
       if (!polled && cc !== null && NEVER_SENT.has(cc)) {
         // Nothing reached Cobalt: give the slot back; the rail may retry.
@@ -750,7 +750,7 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
         timedOut
           ? `Cobalt did not answer within ${Math.round(timeoutMs / 1000)} s. You were not charged.`
           : `the connection to Cobalt failed (${cc ?? "network error"}). You were not charged.`,
-        { code: timedOut ? "timeout" : (cc ?? "network"), retryable: false, laterMayWork: true, cause: err },
+        { code: timedOut ? "timeout" : (cc ?? "network"), retryable: false, cause: err },
       );
     }
     let body: Body | null = null;
@@ -820,14 +820,14 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
     case "state_unavailable":
       return fail(!polled, `Cobalt cannot search ${state} right now. You were not charged.`, "state_unavailable");
     case "key_refused":
-      return fail(!polled, `Cobalt rejected the API key (HTTP ${verdict.status}). You were not charged.`, `HTTP ${verdict.status}`);
+      return fail(!polled, `Cobalt rejected the API key (HTTP ${verdict.status}). You were not charged.`, `HTTP ${verdict.status}`, { final: true });
     case "usage_cap":
-      return fail(!polled, "Strale's account with the lookup service has reached its usage limit. You were not charged.", "vendor_usage_cap");
+      return fail(!polled, "Strale's account with the lookup service has reached its usage limit. You were not charged.", "vendor_usage_cap", { final: true });
     case "throttled":
       // The gateway refused before a lookup ran, so the slot is given back
       // and a retry takes one slot in total. A throttled poll is not retried:
       // its search is already paid for.
-      return fail(!polled, "Cobalt is rate-limiting requests (HTTP 429); retry shortly. You were not charged.", "HTTP 429", !polled);
+      return fail(!polled, "Cobalt is rate-limiting requests (HTTP 429); retry shortly. You were not charged.", "HTTP 429", { retryable: !polled });
     case "unknown":
       return fail(false, `Cobalt sent an answer this lookup does not recognise (${verdict.detail}). You were not charged.`, "unrecognised_answer");
   }

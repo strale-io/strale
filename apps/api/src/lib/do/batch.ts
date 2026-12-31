@@ -33,9 +33,7 @@ import { batchOrders, capabilities, transactions, walletReservations } from "../
 import { keyCapError } from "../api-keys.js";
 import { setCostDeadline, noteUnknownCost, withCallCost } from "../call-cost.js";
 import { sortKeysDeep } from "../canonical/jcs.js";
-import { refusalDetails } from "../capability-refusal.js";
-import { isFinalFailure } from "../failure-advice.js";
-import { sourceBlockDetails } from "../site-access.js";
+import { failureAdvice, finalAdvice, storedFailureAdvice } from "../failure-advice.js";
 import { recordFailedCall, recordServedAnswer } from "../answer-health.js";
 import { checkCircuitBreaker } from "../circuit-breaker.js";
 import { EUR_USD_RATE } from "../currency.js";
@@ -423,6 +421,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
   } catch (err) {
     const latencyMs = Date.now() - startTime;
     const errorMessage = err instanceof Error ? err.message : String(err);
+    const detail = sanitizeFailureReason(errorMessage, { input, inputSchema: capability.inputSchema });
     const timedOut = err instanceof ExecutionTimeoutError;
     logFailedExecution({ rail: "do_batch", slug: capability.slug, reason: errorMessage, httpStatus: null, durationMs: latencyMs, charged: false });
     if (timedOut) noteUnknownCost("sync_execution_timed_out");
@@ -434,7 +433,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
         error: errorMessage,
         latencyMs,
         completedAt: new Date(),
-        auditTrail: buildFailureAudit({ transactionId, startTime, capability, executionInput: input, errorMessage, executionMode: "sync", finalFailure: isFinalFailure(err) }),
+        auditTrail: buildFailureAudit({ transactionId, startTime, capability, executionInput: input, errorMessage, executionMode: "sync", finalAdvice: finalAdvice(err) }),
         provenance: buildFailureProvenance(capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error"),
       }).where(and(eq(transactions.id, transactionId), inArray(transactions.status, ["executing", "deferred"])));
       await reservations.release(tx, { reservationId, reason: timedOut ? "batch item timeout" : "batch item execution failed" });
@@ -449,9 +448,9 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
       error: {
         error_code: timedOut ? "timeout_exceeded" : "execution_failed",
         message: timedOut ? "The item exceeded its time budget. You were not charged for it." : "The item failed to execute. You were not charged for it.",
-        retryable: timedOut,
-        detail: sanitizeFailureReason(errorMessage, { input, inputSchema: capability.inputSchema }),
-        ...(refusalDetails(err) ?? sourceBlockDetails(err)),
+        retryable: timedOut || storedFailureAdvice(detail, null).retryable !== false,
+        detail,
+        ...failureAdvice(err),
       },
     };
   }
@@ -543,7 +542,7 @@ export async function loadBatchResults(db: ReturnType<typeof getDb>, order: Batc
   const txIds = holds.map((h) => h.transactionId).filter((id): id is string => id !== null);
   const rows = txIds.length === 0 ? [] : await db.select({
     id: transactions.id, status: transactions.status, output: transactions.output, provenance: transactions.provenance,
-    latencyMs: transactions.latencyMs, error: transactions.error, input: transactions.input, inputSchema: capabilities.inputSchema,
+    latencyMs: transactions.latencyMs, error: transactions.error, auditTrail: transactions.auditTrail, input: transactions.input, inputSchema: capabilities.inputSchema,
   }).from(transactions).leftJoin(capabilities, eq(transactions.capabilityId, capabilities.id)).where(and(inArray(transactions.id, txIds), isNull(transactions.deletedAt)));
   const txById = new Map(rows.map((r) => [r.id, r]));
 
@@ -569,13 +568,14 @@ export async function loadBatchResults(db: ReturnType<typeof getDb>, order: Batc
       };
     }
     const timedOut = hold.terminalReason === "batch item timeout";
+    const detail = sanitizeFailureReason(row.error ?? "unknown error", row);
     return {
       index, status: "failed", transaction_id: row.id, price_cents: 0, latency_ms: row.latencyMs, output: null, provenance: null,
       error: {
         error_code: timedOut ? "timeout_exceeded" : "execution_failed",
         message: timedOut ? "The item exceeded its time budget. You were not charged for it." : "The item failed to execute. You were not charged for it.",
-        retryable: timedOut,
-        detail: sanitizeFailureReason(row.error ?? "unknown error", row),
+        retryable: timedOut || storedFailureAdvice(detail, row.auditTrail).retryable !== false,
+        detail,
       },
     };
   });

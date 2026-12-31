@@ -15,7 +15,7 @@
  * is.
  */
 import { recoveryDetails } from "./errors.js";
-import { failureAdvice } from "./failure-advice.js";
+import { FINAL_FAILURE_NEXT_STEP, failureAdvice } from "./failure-advice.js";
 import { sanitizeFailureReason } from "./sanitize.js";
 import { UpstreamUnavailableError } from "./upstream-result.js";
 import { sliceStorable } from "./storable-json.js";
@@ -40,10 +40,10 @@ export function stepFailure(capabilitySlug: string, err: unknown, opts: { final?
   const error = sanitizeFailureReason(sliceStorable(message, 200));
   // Read from the object, not the truncated message: a long hostname can cut
   // the marker a source block is recognised by (follow-up 51).
-  const advice = failureAdvice(err, NO_RETRY_NEXT_STEP);
+  const advice = failureAdvice(err);
   let details: Record<string, unknown>;
   if (opts.final) details = { retryable: false, next_step: NO_RETRY_NEXT_STEP, error };
-  else if (advice) details = { ...advice, error };
+  else if (advice) details = { ...advice, ...(advice.next_step === FINAL_FAILURE_NEXT_STEP ? { next_step: NO_RETRY_NEXT_STEP } : {}), error };
   else if (err instanceof UpstreamUnavailableError) details = { retryable: true, next_step: RETRY_NEXT_STEP, error };
   else details = recoveryDetails("execution_failed", "", { error });
   return { capability_slug: capabilitySlug, details };

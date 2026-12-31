@@ -78,7 +78,7 @@ const isRecordOf = (list: List, row: unknown): row is Row =>
   KEYS[list].every((key) => (row as Row)[key] === null || typeof (row as Row)[key] === "string");
 
 const slow = (cause?: unknown) => new UpstreamUnavailableError(
-  UPSTREAM, "it did not answer in time. This register is sometimes slow for a while; the same call can be sent again.", { code: "timeout", retryable: false, laterMayWork: true, cause },
+  UPSTREAM, "it did not answer in time. This register is sometimes slow for a while; the same call can be sent again.", { code: "timeout", retryable: false, cause },
 );
 const unreadable = (detail: string, cause?: unknown) => new UpstreamUnavailableError(UPSTREAM, detail, { code: "unparseable", retryable: false, cause });
 

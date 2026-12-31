@@ -57,7 +57,7 @@ registerCapability("backlink-check", async (input: CapabilityInput) => {
     // breaker read this as dependency_missing (PR #1017 review).
     throw new UpstreamUnavailableError(SERPER, "not configured on this deployment (SERPER_API_KEY is not set).", {
       code: "not_configured",
-      retryable: false,
+      final: true,
     });
   }
 

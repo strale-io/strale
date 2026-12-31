@@ -322,7 +322,7 @@ registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
         `counting distinct keywords in the order sent, so no rankings are reported and this call is ` +
         `not billed. Retry the call; these are upstream conditions.`,
       // Not retryable by the rail: the call already spent its retries.
-      { code: "partial_batch", retryable: false, laterMayWork: true },
+      { code: "partial_batch", retryable: false },
     );
     // Non-enumerable: the keywords and Serper's raw body stay readable by
     // name, but pino's error serializer, a spread or JSON.stringify of the

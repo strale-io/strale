@@ -465,10 +465,12 @@ describe("failed background execution", () => {
     } finally { warn.mockRestore(); error.mockRestore(); }
   });
 
-  it.each([[false, false], [true, undefined]])("the stored failure says that a new attempt fails too only when it does (laterMayWork %s)", async (laterMayWork, retryable) => {
+  it.each([[true, false], [false, undefined]])("the stored failure says that a new attempt fails too only when it does (final %s)", async (final, retryable) => {
     const { UpstreamUnavailableError } = await import("../lib/upstream-result.js");
-    await callAsyncCapability(async () => { throw new UpstreamUnavailableError("the register", "no such list", { retryable: false, laterMayWork }); });
-    expect((updatesTo(1, transactions).at(-1)!.vals as any).auditTrail.retryable).toBe(retryable);
+    await callAsyncCapability(async () => { throw new UpstreamUnavailableError("the register", "no such list", { retryable: false, final }); });
+    const { auditTrail } = updatesTo(1, transactions).at(-1)!.vals as any;
+    expect(auditTrail.retryable).toBe(retryable);
+    expect(auditTrail.next_step).toEqual(final ? expect.stringMatching(/not caused by your input/) : undefined);
   });
 
   it("writes the failure and the release in ONE transaction", async () => {

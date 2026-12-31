@@ -46,6 +46,7 @@ async function execute(q: any) {
 
 import type { CapabilityExecutor } from "./index.js";
 import { outcomeFromError, outcomeFromOutput } from "../lib/execution-outcome.js";
+import { finalAdvice } from "../lib/failure-advice.js";
 import { hasMissingRequiredCredential } from "../lib/dependency-manifest.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { COBALT_MONTHLY_CAP } from "../lib/vendor-monthly-cap.js";
@@ -340,6 +341,8 @@ describe("us-company-data-cobalt: each documented Cobalt answer", () => {
       // A kept slot must never be retried: one caller call, one slot.
       if (want.slot === 1 || want.retryable === false) expect(outcome.retryable).toBe(false);
       if (want.retryable === true) expect(outcome.retryable).toBe(true);
+      // Only our own key or allowance is known to fail the caller's next call too.
+      expect(finalAdvice(r.error)?.next_step).toEqual(/usage limit|rejected the API key/.test(String(r.error)) ? expect.stringMatching(/not caused by your input/) : undefined);
       // Upstream wording must not read as the caller's fault downstream.
       if (outcome.fault === "provider") expect((r.error as Error).message).not.toMatch(/not found|invalid|missing|required/i);
     }
@@ -530,6 +533,8 @@ describe("us-company-data-cobalt polls an Incomplete search with its retryId", (
     reply("incomplete", "throttle");
     const r = await settle();
     expect(outcomeFromError(r.error)).toMatchObject({ billable: false, retryable: false });
+    expect(String(r.error)).toMatch(/retry shortly/);
+    expect(finalAdvice(r.error)).toBeUndefined();
     expect(used()).toBe(1);
   });
 

@@ -1554,9 +1554,9 @@ describe("POST /v1/do: inputs that do not match the tool's schema say nothing ab
       } finally { warn.mockRestore(); mocks.failFailureWrite = false; }
     });
 
-    it.each([[false, false], [true, true]])("the answer says whether a new attempt can work (laterMayWork %s)", async (laterMayWork, retryable) => {
+    it.each([[true, false], [false, true]])("the answer says whether a new attempt can work (final %s)", async (final, retryable) => {
       const { UpstreamUnavailableError } = await import("../lib/upstream-result.js");
-      mockGetExecutor.mockReturnValue(async () => { throw new UpstreamUnavailableError("the register", "HTTP 503", { retryable: false, laterMayWork }); });
+      mockGetExecutor.mockReturnValue(async () => { throw new UpstreamUnavailableError("the register", "HTTP 503", { retryable: false, final }); });
       expect((await callOn(rail, "SE556703748501")).status).toBe(500);
       expect(lastAnswer).toMatchObject({ error_code: "execution_failed", details: { retryable, next_step: expect.any(String) } });
     });

@@ -242,8 +242,8 @@ export function buildFailureAudit(params: {
   executionInput: Record<string, unknown>;
   errorMessage: string;
   executionMode: "sync" | "async";
-  /** The tool said that the same call will fail again (isFinalFailure). */
-  finalFailure?: boolean;
+  /** What the caller was told when the same call will fail again (finalAdvice). */
+  finalAdvice?: { retryable: false; next_step: string };
   requestContext?: {
     referer: string | null;
     origin: string | null;
@@ -254,7 +254,7 @@ export function buildFailureAudit(params: {
     mcpClient?: string | null;
   };
 }) {
-  const { transactionId, startTime, capability, executionInput, errorMessage, executionMode, finalFailure, requestContext } = params;
+  const { transactionId, startTime, capability, executionInput, errorMessage, executionMode, finalAdvice, requestContext } = params;
   const marker = getTransparencyMarker(capability.transparencyTag);
   // F-AUDIT-03 / MED-2: failure audit was missing shareable_url, GDPR Art.
   // 15/17 mapping, data_retention_days, and the personal-data signal that
@@ -313,7 +313,7 @@ export function buildFailureAudit(params: {
     // first can sever a hostname mid-token and defeat the stripper.
     error_message: sanitizeFailureReason(errorMessage).substring(0, 500),
     // Kept with the call: whoever reads it later has only the text, which does not say it.
-    ...(finalFailure ? { retryable: false } : {}),
+    ...finalAdvice,
     schema_validated: false,
     compliance: {
       ai_involvement: getAiDescription(capability.slug, marker),

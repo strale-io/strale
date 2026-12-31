@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDirectExecutor } from "./index.js";
 import { resetCnpjCooldownForTests, retryAfterSeconds } from "./brazilian-company-data.js";
 import { outcomeFromError, shouldCountAgainstCapability } from "../lib/execution-outcome.js";
+import { finalAdvice } from "../lib/failure-advice.js";
 import { retryAfterOf, withRetry } from "../lib/retry.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
@@ -43,6 +44,8 @@ describe("brazilian-company-data: OpenCNPJ answers HTTP 429", () => {
     fetchMock.mockResolvedValueOnce(tooMany());
     const err = await failure();
     expect(err).toBeInstanceOf(UpstreamUnavailableError);
+    expect(err.message).toMatch(/retry in 20 seconds/);
+    expect(finalAdvice(err)).toBeUndefined();
     const outcome = outcomeFromError(err);
     expect(outcome.billable).toBe(false);
     expect(outcome.failure_class).toBe("provider_unavailable");

@@ -35,12 +35,14 @@ export class UpstreamUnavailableError extends Error {
    */
   readonly retryable: boolean;
   /**
-   * Whether the same call can work if the caller sends it again later. The same
-   * as `retryable`, unless the tool sets it: a slow register or a full queue is
-   * not worth a second try inside this call, but the caller may come back.
-   * This is what the answer's `retryable` says (lib/failure-advice.ts).
+   * True only when it is known that the same call fails again for now: our key
+   * is refused, our allowance is used up, the caller's page does not exist.
+   * Only this makes the caller's answer say `retryable: false`
+   * (lib/failure-advice.ts), which stops automatic retries. When in doubt,
+   * leave it out. `retryable: false` alone only rules out a second try inside
+   * this call. With `targetFault` the caller is told to check the input.
    */
-  readonly laterMayWork: boolean;
+  readonly final: boolean;
   /**
    * True when the failing site is the caller's own target (a URL the caller
    * chose), not a source Strale depends on. Still unbilled and still
@@ -65,14 +67,14 @@ export class UpstreamUnavailableError extends Error {
   constructor(
     upstream: string,
     detail: string,
-    options: { code?: string | null; retryable?: boolean; laterMayWork?: boolean; cause?: unknown; targetFault?: boolean; ownBudget?: boolean } = {},
+    options: { code?: string | null; retryable?: boolean; final?: boolean; cause?: unknown; targetFault?: boolean; ownBudget?: boolean } = {},
   ) {
     super(`Upstream unavailable: ${upstream}: ${detail}`, { cause: options.cause });
     this.name = "UpstreamUnavailableError";
     this.upstream = upstream;
     this.code = options.code ?? null;
-    this.retryable = options.retryable ?? true;
-    this.laterMayWork = options.laterMayWork ?? this.retryable;
+    this.final = options.final ?? false;
+    this.retryable = options.retryable ?? !this.final;
     this.targetFault = options.targetFault ?? false;
     this.ownBudget = options.ownBudget ?? false;
   }
@@ -190,6 +192,8 @@ export function httpUnavailable(upstream: string, status: number): UpstreamUnava
   return new UpstreamUnavailableError(upstream, `HTTP ${status}${transient ? "; retry shortly." : "."}`, {
     code: `HTTP ${status}`,
     retryable: transient,
+    // Our login or credit was refused, or the endpoint is gone for good.
+    final: status === 401 || status === 402 || status === 410,
   });
 }
 
@@ -380,6 +384,7 @@ function targetStatusUnavailable(site: string, status: number): UpstreamUnavaila
       code,
       // Today's callers refuse a 429 first (assertNotBlockStatus); this guards a future caller.
       retryable: status === 429,
+      final: status === 404 || status === 410,
       targetFault: true,
     });
   }
@@ -419,7 +424,7 @@ export function targetUnavailable(site: string, failure: number | unknown): Erro
   if (err.code === "ENOTFOUND") {
     return new UpstreamUnavailableError(site, "URL did not answer (ENOTFOUND): its host name does not resolve.", {
       code: err.code,
-      retryable: false,
+      final: true,
       cause: failure,
       targetFault: true,
     });

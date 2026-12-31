@@ -131,7 +131,7 @@ export async function reserveMonthlyVendorCall(
     throw new UpstreamUnavailableError(
       cap.upstream,
       `Strale's monthly budget for this lookup (${cap.maxCallsPerMonth} calls a month) is used up, so the call was not sent and you were not charged. It resets on ${resumes} (UTC).`,
-      { code: "monthly_budget_spent", retryable: false, ownBudget: true },
+      { code: "monthly_budget_spent", final: true, ownBudget: true },
     );
   }
 

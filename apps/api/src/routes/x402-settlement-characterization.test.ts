@@ -284,10 +284,10 @@ it("a bundle that breaks, not one of its steps, is one line and still answers 50
   expect(failedLines()).toEqual([{ rail: "x402_solution", slug: "test-solution", category: "timeout", http_status: 500, duration_ms: expect.any(Number), charged: false }]);
 });
 
-it.each([["do", false], ["do", true], ["capability", false], ["capability", true]] as const)("%s: the answer says whether a new attempt can work (laterMayWork %s)", async (route, laterMayWork) => {
-  state.executor.mockRejectedValue(new UpstreamUnavailableError("the register", "HTTP 503", { retryable: false, laterMayWork }));
+it.each([["do", false], ["do", true], ["capability", false], ["capability", true]] as const)("%s: the answer says whether a new attempt can work (final %s)", async (route, final) => {
+  state.executor.mockRejectedValue(new UpstreamUnavailableError("the register", "HTTP 503", { retryable: false, final }));
   const body = await (await request(route)).json();
-  expect(body.details).toMatchObject({ retryable: laterMayWork, next_step: expect.any(String) });
+  expect(body.details).toMatchObject({ retryable: !final, next_step: expect.any(String) });
 });
 
 it("a call that fails after its payment settled is logged as charged", async () => {

@@ -38,6 +38,7 @@ import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { isUserInputError } from "../lib/circuit-breaker.js";
 import { PAGE_SPEED_TIMEOUT_ADVICE, x402CallBudgetMs } from "../lib/do/timeout.js";
 import { outcomeFromError, shouldCountAgainstCapability } from "../lib/execution-outcome.js";
+import { finalAdvice } from "../lib/failure-advice.js";
 import { classifyTransactionFailure, countsAgainstCapability } from "../lib/transaction-failure-taxonomy.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
@@ -235,6 +236,7 @@ describe("the time it may take", () => {
       measureMock.mockResolvedValue(cut);
       const err = await failure();
       expect(err.message).toMatch(/still loading or busy after 10 seconds/);
+      expect(finalAdvice(err)).toBeUndefined();
       expect(isUserInputError(err.message), "one slow site would suspend the tool for everyone").toBe(true);
       expect(err.message, "it blamed the caller's input").not.toContain("'url'");
       expect(outcomeFromError(err)).toMatchObject({ billable: false });

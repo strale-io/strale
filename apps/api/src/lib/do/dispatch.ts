@@ -7,7 +7,7 @@ import { freeCalls, freeCallsBeforeStart, type FreeCallsBeforeStart, reclaimInte
 import { keyCapError } from "../api-keys.js";
 import { getShareableUrl } from "../audit-token.js";
 import { noteUnknownCost, setCostDeadline } from "../call-cost.js";
-import { failureAdvice, isFinalFailure } from "../failure-advice.js";
+import { failureAdvice, finalAdvice } from "../failure-advice.js";
 import { callerKeyForRequest, runAsCaller } from "../caller-scope.js";
 import { clientIpOrNull } from "../client-ip.js";
 import { recordServedAnswer } from "../answer-health.js";
@@ -586,7 +586,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
 
       const failAudit = buildFailureAudit({
         transactionId: txnRecord.id, startTime, capability, executionInput,
-        errorMessage, executionMode: "sync", finalFailure: isFinalFailure(err),
+        errorMessage, executionMode: "sync", finalAdvice: finalAdvice(err),
         requestContext: c.get("requestContext"),
       });
       const failProvenance = buildFailureProvenance(
@@ -822,7 +822,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
 
     const failAudit = buildFailureAudit({
       transactionId: txnRecord.id, startTime, capability, executionInput,
-      errorMessage, executionMode: "sync", finalFailure: isFinalFailure(err),
+      errorMessage, executionMode: "sync", finalAdvice: finalAdvice(err),
     });
     const failProvenance = buildFailureProvenance(
       capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error",
@@ -1133,7 +1133,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
         // Mark transaction failed — no charge (wallet not debited)
         const failAudit = buildFailureAudit({
           transactionId: txnRecord.id, startTime, capability, executionInput,
-          errorMessage, executionMode: "sync", finalFailure: isFinalFailure(err),
+          errorMessage, executionMode: "sync", finalAdvice: finalAdvice(err),
         });
         const failProvenance = buildFailureProvenance(
           capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error",
@@ -1790,7 +1790,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
       // Mark transaction failed with audit trail
       const failAudit = buildFailureAudit({
         transactionId, startTime, capability, executionInput,
-        errorMessage, executionMode: "async", finalFailure: isFinalFailure(err),
+        errorMessage, executionMode: "async", finalAdvice: finalAdvice(err),
       });
       const failProvenance = buildFailureProvenance(
         capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error",

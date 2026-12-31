@@ -18,7 +18,7 @@ import { persistCallCost } from "../lib/persist-call-cost.js";
  * Part of DEC-20260405-A fix plan, phase 1.4.
  */
 
-import { failureAdvice } from "../lib/failure-advice.js";
+import { failureAdvice, finalAdvice } from "../lib/failure-advice.js";
 import { logFailedExecution } from "../lib/failed-execution-log.js";
 import { runAsCaller } from "../lib/caller-scope.js";
 import { clearCostDeadline } from "../lib/call-cost.js";
@@ -482,7 +482,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
             error: sanitizeFailureReason(errorMessage),
             latencyMs,
             completedAt: new Date(),
-            auditTrail: buildInlineAudit(slug, [], 0, 0, latencyMs, true, c),
+            auditTrail: { ...buildInlineAudit(slug, [], 0, 0, latencyMs, true, c), ...finalAdvice(err) },
             // CCO P0 #6: flip 'deferred' → 'pending' atomically with the
             // final write so the retry worker hashes the final state.
             complianceHashState: "pending",
@@ -590,10 +590,13 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     const txStatus = allFailed ? "failed" : "completed";
     const chargedPrice = refundRequired ? 0 : sol.priceCents;
 
+    // A gate that answered did its job. Only one that failed itself is a failure.
+    const stoppedByGate = outcome.failure_class === "gate_tripped" && gated?.failed === undefined;
+
     if (refundRequired) {
       // As on the x402 rail: the first failed step says why, the bundle's own message only that none answered.
       const firstFailure = execResult.failures[0]?.details.error;
-      logFailedExecution({
+      if (!stoppedByGate) logFailedExecution({
         rail: "solution_execute", slug: sol.slug, failedSteps: execResult.failures.map((f) => f.capability_slug),
         reason: typeof firstFailure === "string" ? firstFailure : outcome.error_message,
         httpStatus: viaDo && allFailed ? 500 : 200, durationMs: latencyMs, charged: false,
@@ -724,6 +727,10 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
         },
         "solutions-tx-update-failed",
       );
+      // A run that gave nothing already has its line.
+      if (!refundRequired || stoppedByGate) {
+        logFailedExecution({ rail: "solution_execute", slug: sol.slug, reason: e instanceof Error ? e.message : String(e), httpStatus: 500, durationMs: latencyMs, charged: false });
+      }
 
       // Anything on the refundRequired path already refunded above. Guarding
       // on `allFailed` alone was correct until gates existed: a gated run has

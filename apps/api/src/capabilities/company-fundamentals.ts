@@ -224,7 +224,7 @@ registerCapability("company-fundamentals", async (input: CapabilityInput) => {
               throw new UpstreamUnavailableError(
                 SEC_CONCEPTS,
                 "the SEC is blocking or rate-limiting requests; retry in about ten minutes.",
-                { code: "HTTP 403", retryable: false, laterMayWork: true },
+                { code: "HTTP 403", retryable: false },
               );
             }
             throw httpUnavailable(SEC_CONCEPTS, res.status);
