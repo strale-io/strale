@@ -18,6 +18,18 @@ export const NO_COMPANY_NAME =
   "The company register gave us no company name, and the sanctions check needs one, so the other checks were not run. " +
   "If you know the name, run sanctions-check with it. You were not charged.";
 
+/** The same stop when the buyer sent no company number either, so the register was not asked. */
+export const NO_TYPED_NAME =
+  "`company_name` is blank or holds a number, so there was no company name to check and nothing was run. " +
+  "Send the company's name there; a company number goes in `company_number`. You were not charged.";
+
+/**
+ * A number with no name around it: up to three letters before it and one behind
+ * ("SC123456", "CRN: 01234567", "IP12345R"). "1234567 Ontario Inc." and
+ * "01234567 Limited" are names of companies.
+ */
+const isBareNumber = (text: string) => text.length <= 40 && /^[^\p{L}\d]*\p{L}{0,3}[^\p{L}]*\d[^\p{L}]*\p{L}?[^\p{L}]*$/u.test(text);
+
 const STEP_FIELD = /^\$steps\[(\d+)\]\.(\w+)/;
 const isBlank = (v: unknown) =>
   v === null || v === undefined || (Array.isArray(v) && v.length === 0) || (typeof v === "string" && v.trim() === "");
@@ -64,7 +76,12 @@ export function registerGap(check: {
  * charged (`executeSolution`). Null for a register step that did not answer, and
  * when the check still has a name: the one the caller sent, which it asks for or
  * falls back on. A register number sent there is no name: screened as one, it
- * finds nothing, and that reads as clean.
+ * finds nothing, and that reads as clean. Nor is a number sent as JSON, whatever
+ * its length: it has lost the zeros that a register number may open with.
+ *
+ * The same holds in a bundle that runs without a company number, when none was
+ * sent. The register was then not asked, and the company can be from any country,
+ * so there only a number without a name around it counts.
  *
  * Not for people or a VAT number that the register left out: that run goes on,
  * and `registerGap` lists the check.
@@ -76,19 +93,23 @@ export function missingNameGate(run: {
   settled: number[];
   /** What a step answered; null when it failed or did not run. */
   answerOf: (step: number) => Record<string, unknown> | null;
+  /** The step was skipped because the caller sent nothing for it. */
+  notAsked: (step: number) => boolean;
   /** The value that an input of a later step would get now. */
   valueOf: (ref: string) => unknown;
 }): { capabilitySlug: string; field: string; observed: unknown; reason: string } | null {
   for (const index of run.settled) {
     const register = run.steps[index]!.capabilitySlug;
     const answer = Object.hasOwn(COMPANY_RECORD_FIELD, register) ? run.answerOf(index) : null;
-    if (!answer || !isBlank(answer.company_name)) continue;
-    const isMissing = (name: unknown) => isBlank(name) || isRegisterNumber(register, name);
+    const notAsked = Object.hasOwn(COMPANY_RECORD_FIELD, register) && run.notAsked(index);
+    if (!notAsked && (!answer || !isBlank(answer.company_name))) continue;
+    const isMissing = (name: unknown) =>
+      typeof name !== "string" || isBlank(name) || (isRegisterNumber(register, name) && (!notAsked || isBareNumber(name)));
     const noName = run.steps.some(({ capabilitySlug, inputMap }, i) =>
       capabilitySlug === "sanctions-check" && !run.settled.includes(i) && Object.values(inputMap).some((ref) =>
         (ref === `$steps[${index}].company_name` || ref === "$input.company_name") && isMissing(run.valueOf(ref))));
     if (noName) {
-      return { capabilitySlug: register, field: "company_name", observed: answer.company_name ?? null, reason: NO_COMPANY_NAME };
+      return { capabilitySlug: register, field: "company_name", observed: answer?.company_name ?? null, reason: notAsked ? NO_TYPED_NAME : NO_COMPANY_NAME };
     }
   }
   return null;

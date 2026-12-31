@@ -145,7 +145,7 @@ beforeAll(async () => {
       ran.push(slug);
       if (!isRegister(slug) && ("name" in input || "company_name" in input)) lookedFor.push([slug, input.name ?? input.company_name]);
       const output = isRegister(slug) ? await register(slug, input) : slug === "beneficial-ownership-lookup" ? await owners(input) : checked();
-      return { output, provenance: { source: "test", fetched_at: new Date().toISOString() } };
+      return { output, provenance: { source: "test", fetched_at: new Date().toISOString(), ...(isRegister(slug) && { attribution: "Source: Example Register" }) } };
     });
     await pg.query(
       `INSERT INTO capabilities (slug, name, description, category, input_schema, output_schema, price_cents, is_active, visible,
@@ -529,7 +529,10 @@ describe("a company check with a company record", { timeout: 300_000 }, () => {
       if (!said) continue;
       told.push(b.slug);
       expect(said).toEqual({ typed_name: "Wrong Company Ltd", register_name: named, note: expect.stringContaining(`use "${named}", not "Wrong Company Ltd"`) });
-      // The record itself is still there, and nothing counts as failed.
+      // The record and the notice its source asks for are still there, and nothing counts as failed.
+      const notices = [{ tool: firstStep(b).capabilitySlug, attribution: "Source: Example Register" }];
+      expect(wallet.result).toMatchObject({ provenance: { attributions: notices } });
+      expect(x402.body).toMatchObject({ _meta: { provenance: { attributions: notices } } });
       expect(recordOf(b, wallet.result.steps)).toMatchObject({ company_name: named });
       expect(wallet.result).toMatchObject({ status: "completed" });
       const { rows } = await pg.query<{ output: unknown }>(`SELECT output FROM transactions WHERE solution_slug = $1 AND user_id IS NOT NULL ORDER BY created_at DESC LIMIT 1`, [b.slug]);
@@ -622,7 +625,7 @@ describe("enhanced-due-diligence, where the company number is optional", { timeo
     const notRun = (end: string) => Object.fromEntries(others.map((slug) => [slug, { skipped: true, reason: `Not run — ${why} ${end}` }]));
     expect(wallet).toMatchObject({
       spent: 0,
-      result: { price_cents: 0, steps: notRun("You were not charged."), gated: { reason: `${why} You were not charged.`, charged: false }, details: { retryable: false } },
+      result: { price_cents: 0, steps: notRun("You were not charged."), gated: { reason: `${why} You were not charged.`, charged: false } },
     });
     expect(x402).toMatchObject({
       http: 502, settled: 0,

@@ -1,6 +1,6 @@
 Intent: two bundles look for the company that the register named, not for the text the buyer typed.
 
-Branch `claude/bundle-register-name-first`, on top of `claude/bundle-missing-name`. Startup block 0214, ledger M152. No price change. No customer text changed.
+Branch `claude/bundle-register-name-first`, on top of `claude/bundle-missing-name`. Startup block 0214, ledger M152. No price change. Three new customer sentences: the note on a name that differs, the stop on a missing name when no number was sent, and one line in the API description.
 
 ## The fault
 
@@ -15,7 +15,19 @@ Branch `claude/bundle-register-name-first`, on top of `claude/bundle-missing-nam
 
 - The input is `$steps[0].company_name`, as in the country bundles. `resolveInputRef` falls back on the typed `company_name` when the register step did not run or gave no name (null, missing or blank).
 - A register without a name: `missingNameGate` decides as before. A typed number stops the run, uncharged; a typed name is used.
-- `enhanced-due-diligence` without `company_number`: the register is not asked, and the three checks use the typed name, as before.
+- `enhanced-due-diligence` without `company_number`: the register is not asked, and the three checks use the typed name, as before. New: a blank name, or a number for a name, stops the run uncharged (`NO_TYPED_NAME`). Before, it was screened and charged.
+- A `company_name` sent as a JSON number is no name, in every bundle that falls back on the typed one: it has lost the zeros a register number may open with.
+- When the register's name is not the typed one, the register step's result carries `company_name_mismatch`: `typed_name`, `register_name` and a `note`. It is no stop, no error and no price change (`typed-name-note.ts`).
+
+## What counts as the same name
+
+`sameName` in `legal-forms.ts`, the helper that the register tools use on their search results. Case, spacing, accents, punctuation and "&" for "and" do not count, nor does a legal form that is left out or written out: "Tesco" is "TESCO PLC". Another legal form ("Tesco Ltd"), "Group" or "Holding", a former name and a trade name give the note.
+
+The note is for bundles where the register was asked with the number only and every later check uses its name, so for these two. In the 24 country bundles that ask the register with the typed text, that text is a search and the register's tool compares the names itself.
+
+## Not covered
+
+- Without a number the company can be from any country. Only what the UK reader takes for a number stops, and only with at most three letters before it and one after, so that "1234567 Ontario Inc." goes on. "HRB 12345" or "Company 01234567" still runs as a name.
 - The answer shows the name that was used: `query` in the sanctions and adverse media results, `company_name` in the owners result.
 
 ## What the buyer sees change
@@ -30,7 +42,7 @@ No other bundle has a company register step followed by a check on the typed nam
 
 ## Block 0214
 
-Four step inputs, each written only while it is exactly the old one and the bundle still starts with its register. It sets `solutions.updated_at` for a bundle with a changed step (`solution_steps` has no such column). Once only. It runs after block 0199, whose owners input is the old one here. After the deploy the boot log must say `0214_bundleRegisterNameFirst: changed: …` with all four; a step it "left alone" is named and needs a look.
+Four step inputs, each written only while it is exactly the old one and the bundle still starts with its register. The same statement sets `solutions.updated_at` of the bundle (`solution_steps` has no such column), so a start that breaks off cannot leave one without the other. The block was edited in place, and its ledger row written again, because it is only on this branch and has never run. Once only. It runs after block 0199, whose owners input is the old one here. After the deploy the boot log must say `0214_bundleRegisterNameFirst: changed: …` with all four; a step it "left alone" is named and needs a look.
 
 ## Tests corrected
 
@@ -40,4 +52,10 @@ The test of block 0199 passed when only its first update lacked `updated_at`, be
 
 ## Evidence
 
-`archive/receipts/2026-12-31-test-run-register-name-first-*.json`: `before` is the new test on the old steps (two of 39 fail, naming the four checks), the others are this branch. Planted faults, one at a time: no `updated_at` in each of the five updates of block 0199 and in block 0214, each guard of block 0214 left out, and each of the four inputs set back. All were caught, one of them only after a test was added (the guard on the bundle's name).
+`archive/receipts/2026-12-31-test-run-register-name-first-*.json`. Each names the commit it ran on.
+
+- `record-before`: the first test on the old steps, before this branch had a commit, so it names the commit below it (two of 39 fail, naming the four checks).
+- `round2-*-before`: the tests of commit 2e8189cb, which adds only tests: five in the bundle test and one in the block's test fail, one per fault below.
+- `record`, `block-0214`, `block-0199`, `after-boot`: the finished code.
+
+Planted faults, one at a time: no `updated_at` in each of the five updates of block 0199 and in block 0214, each guard of block 0214 left out, each of the four inputs set back, and each condition of the note and of the two stops left out. All are caught. Two needed a test first: the guard on the bundle's name, and the source notice of a register result that carries the note.

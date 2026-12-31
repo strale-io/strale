@@ -2,34 +2,34 @@
   "kind": "test-run",
   "produced_by": {
     "script": "scripts/write-receipt.mjs",
-    "commit": "490cdb770b35a2de9665c75dd4e139254585e16f"
+    "commit": "2e8189cb89e0d440b8470808be436adffce93293"
   },
-  "at": "2026-12-31T05:51:42.171Z",
+  "at": "2026-12-31T07:33:18.366Z",
   "inputs": {
-    "source": "/tmp/claude-0/s/601194999211/scratchpad/b1.json"
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/n-0214-before.json"
   },
   "summary": {
     "numTotalTestSuites": 2,
-    "numPassedTestSuites": 2,
-    "numFailedTestSuites": 0,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
     "numPendingTestSuites": 0,
-    "numTotalTests": 11,
+    "numTotalTests": 12,
     "numPassedTests": 11,
-    "numFailedTests": 0,
+    "numFailedTests": 1,
     "numPendingTests": 0,
     "numTodoTests": 0,
-    "startTime": 1798696106023,
-    "success": true
+    "startTime": 1798702361225,
+    "success": false
   },
-  "topic": "register-name-first-block-0214",
+  "topic": "register-name-first-round2-block-0214-before",
   "raw": {
     "numTotalTestSuites": 2,
-    "numPassedTestSuites": 2,
-    "numFailedTestSuites": 0,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
     "numPendingTestSuites": 0,
-    "numTotalTests": 11,
+    "numTotalTests": 12,
     "numPassedTests": 11,
-    "numFailedTests": 0,
+    "numFailedTests": 1,
     "numPendingTests": 0,
     "numTodoTests": 0,
     "snapshot": {
@@ -48,8 +48,8 @@
       "updated": 0,
       "didUpdate": false
     },
-    "startTime": 1798696106023,
-    "success": true,
+    "startTime": 1798702361225,
+    "success": false,
     "testResults": [
       {
         "assertionResults": [
@@ -60,7 +60,7 @@
             "fullName": "block 0214 against the real schema turns the four inputs into what the definitions hold, and writes nothing else but updated_at",
             "status": "passed",
             "title": "turns the four inputs into what the definitions hold, and writes nothing else but updated_at",
-            "duration": 4252.513448,
+            "duration": 3817.923696,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -72,7 +72,7 @@
             "fullName": "block 0214 against the real schema leaves 'enhanced-due-diligence' 'beneficial-ownership-lookup' alone when its input is not exactly the old one, and names it",
             "status": "passed",
             "title": "leaves 'enhanced-due-diligence' 'beneficial-ownership-lookup' alone when its input is not exactly the old one, and names it",
-            "duration": 543.8128980000001,
+            "duration": 468.503154,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -84,7 +84,7 @@
             "fullName": "block 0214 against the real schema leaves 'enhanced-due-diligence' 'sanctions-check' alone when its input is not exactly the old one, and names it",
             "status": "passed",
             "title": "leaves 'enhanced-due-diligence' 'sanctions-check' alone when its input is not exactly the old one, and names it",
-            "duration": 525.2852280000006,
+            "duration": 493.2014049999998,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -96,7 +96,7 @@
             "fullName": "block 0214 against the real schema leaves 'enhanced-due-diligence' 'adverse-media-check' alone when its input is not exactly the old one, and names it",
             "status": "passed",
             "title": "leaves 'enhanced-due-diligence' 'adverse-media-check' alone when its input is not exactly the old one, and names it",
-            "duration": 488.3701400000009,
+            "duration": 454.2314580000002,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -108,7 +108,7 @@
             "fullName": "block 0214 against the real schema leaves 'vendor-onboard' 'sanctions-check' alone when its input is not exactly the old one, and names it",
             "status": "passed",
             "title": "leaves 'vendor-onboard' 'sanctions-check' alone when its input is not exactly the old one, and names it",
-            "duration": 473.36498799999936,
+            "duration": 508.374471000001,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -120,8 +120,22 @@
             "fullName": "block 0214 against the real schema sets updated_at with each step it changes, also when that is the only one, and not without a change",
             "status": "passed",
             "title": "sets updated_at with each step it changes, also when that is the only one, and not without a change",
-            "duration": 551.2496879999999,
+            "duration": 510.83375200000046,
             "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0214 against the real schema"
+            ],
+            "fullName": "block 0214 against the real schema never leaves a changed step in a bundle without the time, wherever a start breaks off, and the next start does the rest",
+            "status": "failed",
+            "title": "never leaves a changed step in a bundle without the time, wherever a start breaks off, and the next start does the rest",
+            "duration": 2100.302785,
+            "failureMessages": [
+              "AssertionError: statement 3: expected [] to deeply equal [ 'enhanced-due-diligence' ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/startup-migration-0214.pglite.test.ts:125:56\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
             "meta": {},
             "tags": []
           },
@@ -132,7 +146,7 @@
             "fullName": "block 0214 against the real schema leaves a bundle that no longer starts with its register, and one that is gone",
             "status": "passed",
             "title": "leaves a bundle that no longer starts with its register, and one that is gone",
-            "duration": 516.5551930000001,
+            "duration": 494.2700859999986,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -144,7 +158,7 @@
             "fullName": "block 0214 against the real schema leaves a bundle that is not named, also when it has the steps of enhanced-due-diligence",
             "status": "passed",
             "title": "leaves a bundle that is not named, also when it has the steps of enhanced-due-diligence",
-            "duration": 686.4655180000009,
+            "duration": 427.33442300000024,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -156,7 +170,7 @@
             "fullName": "block 0214 against the real schema leaves a bundle that is not named, also when it has the steps of vendor-onboard",
             "status": "passed",
             "title": "leaves a bundle that is not named, also when it has the steps of vendor-onboard",
-            "duration": 627.0368889999991,
+            "duration": 439.99779299999864,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -168,7 +182,7 @@
             "fullName": "block 0214 against the real schema runs once: an input set back later stays",
             "status": "passed",
             "title": "runs once: an input set back later stays",
-            "duration": 761.5704259999984,
+            "duration": 411.4469330000011,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -180,15 +194,15 @@
             "fullName": "block 0214 against the real schema comes after block 0199, whose owners input is the old one here",
             "status": "passed",
             "title": "comes after block 0199, whose owners input is the old one here",
-            "duration": 0.47652500000003783,
+            "duration": 0.48149499999999534,
             "failureMessages": [],
             "meta": {},
             "tags": []
           }
         ],
-        "startTime": 1798696112123,
-        "endTime": 1798696121558.4766,
-        "status": "passed",
+        "startTime": 1798702366039,
+        "endTime": 1798702376180.4814,
+        "status": "failed",
         "message": "",
         "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/startup-migration-0214.pglite.test.ts"
       }

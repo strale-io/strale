@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { typedNameNote } from "./typed-name-note.js";
 
 describe("typedNameNote", () => {
+  type Step = Parameters<typeof typedNameNote>[0]["steps"][number];
   const REGISTER = { capabilitySlug: "uk-company-data", inputMap: { company_number: "$input.company_number" } };
   const SANCTIONS = { capabilitySlug: "sanctions-check", inputMap: { name: "$steps[0].company_name" } };
-  const note = (typed: unknown, registered: unknown = "TESCO PLC", steps = [REGISTER, SANCTIONS]) =>
+  const note = (typed: unknown, registered: unknown = "TESCO PLC", steps: Step[] = [REGISTER, SANCTIONS]) =>
     typedNameNote({ steps, step: 0, answer: { company_name: registered }, typed });
 
   it("names both names and says which one the checks use", () => {
@@ -38,13 +39,13 @@ describe("typedNameNote", () => {
     expect(note("Example AB", registered)).toBeNull();
   });
 
-  it("cuts a very long text short, and does not compare it", () => {
+  it("cuts a very long text short", () => {
     const { typed_name } = note(`TESCO ${"x".repeat(500_000)}`)!;
     expect(typed_name).toHaveLength(301);
     expect(typed_name.endsWith("…")).toBe(true);
   });
 
-  it.each([
+  it.each<[string, Step[]]>([
     ["the register was asked with the typed name itself", [{ ...REGISTER, inputMap: { company_name: "$input.company_name" } }, SANCTIONS]],
     ["a check still looks for the typed name", [REGISTER, SANCTIONS, { capabilitySlug: "adverse-media-check", inputMap: { name: "$input.company_name" } }]],
     ["no check looks for the register's name", [REGISTER, { ...SANCTIONS, inputMap: { name: "$steps[1].company_name" } }]],

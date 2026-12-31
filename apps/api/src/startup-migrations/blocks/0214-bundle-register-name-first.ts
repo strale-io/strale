@@ -12,9 +12,9 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * name when that step did not run or gave no name (resolveInputRef in
  * lib/solution-executor.ts), so a run without a number is as before.
  *
- * What it writes: solution_steps.input_map of the four steps below, and
- * solutions.updated_at of a bundle with a changed step (solution_steps has no
- * such column). New databases get the same input from db/solution-catalogue.ts;
+ * What it writes: solution_steps.input_map of the four steps below, and, in the
+ * same statement, solutions.updated_at of the bundle (solution_steps has no such
+ * column). New databases get the same input from db/solution-catalogue.ts;
  * the values are frozen here so a later edit there does not change what this
  * block wrote.
  *
@@ -88,7 +88,7 @@ export async function runMigration0214_bundleRegisterNameFirst(tx: MigrationExec
   for (const { slug, register, capability, from, to } of STEP_INPUTS_0214) {
     const label = `${slug} ${capability}`;
     // ::text first, so no driver encodes the JSON a second time.
-    const written = rowsOf(await tx.execute(sql`
+    const changeStep = sql`
       UPDATE solution_steps AS st
          SET input_map = ${JSON.stringify(to)}::text::jsonb
         FROM solutions AS s
@@ -100,9 +100,14 @@ export async function runMigration0214_bundleRegisterNameFirst(tx: MigrationExec
            SELECT opening.capability_slug FROM solution_steps AS opening
             WHERE opening.solution_id = s.id ORDER BY opening.step_order LIMIT 1
          )
-      RETURNING s.slug`));
+      RETURNING st.solution_id`;
+    // One statement, so that a start that breaks off never leaves a changed step
+    // in a bundle without the time: the next start finds the step already changed.
+    const written = rowsOf(await tx.execute(sql`
+      WITH changed AS (${changeStep})
+      UPDATE solutions SET updated_at = now() WHERE id IN (SELECT solution_id FROM changed)
+      RETURNING slug`));
     if (written.length > 0) {
-      await tx.execute(sql`UPDATE solutions SET updated_at = now() WHERE slug = ${slug}`);
       changed.push(label);
       continue;
     }
