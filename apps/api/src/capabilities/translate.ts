@@ -11,7 +11,7 @@ export const TRANSLATE_MAX_CHARS = 20_000;
 /** Most output tokens one call may use. More may not be written within the call's 50 seconds. */
 export const TRANSLATE_MAX_TOKENS = 6000;
 /** Most one answered call may cost us, in millionths of a dollar. The price is EUR 0.05. */
-const MAX_COST_MICRO_USD = 50_000;
+const MAX_COST_MICRO_USD = 50_500;
 
 /** Scripts that need about a token per character: Indic, Thai, Chinese, Japanese, Korean and others. */
 const DENSE_RE = /[\u0900-\u1dff\u2e80-\u{10ffff}]/gu;

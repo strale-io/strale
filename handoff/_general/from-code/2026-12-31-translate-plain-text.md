@@ -16,4 +16,5 @@ Intent: `translate` should return the translation whatever the text contains, an
 
 ## Next
 
+- "Translation failed." is an unclassified failure: it counts against neither the circuit breaker nor the quality floor.
 - Other tools make the model write long free text inside a JSON string (`readme-generate`, `code-convert`, `prompt-compress`, `pii-redact`, `email-draft`). Same weakness, not changed here.

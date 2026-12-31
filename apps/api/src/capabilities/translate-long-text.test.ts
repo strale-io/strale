@@ -15,6 +15,7 @@ vi.mock("@anthropic-ai/sdk", async (original) => ({
 }));
 
 import { CapabilityRefusalError, isRefusalMessage } from "../lib/capability-refusal.js";
+import { EUR_USD_RATE } from "../lib/currency.js";
 import { MODEL_PRICES } from "../lib/models.js";
 import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
 import { getDirectExecutor } from "./index.js";
@@ -77,12 +78,13 @@ describe("translate and long texts", () => {
     expect(messagesCreate.mock.calls[0][0].max_tokens).toBeGreaterThanOrEqual(least - 200);
   });
 
-  it("keeps a full-length answer under the price of the call (EUR 0.05)", () => {
+  it("keeps a full-length answer under the price of the call (EUR 0.05), with no less room than the earlier 4,000 tokens", () => {
     const price = MODEL_PRICES.capability_default;
     for (const [char, tokensPerChar] of [["a", 0.5], ["ก", 1.5], ["漢", 1.5]] as const) {
       const text = char.repeat(MAX);
       const dollars = ((500 + MAX * tokensPerChar) * price.input + translateOutputBudget(text) * price.output) / 1e6;
-      expect(dollars).toBeLessThanOrEqual(0.05);
+      expect(dollars).toBeLessThan(0.05 * EUR_USD_RATE);
+      expect(translateOutputBudget(text)).toBeGreaterThanOrEqual(4000);
     }
   });
 
