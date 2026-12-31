@@ -66,6 +66,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "us-bank-check": "FDIC BankFind",
   "us-carrier-check": "FMCSA open data (data.transportation.gov)",
   "us-company-data": "SEC EDGAR",
+  "us-drug-label-lookup": "openFDA",
   "us-medical-device-check": "openFDA",
   "company-fundamentals": "SEC EDGAR",
   "sec-edgar-filings": "SEC EDGAR",
