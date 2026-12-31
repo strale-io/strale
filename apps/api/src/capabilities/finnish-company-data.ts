@@ -150,14 +150,14 @@ async function fetchCompany(businessId: string): Promise<Record<string, unknown>
     throw new Error(`Finnish company with business ID ${businessId} not found.`);
   }
   const company = companies[0];
-  const registeredId = registerIdentifier(company?.businessId?.value, "The Finnish business register (PRH)");
 
   // Get the latest name (type "1" = trade name, no endDate = current)
-  const names = company.names || [];
+  const names = company?.names || [];
   const currentName =
     names.find((n: any) => n.type === "1" && !n.endDate) ||
     names.find((n: any) => !n.endDate) ||
     names[0];
+  const registeredId = registerIdentifier(company?.businessId?.value, "The Finnish business register (PRH)", currentName?.name);
 
   // Get address (type 1 = visiting address)
   const addresses = company.addresses || [];
@@ -213,7 +213,7 @@ async function fetchCompany(businessId: string): Promise<Record<string, unknown>
     registration_date: company.registrationDate || company.businessId?.registrationDate || null,
     website: company.website?.url || null,
     status,
-    vat_number: deriveVatFI(registeredId),
+    vat_number: registeredId ? deriveVatFI(registeredId) : null,
   };
 }
 

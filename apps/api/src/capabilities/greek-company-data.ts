@@ -198,7 +198,7 @@ function mapToOutput(company: GemiCompany): Record<string, unknown> {
   const activity = pickPrimaryActivity(company.activities);
   return {
     company_name: pickCompanyName(company),
-    org_number: registerIdentifier(company.arGemi, "The Greek business register (GEMI)"),
+    org_number: registerIdentifier(company.arGemi, "The Greek business register (GEMI)", pickCompanyName(company)),
     vat_number: company.afm ? `EL${company.afm}` : null,
     afm: company.afm ?? null,
     business_type: company.legalType?.descr ?? null,

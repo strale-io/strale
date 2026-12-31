@@ -224,7 +224,7 @@ registerCapability("lithuanian-company-data", async (input: CapabilityInput) => 
 
   const output = {
     company_name: clean(record.ja_pavadinimas),
-    company_code: registerIdentifier(record.ja_kodas, "The Lithuanian register of legal entities"),
+    company_code: registerIdentifier(record.ja_kodas, "The Lithuanian register of legal entities", record.ja_pavadinimas),
     legal_form: forma?.pavadinimas ?? null,
     legal_form_en: forma?.name ?? null,
     legal_form_type: forma?.tipas ?? null,

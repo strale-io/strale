@@ -80,7 +80,7 @@ export const COMPANY_RECORD_FIELD: Readonly<Record<string, string>> = {
 };
 
 export const NO_COMPANY_RECORD =
-  "The company register gave us no company record, so the other checks were not run. You were not charged.";
+  "The company register gave us no complete company record, so the other checks were not run. You were not charged.";
 
 /** The gate for a bundle's register step. Throws on a register the map does not know. */
 export function companyRecordGate(registerSlug: string): { field: string; equals: null; reason: string } {

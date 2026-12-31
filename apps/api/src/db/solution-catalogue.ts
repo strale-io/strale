@@ -102,7 +102,7 @@ export const BUNDLES_WITHOUT_RECORD_GATE: ReadonlyMap<string, string> = new Map(
 const recordGate = (field: string) => ({
   field,
   equals: null,
-  reason: "The company register gave us no company record, so the other checks were not run. You were not charged.",
+  reason: "The company register gave us no complete company record, so the other checks were not run. You were not charged.",
 });
 
 /**
@@ -1675,7 +1675,7 @@ export const SOLUTIONS: SolutionDef[] = [
         gateCondition: {
           ...recordGate("company_number"),
           reason:
-            "This check looks up company numbers in the UK company register only. It gave us no company record, so the other checks were not run. You were not charged.",
+            "This check looks up company numbers in the UK company register only. It gave us no complete company record, so the other checks were not run. You were not charged.",
           without_input:
             "No `company_number` was sent, so the company record was not looked up in the UK company register. The other checks used the company name you sent.",
         },

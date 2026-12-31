@@ -333,7 +333,7 @@ registerCapability("slovak-company-data", async (input: CapabilityInput) => {
   const { entry, branch } = await findEntry(ico, String(input.registration_number ?? "").trim());
   const id = entry.id;
   const entity = await fetchEntity(id);
-  registerIdentifier(entity?.id, "The Slovak register of legal persons (RPO)");
+  registerIdentifier(entity?.id, "The Slovak register of legal persons (RPO)", pickCurrent(entity?.fullNames)?.value);
 
   // The entity answer leaves out the last name and address of an ended entry;
   // the search answer has them, with their end dates.

@@ -155,7 +155,7 @@ async function fetchCompany(companyNumber: string): Promise<Record<string, unkno
 
   return {
     company_name: c.company_name || null,
-    company_number: registerIdentifier(c.company_number, "Companies House"),
+    company_number: registerIdentifier(c.company_number, "Companies House", c.company_name),
     business_type: c.type || null,
     jurisdiction: c.jurisdiction || null,
     address,

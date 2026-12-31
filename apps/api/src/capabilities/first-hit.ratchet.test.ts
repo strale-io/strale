@@ -21,7 +21,6 @@ const ONE_HIT =
 const ALLOWED: Record<string, { count: number; why: string }> = {
   "entity-resolve.ts": { count: 1, why: "ISINs of a known LEI; only the total is read" },
   "finnish-company-data.ts": { count: 1, why: "by Business ID" },
-  "greek-company-data.ts": { count: 1, why: "by tax number (AFM)" },
   "irish-company-data.ts": { count: 1, why: "exact filter on the CRO number" },
   "latvian-company-data.ts": { count: 1, why: "exact filter on the registration code" },
   "singapore-company-data.ts": { count: 1, why: "exact filter on the UEN, and the record is checked against it" },

@@ -1531,7 +1531,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
           ...(result.failures.length ? { errors: stepFailureEntries(result.failures) } : {}),
         },
         error: result.gated && outcome.failure_class === "gate_tripped"
-          ? `Solution could not run: ${result.gated.reason.replace(/ You were not charged\.$/, "")} No payment was taken.`
+          ? `Solution could not run: ${result.gated.reason} No payment was taken.`.replace(" You were not charged. No payment was taken.", " No payment was taken.")
           : outcome.steps_succeeded > 0
             ? `Solution could not run: ${outcome.error_message}. No payment was taken.`
             : "Solution failed — no steps produced output. No payment was taken.",

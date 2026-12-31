@@ -273,7 +273,7 @@ async function searchCompany(query: string, isRegCode: boolean): Promise<Record<
 
   return {
     company_name: c.name || null,
-    registry_code: registerIdentifier(c.reg_code, "The Estonian Business Register"),
+    registry_code: registerIdentifier(c.reg_code, "The Estonian Business Register", c.name),
     business_type: legalForms[c.legal_form] || c.legal_form || null,
     address: c.legal_address || null,
     zip_code: c.zip_code || null,

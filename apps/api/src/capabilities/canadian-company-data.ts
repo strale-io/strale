@@ -122,11 +122,11 @@ async function fetchCorporationJson(registryNumber: string): Promise<Record<stri
     throw new Error("Corporations Canada API returned an unexpected response shape.");
   }
   const c = first as CorpApiRecord;
-  const corporationId = registerIdentifier(c.corporationId, "Corporations Canada");
 
   const currentName = (c.corporationNames ?? [])
     .map((n) => n.CorporationName)
     .find((n) => n?.current);
+  const corporationId = registerIdentifier(c.corporationId, "Corporations Canada", currentName?.name);
   const nameHistory = (c.corporationNames ?? [])
     .map((n) => n.CorporationName)
     .filter((n): n is NonNullable<typeof n> => Boolean(n?.name) && !n?.current)

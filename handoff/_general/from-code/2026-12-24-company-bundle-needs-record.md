@@ -87,3 +87,13 @@ Receipts, all in `archive/receipts/2026-12-24-test-run-company-bundle-needs-reco
 - With PR 1331: `with-1331-before.json` (the three sg definitions without their gate: 4 of 5 fail), `with-1331.json` (5 pass), `with-1331-routes.json` (the repaired bundles on both rails, 37 pass). On 49d3e5e3, 170 related test files and 30 with a database passed; `packages/zapier-strale` was left to CI.
 
 The others are from earlier versions of this branch.
+
+## A record with a name and no number, 31 December
+
+Main's own tests showed that `registerIdentifier` refused too much. An answer that names a company but leaves out its number is now a record: the register tool returns it with null for the number, and never with the number the buyer typed. Only an answer with neither is refused.
+
+- **Bundles** still stop, unbilled, on such a record, because their other checks read the number. The buyer gets the record. The reason now says "gave us no complete company record", which is true for an empty answer and for this one.
+- **Latvia** still refuses it, with its own reason. The insolvency, liquidation, suspension and officer entries are looked up by the number, so a company in insolvency would read as clean.
+- **Reliability levels** of the number fields stay `guaranteed`: no register has been seen to leave one out.
+- **One fixture changed:** the Polish record in `output-field-reliability.test.ts` had neither name nor number in one of its cases. The header of a KRS extract holds the number (`numerKRS`); the fixture now has it too.
+- **`invoice-validate`:** a French VAT number with a letter that is not allowed (FROI123456789) was taken for a possible Mexican tax number and not checked. A Mexican number holds a date after its letters, so that shape now needs a real month and day.

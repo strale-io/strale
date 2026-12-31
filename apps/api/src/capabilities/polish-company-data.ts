@@ -62,7 +62,6 @@ function parseKrsResponse(data: any, krsNumber: string, register: "P" | "S"): Re
   if (!odpis) throw new Error(`No data returned for KRS ${krsNumber}.`);
 
   const header = odpis.naglowekP ?? odpis.naglowekS;
-  const registerNumber = registerIdentifier(header?.numerKRS, "The Polish court register (KRS)");
 
   // Navigate the deeply nested KRS JSON structure
   const dane = odpis?.dane || {};
@@ -152,6 +151,7 @@ function parseKrsResponse(data: any, krsNumber: string, register: "P" | "S"): Re
     const current = idsRaw.find((i: any) => !i.nrWpisuWykr) || idsRaw[idsRaw.length - 1];
     nip = current?.identyfikatory?.nip || null;
   }
+  const registerNumber = registerIdentifier(header?.numerKRS, "The Polish court register (KRS)", nazwa || nip);
 
   return {
     company_name: nazwa || null,

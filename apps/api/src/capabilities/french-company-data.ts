@@ -61,7 +61,7 @@ function shapeCompany(c: any): Record<string, unknown> {
 
   return {
     company_name: c.nom_complet || c.nom_raison_sociale || null,
-    siren: registerIdentifier(c.siren, "The French company register"),
+    siren: registerIdentifier(c.siren, "The French company register", c.nom_complet || c.nom_raison_sociale),
     siret: siege.siret || null,
     business_type: c.nature_juridique || null,
     address: siege.adresse || siege.geo_adresse || null,
@@ -75,7 +75,7 @@ function shapeCompany(c: any): Record<string, unknown> {
     status_note: status === "active"
       ? "Open in the French business register. This does not show insolvency proceedings; use french-insolvency-check for those."
       : null,
-    vat_number: deriveVatFR(c.siren),
+    vat_number: c.siren ? deriveVatFR(c.siren) : null,
     directors,
     directors_truncated: allDirectors.length > DIRECTORS_CAP,
     total_directors: allDirectors.length,

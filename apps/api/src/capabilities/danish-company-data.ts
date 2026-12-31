@@ -72,7 +72,7 @@ async function fetchCompany(
     throw new Error(rawErr || `No Danish company found for query: ${JSON.stringify(query)}.`);
   }
 
-  const cvrNumber = registerIdentifier(data.vat, "The Danish business registry (cvrapi.dk)");
+  const cvrNumber = registerIdentifier(data.vat, "The Danish business registry (cvrapi.dk)", data.name);
 
   const address = [data.address, [data.zipcode, data.city].filter(Boolean).join(" ")]
     .filter(Boolean)
@@ -100,7 +100,7 @@ async function fetchCompany(
     legal_situation_code: situation.code ?? null,
     legal_situation_description: situation.description,
     legal_situation_category: situation.category,
-    vat_number: deriveVatDK(cvrNumber),
+    vat_number: cvrNumber ? deriveVatDK(cvrNumber) : null,
   };
 }
 

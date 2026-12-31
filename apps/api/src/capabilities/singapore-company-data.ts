@@ -303,7 +303,7 @@ registerCapability("singapore-company-data", async (input: CapabilityInput) => {
     entity_name: entityName,
     ...(registeredName && { company_name: registeredName }),
     ...(matchConfidence && { match_confidence: matchConfidence }),
-    uen: registerIdentifier(record.uen, "The Singapore company register (ACRA)"),
+    uen: registerIdentifier(record.uen, "The Singapore company register (ACRA)", entityName),
     entity_type: clean(record.entity_type_desc),
     status: clean(record.uen_status_desc),
     is_active: record.uen_status_desc === "Registered",
