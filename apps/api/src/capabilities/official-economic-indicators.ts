@@ -125,7 +125,7 @@ async function readJson<T>(label: string, url: string): Promise<T> {
     const seconds = Math.ceil((paused - Date.now()) / 1000);
     throw new UpstreamUnavailableError(label, `it asked for a pause; retry in ${seconds} seconds.`, {
       code: "HTTP 429",
-      retryable: false,
+      retryable: false, laterMayWork: true,
       ownBudget: true,
     });
   }

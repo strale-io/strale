@@ -792,7 +792,7 @@ function readList(): Promise<OpenList> {
 function toFailure(err: unknown): Error {
   const e = fetchUnavailable(LABEL, err);
   if (!(e instanceof UpstreamUnavailableError)) return e;
-  return new UpstreamUnavailableError(LABEL, e.message.replace(`Upstream unavailable: ${LABEL}: `, ""), { code: e.code, retryable: false, cause: e });
+  return new UpstreamUnavailableError(LABEL, e.message.replace(`Upstream unavailable: ${LABEL}: `, ""), { code: e.code, retryable: false, laterMayWork: e.laterMayWork, cause: e });
 }
 
 /**
@@ -802,7 +802,7 @@ function toFailure(err: unknown): Error {
  * out of the breaker (lib/execution-outcome.ts).
  */
 function noList(why: string, code: string, waitSeconds: number): Error {
-  const err = failed ?? new UpstreamUnavailableError(LABEL, `${why} Try again in ${waitSeconds} seconds.`, { code, retryable: false, ownBudget: true });
+  const err = failed ?? new UpstreamUnavailableError(LABEL, `${why} Try again in ${waitSeconds} seconds.`, { code, retryable: false, laterMayWork: true, ownBudget: true });
   failed = null;
   return err;
 }

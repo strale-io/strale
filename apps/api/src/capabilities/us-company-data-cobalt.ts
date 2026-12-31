@@ -750,7 +750,7 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
         timedOut
           ? `Cobalt did not answer within ${Math.round(timeoutMs / 1000)} s. You were not charged.`
           : `the connection to Cobalt failed (${cc ?? "network error"}). You were not charged.`,
-        { code: timedOut ? "timeout" : (cc ?? "network"), retryable: false, cause: err },
+        { code: timedOut ? "timeout" : (cc ?? "network"), retryable: false, laterMayWork: true, cause: err },
       );
     }
     let body: Body | null = null;

@@ -18,7 +18,8 @@ import { persistCallCost } from "../lib/persist-call-cost.js";
  * Part of DEC-20260405-A fix plan, phase 1.4.
  */
 
-import { refusalDetails } from "../lib/capability-refusal.js";
+import { failureAdvice } from "../lib/failure-advice.js";
+import { logFailedExecution } from "../lib/failed-execution-log.js";
 import { runAsCaller } from "../lib/caller-scope.js";
 import { clearCostDeadline } from "../lib/call-cost.js";
 import { setCreditsHeaders } from "../lib/do/dispatch.js";
@@ -468,6 +469,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
         { label: "solutions-execute-error", solution_slug: slug, err: err instanceof Error ? { message: err.message, stack: err.stack } : err },
         "solutions-execute-error",
       );
+      logFailedExecution({ rail: "solution_execute", slug: sol.slug, reason: errorMessage, httpStatus: 500, durationMs: latencyMs, charged: false });
 
       // F-B-022: Update transaction to failed. AWAIT so the row reaches a
       // terminal state before we respond — a fire-and-forget UPDATE on a DB
@@ -509,7 +511,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
           transaction_id: transactionId,
           solution_slug: slug,
           error: sanitizeFailureReason(errorMessage),
-          ...refusalDetails(err),
+          ...failureAdvice(err),
           wallet_balance_cents: walletBalanceBefore,
         }),
         500,
@@ -518,6 +520,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
 
     if (!execResult) {
       const latencyMs = Date.now() - startTime;
+      logFailedExecution({ rail: "solution_execute", slug: sol.slug, reason: "Solution has no steps configured", httpStatus: 503, durationMs: latencyMs, charged: false });
 
       // F-B-022: await the UPDATE so the row isn't wedged at 'executing'
       // if the DB briefly flakes. Refund runs regardless.
@@ -588,6 +591,13 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     const chargedPrice = refundRequired ? 0 : sol.priceCents;
 
     if (refundRequired) {
+      // As on the x402 rail: the first failed step says why, the bundle's own message only that none answered.
+      const firstFailure = execResult.failures[0]?.details.error;
+      logFailedExecution({
+        rail: "solution_execute", slug: sol.slug, failedSteps: execResult.failures.map((f) => f.capability_slug),
+        reason: typeof firstFailure === "string" ? firstFailure : outcome.error_message,
+        httpStatus: viaDo && allFailed ? 500 : 200, durationMs: latencyMs, charged: false,
+      });
       await refundWallet(
         db, walletId, sol.priceCents, sol.slug,
         gated

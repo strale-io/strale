@@ -35,9 +35,9 @@ const db = { ...tx, transaction: (run: (t: typeof tx) => unknown) => run(tx) };
 
 let atOnce = 0;
 let most = 0;
-const run = (slug: string, items: number, over: { itemMs?: number; timeBudgetMs?: number; failure?: Error } = {}) =>
+const run = (slug: string, items: number, over: { itemMs?: number; timeBudgetMs?: number; failure?: Error; database?: unknown } = {}) =>
   runBatch({
-    c: { get: () => undefined }, db, user: { id: "u" },
+    c: { get: () => undefined }, db: over.database ?? db, user: { id: "u" },
     capability: { id: "c", slug, name: slug, priceCents: 5, transparencyTag: "algorithmic", capabilityType: "deterministic", dataSource: null },
     executor: async () => {
       most = Math.max(most, ++atOnce);
@@ -88,5 +88,16 @@ it("a failed item is one log line: the tool and a category, without the error te
     expect(item).toMatchObject({ status: "failed", price_cents: 0 });
     const lines = warn.mock.calls.filter(([line]) => (line as { label?: string }).label === "execution-failed");
     expect(lines).toEqual([[{ label: "execution-failed", rail: "do_batch", slug: "vat-validate", category: "timeout", http_status: null, duration_ms: expect.any(Number), charged: false }, "a tool execution failed"]]);
+  } finally { warn.mockRestore(); }
+});
+
+it("a failed item is logged also when the failure cannot be written to the database", async () => {
+  const warn = vi.spyOn(log, "warn");
+  let failed = false;
+  const database = { ...db, transaction: (go: (t: typeof tx) => unknown) => { if (failed) throw new Error("connection to the database was lost"); return db.transaction(go); } };
+  try {
+    await run("vat-validate", 1, { database, failure: Object.defineProperty(new Error(), "message", { get: () => { failed = true; return "The register timed out."; } }) });
+    expect(failed).toBe(true);
+    expect(warn.mock.calls.filter(([line]) => (line as { label?: string }).label === "execution-failed")).toHaveLength(1);
   } finally { warn.mockRestore(); }
 });

@@ -34,6 +34,7 @@ import { keyCapError } from "../api-keys.js";
 import { setCostDeadline, noteUnknownCost, withCallCost } from "../call-cost.js";
 import { sortKeysDeep } from "../canonical/jcs.js";
 import { refusalDetails } from "../capability-refusal.js";
+import { isFinalFailure } from "../failure-advice.js";
 import { sourceBlockDetails } from "../site-access.js";
 import { recordFailedCall, recordServedAnswer } from "../answer-health.js";
 import { checkCircuitBreaker } from "../circuit-breaker.js";
@@ -423,6 +424,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
     const latencyMs = Date.now() - startTime;
     const errorMessage = err instanceof Error ? err.message : String(err);
     const timedOut = err instanceof ExecutionTimeoutError;
+    logFailedExecution({ rail: "do_batch", slug: capability.slug, reason: errorMessage, httpStatus: null, durationMs: latencyMs, charged: false });
     if (timedOut) noteUnknownCost("sync_execution_timed_out");
     await db.transaction(async (tx) => {
       await tx.execute(sql`SET LOCAL lock_timeout = '5s'`);
@@ -432,7 +434,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
         error: errorMessage,
         latencyMs,
         completedAt: new Date(),
-        auditTrail: buildFailureAudit({ transactionId, startTime, capability, executionInput: input, errorMessage, executionMode: "sync" }),
+        auditTrail: buildFailureAudit({ transactionId, startTime, capability, executionInput: input, errorMessage, executionMode: "sync", finalFailure: isFinalFailure(err) }),
         provenance: buildFailureProvenance(capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error"),
       }).where(and(eq(transactions.id, transactionId), inArray(transactions.status, ["executing", "deferred"])));
       await reservations.release(tx, { reservationId, reason: timedOut ? "batch item timeout" : "batch item execution failed" });
@@ -442,7 +444,6 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
     if (!timedOut && recordFailedCall(capability.slug, err, { inputSchema: capability.inputSchema, inputs: input })) {
       recordQuality({ transactionId, responseTimeMs: latencyMs, output: null, outputSchema: ctx.outputSchema, error: errorMessage });
     }
-    logFailedExecution({ rail: "do_batch", slug: capability.slug, reason: errorMessage, httpStatus: null, durationMs: latencyMs, charged: false });
     return {
       index, status: "failed", transaction_id: transactionId, price_cents: 0, latency_ms: latencyMs, output: null, provenance: null,
       error: {

@@ -108,6 +108,7 @@ import { users, wallets, transactions, walletTransactions, walletReservations, f
 // ─── Hoisted mutable mock state (referenced from vi.mock factories) ───────────
 
 const mocks = vi.hoisted(() => ({
+  failFailureWrite: false,
   outerSelectQueue: [] as unknown[][],
   snapshotRows: [] as Array<{ balance: number; held: number }>,
   recordedSelects: [] as Array<{ table: unknown; cond: unknown }>,
@@ -175,6 +176,13 @@ vi.mock("../db/index.js", () => {
   };
 });
 
+vi.mock("../lib/provenance-builder.js", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../lib/provenance-builder.js")>();
+  return { ...real, buildFailureProvenance: (...args: Parameters<typeof real.buildFailureProvenance>) => {
+    if (mocks.failFailureWrite) throw new Error("connection to the database was lost");
+    return real.buildFailureProvenance(...args);
+  } };
+});
 vi.mock("../lib/matching.js", () => ({ matchCapability: vi.fn() }));
 // The free-tier allowance's DB counters are not modelled here; the anonymous
 // free-tier tests assert only that the request reached that branch unkeyed.
@@ -1477,6 +1485,7 @@ describe("POST /v1/do: inputs that do not match the tool's schema say nothing ab
     taxIdValidate = vi.mocked(registerCapability).mock.calls.find(([name]) => name === "tax-id-validate")![1] as typeof taxIdValidate;
   });
 
+  let lastAnswer: unknown;
   async function callOn(rail: string, taxId: unknown) {
     const anonymous = rail === "free, no key";
     resetFreeTierCache();
@@ -1494,6 +1503,7 @@ describe("POST /v1/do: inputs that do not match the tool's schema say nothing ab
       headers: anonymous ? { "content-type": "application/json", "x-forwarded-for": "203.0.113.9" } : authHeaders(),
       body: JSON.stringify({ capability_slug: "tax-id-validate", inputs: { tax_id: taxId }, ...(anonymous ? {} : { max_price_cents: 100 }) }),
     });
+    lastAnswer = await res.clone().json();
     await flushMicrotasks();
     const { recordFailure } = await import("../lib/circuit-breaker.js");
     const { triggerOnFailure } = await import("../lib/event-triggers.js");
@@ -1531,6 +1541,24 @@ describe("POST /v1/do: inputs that do not match the tool's schema say nothing ab
         }, "a tool execution failed"]]);
         expect(JSON.stringify(lines)).not.toMatch(/SE556703748501|register/);
       } finally { warn.mockRestore(); }
+    });
+
+    it("is logged also when the failure cannot be written to the database", async () => {
+      const { log } = await import("../lib/log.js");
+      const warn = vi.spyOn(log, "warn");
+      mocks.failFailureWrite = true;
+      try {
+        mockGetExecutor.mockReturnValue(async () => { throw new Error("The register timed out."); });
+        expect((await callOn(rail, "SE556703748501")).status).toBe(500);
+        expect(warn.mock.calls.filter(([line]) => (line as { label?: string }).label === "execution-failed")).toHaveLength(1);
+      } finally { warn.mockRestore(); mocks.failFailureWrite = false; }
+    });
+
+    it.each([[false, false], [true, true]])("the answer says whether a new attempt can work (laterMayWork %s)", async (laterMayWork, retryable) => {
+      const { UpstreamUnavailableError } = await import("../lib/upstream-result.js");
+      mockGetExecutor.mockReturnValue(async () => { throw new UpstreamUnavailableError("the register", "HTTP 503", { retryable: false, laterMayWork }); });
+      expect((await callOn(rail, "SE556703748501")).status).toBe(500);
+      expect(lastAnswer).toMatchObject({ error_code: "execution_failed", details: { retryable, next_step: expect.any(String) } });
     });
   });
 });

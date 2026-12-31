@@ -5,7 +5,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { extractJsonObject, isEmptyExtraction } from "./lib/llm-json.js";
 import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
-import { safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { logWarn } from "../lib/log.js";
 import {
   MAX_DECODED_DOCUMENT_BYTES,
@@ -170,6 +170,8 @@ async function findAnnualReportPdf(
             source: `allabolag.se (${targetLink})`,
           };
         }
+      } else {
+        await discardBody(pdfResponse, "annual-report-extract: PDF link answered non-2xx");
       }
     } catch (err) {
       // Fall through to the page-text strategy — but visibly (#426 review):

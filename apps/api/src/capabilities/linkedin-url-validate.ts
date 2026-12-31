@@ -1,6 +1,7 @@
 import { STRALE_USER_AGENT } from "../lib/site-access.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
+import { logWarn } from "../lib/log.js";
 
 // F-0-006 Bucket D: the user URL is filtered by regex to ensure it
 // matches linkedin.com before any fetch. A non-LinkedIn URL is rejected
@@ -93,13 +94,14 @@ async function checkAccessibility(
       // safeFetch follows up to 3 hops with per-hop re-validation
       signal: AbortSignal.timeout(10000),
     });
+    await discardBody(response, "linkedin-url-validate: status only");
     // LinkedIn often returns 999 for bot detection
     return {
       accessible: response.status === 200,
       statusCode: response.status,
     };
   } catch {
-    // Try GET as fallback (some servers don't support HEAD well)
+    // degraded-ok: some servers do not answer HEAD; the GET below asks the same question.
     try {
       const response = await safeFetch(url, {
         method: "GET",
@@ -110,11 +112,13 @@ async function checkAccessibility(
         // safeFetch follows up to 3 hops with per-hop re-validation
         signal: AbortSignal.timeout(10000),
       });
+      await discardBody(response, "linkedin-url-validate: status only");
       return {
         accessible: response.status === 200,
         statusCode: response.status,
       };
-    } catch {
+    } catch (err) {
+      logWarn("linkedin-url-validate-no-answer", "neither HEAD nor GET was answered", { err: err instanceof Error ? err.name : "unknown" });
       return { accessible: false, statusCode: null };
     }
   }

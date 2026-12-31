@@ -83,7 +83,7 @@ function busy(): UpstreamUnavailableError {
   return new UpstreamUnavailableError(
     NAME,
     "all measuring slots are busy. You were not charged; try again in a minute.",
-    { code: "busy", retryable: false, ownBudget: true },
+    { code: "busy", retryable: false, laterMayWork: true, ownBudget: true },
   );
 }
 
@@ -99,7 +99,7 @@ export function tooHeavy(url: string, code: "timeout" | "out_of_memory"): Upstre
     code === "timeout"
       ? "URL did not answer completely: the measurement timed out, because the page was too slow for the time this call had. You were not charged. Try again later, or on POST /v1/do send timeout_seconds 60."
       : "URL did not answer completely: the page did too much to be measured. You were not charged. Try a lighter page of the site.",
-    { code, retryable: false, targetFault: true },
+    { code, retryable: false, laterMayWork: code === "timeout", targetFault: true },
   );
 }
 
@@ -109,14 +109,14 @@ export function tooHeavy(url: string, code: "timeout" | "out_of_memory"): Upstre
  * a broken browser service or a broken worker does suspend it.
  */
 function stoppedByUs(code: string, detail: string): UpstreamUnavailableError {
-  return new UpstreamUnavailableError(NAME, `${detail} You were not charged.`, { code, retryable: false });
+  return new UpstreamUnavailableError(NAME, `${detail} You were not charged.`, { code, retryable: false, laterMayWork: true });
 }
 
 function tooLittleTime(): UpstreamUnavailableError {
   return new UpstreamUnavailableError(
     NAME,
     `timeout: too little of this call's time was left for a whole measurement, so none was started. You were not charged. ${PAGE_SPEED_TIMEOUT_ADVICE}`,
-    { code: "timeout", retryable: false, ownBudget: true },
+    { code: "timeout", retryable: false, laterMayWork: true, ownBudget: true },
   );
 }
 

@@ -12,9 +12,10 @@
 import type { ErrorCode } from "../lib/errors.js";
 import { web3AssuranceEnabled } from "../web3-assurance/enabled.js";
 import { recoveryDetails } from "../lib/errors.js";
+import { storedFailureAdvice } from "../lib/failure-advice.js";
 
 import { Hono } from "hono";
-import { sanitizeFailureReason } from "../lib/sanitize.js";
+import { redactAuditTrail, sanitizeFailureReason } from "../lib/sanitize.js";
 import { X402_PAYABLE_LIFECYCLE_STATES } from "../lib/x402-eligibility.js";
 import { recordDiscoveryHit } from "../lib/attribution.js";
 import { eq, and, isNull } from "drizzle-orm";
@@ -968,7 +969,7 @@ async function handleTasksGet(
 
     if (state === "failed" && txn.error) {
       const failureMessage = sanitizeFailureReason(txn.error, { input: txn.input, inputSchema: found.inputSchema });
-      const failureDetails = recoveryDetails("execution_failed", "", { error: failureMessage });
+      const failureDetails = storedFailureAdvice(failureMessage, redactAuditTrail(txn.auditTrail));
       result.status.message = {
         role: "agent",
         // SANITISED, like every other customer-facing error surface.

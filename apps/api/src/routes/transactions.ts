@@ -1,4 +1,4 @@
-import { recoveryDetails } from "../lib/errors.js";
+import { storedFailureAdvice } from "../lib/failure-advice.js";
 import { Hono } from "hono";
 import { eq, and, desc, isNull, sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
@@ -129,7 +129,7 @@ transactionsRoute.get(
         input: row.input,
         output: row.output,
         error: row.error ? sanitizeFailureReason(row.error, call) : null,
-        ...(row.error ? { details: recoveryDetails("execution_failed", "", { error: sanitizeFailureReason(row.error, call) }) } : {}),
+        ...(row.error ? { details: storedFailureAdvice(sanitizeFailureReason(row.error, call), redactAuditTrail(row.audit_trail)) } : {}),
         price_cents: row.price_cents,
         ...chargedField(row.charged_cents),
         latency_ms: row.latency_ms,

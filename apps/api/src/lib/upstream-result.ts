@@ -35,6 +35,13 @@ export class UpstreamUnavailableError extends Error {
    */
   readonly retryable: boolean;
   /**
+   * Whether the same call can work if the caller sends it again later. The same
+   * as `retryable`, unless the tool sets it: a slow register or a full queue is
+   * not worth a second try inside this call, but the caller may come back.
+   * This is what the answer's `retryable` says (lib/failure-advice.ts).
+   */
+  readonly laterMayWork: boolean;
+  /**
    * True when the failing site is the caller's own target (a URL the caller
    * chose), not a source Strale depends on. Still unbilled and still
    * breaker-exempt by its wording, but outcomeFromError records it with
@@ -58,13 +65,14 @@ export class UpstreamUnavailableError extends Error {
   constructor(
     upstream: string,
     detail: string,
-    options: { code?: string | null; retryable?: boolean; cause?: unknown; targetFault?: boolean; ownBudget?: boolean } = {},
+    options: { code?: string | null; retryable?: boolean; laterMayWork?: boolean; cause?: unknown; targetFault?: boolean; ownBudget?: boolean } = {},
   ) {
     super(`Upstream unavailable: ${upstream}: ${detail}`, { cause: options.cause });
     this.name = "UpstreamUnavailableError";
     this.upstream = upstream;
     this.code = options.code ?? null;
     this.retryable = options.retryable ?? true;
+    this.laterMayWork = options.laterMayWork ?? this.retryable;
     this.targetFault = options.targetFault ?? false;
     this.ownBudget = options.ownBudget ?? false;
   }

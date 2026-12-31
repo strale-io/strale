@@ -22,6 +22,7 @@ export function rateLimited(
   const err = new UpstreamUnavailableError(upstream, `${detail} Retry in ${options.waitSeconds} seconds.`, {
     code: options.code,
     retryable,
+    laterMayWork: true,
     ownBudget: options.ownBudget,
     cause: options.cause,
   });

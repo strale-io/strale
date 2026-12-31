@@ -16,6 +16,7 @@
  */
 
 import { describe, it, expect, beforeAll, vi } from "vitest";
+import { getKeyPrefix, hashApiKey } from "../lib/auth.js";
 
 // A canned row shaped like `selectFields` in transactions.ts. The mock
 // getDb returns this for every SELECT to keep the test focused — the test
@@ -41,15 +42,24 @@ const MOCK_FREE_TIER_ROW = {
 
 // Mock the select chain: select(fields).from(tbl).leftJoin(...).where(...).limit(n) → [row]
 const mockLimit = vi.fn(() => Promise.resolve([MOCK_FREE_TIER_ROW]));
+const mockTransaction = vi.fn(async () => undefined);
+let mockUsers: unknown[] = [];
+/** Signs a test user in: the key lookup is the one SELECT that awaits its WHERE. */
+function signIn() {
+  const key = "sk_live_" + "d".repeat(56);
+  mockUsers = [{ id: "00000000-0000-0000-0000-000000000009", email: "id-check@example.com", apiKeyHash: hashApiKey(key), keyPrefix: getKeyPrefix(key) }];
+  return { Authorization: `Bearer ${key}`, "content-type": "application/json" };
+}
 vi.mock("../db/index.js", () => ({
   getDb: () => ({
+    transaction: mockTransaction,
     execute: () => Promise.resolve([]),
     select: () => ({
       from: () => ({
         leftJoin: () => ({
           where: () => ({ limit: mockLimit }),
         }),
-        where: () => ({ limit: mockLimit }),
+        where: () => Object.assign(Promise.resolve(mockUsers), { limit: mockLimit }),
         innerJoin: () => ({ where: () => ({ orderBy: () => Promise.resolve([]) }) }),
       }),
     }),
@@ -125,6 +135,34 @@ describe("a transaction id that is not a UUID", () => {
     expect(await res.json()).toMatchObject({ error_code: "invalid_request", message: "Transaction id must be a UUID.", details: { fix: expect.stringContaining("transaction_id") } });
     expect((await app.request(path, { method: "HEAD" })).status).toBe(400);
     expect(mockLimit).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["DELETE", "/v1/transactions/not-a-uuid"],
+    ["POST", "/v1/transactions/not-a-uuid/audit-token"],
+  ])("%s %s with a key answers 400; without asking the database for it", async (method, path) => {
+    const app = await loadApp();
+    mockLimit.mockClear();
+    mockTransaction.mockClear();
+    const res = await app.request(path, { method, headers: signIn() });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error_code: "invalid_request", message: "Transaction id must be a UUID." });
+    expect(mockLimit).not.toHaveBeenCalled();
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("GET /v1/transactions/:id of a failed call", () => {
+  it.each([
+    ["the tool said that a new attempt fails too", { retryable: false }, false],
+    ["the tool did not say so, or the row is older", {}, true],
+  ])("%s", async (_name, audit_trail, retryable) => {
+    const app = await loadApp();
+    const headers = signIn();
+    mockLimit.mockResolvedValueOnce([{ ...MOCK_FREE_TIER_ROW, status: "failed", is_free_tier: false, output: null, error: "The register answered HTTP 503.", audit_trail } as never]);
+    const res = await app.request(`/v1/transactions/${MOCK_FREE_TIER_ROW.id}`, { headers });
+    expect(res.status).toBe(200);
+    expect((await res.json()).details).toMatchObject({ retryable, next_step: expect.any(String) });
   });
 });
 

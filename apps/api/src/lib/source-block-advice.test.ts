@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { refusalDetails } from "./capability-refusal.js";
+import { failureAdvice } from "./failure-advice.js";
 import { recoveryDetails } from "./errors.js";
 import { sanitizeFailureReason } from "./sanitize.js";
 import { asSourceBlocked, siteAccessRefusal, sourceBlockDetails, SourceBlockedError, type SiteBlock } from "./site-access.js";
@@ -63,13 +64,13 @@ describe("a source that blocks Strale is retryable only when waiting can clear t
     const app = new Hono();
     for (const status of [403, 429]) {
       const err = blocked({ kind: "http", status });
-      app.get(`/${status}`, c => schemaBadRequest(c, sanitizeFailureReason(err.message), null, "execution_failed", refusalDetails(err) ?? sourceBlockDetails(err)));
+      app.get(`/${status}`, c => schemaBadRequest(c, sanitizeFailureReason(err.message), null, "execution_failed", failureAdvice(err)));
     }
     expect((await (await app.request("/403")).json()).details).toMatchObject({ retryable: false, next_step: expect.stringMatching(/Choose another tool/) });
     expect((await (await app.request("/429")).json()).details).toMatchObject({ retryable: true, retry_after_seconds: 60 });
     // The rails themselves: a revert of either call site fails here.
-    for (const file of ["../routes/x402-gateway-v2.ts", "./do/batch.ts"]) {
-      expect(readFileSync(new URL(file, import.meta.url), "utf8"), file).toMatch(/refusalDetails\(err\) \?\? sourceBlockDetails\(err\)/);
+    for (const [file, call] of [["../routes/x402-gateway-v2.ts", /"execution_failed", failureAdvice\(err\)/], ["./do/batch.ts", /refusalDetails\(err\) \?\? sourceBlockDetails\(err\)/]] as const) {
+      expect(readFileSync(new URL(file, import.meta.url), "utf8"), file).toMatch(call);
     }
   });
 

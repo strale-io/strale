@@ -143,7 +143,7 @@ registerCapability("search-and-read", async (input: CapabilityInput) => {
     // A list of titles is not what was asked for, so nothing is charged.
     if (results.every(r => r.reason && OUTAGE.has(r.reason))) {
       // Not run again by the payment path, which would search a second time and could pass its own wall.
-      throw new UpstreamUnavailableError("the result pages", `none of the ${results.length} could be read: ${countReasons(results)}; try again later.`, { retryable: false });
+      throw new UpstreamUnavailableError("the result pages", `none of the ${results.length} could be read: ${countReasons(results)}; try again later.`, { retryable: false, laterMayWork: true });
     }
     throw new CapabilityRefusalError(
       `'query' must be a search with at least one result page that can be read. None of its ${results.length} results could be: ${countReasons(results)}.`,
