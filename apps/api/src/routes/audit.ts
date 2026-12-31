@@ -266,7 +266,8 @@ export function extractStoredStepStatuses(auditTrail: unknown): Map<string, Step
 /**
  * The personal-data label a single-tool call stored when it ran, or null when
  * the row stores none (bundle runs, rows older than the field, redacted rows).
- * Labelling a tool later must not change what an earlier record says.
+ * While a row stores its label, labelling the tool later does not change the
+ * record. A row emptied after 90 days falls back to the tool's label of today.
  */
 export function extractStoredPersonalData(
   auditTrail: unknown,
