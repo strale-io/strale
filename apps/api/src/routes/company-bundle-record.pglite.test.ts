@@ -21,6 +21,7 @@ import { BUNDLES_WITHOUT_RECORD_GATE, SOLUTIONS } from "../db/solution-catalogue
 import { COMPANY_RECORD_FIELD, NO_COMPANY_RECORD, buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 
 const held = vi.hoisted(() => ({ db: null as unknown }));
+const CLAIM = vi.hoisted(() => "44444444-4444-4444-4444-444444444444");
 vi.mock("../db/index.js", () => ({ getDb: () => held.db }));
 vi.mock("../capabilities/guarded-executor.js", async (original) => ({
   ...(await original<Record<string, unknown>>()),
@@ -33,7 +34,7 @@ vi.mock("../lib/x402-gateway.js", async (original) => ({
 }));
 vi.mock("../lib/x402-payment-claims.js", async (original) => ({
   ...(await original<Record<string, unknown>>()),
-  claimX402Payment: async () => "44444444-4444-4444-4444-444444444444",
+  claimX402Payment: async () => CLAIM,
   findCachedX402Response: async () => null,
   beginX402Execution: async () => undefined,
   releaseX402Claim: async () => undefined,
@@ -541,6 +542,26 @@ describe("a company check with a company record", { timeout: 300_000 }, () => {
     expect(told.sort()).toEqual(["enhanced-due-diligence", "vendor-onboard"]);
   });
 
+  it("stores and sells the run when a long typed name is cut at an emoji", async () => {
+    register = (slug) => ({ ...FULL, [COMPANY_RECORD_FIELD[slug]]: "1", company_name: "REGISTERED EXAMPLE LTD" });
+    for (const slug of ["enhanced-due-diligence", "vendor-onboard"]) {
+      const b = bundle(slug);
+      // The row that the real claim of a payment leaves for the finished run.
+      await pg.query(`DELETE FROM transactions WHERE id = $1`, [CLAIM]);
+      await pg.query(`INSERT INTO transactions (id, solution_slug, status, input, price_cents, payment_method) VALUES ($1, $2, 'executing', '{}', 0, 'x402')`, [CLAIM, slug]);
+      const { wallet, x402 } = await sell(b, { ...VARIANTS[1][1](b), company_name: `${"x".repeat(299)}😀${"y".repeat(50)}` });
+      const said = expect.objectContaining({ typed_name: `${"x".repeat(299)}…` });
+      expect(wallet, slug).toMatchObject({ http: 200, spent: b.priceCents });
+      expect(x402, slug).toMatchObject({ http: 200, settled: 1 });
+      expect(recordOf(b, wallet.result.steps)[MISMATCH]).toEqual(said);
+      expect(recordOf(b, x402.body.steps)[MISMATCH]).toEqual(said);
+      const { rows } = await pg.query<{ output: unknown; payment_method: string }>(
+        `SELECT output, payment_method FROM transactions WHERE solution_slug = $1 AND status = 'completed' AND output::text LIKE '%xxx…%' ORDER BY payment_method`, [slug]);
+      expect(rows.map((row) => row.payment_method), slug).toEqual(["wallet", "x402"]);
+      for (const { output } of rows) expect(JSON.stringify(output)).toContain(`"typed_name":"${"x".repeat(299)}…"`);
+    }
+  });
+
   it("says nothing when the typed name is the register's in another spelling", async () => {
     register = (slug) => ({ ...FULL, [COMPANY_RECORD_FIELD[slug]]: "1", company_name: "REGISTERED EXAMPLE LTD" });
     for (const slug of ["enhanced-due-diligence", "vendor-onboard"]) {
@@ -617,9 +638,12 @@ describe("enhanced-due-diligence, where the company number is optional", { timeo
     ["a UK company number", "01234567"],
     ["a UK company number as a JSON number", 1234567],
     ["a blank text", " "],
+    ["a list", ["Example Ltd"]],
+    ["an object", { name: "Example Ltd" }],
+    ["true", true],
   ])("stops without a number when the name is %s, runs nothing, costs nothing and says why", async (_label, company_name) => {
-    const why = "`company_name` is blank or holds a number, so there was no company name to check and nothing was run. " +
-      "Send the company's name there; a company number goes in `company_number`.";
+    const why = "We could not read a company name in `company_name`, so no check was run. " +
+      "Send the company's name there as text; a UK company number goes in `company_number`.";
     const { wallet, x402 } = await sell(dueDiligence, { ...named, company_name });
     expect(ran).toEqual([]);
     const notRun = (end: string) => Object.fromEntries(others.map((slug) => [slug, { skipped: true, reason: `Not run — ${why} ${end}` }]));

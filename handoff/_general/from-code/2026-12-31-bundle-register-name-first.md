@@ -21,13 +21,13 @@ Branch `claude/bundle-register-name-first`, on top of `claude/bundle-missing-nam
 
 ## What counts as the same name
 
-`sameName` in `legal-forms.ts`, the helper that the register tools use on their search results. Case, spacing, accents, punctuation and "&" for "and" do not count, nor does a legal form that is left out or written out: "Tesco" is "TESCO PLC". Another legal form ("Tesco Ltd"), "Group" or "Holding", a former name and a trade name give the note.
+`isSameName` in `typed-name-note.ts`, stricter than the `sameName` that the register tools use on their search results. Case, spacing, accents, punctuation and "&" for "and" do not count, nor does a legal form that is left out or written out: "Tesco" is "TESCO PLC". Another legal form ("Tesco Ltd"), "The", "Co", "Company", "Corp", "Group" or "Holding", a former name and a trade name give the note.
 
 The note is for bundles where the register was asked with the number only and every later check uses its name, so for these two. In the 24 country bundles that ask the register with the typed text, that text is a search and the register's tool compares the names itself.
 
 ## Not covered
 
-- Without a number the company can be from any country. Only what the UK reader takes for a number stops, and only with at most three letters before it and one after, so that "1234567 Ontario Inc." goes on. "HRB 12345" or "Company 01234567" still runs as a name.
+- Without a number the company can be from any country. Only what the UK reader takes for a number stops, and only with at most three letters before it and one after, so that "1234567 Ontario Inc." goes on. "HRB 12345" or "Company 01234567" still runs as a name. The other way round, "BMW 123456" and "1-800 1234567" stop, uncharged.
 - The answer shows the name that was used: `query` in the sanctions and adverse media results, `company_name` in the owners result.
 
 ## What the buyer sees change

@@ -1,5 +1,6 @@
 import { COMPANY_RECORD_FIELD } from "../db/kyb-solution-builders.js";
-import { sameName } from "./legal-forms.js";
+import { literalMatches, readName } from "./legal-forms.js";
+import { sliceStorable, toStorableJson } from "./storable-json.js";
 
 /** The note's field in the company record that a bundle returns. */
 export const NAME_MISMATCH_FIELD = "company_name_mismatch";
@@ -13,15 +14,27 @@ export interface NameMismatch {
   note: string;
 }
 
+const numbers = (text: string) => (text.match(/\d+/g) ?? []).join();
+
+/**
+ * Stricter than `sameName`, which picks between search results and leaves out
+ * "The", "Co", "Company" and "Corp": a note too many does no harm, a missing one
+ * does. Case, spacing, accents, punctuation and "&" for "and" do not count, nor
+ * does a legal form that is written out or left out. "Corp" may not be left out:
+ * it is no legal form in the registers these bundles ask.
+ */
+function isSameName(typed: string, registered: string): boolean {
+  const [a, b] = [readName(typed), readName(registered)];
+  const [formA, formB] = [a.form?.short, b.form?.short];
+  if (formA !== formB && ((formA && formB) || (formA ?? formB) === "Corp")) return false;
+  return numbers(a.stem) === numbers(b.stem) && literalMatches(a.stem, [b.stem], (stem) => stem).length > 0;
+}
+
 /**
  * For a bundle that asks for a company's name and its number: what to tell the
  * buyer when the register has another name for that number. The checks look for
  * the register's company, so a mistyped number would otherwise give a clean
  * answer about somebody else without a word.
- *
- * `sameName` decides, as it does for a register's search results. Case, spacing,
- * accents and punctuation do not count, nor does a legal form that is written
- * out or left out. Another legal form, "Holding" or "Group" does.
  *
  * Null when nothing was typed, when the register gave no name, and when the
  * checks do not all use the register's name, because the note says that they do.
@@ -43,8 +56,10 @@ export function typedNameNote(run: {
   const typed = typeof run.typed === "number" ? String(run.typed) : typeof run.typed === "string" ? run.typed.trim() : "";
   const registered = typeof run.answer.company_name === "string" ? run.answer.company_name.trim() : "";
   if (!typed || !registered) return null;
-  if (sameName(typed, registered)) return null;
-  const shown = typed.length > MAX_SHOWN ? `${typed.slice(0, MAX_SHOWN)}…` : typed;
+  if (isSameName(typed, registered)) return null;
+  // Added after the tool's own output was cleaned, so it has to be storable by itself.
+  const storable = toStorableJson(typed).value;
+  const shown = storable.length > MAX_SHOWN ? `${sliceStorable(storable, MAX_SHOWN)}…` : storable;
   return {
     typed_name: shown,
     register_name: registered,

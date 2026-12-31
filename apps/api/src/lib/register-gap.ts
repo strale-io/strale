@@ -20,8 +20,8 @@ export const NO_COMPANY_NAME =
 
 /** The same stop when the buyer sent no company number either, so the register was not asked. */
 export const NO_TYPED_NAME =
-  "`company_name` is blank or holds a number, so there was no company name to check and nothing was run. " +
-  "Send the company's name there; a company number goes in `company_number`. You were not charged.";
+  "We could not read a company name in `company_name`, so no check was run. " +
+  "Send the company's name there as text; a UK company number goes in `company_number`. You were not charged.";
 
 /**
  * A number with no name around it: up to three letters before it and one behind

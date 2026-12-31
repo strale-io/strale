@@ -20,12 +20,16 @@ describe("typedNameNote", () => {
   it.each([
     ["Tesco", "TESCO PLC"], ["tesco  plc", "TESCO PLC"], ["Tesco Public Limited Company", "TESCO PLC"], ["J D Example", "JD EXAMPLE LIMITED"],
     ["Volvo AB", "Aktiebolaget Volvo"], ["Ahlens", "ÅHLÉNS AB"], ["Orsted A/S", "Ørsted A/S"], ["Example AB", "Example AB (publ)"], ["A and B Example Ltd", "A & B EXAMPLE LTD"],
+    ["Example GmbH", "Example Gesellschaft mit beschränkter Haftung"], ["Example Corp", "EXAMPLE CORPORATION"], ["Example Company Ltd.", "EXAMPLE COMPANY LIMITED"],
   ])("is silent for %s against %s", (typed, registered) => {
     expect(note(typed, registered)).toBeNull();
   });
 
   it.each([
-    ["another company", "Sainsbury's", "TESCO PLC"], ["another legal form", "Tesco Ltd", "TESCO PLC"], ["another company of the group", "Example Holding AB", "Example AB"],
+    ["another company", "Sainsbury's", "TESCO PLC"], ["another legal form", "Tesco Ltd", "TESCO PLC"], ["a form of another country", "Example Ltd", "Example AB"],
+    ["Co", "Example Co Ltd", "EXAMPLE LTD"], ["Company", "Example", "EXAMPLE COMPANY LIMITED"], ["The", "The Example Ltd", "EXAMPLE LTD"],
+    ["Corp before the form", "Example Corp Ltd", "EXAMPLE LTD"], ["Corp for the form", "Example Corp", "EXAMPLE"], ["Corporation on the register", "Example", "EXAMPLE CORPORATION"],
+    ["two forms", "Example Limited Ltd", "EXAMPLE LTD"], ["other numbers", "1.5 Example Ltd", "15 EXAMPLE LTD"], ["another company of the group", "Example Holding AB", "Example AB"],
     ["a former or trade name", "Example Trading", "EXAMPLE SERVICES LTD"], ["a number", "00445790", "TESCO PLC"], ["a JSON number", 445790, "TESCO PLC"],
   ])("speaks up for %s", (_label, typed, registered) => {
     expect(note(typed, registered)).toMatchObject({ typed_name: String(typed), register_name: registered });
@@ -43,6 +47,11 @@ describe("typedNameNote", () => {
     const { typed_name } = note(`TESCO ${"x".repeat(500_000)}`)!;
     expect(typed_name).toHaveLength(301);
     expect(typed_name.endsWith("…")).toBe(true);
+  });
+
+  it("never holds half a character, which the database refuses", () => {
+    expect(note(`${"x".repeat(299)}😀${"y".repeat(50)}`)!.typed_name).toBe(`${"x".repeat(299)}…`);
+    expect(note("Wrong \ud83d Company\u0000 Ltd")!.typed_name).toBe("Wrong  Company Ltd");
   });
 
   it.each<[string, Step[]]>([
