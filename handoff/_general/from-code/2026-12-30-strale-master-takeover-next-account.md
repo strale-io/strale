@@ -2,6 +2,13 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+# Status 31 December 05:10
+
+- **Live and hidden from customers:** #1338 (FDA safety search; its reviewed known answer passed live, run 52898239216) and #1334 (search-and-read; onboarded with discover off, run 52898491577, result "unverified" as expected: our own tests never spend money, so a paid tool has no test results yet).
+- **FDA safety search:** 7 January is the earliest listing date and still holds. It needs #1480.
+- **Search-and-read, next:** review and merge #1481 (it runs a hidden paid tool's reviewed answers for real, about one cent each), run that check, then a listing branch, then give Petter a date.
+- **With their builders, merging main:** #1477 (labels), #1316 (UK tenders), then #1480; each needs a short review of the difference. #1482 (follow-up to #1479) is reviewed after it takes in main. #1369, #1478 (Hong Kong) and #1368, #1370 (bundles) are being fixed.
+
 # Status 31 December 05:00
 
 - **Live and checked on the real site:** #1475 (all 485 pages in the sitemap answer as Markdown), #1476 (two refused sign-ups in a row gave the normal error; no real sign-up made), #1479 (the page reader works on normal pages; no page with the fault was available to test on).
