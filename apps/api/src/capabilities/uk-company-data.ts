@@ -1,5 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { readsRegisterNumber } from "../lib/typed-register-number.js";
 import { pickByName as pickByNameShared } from "../lib/company-name-match.js";
 import { extractCompanyName } from "./lib/browserless-extract.js";
 import { registerIdentifier } from "./lib/register-record.js";
@@ -166,6 +167,8 @@ async function fetchCompany(companyNumber: string): Promise<Record<string, unkno
     has_charges: c.has_charges || false,
   };
 }
+
+readsRegisterNumber("uk-company-data", (text) => ukCompanyNumberFrom(text, {}));
 
 registerCapability("uk-company-data", async (input: CapabilityInput) => {
   const raw = (input.company_number as string) ?? (input.company_name as string) ?? (input.task as string) ?? "";

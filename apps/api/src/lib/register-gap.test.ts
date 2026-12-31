@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NO_COMPANY_NAME, NO_PEOPLE, missingNameGate, registerGap } from "./register-gap.js";
+import { readsRegisterNumber } from "./typed-register-number.js";
 
 const NUMBER_ONLY = { properties: { org_number: {} } };
 const check = (over: Partial<Parameters<typeof registerGap>[0]> = {}) =>
@@ -75,12 +76,36 @@ describe("missingNameGate", () => {
     expect(asked).toEqual(["$steps[1].company_name"]);
   });
 
+  describe("with the caller's text as the name", () => {
+    readsRegisterNumber("swedish-company-data", (text) => /^\d+$/.test(text));
+    const FROM_CALLER = { ...SANCTIONS, inputMap: { name: "$input.company_name" } };
+
+    it.each<[string, Parameters<typeof run>[0]]>([
+      ["what the check falls back on is a register number", { valueOf: () => "12345" }],
+      ["the check takes the name from the caller, who sent a register number", { steps: [REGISTER, FROM_CALLER], valueOf: () => " 12345 " }],
+      ["the check takes the name from the caller, who sent none", { steps: [REGISTER, FROM_CALLER], valueOf: () => " " }],
+    ])("stops when %s", (_label, over) => {
+      expect(run(over)).toEqual(stop);
+    });
+
+    it.each<[string, Parameters<typeof run>[0]]>([
+      ["it is a name with digits in it", { valueOf: () => "12345 Example AB" }],
+      ["it is a name, in a check that takes it from the caller", { steps: [REGISTER, FROM_CALLER], valueOf: () => "Studio 54 AB" }],
+      ["the register gives a name that is a number", { answerOf: () => ({ company_name: "12345" }), valueOf: () => "12345" }],
+      ["the register gives the name", { steps: [REGISTER, FROM_CALLER], answerOf: () => ({ company_name: "Example AB" }), valueOf: () => "12345" }],
+      ["the register did not run", { steps: [REGISTER, FROM_CALLER], answerOf: () => null, valueOf: () => "12345" }],
+      ["the tool has not said how it tells a number from a name", { steps: [{ ...REGISTER, capabilitySlug: "norwegian-company-data" }, SANCTIONS], valueOf: () => "12345" }],
+    ])("goes on when %s", (_label, over) => {
+      expect(run(over)).toBeNull();
+    });
+  });
+
   it.each<[string, Parameters<typeof run>[0]]>([
     ["the check has a name, from the register or from the caller", { valueOf: () => "Example AB" }],
     ["the register did not answer", { answerOf: () => null }],
     ["the register step has not settled", { settled: [] }],
     ["the sanctions check has already run", { settled: [0, 1] }],
-    ["the sanctions check takes the name from the caller", { steps: [REGISTER, { ...SANCTIONS, inputMap: { name: "$input.company_name" } }] }],
+    ["the sanctions check screens a person that the caller named", { steps: [REGISTER, { ...SANCTIONS, inputMap: { name: "$input.contact_name" } }] }],
     ["the sanctions check takes it from another step", { steps: [REGISTER, { ...SANCTIONS, inputMap: { name: "$steps[1].company_name" } }] }],
     ["the sanctions check screens another field", { steps: [REGISTER, { ...SANCTIONS, inputMap: { name: "$steps[0].company_name_history" } }] }],
     ["only another check needs the name", { steps: [REGISTER, { ...SANCTIONS, capabilitySlug: "adverse-media-check" }] }],

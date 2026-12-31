@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { readsRegisterNumber } from "../lib/typed-register-number.js";
 import { registerNumberFrom } from "../lib/register-number.js";
 import { pickByName as pickByNameShared } from "../lib/company-name-match.js";
 import { registerIdentifier } from "./lib/register-record.js";
@@ -150,6 +151,8 @@ function clean(s: string | null | undefined): string | null {
   const trimmed = s.trim();
   return trimmed.length > 0 ? trimmed : null;
 }
+
+readsRegisterNumber("irish-company-data", findCro);
 
 registerCapability("irish-company-data", async (input: CapabilityInput) => {
   const raw =

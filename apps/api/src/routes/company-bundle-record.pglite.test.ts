@@ -39,6 +39,8 @@ vi.mock("../lib/x402-payment-claims.js", async (original) => ({
   releaseX402Claim: async () => undefined,
   x402PaymentBoundElsewhere: () => false,
 }));
+// The Swiss tool registers a chain of sources, which would come before its stub.
+vi.mock("../lib/data-provider.js", async (original) => ({ ...(await original<Record<string, unknown>>()), registerChain: () => undefined }));
 // More calls a second than one key may make.
 vi.mock("../lib/rate-limit.js", async (original) => ({
   ...(await original<Record<string, unknown>>()),
@@ -59,6 +61,9 @@ for (const slug of [...REGISTERS, "beneficial-ownership-lookup"]) {
   REAL[slug] = getExecutor(slug)!;
 }
 const realTool = async (slug: string, input: Record<string, unknown>) => (await REAL[slug](input)).output;
+// These tell a number from a name in one field (lib/typed-register-number.ts).
+for (const country of ["german", "austrian", "irish", "spanish", "us", "singapore"]) await import(`../capabilities/${country}-company-data.ts`);
+await import("../capabilities/providers/swiss-company-data.js");
 process.env.ABN_LOOKUP_GUID ??= "test";
 process.env.COMPANIES_HOUSE_API_KEY ??= "test";
 process.env.GEMI_API_KEY ??= "test";
@@ -327,14 +332,29 @@ describe("a company check with a company record", { timeout: 300_000 }, () => {
   const noVat = "vat-validate: The company register gave no VAT number, so this check did not run. If you know the VAT number, run vat-validate with it";
   /**
    * The bundles that stop when the register gives no name: their sanctions check
-   * takes the name from the register, and they have no input for it. The other
-   * bundles with a register ask the buyer for the name, need one for a record at
-   * all (Spain), or have no sanctions check (prospect-profile).
+   * takes the name from the register, and they have no input for it. In the
+   * others the buyer types it: see TYPED.
    */
   const BY_NUMBER = ["se", "no", "dk", "fi", "uk", "fr", "nl", "be", "it", "pl", "pt", "hr", "gr", "au"];
   const STOPS_WITHOUT_NAME = [
     ...["kyb-essentials", "kyb-complete", "invoice-verify"].flatMap((kind) => BY_NUMBER.map((country) => `${kind}-${country}`)),
     "kyc-sweden", "kyc-norway", "kyc-denmark", "kyc-finland", "verify-us-company", "vendor-risk-assess",
+  ];
+  /**
+   * The bundles whose buyer types the company, with a text there that the
+   * register reads as a number and one that it reads as a name. Each of them, and
+   * of the two that ask for a name beside a number, stops when it has a number only.
+   */
+  const NAME_OR_NUMBER: Record<string, [number: string, name: string]> = {
+    de: ["HRB 12345", "1&1 AG"], at: ["FN 12345 z", "Example 2024 GmbH"], ie: ["123456", "Studio 54 Limited"],
+    es: ["A12345678", "Example 21 SA"], ch: ["CHE-123.456.789", "Route 66 Example AG"], us: ["0000012345", "3M Company"],
+    ca: ["1234567", "1234567 Ontario Inc."], sg: ["199912345Z", "7-Eleven Example Pte. Ltd."],
+  };
+  const TYPED: Array<[slug: string, number: string, name: string, more?: Record<string, string>]> = [
+    ...Object.entries(NAME_OR_NUMBER).flatMap(([country, [number, name]]) =>
+      ["kyb-essentials", "kyb-complete", "invoice-verify"].map((kind): [string, string, string] => [`${kind}-${country}`, number, name])),
+    ["vendor-onboard", "556000-0001", "Example 24 AB"],
+    ["enhanced-due-diligence", "01234567", "Example 24 Ltd", { country_code: "GB", company_number: "01234567" }],
   ];
   const NO_COMPANY_NAME =
     "The company register gave us no company name, and the sanctions check needs one, so the other checks were not run. " +
@@ -386,16 +406,16 @@ describe("a company check with a company record", { timeout: 300_000 }, () => {
       }
       stopped.push(b.slug);
       const reason = `${NO_COMPANY_NAME} You were not charged.`;
-      const steps = Object.fromEntries(b.steps.map((s) =>
-        [s.capabilitySlug, s === firstStep(b) ? withoutName(blank)(first) : { skipped: true, reason: `Not run — ${reason}` }]));
+      const stepsWith = (why: string) => Object.fromEntries(b.steps.map((s) =>
+        [s.capabilitySlug, s === firstStep(b) ? withoutName(blank)(first) : { skipped: true, reason: `Not run — ${why}` }]));
       expect(ran, b.slug).toEqual([first, first]);
       expect(wallet, b.slug).toMatchObject({
         http: 200, spent: 0,
-        result: { price_cents: 0, steps, gated: { stopped_at: first, field: "company_name", observed: blank, reason, charged: false } },
+        result: { price_cents: 0, steps: stepsWith(reason), gated: { stopped_at: first, field: "company_name", observed: blank, reason, charged: false } },
       });
       expect(x402, b.slug).toMatchObject({
         http: 502, settled: 0,
-        body: { error: `Solution could not run: ${NO_COMPANY_NAME} No payment was taken.`, failure_class: "gate_tripped", steps },
+        body: { error: `Solution could not run: ${NO_COMPANY_NAME} No payment was taken.`, failure_class: "gate_tripped", steps: stepsWith(`${NO_COMPANY_NAME} No payment was taken.`) },
       });
     }
     expect(stopped.sort()).toEqual([...STOPS_WITHOUT_NAME].sort());
@@ -410,6 +430,49 @@ describe("a company check with a company record", { timeout: 300_000 }, () => {
       const { wallet, x402 } = await sell(b, { ...VARIANTS[1][1](b), company_name: "Example AB" });
       expect(ran, slug).toContain("sanctions-check");
       expect(wallet, slug).toMatchObject({ spent: b.priceCents, result: { steps: { "sanctions-check": { checked: true } } } });
+      expect(x402, slug).toMatchObject({ http: 200, settled: 1 });
+    }
+  });
+
+  it("stops, uncharged, in the 26 other bundles when the register gives no name and the buyer typed a number for one", async () => {
+    register = withoutName(null);
+    expect([...TYPED.map(([slug]) => slug), ...STOPS_WITHOUT_NAME].sort()).toEqual(BUNDLES.map((b) => b.slug).sort());
+    const wrong: string[] = [];
+    for (const [slug, number, , more] of TYPED) {
+      const b = bundle(slug);
+      const first = firstStep(b).capabilitySlug;
+      ran = [];
+      const { wallet, x402 } = await sell(b, { ...VARIANTS[1][1](b), ...more, company_name: number });
+      // Its identifier is the name itself, so without one it has no record.
+      const spain = COMPANY_RECORD_FIELD[first] === "company_name";
+      const reason = spain ? NO_COMPANY_RECORD : `${NO_COMPANY_NAME} You were not charged.`;
+      if (wallet.spent || x402.settled || ran.join() !== `${first},${first}` || wallet.result.gated?.reason !== reason ||
+        x402.body.error !== `Solution could not run: ${reason.replace("You were not charged.", "No payment was taken.")}`) {
+        wrong.push(`${slug}: wallet ${wallet.spent}, x402 settled ${x402.settled}, ran ${ran.join(" ")}, ${wallet.result.gated?.reason}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("goes on in them, at full price, when the buyer typed a name, also one with digits", async () => {
+    register = withoutName(null);
+    for (const [slug, , name, more] of TYPED) {
+      const b = bundle(slug);
+      if (COMPANY_RECORD_FIELD[firstStep(b).capabilitySlug] === "company_name") continue;
+      ran = [];
+      const { wallet, x402 } = await sell(b, { ...VARIANTS[1][1](b), ...more, company_name: name });
+      expect(ran.filter((step) => step === "sanctions-check"), slug).toHaveLength(2);
+      expect(wallet, slug).toMatchObject({ spent: b.priceCents });
+      expect(x402, slug).toMatchObject({ http: 200, settled: 1 });
+    }
+  });
+
+  it("goes on in them, at full price, when the buyer typed a number and the register gives the name", async () => {
+    register = (slug) => ({ ...FULL, [COMPANY_RECORD_FIELD[slug]]: slug === "spanish-company-data" ? "Example SA" : "1" });
+    for (const [slug, number, , more] of TYPED) {
+      const b = bundle(slug);
+      const { wallet, x402 } = await sell(b, { ...VARIANTS[1][1](b), ...more, company_name: number });
+      expect(wallet, slug).toMatchObject({ spent: b.priceCents });
       expect(x402, slug).toMatchObject({ http: 200, settled: 1 });
     }
   });

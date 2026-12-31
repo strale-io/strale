@@ -28,6 +28,7 @@
 // HTTP 200 with no ERGEBNIS blocks.
 
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { readsRegisterNumber } from "../lib/typed-register-number.js";
 import { firstString } from "./lib/input-aliases.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { pickByName } from "../lib/company-name-match.js";
@@ -406,6 +407,8 @@ export function parseAuszug(xml: string) {
 }
 
 // ─── Capability ───────────────────────────────────────────────────────────────
+
+readsRegisterNumber("austrian-company-data", normaliseFnr);
 
 registerCapability("austrian-company-data", async (input: CapabilityInput) => {
   const rawFnr = firstString(

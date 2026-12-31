@@ -814,6 +814,17 @@ export function schemaBadRequest(
 // row is `completed`, return its output as the cached response. If found
 // and `failed`, return its error.
 
+const NOT_CHARGED = " You were not charged.";
+/** Why a bundle stopped, for a caller without an account: the executor writes it for a wallet. */
+const inPaymentWords = (reason: string) => `${reason.replace(NOT_CHARGED, "")} No payment was taken.`;
+/** The same for a step that the stop left out, so that one answer does not use two sentences for it. */
+function skippedInPaymentWords(step: unknown): unknown {
+  const { skipped, reason } = (step ?? {}) as { skipped?: unknown; reason?: unknown };
+  return skipped === true && typeof reason === "string" && reason.endsWith(NOT_CHARGED)
+    ? { ...(step as object), reason: inPaymentWords(reason) }
+    : step;
+}
+
 //
 // A verified payment is bound to the capability or solution it was claimed
 // for. Two capabilities at the same price verify the same signed authorization,
@@ -1531,13 +1542,13 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
           ...(result.failures.length ? { errors: stepFailureEntries(result.failures) } : {}),
         },
         error: result.gated && outcome.failure_class === "gate_tripped"
-          ? `Solution could not run: ${result.gated.reason} No payment was taken.`.replace(" You were not charged. No payment was taken.", " No payment was taken.")
+          ? `Solution could not run: ${inPaymentWords(result.gated.reason)}`
           : outcome.steps_succeeded > 0
             ? `Solution could not run: ${outcome.error_message}. No payment was taken.`
             : "Solution failed — no steps produced output. No payment was taken.",
         solution: sol.slug,
         failure_class: outcome.failure_class,
-        steps: result.steps,
+        steps: Object.fromEntries(Object.entries(result.steps).map(([slug, step]) => [slug, skippedInPaymentWords(step)])),
         errors: result.errors,
         ...(result.provenance ? { _meta: { solution: sol.slug, provenance: result.provenance } } : {}),
       },

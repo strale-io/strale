@@ -16,7 +16,7 @@ import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
-import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
+import { COMPANY_RECORD_FIELD, buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 import {
   capabilities, solutions, solutionSteps, transactions, users, walletReservations, wallets, walletTransactions, x402SettlementIntents,
 } from "../db/schema.js";
@@ -43,13 +43,15 @@ const REASON =
   "The company register gave us no company name, and the sanctions check needs one, so the other checks were not run. " +
   "If you know the name, run sanctions-check with it. You were not charged.";
 const START = 1000;
-const INPUTS = { org_number: "923609016" };
 
 const DATABASE_URL_TEST = useTestDatabase();
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
 
-describeMaybe("a company bundle whose register gives no company name", () => {
-  const product = buildAllKybSolutions().find((s) => s.slug === "kyb-essentials-no")!;
+describeMaybe.each([
+  ["and the buyer sent its number", "kyb-essentials-no", { org_number: "923609016" }],
+  ["and the buyer typed its number where a name can stand", "kyb-essentials-ie", { company_name: "123456" }],
+])("a company bundle whose register gives no company name, %s", (_which, slug, INPUTS) => {
+  const product = buildAllKybSolutions().find((s) => s.slug === slug)!;
   const stepSlugs = product.steps.map((s) => s.capabilitySlug);
   const [register, ...others] = stepSlugs as [string, ...string[]];
   // The production steps, under a slug of its own.
@@ -65,6 +67,8 @@ describeMaybe("a company bundle whose register gives no company name", () => {
     client = postgres(DATABASE_URL_TEST!, { max: 4 });
     db = drizzle(client);
     const { registerCapability } = await import("../capabilities/index.js");
+    // Its tool says what is a number (lib/typed-register-number.ts). The stub below replaces the rest of it.
+    await import("../capabilities/irish-company-data.js");
     for (const slug of stepSlugs) {
       registerCapability(slug, async () => {
         ran.push(slug);
@@ -76,7 +80,7 @@ describeMaybe("a company bundle whose register gives no company name", () => {
   afterAll(async () => { await client.end(); });
 
   beforeEach(async () => {
-    record = { org_number: "923609016", company_name: null, status: "active" };
+    record = { [COMPANY_RECORD_FIELD[register]!]: "123456", company_name: null, status: "active" };
     ran = [];
     settleSpy.mockClear();
     [userId, solutionId] = [randomUUID(), randomUUID()];
@@ -125,6 +129,9 @@ describeMaybe("a company bundle whose register gives no company name", () => {
   const balance = async () => (await db.select({ cents: wallets.balanceCents }).from(wallets).where(eq(wallets.id, walletId)))[0]!.cents;
   const rows = () => db.select().from(transactions).where(eq(transactions.solutionSlug, BUNDLE));
   const notRun = Object.fromEntries(others.map((slug) => [slug, { skipped: true, reason: `Not run — ${REASON}` }]));
+  /** x402 says "No payment was taken." in every place where the wallet says "You were not charged." */
+  const PAYMENT_REASON = REASON.replace("You were not charged.", "No payment was taken.");
+  const notRunX402 = Object.fromEntries(others.map((slug) => [slug, { skipped: true, reason: `Not run — ${PAYMENT_REASON}` }]));
 
   it.each([
     ["null", null],
@@ -200,9 +207,11 @@ describeMaybe("a company bundle whose register gives no company name", () => {
     expect(settleSpy).not.toHaveBeenCalled();
     expect(status, JSON.stringify(body)).toBe(502);
     expect(body).toMatchObject({
-      error: `Solution could not run: ${REASON.replace(" You were not charged.", "")} No payment was taken.`, failure_class: "gate_tripped", details: { retryable: false },
-      steps: { [register]: record, ...notRun }, errors: [],
+      error: `Solution could not run: ${PAYMENT_REASON}`, failure_class: "gate_tripped", details: { retryable: false },
+      steps: { [register]: record, ...notRunX402 }, errors: [],
     });
+    expect(body).not.toHaveProperty("gated");
+    expect(JSON.stringify(body)).not.toContain("You were not charged");
     const stored = await rows();
     expect(stored).toHaveLength(1);
     expect(stored[0]).toMatchObject({ priceCents: 0, userId: null, x402SettlementId: null });

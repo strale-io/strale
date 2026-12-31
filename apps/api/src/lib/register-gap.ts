@@ -1,4 +1,5 @@
 import { COMPANY_RECORD_FIELD } from "../db/kyb-solution-builders.js";
+import { isRegisterNumber } from "./typed-register-number.js";
 
 /** The same words as in the officer screen of a bundle whose people come from a register. */
 export const NO_PEOPLE = "The register gave no names of the people who run the company, so none of them was screened. " +
@@ -58,11 +59,12 @@ export function registerGap(check: {
 
 /**
  * The stop for a company check whose register answered without a company name:
- * the bundle is sold on its sanctions check, and that check takes the name from
- * the register. The run ends at the register step, as it does without a company
- * record, and is not charged (`executeSolution`). Null when the check still has
- * a name, which is also so when the caller sent one that its input map falls
- * back on, and for a register step that did not answer.
+ * the bundle is sold on its sanctions check, and that check needs a name. The run
+ * ends at the register step, as it does without a company record, and is not
+ * charged (`executeSolution`). Null for a register step that did not answer, and
+ * when the check still has a name: the one the caller sent, which it asks for or
+ * falls back on. A register number sent there is no name: screened as one, it
+ * finds nothing, and that reads as clean.
  *
  * Not for people or a VAT number that the register left out: that run goes on,
  * and `registerGap` lists the check.
@@ -80,11 +82,12 @@ export function missingNameGate(run: {
   for (const index of run.settled) {
     const register = run.steps[index]!.capabilitySlug;
     const answer = Object.hasOwn(COMPANY_RECORD_FIELD, register) ? run.answerOf(index) : null;
-    if (!answer) continue;
-    const ref = `$steps[${index}].company_name`;
-    const needsName = run.steps.some(({ capabilitySlug, inputMap }, i) =>
-      capabilitySlug === "sanctions-check" && !run.settled.includes(i) && Object.values(inputMap).includes(ref));
-    if (needsName && isBlank(run.valueOf(ref))) {
+    if (!answer || !isBlank(answer.company_name)) continue;
+    const isMissing = (name: unknown) => isBlank(name) || isRegisterNumber(register, name);
+    const noName = run.steps.some(({ capabilitySlug, inputMap }, i) =>
+      capabilitySlug === "sanctions-check" && !run.settled.includes(i) && Object.values(inputMap).some((ref) =>
+        (ref === `$steps[${index}].company_name` || ref === "$input.company_name") && isMissing(run.valueOf(ref))));
+    if (noName) {
       return { capabilitySlug: register, field: "company_name", observed: answer.company_name ?? null, reason: NO_COMPANY_NAME };
     }
   }

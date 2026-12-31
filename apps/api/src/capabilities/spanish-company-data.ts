@@ -20,6 +20,7 @@
 // are ABSENT. Refuse, never guess — documented as a manifest limitation.
 
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { readsRegisterNumber } from "../lib/typed-register-number.js";
 import { firstString } from "./lib/input-aliases.js";
 import { classifyNameMatch } from "../lib/company-name-match.js";
 import { logWarn } from "../lib/log.js";
@@ -185,6 +186,8 @@ async function resolveByName(name: string): Promise<string> {
       `Provide the CIF/NIF (e.g. A28015865) for an exact lookup.`,
   );
 }
+
+readsRegisterNumber("spanish-company-data", normaliseEsIdentifier);
 
 registerCapability("spanish-company-data", async (input: CapabilityInput) => {
   const rawInput = firstString(
