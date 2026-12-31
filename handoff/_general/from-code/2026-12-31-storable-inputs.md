@@ -18,11 +18,16 @@ Intent: every call keeps its record when the input holds a character the databas
 
 An input without such a character is stored and hashed exactly as before.
 
-- An input nested more than 200 levels deep is refused with a 400 on every route, over x402 before the payment is verified. `toStorableJson` cleans to that depth. The deepest input measured earlier had 42 levels (`canonical/jcs.ts`).
+## How deep things may nest
+
+- Input: at most 100 levels (`MAX_INPUT_DEPTH`), refused with a 400 on every route, the free x402 tools included. The deepest input measured earlier had 42 (`canonical/jcs.ts`). Where a call can be paid over x402 the payment is checked first, then the input, then the payment is claimed. The gateway reads the body only after the payment check, as it did before.
+- Answer: at most 200 levels, which is as deep as `toStorableJson` cleans. The gap is there because a tool can hand its input back inside its answer (`diff-json` does). A deeper answer becomes `AnswerTooDeepError` in `getExecutor`, the one place every tool's answer passes: the call fails, is recorded as failed and is not charged or settled. It counts as Strale's fault and never against the tool. In a bundle that step is withheld, so the bundle is not charged either.
+- `x402_orphan_settlements` takes everything: characters are removed, and what nests deeper than 200 levels is replaced by "[nested too deep to be recorded]".
+- A monitor whose inputs nest more than 100 levels deep is refused with the same sentences. Inputs and names with characters that cannot be stored were already refused there. A null character in `callback_url` is a 400.
 
 ## Left as it is
 
-- `POST /v1/monitors` (off unless `STRALE_MONITORS_ENABLED`) stores `inputs` and `name` as sent, so such a character will give a 500 when a monitor is created (read in the code, not run). No money moves. A monitor runs on the stored input, so cleaning there would change what the tool gets; refusing with a plain 400 is probably right.
 - `name-parse` and tools like it judge the input as sent: a name that is only a null character is not blank to them, so the call runs and is charged, and the record shows an empty name.
-- A null character in `capability_slug` still gives a 500 on `/v1/do`, uncharged.
+- A null character in a tool's slug still gives a 500, uncharged. `/v1/do`, batches and bundles each look the slug up themselves, so there is no one place to answer 404.
+- The record does not say that characters were left out of the input, as `provenance.unstorable_chars_removed` does for an answer. The only field that fits is `audit_trail`, which four builders write and which is shown publicly, and bundles have no input hash there to put it next to.
 - `failed_requests.task` loses its log row for a task text with a null character.
