@@ -66,9 +66,8 @@ to 7 years).
 
 ## 4. Mitigations
 
-- **Vendor wrap doctrine** (DEC-20260428-A Tier 2): We chose Dilisense
-  because it names the source of each match and processes the data in the
-  EU, in Frankfurt, Germany. Serper fallback is
+- **Vendor wrap doctrine** (DEC-20260428-A Tier 2): Dilisense, a Swiss
+  company, processes the data in the EU, in Frankfurt, Germany. Serper fallback is
   US-processing (DPF-eligible). The audit response carries
   `provenance.upstream_vendor`, `acquisition_method`, and
   `primary_source_reference` so the customer can verify.

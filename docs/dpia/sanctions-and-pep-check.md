@@ -90,9 +90,8 @@ configure their own retention via account-level controls (default
 ## 4. Mitigations
 
 - **Vendor wrap doctrine** (DEC-20260428-A Tier 2 + DEC-20260429-A
-  single-vendor declaration): We chose Dilisense
-  because it names the source of each match and processes the data in the
-  EU, in Frankfurt, Germany. The audit response
+  single-vendor declaration): Dilisense, a Swiss
+  company, processes the data in the EU, in Frankfurt, Germany. The audit response
   carries `provenance.upstream_vendor`, `acquisition_method`, and
   `primary_source_reference` so the customer can verify on their
   own DPIA.

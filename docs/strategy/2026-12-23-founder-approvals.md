@@ -65,12 +65,12 @@ Where it lands:
 ## 2026-12-31: where the screening supplier processes data
 
 The privacy assessments for sanctions, PEP and adverse media said Dilisense was chosen for a
-"documented redistribution licence" and processes data in Switzerland. Neither holds. The
-supplier's own agreement names Germany as the place of processing; the company is Swiss.
-Petter saw every old and new sentence and replied in session on 2026-12-31: **"Correct all of
-them"**.
+"documented redistribution licence" and processes data in Switzerland. No such licence is on
+record, and the supplier states that it processes the data in Germany; the company is Swiss.
+Petter saw the old and new text and replied in session on 2026-12-31: **"Correct all of
+them"**. That covers the Privacy page's supplier table ("Germany (Swiss company)") and the two
+location lines in `docs/dpia/sanctions-and-pep-check.md`.
 
-- `docs/dpia/sanctions-and-pep-check.md` and `docs/dpia/adverse-media-check.md`: the reason for
-  the choice, the place of processing, and a dated line in the review note.
-- `apps/web/src/pages/privacy.astro`: the supplier table's region, "Germany (Swiss company)",
-  and the page's date.
+The section 4 sentence he saw also said Dilisense "names the source of each match". Review found
+that this does not hold for PEP matches, so the sentence was cut to the place of processing and
+shown to him again. PENDING: his answer to the shorter sentence.

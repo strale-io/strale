@@ -133,17 +133,7 @@ Silence is not a yes. Don't repeat these in full.
   - a backup source for sanctions checks, built but switched off
   - keep SpamCop in the email check
   - news tools: headlines, short snippets and links, never article text
-  - **question 5, privacy documents. Asked 31 December ~00:50, answered (see the end of this item):** replace the claim about the screening supplier in section 4 of `docs/dpia/sanctions-and-pep-check.md` and `docs/dpia/adverse-media-check.md` (both linked from the Privacy page).
-    Now: "Dilisense is selected because it has a documented redistribution licence + provenance per fact + Switzerland-based processing (EEA-adequate)."
-    First version refused by Petter, 31 December: "this sounds very internal. i dont like it" (it told readers which agreements are unsigned).
-    New version, shown to him the same night: "We chose Dilisense because it names the source of each match and processes the data in Switzerland, which the EU recognises as having adequate data protection."
-    He answered 31 December ~01:00: "Use the shorter one". **Do not apply it: its place is wrong.** The supplier's data processing agreement of November 2026 (attached to its mail of 23 December) puts the processing in Frankfurt, Germany (AWS), not Switzerland; only the company is Swiss.
-    Asked again, answered 31 December, his words: "Correct all of them"; applied in #1471. One sentence plus three location lines:
-    - section 4 in both documents: "We chose Dilisense because it names the source of each match and processes the data in the EU, in Frankfurt, Germany."
-    - `sanctions-and-pep-check.md`, section 1: "Vendor query goes to Dilisense (Switzerland, EEA-adequate)" becomes "Vendor query goes to Dilisense, a Swiss company that processes it in Frankfurt, Germany"
-    - same file, section 4, cross-border line: "Dilisense is in Switzerland (EEA-adequate)" becomes "Dilisense is a Swiss company and processes the data in Germany; the EU recognises Switzerland as having adequate data protection"
-    - `apps/web/src/pages/privacy.astro`, supplier table, Dilisense row: "Switzerland" becomes "Germany (Swiss company)"
-    Only that sentence changes, plus a dated line in the re-review note. Basis: the supplier's reply of 23 December in the petter@strale.io mailbox.
+  - **question 5, privacy documents (#1471).** Where the screening supplier processes data, on the Privacy page and in two assessments under `docs/dpia/`. Answered 31 December: "Correct all of them". Review then found "names the source of each match" untrue for PEP matches, so section 4 of both assessments now reads: "Dilisense, a Swiss company, processes the data in the EU, in Frankfurt, Germany." That sentence is asked again, not answered yet. On yes: put his words in `docs/strategy/2026-12-23-founder-approvals.md` (marked PENDING), merge #1471, read the live Privacy page, tell him. Style he asked for: nothing that sounds internal.
   - then, as its own question: a limitation on `aml-risk-score` saying the offshore factor uses the EU list and 13 centres Strale chose itself (exact wording in the description of #1269)
   - one real test of the US company lookup, about $2
 - **D.** Later, each with old and new wording shown: #1368 with #1370, #1365 with #1367, #1371, #1324.
