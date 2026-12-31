@@ -464,7 +464,7 @@ datasets:
     as_of: null
     review_days: 90
     first_review_by: 2026-12-31
-    note: No carrier price list is named for any row. The tool is paused until its prices have a source (2026-12-24)
+    note: No carrier price list is named for any row. The tool is paused until its prices have a source (approved 2026-12-30)
   - id: credit-score-band-scoring-systems
     harm: B
     file: apps/api/src/capabilities/credit-score-band.ts

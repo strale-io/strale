@@ -6,8 +6,8 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * a source, and withhold any solution built on it (2026-12-24).
  *
  * Its 36 base prices and its weight steps name no carrier price list, and none
- * was found for them. Switching off a tool that earns money is Petter's
- * decision; the pull request that ships this block waits for it.
+ * was found for them. Petter approved taking it off sale on 2026-12-30:
+ * docs/strategy/2026-12-30-shipping-cost-estimate-approval.md.
  *
  * Same shape and guards as blocks 0181 and 0189:
  *
@@ -37,9 +37,9 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  */
 export const PAUSED_SLUG_0201 = "shipping-cost-estimate";
 export const CAPABILITY_REASON_0201 =
-  "paused 2026-12-24 (block 0201) until its prices have a source. Relist only once every price comes from a named carrier price list whose terms permit this use";
+  "paused 2026-12-30 (block 0201) until its prices have a source. Relist only once every price comes from a named carrier price list whose terms permit this use";
 export const SOLUTION_REASON_0201 =
-  `withheld 2026-12-24 (block 0201): a step, ${PAUSED_SLUG_0201}, is paused until its prices have a source. Relist after rebuilding the bundle on tools that are switched on, or once the step is relisted`;
+  `withheld 2026-12-30 (block 0201): a step, ${PAUSED_SLUG_0201}, is paused until its prices have a source. Relist after rebuilding the bundle on tools that are switched on, or once the step is relisted`;
 
 export async function runMigration0201_pauseShippingCostEstimate(
   tx: MigrationExecutor,

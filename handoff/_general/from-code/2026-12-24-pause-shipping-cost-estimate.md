@@ -1,4 +1,4 @@
-Intent: pause shipping-cost-estimate until its prices have a source. Prepared so that Petter's yes is all it waits for: switching off a tool that earns money is Petter's decision. Not approved yet.
+Intent: pause shipping-cost-estimate until its prices have a source. Petter approved it on 2026-12-30; the exact words are in `docs/strategy/2026-12-30-shipping-cost-estimate-approval.md`.
 
 Branch `claude/pause-shipping-cost-estimate`. The coordinating session reviews and merges.
 
@@ -11,12 +11,7 @@ The 36 base prices in `apps/api/src/capabilities/shipping-cost-estimate.ts` (Pos
 - `shipping-cost-estimate` (EUR 0.15) is in DEACTIVATED. The boot sync clears is_active, visible and x402_enabled on the next deploy. Its manifest starts with "Currently unavailable.".
 - New startup-migration block 0201 (ledger M141, run every boot), with the shape and guards of blocks 0181 and 0189. It records the reason and withholds any solution with the tool as a step. No solution in the catalogue or on sale has it (checked against the public list on 2026-12-24).
 - Its reference-data row is set inactive.
-- No price changed. No website page, guide, README or package text names the tool; the website and the public counts read the live catalogue.
-
-## Before merging
-
-1. Petter's yes, with the exact words recorded in a founder-approvals file under `docs/strategy/` and named in the DEACTIVATED entry.
-2. Blocks 0199 and 0200 are held by other open branches. The block lists and the ledger will conflict with them; keep every entry, in number order.
+- No price changed. The `not-charged` flow in `docs/VERIFY.md` uses `incoterms-explain` instead. No website page, guide, README or package README names the tool (the published `strale-capabilities` data file does, until its next release); the website and the public counts read the live catalogue.
 
 ## Relisting
 
