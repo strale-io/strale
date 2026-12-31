@@ -10,7 +10,7 @@ Intent: prepare the launch of `hong-kong-company-data`, which the founder approv
 ## Which way the tool goes on sale
 
 1. Deploy. `runStartupMigrations()` in `apps/api/src/index.ts` runs the block; the boot log line `startup-migration-block 0206_hongKongRowForOnboarding` says what it found.
-2. "ready for onboarding in mode backfill": run the onboarding workflow for `hong-kong-company-data` in mode `backfill`, discover off and fix on. "no row": use mode `onboard`, discover off. Discover must stay off: it replaces the reviewed known answer with checks that a field is there. After the run, the stored known answer must be the one in the manifest, and "fix" must have changed no expected value. "left alone": the row was on in some way; look before doing anything.
+2. "ready for onboarding in mode backfill": run the onboarding workflow for `hong-kong-company-data` in mode `backfill`, discover off and fix on. "no row": use mode `onboard`, discover off. Discover must stay off: it replaces the reviewed known answer with checks that a field is there. After the run, the stored known answer must be the one in the manifest, and "fix" must have changed no expected value. "fix" also writes the manifest's known answer into the old, switched-off suite, which stays switched off; that is expected. "left alone": the row was on in some way; look before doing anything.
 3. The scheduled tests run while the tool is hidden. The daily promotion job puts it on sale, x402 included, after its green week: at least 40 results on 5 different days, 95% passed (DEC-20260812-A).
 4. If the log line names a takedown as the last listing event, the promotion job asks for a person instead of listing the tool. If it says `marketplace_eligible is false`, the job passes the tool over without a word. Either then needs a listing block of its own.
 
@@ -23,4 +23,4 @@ Intent: prepare the launch of `hong-kong-company-data`, which the founder approv
 
 - `company-status-check` counts as a compliance text, so the boot text sync only reports its new limitation. It reaches the live page through an approved publication, as block 0169 did for others.
 
-Tests: `archive/receipts/2026-12-31-test-run-hong-kong-launch.json`.
+Tests: `archive/receipts/2026-12-31-test-run-hong-kong-launch.json`, and after the review `archive/receipts/2026-12-31-test-run-hong-kong-launch-review.json`.
