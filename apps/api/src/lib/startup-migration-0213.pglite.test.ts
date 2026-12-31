@@ -74,6 +74,11 @@ const capRow = async (slug = SLUG) =>
 const ledger = async () => (await pg.query(`SELECT rows_affected FROM startup_migration_ledger WHERE block = $1`, [BLOCK])).rows;
 const listingEvents = async () => (await rows("health_monitor_events")).filter((e) => e.event_type === "capability_promotion");
 const boot = () => run(recordingExecutor(pg).tx);
+/** What lib/vendor-control-tower.ts records when it pauses the still hidden tool. */
+const vendorPause = () => pg.exec(`
+  INSERT INTO vendor_accounts (provider_name, display_name, billing_model, monitor_mode) VALUES ('serper', 'Serper', 'prepaid', 'request') ON CONFLICT DO NOTHING;
+  INSERT INTO vendor_capability_suspensions (provider_name, capability_slug, previous_lifecycle_state, previous_visible, previous_x402_enabled, suspension_marker)
+    VALUES ('serper', '${SLUG}', 'validating', false, false, 'vendor:serper:auth_error');`);
 
 beforeAll(async () => { await realSchemaDdl(); }, 60_000);
 beforeEach(async () => {
@@ -233,6 +238,28 @@ describe("block 0213: list search-and-read", { timeout: 60_000 }, () => {
       rows_affected: 0, outcome: "waiting: no source-terms record permits resale; nothing written",
     });
     expect((await boot()).rows_affected).toBe(1);
+  });
+
+  it("waits while the vendor control has paused the hidden tool, and lists once that pause is over", async () => {
+    await onboard();
+    await check();
+    await vendorPause();
+    await cap("lifecycle_state = 'suspended', deactivation_reason = 'vendor:serper:auth_error'")();
+    expect(await boot()).toMatchObject({ rows_affected: 0, outcome: expect.stringMatching(/^waiting: /) });
+    expect(await ledger()).toEqual([]);
+    await query(`UPDATE vendor_capability_suspensions SET restored_at = now()`)();
+    await cap("lifecycle_state = 'validating', deactivation_reason = NULL")();
+    expect((await boot()).rows_affected).toBe(1);
+    expect(await capRow()).toMatchObject(LISTED);
+  });
+
+  it("a takedown by a person during such a pause still counts as final", async () => {
+    await onboard();
+    await check();
+    await vendorPause();
+    await cap("lifecycle_state = 'suspended', deactivation_reason = 'terms'")();
+    expect(await boot()).toMatchObject({ outcome: expect.stringMatching(/^already listed, suspended or switched off/) });
+    expect(await ledger()).toEqual([{ rows_affected: 0 }]);
   });
 
   it.each([

@@ -37,7 +37,10 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  *
  * The ledger row is written in the same statement as the listing, or when the
  * row has left the onboarding shape by another route (listed, suspended or
- * switched off), so a later pause, quarantine or delisting is never undone. One
+ * switched off), so a later pause, quarantine or delisting is never undone. The
+ * vendor control's own pause of the still hidden tool (the search vendor is out of
+ * credit or refuses our key) does not settle it: that pause ends by itself, and the
+ * tool is then hidden and waiting again. One
  * capability row at most; no bulk operation (DEC-20260504-B). Only strings are
  * bound (DEC-20260504-A). Run policy every_boot (run-policy.ts): a waiting
  * return is not completion.
@@ -162,11 +165,16 @@ export async function runMigration0213_listSearchAndRead(
 
   const [row] = rowsOf<{ settled: boolean }>(
     await tx.execute(sql`
-      SELECT (is_active = false
-              OR visible = true
-              OR deactivation_reason IS NOT NULL
-              OR lifecycle_state NOT IN ('draft', 'validating', 'probation', 'hook_failed')) AS settled
-        FROM capabilities WHERE slug = ${slug}
+      SELECT (c.is_active = false
+              OR c.visible = true
+              OR ((c.deactivation_reason IS NOT NULL
+                   OR c.lifecycle_state NOT IN ('draft', 'validating', 'probation', 'hook_failed'))
+                  AND NOT EXISTS (
+                    SELECT 1 FROM vendor_capability_suspensions v
+                     WHERE v.capability_slug = c.slug AND v.restored_at IS NULL
+                       AND v.previous_visible = false AND v.suspension_marker = c.deactivation_reason
+                  ))) AS settled
+        FROM capabilities c WHERE c.slug = ${slug}
     `),
   );
   if (!row) return done("waiting: not onboarded yet; nothing written");

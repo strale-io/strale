@@ -2,7 +2,7 @@ Intent: put search-and-read on sale once it has given its reviewed answer in pro
 
 Our tests never spend money, so this tool can never build the week of test results the promotion job asks for. Startup block 0213 lists it on a passed paid check instead (`docs/operations/run-onboarding.md`, "Check a hidden paid tool").
 
-- `apps/api/src/startup-migrations/blocks/0213-list-search-and-read.ts` looks at every start. It lists the tool once, with x402, and never undoes a later pause or delisting.
+- `apps/api/src/startup-migrations/blocks/0213-list-search-and-read.ts` looks at every start. It lists the tool once, with x402, and never undoes a later pause or delisting. One pause does not count as final: when the search vendor runs out of credit or refuses our key before the listing, the vendor control pauses the hidden tool, and the block waits until that is over.
 - `apps/api/src/lib/paid-check-evidence.ts` says when a check counts: it is the latest one, it passed, it is at most 7 days old, and it covers every active known answer as it is stored now.
 - The promotion job's other conditions still hold: an earlier takedown, an open circuit breaker or a missing readiness field stops it.
 - The x402 example is the manifest's health check question, which names no person. A caller sees it in the 400 after a paid call with wrong input. It is not in the 402 answer: with this tool's schemas that header would pass its 8 KB limit, so the example is left out, as for some other tools.
