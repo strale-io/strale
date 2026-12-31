@@ -175,6 +175,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["page-speed-test", "Test a page's loading speed with Lighthouse on a simulated phone or desktop. Returns the performance score, lab metrics and what to fix first."],
   // 2026-12-23: email-deliverability-check dropped Spamhaus and Barracuda (source terms); only SpamCop is asked.
   ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
+  // 2026-12-24: invoice-validate applies the EU invoice rules only to sellers in the EU (review of PR #1331).
+  ["invoice-validate", "Check an invoice's data: VAT number format, line item arithmetic, tax calculations and, for sellers in the EU, EU invoice requirements."],
   // 2026-12-24: whois-lookup asks RDAP first and returns no registrant details from it.
   ["whois-lookup", "Look up a domain's WHOIS record: registrar, creation and expiry dates, name servers, status and the raw record."],
   // 2026-12-24: url-to-text also reads the text layer of a PDF.
@@ -1609,7 +1611,10 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0191_listUsMedicalDeviceCheck",
       "runMigration0193_repricePepCheck",
       "runMigration0195_recallSearchReadsACopy",
+      "runMigration0196_repairBundleInputs",
       "runMigration0197_pauseSwedishBundles",
+      "runMigration0198_companyRecordGate",
+      "runMigration0199_diligenceBundleRecords",
       "runMigration0201_pauseShippingCostEstimate",
       "runMigration0205_hrScreenNameGate",
       "runMigration0206_hongKongRowForOnboarding",

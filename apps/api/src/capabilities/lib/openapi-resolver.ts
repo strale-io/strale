@@ -28,6 +28,7 @@
 
 import { assertPaidCallAllowed } from "../../lib/paid-call-guard.js";
 import { log } from "../../lib/log.js";
+import { registerIdentifier } from "./register-record.js";
 import { sleep } from "../../lib/sleep.js";
 import { italianCompanyStatus, openapiCompanyStatus } from "./provider-company-status.js";
 
@@ -424,7 +425,8 @@ function mapWwTopOutput(
   return {
     company_name: data.companyName ?? data.nativeCompanyName ?? null,
     native_company_name: data.nativeCompanyName ?? null,
-    registration_number: data.companyNumber ?? trimmed,
+    // Some countries (LU, MT) come without a register number; the VAT number the vendor sent stands in.
+    registration_number: registerIdentifier(data.companyNumber || data.vatCode, "Openapi", data.companyName ?? data.nativeCompanyName),
     vat_number: data.vatCode ?? trimmed,
     country_code: config.countryCode,
     legal_form: null,
@@ -461,7 +463,7 @@ function mapItAdvancedOutput(
   return {
     company_name: data.companyName ?? data.nativeCompanyName ?? null,
     native_company_name: data.nativeCompanyName ?? null,
-    registration_number: data.taxCode ?? trimmed,
+    registration_number: registerIdentifier(data.taxCode || data.vatCode, "Openapi", data.companyName ?? data.nativeCompanyName),
     vat_number: data.vatCode ?? trimmed,
     country_code: config.countryCode,
     legal_form: legalForm,
@@ -497,7 +499,7 @@ function mapIberianAdvancedOutput(
   return {
     company_name: data.companyName ?? data.nativeCompanyName ?? null,
     native_company_name: data.nativeCompanyName ?? null,
-    registration_number: data.taxCode ?? trimmed,
+    registration_number: registerIdentifier(data.taxCode || data.vatCode, "Openapi", data.companyName ?? data.nativeCompanyName),
     vat_number: data.vatCode ?? trimmed,
     country_code: config.countryCode,
     legal_form: null,

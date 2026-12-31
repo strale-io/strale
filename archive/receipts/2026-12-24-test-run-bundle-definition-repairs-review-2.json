@@ -1,0 +1,160 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b6f616cefa4dba6e4e47e4ebad13d85b617bc462"
+  },
+  "at": "2026-12-24T11:04:34.391Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/n/rec.json"
+  },
+  "summary": {
+    "before_passed": 163,
+    "before_failed": 62,
+    "after_passed": 277,
+    "after_failed": 0,
+    "after_skipped": 4,
+    "faults_planted": 43,
+    "faults_caught": 43
+  },
+  "topic": "bundle-definition-repairs-review-2",
+  "raw": {
+    "inputs": {
+      "before_code": "b6f616ce",
+      "columns": "passed, failed, skipped"
+    },
+    "before": {
+      "src/db/solution-catalogue.integrity.test.ts": [
+        16,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0196.pglite.test.ts": [
+        11,
+        1,
+        0
+      ],
+      "src/routes/bundle-repairs.integration.test.ts": [
+        28,
+        4,
+        0
+      ],
+      "src/capabilities/invoice-validate.buyer-fields.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/capabilities/invoice-validate.seller-country.test.ts": [
+        106,
+        57,
+        0
+      ]
+    },
+    "after": {
+      "src/capabilities/invoice-validate.buyer-fields.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/capabilities/invoice-validate.seller-country.test.ts": [
+        163,
+        0,
+        0
+      ],
+      "src/db/solution-catalogue.integrity.test.ts": [
+        16,
+        0,
+        0
+      ],
+      "src/lib/solution-executor.test.ts": [
+        51,
+        0,
+        4
+      ],
+      "src/lib/startup-migration-0196.integration.test.ts": [
+        1,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0196.pglite.test.ts": [
+        12,
+        0,
+        0
+      ],
+      "src/routes/bundle-repairs.integration.test.ts": [
+        32,
+        0,
+        0
+      ]
+    },
+    "failed_before": [
+      "startup-migration-0196.pglite.test.ts: invoice-process keeps its inputs, and says that the target currency is EUR when left out",
+      "bundle-repairs.integration.test.ts: these tests cover every bundle the block repairs",
+      "bundle-repairs.integration.test.ts: the total is converted to EUR when the target currency is left out",
+      "bundle-repairs.integration.test.ts: the total is converted to EUR when the target currency is blank",
+      "bundle-repairs.integration.test.ts: one check failing leaves the others",
+      "invoice-validate.seller-country.test.ts: a MC number is held against its own country's format",
+      "invoice-validate.seller-country.test.ts: a RE number is held against its own country's format",
+      "invoice-validate.seller-country.test.ts: a IM number is held against its own country's format",
+      "invoice-validate.seller-country.test.ts: a AX number is held against its own country's format",
+      "invoice-validate.seller-country.test.ts: a malformed French number at \"1 avenue Example, 98000 Monaco\" is an error",
+      "invoice-validate.seller-country.test.ts: a malformed French number at \"1 rue Example, 97400 Saint-Denis, La Réunion\" is an error",
+      "invoice-validate.seller-country.test.ts: fails with a bad VAT number for a buyer in the EU, and does not judge one elsewhere",
+      "invoice-validate.seller-country.test.ts: fails with ESB1234567 beside \"Calle Example 1, 28001 Madrid\": the prefix names the country although the number is malformed",
+      "invoice-validate.seller-country.test.ts: fails with FRAB12345678 beside \"1 rue Example, 75001 Paris\": the prefix names the country although the number is malformed",
+      "invoice-validate.seller-country.test.ts: fails with GR123456789 beside \"Example 1, Athens\": the prefix names the country although the number is malformed",
+      "invoice-validate.seller-country.test.ts: is said to be unknown when the invoice does not show it",
+      "invoice-validate.seller-country.test.ts: a country field or address part: {\"vendor_country\":\"EL\"}",
+      "invoice-validate.seller-country.test.ts: a country field or address part: {\"vendor_country\":\"Germany (DE)\"}",
+      "invoice-validate.seller-country.test.ts: a country field or address part: {\"vendorCountry\":\"DE\"}",
+      "invoice-validate.seller-country.test.ts: a country field or address part: {\"vendorCountryCode\":\"DE\"}",
+      "invoice-validate.seller-country.test.ts: a country field or address part: {\"sellerCountry\":\"France\"}",
+      "invoice-validate.seller-country.test.ts: a country field or address part: {\"vendor_address\":{\"street\":\"Example 1\",\"countryCode\":\"AT\"}}",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, 10115 Berlin Germany\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1 10115 Berlin Germany\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"1 Example Street London United Kingdom\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, 10115 Berlin, Germany (DE)\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, 10115 Berlin (Germany)\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, 10115 Berlin, Germany, DE\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"1 Example Street, London (UK)\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"1 Example Street, Austin, TX 78701 (USA)\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, 10115 Berlin, Germany Tel. +49 (0)30 123 45 67\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, 10115 Berlin, Germany\\nPhone: 030 1234567\\nEmail: billing@example.com\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, 10115 Berlin, Germany www.example.com\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, 105 64 Athens, Hellas\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, 105 64 Αθήνα, Ελλάς\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, 1000 Bruxelles, Belgique/België\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, 1000 Bruxelles Belgique / België\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, Wien, Austria | office@example.com\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, DE-10115 Berlin\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"DE-10115 Berlin\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, SE-111 22 Stockholm\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Example 1, Riga, LV-1050\"",
+      "invoice-validate.seller-country.test.ts: the end of the address \"Rua Example 1, Vitória, ES, 29010-000, Brasil\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code at the end of \"Carrer Example 1, 08001 Barcelona, ES\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code at the end of \"Barcelona, ES\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code at the end of \"Example 1, Athens, EL\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code at the end of \"Example 1, 8001 Zürich, CH\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code at the end of \"Example 1, 0150 Oslo, NO\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code at the end of \"Example 1, 010011 București, RO\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code at the end of \"Example 1, Paris, FR, Tel: +33 1 23 45 67 89\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code at the end of \"Example 1, Paris, FR, Tel: 01 23 45 67 89\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code at the end of \"Example 1, Paris, FR, +33 1 23 45 67 89\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code at the end of \"Example 1, 10115 Berlin, DE\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code at the end of \"10115 Berlin, DE\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code at the end of \"Example 1, 1012 AB Amsterdam, NL\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code at the end of \"Example 1, 811 01 Bratislava, SK\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code at the end of \"1 Example Street, Valletta VLT 1117, MT\"",
+      "invoice-validate.seller-country.test.ts: a two-letter code that is also a state is settled by the VAT number, and gives way to an Italian one",
+      "invoice-validate.seller-country.test.ts: the VAT number ESB1234567",
+      "invoice-validate.seller-country.test.ts: the VAT number FRAB12345678",
+      "invoice-validate.seller-country.test.ts: the VAT number GR123456789",
+      "invoice-validate.seller-country.test.ts: the VAT number XI123456789"
+    ],
+    "planted_faults": {
+      "planted": 43,
+      "caught_at_once": 37,
+      "note": "Five survived, and a test case was added for each; run again, all five are caught. The last one removes the limit on the address length: the long-address test then did not end and was stopped by hand."
+    }
+  }
+}

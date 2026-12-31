@@ -283,12 +283,14 @@ describe("x402-gateway-v2 — DEC-14 settlement ordering", () => {
       assertValidationPrecedesEverySettle(body, "Invalid request body", "JSON-parse validation branch must exist");
     });
 
-    it("validateX402Input(...) guard precedes every settle call", () => {
+    it("validateBundleInput(...) guard precedes every settle call", () => {
       // 2026-08-11: the solutions handler previously had NO input
       // validation at all — a bad/empty body ran straight into
       // executeSolution(). This asserts the newly-added guard is wired in
       // and, like every other validation branch here, sits before settle.
-      assertValidationPrecedesEverySettle(body, "validateX402Input(", "validation call must exist");
+      // 2026-12-24: the bundle route calls validateBundleInput, which runs
+      // validateX402Input first and adds one rule. The marker moves with it.
+      assertValidationPrecedesEverySettle(body, "validateBundleInput(", "validation call must exist");
     });
 
     it("no catch block in the solutions handler calls settleX402Execution", () => {

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getDirectExecutor } from "./index.js";
+import { withIdentifier } from "../test-helpers/register-answers.js";
 import "./norwegian-company-data.js";
 import "./no-bankruptcy-check.js";
 import "./polish-company-data.js";
@@ -11,6 +12,8 @@ import "./greek-company-data.js";
 function fixture(name: string): any {
   return JSON.parse(readFileSync(new URL(`./__fixtures__/registry-status/${name}.json`, import.meta.url), "utf8")).response;
 }
+const polish = (name: string) => withIdentifier("polish-company-data", fixture(name));
+const finnish = (name: string) => withIdentifier("finnish-company-data", fixture(name)) as any;
 function mockFetch(responses: Record<string, unknown>) {
   vi.stubGlobal("fetch", vi.fn(async (url: string | URL) => {
     const entry = Object.entries(responses).find(([part]) => String(url).includes(part));
@@ -44,7 +47,7 @@ describe("recorded live registry status regressions", () => {
     ["pl-active", "0000033945", "deregistered"], // old known-answer is also dead
     ["pl-orlen", "0000028860", "active"],
   ])("Poland %s", async (file, id, status) => {
-    mockFetch({ [`/OdpisPelny/${id}`]: fixture(file) });
+    mockFetch({ [`/OdpisPelny/${id}`]: polish(file) });
     expect((await run("polish-company-data", { krs_number: id })).status).toBe(status);
   });
   it.each([
@@ -56,7 +59,7 @@ describe("recorded live registry status regressions", () => {
     expect((await run("cz-company-data", { ico: id })).status).toBe(status);
   });
   it.each([["fi-association", "0101279-1"], ["fi-active", "0112038-9"]])("Finland %s", async (file, id) => {
-    mockFetch({ "v3/companies": fixture(file) });
+    mockFetch({ "v3/companies": finnish(file) });
     expect((await run("finnish-company-data", { business_id: id })).status).toBe("active");
   });
 });
@@ -76,13 +79,13 @@ describe("status precedence and missing signals (synthetic variants)", () => {
     [{ type: "KONK" }, "bankrupt"], [{ type: "SELTILA" }, "liquidation"],
     [{ type: "SANE" }, "restructuring"], [{ type: "KONK", endDate: "2020-01-01" }, "active"],
   ])("Finland situation %j", async (situation, status) => {
-    const data = fixture("fi-active"); data.companies[0].companySituations = [situation];
+    const data = finnish("fi-active"); data.companies[0].companySituations = [situation];
     mockFetch({ "v3/companies": data });
     expect((await run("finnish-company-data", { business_id: "0112038-9" })).status).toBe(status);
   });
   it.each([[{ status: "5" }, "inactive"], [{ endDate: "2020-01-01" }, "inactive"], [{ status: "1" }, "pending"], [{ status: "9" }, "unknown"]])(
     "Finland lifecycle %j", async (change, status) => {
-      const data = fixture("fi-active"); Object.assign(data.companies[0], change);
+      const data = finnish("fi-active"); Object.assign(data.companies[0], change);
       mockFetch({ "v3/companies": data });
       expect((await run("finnish-company-data", { business_id: "0112038-9" })).status).toBe(status);
     },

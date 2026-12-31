@@ -5,6 +5,7 @@ import { deriveVatFI } from "../lib/vat-derivation.js";
 import { firstString } from "./lib/input-aliases.js";
 import { classifyNameMatch, nameCandidateRefusal } from "../lib/company-name-match.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 // PRH (Finnish Patent and Registration Office) open data API — new v3 endpoint
 const PRH_API = "https://avoindata.prh.fi/opendata-ytj-api/v3/companies";
@@ -151,11 +152,12 @@ async function fetchCompany(businessId: string): Promise<Record<string, unknown>
   const company = companies[0];
 
   // Get the latest name (type "1" = trade name, no endDate = current)
-  const names = company.names || [];
+  const names = company?.names || [];
   const currentName =
     names.find((n: any) => n.type === "1" && !n.endDate) ||
     names.find((n: any) => !n.endDate) ||
     names[0];
+  const registeredId = registerIdentifier(company?.businessId?.value, "The Finnish business register (PRH)", currentName?.name);
 
   // Get address (type 1 = visiting address)
   const addresses = company.addresses || [];
@@ -202,8 +204,8 @@ async function fetchCompany(businessId: string): Promise<Record<string, unknown>
     : company.status === "1" ? "pending" : "unknown";
 
   return {
-    company_name: currentName?.name || "",
-    business_id: company.businessId?.value || businessId,
+    company_name: currentName?.name || null,
+    business_id: registeredId,
     business_type: formDesc,
     industry_code: industryCode,
     industry_description: industryDesc,
@@ -211,7 +213,7 @@ async function fetchCompany(businessId: string): Promise<Record<string, unknown>
     registration_date: company.registrationDate || company.businessId?.registrationDate || null,
     website: company.website?.url || null,
     status,
-    vat_number: deriveVatFI(company.businessId?.value || businessId),
+    vat_number: registeredId ? deriveVatFI(registeredId) : null,
   };
 }
 

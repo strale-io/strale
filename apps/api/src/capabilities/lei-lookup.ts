@@ -203,7 +203,8 @@ registerCapability("lei-lookup", async (input: CapabilityInput) => {
   if (LEI_RE.test(trimmed)) {
     result = await lookupByLei(trimmed);
   } else {
-    result = await searchByName(raw.trim(), jurisdiction);
+    // The record found can carry another name; say which one was looked for.
+    result = { ...(await searchByName(raw.trim(), jurisdiction)), searched_name: raw.trim() };
   }
 
   return {

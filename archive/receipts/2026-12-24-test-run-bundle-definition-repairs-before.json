@@ -1,0 +1,528 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "33f1be1d6258dd3f4172733bb5e211b282f04d24"
+  },
+  "at": "2026-12-24T01:47:21.923Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/e/before-old-defs.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 8,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 34,
+    "numPassedTests": 19,
+    "numFailedTests": 15,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798074667389,
+    "success": false
+  },
+  "topic": "bundle-definition-repairs-before",
+  "raw": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 8,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 34,
+    "numPassedTests": 19,
+    "numFailedTests": 15,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798074667389,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity declared componentSumCents equals the sum of the live step prices (legacy figures frozen)",
+            "status": "passed",
+            "title": "declared componentSumCents equals the sum of the live step prices (legacy figures frozen)",
+            "duration": 9.241429000000153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity an example vat_number carries its country prefix, because vat-validate and vat-format-validate read it as given",
+            "status": "passed",
+            "title": "an example vat_number carries its country prefix, because vat-validate and vat-format-validate read it as given",
+            "duration": 0.48943199999985154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity covers both definition modules and has unique slugs",
+            "status": "passed",
+            "title": "covers both definition modules and has unique slugs",
+            "duration": 1.2768300000002455,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity every step names a capability that has a manifest",
+            "status": "passed",
+            "title": "every step names a capability that has a manifest",
+            "duration": 0.39194799999995666,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity no bundle is priced below the sum of its steps' prices",
+            "status": "passed",
+            "title": "no bundle is priced below the sum of its steps' prices",
+            "duration": 0.36208699999997407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity the component sum a bundle declares never exceeds its price",
+            "status": "passed",
+            "title": "the component sum a bundle declares never exceeds its price",
+            "duration": 0.17474899999979243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity no active bundle calls a deactivated tool; one that does is named in DELISTED_SOLUTIONS",
+            "status": "passed",
+            "title": "no active bundle calls a deactivated tool; one that does is named in DELISTED_SOLUTIONS",
+            "duration": 0.4006390000004103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity every step input key is one the step's capability accepts, and every key it requires is mapped",
+            "status": "failed",
+            "title": "every step input key is one the step's capability accepts, and every key it requires is mapped",
+            "duration": 34.2319080000002,
+            "failureMessages": [
+              "AssertionError: expected [ …(15) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/db/solution-catalogue.integrity.test.ts:317:22\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity a step reads an earlier result only from a step that has finished, and only a field that tool returns",
+            "status": "failed",
+            "title": "a step reads an earlier result only from a step that has finished, and only a field that tool returns",
+            "duration": 2.3755270000001474,
+            "failureMessages": [
+              "AssertionError: expected [ …(3) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/db/solution-catalogue.integrity.test.ts:326:22\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity the reference check sees each kind of mistake",
+            "status": "passed",
+            "title": "the reference check sees each kind of mistake",
+            "duration": 0.6214039999999841,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity REGISTER_WITHOUT_VAT names exactly the countries whose register answer has no VAT number",
+            "status": "passed",
+            "title": "REGISTER_WITHOUT_VAT names exactly the countries whose register answer has no VAT number",
+            "duration": 6.486919000000398,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity each excused manifest `required` entry is really not enforced by its executor",
+            "status": "passed",
+            "title": "each excused manifest `required` entry is really not enforced by its executor",
+            "duration": 0.6467720000000554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity every $input reference is a field the bundle's own input schema declares",
+            "status": "passed",
+            "title": "every $input reference is a field the bundle's own input schema declares",
+            "duration": 0.6573809999999867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity the first step of a bundle can run from the bundle's required inputs alone",
+            "status": "failed",
+            "title": "the first step of a bundle can run from the bundle's required inputs alone",
+            "duration": 1.0499170000002778,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/db/solution-catalogue.integrity.test.ts:393:22\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity array-typed step inputs are never fed a scalar-typed source (dependency-risk-check regression)",
+            "status": "passed",
+            "title": "array-typed step inputs are never fed a scalar-typed source (dependency-risk-check regression)",
+            "duration": 0.335790999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074669885,
+        "endTime": 1798074669944.3357,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/db/solution-catalogue.integrity.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "these tests cover every bundle the block repairs",
+            "status": "passed",
+            "title": "these tests cover every bundle the block repairs",
+            "duration": 1.8471340000000964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check all four checks answer, each about the repository",
+            "status": "failed",
+            "title": "all four checks answer, each about the repository",
+            "duration": 322.47853700000087,
+            "failureMessages": [
+              "AssertionError: [\"license-compatibility-check: 'licenses' must be an array of strings, but received a string. Send [\\\"value\\\"] rather than \\\"value\\\".\"]: expected { 'dependency-audit': { …(2) }, …(3) } to match object { …(4) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at run (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:200:57)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:218:21\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check one check failing leaves the others, and says which failed",
+            "status": "failed",
+            "title": "one check failing leaves the others, and says which failed",
+            "duration": 122.37981899999977,
+            "failureMessages": [
+              "AssertionError: [\"license-compatibility-check: 'licenses' is required — provide an array of SPDX license identifiers (e.g. ['MIT', 'Apache-2.0']).\"]: expected { 'dependency-audit': { …(2) }, …(3) } to match object { 'dependency-audit': { …(1) }, …(2) }\n(17 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at run (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:200:57)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:232:7\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check a repository without a dependency file or README gets no audit and no scan, not a clean one",
+            "status": "failed",
+            "title": "a repository without a dependency file or README gets no audit and no scan, not a clean one",
+            "duration": 141.44314399999894,
+            "failureMessages": [
+              "AssertionError: [\"license-compatibility-check: 'licenses' is required — provide an array of SPDX license identifiers (e.g. ['MIT', 'Apache-2.0']).\"]: expected { 'dependency-audit': { …(2) }, …(3) } to match object { …(4) }\n(13 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at run (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:200:57)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:242:7\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check costs nothing when GitHub does not answer (with a use case)",
+            "status": "passed",
+            "title": "costs nothing when GitHub does not answer (with a use case)",
+            "duration": 2359.34223,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check costs nothing when GitHub does not answer (without one)",
+            "status": "passed",
+            "title": "costs nothing when GitHub does not answer (without one)",
+            "duration": 2245.7074310000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "pre-merge-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 pre-merge-check all five checks answer when their inputs are sent",
+            "status": "failed",
+            "title": "all five checks answer when their inputs are sent",
+            "duration": 125.98536500000046,
+            "failureMessages": [
+              "AssertionError: [\"secret-scan: 'text' (code, config, or log output) is required.\",\"dependency-audit: 'package_json' or 'requirements_txt' (string contents) is required.\",\"license-compatibility-check: 'licenses' is required — provide an array of SPDX license identifiers (e.g. ['MIT', 'Apache-2.0']).\"]: expected { …(5) } to match object { 'diff-review': { …(2) }, …(4) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at run (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:200:57)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:263:7\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "pre-merge-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 pre-merge-check the secret scan reads the diff itself",
+            "status": "failed",
+            "title": "the secret scan reads the diff itself",
+            "duration": 119.90385700000115,
+            "failureMessages": [
+              "AssertionError: [\"secret-scan: 'text' (code, config, or log output) is required.\",\"dependency-audit: 'package_json' or 'requirements_txt' (string contents) is required.\",\"license-compatibility-check: 'licenses' is required — provide an array of SPDX license identifiers (e.g. ['MIT', 'Apache-2.0']).\"]: expected { …(5) } to match object { 'secret-scan': { …(2) } }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at run (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:200:57)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:276:7\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "pre-merge-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 pre-merge-check with only a diff, the three checks that need a file say they were skipped",
+            "status": "failed",
+            "title": "with only a diff, the three checks that need a file say they were skipped",
+            "duration": 97.22683999999936,
+            "failureMessages": [
+              "AssertionError: [\"secret-scan: 'text' (code, config, or log output) is required.\",\"dependency-audit: 'package_json' or 'requirements_txt' (string contents) is required.\",\"license-compatibility-check: 'licenses' is required — provide an array of SPDX license identifiers (e.g. ['MIT', 'Apache-2.0']).\"]: expected { …(5) } to match object { …(5) }\n(3 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at run (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:200:57)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:282:7\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "pre-merge-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 pre-merge-check requirements_txt is audited too",
+            "status": "failed",
+            "title": "requirements_txt is audited too",
+            "duration": 110.80790700000034,
+            "failureMessages": [
+              "AssertionError: [\"dependency-audit: 'package_json' or 'requirements_txt' (string contents) is required.\",\"license-compatibility-check: 'licenses' is required — provide an array of SPDX license identifiers (e.g. ['MIT', 'Apache-2.0']).\",\"secret-scan: 'text' (code, config, or log output) is required.\"]: expected { …(5) } to match object { 'dependency-audit': { …(2) } }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at run (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:200:57)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:293:7\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "pre-merge-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 pre-merge-check one check failing leaves the others",
+            "status": "failed",
+            "title": "one check failing leaves the others",
+            "duration": 108.32664700000169,
+            "failureMessages": [
+              "AssertionError: [\"diff-review: Failed to analyze diff.\",\"dependency-audit: 'package_json' or 'requirements_txt' (string contents) is required.\",\"license-compatibility-check: 'licenses' is required — provide an array of SPDX license identifiers (e.g. ['MIT', 'Apache-2.0']).\",\"secret-scan: 'text' (code, config, or log output) is required.\"]: expected { …(5) } to match object { …(3) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at run (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:200:57)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:300:7\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "pre-merge-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 pre-merge-check costs nothing when no check could answer",
+            "status": "passed",
+            "title": "costs nothing when no check could answer",
+            "duration": 163.95136599999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "api-quality-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 api-quality-check all three checks answer, the test cases about the endpoint described",
+            "status": "failed",
+            "title": "all three checks answer, the test cases about the endpoint described",
+            "duration": 98.09629700000005,
+            "failureMessages": [
+              "AssertionError: [\"test-case-generate: 'function_description' (natural language or function signature) is required.\",\"api-docs-generate: 'openapi_spec' (JSON/YAML string) or 'endpoint_description' (natural language) is required.\"]: expected { Object (test-case-generate, openapi-validate, ...) } to match object { 'openapi-validate': { …(2) }, …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at run (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:200:57)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:315:7\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "api-quality-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 api-quality-check without an endpoint description, no test cases are written",
+            "status": "failed",
+            "title": "without an endpoint description, no test cases are written",
+            "duration": 79.09286899999825,
+            "failureMessages": [
+              "AssertionError: [\"test-case-generate: 'function_description' (natural language or function signature) is required.\",\"api-docs-generate: 'openapi_spec' (JSON/YAML string) or 'endpoint_description' (natural language) is required.\"]: expected { Object (test-case-generate, api-docs-generate, ...) } to match object { 'openapi-validate': { …(1) }, …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at run (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:200:57)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:328:7\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "api-quality-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 api-quality-check one check failing leaves the others",
+            "status": "failed",
+            "title": "one check failing leaves the others",
+            "duration": 108.67953800000032,
+            "failureMessages": [
+              "AssertionError: [\"api-docs-generate: 'openapi_spec' (JSON/YAML string) or 'endpoint_description' (natural language) is required.\",\"test-case-generate: 'function_description' (natural language or function signature) is required.\"]: expected { 'api-docs-generate': { …(1) }, …(2) } to match object { 'openapi-validate': { …(1) }, …(2) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at run (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:200:57)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:336:7\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "api-quality-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 api-quality-check costs nothing when no check could answer",
+            "status": "passed",
+            "title": "costs nothing when no check could answer",
+            "duration": 183.2355439999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "invoice-verify-sg"
+            ],
+            "fullName": "the bundles repaired by block 0196 invoice-verify-sg every check gets the input it reads, and the screening gets the registered name",
+            "status": "failed",
+            "title": "every check gets the input it reads, and the screening gets the registered name",
+            "duration": 297.1457699999992,
+            "failureMessages": [
+              "AssertionError: expected { …(12) } to match object { …(12) }\n(3 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts:357:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "invoice-verify-sg"
+            ],
+            "fullName": "the bundles repaired by block 0196 invoice-verify-sg one check failing leaves the others, and the summary sees the failure",
+            "status": "passed",
+            "title": "one check failing leaves the others, and the summary sees the failure",
+            "duration": 218.23953500000061,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "invoice-verify-sg"
+            ],
+            "fullName": "the bundles repaired by block 0196 invoice-verify-sg costs nothing when no check answered",
+            "status": "passed",
+            "title": "costs nothing when no check answered",
+            "duration": 213.6265740000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074669632,
+        "endTime": 1798074684948.6265,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/bundle-repairs.integration.test.ts"
+      }
+    ]
+  }
+}

@@ -12,6 +12,7 @@ import {
   DELISTED_BUNDLES_0171,
 } from "../startup-migrations/data/bundle-repairs-0171.js";
 import { COMPONENT_SUMS_0193 } from "../startup-migrations/blocks/0193-reprice-pep-check.js";
+import { BUNDLE_REPAIRS_0196, type BundleField0196 } from "../startup-migrations/data/bundle-repairs-0196.js";
 
 const dialect = new PgDialect();
 const ALL = [...SOLUTIONS, ...buildAllKybSolutions()];
@@ -54,7 +55,11 @@ describe("block 0171: repair broken bundles (Google round-2 audit)", () => {
         // Block 0193 moves one of these sums on, from exactly the value written here.
         const later = k === "componentSumCents" ? COMPONENT_SUMS_0193.find((b) => b.slug === r.slug) : undefined;
         if (later) expect(later.from, `${r.slug}.${k}`).toEqual(c.to);
-        expect(def[k] ?? null, `${r.slug}.${k}`).toEqual(later ? later.to : c.to);
+        // Block 0196 rewrites one of these input schemas, also from exactly the value written here.
+        const column = k.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`) as BundleField0196;
+        const repair = BUNDLE_REPAIRS_0196.find((b) => b.slug === r.slug && column in b.from);
+        if (repair) expect(repair.from[column], `${r.slug}.${k}`).toEqual(c.to);
+        expect(def[k] ?? null, `${r.slug}.${k}`).toEqual(later ? later.to : repair ? repair.to[column] : c.to);
       }
       for (const m of r.mapChanges) {
         expect(def.steps.some((s: any) => s.capabilitySlug === m.capability && JSON.stringify(s.inputMap) === JSON.stringify(m.to)), `${r.slug} ${m.capability}`).toBe(true);

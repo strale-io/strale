@@ -1,0 +1,2461 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9410e842d9e83eb803e1b682544ffeef4edd88e3"
+  },
+  "at": "2026-12-24T09:33:05.686Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/bregrec.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 31,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 26,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 184,
+    "numPassedTests": 90,
+    "numFailedTests": 94,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798104678392,
+    "success": false
+  },
+  "topic": "company-bundle-needs-record-registers-before",
+  "raw": {
+    "numTotalTestSuites": 31,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 26,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 184,
+    "numPassedTests": 90,
+    "numFailedTests": 94,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798104678392,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "au-company-data"
+            ],
+            "fullName": "au-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 6.462991999999758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "au-company-data"
+            ],
+            "fullName": "au-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 1.2252159999998185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "au-company-data"
+            ],
+            "fullName": "au-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 2.656810000000405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "au-company-data"
+            ],
+            "fullName": "au-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.7197439999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "au-company-data"
+            ],
+            "fullName": "au-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 15.567983999999342,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'Unknown', …(12) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "au-company-data"
+            ],
+            "fullName": "au-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 2.119621000000734,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'Unknown', …(12) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data"
+            ],
+            "fullName": "belgian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.3804730000001655,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data"
+            ],
+            "fullName": "belgian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.5691870000000563,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data"
+            ],
+            "fullName": "belgian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 1.2855520000002798,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data"
+            ],
+            "fullName": "belgian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.6020239999998012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data"
+            ],
+            "fullName": "belgian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.6226120000001174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data"
+            ],
+            "fullName": "belgian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 1.1696520000004966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 5.2592100000001665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.5897230000000491,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data sells nothing when the register answers [{}]",
+            "status": "failed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 2.863220000000183,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(21) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.5611680000001797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 1.738788999999997,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(21) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 1.053157999999712,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(21) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "croatian-company-data"
+            ],
+            "fullName": "croatian-company-data sells nothing when the register answers {}",
+            "status": "failed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 2.579382999999325,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(23) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "croatian-company-data"
+            ],
+            "fullName": "croatian-company-data sells nothing when the register answers []",
+            "status": "failed",
+            "title": "sells nothing when the register answers []",
+            "duration": 1.0400929999996151,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(23) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "croatian-company-data"
+            ],
+            "fullName": "croatian-company-data sells nothing when the register answers [{}]",
+            "status": "failed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 2.368391999999403,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(23) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "croatian-company-data"
+            ],
+            "fullName": "croatian-company-data sells nothing when the register answers a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.997056999999586,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(23) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "croatian-company-data"
+            ],
+            "fullName": "croatian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.912413000000015,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(23) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "croatian-company-data"
+            ],
+            "fullName": "croatian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 1.0629579999995258,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(23) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-company-data"
+            ],
+            "fullName": "cz-company-data sells nothing when the register answers {}",
+            "status": "failed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.547551000000567,
+            "failureMessages": [
+              "AssertionError: expected 'Cannot read properties of undefined (…' not to match /not a function|cannot read|undefined/i\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:114:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-company-data"
+            ],
+            "fullName": "cz-company-data sells nothing when the register answers []",
+            "status": "failed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.8577219999997396,
+            "failureMessages": [
+              "AssertionError: expected 'Cannot read properties of undefined (…' not to match /not a function|cannot read|undefined/i\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:114:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-company-data"
+            ],
+            "fullName": "cz-company-data sells nothing when the register answers [{}]",
+            "status": "failed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.681575000000521,
+            "failureMessages": [
+              "AssertionError: expected 'Cannot read properties of undefined (…' not to match /not a function|cannot read|undefined/i\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:114:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-company-data"
+            ],
+            "fullName": "cz-company-data sells nothing when the register answers a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.6776369999997769,
+            "failureMessages": [
+              "AssertionError: expected 'Cannot read properties of undefined (…' not to match /not a function|cannot read|undefined/i\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:114:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-company-data"
+            ],
+            "fullName": "cz-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.6698440000000119,
+            "failureMessages": [
+              "AssertionError: expected 'Cannot read properties of undefined (…' not to match /not a function|cannot read|undefined/i\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:114:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-company-data"
+            ],
+            "fullName": "cz-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.8064859999994951,
+            "failureMessages": [
+              "AssertionError: expected 'Cannot read properties of undefined (…' not to match /not a function|cannot read|undefined/i\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:114:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data sells nothing when the register answers {}",
+            "status": "failed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 3.464646999999786,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(23) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data sells nothing when the register answers []",
+            "status": "failed",
+            "title": "sells nothing when the register answers []",
+            "duration": 2.2265840000000026,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(23) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data sells nothing when the register answers [{}]",
+            "status": "failed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.8672200000000885,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(23) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data sells nothing when the register answers a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 2.263017000000218,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(23) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.6993560000000798,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(23) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.710692999999992,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(23) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dutch-company-data"
+            ],
+            "fullName": "dutch-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.2143599999999424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dutch-company-data"
+            ],
+            "fullName": "dutch-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.5118769999999131,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dutch-company-data"
+            ],
+            "fullName": "dutch-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.36437000000023545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dutch-company-data"
+            ],
+            "fullName": "dutch-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.3621610000000146,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dutch-company-data"
+            ],
+            "fullName": "dutch-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.9557949999998527,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dutch-company-data"
+            ],
+            "fullName": "dutch-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.7519039999997403,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.9064179999995758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.4589989999994941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 1.5661399999999048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.5510460000004969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 1.1122679999998581,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(19) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.7899809999998979,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(19) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.8610990000006495,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.4442350000008446,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.3651110000000699,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.29447799999979907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.8036779999993087,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(18) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.7484739999999874,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(18) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.685233999999582,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.4190290000005916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.29682099999990896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.31856299999981275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.8225679999995918,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(24) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.6930899999997564,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(24) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data"
+            ],
+            "fullName": "german-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.0311910000000353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data"
+            ],
+            "fullName": "german-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.44311800000014046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data"
+            ],
+            "fullName": "german-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.33354899999994814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data"
+            ],
+            "fullName": "german-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.2828410000001895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data"
+            ],
+            "fullName": "german-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.28361300000051415,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data"
+            ],
+            "fullName": "german-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.3273399999998219,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data"
+            ],
+            "fullName": "greek-company-data sells nothing when the register answers {}",
+            "status": "failed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.18560399999933,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data"
+            ],
+            "fullName": "greek-company-data sells nothing when the register answers []",
+            "status": "failed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.7510449999999764,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data"
+            ],
+            "fullName": "greek-company-data sells nothing when the register answers [{}]",
+            "status": "failed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 4.110697000000073,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data"
+            ],
+            "fullName": "greek-company-data sells nothing when the register answers a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.7786370000003444,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data"
+            ],
+            "fullName": "greek-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.6125780000002123,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data"
+            ],
+            "fullName": "greek-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 1.445227999999588,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.8783880000000863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.45392900000024383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.3055480000002717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.3777849999996761,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 3.2661809999999605,
+            "failureMessages": [
+              "AssertionError: expected { company_name: undefined, …(23) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.8526990000000296,
+            "failureMessages": [
+              "AssertionError: expected { company_name: undefined, …(23) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "italian-company-data"
+            ],
+            "fullName": "italian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 14.949018000000251,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "italian-company-data"
+            ],
+            "fullName": "italian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.7594589999998789,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "italian-company-data"
+            ],
+            "fullName": "italian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.41694899999947665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "italian-company-data"
+            ],
+            "fullName": "italian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.4930979999999181,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "italian-company-data"
+            ],
+            "fullName": "italian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.8618449999994482,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(24) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "italian-company-data"
+            ],
+            "fullName": "italian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.788962000000538,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(24) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.7814210000005914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.3344619999998031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.37438399999973626,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.27884200000062265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 1.0645329999997557,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(25) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.7960149999998976,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(25) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.0434249999998428,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.40893599999981234,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.41847299999972165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.33964000000014494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.8183799999997063,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(19) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.6095029999996768,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(19) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data"
+            ],
+            "fullName": "norwegian-company-data sells nothing when the register answers {}",
+            "status": "failed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.4194859999997789,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data"
+            ],
+            "fullName": "norwegian-company-data sells nothing when the register answers []",
+            "status": "failed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.7558740000004036,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data"
+            ],
+            "fullName": "norwegian-company-data sells nothing when the register answers [{}]",
+            "status": "failed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.6839920000002166,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data"
+            ],
+            "fullName": "norwegian-company-data sells nothing when the register answers a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.6543699999992896,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data"
+            ],
+            "fullName": "norwegian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.715211000000636,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data"
+            ],
+            "fullName": "norwegian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.6842649999998685,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.8293940000003204,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.4105420000005324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.2790130000003046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.25061400000049616,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 1.3357809999997698,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(22) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.8182150000002366,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(22) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "portuguese-company-data"
+            ],
+            "fullName": "portuguese-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.7298849999997401,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "portuguese-company-data"
+            ],
+            "fullName": "portuguese-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.4364820000000691,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "portuguese-company-data"
+            ],
+            "fullName": "portuguese-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.3090069999998377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "portuguese-company-data"
+            ],
+            "fullName": "portuguese-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.27353299999958836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "portuguese-company-data"
+            ],
+            "fullName": "portuguese-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.7046300000001793,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(21) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "portuguese-company-data"
+            ],
+            "fullName": "portuguese-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.6586969999998473,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(21) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data"
+            ],
+            "fullName": "singapore-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.7586870000004637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data"
+            ],
+            "fullName": "singapore-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.42681700000048295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data"
+            ],
+            "fullName": "singapore-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.652751000000535,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data"
+            ],
+            "fullName": "singapore-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.42130900000029214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data"
+            ],
+            "fullName": "singapore-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.7736740000000282,
+            "failureMessages": [
+              "AssertionError: expected { entity_name: null, …(18) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data"
+            ],
+            "fullName": "singapore-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.6084490000002916,
+            "failureMessages": [
+              "AssertionError: expected { entity_name: null, …(18) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data sells nothing when the register answers {}",
+            "status": "failed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.1665650000004462,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data sells nothing when the register answers []",
+            "status": "failed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.7339700000002267,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data sells nothing when the register answers [{}]",
+            "status": "failed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.7576410000001488,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data sells nothing when the register answers a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.7108250000001135,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.6527249999999185,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.6608729999998104,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.7718039999999746,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.32413499999984197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.37928399999964313,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.2970020000002478,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.7308100000000195,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(18) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.6079949999993914,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(18) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spanish-company-data"
+            ],
+            "fullName": "spanish-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.8880400000007285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spanish-company-data"
+            ],
+            "fullName": "spanish-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.5154460000003382,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spanish-company-data"
+            ],
+            "fullName": "spanish-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.33708500000011554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spanish-company-data"
+            ],
+            "fullName": "spanish-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 2.4420439999994414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spanish-company-data"
+            ],
+            "fullName": "spanish-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 5.6120780000001105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spanish-company-data"
+            ],
+            "fullName": "spanish-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.4544690000002447,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data"
+            ],
+            "fullName": "swedish-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.3131979999998293,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data"
+            ],
+            "fullName": "swedish-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.5100099999999657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data"
+            ],
+            "fullName": "swedish-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.3393230000001495,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data"
+            ],
+            "fullName": "swedish-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.28008200000022043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data"
+            ],
+            "fullName": "swedish-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.41255400000045483,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data"
+            ],
+            "fullName": "swedish-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 4.539201000000503,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data sells nothing when the register answers {}",
+            "status": "failed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 2.4983839999995325,
+            "failureMessages": [
+              "AssertionError: expected { Object (company_name, uid, ...) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.8584160000000338,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data sells nothing when the register answers [{}]",
+            "status": "failed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 3.2172330000003058,
+            "failureMessages": [
+              "AssertionError: expected { Object (company_name, uid, ...) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data sells nothing when the register answers a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.8178209999996398,
+            "failureMessages": [
+              "AssertionError: expected { Object (company_name, uid, ...) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.8805389999997715,
+            "failureMessages": [
+              "AssertionError: expected { Object (company_name, uid, ...) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.7428939999999784,
+            "failureMessages": [
+              "AssertionError: expected { Object (company_name, uid, ...) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data sells nothing when the register answers {}",
+            "status": "failed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.419793000000027,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data sells nothing when the register answers []",
+            "status": "failed",
+            "title": "sells nothing when the register answers []",
+            "duration": 1.0144239999999627,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data sells nothing when the register answers [{}]",
+            "status": "failed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.8935119999996459,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data sells nothing when the register answers a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.8829029999997147,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.8559379999996963,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.8180709999996907,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data"
+            ],
+            "fullName": "us-company-data sells nothing when the register answers {}",
+            "status": "failed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.6184030000003986,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data"
+            ],
+            "fullName": "us-company-data sells nothing when the register answers []",
+            "status": "failed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.8864549999998417,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data"
+            ],
+            "fullName": "us-company-data sells nothing when the register answers [{}]",
+            "status": "failed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.7732660000001488,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data"
+            ],
+            "fullName": "us-company-data sells nothing when the register answers a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.7081920000000537,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data"
+            ],
+            "fullName": "us-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.853436999999758,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data"
+            ],
+            "fullName": "us-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "failed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.7418170000000828,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:113:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number au-company-data gives the register's own number and no invented name",
+            "status": "failed",
+            "title": "au-company-data gives the register's own number and no invented name",
+            "duration": 3.848822000000837,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'Unknown', …(12) } to match object { abn: '11111111111', …(1) }\n(11 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:132:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number canadian-company-data gives the register's own number and no invented name",
+            "status": "passed",
+            "title": "canadian-company-data gives the register's own number and no invented name",
+            "duration": 0.6193869999997332,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number danish-company-data gives the register's own number and no invented name",
+            "status": "failed",
+            "title": "danish-company-data gives the register's own number and no invented name",
+            "duration": 1.057409000000007,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(23) } to match object { cvr_number: '11111111', …(1) }\n(22 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:132:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number finnish-company-data gives the register's own number and no invented name",
+            "status": "failed",
+            "title": "finnish-company-data gives the register's own number and no invented name",
+            "duration": 2.2767579999999725,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(18) } to match object { business_id: '1111111-1', …(1) }\n(17 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:132:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number greek-company-data gives the register's own number and no invented name",
+            "status": "failed",
+            "title": "greek-company-data gives the register's own number and no invented name",
+            "duration": 1.1163139999998748,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to match object { org_number: '111111111111', …(1) }\n(19 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:132:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number norwegian-company-data gives the register's own number and no invented name",
+            "status": "failed",
+            "title": "norwegian-company-data gives the register's own number and no invented name",
+            "duration": 1.0994049999999334,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to match object { org_number: '111111111', …(1) }\n(19 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:132:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number polish-company-data gives the register's own number and no invented name",
+            "status": "failed",
+            "title": "polish-company-data gives the register's own number and no invented name",
+            "duration": 1.1152920000004087,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(22) } to match object { krs_number: '0000000001', …(1) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:132:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number portuguese-company-data gives the register's own number and no invented name",
+            "status": "passed",
+            "title": "portuguese-company-data gives the register's own number and no invented name",
+            "duration": 0.6531740000000354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number uk-company-data gives the register's own number and no invented name",
+            "status": "failed",
+            "title": "uk-company-data gives the register's own number and no invented name",
+            "duration": 1.4160289999999804,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to match object { company_number: '11111111', …(1) }\n(19 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:132:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number us-company-data gives the register's own number and no invented name",
+            "status": "failed",
+            "title": "us-company-data gives the register's own number and no invented name",
+            "duration": 1.1842280000000756,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(20) } to match object { cik: '0000000002', …(1) }\n(19 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:132:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record without any number"
+            ],
+            "fullName": "a record without any number canadian-company-data does not fall back to the number the buyer typed",
+            "status": "failed",
+            "title": "canadian-company-data does not fall back to the number the buyer typed",
+            "duration": 0.9445690000002287,
+            "failureMessages": [
+              "AssertionError: expected { company_name: null, …(21) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record without any number"
+            ],
+            "fullName": "a record without any number dutch-company-data does not fall back to the number the buyer typed",
+            "status": "failed",
+            "title": "dutch-company-data does not fall back to the number the buyer typed",
+            "duration": 0.7183220000006258,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'Example B.V.', …(20) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record without any number"
+            ],
+            "fullName": "a record without any number italian-company-data does not fall back to the number the buyer typed",
+            "status": "failed",
+            "title": "italian-company-data does not fall back to the number the buyer typed",
+            "duration": 0.7284490000001824,
+            "failureMessages": [
+              "AssertionError: expected { …(25) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record without any number"
+            ],
+            "fullName": "a record without any number portuguese-company-data does not fall back to the number the buyer typed",
+            "status": "failed",
+            "title": "portuguese-company-data does not fall back to the number the buyer typed",
+            "duration": 1.03448600000047,
+            "failureMessages": [
+              "AssertionError: expected { Object (company_name, native_company_name, ...) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier gives what the register sent, as text",
+            "status": "passed",
+            "title": "gives what the register sent, as text",
+            "duration": 0.41418200000043726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier fails on undefined, as the register's failure and not the buyer's",
+            "status": "passed",
+            "title": "fails on undefined, as the register's failure and not the buyer's",
+            "duration": 1.4698399999997491,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier fails on null, as the register's failure and not the buyer's",
+            "status": "passed",
+            "title": "fails on null, as the register's failure and not the buyer's",
+            "duration": 0.8977609999992637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier fails on \"\", as the register's failure and not the buyer's",
+            "status": "passed",
+            "title": "fails on \"\", as the register's failure and not the buyer's",
+            "duration": 0.31911700000000565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier fails on \" \\n\", as the register's failure and not the buyer's",
+            "status": "passed",
+            "title": "fails on \" \\n\", as the register's failure and not the buyer's",
+            "duration": 0.18590099999983067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier fails on {}, as the register's failure and not the buyer's",
+            "status": "passed",
+            "title": "fails on {}, as the register's failure and not the buyer's",
+            "duration": 0.23579699999936565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier fails on [], as the register's failure and not the buyer's",
+            "status": "passed",
+            "title": "fails on [], as the register's failure and not the buyer's",
+            "duration": 4.245606000000407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier fails on false, as the register's failure and not the buyer's",
+            "status": "passed",
+            "title": "fails on false, as the register's failure and not the buyer's",
+            "duration": 0.3957239999999729,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798104685839,
+        "endTime": 1798104686060.3958,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts"
+      }
+    ]
+  }
+}

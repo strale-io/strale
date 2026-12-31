@@ -1,0 +1,463 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9410e842d9e83eb803e1b682544ffeef4edd88e3"
+  },
+  "at": "2026-12-24T09:33:06.783Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/bsenum.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 32,
+    "numPassedTests": 25,
+    "numFailedTests": 7,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798103041262,
+    "success": false
+  },
+  "topic": "company-bundle-needs-record-swedish-numbers-before",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 32,
+    "numPassedTests": 25,
+    "numFailedTests": 7,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798103041262,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent with a hyphen",
+            "status": "passed",
+            "title": "with a hyphen",
+            "duration": 95.86287300000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent without one",
+            "status": "passed",
+            "title": "without one",
+            "duration": 1.0810030000000097,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent with spaces",
+            "status": "passed",
+            "title": "with spaces",
+            "duration": 0.6473470000000816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent as a VAT number",
+            "status": "passed",
+            "title": "as a VAT number",
+            "duration": 0.5982280000000628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent inside a sentence",
+            "status": "passed",
+            "title": "inside a sentence",
+            "duration": 0.5461030000001301,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent with the century digits 16",
+            "status": "passed",
+            "title": "with the century digits 16",
+            "duration": 0.5620100000001003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent of an authority",
+            "status": "passed",
+            "title": "of an authority",
+            "duration": 0.4571849999999813,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent of an authority as a VAT number",
+            "status": "failed",
+            "title": "of an authority as a VAT number",
+            "duration": 18.241464999999835,
+            "failureMessages": [
+              "AssertionError: expected CapabilityRefusalError: 'SE202100548901' … { …(2) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/swedish-company-data.number.test.ts:63:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent of an authority as a VAT number without SE",
+            "status": "failed",
+            "title": "of an authority as a VAT number without SE",
+            "duration": 1.127273999999943,
+            "failureMessages": [
+              "AssertionError: expected CapabilityRefusalError: '202100548901' is… { …(2) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/swedish-company-data.number.test.ts:63:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent of an authority as a VAT number with spaces",
+            "status": "passed",
+            "title": "of an authority as a VAT number with spaces",
+            "duration": 13.370323999999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent of an authority as a VAT number with hyphens",
+            "status": "passed",
+            "title": "of an authority as a VAT number with hyphens",
+            "duration": 0.8315000000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent of an authority as a VAT number in a sentence",
+            "status": "failed",
+            "title": "of an authority as a VAT number in a sentence",
+            "duration": 0.7376220000001013,
+            "failureMessages": [
+              "AssertionError: expected CapabilityRefusalError: 'Our VAT number i… { …(2) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/swedish-company-data.number.test.ts:63:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent of an authority with the century digits 16",
+            "status": "passed",
+            "title": "of an authority with the century digits 16",
+            "duration": 0.4433810000000449,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent of an authority with the century digits 16 and the VAT ending",
+            "status": "passed",
+            "title": "of an authority with the century digits 16 and the VAT ending",
+            "duration": 0.34746100000006663,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent of a sole trader with the century, ending in 01 (constructed)",
+            "status": "passed",
+            "title": "of a sole trader with the century, ending in 01 (constructed)",
+            "duration": 0.3123649999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent that could be read both ways, but SE says VAT number (constructed)",
+            "status": "failed",
+            "title": "that could be read both ways, but SE says VAT number (constructed)",
+            "duration": 6.538434000000052,
+            "failureMessages": [
+              "AssertionError: expected [ '3928270101' ] to deeply equal [ '1939282701' ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/swedish-company-data.number.test.ts:64:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent that could be read both ways, but the hyphen says VAT number (constructed)",
+            "status": "failed",
+            "title": "that could be read both ways, but the hyphen says VAT number (constructed)",
+            "duration": 0.9551550000001043,
+            "failureMessages": [
+              "AssertionError: expected [ '3928270101' ] to deeply equal [ '1939282701' ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/swedish-company-data.number.test.ts:64:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent that could be read both ways, but the hyphen says century (constructed)",
+            "status": "passed",
+            "title": "that could be read both ways, but the hyphen says century (constructed)",
+            "duration": 0.3588959999999588,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent after a date",
+            "status": "failed",
+            "title": "after a date",
+            "duration": 12.601222000000007,
+            "failureMessages": [
+              "AssertionError: expected CapabilityRefusalError: '2026-12-24 55670… { …(2) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/swedish-company-data.number.test.ts:63:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent of a sole trader, a constructed personal number",
+            "status": "passed",
+            "title": "of a sole trader, a constructed personal number",
+            "duration": 0.4377510000001621,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent of a sole trader with the century",
+            "status": "passed",
+            "title": "of a sole trader with the century",
+            "duration": 0.2769039999998313,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent that Bolagsverket issued itself (302), check digit unknown",
+            "status": "passed",
+            "title": "that Bolagsverket issued itself (302), check digit unknown",
+            "duration": 0.37962900000002264,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent the example in Bolagsverket's specification",
+            "status": "passed",
+            "title": "the example in Bolagsverket's specification",
+            "duration": 0.2432139999998526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent refuses a Polish tax number before any call",
+            "status": "passed",
+            "title": "refuses a Polish tax number before any call",
+            "duration": 0.9740229999999883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent refuses a Polish KRS number before any call",
+            "status": "passed",
+            "title": "refuses a Polish KRS number before any call",
+            "duration": 0.25743899999997666,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent refuses a Norwegian number before any call",
+            "status": "passed",
+            "title": "refuses a Norwegian number before any call",
+            "duration": 0.21910600000001068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent refuses a Norwegian VAT number before any call",
+            "status": "passed",
+            "title": "refuses a Norwegian VAT number before any call",
+            "duration": 0.17152000000010048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent refuses a UK number before any call",
+            "status": "passed",
+            "title": "refuses a UK number before any call",
+            "duration": 0.2105980000001182,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent refuses a mistyped last digit before any call",
+            "status": "passed",
+            "title": "refuses a mistyped last digit before any call",
+            "duration": 0.18362899999988258,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent refuses ten digits inside a longer number before any call",
+            "status": "passed",
+            "title": "refuses ten digits inside a longer number before any call",
+            "duration": 0.14061500000002525,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent refuses twelve digits that can be two different numbers (constructed) before any call",
+            "status": "failed",
+            "title": "refuses twelve digits that can be two different numbers (constructed) before any call",
+            "duration": 5.040342999999893,
+            "failureMessages": [
+              "AssertionError: expected 1 to be +0 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/swedish-company-data.number.test.ts:80:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data reads the number it is sent"
+            ],
+            "fullName": "swedish-company-data reads the number it is sent refuses a company name before any call",
+            "status": "passed",
+            "title": "refuses a company name before any call",
+            "duration": 0.3460229999998319,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798103043324,
+        "endTime": 1798103043489.346,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/swedish-company-data.number.test.ts"
+      }
+    ]
+  }
+}

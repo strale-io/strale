@@ -65,9 +65,13 @@ output_schema:
     address:
       type: string
     business_id:
-      type: string
+      type:
+        - string
+        - "null"
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     business_type:
       type: string
     industry_code:

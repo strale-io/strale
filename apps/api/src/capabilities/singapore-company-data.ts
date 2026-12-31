@@ -2,6 +2,7 @@ import { classifyNameMatch, foldDiacritics, nameCandidateRefusal } from "../lib/
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { asUen, uensInText } from "../lib/singapore-uen.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 /**
  * Singapore company data via the data.gov.sg CKAN datastore_search API.
@@ -302,7 +303,7 @@ registerCapability("singapore-company-data", async (input: CapabilityInput) => {
     entity_name: entityName,
     ...(registeredName && { company_name: registeredName }),
     ...(matchConfidence && { match_confidence: matchConfidence }),
-    uen: clean(record.uen) ?? record.uen,
+    uen: registerIdentifier(record.uen, "The Singapore company register (ACRA)", entityName),
     entity_type: clean(record.entity_type_desc),
     status: clean(record.uen_status_desc),
     is_active: record.uen_status_desc === "Registered",

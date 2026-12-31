@@ -11,6 +11,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDirectExecutor } from "./index.js";
+import { withIdentifier } from "../test-helpers/register-answers.js";
 import "./danish-company-data.js";
 import "./swedish-company-data.js";
 import "./polish-company-data.js";
@@ -51,12 +52,12 @@ const swedish = (procedures: unknown, over: Record<string, unknown> = {}) => {
   vi.stubGlobal("fetch", vi.fn(async (url: unknown) => Response.json(String(url).includes("/token")
     ? { access_token: "test", expires_in: 3600 }
     : { organisationer: [{
-        organisationsidentitet: { identitetsbeteckning: "5560000000" },
+        organisationsidentitet: { identitetsbeteckning: "5560000001" },
         organisationsnamn: { organisationsnamnLista: [{ namn: "Exempel Test AB", organisationsnamntyp: { kod: "FORETAGSNAMN" } }] },
         verksamOrganisation: { kod: "JA" },
         pagaendeAvvecklingsEllerOmstruktureringsforfarande: procedures, ...over,
       }] })));
-  return run("swedish-company-data", { org_number: "556000-0000" });
+  return run("swedish-company-data", { org_number: "556000-0001" });
 };
 const procedure = (kod: string | undefined, klartext: string | null) => ({
   dataproducent: "Bolagsverket", fel: null,
@@ -73,7 +74,7 @@ const registered = [{ numerWpisu: 1, opis: "REJESTRACJA W KRAJOWYM REJESTRZE SĄ
 const removed = [...registered, { numerWpisu: 20, opis: "WYKREŚLENIE Z KRAJOWEGO REJESTRU SĄDOWEGO", dataWpisu: "02.01.2026" }];
 const polish = (section6: unknown, wpis: unknown = registered, section4?: unknown, nazwa?: string) => {
   const dzial1 = nazwa ? { danePodmiotu: { nazwa: [{ nazwa, nrWpisuWprow: "1" }] } } : {};
-  answers({ odpis: { naglowekP: { wpis }, dane: { dzial1, dzial4: section4, dzial6: section6 } } });
+  answers({ odpis: { naglowekP: { numerKRS: "0009999999", wpis }, dane: { dzial1, dzial4: section4, dzial6: section6 } } });
   return run("polish-company-data", { krs_number: "0009999999" });
 };
 
@@ -262,7 +263,7 @@ describe("polish-company-data", () => {
   });
 
   it("the live ORLEN extract stays active", async () => {
-    answers(JSON.parse(file("registry-status/pl-orlen.json")).response);
+    answers(withIdentifier("polish-company-data", JSON.parse(file("registry-status/pl-orlen.json")).response));
     expect(await run("polish-company-data", { krs_number: "0000028860" })).toMatchObject({ status: "active", registration_status: "active" });
   });
 

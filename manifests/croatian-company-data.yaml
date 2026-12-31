@@ -39,13 +39,17 @@ output_schema:
     oib:
       type: string
     mbs:
-      type: string
+      type:
+        - string
+        - "null"
     status:
       type: string
     address:
       type: string
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     legal_form:
       type: string
     vat_number:

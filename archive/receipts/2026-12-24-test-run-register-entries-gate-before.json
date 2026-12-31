@@ -1,0 +1,525 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "8da392f884b137e7935b35a795bd16a8665196a9"
+  },
+  "at": "2026-12-24T11:34:05.818Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/rb2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 38,
+    "numPassedTests": 36,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798112036111,
+    "success": false
+  },
+  "topic": "register-entries-gate-before",
+  "raw": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 38,
+    "numPassedTests": 36,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798112036111,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "parseGateCondition"
+            ],
+            "fullName": "parseGateCondition accepts the documented shape",
+            "status": "passed",
+            "title": "accepts the documented shape",
+            "duration": 2.0608589999992546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseGateCondition"
+            ],
+            "fullName": "parseGateCondition accepts it as persisted JSON text",
+            "status": "passed",
+            "title": "accepts it as persisted JSON text",
+            "duration": 0.3989099999998871,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseGateCondition"
+            ],
+            "fullName": "parseGateCondition treats null as no gate (absent)",
+            "status": "passed",
+            "title": "treats null as no gate (absent)",
+            "duration": 0.1531489999997575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseGateCondition"
+            ],
+            "fullName": "parseGateCondition treats undefined as no gate (absent)",
+            "status": "passed",
+            "title": "treats undefined as no gate (absent)",
+            "duration": 0.13971799999944778,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseGateCondition"
+            ],
+            "fullName": "parseGateCondition treats not json as no gate (unparseable)",
+            "status": "passed",
+            "title": "treats not json as no gate (unparseable)",
+            "duration": 0.15451200000006793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseGateCondition"
+            ],
+            "fullName": "parseGateCondition treats {} as no gate (no field)",
+            "status": "passed",
+            "title": "treats {} as no gate (no field)",
+            "duration": 0.08049300000038784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseGateCondition"
+            ],
+            "fullName": "parseGateCondition treats { field: 'is_up' } as no gate (no equals — would otherwise match every output)",
+            "status": "passed",
+            "title": "treats { field: 'is_up' } as no gate (no equals — would otherwise match every output)",
+            "duration": 0.14260600000034174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseGateCondition"
+            ],
+            "fullName": "parseGateCondition treats { field: '', equals: false } as no gate (empty field)",
+            "status": "passed",
+            "title": "treats { field: '', equals: false } as no gate (empty field)",
+            "duration": 0.13242799999989074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseGateCondition"
+            ],
+            "fullName": "parseGateCondition treats { equals: false } as no gate (no field)",
+            "status": "passed",
+            "title": "treats { equals: false } as no gate (no field)",
+            "duration": 0.27174899999954505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseGateCondition"
+            ],
+            "fullName": "parseGateCondition treats [object Object] as no gate (an array, not an object)",
+            "status": "passed",
+            "title": "treats [object Object] as no gate (an array, not an object)",
+            "duration": 0.09911800000008952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseGateCondition"
+            ],
+            "fullName": "parseGateCondition treats { field: 'state', equals: { reachable: false } } as no gate (object equals)",
+            "status": "passed",
+            "title": "treats { field: 'state', equals: { reachable: false } } as no gate (object equals)",
+            "duration": 0.10435800000050222,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseGateCondition"
+            ],
+            "fullName": "parseGateCondition treats { field: 'codes', equals: [ 1, 2 ] } as no gate (array equals)",
+            "status": "passed",
+            "title": "treats { field: 'codes', equals: [ 1, 2 ] } as no gate (array equals)",
+            "duration": 0.04965100000026723,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gateTrips"
+            ],
+            "fullName": "gateTrips trips on an exact match",
+            "status": "passed",
+            "title": "trips on an exact match",
+            "duration": 0.15035899999929825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gateTrips"
+            ],
+            "fullName": "gateTrips does not trip when the page is up — the ordinary case",
+            "status": "passed",
+            "title": "does not trip when the page is up — the ordinary case",
+            "duration": 0.061155000000326254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gateTrips"
+            ],
+            "fullName": "gateTrips does not trip on a missing field",
+            "status": "passed",
+            "title": "does not trip on a missing field",
+            "duration": 0.11979800000062824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gateTrips"
+            ],
+            "fullName": "gateTrips compares strictly — falsy is not false",
+            "status": "passed",
+            "title": "compares strictly — falsy is not false",
+            "duration": 0.16345499999988533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gateTrips"
+            ],
+            "fullName": "gateTrips a gate on null trips when the step gave no value or blank text, and on nothing else",
+            "status": "passed",
+            "title": "a gate on null trips when the step gave no value or blank text, and on nothing else",
+            "duration": 0.2525660000001153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gateTrips"
+            ],
+            "fullName": "gateTrips a gate on null trips when the output is no record at all",
+            "status": "failed",
+            "title": "a gate on null trips when the output is no record at all",
+            "duration": 55.11857499999951,
+            "failureMessages": [
+              "AssertionError: null: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/solution-gate.test.ts:102:59\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gateTrips"
+            ],
+            "fullName": "gateTrips handles non-object outputs without throwing",
+            "status": "passed",
+            "title": "handles non-object outputs without throwing",
+            "duration": 0.31235600000036357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the catalogue's use of gates"
+            ],
+            "fullName": "the catalogue's use of gates gates page-seo-check and website-launch-check on reachability, and every other gate is on a company record",
+            "status": "passed",
+            "title": "gates page-seo-check and website-launch-check on reachability, and every other gate is on a company record",
+            "duration": 1.4140760000000228,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the catalogue's use of gates"
+            ],
+            "fullName": "the catalogue's use of gates only ever gates on a step that runs before the ones it protects",
+            "status": "passed",
+            "title": "only ever gates on a step that runs before the ones it protects",
+            "duration": 0.6588080000001355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the catalogue's use of gates"
+            ],
+            "fullName": "the catalogue's use of gates declares a caller-facing reason wherever it gates",
+            "status": "passed",
+            "title": "declares a caller-facing reason wherever it gates",
+            "duration": 11.091929000000164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration block 0088"
+            ],
+            "fullName": "migration block 0088 is idempotent and additive",
+            "status": "passed",
+            "title": "is idempotent and additive",
+            "duration": 0.5314179999995758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration block 0088"
+            ],
+            "fullName": "migration block 0088 is registered, or it never runs",
+            "status": "passed",
+            "title": "is registered, or it never runs",
+            "duration": 0.371752999999444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the refund path, structurally"
+            ],
+            "fullName": "the refund path, structurally guards the late refund on refundRequired, not allFailed",
+            "status": "passed",
+            "title": "guards the late refund on refundRequired, not allFailed",
+            "duration": 0.2638249999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the refund path, structurally"
+            ],
+            "fullName": "the refund path, structurally refunds a gated run exactly once, on the canonical decision",
+            "status": "passed",
+            "title": "refunds a gated run exactly once, on the canonical decision",
+            "duration": 0.1321779999998398,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the refund path, structurally"
+            ],
+            "fullName": "the refund path, structurally charges nothing when the gate trips",
+            "status": "passed",
+            "title": "charges nothing when the gate trips",
+            "duration": 0.08937500000047294,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the refund path, structurally"
+            ],
+            "fullName": "the refund path, structurally tells the caller they were not charged",
+            "status": "passed",
+            "title": "tells the caller they were not charged",
+            "duration": 0.059698000000025786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateGates — enforcement, not just comparison"
+            ],
+            "fullName": "evaluateGates — enforcement, not just comparison returns the tripped gate with what it observed",
+            "status": "passed",
+            "title": "returns the tripped gate with what it observed",
+            "duration": 0.29919599999993807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateGates — enforcement, not just comparison"
+            ],
+            "fullName": "evaluateGates — enforcement, not just comparison returns null when nothing trips — the ordinary path",
+            "status": "passed",
+            "title": "returns null when nothing trips — the ordinary path",
+            "duration": 0.09223999999994703,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateGates — enforcement, not just comparison"
+            ],
+            "fullName": "evaluateGates — enforcement, not just comparison does not trip on a step that errored or never produced output",
+            "status": "passed",
+            "title": "does not trip on a step that errored or never produced output",
+            "duration": 0.07886099999996077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateGates — enforcement, not just comparison"
+            ],
+            "fullName": "evaluateGates — enforcement, not just comparison trips a gate on null when the step returned null or a list, and reports nothing observed",
+            "status": "failed",
+            "title": "trips a gate on null when the step returned null or a list, and reports nothing observed",
+            "duration": 2.0507540000007793,
+            "failureMessages": [
+              "AssertionError: expected null to match object { capabilitySlug: 'register', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/solution-gate.test.ts:258:17\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateGates — enforcement, not just comparison"
+            ],
+            "fullName": "evaluateGates — enforcement, not just comparison lets a step without an input pass only when the gate says what the answer then lacks",
+            "status": "passed",
+            "title": "lets a step without an input pass only when the gate says what the answer then lacks",
+            "duration": 0.3716629999998986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateGates — enforcement, not just comparison"
+            ],
+            "fullName": "evaluateGates — enforcement, not just comparison returns the FIRST trip when a group carries two gates",
+            "status": "passed",
+            "title": "returns the FIRST trip when a group carries two gates",
+            "duration": 0.10996500000055676,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateGates — enforcement, not just comparison"
+            ],
+            "fullName": "evaluateGates — enforcement, not just comparison synthesises a reason when the definition omits one",
+            "status": "passed",
+            "title": "synthesises a reason when the definition omits one",
+            "duration": 0.09019400000033784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "markSkippedByGate"
+            ],
+            "fullName": "markSkippedByGate fills only the steps that never ran",
+            "status": "passed",
+            "title": "fills only the steps that never ran",
+            "duration": 0.20567600000049424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "markSkippedByGate"
+            ],
+            "fullName": "markSkippedByGate never overwrites a result that already exists, even a failed one",
+            "status": "passed",
+            "title": "never overwrites a result that already exists, even a failed one",
+            "duration": 0.07513099999960104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "markSkippedByGate"
+            ],
+            "fullName": "markSkippedByGate accounts for every step, so an audit trail claiming N steps lists N",
+            "status": "passed",
+            "title": "accounts for every step, so an audit trail claiming N steps lists N",
+            "duration": 20.46730699999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798112043462,
+        "endTime": 1798112043572.4673,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/solution-gate.test.ts"
+      }
+    ]
+  }
+}

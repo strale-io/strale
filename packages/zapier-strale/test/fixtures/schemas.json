@@ -20,6 +20,9 @@
         },
         "company_name": {
           "type": "string"
+        },
+        "country_code": {
+          "type": "string"
         }
       }
     },
@@ -39,13 +42,19 @@
           "type": "string"
         },
         "company_name": {
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "business_type": {
           "type": "string"
         },
         "company_number": {
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "incorporation_date": {
           "type": "string"
@@ -159,7 +168,10 @@
           "type": "string"
         },
         "company_name": {
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "company_type": {
           "type": "string"
@@ -295,10 +307,16 @@
           "type": "string"
         },
         "org_number": {
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "company_name": {
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "business_type": {
           "type": "string"
@@ -424,10 +442,16 @@
           "type": "string"
         },
         "business_id": {
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "company_name": {
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "business_type": {
           "type": "string"

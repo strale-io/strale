@@ -62,11 +62,15 @@ output_schema:
     address:
       type: string
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     business_type:
       type: string
     registry_code:
-      type: string
+      type:
+        - string
+        - "null"
     jurisdiction:
       type: string
     legal_representatives:

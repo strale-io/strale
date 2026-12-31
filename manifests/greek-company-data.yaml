@@ -20,9 +20,13 @@ output_schema:
   type: object
   properties:
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     org_number:
-      type: string
+      type:
+        - string
+        - "null"
       description: GEMI registry number
     vat_number:
       type: string
@@ -151,8 +155,10 @@ limitations:
     workaround: Provide the AFM as input directly when known, or use a separate VAT validation source.
   - title: Branches and main entities are both returned by GEMI
     text: >-
-      GEMI includes branch records (is_branch=true) alongside main-entity records. Some KYB use cases want the parent
-      only.
+      The register (GEMI) lists branches as well as companies, and the is_branch field of the answer says which one it
+      is. A lookup by tax number (AFM) returns the entry that is not a branch, or the one current branch when only
+      branches are listed. When several entries remain, the call is refused without charge and their GEMI numbers are
+      listed. A lookup by GEMI number returns that entry, branch or not.
     category: coverage
     severity: info
     workaround: Check the is_branch field before using the record as the principal counterparty.

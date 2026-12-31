@@ -1,0 +1,397 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "8da392f884b137e7935b35a795bd16a8665196a9"
+  },
+  "at": "2026-12-24T11:34:04.633Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/rb1.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 24,
+    "numPassedTests": 2,
+    "numFailedTests": 22,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798112030871,
+    "success": false
+  },
+  "topic": "register-entries-before",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 24,
+    "numPassedTests": 2,
+    "numFailedTests": 22,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798112030871,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company behind an ended branch",
+            "status": "failed",
+            "title": "answers with the open company behind an ended branch",
+            "duration": 82.42189400000007,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to match object { …(3) }\n(22 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:74:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company before an ended branch",
+            "status": "passed",
+            "title": "answers with the open company before an ended branch",
+            "duration": 7.456634000000122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company behind an ended predecessor",
+            "status": "failed",
+            "title": "answers with the open company behind an ended predecessor",
+            "duration": 2.2810960000001614,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to match object { …(3) }\n(22 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:74:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company behind an open branch",
+            "status": "failed",
+            "title": "answers with the open company behind an open branch",
+            "duration": 13.606473000000278,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to match object { …(3) }\n(22 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:74:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company behind an open branch known only by its register section",
+            "status": "failed",
+            "title": "answers with the open company behind an open branch known only by its register section",
+            "duration": 3.169887000000017,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to match object { …(3) }\n(22 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:74:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company behind an open branch with a short form",
+            "status": "failed",
+            "title": "answers with the open company behind an open branch with a short form",
+            "duration": 14.296174000000065,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to match object { …(3) }\n(22 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:74:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company behind an open branch of the foreign kind",
+            "status": "failed",
+            "title": "answers with the open company behind an open branch of the foreign kind",
+            "duration": 11.003102000000126,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to match object { …(3) }\n(22 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:74:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company behind an entry with another number",
+            "status": "failed",
+            "title": "answers with the open company behind an entry with another number",
+            "duration": 0.9585170000000289,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to match object { …(3) }\n(22 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:74:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the only open entry when all of them are branches",
+            "status": "failed",
+            "title": "answers with the only open entry when all of them are branches",
+            "duration": 1.439010000000053,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to match object { …(2) }\n(23 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:78:53\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the ended company, by its last name, when nothing is open",
+            "status": "failed",
+            "title": "answers with the ended company, by its last name, when nothing is open",
+            "duration": 6.85456000000022,
+            "failureMessages": [
+              "AssertionError: expected { ico: '00151653', …(24) } to match object { …(3) }\n(22 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:82:55\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data refuses several open companies and lists them",
+            "status": "failed",
+            "title": "refuses several open companies and lists them",
+            "duration": 1.0384070000000065,
+            "failureMessages": [
+              "Error: answered: {\"ico\":\"00151653\",\"company_name\":null,\"address\":\"\",\"legal_form\":\"Akciová spoločnosť\",\"legal_form_code\":\"121\",\"registration_date\":\"1994-04-01\",\"status\":\"inactive\",\"source_register\":null,\"registration_o\n    at error (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:47)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:17)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:88:19\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data refuses several ended companies",
+            "status": "failed",
+            "title": "refuses several ended companies",
+            "duration": 4.764071999999942,
+            "failureMessages": [
+              "Error: answered: {\"ico\":\"00151653\",\"company_name\":null,\"address\":\"\",\"legal_form\":\"Akciová spoločnosť\",\"legal_form_code\":\"121\",\"registration_date\":\"1994-04-01\",\"status\":\"inactive\",\"source_register\":null,\"registration_o\n    at error (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:47)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:17)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:102:13\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data refuses several ended branches",
+            "status": "failed",
+            "title": "refuses several ended branches",
+            "duration": 0.6408910000000105,
+            "failureMessages": [
+              "Error: answered: {\"ico\":\"00151653\",\"company_name\":null,\"address\":\"\",\"legal_form\":\"Akciová spoločnosť\",\"legal_form_code\":\"121\",\"registration_date\":\"1994-04-01\",\"status\":\"inactive\",\"source_register\":null,\"registration_o\n    at error (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:47)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:17)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:102:13\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data refuses an ended company with an open branch",
+            "status": "failed",
+            "title": "refuses an ended company with an open branch",
+            "duration": 0.4319570000002386,
+            "failureMessages": [
+              "Error: answered: {\"ico\":\"00151653\",\"company_name\":null,\"address\":\"\",\"legal_form\":\"Akciová spoločnosť\",\"legal_form_code\":\"121\",\"registration_date\":\"1994-04-01\",\"status\":\"inactive\",\"source_register\":null,\"registration_o\n    at error (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:47)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:17)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:102:13\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data refuses several open branches",
+            "status": "failed",
+            "title": "refuses several open branches",
+            "duration": 0.6726739999999154,
+            "failureMessages": [
+              "Error: answered: {\"ico\":\"00151653\",\"company_name\":\"Example banka, a.s., odštepný závod Zvolen\",\"address\":\"Street 4 1\",\"legal_form\":\"Akciová spoločnosť\",\"legal_form_code\":\"121\",\"registration_date\":\"1994-04-01\",\"status\"\n    at error (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:47)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:17)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:102:13\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data lists five entries at most and counts the rest",
+            "status": "failed",
+            "title": "lists five entries at most and counts the rest",
+            "duration": 0.7750409999998737,
+            "failureMessages": [
+              "Error: answered: {\"ico\":\"00151653\",\"company_name\":\"Example 1, a.s.\",\"address\":\"Street 1 1\",\"legal_form\":\"Akciová spoločnosť\",\"legal_form_code\":\"121\",\"registration_date\":\"1994-04-01\",\"status\":\"active\",\"source_register\"\n    at error (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:47)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:17)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:106:19\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data finds nothing when no entry carries the number",
+            "status": "failed",
+            "title": "finds nothing when no entry carries the number",
+            "duration": 6.4237779999998565,
+            "failureMessages": [
+              "Error: promise resolved \"{ ico: '00151653', …(24) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:113:60\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data by tax number"
+            ],
+            "fullName": "greek-company-data by tax number answers with the company behind a branch",
+            "status": "failed",
+            "title": "answers with the company behind a branch",
+            "duration": 2.1238869999997405,
+            "failureMessages": [
+              "AssertionError: expected { …(21) } to match object { org_number: '222222222222', …(1) }\n(19 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:138:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data by tax number"
+            ],
+            "fullName": "greek-company-data by tax number answers with the company behind an ended entry",
+            "status": "failed",
+            "title": "answers with the company behind an ended entry",
+            "duration": 3.002759999999853,
+            "failureMessages": [
+              "AssertionError: expected { …(21) } to match object { org_number: '222222222222', …(1) }\n(19 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:138:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data by tax number"
+            ],
+            "fullName": "greek-company-data by tax number answers with the company on its own",
+            "status": "passed",
+            "title": "answers with the company on its own",
+            "duration": 0.48387499999989814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data by tax number"
+            ],
+            "fullName": "greek-company-data by tax number answers with the company ended, behind a branch",
+            "status": "failed",
+            "title": "answers with the company ended, behind a branch",
+            "duration": 0.707988000000114,
+            "failureMessages": [
+              "AssertionError: expected { …(21) } to match object { org_number: '222222222222', …(1) }\n(19 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:138:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data by tax number"
+            ],
+            "fullName": "greek-company-data by tax number refuses several current companies and names their GEMI numbers",
+            "status": "failed",
+            "title": "refuses several current companies and names their GEMI numbers",
+            "duration": 0.7024850000002516,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Example 111111111111\",\"org_number\":\"111111111111\",\"vat_number\":\"EL999999999\",\"afm\":\"999999999\",\"business_type\":null,\"address\":\"\",\"registration_date\":null,\"industry_code\":null,\"industr\n    at error (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:47)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:17)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:146:19\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data by tax number"
+            ],
+            "fullName": "greek-company-data by tax number refuses several ended companies and names their GEMI numbers",
+            "status": "failed",
+            "title": "refuses several ended companies and names their GEMI numbers",
+            "duration": 0.4349839999999858,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Example 111111111111\",\"org_number\":\"111111111111\",\"vat_number\":\"EL999999999\",\"afm\":\"999999999\",\"business_type\":null,\"address\":\"\",\"registration_date\":null,\"industry_code\":null,\"industr\n    at error (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:47)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:17)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:146:19\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data by tax number"
+            ],
+            "fullName": "greek-company-data by tax number refuses several branches without their company and names their GEMI numbers",
+            "status": "failed",
+            "title": "refuses several branches without their company and names their GEMI numbers",
+            "duration": 0.41035699999974895,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Example 111111111111\",\"org_number\":\"111111111111\",\"vat_number\":\"EL999999999\",\"afm\":\"999999999\",\"business_type\":null,\"address\":\"\",\"registration_date\":null,\"industry_code\":null,\"industr\n    at error (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:47)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:22:17)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts:146:19\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798112033655,
+        "endTime": 1798112033821.435,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts"
+      }
+    ]
+  }
+}

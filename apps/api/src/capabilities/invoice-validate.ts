@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { countryName, invoicePartyCountry, isEuCountry } from "./lib/invoice-party-country.js";
 
 // ─── Invoice validation — pure algorithmic, no external API ─────────────────
 
@@ -36,9 +37,10 @@ const VAT_PATTERNS: Record<string, RegExp> = {
   NO: /^NO\d{9}MVA$/,
 };
 
-function validateVatFormat(vat: string): boolean {
-  if (!vat || typeof vat !== "string") return false;
-  const cleaned = vat.trim().toUpperCase().replace(/[\s.-]/g, "");
+const cleanVat = (vat: unknown) => String(vat ?? "").trim().toUpperCase().replace(/[\s.-]/g, "");
+
+function validateVatFormat(vat: unknown): boolean {
+  const cleaned = cleanVat(vat);
   // Extract country prefix (2 letters, or 3 for CHE)
   const countryMatch = cleaned.match(/^([A-Z]{2,3})/);
   if (!countryMatch) return false;
@@ -99,6 +101,31 @@ export const EU_REQUIRED_FIELDS = [
   "amounts",
 ] as const;
 
+/** What any invoice needs, wherever the seller is. The Directive's other fields bind sellers in the EU. */
+const BASIC_FIELDS: readonly string[] = ["invoice_number", "invoice_date", "vendor_name", "line_items", "amounts"];
+
+const UK_FORMAT = { prefix: "GB", expected: "the UK format: GB and 9 or 12 digits" };
+const FRENCH_FORMAT = { prefix: "FR", expected: "the French format: FR, 2 characters and 9 digits" };
+
+/**
+ * Not listed as EU members, but with VAT numbers whose form is in VAT_PATTERNS,
+ * and the prefix they have there. Monaco and the French overseas departments
+ * use French numbers, the Isle of Man UK ones and Åland Finnish ones.
+ */
+const OWN_FORMAT: Record<string, { prefix: string; expected: string }> = {
+  GB: UK_FORMAT,
+  IM: UK_FORMAT,
+  MC: FRENCH_FORMAT,
+  GF: FRENCH_FORMAT,
+  GP: FRENCH_FORMAT,
+  MQ: FRENCH_FORMAT,
+  RE: FRENCH_FORMAT,
+  YT: FRENCH_FORMAT,
+  AX: { prefix: "FI", expected: "the Finnish format: FI and 8 digits" },
+  CH: { prefix: "CHE", expected: "the Swiss format: CHE, 9 digits and MWST, TVA or IVA" },
+  NO: { prefix: "NO", expected: "the Norwegian format: NO, 9 digits and MVA" },
+};
+
 const EU_RECOMMENDED_FIELDS = [
   "buyer_vat",
   "due_date",
@@ -133,43 +160,69 @@ registerCapability("invoice-validate", async (input: CapabilityInput) => {
   const errors: { field: string; issue: string }[] = [];
   const warnings: { field: string; issue: string }[] = [];
 
-  // ── 1. Required fields check for EU compliance ──
+  // ── 0. Where the seller is decides which rules apply ──
+  // The Directive binds sellers in the EU. An invoice from Singapore or the US
+  // is not wrong for having no EU VAT number, so those rules are left out there
+  // and named in `skipped_rules`. So are they when we cannot tell where
+  // the seller is: guessing could call a correct invoice invalid.
+  const country = (party: "vendor" | "buyer") =>
+    invoicePartyCountry(invoiceData, party, cleanVat(invoiceData[`${party}_vat`]), validateVatFormat);
+  const sellerCountry = country("vendor");
+  const euRules = isEuCountry(sellerCountry);
+  const seller = sellerCountry ? `The seller's country is ${countryName(sellerCountry)}, which is not in the EU` : "We could not tell which country the seller is in";
+  const skippedRules: { rule: string; reason: string }[] = [];
+  const isMissing = (value: unknown) => value === undefined || value === null || value === "";
+
+  // ── 1. Required fields ──
   for (const field of EU_REQUIRED_FIELDS) {
-    const value = invoiceData[field];
-    if (value === undefined || value === null || value === "") {
-      errors.push({ field, issue: `Required field '${field}' is missing.` });
-    }
+    if (!isMissing(invoiceData[field])) continue;
+    if (euRules || BASIC_FIELDS.includes(field)) errors.push({ field, issue: `Required field '${field}' is missing.` });
+    else warnings.push({ field, issue: `Field '${field}' is missing. It is required on an invoice from a seller in the EU. ${seller}.` });
   }
 
   for (const field of EU_RECOMMENDED_FIELDS) {
-    const value = invoiceData[field];
-    if (value === undefined || value === null || value === "") {
-      warnings.push({
-        field,
-        issue: field === "buyer_vat"
-          ? "Recommended field 'buyer_vat' is missing. Art. 226(4) of Directive 2006/112/EC requires the customer's VAT number only where the customer is liable for the VAT (reverse charge) or receives an intra-Community supply of goods."
-          : `Recommended field '${field}' is missing for full EU compliance.`,
-      });
-    }
+    if (!isMissing(invoiceData[field])) continue;
+    if (field === "buyer_vat" && !euRules) continue;
+    warnings.push({
+      field,
+      issue: field === "buyer_vat"
+        ? "Recommended field 'buyer_vat' is missing. Art. 226(4) of Directive 2006/112/EC requires the customer's VAT number only where the customer is liable for the VAT (reverse charge) or receives an intra-Community supply of goods."
+        : euRules
+          ? `Recommended field '${field}' is missing for full EU compliance.`
+          : `Recommended field '${field}' is missing.`,
+    });
   }
 
   // ── 2. VAT number format checks ──
-  if (invoiceData.vendor_vat) {
-    if (!validateVatFormat(invoiceData.vendor_vat)) {
+  // A number is held against the form it has in its own country: an EU form
+  // only on an EU seller's invoice, those in OWN_FORMAT when the party is there
+  // and the number carries that prefix.
+  for (const party of ["vendor", "buyer"] as const) {
+    const field = `${party}_vat` as const;
+    const number = invoiceData[field];
+    if (!number) continue;
+    const where = party === "vendor" ? sellerCountry : country("buyer");
+    const own = where ? OWN_FORMAT[where] : undefined;
+    const ownForm = own !== undefined && cleanVat(number).startsWith(own.prefix);
+    if (!(euRules && isEuCountry(where)) && !ownForm) {
+      const buyer = where ? `the buyer's country is ${countryName(where)}, which is not in the EU` : "we could not tell which country the buyer is in";
+      const why = euRules ? buyer : `EU formats apply only when the seller is in the EU. ${seller}`;
+      warnings.push({ field, issue: `The format of '${number}' was not checked: ${why}.` });
+    } else if (!validateVatFormat(number)) {
       errors.push({
-        field: "vendor_vat",
-        issue: `Invalid VAT number format: '${invoiceData.vendor_vat}'. Expected EU format with 2-letter country prefix.`,
+        field,
+        issue: `Invalid VAT number format: '${number}'. Expected ${ownForm ? own.expected : "EU format with 2-letter country prefix"}.`,
       });
     }
   }
 
-  if (invoiceData.buyer_vat) {
-    if (!validateVatFormat(invoiceData.buyer_vat)) {
-      errors.push({
-        field: "buyer_vat",
-        issue: `Invalid VAT number format: '${invoiceData.buyer_vat}'. Expected EU format with 2-letter country prefix.`,
-      });
-    }
+  if (!euRules) {
+    const reason = sellerCountry ? `${seller}.` : `${seller}. If it is in the EU, send 'vendor_country' and these rules are applied.`;
+    skippedRules.push(
+      { rule: "Seller VAT number, seller address, buyer name and buyer address are required (Directive 2006/112/EC Art. 226)", reason },
+      { rule: "VAT numbers have an EU format", reason },
+      { rule: "Buyer VAT number for reverse charge and intra-Community supplies (Art. 226(4))", reason },
+    );
   }
 
   // ── 3. Line item math validation ──
@@ -289,13 +342,9 @@ registerCapability("invoice-validate", async (input: CapabilityInput) => {
   }
 
   // ── Determine overall EU compliance ──
-  const missingRequired = EU_REQUIRED_FIELDS.filter((f) => {
-    const v = invoiceData[f];
-    return v === undefined || v === null || v === "";
-  });
-  const euCompliant = missingRequired.length === 0 && errors.length === 0;
-
+  // Null when the EU rules were not applied: the invoice was not held against them.
   const valid = errors.length === 0;
+  const euCompliant = euRules ? valid : null;
 
   return {
     output: {
@@ -314,6 +363,8 @@ registerCapability("invoice-validate", async (input: CapabilityInput) => {
         failed: lineItemsFailed,
       },
       eu_compliant: euCompliant,
+      seller_country: sellerCountry,
+      skipped_rules: skippedRules,
     },
     provenance: {
       source: "algorithmic",

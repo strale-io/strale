@@ -2,6 +2,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { ORG_NR, REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 import { deriveVatLV } from "../lib/vat-derivation.js";
 import { logWarn } from "../lib/log.js";
+import { registerIdentifier } from "./lib/register-record.js";
 import {
   assertDatasetLoaded, fetchLatvianLegalSituation, LATVIAN_REGISTERS, latvianDatasetUrl, silenceNotConfirmed,
   type LatvianOfficer, type LatvianRegister,
@@ -276,7 +277,11 @@ registerCapability("latvian-company-data", async (input: CapabilityInput) => {
   const reg = findReg(trimmed);
   const record = reg ? await lookupByRegcode(reg) : await lookupByName(trimmed);
 
-  const regNum = String(record.regcode);
+  const regNum = registerIdentifier(record.regcode, "The Latvian Enterprise Register", record.name);
+  // The four registers below are asked by this number; without it a company in insolvency would read as clean.
+  if (!regNum) {
+    throw new Error("The Latvian Enterprise Register gave no registration number for this company, and its insolvency entries and officers are looked up by that number. Please try again later.");
+  }
   const [officersResult, legal] = await Promise.all([
     fetchLegalRepresentatives(regNum),
     fetchLatvianLegalSituation(regNum),

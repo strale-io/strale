@@ -39,9 +39,13 @@ output_schema:
     jurisdiction: IE
   properties:
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     cro_number:
-      type: string
+      type:
+        - string
+        - "null"
     company_type:
       type: string
     status:

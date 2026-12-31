@@ -4,6 +4,7 @@ import { REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 import { deriveVatFR } from "../lib/vat-derivation.js";
 import { pickByName as pickByNameShared } from "../lib/company-name-match.js";
 import { extractCompanyName } from "./lib/browserless-extract.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 // French company data via recherche-entreprises.api.gouv.fr — FREE, no auth
 const API = "https://recherche-entreprises.api.gouv.fr";
@@ -60,7 +61,7 @@ function shapeCompany(c: any): Record<string, unknown> {
 
   return {
     company_name: c.nom_complet || c.nom_raison_sociale || null,
-    siren: c.siren || null,
+    siren: registerIdentifier(c.siren, "The French company register", c.nom_complet || c.nom_raison_sociale),
     siret: siege.siret || null,
     business_type: c.nature_juridique || null,
     address: siege.adresse || siege.geo_adresse || null,

@@ -41,14 +41,14 @@ output_schema:
     data_source_url: "https://www.zefix.admin.ch/"
     data_attribution: "Data from Zefix, Federal Office of Justice, Switzerland"
   properties:
-    vat_number:
+    company_name:
       type:
         - string
         - "null"
-    company_name:
-      type: string
     uid:
-      type: string
+      type:
+        - string
+        - "null"
     ehraid:
       type: integer
     ch_id:

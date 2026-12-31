@@ -319,7 +319,7 @@ describeMaybe("a bundle is not charged for an answer about nothing the caller se
       const skipped = { skipped: true, reason: "All required inputs were not provided" };
       const expected: Record<string, unknown> = {
         ...Object.fromEntries(slugs.map((slug) => [slug, { checked: true }])),
-        "german-company-data": { company_name: "Example GmbH", directors: [] },
+        "german-company-data": { company_id: "HRB 12345", company_name: "Example GmbH", directors: [] },
         [SUMMARY]: { risk_level: "low" },
       };
       const price = await seed({ slug: GERMANY }, { ...expected } as typeof answers);

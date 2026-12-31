@@ -134,3 +134,57 @@ export function validateX402Input(
   // caller still learns the contract.
   return { ok: true };
 }
+
+/**
+ * Bundles where an optional number changes what is checked, with the names
+ * callers send it under by mistake (compared as lower-case letters only).
+ * enhanced-due-diligence without `company_number` skips its register check and
+ * costs the same, so a number under another name would be passed over in silence.
+ *
+ * The last row of names is the field that the other company-register bundles
+ * read their number from; a test compares it with their definitions. VAT numbers
+ * are not here: a buyer may send one as extra information. Only the top level is
+ * read, not nested objects.
+ */
+const OPTIONAL_NUMBER: Readonly<Record<string, { field: string; what: string; without: string; otherNames: readonly string[] }>> = {
+  "enhanced-due-diligence": {
+    field: "company_number",
+    what: "UK company number",
+    without: "to run without the company register check",
+    otherNames: [
+      "companynumber", "companyno", "companyid", "crn", "ukcompanynumber", "companieshousenumber", "number",
+      "companyregistrationnumber", "registrationnumber", "registrationno", "registerednumber", "regnumber", "regno",
+      "organisationnumber", "organizationnumber", "orgno",
+      "orgnumber", "cvrnumber", "businessid", "siren", "enterprisenumber", "krsnumber", "oib", "geminumber", "abn",
+    ],
+  },
+};
+
+/**
+ * validateX402Input for a bundle, on both rails before any charge. One more
+ * rule: a number sent under another name than the one the bundle reads is
+ * refused. It is not moved to the right field, because an `org_number` is
+ * usually not a UK number. A name that the schema declares is never refused.
+ */
+export function validateBundleInput(
+  slug: string,
+  inputs: Record<string, unknown>,
+  inputSchema: Record<string, unknown> | null | undefined,
+): X402ValidationResult {
+  const result = validateX402Input(inputs, inputSchema);
+  const rule = Object.hasOwn(OPTIONAL_NUMBER, slug) ? OPTIONAL_NUMBER[slug] : undefined;
+  if (!result.ok || !rule || !inputs || typeof inputs !== "object") return result;
+  const number = inputs[rule.field];
+  // An empty list or object is no number, and the step would be skipped for it.
+  const emptyObject = typeof number === "object" && number !== null && Object.keys(number).length === 0;
+  if (!isBlank(number) && !emptyObject) return result;
+  const declared = (inputSchema?.properties ?? {}) as Record<string, unknown>;
+  const sent = Object.keys(inputs).find((name) =>
+    name !== rule.field && !Object.hasOwn(declared, name) && fieldPresent(inputs, name) &&
+    rule.otherNames.includes(name.toLowerCase().replace(/[^a-z]/g, "")));
+  if (sent === undefined) return result;
+  return {
+    ok: false,
+    error: `You sent '${sent}'; this check reads '${rule.field}' (${rule.what}). Send a ${rule.what} there, or leave '${sent}' out ${rule.without}.`,
+  };
+}

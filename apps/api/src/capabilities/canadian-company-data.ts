@@ -9,6 +9,7 @@ import { extractCompanyName } from "./lib/browserless-extract.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { pickByName as pickByNameShared } from "../lib/company-name-match.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 // Canada — Corporations Canada (ISED)
 //
@@ -125,6 +126,7 @@ async function fetchCorporationJson(registryNumber: string): Promise<Record<stri
   const currentName = (c.corporationNames ?? [])
     .map((n) => n.CorporationName)
     .find((n) => n?.current);
+  const corporationId = registerIdentifier(c.corporationId, "Corporations Canada", currentName?.name);
   const nameHistory = (c.corporationNames ?? [])
     .map((n) => n.CorporationName)
     .filter((n): n is NonNullable<typeof n> => Boolean(n?.name) && !n?.current)
@@ -153,8 +155,8 @@ async function fetchCorporationJson(registryNumber: string): Promise<Record<stri
     company_name: currentName?.name ?? null,
     // corporation_number kept alongside registration_number: it was the
     // pre-migration output contract's guaranteed field.
-    corporation_number: c.corporationId ?? registryNumber,
-    registration_number: c.corporationId ?? registryNumber,
+    corporation_number: corporationId,
+    registration_number: corporationId,
     business_number: c.businessNumbers?.businessNumber ?? null,
     status: c.status ?? null,
     business_type: c.act ?? null,

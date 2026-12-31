@@ -57,13 +57,19 @@ output_schema:
     status:
       type: string
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     business_type:
       type: string
     corporation_number:
-      type: string
+      type:
+        - string
+        - "null"
     registration_number:
-      type: string
+      type:
+        - string
+        - "null"
     business_number:
       type:
         - string

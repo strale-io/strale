@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { registerIdentifier } from "./lib/register-record.js";
 import { REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 
 /**
@@ -143,7 +144,7 @@ registerCapability("slovenian-company-data", async (input: CapabilityInput) => {
 
   const output = {
     company_name: clean(record["Popolno ime"]),
-    reg_number: clean(record["Matična številka"]),
+    reg_number: registerIdentifier(record["Matična številka"], "The Slovenian business register", record["Popolno ime"]),
     hseid: clean(record.HSEID),
     legal_form: clean(record["Pravnoorganizacijska oblika"]),
     registration_office: clean(record["Registrski organ"]),
@@ -156,7 +157,7 @@ registerCapability("slovenian-company-data", async (input: CapabilityInput) => {
   };
 
   const filterRef = encodeURIComponent(
-    JSON.stringify({ "Matična številka": output.reg_number ?? "" }),
+    JSON.stringify({ "Matična številka": output.reg_number }),
   );
   const primarySourceUrl = `${SI_DATASTORE_API}?resource_id=${SI_RESOURCE_ID}&filters=${filterRef}`;
 
