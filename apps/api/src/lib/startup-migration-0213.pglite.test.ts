@@ -35,7 +35,7 @@ import { realSchemaDb, realSchemaDdl, recordingExecutor } from "../test-helpers/
 import { normalizeManifestToRow } from "./capability-manifest.js";
 import { getKnownAnswerFixtures, type Manifest } from "./capability-manifest-types.js";
 import { expectedFieldsToChecks } from "./known-answer-checks.js";
-import { runPaidToolCheck } from "./paid-tool-check.js";
+import { knownAnswerHash, runPaidToolCheck } from "./paid-tool-check.js";
 import { BLOCKS } from "./startup-migrations.js";
 
 const SLUG = "search-and-read";
@@ -119,6 +119,14 @@ describe("block 0213: list search-and-read", { timeout: 60_000 }, () => {
 
     expect(await check()).toBe("passed");
     const [checked] = await rows("health_monitor_events");
+    // The database orders a question's keys its own way. The evidence is about the stored question, so
+    // a hash of the manifest's text would never match it.
+    const [suite] = (await pg.query<{ input: object; rules: { checks: unknown } }>(`SELECT input, validation_rules AS rules FROM test_suites WHERE capability_slug = '${SLUG}'`)).rows;
+    const [fixture] = getKnownAnswerFixtures(manifest);
+    expect(Object.keys(suite.input)).not.toEqual(Object.keys(fixture.input));
+    const recorded = (checked.details as { results: Array<{ answer_hash: string }> }).results[0].answer_hash;
+    expect(recorded).toBe(knownAnswerHash({ input: suite.input, validationRules: suite.rules }));
+    expect(recorded).not.toBe(knownAnswerHash({ input: fixture.input, validationRules: suite.rules }));
     const { tx, params } = recordingExecutor(pg);
     expect((await run(tx)).rows_affected).toBe(1);
     for (const p of params.flat()) {
