@@ -2,6 +2,13 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+# Status 31 December 04:40
+
+- **Reviewed, green and complete, but not merged:** #1479 (pages with a very long character number crash nine tools; GO at 912760b8), #1475 (text versions of pages; GO at 6cf2bd89) and #1476 (sign-up; GO at 56279dca). This session's permission check refused the merge calls for #1479 and #1475, so #1476 was not tried. Petter has to allow the merges. Don't look for another way in. After each: check live, tell Petter.
+- **In review:** #1477 (only the merge with main), #1316 at a3e856af (only the fixes), #1334 round 2 at b4fcc10a, #1338 with #1480.
+- **Being fixed:** #1369 and #1478 (Hong Kong). The personal-data label must name both name and address; it said address only. On 24 December Petter was told only about addresses, so tell him that names are covered too.
+- **Listing dates told to Petter:** US drug labels 4 January at the earliest; FDA safety search 7 January if it is live and hidden before 14:41 today, otherwise 8 January. Both need #1480.
+
 # Status 31 December 04:20
 
 - **Live and told to Petter:** the shipping cost tool is off sale (#1351); guessed addresses lead to the right page (#1474, checked 24 addresses and the API hints).
