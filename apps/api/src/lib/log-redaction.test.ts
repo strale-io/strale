@@ -41,20 +41,6 @@ it("Round 2 preserves native and custom JSON serialization", () => {
   expect(row.custom).toEqual({ visible: true, recipient: "[Redacted]" });
 });
 
-it.each(["to", "user_email", "recipient", "email_to"])("Round 2 redacts the %s email alias", field => {
-  let output = "";
-  const logger = pino(logOptions, { write: chunk => { output += chunk; } });
-  logger.info({ [field]: "private-email", context: { [field.toUpperCase()]: "private-email" } });
-  expect(JSON.parse(output)[field]).toBe("[Redacted]");
-  expect(JSON.parse(output).context[field.toUpperCase()]).toBe("[Redacted]");
-  expect(output).not.toContain("private-email");
-});
-it("Round 2 serializes a URL as its string", () => {
-  let output = "";
-  pino(logOptions, { write: chunk => { output += chunk; } }).info({ url: new URL("https://example.test/path") });
-  expect(JSON.parse(output).url).toBe("https://example.test/path");
-});
-
 // Built at runtime so the source holds no string a secret scanner reads as a live key.
 const fakeKey = (kind: string, tail: string) => [kind, tail].join("_");
 

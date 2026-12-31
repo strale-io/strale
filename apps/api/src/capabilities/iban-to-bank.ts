@@ -65,14 +65,14 @@ registerCapability("iban-to-bank", async (input: CapabilityInput) => {
 
   if (!expectedLength) {
     return {
-      output: { valid_iban: false, iban: raw, country_code: countryCode, error: "Unknown country code" },
+      output: { valid_iban: false, iban: raw, country_code: countryCode, country_name: null, bank_code: null, error: "Unknown country code" },
       provenance: { source: "strale-iban-bank-lookup", fetched_at: new Date().toISOString() },
     };
   }
 
   if (iban.length !== expectedLength) {
     return {
-      output: { valid_iban: false, iban: raw, country_code: countryCode, error: `Expected ${expectedLength} chars, got ${iban.length}` },
+      output: { valid_iban: false, iban: raw, country_code: countryCode, country_name: COUNTRY_NAMES[countryCode] ?? countryCode, bank_code: null, error: `Expected ${expectedLength} chars, got ${iban.length}` },
       provenance: { source: "strale-iban-bank-lookup", fetched_at: new Date().toISOString() },
     };
   }

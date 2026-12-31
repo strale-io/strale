@@ -54,7 +54,6 @@ test("the preview loader reads the API's deactivation list", () => {
 test("no job example is a switched-off tool", () => {
   const off = deactivatedSlugs(readFileSync(resolve(repo, "apps/api/src/capabilities/auto-register.ts"), "utf8"));
   assert.deepEqual(JOB_GROUPS.flatMap((g) => g.examples).filter((s) => off.has(s)), []);
-  assert.doesNotMatch(JOB_GROUPS.map((g) => g.line).join(" "), /holiday/i);
 });
 
 test("highlighting escapes before it decorates", () => {

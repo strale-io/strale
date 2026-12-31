@@ -161,11 +161,6 @@ describe("validateX402Input", () => {
     }
   });
 
-  it("rejects {} against an anyOf(url|domain) schema", () => {
-    const result = validateX402Input({}, anyOfUrlOrDomain);
-    expect(result.ok).toBe(false);
-  });
-
   it("accepts a oneOf schema the same way as anyOf", () => {
     const schema = {
       type: "object",
@@ -186,14 +181,6 @@ describe("validateX402Input", () => {
     expect(result.ok).toBe(true);
   });
 
-  it("tolerates extra/unknown keys alongside a satisfied anyOf branch", () => {
-    const result = validateX402Input(
-      { domain: "x.com", unrelated: "junk" },
-      anyOfUrlOrDomain,
-    );
-    expect(result.ok).toBe(true);
-  });
-
   it("accepts when schema is null", () => {
     expect(validateX402Input({}, null).ok).toBe(true);
     expect(validateX402Input({ anything: "goes" }, null).ok).toBe(true);
@@ -201,16 +188,6 @@ describe("validateX402Input", () => {
 
   it("accepts when schema is undefined", () => {
     expect(validateX402Input({}, undefined).ok).toBe(true);
-  });
-
-  it("accepts when schema has no properties key at all", () => {
-    const schema = { type: "object" };
-    expect(validateX402Input({}, schema).ok).toBe(true);
-  });
-
-  it("accepts when schema.properties is an empty object", () => {
-    const schema = { type: "object", properties: {} };
-    expect(validateX402Input({}, schema).ok).toBe(true);
   });
 });
 

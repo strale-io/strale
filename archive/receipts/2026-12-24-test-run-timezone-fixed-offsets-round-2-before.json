@@ -1,0 +1,1536 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b7b963f4951e633fe3e902cf4c93a0e093ab1786"
+  },
+  "at": "2026-12-24T14:25:38.118Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dp/r2/tz-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 9,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 121,
+    "numPassedTests": 116,
+    "numFailedTests": 5,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798122333367,
+    "success": false
+  },
+  "topic": "timezone-fixed-offsets-round-2-before",
+  "raw": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 9,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 121,
+    "numPassedTests": 116,
+    "numFailedTests": 5,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798122333367,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field shipping-track returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field shipping-track returns, with a level and the right type",
+            "duration": 11.30173000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field timezone-lookup returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field timezone-lookup returns, with a level and the right type",
+            "duration": 35.25479000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field company-id-detect returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field company-id-detect returns, with a level and the right type",
+            "duration": 2.588726999999949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field swift-message-parse returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field swift-message-parse returns, with a level and the right type",
+            "duration": 3.6674960000000283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field swift-validate returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field swift-validate returns, with a level and the right type",
+            "duration": 1.718385000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field tax-id-validate returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field tax-id-validate returns, with a level and the right type",
+            "duration": 1.5156970000000456,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field credit-score-band returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field credit-score-band returns, with a level and the right type",
+            "duration": 1.6701590000000124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field vat-format-validate returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field vat-format-validate returns, with a level and the right type",
+            "duration": 1.4459400000000642,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-validate"
+            ],
+            "fullName": "swift-validate accepts a BIC from every ISO country, and from Kosovo",
+            "status": "passed",
+            "title": "accepts a BIC from every ISO country, and from Kosovo",
+            "duration": 2.079629000000068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-validate"
+            ],
+            "fullName": "swift-validate refuses, unbilled, a missing code",
+            "status": "passed",
+            "title": "refuses, unbilled, a missing code",
+            "duration": 1.2414600000000746,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-validate"
+            ],
+            "fullName": "swift-validate still rejects a country that does not exist",
+            "status": "passed",
+            "title": "still rejects a country that does not exist",
+            "duration": 0.35483399999998255,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse reads an input message: block 1 is the sender",
+            "status": "passed",
+            "title": "reads an input message: block 1 is the sender",
+            "duration": 0.7547379999999748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse reads an output message: block 1 is the receiver, the sender is in the input reference",
+            "status": "passed",
+            "title": "reads an output message: block 1 is the receiver, the sender is in the input reference",
+            "duration": 0.29175100000009024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse leaves the terminal letter out of the BIC and keeps the branch",
+            "status": "passed",
+            "title": "leaves the terminal letter out of the BIC and keeps the branch",
+            "duration": 0.2312809999999672,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse does not say who the sender is without block 2",
+            "status": "passed",
+            "title": "does not say who the sender is without block 2",
+            "duration": 0.19370700000001762,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swift-message-parse"
+            ],
+            "fullName": "swift-message-parse refuses, unbilled, text that is not an MT message",
+            "status": "passed",
+            "title": "refuses, unbilled, text that is not an MT message",
+            "duration": 0.2550529999999753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 12.ABC.345/01DE-35 (BR)",
+            "status": "passed",
+            "title": "accepts 12.ABC.345/01DE-35 (BR)",
+            "duration": 0.1893049999999903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 33.000.167/0001-01 (BR)",
+            "status": "passed",
+            "title": "accepts 33.000.167/0001-01 (BR)",
+            "duration": 0.1002369999999928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts T08GB0001A (SG)",
+            "status": "passed",
+            "title": "accepts T08GB0001A (SG)",
+            "duration": 0.09606699999994817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 201812927R (SG)",
+            "status": "passed",
+            "title": "accepts 201812927R (SG)",
+            "duration": 0.07442600000001676,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 53312345X (SG)",
+            "status": "passed",
+            "title": "accepts 53312345X (SG)",
+            "duration": 0.05072199999995064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts M90312345X (SG)",
+            "status": "passed",
+            "title": "accepts M90312345X (SG)",
+            "duration": 0.14233100000001286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts XI123456789 (undefined)",
+            "status": "passed",
+            "title": "accepts XI123456789 (undefined)",
+            "duration": 0.10722199999997883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts BE 0404.616.494 (undefined)",
+            "status": "passed",
+            "title": "accepts BE 0404.616.494 (undefined)",
+            "duration": 0.08097400000008292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 0404.616.494 (BE)",
+            "status": "passed",
+            "title": "accepts 0404.616.494 (BE)",
+            "duration": 0.0529070000000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts EL123456789 (EL)",
+            "status": "passed",
+            "title": "accepts EL123456789 (EL)",
+            "duration": 0.12315399999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts 123456789 (GR)",
+            "status": "passed",
+            "title": "accepts 123456789 (GR)",
+            "duration": 0.06938000000002376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate accepts SE556703748501 (undefined)",
+            "status": "passed",
+            "title": "accepts SE556703748501 (undefined)",
+            "duration": 0.05995899999993526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects 12.ABC.345/01DE-3A (BR)",
+            "status": "passed",
+            "title": "rejects 12.ABC.345/01DE-3A (BR)",
+            "duration": 0.08990799999992305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects XI12345 (XI)",
+            "status": "passed",
+            "title": "rejects XI12345 (XI)",
+            "duration": 0.06430599999998776,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate rejects T08GB001A (SG)",
+            "status": "passed",
+            "title": "rejects T08GB001A (SG)",
+            "duration": 0.04027700000006007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 123-45-6789 (US) into a valid number",
+            "status": "passed",
+            "title": "does not regroup 123-45-6789 (US) into a valid number",
+            "duration": 0.08786299999997027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 12/34/56789 (US) into a valid number",
+            "status": "passed",
+            "title": "does not regroup 12/34/56789 (US) into a valid number",
+            "duration": 0.060579999999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 12.3456789 (US) into a valid number",
+            "status": "passed",
+            "title": "does not regroup 12.3456789 (US) into a valid number",
+            "duration": 0.09736599999996542,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 12-34-567890 (KR) into a valid number",
+            "status": "passed",
+            "title": "does not regroup 12-34-567890 (KR) into a valid number",
+            "duration": 0.13255800000001727,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 123/45/67890 (KR) into a valid number",
+            "status": "passed",
+            "title": "does not regroup 123/45/67890 (KR) into a valid number",
+            "duration": 0.05274500000007265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate does not regroup 123-456-789 (CA) into a valid number",
+            "status": "passed",
+            "title": "does not regroup 123-456-789 (CA) into a valid number",
+            "duration": 0.20455699999990884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 12-3456789 (US)",
+            "status": "passed",
+            "title": "still accepts 12-3456789 (US)",
+            "duration": 0.1310679999999138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 123456789 (US)",
+            "status": "passed",
+            "title": "still accepts 123456789 (US)",
+            "duration": 0.049879999999916436,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 123-45-67890 (KR)",
+            "status": "passed",
+            "title": "still accepts 123-45-67890 (KR)",
+            "duration": 0.04091500000004089,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 1234567890 (KR)",
+            "status": "passed",
+            "title": "still accepts 1234567890 (KR)",
+            "duration": 0.037618000000065877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate still accepts 123456789 RT 0001 (CA)",
+            "status": "passed",
+            "title": "still accepts 123456789 RT 0001 (CA)",
+            "duration": 0.03697499999998399,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate never lets the country code fill a gap in a number",
+            "status": "passed",
+            "title": "never lets the country code fill a gap in a number",
+            "duration": 5.062976999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate answers as vat-format-validate does, and as the invoice tools do",
+            "status": "passed",
+            "title": "answers as vat-format-validate does, and as the invoice tools do",
+            "duration": 0.5487319999999727,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate names every country it has a format for",
+            "status": "passed",
+            "title": "names every country it has a format for",
+            "duration": 0.5370249999999714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tax-id-validate"
+            ],
+            "fullName": "tax-id-validate refuses, unbilled, a country it has no format for instead of calling the number invalid",
+            "status": "passed",
+            "title": "refuses, unbilled, a country it has no format for instead of calling the number invalid",
+            "duration": 0.3889050000000225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-filing-events"
+            ],
+            "fullName": "sec-filing-events knows the cybersecurity item and the asset-backed securities items",
+            "status": "passed",
+            "title": "knows the cybersecurity item and the asset-backed securities items",
+            "duration": 17.237211000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands experian as its publisher does",
+            "status": "passed",
+            "title": "bands experian as its publisher does",
+            "duration": 0.7655470000000832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands equifax as its publisher does",
+            "status": "passed",
+            "title": "bands equifax as its publisher does",
+            "duration": 0.35989600000004884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band bands fico as its publisher does",
+            "status": "passed",
+            "title": "bands fico as its publisher does",
+            "duration": 0.4352719999999408,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band gives a percentile only where the share of people is published",
+            "status": "passed",
+            "title": "gives a percentile only where the share of people is published",
+            "duration": 0.2101509999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "credit-score-band"
+            ],
+            "fullName": "credit-score-band refuses, unbilled, a score off the scale and a system it does not know",
+            "status": "passed",
+            "title": "refuses, unbilled, a score off the scale and a system it does not know",
+            "duration": 0.7365019999999731,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XI123456789",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XI123456789",
+            "duration": 0.17975000000001273,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XI123456789012",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XI123456789012",
+            "duration": 0.09308199999998124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XIGD123",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XIGD123",
+            "duration": 0.058227999999985514,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate accepts the Northern Ireland number XIHA500",
+            "status": "passed",
+            "title": "accepts the Northern Ireland number XIHA500",
+            "duration": 0.05037700000002587,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects XI12345",
+            "status": "passed",
+            "title": "rejects XI12345",
+            "duration": 0.10265599999991082,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects ES123456789",
+            "status": "passed",
+            "title": "rejects ES123456789",
+            "duration": 0.056226999999921645,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate rejects FROI123456789",
+            "status": "passed",
+            "title": "rejects FROI123456789",
+            "duration": 0.04329100000006747,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts ESA12345678",
+            "status": "passed",
+            "title": "still accepts ESA12345678",
+            "duration": 0.10057499999993524,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts ES12345678A",
+            "status": "passed",
+            "title": "still accepts ES12345678A",
+            "duration": 0.058339000000046326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts FRXX123456789",
+            "status": "passed",
+            "title": "still accepts FRXX123456789",
+            "duration": 0.04298900000003414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate still accepts FR12123456789",
+            "status": "passed",
+            "title": "still accepts FR12123456789",
+            "duration": 0.042538000000035936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate refuses, unbilled, a missing number",
+            "status": "passed",
+            "title": "refuses, unbilled, a missing number",
+            "duration": 0.13930100000004586,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-format-validate"
+            ],
+            "fullName": "vat-format-validate refuses, unbilled, a prefix it has no format for",
+            "status": "passed",
+            "title": "refuses, unbilled, a prefix it has no format for",
+            "duration": 0.1361739999999827,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798122334173,
+        "endTime": 1798122334268.1394,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/format-tables.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup returns the zones of every ISO country code",
+            "status": "passed",
+            "title": "returns the zones of every ISO country code",
+            "duration": 396.206276,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup names one zone only when the whole country keeps one time",
+            "status": "passed",
+            "title": "names one zone only when the whole country keeps one time",
+            "duration": 117.77240500000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup gives the right offset beyond 12 hours and for quarter hours",
+            "status": "passed",
+            "title": "gives the right offset beyond 12 hours and for quarter hours",
+            "duration": 5.562852000000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup knows summer from winter on both sides of the equator",
+            "status": "passed",
+            "title": "knows summer from winter on both sides of the equator",
+            "duration": 5.9442820000001575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup writes midnight as 00",
+            "status": "passed",
+            "title": "writes midnight as 00",
+            "duration": 1.650617000000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup reads coordinates",
+            "status": "passed",
+            "title": "reads coordinates",
+            "duration": 3.428049000000101,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup names no country where the zone does not tell it",
+            "status": "passed",
+            "title": "names no country where the zone does not tell it",
+            "duration": 172.05856799999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup accepts a listed city with its own state, region or country, and in a question",
+            "status": "passed",
+            "title": "accepts a listed city with its own state, region or country, and in a question",
+            "duration": 30.498677999999927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup accepts a listed city with its postcode, district or street address",
+            "status": "passed",
+            "title": "accepts a listed city with its postcode, district or street address",
+            "duration": 34.19577800000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup refuses a city whose postcode or address points elsewhere",
+            "status": "passed",
+            "title": "refuses a city whose postcode or address points elsewhere",
+            "duration": 6.841707000000042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup does not take a US state or a time zone for the country with the same code",
+            "status": "passed",
+            "title": "does not take a US state or a time zone for the country with the same code",
+            "duration": 5.5956619999999475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup does not call a clock summer time when it will not go back",
+            "status": "passed",
+            "title": "does not call a clock summer time when it will not go back",
+            "duration": 320.50362399999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup gives the zone in general use for China and Ukraine, and keeps the others",
+            "status": "passed",
+            "title": "gives the zone in general use for China and Ukraine, and keeps the others",
+            "duration": 5.5694019999998545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup does not take a longer name for the city inside it",
+            "status": "passed",
+            "title": "does not take a longer name for the city inside it",
+            "duration": 3.9033170000000155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup refuses, unbilled, a place it does not know",
+            "status": "passed",
+            "title": "refuses, unbilled, a place it does not know",
+            "duration": 2.0500560000000405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup"
+            ],
+            "fullName": "timezone-lookup still knows countries by their common English name",
+            "status": "passed",
+            "title": "still knows countries by their common English name",
+            "duration": 509.24584000000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC as UTC",
+            "status": "passed",
+            "title": "reads UTC as UTC",
+            "duration": 1.2242139999998471,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads utc as UTC",
+            "status": "passed",
+            "title": "reads utc as UTC",
+            "duration": 0.6970570000003136,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads Z as UTC",
+            "status": "passed",
+            "title": "reads Z as UTC",
+            "duration": 0.49551500000006854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads Zulu as UTC",
+            "status": "passed",
+            "title": "reads Zulu as UTC",
+            "duration": 0.5521709999998166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads GMT0 as UTC",
+            "status": "passed",
+            "title": "reads GMT0 as UTC",
+            "duration": 0.45641200000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC+0 as UTC",
+            "status": "passed",
+            "title": "reads UTC+0 as UTC",
+            "duration": 0.5499079999999594,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads GMT-0 as UTC",
+            "status": "passed",
+            "title": "reads GMT-0 as UTC",
+            "duration": 0.44603300000017043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC±00:00 as UTC",
+            "status": "passed",
+            "title": "reads UTC±00:00 as UTC",
+            "duration": 0.6878700000002027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC 0 as UTC",
+            "status": "passed",
+            "title": "reads UTC 0 as UTC",
+            "duration": 0.6037329999999201,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads +00:00 as UTC",
+            "status": "passed",
+            "title": "reads +00:00 as UTC",
+            "duration": 0.5614669999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads What time is it in UTC? as UTC",
+            "status": "passed",
+            "title": "reads What time is it in UTC? as UTC",
+            "duration": 0.6196990000003098,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC time as UTC",
+            "status": "passed",
+            "title": "reads UTC time as UTC",
+            "duration": 0.5152810000004138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads GMT as a fixed time, not as British time",
+            "status": "failed",
+            "title": "reads GMT as a fixed time, not as British time",
+            "duration": 11.151832999999897,
+            "failureMessages": [
+              "AssertionError: expected 'GMT is read as the abbreviation for G…' to be 'GMT is read as the abbreviation for G…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:217:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads GMT+1 with a plus sign for ahead of UTC",
+            "status": "passed",
+            "title": "reads GMT+1 with a plus sign for ahead of UTC",
+            "duration": 121.80448299999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads utc+1 with a plus sign for ahead of UTC",
+            "status": "passed",
+            "title": "reads utc+1 with a plus sign for ahead of UTC",
+            "duration": 122.01082300000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC +01:00 with a plus sign for ahead of UTC",
+            "status": "passed",
+            "title": "reads UTC +01:00 with a plus sign for ahead of UTC",
+            "duration": 120.14094300000033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC+0100 with a plus sign for ahead of UTC",
+            "status": "passed",
+            "title": "reads UTC+0100 with a plus sign for ahead of UTC",
+            "duration": 119.6782159999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads +02:00 with a plus sign for ahead of UTC",
+            "status": "passed",
+            "title": "reads +02:00 with a plus sign for ahead of UTC",
+            "duration": 118.79757199999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC-5 with a plus sign for ahead of UTC",
+            "status": "passed",
+            "title": "reads UTC-5 with a plus sign for ahead of UTC",
+            "duration": 116.07325499999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC−5 with a plus sign for ahead of UTC",
+            "status": "passed",
+            "title": "reads UTC−5 with a plus sign for ahead of UTC",
+            "duration": 117.93842100000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads time in GMT-12 with a plus sign for ahead of UTC",
+            "status": "passed",
+            "title": "reads time in GMT-12 with a plus sign for ahead of UTC",
+            "duration": 117.81297099999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC+14 with a plus sign for ahead of UTC",
+            "status": "passed",
+            "title": "reads UTC+14 with a plus sign for ahead of UTC",
+            "duration": 113.83527400000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC+5:45 with a plus sign for ahead of UTC",
+            "status": "passed",
+            "title": "reads UTC+5:45 with a plus sign for ahead of UTC",
+            "duration": 0.9271490000000995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC+5.75 with a plus sign for ahead of UTC",
+            "status": "passed",
+            "title": "reads UTC+5.75 with a plus sign for ahead of UTC",
+            "duration": 0.6295009999998911,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads GMT-3:30 with a plus sign for ahead of UTC",
+            "status": "passed",
+            "title": "reads GMT-3:30 with a plus sign for ahead of UTC",
+            "duration": 0.7222130000000107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC+5.5 with a plus sign for ahead of UTC",
+            "status": "passed",
+            "title": "reads UTC+5.5 with a plus sign for ahead of UTC",
+            "duration": 0.631771999999728,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations reads UTC–3 with a plus sign for ahead of UTC",
+            "status": "passed",
+            "title": "reads UTC–3 with a plus sign for ahead of UTC",
+            "duration": 116.40488199999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations says that the sign in Etc/GMT+1 is reversed",
+            "status": "passed",
+            "title": "says that the sign in Etc/GMT+1 is reversed",
+            "duration": 371.97537399999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations names the other direction up to 12 hours, as far as clocks go behind UTC",
+            "status": "passed",
+            "title": "names the other direction up to 12 hours, as far as clocks go behind UTC",
+            "duration": 232.7413590000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations says how UTC+1 was read",
+            "status": "passed",
+            "title": "says how UTC+1 was read",
+            "duration": 0.45384299999977884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations says how GMT-5 was read",
+            "status": "passed",
+            "title": "says how GMT-5 was read",
+            "duration": 0.26962700000012774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations says how UTC+5:30 was read",
+            "status": "failed",
+            "title": "says how UTC+5:30 was read",
+            "duration": 1.4650110000002314,
+            "failureMessages": [
+              "AssertionError: expected 'Read as 5:30 hours ahead of UTC on ev…' to be 'Read as 5:30 hours ahead of UTC on ev…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:267:88\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations gives the same local time whatever the server's own time zone is",
+            "status": "passed",
+            "title": "gives the same local time whatever the server's own time zone is",
+            "duration": 1.537293999999747,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations refuses a query of more than 1000 characters",
+            "status": "failed",
+            "title": "refuses a query of more than 1000 characters",
+            "duration": 4.368772999999692,
+            "failureMessages": [
+              "Error: please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please pleas in Tokyo: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).toSatisfy()\u001b[22m\n\nExpected value to satisfy:\n\u001b[32m[Function isCapabilityRefusal]\u001b[39m\n\nReceived:\n\u001b[31mObject {\n  \"abbreviation\": \"GMT+9\",\n  \"country_code\": \"JP\",\n  \"current_local_time\": \"12/24/2026, 23:25:37 GMT+9\",\n  \"is_dst\": false,\n  \"note\": null,\n  \"query\": \"please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please pleas in Tokyo\",\n  \"timezone\": \"Asia/Tokyo\",\n  \"timezone_count\": 1,\n  \"timezones\": Array [\n    Object {\n      \"abbreviation\": \"GMT+9\",\n      \"current_local_time\": \"12/24/2026, 23:25:37 GMT+9\",\n      \"is_dst\": false,\n      \"timezone\": \"Asia/Tokyo\",\n      \"utc_offset\": \"UTC+9\",\n      \"utc_offset_hours\": 9,\n    },\n  ],\n  \"utc_offset\": \"UTC+9\",\n  \"utc_offset_hours\": 9,\n}\u001b[39m\n    at Proxy.__VITEST_EXTEND_ASSERTION__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1888:12)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:201:26)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:287:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations refuses an offset that no clock keeps",
+            "status": "passed",
+            "title": "refuses an offset that no clock keeps",
+            "duration": 1.6737469999998211,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations keeps CET at UTC+1 in summer, and says that the IANA zone CET was not used",
+            "status": "passed",
+            "title": "keeps CET at UTC+1 in summer, and says that the IANA zone CET was not used",
+            "duration": 1.881706000000122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations gives every abbreviation the offset of a zone that uses it",
+            "status": "failed",
+            "title": "gives every abbreviation the offset of a zone that uses it",
+            "duration": 2.2840400000000045,
+            "failureMessages": [
+              "AssertionError: WET: expected 'WET is read as the abbreviation for W…' to contain 'send a city or coordinates for the ti…'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:342:69\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations says how each abbreviation was read",
+            "status": "failed",
+            "title": "says how each abbreviation was read",
+            "duration": 0.875409999999647,
+            "failureMessages": [
+              "AssertionError: WET: expected 'WET is read as the abbreviation for W…' to be 'WET is read as the abbreviation for W…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts:372:47\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations refuses an abbreviation with several meanings and names them",
+            "status": "passed",
+            "title": "refuses an abbreviation with several meanings and names them",
+            "duration": 4.024805000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "timezone-lookup, offsets and abbreviations"
+            ],
+            "fullName": "timezone-lookup, offsets and abbreviations takes no country code or ordinary word for an abbreviation",
+            "status": "passed",
+            "title": "takes no country code or ordinary word for an abbreviation",
+            "duration": 0.8246030000000246,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798122334041,
+        "endTime": 1798122337493.8247,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/timezone-lookup.test.ts"
+      }
+    ]
+  }
+}

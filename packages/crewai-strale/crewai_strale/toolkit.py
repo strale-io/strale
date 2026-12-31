@@ -9,6 +9,7 @@ from typing import Any, Optional, Type
 from crewai.tools import BaseTool
 from pydantic import BaseModel, Field, create_model
 
+from ._charge_call import KEY_DESCRIPTION
 from .client import DEFAULT_BASE_URL, StraleClient
 
 _CACHE_TTL = 300  # 5 minutes
@@ -92,6 +93,26 @@ def _build_args_schema(
     return create_model(model_name, **fields), False
 
 
+def _with_idempotency_key(schema: Type[BaseModel]) -> tuple[Type[BaseModel], bool]:
+    """``schema`` with an optional ``idempotency_key``, and whether it was added.
+
+    A capability with an input of that name keeps its own.
+    """
+    if "idempotency_key" in schema.model_fields:
+        return schema, False
+    field = (Optional[str], Field(default=None, description=KEY_DESCRIPTION))
+    return create_model(schema.__name__, __base__=schema, idempotency_key=field), True
+
+
+def _may_reuse_answer(args: Any = None, _result: Any = None) -> bool:
+    """Whether CrewAI may answer the same call from its cache.
+
+    A call that asks for an earlier result may not: "still running" would be
+    repeated for ever.
+    """
+    return not (isinstance(args, dict) and args.get("idempotency_key"))
+
+
 # ---------------------------------------------------------------------------
 # Tool classes
 # ---------------------------------------------------------------------------
@@ -106,12 +127,16 @@ class StraleTool(BaseTool):
     capability_slug: str = ""
     price_cents: int = 0
     uses_generic_schema: bool = False
+    is_free: bool = False
+    takes_idempotency_key: bool = False
+    """Whether ``args_schema`` has the key of an earlier call, which is not an input of the capability."""
     client: Any = Field(default=None, exclude=True)
 
     class Config:
         arbitrary_types_allowed = True
 
     def _run(self, **kwargs: Any) -> str:
+        key = kwargs.pop("idempotency_key", None) if self.takes_idempotency_key else None
         if self.uses_generic_schema:
             task = kwargs.get("task", "")
             inputs = kwargs.get("inputs") or {}
@@ -120,14 +145,19 @@ class StraleTool(BaseTool):
             inputs = kwargs
 
         try:
-            result = self.client.execute(
+            ok, _, result = self.client.run(
                 capability_slug=self.capability_slug,
                 task=task,
                 inputs=inputs,
                 max_price_cents=self.price_cents,
+                idempotency_key=key,
+                free=self.is_free,
+                again=f"Call {self.capability_slug} again",
             )
-            if "error_code" in result:
-                return f"Error: [{result['error_code']}] {result.get('message', 'Unknown error')}"
+            if not ok:
+                text = f"Error: [{result.get('error_code', 'error')}] {result.get('message', 'Unknown error')}"
+                key = result.get("idempotency_key")
+                return f"{text} idempotency_key: {key}" if key else text
             return json.dumps(result, default=str)
         except Exception as e:
             return f"Error executing {self.capability_slug}: {e}"
@@ -217,9 +247,9 @@ class StraleToolkit:
         api_key: str,
         base_url: str = DEFAULT_BASE_URL,
     ) -> None:
-        self.api_key = api_key
         self.base_url = base_url
         self._client = StraleClient(api_key, base_url)
+        self.api_key = self._client.api_key
         self._capabilities: list[dict[str, Any]] | None = None
         self._fetched_at: float = 0.0
 
@@ -250,6 +280,9 @@ class StraleToolkit:
             schema, is_generic = _build_args_schema(
                 cap["slug"], cap.get("input_schema")
             )
+            # A free tool takes the key too: it may have a price by the time it is called.
+            is_free = cap.get("is_free_tier") is True or cap["price_cents"] == 0
+            schema, takes_key = _with_idempotency_key(schema)
             price_eur = cap["price_cents"] / 100
             tool = StraleTool(
                 name=cap["slug"],
@@ -258,6 +291,9 @@ class StraleToolkit:
                 capability_slug=cap["slug"],
                 price_cents=cap["price_cents"],
                 uses_generic_schema=is_generic,
+                is_free=is_free,
+                takes_idempotency_key=takes_key,
+                cache_function=_may_reuse_answer,
                 client=self._client,
             )
             tools.append(tool)

@@ -1,0 +1,178 @@
+Intent: cold-start note for the next Strale master, written 30 December 2026 about 12:30 Stockholm time, before Petter moves to his next Claude account. It supersedes the takeover notes of November. No switch had happened when this was written: the master holding the lease still runs everything below. Whoever holds the lease when a time comes, does the job.
+
+All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
+
+# 1. Scheduled jobs that stop at the switch
+
+| Job | When | Where it is written down |
+|---|---|---|
+| 1 January price start | 1 January 2027, 01:07, once | section 2 below. **Urgent** |
+| The four fixes for agents | 31 December 2026, 03:03, once | section 3 below |
+| Take the shipping cost tool off sale (#1351) | 31 December 2026, 03:21, once | section 4, question 3 |
+| Personal-data label on four tools | 31 December 2026, 03:24, once | section 4, question 4 |
+| Look at the EU parcel price table again | 5 January 2027, 09:12, once | section 4, question 3 |
+| Strale daily run | every day 07:43 | `config/claude-routines.yaml`, entry `strale-daily-run` |
+| Strale master health check | every two hours at :07 | `config/claude-routines.yaml`, entry `strale-master-health-check` |
+
+The last two were compared with the live tasks on 30 December: schedule and prompt are the same as in the file.
+
+**Known gap in the daily run:** as created it starts a fresh session that has neither the repository nor the mail connector, so it can't do its work. Create it so that its session has both, or let it wake the master.
+
+If the switch happens before a one-time job has run, create it again on the new account with the prompt below, or do the steps by hand at that time.
+
+# 2. 1 January price start (01:07 on 1 January 2027)
+
+## What Petter decided
+
+- 28 December, 10:45: "implement it from 1st jan. no need for the 30 days notice this time."
+- 28 December, 10:51: "Keep 1 January"
+- 28 December, 10:54: "skip the customer email. we can't send email for every little change. we should rather update our terms."
+
+He typed these in the wow-core master session. Don't raise the date or a customer email again.
+
+Two changes start on 1 January 2027 for every account:
+
+1. Free tools with an API key: 300 free calls a month per account, then the tool's normal price.
+2. `officer-pep-screen`: €0.60 per call, up from €0.25. Bundles that include it keep their price.
+
+Already live since 28 December: Terms section 11, the notice on the pricing page (`apps/web/src/content/price-changes.ts`) and the code for the free-call limit (strale-io/strale#1333, `apps/api/src/lib/free-calls-start.ts`). The limit starts by itself. Petter was promised: "I'll put it live just after 01:00 on 1 January" and "I'll check both that night and tell you how it went."
+
+## Steps
+
+1. Check the lease. Check that nothing from Petter since 28 December says otherwise.
+2. **Free calls.** Confirm that production `/health` has a commit that contains #1333. With an account key, call one free tool (free tools only, no paid call) and read `GET /v1/wallet/balance`: the limit must show 300 for the month, counting from zero on 1 January.
+3. **`officer-pep-screen`.** Merge strale-io/strale#1314 (branch `claude/officer-pep-price-clean`), not before 01:00 on 1 January.
+   - Head must be `99ba0057c01f423bf16fc9fd91e32f8861035204`: reviewed GO at that commit, rounds 2, CI 14 of 14. On 30 December it was open, a draft on purpose, and merged cleanly.
+   - A new head, red CI or a conflict: stop, fix, and get a fresh review before merging.
+   - Mark it ready: `gh api -X POST repos/strale-io/strale/pulls/1314/ccr/ready_for_review`. Then queue it: `gh api -X PUT repos/strale-io/strale/pulls/1314/ccr/auto_merge -f merge_method=squash`.
+   - If a permission check refuses the merge, stop and ask Petter. Don't work around it.
+4. Wait until `/health` shows the merge commit. Then `GET https://api.strale.io/v1/capabilities/officer-pep-screen` must show `price_cents` 60.
+5. Rebuild the website: `gh api -X POST repos/strale-io/strale/actions/workflows/web-daily-rebuild.yml/dispatches -f ref=main` (about two minutes). Check strale.io/pricing and strale.io/tools/officer-pep-screen: €0.60, and no page still says €0.25 for it.
+6. Tell Petter in a few plain lines what went live and what was checked. Send one line to the wow-core master.
+
+## Way back
+
+- Price: branch `claude/officer-pep-price-back` (`b9efbb58178dfadf0d37370423ddf656b3ca73d3`) puts €0.25 back through startup migration block 0207/M147. Open a pull request from it and review it as usual.
+- Free calls: the Railway variable `STRALE_ACCOUNT_FREE_CALL_LIMIT=off` on the `strale` service switches the limit off.
+
+## Prompt of the scheduled task
+
+> 1 January price start. Petter decided "implement it from 1st jan" and "Keep 1 January" (28 Dec, typed in the wow-core session, verified). (1) Free calls: confirm that 1333 is live and that an account call to a free tool shows the 300 limit counting from zero (free tool only). (2) officer-pep-screen 25 to 60 cents: merge PR 1314 now only if it has a valid GO at its current head, CI is green, it is mergeable, and nothing from Petter since says otherwise. Then check GET /v1/capabilities/officer-pep-screen shows price_cents 60, start web-daily-rebuild, and check the pricing page and the tool page. If a merge is refused by a permission check, stop and ask Petter. (3) Way back: branch claude/officer-pep-price-back and STRALE_ACCOUNT_FREE_CALL_LIMIT=off (Railway setting). (4) Tell Petter in a few lines what went live and what was checked, and send one line to the wow-core master session.
+
+# 3. The four fixes for agents (start 03:03 on 31 December)
+
+**Changed by Petter on 30 December, about 22:05:** "Put the first three fixes (agent sign-up, text versions of pages, redirects) live as soon as each is reviewed and tested, instead of waiting for 1 January. Keep the homepage text for after the price change." So fixes 1, 2 and 3 are each merged as soon as their own review and checks pass, without waiting for one another. Fix 4 waits until the 1 January price changes have started and been checked. This replaces the 1 January date below, also in the prompt.
+
+## What Petter approved
+
+- 30 December, about 00:42: "Build the four fixes"
+- 30 December, about 00:50, to "Can I use this wording and make the UK swap?": "yes"
+
+He was told: building starts on 31 December at 03:20 (when the weekly usage resets), the fixes go live from 1 January after the price changes, each is tested on the live site and he hears how it went. If a homepage sentence has to change, he sees the new version before it goes live.
+
+**Not approved:** the AX Check scan (it makes a public report), agent tests that cost money, any package release.
+
+Nothing is built yet.
+
+## The work
+
+One worktree, one draft pull request and one fresh read-only reviewer per fix. Named tests, preflight, and a run on a local copy (`docs/VERIFY.md`) before each is marked ready.
+
+**Fix 1. Signing up from an agent.** `POST /v1/signup` (`apps/api/src/app.ts`, about line 597) allows one attempt a day per address, and the limiter counts before the handler runs, so a mistyped request uses up the day. Wanted: still one new account a day per address, with a separate limit on attempts. Keep it failing closed. Handler: `agentSignupHandler` in `apps/api/src/routes/auth.ts`. Limiter: `apps/api/src/lib/db-rate-limit.ts`. Tests nearby: `account-lifecycle.integration.test.ts`, `do.core.test.ts`. Treat it as abuse-sensitive in review.
+
+**Fix 2. Text versions of the website pages.** Serve every page as Markdown at its address plus `.md` (homepage at `/index.md`) and for `Accept: text/markdown`. Today both give HTML or a 404. The site is static Astro on Cloudflare Pages (`build.format: "file"`), so make them at build time, for all pages, from the page itself. Mention them in `apps/web/src/pages/llms.txt.ts`. The API's `/openapi.json` already answers `Accept: text/markdown`.
+
+**Fix 3. Guessed addresses.** Redirect (301) to the closest real page in `apps/web/public/_redirects`, with tests in `apps/web/test/redirects.test.ts`. These gave a 404 on 30 December: `/docs/quickstart`, `/quickstart`, `/docs/getting-started`, `/docs/authentication`, `/docs/errors`, `/docs/pricing`, `/docs/python`, `/docs/cli`, `/connect`, `/mcp`, `/agents`, `/x402`, `/api`, `/faq`, `/kyb`, `/login`, `/dashboard`, `/blog`, `/changelog`, `/status`, `/skill`, `/SKILL.md`, `/skill.md`, `/llms-full.txt`, `/docs/llms.txt`, `/.well-known/llms.txt`. In the API, `app.notFound` (`apps/api/src/app.ts`, about line 248) says only that no route matches: add a next step, with a hint for guessed routes such as `/v1/tools`, `/v1/capability` and `/v1/execute`. `GET /v1/capabilities/<typo>` lacks the "did you mean" answer that `POST /v1/do` has. A missing page keeps status 404.
+
+**Fix 4. Homepage questions and answers, and the UK swap.** Page: `apps/web/src/pages/index.astro`. Every number is computed at build time, never typed. Reuse the question markup of `apps/web/src/pages/pricing.astro` (about lines 178 to 190). Copy rules: `docs/company/VOICE.md`, `docs/programs/brand-website/MESSAGING-LEVELS.md`, `SITE-STRUCTURE.md`.
+
+The approved wording. The numbers are those of 30 December:
+
+1. **What is Strale?** A library of tools your AI agent can use and pay for per call. You connect once instead of opening an account with each provider.
+2. **What can my agent do with it?** Search and read the web, read documents, check VAT numbers, IBANs and email addresses, look up companies in 24 countries, screen against sanctions lists, and check websites and domains. There are 292 tools today.
+3. **What does it cost?** Paid tools cost from €0.02 to €2.50 per call. There is no subscription, and a failed call to a tool costs nothing.
+4. **Can I try it for free?** Yes. 11 tools are free for up to 300 calls a month, with no account. New accounts can start with €2.00 in trial credit, and no card is needed.
+5. **How do I connect my agent?** Use MCP with Claude, Cursor or any other MCP client, call the REST API, or install the TypeScript or Python package.
+6. **Can my agent sign up on its own?** Yes. It can create an account with your email address and gets a key straight away. With a crypto wallet it can also pay per call on most tools, with no account.
+7. **Where does the data come from?** Each tool page names its source. Company records come from official registers wherever we can get them.
+8. **How do I keep spending under control?** You set the highest price you'll pay on every call. A tool that costs more is refused before it runs.
+
+Check every sentence against the code before the merge. Done so far: answer 6 holds through `POST /v1/auth/register` (the key is in the 201 answer, no free call first). `/v1/signup` needs one completed free call in the last seven days, so link the answer to the `/signup` page, not to that route. Still to check: answer 7 against DEC-20261023-B.
+
+The swap: in `apps/web/src/components/SwitchboardHero.astro` (about line 25) the top spot shows "Swedish companies" (`swedish-company-data`). While the Swedish lookup is down it becomes "UK companies" (`uk-company-data`, source Companies House, with that tool's own input and fields). Leave a note in the code to restore it.
+
+## Prompt of the scheduled task
+
+> Petter said "Build the four fixes" on 30 Dec, and "yes" the same night to the homepage wording and to showing UK instead of Swedish companies in the top spot. Approved wording and details: section 3 of handoff/_general/from-code/2026-12-30-strale-master-takeover-next-account.md. Check that the weekly usage has reset, then build in separate worktrees from origin/main: (1) /v1/signup: failed attempts must not use up the day's one sign-up; still one new account a day per address, with a separate limit on attempts; (2) text (.md) versions of all website pages, also for Accept: text/markdown; (3) redirects for guessed addresses, and a next step in the API's 404 answer; (4) the homepage questions and answers in the approved wording, numbers computed at build time, plus the UK swap while the Swedish lookup is down (note to restore it). Check every sentence against the code first (for example: does /v1/signup need a free call before it gives a key?); if a sentence has to change, show Petter the new version before it goes live. Each: named tests, preflight, verify on a running copy, draft PR, fresh read-only reviewer, then merge. Put them live from 1 January, after the price changes have started and been checked. Not approved: the AX Check scan (public report), agent tests that cost money, any package release. Afterwards check each fix live as an agent would and tell Petter in a few plain lines.
+
+(The live task points to a file in the old session for the wording and to its task list for the details. Both are in this section.)
+
+# 4. Waiting for Petter's answer
+
+Silence is not a yes. Don't repeat these in full.
+
+**How to ask (Petter, 30 December, about 22:05):** "Then ask me the open questions from 24 December one at a time, most valuable first, each with your recommendation. Ask separately about anything that costs money or means accepting terms." One question per message; the next one when the last is answered. Asked first: search-and-read (#1334), about 22:10, with these parts named: on sale at €0.15, may read pages that a search picked (new under DEC-20261023-A, so it needs a decision entry), personal-data label.
+
+- **A.** There is no pause on new tools. Petter wants new tools to keep coming, with onboarding as automatic as possible and little upkeep (30 December, evening). A pause was in the plan for about an hour that day and was a misunderstanding. New tools follow DEC-20261223-A as before. The six-week test he was asked about is on hold until he has looked at it again; the plan for it is in his chat with the old master and, at his request, not in this repository. He also asked for research on companies that sell data and how they reach customers; that is private too.
+- **Approved 30 December ~18:47 ("Launch the five tools"):** Hong Kong companies (#1369, €0.05), UK tenders (#1316, €0.05), US drug labels (#1350, €0.04) and US food and drug safety (#1338, €0.05), these four with the personal-data label (#1338's manifest still says `false`: change it before the merge), and broken-link-check (#1329, €0.05). For the four: merge `main` in, fresh review, merge; #1350 before #1338. Then run the `onboard-capability` workflow. A new tool is first tested hidden and goes on sale after its first green week (40 results on five days, DEC-20260812-A), counted from onboarding. Hourly-tested tools (`cost_class: free_unlimited`) are then listed by the daily job; `free_quota` tools (#1350, #1338) can't reach 40 results a week and need a listing block like 0191. Tell Petter when each one is on sale and what a live call showed.
+  - broken-link-check: #1329, #1466 and the fix #1467 are live (19:42 Stockholm, 30 December), onboarded hidden at 19:15. Its first scheduled tests failed before the fix (two seen: dependency health 19:18, known answer 19:36). Since the fix, known answer (20:37), schema, edge case and negative passed; dependency health is due about 21:20 (same page as the known answer; Railway logs, `@capability_slug="broken-link-check"`). Listing date if the tests stay green: Sunday 3 January at the daily promotion job, 14:41 Stockholm (13:41 UTC on 28, 29 and 30 December; deploys do not move it). Test days are UTC days, so a tool onboarded on 31 December reaches five on 4 January. After the listing: `npm run tool:verify-live -- broken-link-check`, website rebuild, tell Petter. Background: `2026-12-30-broken-link-live-server.md`.
+  - Before the other four are merged: run each one's known answer in a process with `getRequestListener` from `@hono/node-server` loaded.
+- **Approved 30 December ~22:13 ("Sell search-and-read"):** search-and-read (#1334) on sale at €0.15 per call; an exception to the data rules so that it can read public pages the search picks, within the limits in the pull request; the personal-data label. Left to do, from 03:05 on 31 December: merge `main` in, a new decision entry for the exception to DEC-20261023-A, the terms check from pending to recorded, an entry in `APPROVED_CALLER_PAGE_TOOLS`, fresh review, merge, onboard hidden. It is a `paid_prepaid` tool, which the daily job never lists by itself: it needs a listing block after its hidden tests pass (precedent 0177).
+- **Approved 30 December ~22:20 ("Stop and charge nothing"):** when a register gives no company name, a company bundle stops at the register step and charges nothing; the customer still gets what the register returned and the reason (48 bundles). To build on #1370, stacked on #1368, from 03:18 on 31 December. He was told that he sees the changed customer texts of #1368 (old beside new, with the three UK descriptions) before anything goes live: don't merge before he has approved those.
+- **B.** "Should I turn the Estonian import alarm back on, and then refresh the saved test answers for the eight tools on the live system?" On yes: merge strale-io/strale#1424 (`edfeda2b05ba49c7a9cd209697bc864c383cc81f`, GO, rounds 2; a permission check refused the merge on 26 December, so it needs his yes by name), then run the `onboard-capability` workflow once on `main` with mode `backfill`, discover on, fix off, slugs `port-lookup,shipping-track,company-id-detect,marketplace-fee-calculate,country-trade-data,timezone-lookup,swift-message-parse,website-carbon-estimate`. No deploys during that run.
+- **C.** Asked 24 December, none approved. The recommendation is yes to each unless noted:
+  - **question 3, shipping cost tool (#1351). Answered 30 December ~22:30:** "do a screen first to see if we can find alternative sources. if not, take it off." Screened the same evening. Best candidate: the European Commission's yearly table of parcel prices (Regulation 2018/644; JSON at `https://postal-statistics.ec.europa.eu/parcel/tariff/export/{from}/{to}/{category}?exercise=2026`, categories j, k, l = 1, 2, 5 kg standard and m, n, o = 1, 2, 5 kg tracked). It covers EU and EEA routes up to 5 kg, with no express and hardly any worldwide. Not yet checked: which carriers it lists and whether the reuse licence covers it, since its server is down over the holidays (notice: 23 December to 4 January). Not usable: the UPS interface (its agreement bars passing rates on), EasyPost (bars resale and use for third parties), DHL Germany's price pages (no reproduction without consent). Not readable: PostNord's price lists (403, don't retry) and the terms of the DHL Express interface. Re-check scheduled for 5 January 09:12. **Approved 30 December ("yes", to "Should I take the shipping cost tool off sale while I check and rebuild it?"):** take it off sale now, through #1351: merge main in, record his exact words under `docs/strategy/` and in the DEACTIVATED entry, fresh review, merge, check that the tool answers 404, rebuild the website. He was told that work starts after 03:00 on 31 December.
+  - **question 4, personal-data label. Answered 31 December ~00:35, his words: "Mark all four". Asked:** "Should I mark these four tools as handling personal data?" The four: `company-news`, `lei-lookup`, `npm-package-info`, `pypi-package-info` (their manifests say `processes_personal_data: false`; the receipt repeats that). He was told: new receipts say yes and name the kind of data, prices and answers stay the same, no cost, a fresh review first. A labelled tool loses its sample request in the x402 listings (`inputPrivacyFailure` in `apps/api/src/lib/x402-discovery-metadata.ts`), so add a safe sample for each to `REVIEWED_PUBLIC_INPUT_EXAMPLES`, as promised.
+  - refund unused paid balance when an account closes, if asked within 60 days
+  - a monthly test of paid tools nobody has used, at most €25 a month
+  - merge the EU trademark tool, still off sale (#1366), then his setup of the GitHub environment `euipo-sandbox`
+  - an own stablecoin tool (€0.02), off sale until the source agrees in writing
+  - let the email check read one policy file (#1346)
+  - accept the GLEIF/SWIFT bank file licence (#1347) and the DB-IP Lite licence
+  - Belgian bank names now, Austrian after asking the central bank (#1358)
+  - a backup source for sanctions checks, built but switched off
+  - keep SpamCop in the email check
+  - news tools: headlines, short snippets and links, never article text
+  - **question 5, privacy documents (#1471).** Where the screening supplier processes data, on the Privacy page and in two assessments under `docs/dpia/`. Answered 31 December: "Correct all of them". Review then found "names the source of each match" untrue for PEP matches, so section 4 of both assessments now reads: "Dilisense, a Swiss company, processes the data in the EU, in Frankfurt, Germany." Answered the same night: "Use the new sentence". Left: merge #1471, read the live Privacy page, tell him. Style he asked for: nothing that sounds internal.
+  - then, as its own question: a limitation on `aml-risk-score` saying the offshore factor uses the EU list and 13 centres Strale chose itself (exact wording in the description of #1269)
+  - one real test of the US company lookup, about $2
+- **D.** Later, each with old and new wording shown: #1368 with #1370, #1365 with #1367, #1371, #1324.
+- **Only he can do:** the GitHub launch approval for the finished tools of #1301, #1300, #1289, #1317 and #1292; the Bolagsverket form or call (closed 31 December; don't nag); the data agreement with the compliance-data supplier; sending the drafts in his Outlook.
+
+# 5. Promised to Petter, not done yet
+
+- Report after the 1 January start, and after each of the four fixes.
+- A draft request to technology lawyers about two data questions. He decides whether it goes out.
+- `web-extract`: calls failed because the page service answered HTTP 400 before the page was read. Told on 30 December. Find out why, fix it after 31 December, tell him.
+- Before every price rise or smaller free allowance: a row on the pricing page first (Terms section 11).
+- Relist the academic paper search when its key is in place: he makes the final sign-up click in January.
+- Relist the Swedish bundles when Bolagsverket answers us again: `2026-12-24-pause-swedish-bundles.md`.
+- Ask before releasing the remaining client packages, as one question.
+- Test composio-strale 0.2.0 and update the help page (#1296) the day it is on PyPI.
+
+# 6. Open pull requests of the Strale master
+
+Approved for launch, need `main` merged in and a new review: #1369 `711b326c`, #1316 `9f34251c`, #1350 `74c6ad4e`, #1338 `90406096`. Reviewed, waiting for an answer in section 4: #1314 (1 January), #1424, #1366 `81e29680`, #1368 `dc05cd24`, #1370 `56ee26f9`, #1365 `2784c79a`, #1367 `fe3cb82f`, #1334 `4688f2dc`, #1346 `b59d95d5`, #1347 `60b6c505`, #1358 `4b607682`, #1351 `d8e00e7e`, #1324 `5468fd29`. Not ready: #1371 `cec05762` (first review NO-GO). Documents only: #1274, #1344.
+
+`main` has moved since most of these were reviewed. Merge `main` in and get a fresh review of the difference before asking for a merge. Known overlaps: #1324 with #1388, #1437 and #1461; #1368 and #1370 with #1437, #1448 and #1462; #1365 and #1367 with #1427 and #1430; #1351 with #1415 and #1431.
+
+Unfinished work, kept as a backup only: branch `claude/guaranteed-fields-15` (part of a batch of 15 tools whose promised fields are sometimes missing). No pull request.
+
+Leave alone: other sessions' pull requests, #1155, #730, the `google/*` branches and the `claude/project-thread-*` branches. The last group makes `npm run handoff:check` fail; they belong to another project of Petter's.
+
+# 7. After the usage reset on 31 December, 03:00
+
+1. The four fixes (section 3).
+2. Log the tool name and the kind of failure on failed calls, with no customer data. Today a failure in the log can't be tied to a tool.
+3. `web-extract` and HTTP 400 from the page service. Also: when many pages arrive at once, the page converter refuses at once with "busy" and the caller gets a server error. Wait briefly instead.
+4. Belgian register supplier: its free allowance changes on 1 February. `quota_cap` for `belgian-company-data` becomes 5,000 a month before then.
+5. Small fixes: `GET /v1/transactions/{id}` with an id that isn't a UUID answers 500, should be 404 or 400; the daily failure report is logged as a failed job because it returns a field called `failed` (`apps/api/src/lib/failure-digest.ts`); the Estonian role code `DOKH` is unknown to us; keep the US recall copy when the server restarts; Latvian lookup sometimes says "not found" wrongly; stop the daily test of `danish-company-data`, which is off sale.
+6. Move off the Browserless image. Repair the four bundles with wrong inputs (#1331).
+
+# 8. Waiting for others
+
+viaSocket 5 January. FlyMy, Orthogonal and Apify 8 January. Composio form 9 January. Japan's tax agency 12 January. OpenRegister 15 January. mcp.so about 20 January. growthepie and Access2Markets 22 January. EUIPO 25 January. HMRC 1 February. Bolagsverket: no date.
+
+# 9. Known noise in the health check
+
+Not new faults: failing tests for `company-id-detect`, `marketplace-fee-calculate`, `shipping-track`, `port-lookup` and the Croatian lookup (old saved answers, question B); `danish-company-data`; one false "not found" in the Latvian lookup; `slovak-company-data` now and then (the register allows 60 requests a minute); `job-coordinator-job-reported-failure` for `failure-digest` once a day; two to four `process.unhandled_rejection` TimeoutErrors in two hours; `swedish-company-data`; 503 from `/v1/web3-assurance*` (switched off on purpose).

@@ -81,7 +81,7 @@ Each bundle's inputs and price are on its page at [strale.io/tools](https://stra
 
 ## Free tools
 
-This client always sends an API key. Free tools cost nothing with a key. They also work without any key under a monthly per-IP allowance (see `GET /v1/platform/facts`, `static.free_tier_monthly_limit`), if you call the REST API directly:
+This client always sends an API key. With a key your account has a monthly number of free calls across all free tools; each call after that costs the tool's normal price and is refused uncharged if `max_price_cents` is lower. They also work without any key under a monthly per-IP allowance (see `GET /v1/platform/facts`, `static.free_tier_monthly_limit`), if you call the REST API directly:
 
 ```bash
 curl -X POST https://api.strale.io/v1/do?src=npm-readme \

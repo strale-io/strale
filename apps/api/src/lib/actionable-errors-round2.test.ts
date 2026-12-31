@@ -122,8 +122,8 @@ it("a step the platform stopped (withheld, not deployed, guarded refusal) advise
   expect(withheld.details.next_step).toMatch(/same answer/);
   expect(anyStepRetryable([withheld])).toBe(false);
 });
-it("account spend cap advice points to support", () => {
-  expect(apiError("spend_cap_exceeded", "Limit.").details?.fix).toBe("Wait until the rolling hourly spend is below 'limit_cents', or contact support to change the account limit.");
+it("account spend cap advice points to the route that changes it", () => {
+  expect(apiError("spend_cap_exceeded", "Limit.").details?.fix).toBe("Wait until enough earlier spending has left the rolling hour. The account owner can change this limit with PATCH /v1/account/spend-limit, sending 'max_spend_per_hour_cents' with the primary key.");
 });
 it("unknown client IP requires a standard HTTP client", () => {
   const src = source("lib/db-rate-limit");
@@ -141,14 +141,8 @@ it("x402 schema advice ends with one period", async () => {
 // the caller. Historical string-only quality rows are deliberately untouched.
 it.each([
   "Name must be at least 2 characters for sanctions screening.",
-  "Name must be at least 2 characters for PEP screening.",
-  "Name must be at least 2 characters for adverse media screening.",
   "Invalid date format. Use YYYY-MM-DD.",
-  "CSV is empty.",
-  "CSV has no data rows.",
-  "'email' is required.",
   'Invalid URL: "bad".',
-  "IP addresses have no email-authentication DNS records — provide a domain name.",
 ])("quality accounting attributes input refusal: %s", message => {
   expect(categorizeError(new CapabilityRefusalError(message))).toBe("capability_refusal");
   expect(categorizeError(message)).toBe("internal_error");

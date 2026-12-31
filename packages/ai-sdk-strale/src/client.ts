@@ -1,3 +1,4 @@
+import { cleanApiKey, withoutApiKey } from "./charge-safety.js";
 import { PACKAGE_NAME, PACKAGE_VERSION } from "./version.js";
 
 // Attribution: every request this package makes carries X-Strale-Client
@@ -9,6 +10,8 @@ export const DEFAULT_MAX_PRICE_CENTS = 200;
 /** Server-side ceiling for max_price_cents on /v1/do. */
 export const MAX_PRICE_CAP_CENTS = 2000;
 const DEFAULT_TIMEOUT_MS = 60_000;
+/** This client's own code for a body that is not JSON; the API never sends it. */
+export const NOT_JSON = "non_json_response";
 
 export interface StraleToolsOptions {
   /** Strale API key (sk_live_...). Defaults to process.env.STRALE_API_KEY. */
@@ -55,7 +58,7 @@ export function resolveOptions(opts: StraleToolsOptions = {}): ResolvedOptions {
   }
   const envKey = typeof process !== "undefined" ? process.env?.STRALE_API_KEY : undefined;
   return {
-    apiKey: opts.apiKey ?? (envKey || undefined),
+    apiKey: cleanApiKey(opts.apiKey ?? envKey) || undefined,
     x402Fetch: opts.x402Fetch,
     fetch: opts.fetch ?? globalThis.fetch,
     baseUrl: (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, ""),
@@ -72,7 +75,7 @@ export interface HttpResult {
 export async function request(
   opts: ResolvedOptions,
   path: string,
-  init: { method?: "GET" | "POST"; body?: unknown; auth?: boolean; via?: FetchLike; signal?: AbortSignal } = {},
+  init: { method?: "GET" | "POST"; body?: unknown; auth?: boolean; via?: FetchLike; signal?: AbortSignal; idempotencyKey?: string } = {},
 ): Promise<HttpResult> {
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -80,6 +83,7 @@ export async function request(
   };
   if (init.body !== undefined) headers["Content-Type"] = "application/json";
   if (init.auth && opts.apiKey) headers.Authorization = `Bearer ${opts.apiKey}`;
+  if (init.idempotencyKey) headers["Idempotency-Key"] = init.idempotencyKey;
   const timeout = AbortSignal.timeout(opts.timeoutMs);
   const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
   const resp = await (init.via ?? opts.fetch)(`${opts.baseUrl}${path}`, {
@@ -87,14 +91,18 @@ export async function request(
     headers,
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     signal,
+    // A redirect that is followed can fail after the call ran (see neverSent).
+    ...(init.idempotencyKey ? { redirect: "manual" as const } : {}),
   });
   const text = await resp.text();
   let body: Record<string, unknown>;
   try {
-    const parsed: unknown = text ? JSON.parse(text) : {};
+    // An error can repeat what was sent, so the key is taken out of each of its texts.
+    const clean = (_name: string, value: unknown) => typeof value === "string" ? withoutApiKey(value, opts.apiKey ?? "") : value;
+    const parsed: unknown = text ? JSON.parse(text, resp.status >= 400 ? clean : undefined) : {};
     body = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : { value: parsed };
   } catch {
-    body = { error_code: "non_json_response", message: text.slice(0, 300) };
+    body = { error_code: NOT_JSON, message: withoutApiKey(text, opts.apiKey ?? "").slice(0, 300) };
   }
   return { status: resp.status, body };
 }

@@ -207,17 +207,22 @@ async function deliver(assessment: SituationAssessment): Promise<{
 
 // ─── Dependency probe handler (with pending buffer) ────────────────────────
 
+/** Only a healthy probe may come without an assessment: nothing reads one. */
+type ProbeOutcome =
+  | [healthy: true, assessment: null]
+  | [healthy: boolean, assessment: SituationAssessment];
+
 /**
  * Handle a dependency probe result. Implements the pending buffer pattern.
  * Called by dependency-health.ts after each probe.
  */
 export async function handleDependencyProbeResult(
   dependency: string,
-  healthy: boolean,
-  assessment: SituationAssessment,
+  ...probe: ProbeOutcome
 ): Promise<void> {
+  const [healthy, assessment] = probe;
   if (isExternalDependency(dependency)) {
-    await handleExternalProbeResult(dependency, healthy, assessment);
+    await handleExternalProbeResult(dependency, ...probe);
     return;
   }
 
@@ -304,8 +309,7 @@ const EXTERNAL_ESCALATION_RECHECK_MS = 15 * 60 * 1000;
 
 async function handleExternalProbeResult(
   dependency: string,
-  healthy: boolean,
-  assessment: SituationAssessment,
+  ...[healthy, assessment]: ProbeOutcome
 ): Promise<void> {
   const key = `dep:${dependency}`;
   const pending = pendingAlerts.get(key);

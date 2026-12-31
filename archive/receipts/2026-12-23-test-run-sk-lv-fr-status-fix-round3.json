@@ -1,0 +1,3695 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "ca2bdb2e589c9e128ff3bca141ca6d9fdfb575b6"
+  },
+  "at": "2026-12-23T18:09:54.453Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/sk-lv-fr-status-fix/after4.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 19,
+    "numPassedTestSuites": 19,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 299,
+    "numPassedTests": 299,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798049165909,
+    "success": true
+  },
+  "topic": "sk-lv-fr-status-fix-round3",
+  "raw": {
+    "numTotalTestSuites": 19,
+    "numPassedTestSuites": 19,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 299,
+    "numPassedTests": 299,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798049165909,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 1 on an open registration reads active",
+            "status": "passed",
+            "title": "code 1 on an open registration reads active",
+            "duration": 594.0644300000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 2 on an open registration reads liquidation",
+            "status": "passed",
+            "title": "code 2 on an open registration reads liquidation",
+            "duration": 8.959059000000252,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 3 on an open registration reads bankrupt",
+            "status": "passed",
+            "title": "code 3 on an open registration reads bankrupt",
+            "duration": 4.386333999999806,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 4 on an open registration reads restructuring",
+            "status": "passed",
+            "title": "code 4 on an open registration reads restructuring",
+            "duration": 9.545450999999957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 5 on an open registration reads restructuring",
+            "status": "passed",
+            "title": "code 5 on an open registration reads restructuring",
+            "duration": 7.085241999999653,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 6 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 6 on an open registration reads unknown",
+            "duration": 14.496671000000333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 7 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 7 on an open registration reads unknown",
+            "duration": 4.448773000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 8 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 8 on an open registration reads unknown",
+            "duration": 9.029849999999897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 9 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 9 on an open registration reads dissolved",
+            "duration": 4.8003349999999045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 10 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 10 on an open registration reads dissolved",
+            "duration": 5.560873999999785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 11 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 11 on an open registration reads dissolved",
+            "duration": 4.8398599999995895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 12 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 12 on an open registration reads dissolved",
+            "duration": 8.742121000000225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 13 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 13 on an open registration reads dissolved",
+            "duration": 3.458129999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 14 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 14 on an open registration reads dissolved",
+            "duration": 7.393165999999837,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 15 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 15 on an open registration reads dissolved",
+            "duration": 3.339817999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 16 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 16 on an open registration reads dissolved",
+            "duration": 8.73047699999961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 17 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 17 on an open registration reads dissolved",
+            "duration": 5.545102000000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 18 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 18 on an open registration reads dissolved",
+            "duration": 9.702468999999837,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 19 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 19 on an open registration reads unknown",
+            "duration": 14.311553999999887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 20 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 20 on an open registration reads unknown",
+            "duration": 7.698525999999674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data the list above is the whole code list",
+            "status": "passed",
+            "title": "the list above is the whole code list",
+            "duration": 0.667739999999867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data ceased to exist outranks a bankruptcy entry that was never closed",
+            "status": "passed",
+            "title": "ceased to exist outranks a bankruptcy entry that was never closed",
+            "duration": 15.738416000000143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data bankruptcy decides when liquidation is listed too",
+            "status": "passed",
+            "title": "bankruptcy decides when liquidation is listed too",
+            "duration": 11.499681000000237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data a code that is not on the list reads unknown, with the reason",
+            "status": "passed",
+            "title": "a code that is not on the list reads unknown, with the reason",
+            "duration": 7.051613999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data a legal status that ended does not count",
+            "status": "passed",
+            "title": "a legal status that ended does not count",
+            "duration": 12.17206699999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data no legal status and nothing in the text reads active",
+            "status": "passed",
+            "title": "no legal status and nothing in the text reads active",
+            "duration": 7.843916000000263,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a permitted restructuring with no end reads restructuring, with its date",
+            "status": "passed",
+            "title": "text: a permitted restructuring with no end reads restructuring, with its date",
+            "duration": 8.540903000000071,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a restructuring that ended reads active",
+            "status": "passed",
+            "title": "text: a restructuring that ended reads active",
+            "duration": 4.0717429999999695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: an entry without the labels reads unknown, never active",
+            "status": "passed",
+            "title": "text: an entry without the labels reads unknown, never active",
+            "duration": 7.793789000000288,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a bankruptcy entry without a legal status reads unknown, never active",
+            "status": "passed",
+            "title": "text: a bankruptcy entry without a legal status reads unknown, never active",
+            "duration": 6.567743999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a name that says so reads unknown, never active",
+            "status": "passed",
+            "title": "text: a name that says so reads unknown, never active",
+            "duration": 8.72037599999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a name that says so in quotes reads unknown, never active",
+            "status": "passed",
+            "title": "text: a name that says so in quotes reads unknown, never active",
+            "duration": 3.6763740000001235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a name that says so in brackets reads unknown, never active",
+            "status": "passed",
+            "title": "text: a name that says so in brackets reads unknown, never active",
+            "duration": 4.415365999999722,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data a name that only resembles the wording stays active",
+            "status": "passed",
+            "title": "a name that only resembles the wording stays active",
+            "duration": 3.0888350000000173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data a closed registration stays inactive and keeps the term",
+            "status": "passed",
+            "title": "a closed registration stays inactive and keeps the term",
+            "duration": 6.1855640000003405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data the kyb narrative does not pass a bankrupt or unsettled company",
+            "status": "passed",
+            "title": "the kyb narrative does not pass a bankrupt or unsettled company",
+            "duration": 872.1488330000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data the invoice_fraud narrative does not pass a bankrupt or unsettled company",
+            "status": "passed",
+            "title": "the invoice_fraud narrative does not pass a bankrupt or unsettled company",
+            "duration": 42.0508719999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data the manifest explains every status word",
+            "status": "passed",
+            "title": "the manifest explains every status word",
+            "duration": 19.449651999999787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an open INSOLVENCY proceeding reads bankrupt",
+            "status": "passed",
+            "title": "an open INSOLVENCY proceeding reads bankrupt",
+            "duration": 56.16578899999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an open LEGAL_PROTECTION proceeding reads restructuring",
+            "status": "passed",
+            "title": "an open LEGAL_PROTECTION proceeding reads restructuring",
+            "duration": 5.263386000000082,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data none listed: the registration status stands",
+            "status": "passed",
+            "title": "none listed: the registration status stands",
+            "duration": 9.467951000000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data only one that ended: the registration status stands",
+            "status": "passed",
+            "title": "only one that ended: the registration status stands",
+            "duration": 3.4600829999999405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a form the register adds later reads unknown",
+            "status": "passed",
+            "title": "a form the register adds later reads unknown",
+            "duration": 4.771645999999691,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an outcome without an end date reads unknown, and the proceeding is still named",
+            "status": "passed",
+            "title": "an outcome without an end date reads unknown, and the proceeding is still named",
+            "duration": 3.707151999999951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data more proceedings than were read: unknown, and the insolvency check does not count as done",
+            "status": "passed",
+            "title": "more proceedings than were read: unknown, and the insolvency check does not count as done",
+            "duration": 22.403252000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a proceeding without a form: unknown, and the insolvency check does not count as done",
+            "status": "passed",
+            "title": "a proceeding without a form: unknown, and the insolvency check does not count as done",
+            "duration": 10.024727999999868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an insolvency dataset that is empty never reads Reģistrēts",
+            "status": "passed",
+            "title": "an insolvency dataset that is empty never reads Reģistrēts",
+            "duration": 12.259555999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an insolvency dataset that does not give its size never reads Reģistrēts",
+            "status": "passed",
+            "title": "an insolvency dataset that does not give its size never reads Reģistrēts",
+            "duration": 4.126862000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an insolvency dataset that does not answer the size question never reads Reģistrēts",
+            "status": "passed",
+            "title": "an insolvency dataset that does not answer the size question never reads Reģistrēts",
+            "duration": 3.681720999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a silent insolvency register gets 10 seconds, no more and no less",
+            "status": "passed",
+            "title": "a silent insolvency register gets 10 seconds, no more and no less",
+            "duration": 23.931455999999798,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a silent liquidation register gets 10 seconds, no more and no less",
+            "status": "passed",
+            "title": "a silent liquidation register gets 10 seconds, no more and no less",
+            "duration": 8.938456999999744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a silent suspension register gets 10 seconds, no more and no less",
+            "status": "passed",
+            "title": "a silent suspension register gets 10 seconds, no more and no less",
+            "duration": 8.473426999999901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data HTTP 503: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "HTTP 503: the status is unknown and says the insolvency register was not reached",
+            "duration": 68.39491399999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data records without a total: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "records without a total: the status is unknown and says the insolvency register was not reached",
+            "duration": 36.57011599999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a total without records: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "a total without records: the status is unknown and says the insolvency register was not reached",
+            "duration": 68.50822200000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a time-out: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "a time-out: the status is unknown and says the insolvency register was not reached",
+            "duration": 21.810671000000184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an answer without records: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "an answer without records: the status is unknown and says the insolvency register was not reached",
+            "duration": 58.0787650000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data another company's proceedings: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "another company's proceedings: the status is unknown and says the insolvency register was not reached",
+            "duration": 55.77634200000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a liquidated company stays liquidated when the insolvency register is down",
+            "status": "passed",
+            "title": "a liquidated company stays liquidated when the insolvency register is down",
+            "duration": 10.780327000000398,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the provenance names the three datasets, their licence and their publisher, and which one did not answer",
+            "status": "passed",
+            "title": "the provenance names the three datasets, their licence and their publisher, and which one did not answer",
+            "duration": 30.51069499999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current LIQUIDATION entry reads liquidation, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current LIQUIDATION entry reads liquidation, never Reģistrēts",
+            "duration": 117.51875199999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current ACTIVITY_TERMINATED entry reads liquidation, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current ACTIVITY_TERMINATED entry reads liquidation, never Reģistrēts",
+            "duration": 28.555970999999772,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current ACTIVITY_TERMINATED_BY_COURT entry reads liquidation, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current ACTIVITY_TERMINATED_BY_COURT entry reads liquidation, never Reģistrēts",
+            "duration": 40.65629499999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current NON_REREGISTRATION entry reads liquidation, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current NON_REREGISTRATION entry reads liquidation, never Reģistrēts",
+            "duration": 58.405603000000156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current REFORM_OF_POLITICAL_PARTIES entry reads liquidation, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current REFORM_OF_POLITICAL_PARTIES entry reads liquidation, never Reģistrēts",
+            "duration": 30.395251000000826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current REFORM_OF_ASSOCIATIONS entry reads liquidation, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current REFORM_OF_ASSOCIATIONS entry reads liquidation, never Reģistrēts",
+            "duration": 65.3562979999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current ECONOMIC_ACTIVITY_SUSPENDED entry reads suspended, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current ECONOMIC_ACTIVITY_SUSPENDED entry reads suspended, never Reģistrēts",
+            "duration": 67.46522499999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current ACTIVITY_SUSPENDED entry reads suspended, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current ACTIVITY_SUSPENDED entry reads suspended, never Reģistrēts",
+            "duration": 51.157750999999735,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current PROHIBITION_ON_PUBLIC_ACTIVITY entry reads suspended, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current PROHIBITION_ON_PUBLIC_ACTIVITY entry reads suspended, never Reģistrēts",
+            "duration": 63.41457099999934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data insolvency outranks liquidation and suspension",
+            "status": "passed",
+            "title": "insolvency outranks liquidation and suspension",
+            "duration": 9.855177000000367,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an ended insolvency does not hide a liquidation",
+            "status": "passed",
+            "title": "an ended insolvency does not hide a liquidation",
+            "duration": 5.512384000000566,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data liquidation outranks legal protection, which stays listed",
+            "status": "passed",
+            "title": "liquidation outranks legal protection, which stays listed",
+            "duration": 18.263589999999567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the newest of two liquidation entries is named",
+            "status": "passed",
+            "title": "the newest of two liquidation entries is named",
+            "duration": 22.03957100000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a definite entry outranks an unlisted one",
+            "status": "passed",
+            "title": "a definite entry outranks an unlisted one",
+            "duration": 10.884406999999555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the two datasets list current entries only: once an entry is gone, the company reads Reģistrēts again",
+            "status": "passed",
+            "title": "the two datasets list current entries only: once an entry is gone, the company reads Reģistrēts again",
+            "duration": 23.893286999999873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register a type it adds later reads unknown, and is named",
+            "status": "passed",
+            "title": "a type it adds later reads unknown, and is named",
+            "duration": 9.13400399999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register HTTP 503: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "HTTP 503: the status is unknown and says the register was not reached",
+            "duration": 59.937839999999596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register records without a total: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "records without a total: the status is unknown and says the register was not reached",
+            "duration": 14.324289000000135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register a total without records: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "a total without records: the status is unknown and says the register was not reached",
+            "duration": 40.906019999999444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register a time-out: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "a time-out: the status is unknown and says the register was not reached",
+            "duration": 18.9971800000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register an answer without records: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "an answer without records: the status is unknown and says the register was not reached",
+            "duration": 21.336710999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register another company's entry: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "another company's entry: the status is unknown and says the register was not reached",
+            "duration": 14.838628000000426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register a dataset that is empty never reads Reģistrēts",
+            "status": "passed",
+            "title": "a dataset that is empty never reads Reģistrēts",
+            "duration": 11.084453999999823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register a dataset that does not give its size never reads Reģistrēts",
+            "status": "passed",
+            "title": "a dataset that does not give its size never reads Reģistrēts",
+            "duration": 6.072237000000314,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register a dataset that does not answer the size question never reads Reģistrēts",
+            "status": "passed",
+            "title": "a dataset that does not answer the size question never reads Reģistrēts",
+            "duration": 3.632391000000098,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register an entry without a type reads unknown",
+            "status": "passed",
+            "title": "an entry without a type reads unknown",
+            "duration": 3.147309999999379,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register a known entry stands when more were listed than read",
+            "status": "passed",
+            "title": "a known entry stands when more were listed than read",
+            "duration": 3.9060839999992822,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register a type it adds later reads unknown, and is named",
+            "status": "passed",
+            "title": "a type it adds later reads unknown, and is named",
+            "duration": 7.532881999999518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register HTTP 503: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "HTTP 503: the status is unknown and says the register was not reached",
+            "duration": 15.45589100000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register records without a total: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "records without a total: the status is unknown and says the register was not reached",
+            "duration": 13.496417999999721,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register a total without records: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "a total without records: the status is unknown and says the register was not reached",
+            "duration": 10.85251900000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register a time-out: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "a time-out: the status is unknown and says the register was not reached",
+            "duration": 19.698247000000265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register an answer without records: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "an answer without records: the status is unknown and says the register was not reached",
+            "duration": 20.118580999999722,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register another company's entry: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "another company's entry: the status is unknown and says the register was not reached",
+            "duration": 13.581200999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register a dataset that is empty never reads Reģistrēts",
+            "status": "passed",
+            "title": "a dataset that is empty never reads Reģistrēts",
+            "duration": 8.852953999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register a dataset that does not give its size never reads Reģistrēts",
+            "status": "passed",
+            "title": "a dataset that does not give its size never reads Reģistrēts",
+            "duration": 3.5587399999994886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register a dataset that does not answer the size question never reads Reģistrēts",
+            "status": "passed",
+            "title": "a dataset that does not answer the size question never reads Reģistrēts",
+            "duration": 3.2916989999994257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register an entry without a type reads unknown",
+            "status": "passed",
+            "title": "an entry without a type reads unknown",
+            "duration": 2.8632470000002286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register a known entry stands when more were listed than read",
+            "status": "passed",
+            "title": "a known entry stands when more were listed than read",
+            "duration": 3.4412839999995413,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a finding stands when the other registers are down, and they are marked",
+            "status": "passed",
+            "title": "a finding stands when the other registers are down, and they are marked",
+            "duration": 3.113248000000567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data with all three down the reason names each of them",
+            "status": "passed",
+            "title": "with all three down the reason names each of them",
+            "duration": 3.330732999999782,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a removed company keeps its removal status whatever the other registers say",
+            "status": "passed",
+            "title": "a removed company keeps its removal status whatever the other registers say",
+            "duration": 7.208912000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data only the columns the status needs are requested",
+            "status": "passed",
+            "title": "only the columns the status needs are requested",
+            "duration": 3.8704200000001947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the manifest explains every status word, every type and every flag",
+            "status": "passed",
+            "title": "the manifest explains every status word, every type and every flag",
+            "duration": 16.24213999999938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the kyb narrative does not pass a company in insolvency",
+            "status": "passed",
+            "title": "the kyb narrative does not pass a company in insolvency",
+            "duration": 9.911269000000175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the invoice_fraud narrative does not pass a company in insolvency",
+            "status": "passed",
+            "title": "the invoice_fraud narrative does not pass a company in insolvency",
+            "duration": 15.302826000000096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative liquidation",
+            "status": "passed",
+            "title": "liquidation",
+            "duration": 86.54351700000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative liquidation, then a list of claims",
+            "status": "passed",
+            "title": "liquidation, then a list of claims",
+            "duration": 58.54567700000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative closed for lack of assets",
+            "status": "passed",
+            "title": "closed for lack of assets",
+            "duration": 50.44622299999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative receivership",
+            "status": "passed",
+            "title": "receivership",
+            "duration": 68.80499099999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative safeguard",
+            "status": "passed",
+            "title": "safeguard",
+            "duration": 60.20678600000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative a plan that failed into liquidation",
+            "status": "passed",
+            "title": "a plan that failed into liquidation",
+            "duration": 60.637149999999565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an approved plan",
+            "status": "passed",
+            "title": "an approved plan",
+            "duration": 39.33627500000057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an appeal court ruling",
+            "status": "passed",
+            "title": "an appeal court ruling",
+            "duration": 59.532373999999436,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an annulled notice",
+            "status": "passed",
+            "title": "an annulled notice",
+            "duration": 104.29884899999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative proceedings brought to an end",
+            "status": "passed",
+            "title": "proceedings brought to an end",
+            "duration": 45.16244300000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative a withdrawn closing that still calls itself initial",
+            "status": "passed",
+            "title": "a withdrawn closing that still calls itself initial",
+            "duration": 39.97999200000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative filed as debts paid, but the text says the assets fell short",
+            "status": "passed",
+            "title": "filed as debts paid, but the text says the assets fell short",
+            "duration": 43.30874399999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative a correction to debts paid",
+            "status": "passed",
+            "title": "a correction to debts paid",
+            "duration": 38.876885000000584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative debts paid in full",
+            "status": "passed",
+            "title": "debts paid in full",
+            "duration": 55.08300899999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative no notices",
+            "status": "passed",
+            "title": "no notices",
+            "duration": 44.125928000000386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, liquidation is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, liquidation is still a finding and never reaches the model",
+            "duration": 51.946727999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, liquidation, then a list of claims is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, liquidation, then a list of claims is still a finding and never reaches the model",
+            "duration": 81.81244399999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, closed for lack of assets is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, closed for lack of assets is still a finding and never reaches the model",
+            "duration": 85.72138900000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, receivership is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, receivership is still a finding and never reaches the model",
+            "duration": 98.15210699999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, safeguard is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, safeguard is still a finding and never reaches the model",
+            "duration": 73.49406199999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, a plan that failed into liquidation is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, a plan that failed into liquidation is still a finding and never reaches the model",
+            "duration": 42.88855700000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, an approved plan is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, an approved plan is still a finding and never reaches the model",
+            "duration": 41.61095699999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, an appeal court ruling is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, an appeal court ruling is still a finding and never reaches the model",
+            "duration": 101.92803100000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, an annulled notice is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, an annulled notice is still a finding and never reaches the model",
+            "duration": 49.68003800000042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, proceedings brought to an end is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, proceedings brought to an end is still a finding and never reaches the model",
+            "duration": 36.894225000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, a withdrawn closing that still calls itself initial is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, a withdrawn closing that still calls itself initial is still a finding and never reaches the model",
+            "duration": 36.59057699999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, filed as debts paid, but the text says the assets fell short is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, filed as debts paid, but the text says the assets fell short is still a finding and never reaches the model",
+            "duration": 34.52668300000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, notices found by name only never reach the model either",
+            "status": "passed",
+            "title": "with a model key, notices found by name only never reach the model either",
+            "duration": 19.28964200000064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative a clean gazette answer and a failed gazette step go to the model as before",
+            "status": "passed",
+            "title": "a clean gazette answer and a failed gazette step go to the model as before",
+            "duration": 90.3278650000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with no results is a failed lookup, not a clean record",
+            "status": "passed",
+            "title": "an answer with no results is a failed lookup, not a clean record",
+            "duration": 19.80180500000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with results that are not a list is a failed lookup, not a clean record",
+            "status": "passed",
+            "title": "an answer with results that are not a list is a failed lookup, not a clean record",
+            "duration": 18.540477999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with no count is a failed lookup, not a clean record",
+            "status": "passed",
+            "title": "an answer with no count is a failed lookup, not a clean record",
+            "duration": 19.329429000000346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with a count that is not a number is a failed lookup, not a clean record",
+            "status": "passed",
+            "title": "an answer with a count that is not a number is a failed lookup, not a clean record",
+            "duration": 8.503843000000415,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with a count without notices is a failed lookup, not a clean record",
+            "status": "passed",
+            "title": "an answer with a count without notices is a failed lookup, not a clean record",
+            "duration": 7.59136800000033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with an empty body is a failed lookup, not a clean record",
+            "status": "passed",
+            "title": "an answer with an empty body is a failed lookup, not a clean record",
+            "duration": 8.089254999999866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative notices found by name only are not stated as this company's",
+            "status": "passed",
+            "title": "notices found by name only are not stated as this company's",
+            "duration": 24.593536000000313,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative a 14-digit SIRET is looked up by its SIREN, and other lengths are refused",
+            "status": "passed",
+            "title": "a 14-digit SIRET is looked up by its SIREN, and other lengths are refused",
+            "duration": 18.744635999999446,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative the provenance carries the licence and the attribution",
+            "status": "passed",
+            "title": "the provenance carries the licence and the attribution",
+            "duration": 20.630543000000216,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative french-company-data says that its status does not show insolvency",
+            "status": "passed",
+            "title": "french-company-data says that its status does not show insolvency",
+            "duration": 35.291002999999364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a check that could not settle the legal status is not a pass"
+            ],
+            "fullName": "a check that could not settle the legal status is not a pass an ordinary failure beside it still counts, and the summary names the gap",
+            "status": "passed",
+            "title": "an ordinary failure beside it still counts, and the summary names the gap",
+            "duration": 16.719449000000168,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a check that could not settle the legal status is not a pass"
+            ],
+            "fullName": "a check that could not settle the legal status is not a pass the model is told that unknown is a limit of the source",
+            "status": "passed",
+            "title": "the model is told that unknown is a limit of the source",
+            "duration": 0.3331689999995433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798049168261,
+        "endTime": 1798049173473.3333,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'ouverture de liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement d'ouverture de liquidation judiciaire",
+            "duration": 28.15214100000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'extension de liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement d'extension de liquidation judiciaire",
+            "duration": 0.8271409999999833,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de reprise de la procédure de liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement de reprise de la procédure de liquidation judiciaire",
+            "duration": 0.3711069999999381,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de conversion en liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement de conversion en liquidation judiciaire",
+            "duration": 0.32267000000001644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de conversion en liquidation judiciaire de la procédure de sauvegarde",
+            "status": "passed",
+            "title": "high: Jugement de conversion en liquidation judiciaire de la procédure de sauvegarde",
+            "duration": 0.24040199999990364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de redressement et la liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement prononçant la résolution du plan de redressement et la liquidation judiciaire",
+            "duration": 11.085865000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de sauvegarde et la liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement prononçant la résolution du plan de sauvegarde et la liquidation judiciaire",
+            "duration": 0.5216649999999845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de sauvegarde accélérée et la liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement prononçant la résolution du plan de sauvegarde accélérée et la liquidation judiciaire",
+            "duration": 0.3686000000000149,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de cession et la liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement prononçant la résolution du plan de cession et la liquidation judiciaire",
+            "duration": 5.130322999999862,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de traitement de sortie de crise et la liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement prononçant la résolution du plan de traitement de sortie de crise et la liquidation judiciaire",
+            "duration": 0.3419380000000274,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement mettant fin à la procédure de traitement de sortie de crise et ouvrant une procédure de liquidation judiciaire",
+            "status": "passed",
+            "title": "high: Jugement mettant fin à la procédure de traitement de sortie de crise et ouvrant une procédure de liquidation judiciaire",
+            "duration": 24.57879200000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'ouverture d'une procédure de redressement judiciaire",
+            "status": "passed",
+            "title": "high: Jugement d'ouverture d'une procédure de redressement judiciaire",
+            "duration": 0.36899399999992966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'extension d'une procédure de redressement judiciaire",
+            "status": "passed",
+            "title": "high: Jugement d'extension d'une procédure de redressement judiciaire",
+            "duration": 0.23864700000012817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de conversion en redressement judiciaire de la procédure de sauvegarde",
+            "status": "passed",
+            "title": "high: Jugement de conversion en redressement judiciaire de la procédure de sauvegarde",
+            "duration": 0.18748299999992923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de conversion en redressement judiciaire de la procédure de sauvegarde financière accélérée",
+            "status": "passed",
+            "title": "high: Jugement de conversion en redressement judiciaire de la procédure de sauvegarde financière accélérée",
+            "duration": 0.21540200000004006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de sauvegarde et le redressement judiciaire",
+            "status": "passed",
+            "title": "high: Jugement prononçant la résolution du plan de sauvegarde et le redressement judiciaire",
+            "duration": 0.22476000000006024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement mettant fin à la procédure de traitement de sortie de crise et ouvrant une procédure de redressement judiciaire",
+            "status": "passed",
+            "title": "high: Jugement mettant fin à la procédure de traitement de sortie de crise et ouvrant une procédure de redressement judiciaire",
+            "duration": 0.20284399999991365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'ouverture d'une procédure de sauvegarde",
+            "status": "passed",
+            "title": "high: Jugement d'ouverture d'une procédure de sauvegarde",
+            "duration": 0.1948059999999714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'extension d'une procédure de sauvegarde",
+            "status": "passed",
+            "title": "high: Jugement d'extension d'une procédure de sauvegarde",
+            "duration": 0.17003399999998692,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'ouverture d'une procédure de sauvegarde accélérée",
+            "status": "passed",
+            "title": "high: Jugement d'ouverture d'une procédure de sauvegarde accélérée",
+            "duration": 4.595461000000114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'ouverture d'une procédure de sauvegarde financière accélérée",
+            "status": "passed",
+            "title": "high: Jugement d'ouverture d'une procédure de sauvegarde financière accélérée",
+            "duration": 1.1773909999999432,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement d'ouverture d'une procédure de traitement de sortie de crise",
+            "status": "passed",
+            "title": "high: Jugement d'ouverture d'une procédure de traitement de sortie de crise",
+            "duration": 0.5700249999999869,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de redressement",
+            "status": "passed",
+            "title": "high: Jugement prononçant la résolution du plan de redressement",
+            "duration": 1.0754299999998693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement prononçant la résolution du plan de sauvegarde",
+            "status": "passed",
+            "title": "high: Jugement prononçant la résolution du plan de sauvegarde",
+            "duration": 2.4232610000001387,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement arrêtant un plan de cession",
+            "status": "passed",
+            "title": "high: Jugement arrêtant un plan de cession",
+            "duration": 12.409574000000248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement modifiant le plan de cession",
+            "status": "passed",
+            "title": "high: Jugement modifiant le plan de cession",
+            "duration": 0.1823220000001129,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de clôture pour insuffisance d'actif",
+            "status": "passed",
+            "title": "high: Jugement de clôture pour insuffisance d'actif",
+            "duration": 0.20215699999971548,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de clôture pour insuffisance d'actif et autorisant la reprise des poursuites individuelles",
+            "status": "passed",
+            "title": "high: Jugement de clôture pour insuffisance d'actif et autorisant la reprise des poursuites individuelles",
+            "duration": 0.15506300000015472,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette high: Jugement de clôture de la liquidation des biens pour insuffisance d'actif",
+            "status": "passed",
+            "title": "high: Jugement de clôture de la liquidation des biens pour insuffisance d'actif",
+            "duration": 0.13537799999994604,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement de plan de redressement",
+            "status": "passed",
+            "title": "repayment plan: Jugement de plan de redressement",
+            "duration": 0.21050300000024436,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement modifiant le plan de redressement",
+            "status": "passed",
+            "title": "repayment plan: Jugement modifiant le plan de redressement",
+            "duration": 0.07038099999999758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement modifiant le plan de continuation",
+            "status": "passed",
+            "title": "repayment plan: Jugement modifiant le plan de continuation",
+            "duration": 0.06134999999994761,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement arrêtant le plan de sauvegarde",
+            "status": "passed",
+            "title": "repayment plan: Jugement arrêtant le plan de sauvegarde",
+            "duration": 0.06382799999983035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement arrêtant le plan de sauvegarde accélérée",
+            "status": "passed",
+            "title": "repayment plan: Jugement arrêtant le plan de sauvegarde accélérée",
+            "duration": 0.06403900000032081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement modifiant le plan de sauvegarde",
+            "status": "passed",
+            "title": "repayment plan: Jugement modifiant le plan de sauvegarde",
+            "duration": 0.056450999999924534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement de plan de traitement de sortie de crise",
+            "status": "passed",
+            "title": "repayment plan: Jugement de plan de traitement de sortie de crise",
+            "duration": 0.11268699999982346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette repayment plan: Jugement modifiant le plan de traitement de sortie de crise",
+            "status": "passed",
+            "title": "repayment plan: Jugement modifiant le plan de traitement de sortie de crise",
+            "duration": 0.06698599999981525,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette clean: Jugement de clôture pour extinction du passif",
+            "status": "passed",
+            "title": "clean: Jugement de clôture pour extinction du passif",
+            "duration": 0.10533500000019558,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette changes nothing: Dépôt de l'état des créances",
+            "status": "passed",
+            "title": "changes nothing: Dépôt de l'état des créances",
+            "duration": 0.20669700000007651,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette changes nothing: Dépôt de l'état des créances Loi de 1985",
+            "status": "passed",
+            "title": "changes nothing: Dépôt de l'état des créances Loi de 1985",
+            "duration": 3.5048070000002554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette changes nothing: Liste des créances nées après le jugement d'ouverture d'une procédure de redressement judiciaire",
+            "status": "passed",
+            "title": "changes nothing: Liste des créances nées après le jugement d'ouverture d'une procédure de redressement judiciaire",
+            "duration": 0.36026499999979933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Liste des créances nées après le jugement d'ouverture d'une procédure de liquidation judiciaire",
+            "status": "passed",
+            "title": "unclear, never clean: Liste des créances nées après le jugement d'ouverture d'une procédure de liquidation judiciaire",
+            "duration": 0.5024699999999029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Dépôt de l'état des créances et du projet de répartition",
+            "status": "passed",
+            "title": "unclear, never clean: Dépôt de l'état des créances et du projet de répartition",
+            "duration": 0.2660049999999501,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Dépôt du projet de répartition",
+            "status": "passed",
+            "title": "unclear, never clean: Dépôt du projet de répartition",
+            "duration": 0.21054499999991094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Dépôt de l'état de collocation",
+            "status": "passed",
+            "title": "unclear, never clean: Dépôt de l'état de collocation",
+            "duration": 0.27754000000004453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Autre avis de dépôt",
+            "status": "passed",
+            "title": "unclear, never clean: Autre avis de dépôt",
+            "duration": 0.26987000000008265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Autres avis de dépôt",
+            "status": "passed",
+            "title": "unclear, never clean: Autres avis de dépôt",
+            "duration": 10.290823000000273,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement accordant un délai pour déposer la liste des créances",
+            "status": "passed",
+            "title": "unclear, never clean: Jugement accordant un délai pour déposer la liste des créances",
+            "duration": 1.682680999999775,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement de désignation des organes de la procédure",
+            "status": "passed",
+            "title": "unclear, never clean: Jugement de désignation des organes de la procédure",
+            "duration": 0.5231209999997191,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement modifiant la date de cessation des paiements",
+            "status": "passed",
+            "title": "unclear, never clean: Jugement modifiant la date de cessation des paiements",
+            "duration": 0.39097399999991467,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement autorisant la reprise des poursuites individuelles des créanciers",
+            "status": "passed",
+            "title": "unclear, never clean: Jugement autorisant la reprise des poursuites individuelles des créanciers",
+            "duration": 0.38210300000037023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement d'interdiction de gérer",
+            "status": "passed",
+            "title": "unclear, never clean: Jugement d'interdiction de gérer",
+            "duration": 0.3714540000000852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement d'interdiction de gérer Loi de 1985",
+            "status": "passed",
+            "title": "unclear, never clean: Jugement d'interdiction de gérer Loi de 1985",
+            "duration": 0.4231849999996484,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement de faillite personnelle",
+            "status": "passed",
+            "title": "unclear, never clean: Jugement de faillite personnelle",
+            "duration": 15.845428999999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Jugement de faillite personnelle Loi de 1985",
+            "status": "passed",
+            "title": "unclear, never clean: Jugement de faillite personnelle Loi de 1985",
+            "duration": 2.8009170000000267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Autre jugement et ordonnance",
+            "status": "passed",
+            "title": "unclear, never clean: Autre jugement et ordonnance",
+            "duration": 0.2539310000001933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Autres jugements et ordonnances",
+            "status": "passed",
+            "title": "unclear, never clean: Autres jugements et ordonnances",
+            "duration": 0.20112299999982497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Autre jugement d'ouverture",
+            "status": "passed",
+            "title": "unclear, never clean: Autre jugement d'ouverture",
+            "duration": 0.4382759999998598,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear, never clean: Autre jugement prononçant",
+            "status": "passed",
+            "title": "unclear, never clean: Autre jugement prononçant",
+            "duration": 0.3088430000002518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Jugement mettant fin à la procédure de redressement judiciaire",
+            "status": "passed",
+            "title": "unclear whatever came before: Jugement mettant fin à la procédure de redressement judiciaire",
+            "duration": 10.115760000000137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Jugement mettant fin à la procédure de sauvegarde",
+            "status": "passed",
+            "title": "unclear whatever came before: Jugement mettant fin à la procédure de sauvegarde",
+            "duration": 0.2851590000000215,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Jugement mettant fin à la procédure de sauvegarde accélérée",
+            "status": "passed",
+            "title": "unclear whatever came before: Jugement mettant fin à la procédure de sauvegarde accélérée",
+            "duration": 0.18536200000016834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Jugement mettant fin à la procédure de sauvegarde financière accélérée",
+            "status": "passed",
+            "title": "unclear whatever came before: Jugement mettant fin à la procédure de sauvegarde financière accélérée",
+            "duration": 0.2873629999999139,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Jugement mettant fin à la procédure de traitement de sortie de crise",
+            "status": "passed",
+            "title": "unclear whatever came before: Jugement mettant fin à la procédure de traitement de sortie de crise",
+            "duration": 3.671024000000216,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Jugement de clôture de la procédure de sauvegarde",
+            "status": "passed",
+            "title": "unclear whatever came before: Jugement de clôture de la procédure de sauvegarde",
+            "duration": 0.29264499999999316,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Autre jugement de clôture",
+            "status": "passed",
+            "title": "unclear whatever came before: Autre jugement de clôture",
+            "duration": 0.1737950000001547,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Clôture de la procédure à défaut d'arrêté du plan dans le délai",
+            "status": "passed",
+            "title": "unclear whatever came before: Clôture de la procédure à défaut d'arrêté du plan dans le délai",
+            "duration": 0.17339600000013888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Autre jugement de liquidation des biens",
+            "status": "passed",
+            "title": "unclear whatever came before: Autre jugement de liquidation des biens",
+            "duration": 0.1686930000000757,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Arrêt de la cour d'appel infirmant une décision soumise à publicité",
+            "status": "passed",
+            "title": "unclear whatever came before: Arrêt de la cour d'appel infirmant une décision soumise à publicité",
+            "duration": 0.1661549999998897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Autre arrêt de la Cour d'Appel",
+            "status": "passed",
+            "title": "unclear whatever came before: Autre arrêt de la Cour d'Appel",
+            "duration": 0.19268200000033175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Arrêts divers",
+            "status": "passed",
+            "title": "unclear whatever came before: Arrêts divers",
+            "duration": 0.1659150000000409,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Rétractation de jugement d'ouverture sur tierce opposition",
+            "status": "passed",
+            "title": "unclear whatever came before: Rétractation de jugement d'ouverture sur tierce opposition",
+            "duration": 0.15890799999988303,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Rétractation de prononcé de liquidation judiciaire sur tierce opposition",
+            "status": "passed",
+            "title": "unclear whatever came before: Rétractation de prononcé de liquidation judiciaire sur tierce opposition",
+            "duration": 13.785481000000345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Rétractation de prononcé de redressement judiciaire sur tierce opposition",
+            "status": "passed",
+            "title": "unclear whatever came before: Rétractation de prononcé de redressement judiciaire sur tierce opposition",
+            "duration": 0.30628600000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette unclear whatever came before: Autre rétractation sur tierce opposition",
+            "status": "passed",
+            "title": "unclear whatever came before: Autre rétractation sur tierce opposition",
+            "duration": 0.6699330000001282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every judgment name seen in the French gazette"
+            ],
+            "fullName": "every judgment name seen in the French gazette the code lists these names and no others",
+            "status": "passed",
+            "title": "the code lists these names and no others",
+            "duration": 1.2541409999998905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only a whole known name reassures"
+            ],
+            "fullName": "only a whole known name reassures Jugement de plan de redressement et la liquidation judiciaire",
+            "status": "passed",
+            "title": "Jugement de plan de redressement et la liquidation judiciaire",
+            "duration": 0.3512660000001233,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only a whole known name reassures"
+            ],
+            "fullName": "only a whole known name reassures Annulation du jugement de clôture pour extinction du passif",
+            "status": "passed",
+            "title": "Annulation du jugement de clôture pour extinction du passif",
+            "duration": 0.09706199999982346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only a whole known name reassures"
+            ],
+            "fullName": "only a whole known name reassures Jugement refusant la clôture pour extinction du passif",
+            "status": "passed",
+            "title": "Jugement refusant la clôture pour extinction du passif",
+            "duration": 0.11902199999985896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only a whole known name reassures"
+            ],
+            "fullName": "only a whole known name reassures Jugement rejetant le plan de sauvegarde",
+            "status": "passed",
+            "title": "Jugement rejetant le plan de sauvegarde",
+            "duration": 0.06813600000032238,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only a whole known name reassures"
+            ],
+            "fullName": "only a whole known name reassures plan de redressement",
+            "status": "passed",
+            "title": "plan de redressement",
+            "duration": 0.0613549999998213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only a whole known name reassures"
+            ],
+            "fullName": "only a whole known name reassures a notice without a readable judgment is unclear",
+            "status": "passed",
+            "title": "a notice without a readable judgment is unclear",
+            "duration": 0.09941600000001927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only a whole known name reassures"
+            ],
+            "fullName": "only a whole known name reassures accents broken by the source, typographic apostrophes and extra spaces are still the same name",
+            "status": "passed",
+            "title": "accents broken by the source, typographic apostrophes and extra spaces are still the same name",
+            "duration": 0.5336270000002514,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own Jugement de clôture pour extinction du passif of type annule is unclear",
+            "status": "passed",
+            "title": "Jugement de clôture pour extinction du passif of type annule is unclear",
+            "duration": 0.1792339999997239,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own Jugement de clôture pour extinction du passif of type null is unclear",
+            "status": "passed",
+            "title": "Jugement de clôture pour extinction du passif of type null is unclear",
+            "duration": 0.07198000000016691,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own Jugement de clôture pour extinction du passif of type rectificatif is unclear",
+            "status": "passed",
+            "title": "Jugement de clôture pour extinction du passif of type rectificatif is unclear",
+            "duration": 0.06173500000022614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own Jugement de plan de redressement of type annule is unclear",
+            "status": "passed",
+            "title": "Jugement de plan de redressement of type annule is unclear",
+            "duration": 0.05930399999988367,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own Jugement d'ouverture de liquidation judiciaire of type annule is unclear",
+            "status": "passed",
+            "title": "Jugement d'ouverture de liquidation judiciaire of type annule is unclear",
+            "duration": 0.05614599999989878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own filed as debts paid, but its text says otherwise: Jugement prononçant la clôture pour insuffisance d'actif",
+            "status": "passed",
+            "title": "filed as debts paid, but its text says otherwise: Jugement prononçant la clôture pour insuffisance d'actif",
+            "duration": 0.2676849999998012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own filed as debts paid, but its text says otherwise: jugement prononçant la clôture pour insuffisance d’actif de la procédure de liquidation judiciaire.",
+            "status": "passed",
+            "title": "filed as debts paid, but its text says otherwise: jugement prononçant la clôture pour insuffisance d’actif de la procédure de liquidation judiciaire.",
+            "duration": 0.6649970000003123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own filed as debts paid, but its text says otherwise: Jugement prononçant la clôture de la procédure pour insufisance d'actif",
+            "status": "passed",
+            "title": "filed as debts paid, but its text says otherwise: Jugement prononçant la clôture de la procédure pour insufisance d'actif",
+            "duration": 0.2428869999998824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own filed as debts paid, but its text says otherwise: Jugement de clÃ´ture pour INSUFFISANCE d'actif",
+            "status": "passed",
+            "title": "filed as debts paid, but its text says otherwise: Jugement de clÃ´ture pour INSUFFISANCE d'actif",
+            "duration": 0.29466099999990547,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own filed as debts paid, but its text says otherwise: Clôture pour insuffisance d'actif en lieu et place d'une clôture pour extinction du passif",
+            "status": "passed",
+            "title": "filed as debts paid, but its text says otherwise: Clôture pour insuffisance d'actif en lieu et place d'une clôture pour extinction du passif",
+            "duration": 0.27179300000034345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own filed as debts paid, but its text says otherwise: En lieu et place d'une clôture pour insuffisance d'actif",
+            "status": "passed",
+            "title": "filed as debts paid, but its text says otherwise: En lieu et place d'une clôture pour insuffisance d'actif",
+            "duration": 0.18704100000013568,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own Avis initial that does say the debts were paid is clean: Jugement prononçant la clôture de la procédure de liquidation judiciaire pour extinction du passif. N° RG : 00/00001",
+            "status": "passed",
+            "title": "Avis initial that does say the debts were paid is clean: Jugement prononçant la clôture de la procédure de liquidation judiciaire pour extinction du passif. N° RG : 00/00001",
+            "duration": 0.10036300000001575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own Avis initial that does say the debts were paid is clean: N° RG : 00/00002",
+            "status": "passed",
+            "title": "Avis initial that does say the debts were paid is clean: N° RG : 00/00002",
+            "duration": 0.053967000000284315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own Avis rectificatif that does say the debts were paid is clean: Jugement de clôture de la liquidation judiciaire par extinction du passif.",
+            "status": "passed",
+            "title": "Avis rectificatif that does say the debts were paid is clean: Jugement de clôture de la liquidation judiciaire par extinction du passif.",
+            "duration": 0.050221000000419735,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own Avis rectificatif that does say the debts were paid is clean: Jugement rectifiant une erreur matérielle dans un jugement antérieur, prononçant la clôture pour extinction du passif en lieu et place d'une clôture pour insuffisance d'actif",
+            "status": "passed",
+            "title": "Avis rectificatif that does say the debts were paid is clean: Jugement rectifiant une erreur matérielle dans un jugement antérieur, prononçant la clôture pour extinction du passif en lieu et place d'une clôture pour insuffisance d'actif",
+            "duration": 0.054646000000047934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own a withdrawal is unclear even when its judgment says initial: Jugement de clôture pour extinction du passif",
+            "status": "passed",
+            "title": "a withdrawal is unclear even when its judgment says initial: Jugement de clôture pour extinction du passif",
+            "duration": 0.12232399999993504,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own a withdrawal is unclear even when its judgment says initial: Jugement de plan de redressement",
+            "status": "passed",
+            "title": "a withdrawal is unclear even when its judgment says initial: Jugement de plan de redressement",
+            "duration": 0.06797800000003917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own a withdrawal is unclear even when its judgment says initial: Jugement d'ouverture de liquidation judiciaire",
+            "status": "passed",
+            "title": "a withdrawal is unclear even when its judgment says initial: Jugement d'ouverture de liquidation judiciaire",
+            "duration": 0.05355500000041502,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a reassuring notice must stand on its own"
+            ],
+            "fullName": "a reassuring notice must stand on its own something worse published the same day wins, in either order",
+            "status": "passed",
+            "title": "something worse published the same day wins, in either order",
+            "duration": 0.4816399999999703,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no notices"
+            ],
+            "fullName": "no notices is clean only when the answer says so",
+            "status": "passed",
+            "title": "is clean only when the answer says so",
+            "duration": 8.936824999999772,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798049168197,
+        "endTime": 1798049168391.9368,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/lib/register-findings.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths LV: an open proceeding from the insolvency dataset is a notice; a dataset that gave no answer is not checked",
+            "status": "passed",
+            "title": "LV: an open proceeding from the insolvency dataset is a notice; a dataset that gave no answer is not checked",
+            "duration": 23.680620999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths SE: an open konkurs sets in_insolvency, read from the same record (no second call)",
+            "status": "passed",
+            "title": "SE: an open konkurs sets in_insolvency, read from the same record (no second call)",
+            "duration": 0.9497870000000148,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths GB: registry plus Companies House insolvency, called with the normalised number",
+            "status": "passed",
+            "title": "GB: registry plus Companies House insolvency, called with the normalised number",
+            "duration": 0.608346999999867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths FR: only collective-proceedings announcements count as notices",
+            "status": "passed",
+            "title": "FR: only collective-proceedings announcements count as notices",
+            "duration": 0.5955900000003567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths FR: says so when the BODACC window was exceeded",
+            "status": "passed",
+            "title": "FR: says so when the BODACC window was exceeded",
+            "duration": 0.28374399999984234,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths a country with no insolvency source says checked:false with a reason and lists no notices",
+            "status": "passed",
+            "title": "a country with no insolvency source says checked:false with a reason and lists no notices",
+            "duration": 17.185355000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "output fields"
+            ],
+            "fullName": "output fields takes the company name from entity_name when a registry executor uses that field (Singapore)",
+            "status": "passed",
+            "title": "takes the company name from entity_name when a registry executor uses that field (Singapore)",
+            "duration": 0.4323789999998553,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "output fields"
+            ],
+            "fullName": "output fields lists a source once when registry and insolvency source share it",
+            "status": "passed",
+            "title": "lists a source once when registry and insolvency source share it",
+            "duration": 0.2631740000001628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status handling"
+            ],
+            "fullName": "status handling an unmapped registry value is unknown and the raw value is passed through",
+            "status": "passed",
+            "title": "an unmapped registry value is unknown and the raw value is passed through",
+            "duration": 0.4496289999997316,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status handling"
+            ],
+            "fullName": "status handling a registry answer with no status at all is unknown, never active",
+            "status": "passed",
+            "title": "a registry answer with no status at all is unknown, never active",
+            "duration": 0.2102300000001378,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status handling"
+            ],
+            "fullName": "status handling the output carries no verdict or recommendation wording",
+            "status": "passed",
+            "title": "the output carries no verdict or recommendation wording",
+            "duration": 0.4168440000003102,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial registry failure: names the registry, returns no status",
+            "status": "passed",
+            "title": "registry failure: names the registry, returns no status",
+            "duration": 13.14379400000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial insolvency failure fails the whole call and names the insolvency source",
+            "status": "passed",
+            "title": "insolvency failure fails the whole call and names the insolvency source",
+            "duration": 0.5867920000000595,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial GB insolvency 'found: false' (company not resolved) is a failure, not an empty notice list",
+            "status": "passed",
+            "title": "GB insolvency 'found: false' (company not resolved) is a failure, not an empty notice list",
+            "duration": 1.636438999999882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial a registry refusal stays a refusal so it does not open the breaker",
+            "status": "passed",
+            "title": "a registry refusal stays a refusal so it does not open the breaker",
+            "duration": 0.29719299999987925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial an open breaker on a routed registry refuses before any upstream call",
+            "status": "passed",
+            "title": "an open breaker on a routed registry refuses before any upstream call",
+            "duration": 3.7347960000001876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial an open breaker on the insolvency source refuses before the registry is called",
+            "status": "passed",
+            "title": "an open breaker on the insolvency source refuses before the registry is called",
+            "duration": 0.39247000000023036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial an unregistered executor is an error, not a silent skip",
+            "status": "passed",
+            "title": "an unregistered executor is an error, not a silent skip",
+            "duration": 0.20078200000034485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call unsupported country: a refusal that lists the routing table's countries",
+            "status": "passed",
+            "title": "unsupported country: a refusal that lists the routing table's countries",
+            "duration": 1.0091700000002675,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing country (undefined) is a refusal listing the supported countries",
+            "status": "passed",
+            "title": "a missing country (undefined) is a refusal listing the supported countries",
+            "duration": 0.26207300000032774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing country (\"\") is a refusal listing the supported countries",
+            "status": "passed",
+            "title": "a missing country (\"\") is a refusal listing the supported countries",
+            "duration": 0.09522299999980532,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing country (\"  \") is a refusal listing the supported countries",
+            "status": "passed",
+            "title": "a missing country (\"  \") is a refusal listing the supported countries",
+            "duration": 0.07809899999983827,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing country (5) is a refusal listing the supported countries",
+            "status": "passed",
+            "title": "a missing country (5) is a refusal listing the supported countries",
+            "duration": 0.06870299999991403,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a Swedish personal identity number is refused (third digit below 2)",
+            "status": "passed",
+            "title": "a Swedish personal identity number is refused (third digit below 2)",
+            "duration": 0.30017499999985375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing identifier (undefined) is refused before any call",
+            "status": "passed",
+            "title": "a missing identifier (undefined) is refused before any call",
+            "duration": 5.758115000000089,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing identifier (\"\") is refused before any call",
+            "status": "passed",
+            "title": "a missing identifier (\"\") is refused before any call",
+            "duration": 0.18759999999974752,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing identifier (\"   \") is refused before any call",
+            "status": "passed",
+            "title": "a missing identifier (\"   \") is refused before any call",
+            "duration": 0.11735599999974511,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing identifier (12) is refused before any call",
+            "status": "passed",
+            "title": "a missing identifier (12) is refused before any call",
+            "duration": 0.11206600000014078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call covers every routed country",
+            "status": "passed",
+            "title": "covers every routed country",
+            "duration": 0.1804850000003171,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call AT: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "AT: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.5071269999998549,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call AU: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "AU: accepts a valid identifier and refuses a malformed one",
+            "duration": 8.392567000000327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call CZ: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "CZ: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.6404789999996865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call NO: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "NO: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.31141999999999825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call PL: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "PL: accepts a valid identifier and refuses a malformed one",
+            "duration": 3.778679999999895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call EE: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "EE: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.2915259999999762,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call FI: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "FI: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.2990350000000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call FR: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "FR: accepts a valid identifier and refuses a malformed one",
+            "duration": 5.704098000000158,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call GB: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "GB: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.17924799999991592,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call HR: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "HR: accepts a valid identifier and refuses a malformed one",
+            "duration": 3.2269780000001447,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call IE: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "IE: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.2195120000001225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call LV: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "LV: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.17651100000011866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call SE: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "SE: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.1279669999998987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call SG: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "SG: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.12763700000004974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs all preferred: preferred, direct_api, no checks claim, one signal per call",
+            "status": "passed",
+            "title": "all preferred: preferred, direct_api, no checks claim, one signal per call",
+            "duration": 12.134203999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs a weaker insolvency source lowers the composite: allowed_with_checks, pending, with that signal's method and vendor",
+            "status": "passed",
+            "title": "a weaker insolvency source lowers the composite: allowed_with_checks, pending, with that signal's method and vendor",
+            "duration": 0.29297100000030696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs recorded checks beat pending checks, and both are weaker than preferred",
+            "status": "passed",
+            "title": "recorded checks beat pending checks, and both are weaker than preferred",
+            "duration": 0.1681599999997161,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs a signal with no lane in its provenance is treated as the weakest, never as preferred",
+            "status": "passed",
+            "title": "a signal with no lane in its provenance is treated as the weakest, never as preferred",
+            "duration": 0.1389940000003662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs a recorded-checks input yields a recorded claim on the allowed_with_checks lane",
+            "status": "passed",
+            "title": "a recorded-checks input yields a recorded claim on the allowed_with_checks lane",
+            "duration": 0.19822599999997692,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs the registry signal wins a tie, so its method is reported",
+            "status": "passed",
+            "title": "the registry signal wins a tie, so its method is reported",
+            "duration": 0.15836200000012468,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798049168449,
+        "endTime": 1798049168560.1982,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/lib/company-status/compose.test.ts"
+      }
+    ]
+  }
+}

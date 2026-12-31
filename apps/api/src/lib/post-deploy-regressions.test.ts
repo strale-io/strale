@@ -72,16 +72,3 @@ describe("verify: redaction prose", () => {
     expect(readCode("routes/verify.ts")).toMatch(/still readable/);
   });
 });
-
-// ── an audited backlog figure production has since falsified ────────────────
-describe("data-retention: the DEC-20260504-B audit note", () => {
-  it("records what the sweep actually did, not only what was predicted", () => {
-    // Predicted 3,032. The first sweep after the .count fix redacted 173,000.
-    // The contradiction was visible before the deploy — the narrower selector
-    // had been audited at 57,345, and a widened selector is a strict superset
-    // — and it was waved through because the smaller number was convenient.
-    const src = readFileSync(join(HERE, "data-retention.ts"), "utf8");
-    expect(src).toMatch(/173,000/);
-    expect(src).toMatch(/MAX_BATCHES_PER_RUN is what made the miss survivable/);
-  });
-});

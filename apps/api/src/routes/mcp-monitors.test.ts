@@ -21,8 +21,6 @@ vi.mock("strale-mcp/tools", async (importOriginal) => ({
   ...(await importOriginal<typeof import("strale-mcp/tools")>()),
   fetchCapabilities: vi.fn(async () => CATALOG.list),
   fetchSolutions: vi.fn(async () => []),
-  fetchTrustBatch: vi.fn(async () => new Map()),
-  fetchSolutionTrust: vi.fn(async () => new Map()),
 }));
 CATALOG.list = [cap("uptime-check", 2), cap("whois-lookup", 13), cap("vat-validate", 2)];
 

@@ -1,0 +1,514 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "93aaeef5ccdb179845dbf6a5b06e8b77452d728a"
+  },
+  "at": "2026-12-24T05:42:32.220Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/freecap/before2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 36,
+    "numPassedTests": 34,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798090854175,
+    "success": false
+  },
+  "topic": "free-calls-answer-after-charge-fail-before",
+  "raw": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 36,
+    "numPassedTests": 34,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798090854175,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls runs free and shows what is left, one allowance for all free tools",
+            "status": "passed",
+            "title": "runs free and shows what is left, one allowance for all free tools",
+            "duration": 368.5404729999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a paid tool neither uses nor shows free calls",
+            "status": "passed",
+            "title": "a paid tool neither uses nor shows free calls",
+            "duration": 197.04878699999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls calls made before the counter existed do not count",
+            "status": "passed",
+            "title": "calls made before the counter existed do not count",
+            "duration": 129.95174000000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls the call after the last free one costs the list price, through the wallet",
+            "status": "passed",
+            "title": "the call after the last free one costs the list price, through the wallet",
+            "duration": 299.4843389999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls 10 calls at once with 3 free calls left: 3 are free, 7 are charged, none lost",
+            "status": "passed",
+            "title": "10 calls at once with 3 free calls left: 3 are free, 7 are charged, none lost",
+            "duration": 882.1682409999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls 10 calls at once with a maximum below the price: 3 run, 7 are refused uncharged",
+            "status": "passed",
+            "title": "10 calls at once with a maximum below the price: 3 run, 7 are refused uncharged",
+            "duration": 212.3535379999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a failed call gives its free call back",
+            "status": "passed",
+            "title": "a failed call gives its free call back",
+            "duration": 66.56902699999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls an answer that is not billable gives its free call back, and costs nothing past the allowance",
+            "status": "passed",
+            "title": "an answer that is not billable gives its free call back, and costs nothing past the allowance",
+            "duration": 240.38204100000075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls concurrent failures at the end of the allowance lose no free calls",
+            "status": "passed",
+            "title": "concurrent failures at the end of the allowance lose no free calls",
+            "duration": 139.03032499999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls gives a free call back to the month it was taken from",
+            "status": "passed",
+            "title": "gives a free call back to the month it was taken from",
+            "duration": 27.987537999999404,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a call that fails after the month turned gives its free call back to the month it began in",
+            "status": "passed",
+            "title": "a call that fails after the month turned gives its free call back to the month it began in",
+            "duration": 142.52315400000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a call refused its free call as the month turns is told about that month, not the next",
+            "status": "failed",
+            "title": "a call refused its free call as the month turns is told about that month, not the next",
+            "duration": 58.429817000000185,
+            "failureMessages": [
+              "AssertionError: expected { monthly_limit: 300, used: +0, …(2) } to match object { used: 300, remaining: +0, …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:330:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls once the money is taken, a failing counter read cannot turn the answer into an error",
+            "status": "failed",
+            "title": "once the money is taken, a failing counter read cannot turn the answer into an error",
+            "duration": 143.83424899999955,
+            "failureMessages": [
+              "AssertionError: expected 500 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts:342:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls last month's use does not count this month",
+            "status": "passed",
+            "title": "last month's use does not count this month",
+            "duration": 85.58036100000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls free calls held by a process that died come back before anyone is charged",
+            "status": "passed",
+            "title": "free calls held by a process that died come back before anyone is charged",
+            "duration": 110.23202300000048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a call that fails after its free call was reclaimed does not give back a second one",
+            "status": "passed",
+            "title": "a call that fails after its free call was reclaimed does not give back a second one",
+            "duration": 130.24404399999912,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls does not reclaim a call that is still running",
+            "status": "passed",
+            "title": "does not reclaim a call that is still running",
+            "duration": 27.59690899999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "refusals charge nothing and say what to do"
+            ],
+            "fullName": "an account's monthly free calls refusals charge nothing and say what to do the maximum is below the price",
+            "status": "passed",
+            "title": "the maximum is below the price",
+            "duration": 24.53930500000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "refusals charge nothing and say what to do"
+            ],
+            "fullName": "an account's monthly free calls refusals charge nothing and say what to do no maximum at all is refused, as for every tool",
+            "status": "passed",
+            "title": "no maximum at all is refused, as for every tool",
+            "duration": 19.638504000000466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "refusals charge nothing and say what to do"
+            ],
+            "fullName": "an account's monthly free calls refusals charge nothing and say what to do the wallet is empty",
+            "status": "passed",
+            "title": "the wallet is empty",
+            "duration": 47.46991799999887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "refusals charge nothing and say what to do"
+            ],
+            "fullName": "an account's monthly free calls refusals charge nothing and say what to do the account's hourly cap is 0",
+            "status": "passed",
+            "title": "the account's hourly cap is 0",
+            "duration": 32.08156700000109,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls an hourly cap of 0 does not stop the free calls",
+            "status": "passed",
+            "title": "an hourly cap of 0 does not stop the free calls",
+            "duration": 60.330715000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key of a free call: same answer, no free call used, also after the allowance is gone",
+            "status": "passed",
+            "title": "of a free call: same answer, no free call used, also after the allowance is gone",
+            "duration": 70.9058539999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key of a charged call: not charged again, and uses no free call after a month change",
+            "status": "passed",
+            "title": "of a charged call: not charged again, and uses no free call after a month change",
+            "duration": 113.02778199999739,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key is answered from the record even with a lower maximum",
+            "status": "passed",
+            "title": "is answered from the record even with a lower maximum",
+            "duration": 143.3705340000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key sent many times at once around the last free call: one run, one slot, no charge",
+            "status": "passed",
+            "title": "sent many times at once around the last free call: one run, one slot, no charge",
+            "duration": 1554.153739999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key that waited for the last free call is answered from the record, not refused for its price",
+            "status": "passed",
+            "title": "that waited for the last free call is answered from the record, not refused for its price",
+            "duration": 137.80173400000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "dry_run"
+            ],
+            "fullName": "an account's monthly free calls dry_run says a call would be free, and takes nothing",
+            "status": "passed",
+            "title": "says a call would be free, and takes nothing",
+            "duration": 31.640112000000954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "dry_run"
+            ],
+            "fullName": "an account's monthly free calls dry_run says a call would be charged, and refuses a maximum below the price",
+            "status": "passed",
+            "title": "says a call would be charged, and refuses a maximum below the price",
+            "duration": 35.8403040000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a slow tool is free on the spot, then charged with a 202",
+            "status": "passed",
+            "title": "a slow tool is free on the spot, then charged with a 202",
+            "duration": 133.21654900000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls by task: the same allowance, and the same refusal after it",
+            "status": "passed",
+            "title": "by task: the same allowance, and the same refusal after it",
+            "duration": 137.18609300000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "other ways in, without a maximum from the caller"
+            ],
+            "fullName": "an account's monthly free calls other ways in, without a maximum from the caller A2A: free, then refused uncharged, then charged when a maximum is sent",
+            "status": "passed",
+            "title": "A2A: free, then refused uncharged, then charged when a maximum is sent",
+            "duration": 98.35395300000164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "other ways in, without a maximum from the caller"
+            ],
+            "fullName": "an account's monthly free calls other ways in, without a maximum from the caller hosted MCP: free, then refused uncharged, then charged when a maximum is sent",
+            "status": "passed",
+            "title": "hosted MCP: free, then refused uncharged, then charged when a maximum is sent",
+            "duration": 179.25405699999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls GET /v1/wallet/balance shows the free calls left",
+            "status": "passed",
+            "title": "GET /v1/wallet/balance shows the free calls left",
+            "duration": 22.277813999997306,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls the batch route still refuses free tools",
+            "status": "passed",
+            "title": "the batch route still refuses free tools",
+            "duration": 22.533285000001342,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls the switch turns the limit off without a deploy",
+            "status": "passed",
+            "title": "the switch turns the limit off without a deploy",
+            "duration": 24.447093000002496,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798090867373,
+        "endTime": 1798090873524.447,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts"
+      }
+    ]
+  }
+}

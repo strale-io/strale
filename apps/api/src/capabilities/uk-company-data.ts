@@ -3,6 +3,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { pickByName as pickByNameShared } from "../lib/company-name-match.js";
 import { extractCompanyName } from "./lib/browserless-extract.js";
 import { registerIdentifier } from "./lib/register-record.js";
+import { ukCompanyNumberFrom } from "../lib/uk-company-number.js";
 
 // UK VAT validation is handled by vat-validate.ts (which routes GB → HMRC v2),
 // not by this Identity capability. Companies House (the source for this
@@ -12,16 +13,6 @@ import { registerIdentifier } from "./lib/register-record.js";
 // UK Companies House API — free but requires API key
 // Register at https://developer.company-information.service.gov.uk/
 const API = "https://api.company-information.service.gov.uk";
-
-// UK company number: typically 8 digits, may have SC/NI/OC prefix
-const COMPANY_NUMBER_RE = /^(SC|NI|OC|SO|NC|R|IP|SP|RS|NO|NP)?\d{6,8}$/i;
-
-function findCompanyNumber(input: string): string | null {
-  const cleaned = input.replace(/[\s.-]/g, "").toUpperCase();
-  if (COMPANY_NUMBER_RE.test(cleaned)) return cleaned.padStart(8, "0");
-  const match = input.match(/\d{6,8}/);
-  return match ? match[0].padStart(8, "0") : null;
-}
 
 function getApiKey(): string {
   const key = process.env.COMPANIES_HOUSE_API_KEY;
@@ -183,7 +174,7 @@ registerCapability("uk-company-data", async (input: CapabilityInput) => {
   }
 
   const trimmed = raw.trim();
-  let companyNumber = findCompanyNumber(trimmed);
+  let companyNumber = ukCompanyNumberFrom(trimmed, input);
   let nameResolution: UkNameResolution | null = null;
 
   if (!companyNumber) {

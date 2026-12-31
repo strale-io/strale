@@ -8,9 +8,10 @@ describe("legalRepresentativesReason", () => {
     expect(reason).not.toMatch(/newly registered|resigned/);
   });
 
-  it("keeps the company-level reading once an ingest has completed", () => {
+  it("says only what the file shows once an ingest has completed", () => {
     const reason = legalRepresentativesReason(0, new Date("2026-10-30T10:00:00Z"), null);
-    expect(reason).toMatch(/newly registered/);
+    expect(reason).toContain("lists no active representative");
+    expect(reason).not.toMatch(/newly registered|resigned/);
     expect(reason).toContain("2026-10-30T10:00:00.000Z");
   });
 

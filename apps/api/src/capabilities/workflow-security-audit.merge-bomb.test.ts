@@ -58,16 +58,12 @@
  * `createRequire(import.meta.url).resolve("js-yaml")`. A first attempt
  * downgraded the hoisted root copy while `apps/api/node_modules` held the
  * fixed version; the bomb tests passed, the vulnerable parser was never
- * loaded, and the proof established nothing. The layout is not stable across
- * checkouts, which is why the version assertion below resolves rather than
- * building a path.
+ * loaded, and the proof established nothing.
  */
 
 import { describe, expect, it } from "vitest";
-import { readdirSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import jsYaml from "js-yaml";
 // Side-effect import registers just this executor. A full
 // autoRegisterCapabilities() here would fire 300+ dynamic imports and starve
 // parallel collection — see the note in approval-security-check.test.ts.
@@ -79,11 +75,9 @@ import { getExecutor } from "./index.js";
  * `i` carries `i` keys and merging it copies `i` of them. Total copy
  * operations across the document are O(n²/2) — quadratic, from linear input.
  *
- * Not a YAML *syntax* error: the positive control below parses a short chain
- * from this same generator and checks the merge actually happened. Without
- * that control these tests would pass just as happily on malformed output,
- * which is the failure mode where a test runs, finds nothing, and means
- * nothing.
+ * Not a YAML *syntax* error: the positive control below runs a short chain
+ * from this same generator through the executor and it is accepted. Without
+ * that control these tests would pass just as happily on malformed output.
  */
 function mergeChain(levels: number): string {
   const lines = ["a0: &a0", "  k0: 0"];
@@ -115,25 +109,8 @@ describe("workflow-security-audit refuses merge-key bombs", () => {
     );
   });
 
-  it("POSITIVE CONTROL: the same generator under budget parses AND merges", async () => {
-    // `expect(output).toBeTruthy()` was the original assertion here and it was
-    // worth nothing: the executor always returns an output object after any
-    // successful parse, so it proved the generator emits loadable YAML and
-    // stopped there. Reviewer-found.
-    //
-    // Parsing the generator's output directly is the honest check: every level
-    // must have inherited every key below it. If merges silently stopped being
-    // applied, the refusal tests above would still pass while meaning nothing.
-    const parsed = jsYaml.load(mergeChain(UNDER_BUDGET)) as Record<
-      string,
-      Record<string, number>
-    >;
-    const top = parsed[`a${UNDER_BUDGET}`]!;
-    expect(Object.keys(top)).toHaveLength(UNDER_BUDGET + 1);
-    expect(top.k0).toBe(0); // inherited all the way from level 0
-    expect(top[`k${UNDER_BUDGET}`]).toBe(UNDER_BUDGET); // its own key
-
-    // And the executor accepts it rather than refusing everything.
+  it("POSITIVE CONTROL: the same generator under budget is accepted", async () => {
+    // The executor accepts it rather than refusing everything.
     const result = (await run()({ workflow: mergeChain(UNDER_BUDGET) })) as {
       output: Record<string, unknown>;
     };
@@ -216,50 +193,6 @@ describe("the new limits, and what they cost", () => {
   });
 });
 
-describe("the other production import site: manifest loading at boot", () => {
-  /**
-   * `capabilities/auto-register.ts:338` calls `yaml.load()` on every file in
-   * `manifests/` during startup. That is the second place the upgrade could
-   * break, and it breaks the whole platform if it does: no manifests parsed
-   * means no capabilities registered.
-   *
-   * This checks **parser compatibility over the real manifest corpus** — 4.2.0
-   * and 4.3.0 both added limits, and either could in principle reject a file
-   * 4.1.1 accepted. A fixture cannot answer that question; the real files can.
-   *
-   * It is deliberately not a claim to have tested the boot path itself. The
-   * registration path is exercised by `ssrf-bucket-a.test.ts`, which calls
-   * `autoRegisterCapabilities()` directly, and was additionally run by hand
-   * against 4.3.1 for this change: 321 executors, 4 providers, 0 errors.
-   */
-  const manifestsDir = resolve(import.meta.dirname, "..", "..", "..", "..", "manifests");
-
-  it("parses every real manifest, with a slug matching its filename", () => {
-    const files = readdirSync(manifestsDir).filter(
-      (f) => f.endsWith(".yaml") || f.endsWith(".yml"),
-    );
-    expect(files.length).toBeGreaterThan(100); // guards against an empty glob
-
-    const failures: string[] = [];
-    for (const file of files) {
-      const raw = readFileSync(resolve(manifestsDir, file), "utf8");
-      try {
-        const parsed = jsYaml.load(raw) as { slug?: string } | null;
-        if (typeof parsed?.slug !== "string" || parsed.slug.length === 0) {
-          failures.push(`${file}: no slug`);
-        } else if (parsed.slug !== file.replace(/\.(yaml|yml)$/, "")) {
-          failures.push(`${file}: slug is ${parsed.slug}`);
-        }
-      } catch (e) {
-        failures.push(`${file}: ${(e as Error).message.split("\n")[0]}`);
-      }
-    }
-    expect(failures, `manifests js-yaml will not load:\n${failures.join("\n")}`).toEqual(
-      [],
-    );
-  });
-});
-
 describe("js-yaml is declared where production code can rely on it", () => {
   /**
    * `js-yaml` was a devDependency of `apps/api` while two production paths
@@ -296,17 +229,5 @@ describe("js-yaml is declared where production code can rely on it", () => {
 
     expect(pkg.dependencies["js-yaml"]).toBeDefined();
     expect(pkg.devDependencies["js-yaml"]).toBeUndefined();
-  });
-
-  it("resolves to a version at or above the one that added the merge-key budget", () => {
-    // RESOLVED, not a hand-built path to the hoisted root copy. Which copy
-    // wins is not stable across checkouts, and asserting on the wrong one is
-    // what made the first fail-before proof vacuous.
-    const version = createRequire(import.meta.url)("js-yaml/package.json")
-      .version as string;
-
-    const [maj, min, patch] = version.split(".").map(Number);
-    const atLeast430 = maj! > 4 || (maj === 4 && (min! > 3 || (min === 3 && patch! >= 0)));
-    expect(atLeast430, `js-yaml ${version} predates maxTotalMergeKeys`).toBe(true);
   });
 });

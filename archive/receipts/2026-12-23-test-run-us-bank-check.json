@@ -1,0 +1,1088 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9777eb0cfc02de052d3f290f666a70885e34731b"
+  },
+  "at": "2026-12-23T21:39:49.273Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/claude-us-bank-check/out/t3.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 9,
+    "numPassedTestSuites": 9,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 87,
+    "numPassedTests": 87,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798061975411,
+    "success": true
+  },
+  "topic": "us-bank-check",
+  "raw": {
+    "numTotalTestSuites": 9,
+    "numPassedTestSuites": 9,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 87,
+    "numPassedTests": 87,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798061975411,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "us-bank-check by certificate number"
+            ],
+            "fullName": "us-bank-check by certificate number [success] says an open bank is insured, and as of which date",
+            "status": "passed",
+            "title": "[success] says an open bank is insured, and as of which date",
+            "duration": 83.98277499999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by certificate number"
+            ],
+            "fullName": "us-bank-check by certificate number [success] says a failed bank is not insured now, when it failed and who followed",
+            "status": "passed",
+            "title": "[success] says a failed bank is not insured now, when it failed and who followed",
+            "duration": 6.013660999999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by certificate number"
+            ],
+            "fullName": "us-bank-check by certificate number [success] says a merged bank is gone and names the bank it went into",
+            "status": "passed",
+            "title": "[success] says a merged bank is gone and names the bank it went into",
+            "duration": 1.4989410000002863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by certificate number"
+            ],
+            "fullName": "us-bank-check by certificate number tells an open uninsured bank, ended insurance and an unexplained closing apart",
+            "status": "passed",
+            "title": "tells an open uninsured bank, ended insurance and an unexplained closing apart",
+            "duration": 1.6569640000002437,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by certificate number"
+            ],
+            "fullName": "us-bank-check by certificate number limits a foreign bank's record to its US branch",
+            "status": "passed",
+            "title": "limits a foreign bank's record to its US branch",
+            "duration": 3.679815999999846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by certificate number"
+            ],
+            "fullName": "us-bank-check by certificate number [not-found] an unknown number is no match, with no word on insurance",
+            "status": "passed",
+            "title": "[not-found] an unknown number is no match, with no word on insurance",
+            "duration": 13.693218999999772,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by certificate number"
+            ],
+            "fullName": "us-bank-check by certificate number [upstream-failure] an empty reply is not an unknown number: the control bank must come back",
+            "status": "passed",
+            "title": "[upstream-failure] an empty reply is not an unknown number: the control bank must come back",
+            "duration": 1.2259989999997742,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by name"
+            ],
+            "fullName": "us-bank-check by name [success] finds JPMorgan Chase Bank from JPMorgan Chase Bank, and mentions the bank with a longer name",
+            "status": "passed",
+            "title": "[success] finds JPMorgan Chase Bank from JPMorgan Chase Bank, and mentions the bank with a longer name",
+            "duration": 29.25915500000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by name"
+            ],
+            "fullName": "us-bank-check by name [success] finds JPMorgan Chase Bank from J.P. Morgan Chase Bank, N.A., and mentions the bank with a longer name",
+            "status": "passed",
+            "title": "[success] finds JPMorgan Chase Bank from J.P. Morgan Chase Bank, N.A., and mentions the bank with a longer name",
+            "duration": 15.175022999999783,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by name"
+            ],
+            "fullName": "us-bank-check by name [success] finds JPMorgan Chase Bank from JP Morgan Chase Bank National Association, and mentions the bank with a longer name",
+            "status": "passed",
+            "title": "[success] finds JPMorgan Chase Bank from JP Morgan Chase Bank National Association, and mentions the bank with a longer name",
+            "duration": 10.024596000000201,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by name"
+            ],
+            "fullName": "us-bank-check by name [success] finds JPMorgan Chase Bank from the j p morgan chase bank, and mentions the bank with a longer name",
+            "status": "passed",
+            "title": "[success] finds JPMorgan Chase Bank from the j p morgan chase bank, and mentions the bank with a longer name",
+            "duration": 1.4306729999998424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by name"
+            ],
+            "fullName": "us-bank-check by name never picks between a failed bank and the living bank that uses its name",
+            "status": "passed",
+            "title": "never picks between a failed bank and the living bank that uses its name",
+            "duration": 12.428281000000425,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by name"
+            ],
+            "fullName": "us-bank-check by name never picks between banks of the same name, open or closed",
+            "status": "passed",
+            "title": "never picks between banks of the same name, open or closed",
+            "duration": 7.165585999999621,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by name"
+            ],
+            "fullName": "us-bank-check by name lists a bank known by a trade name or initials instead of missing it",
+            "status": "passed",
+            "title": "lists a bank known by a trade name or initials instead of missing it",
+            "duration": 16.84436400000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by name"
+            ],
+            "fullName": "us-bank-check by name uses the state to choose, and says so when the head office is elsewhere",
+            "status": "passed",
+            "title": "uses the state to choose, and says so when the head office is elsewhere",
+            "duration": 2.592791000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by name"
+            ],
+            "fullName": "us-bank-check by name caps the list and says how many there were",
+            "status": "passed",
+            "title": "caps the list and says how many there were",
+            "duration": 13.587346000000252,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by name"
+            ],
+            "fullName": "us-bank-check by name [not-found] an empty search is no match, never uninsured",
+            "status": "passed",
+            "title": "[not-found] an empty search is no match, never uninsured",
+            "duration": 14.717850999999882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by name"
+            ],
+            "fullName": "us-bank-check by name [not-found] a credit union is told where its insurance comes from",
+            "status": "passed",
+            "title": "[not-found] a credit union is told where its insurance comes from",
+            "duration": 2.1278080000001864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by name"
+            ],
+            "fullName": "us-bank-check by name [upstream-failure] an empty search is not believed when the control bank is missing too",
+            "status": "passed",
+            "title": "[upstream-failure] an empty search is not believed when the control bank is missing too",
+            "duration": 20.37052700000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check by name"
+            ],
+            "fullName": "us-bank-check by name narrows a name that is too common by state, and refuses it without one",
+            "status": "passed",
+            "title": "narrows a name that is too common by state, and refuses it without one",
+            "duration": 2.0630040000000918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] a network error is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] a network error is an unbilled failure of the source",
+            "duration": 0.6908180000000357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] HTTP 500 is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] HTTP 500 is an unbilled failure of the source",
+            "duration": 0.472479999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] HTTP 400 is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] HTTP 400 is an unbilled failure of the source",
+            "duration": 0.2908860000002278,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] HTTP 429 is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] HTTP 429 is an unbilled failure of the source",
+            "duration": 9.442222000000129,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] a page instead of JSON is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] a page instead of JSON is an unbilled failure of the source",
+            "duration": 0.47677599999997256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] another shape is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] another shape is an unbilled failure of the source",
+            "duration": 0.34384399999999005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] an empty record is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] an empty record is an unbilled failure of the source",
+            "duration": 0.47582999999985987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] fewer records than it counts is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] fewer records than it counts is an unbilled failure of the source",
+            "duration": 0.3759170000002996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] an unknown status is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] an unknown status is an unbilled failure of the source",
+            "duration": 0.4257239999997182,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] flags that contradict each other is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] flags that contradict each other is an unbilled failure of the source",
+            "duration": 0.42475800000011077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] an open bank with an end date is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] an open bank with an end date is an unbilled failure of the source",
+            "duration": 0.8359399999999368,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] no data date is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] no data date is an unbilled failure of the source",
+            "duration": 0.432046999999784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] old data is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] old data is an unbilled failure of the source",
+            "duration": 0.9909139999999752,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] a record nobody asked for is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] a record nobody asked for is an unbilled failure of the source",
+            "duration": 0.4970859999998538,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] a record without a name is an unbilled failure of the source",
+            "status": "passed",
+            "title": "[upstream-failure] a record without a name is an unbilled failure of the source",
+            "duration": 1.7676630000000841,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check when the source misbehaves"
+            ],
+            "fullName": "us-bank-check when the source misbehaves [upstream-failure] does not name a successor it could not look up",
+            "status": "passed",
+            "title": "[upstream-failure] does not name a successor it could not look up",
+            "duration": 6.4744550000000345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check input"
+            ],
+            "fullName": "us-bank-check input refuses {} as the caller's to fix, without a call",
+            "status": "passed",
+            "title": "refuses {} as the caller's to fix, without a call",
+            "duration": 2.7757629999996425,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check input"
+            ],
+            "fullName": "us-bank-check input refuses {\"certificate_number\":628,\"bank_name\":\"Chase\"} as the caller's to fix, without a call",
+            "status": "passed",
+            "title": "refuses {\"certificate_number\":628,\"bank_name\":\"Chase\"} as the caller's to fix, without a call",
+            "duration": 1.5261700000000928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check input"
+            ],
+            "fullName": "us-bank-check input refuses {\"certificate_number\":\"021000021\"} as the caller's to fix, without a call",
+            "status": "passed",
+            "title": "refuses {\"certificate_number\":\"021000021\"} as the caller's to fix, without a call",
+            "duration": 0.29620100000011007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check input"
+            ],
+            "fullName": "us-bank-check input refuses {\"certificate_number\":\"12A\"} as the caller's to fix, without a call",
+            "status": "passed",
+            "title": "refuses {\"certificate_number\":\"12A\"} as the caller's to fix, without a call",
+            "duration": 0.19438399999989997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check input"
+            ],
+            "fullName": "us-bank-check input refuses {\"certificate_number\":0} as the caller's to fix, without a call",
+            "status": "passed",
+            "title": "refuses {\"certificate_number\":0} as the caller's to fix, without a call",
+            "duration": 9.809335999999803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check input"
+            ],
+            "fullName": "us-bank-check input refuses {\"certificate_number\":1.5} as the caller's to fix, without a call",
+            "status": "passed",
+            "title": "refuses {\"certificate_number\":1.5} as the caller's to fix, without a call",
+            "duration": 0.3207950000000892,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check input"
+            ],
+            "fullName": "us-bank-check input refuses {\"certificate_number\":628,\"state\":\"OH\"} as the caller's to fix, without a call",
+            "status": "passed",
+            "title": "refuses {\"certificate_number\":628,\"state\":\"OH\"} as the caller's to fix, without a call",
+            "duration": 0.18819800000028408,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check input"
+            ],
+            "fullName": "us-bank-check input refuses {\"bank_name\":5} as the caller's to fix, without a call",
+            "status": "passed",
+            "title": "refuses {\"bank_name\":5} as the caller's to fix, without a call",
+            "duration": 0.1621380000001409,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check input"
+            ],
+            "fullName": "us-bank-check input refuses {\"bank_name\":\"The Bank\"} as the caller's to fix, without a call",
+            "status": "passed",
+            "title": "refuses {\"bank_name\":\"The Bank\"} as the caller's to fix, without a call",
+            "duration": 0.17728100000022096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check input"
+            ],
+            "fullName": "us-bank-check input refuses {\"bank_name\":\"&&\"} as the caller's to fix, without a call",
+            "status": "passed",
+            "title": "refuses {\"bank_name\":\"&&\"} as the caller's to fix, without a call",
+            "duration": 0.20319900000004054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check input"
+            ],
+            "fullName": "us-bank-check input refuses {\"bank_name\":\"www.chase.com\"} as the caller's to fix, without a call",
+            "status": "passed",
+            "title": "refuses {\"bank_name\":\"www.chase.com\"} as the caller's to fix, without a call",
+            "duration": 0.13403299999981755,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check input"
+            ],
+            "fullName": "us-bank-check input refuses {\"bank_name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"} as the caller's to fix, without a call",
+            "status": "passed",
+            "title": "refuses {\"bank_name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"} as the caller's to fix, without a call",
+            "duration": 0.12220000000024811,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check input"
+            ],
+            "fullName": "us-bank-check input refuses {\"bank_name\":\"Chase\",\"state\":\"Ohio\"} as the caller's to fix, without a call",
+            "status": "passed",
+            "title": "refuses {\"bank_name\":\"Chase\",\"state\":\"Ohio\"} as the caller's to fix, without a call",
+            "duration": 0.2132449999999153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-bank-check input"
+            ],
+            "fullName": "us-bank-check input lets nothing but letters and digits of the caller into the filter",
+            "status": "passed",
+            "title": "lets nothing but letters and digits of the caller into the filter",
+            "duration": 5.294155000000046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names Farmers & Merchants Bank is The Farmers and Merchants Bank",
+            "status": "passed",
+            "title": "Farmers & Merchants Bank is The Farmers and Merchants Bank",
+            "duration": 0.2270770000000084,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names Citizens Bank N.A. is Citizens Bank, National Association",
+            "status": "passed",
+            "title": "Citizens Bank N.A. is Citizens Bank, National Association",
+            "duration": 0.11382099999991624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names Sun Trust Bank is SunTrust Bank",
+            "status": "passed",
+            "title": "Sun Trust Bank is SunTrust Bank",
+            "duration": 0.07994800000005853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names Peoples Bank is People's Bank",
+            "status": "passed",
+            "title": "Peoples Bank is People's Bank",
+            "duration": 0.07808599999998478,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names People’s Bank is Peoples Bank",
+            "status": "passed",
+            "title": "People’s Bank is Peoples Bank",
+            "duration": 0.5970649999999296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names Saint Louis Bank is St. Louis Bank",
+            "status": "passed",
+            "title": "Saint Louis Bank is St. Louis Bank",
+            "duration": 0.2094889999998486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names Mount McKinley Bank is Mt. McKinley Bank",
+            "status": "passed",
+            "title": "Mount McKinley Bank is Mt. McKinley Bank",
+            "duration": 0.12267200000042067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names 1st Summit Bank is First Summit Bank",
+            "status": "passed",
+            "title": "1st Summit Bank is First Summit Bank",
+            "duration": 0.09220700000014403,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names Banco Coöperativo is Banco Cooperativo",
+            "status": "passed",
+            "title": "Banco Coöperativo is Banco Cooperativo",
+            "duration": 0.09875300000021525,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names M & T Bank is M and T Bank",
+            "status": "passed",
+            "title": "M & T Bank is M and T Bank",
+            "duration": 0.08040200000004916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names Bessemer Trust is Bessemer Trust Company",
+            "status": "passed",
+            "title": "Bessemer Trust is Bessemer Trust Company",
+            "duration": 0.06728499999962878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names Bessemer Trust Co. is Bessemer Trust Company",
+            "status": "passed",
+            "title": "Bessemer Trust Co. is Bessemer Trust Company",
+            "duration": 0.06274900000016714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names Medford Co-op Bank is Medford Co-Op Bank",
+            "status": "passed",
+            "title": "Medford Co-op Bank is Medford Co-Op Bank",
+            "duration": 0.11552800000026764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names keeps a legal ending the caller gave",
+            "status": "passed",
+            "title": "keeps a legal ending the caller gave",
+            "duration": 0.1251740000002428,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names does not take a similar name for the same",
+            "status": "passed",
+            "title": "does not take a similar name for the same",
+            "duration": 0.16979300000002695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names reads a trade name without its owner",
+            "status": "passed",
+            "title": "reads a trade name without its owner",
+            "duration": 0.1331150000000889,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names keeps the filter short enough for the source, whatever the name",
+            "status": "passed",
+            "title": "keeps the filter short enough for the source, whatever the name",
+            "duration": 0.3587999999999738,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank names"
+            ],
+            "fullName": "bank names gives no verdict when another record is as good or nearly so",
+            "status": "passed",
+            "title": "gives no verdict when another record is as good or nearly so",
+            "duration": 0.30216899999959423,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the manifest"
+            ],
+            "fullName": "the manifest lists the fields the tool returns, whatever the result",
+            "status": "passed",
+            "title": "lists the fields the tool returns, whatever the result",
+            "duration": 14.55194100000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the manifest"
+            ],
+            "fullName": "the manifest shows the real answer as its example, and the known answer holds",
+            "status": "passed",
+            "title": "shows the real answer as its example, and the known answer holds",
+            "duration": 0.9877819999996973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a record"
+            ],
+            "fullName": "reading a record reads the FDIC's dates, and its 9999 as none",
+            "status": "passed",
+            "title": "reads the FDIC's dates, and its 9999 as none",
+            "duration": 0.2409459999998944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a record"
+            ],
+            "fullName": "reading a record gives every recorded institution a status",
+            "status": "passed",
+            "title": "gives every recorded institution a status",
+            "duration": 16.952126000000135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798061978341,
+        "endTime": 1798061978683.9521,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-bank-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "updates only reviewed text and limitations, preserves ALL serving and DB-owned columns, and skips the second run",
+            "status": "passed",
+            "title": "updates only reviewed text and limitations, preserves ALL serving and DB-owned columns, and skips the second run",
+            "duration": 51.86260899999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "compliance/methodology and DB classification guards report without writing",
+            "status": "passed",
+            "title": "compliance/methodology and DB classification guards report without writing",
+            "duration": 2.1444510000001173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "rolls back a failed row, continues to the next, and warns on zero progress",
+            "status": "passed",
+            "title": "rolls back a failed row, continues to the next, and warns on zero progress",
+            "duration": 29.268681000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "bounds writes per boot and prioritises remaining work on the next boot",
+            "status": "passed",
+            "title": "bounds writes per boot and prioritises remaining work on the next boot",
+            "duration": 3704.026679,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "hash ignores YAML object key order and includes limitations",
+            "status": "passed",
+            "title": "hash ignores YAML object key order and includes limitations",
+            "duration": 0.7839079999994283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "bounds compliance reporting as well as writes",
+            "status": "passed",
+            "title": "bounds compliance reporting as well as writes",
+            "duration": 1186.4155179999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "is wired after listen with no awaited sync before serve",
+            "status": "passed",
+            "title": "is wired after listen with no awaited sync before serve",
+            "duration": 1.387828000000809,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "loads the shipped source/dist manifest layout and validates actual reviewed text",
+            "status": "passed",
+            "title": "loads the shipped source/dist manifest layout and validates actual reviewed text",
+            "duration": 568.9533949999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uses NO KEY UPDATE and holds the session advisory lock across the run",
+            "status": "passed",
+            "title": "uses NO KEY UPDATE and holds the session advisory lock across the run",
+            "duration": 1.5676210000001447,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "skips at info without reading manifests or writing when another boot owns the lock",
+            "status": "passed",
+            "title": "skips at info without reading manifests or writing when another boot owns the lock",
+            "duration": 1.1212439999999333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "status": "passed",
+            "title": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "duration": 1.7523419999997714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "status": "passed",
+            "title": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "duration": 0.9633630000007543,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "logs failure names, PG codes and zod paths without error values, and releases on failure",
+            "status": "passed",
+            "title": "logs failure names, PG codes and zod paths without error values, and releases on failure",
+            "duration": 10.442958000001454,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "strict sweep goes green after complete sync despite report-only and non-synced drift; writable drift fails",
+            "status": "passed",
+            "title": "strict sweep goes green after complete sync despite report-only and non-synced drift; writable drift fails",
+            "duration": 1.635338000000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "keeps a runtime-captured output_schema example on write and in report-only comparison",
+            "status": "passed",
+            "title": "keeps a runtime-captured output_schema example on write and in report-only comparison",
+            "duration": 1.3077699999994365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798061978954,
+        "endTime": 1798061984522.3079,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/manifest-text-sync.test.ts"
+      }
+    ]
+  }
+}

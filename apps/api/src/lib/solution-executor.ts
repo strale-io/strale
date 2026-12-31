@@ -37,9 +37,11 @@ import {
 import { registerGap } from "./register-gap.js";
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
+import { bundleStepOutput } from "./bundle-step-fields.js";
 import { executeWithTransientRetry } from "./retry.js";
 import { assertNoFilesOffAsyncPath, FileOutputError } from "./jobs/files.js";
 import { logWarn } from "./log.js";
+import { bundleProvenance, type BundleProvenance } from "./source-notices.js";
 
 /**
  * True iff a step's recorded value is real capability output — not an error,
@@ -411,9 +413,9 @@ export function stepsWithoutValue(inputMap: Record<string, string>, stepInput: R
 
 /**
  * For a step with no value at all: its inputs for which an earlier step answered
- * with a blank text, by field, with that step's index. A resume parsed to the
- * name "" leaves the screening undone, so that is listed. A field the earlier
- * step left out or set to null (a repository without a README) is not.
+ * with a blank text, by field, with that step's index. A web page read as ""
+ * leaves the redaction undone, so that is listed. A field the earlier step left
+ * out or set to null (a repository without a README) is not.
  */
 export function blankInputs(
   inputMap: Record<string, string>,
@@ -439,6 +441,8 @@ export interface StepTiming {
 
 export interface SolutionExecutionResult {
   steps: Record<string, unknown>;
+  /** The source notices the steps owe (lib/source-notices.ts). Absent when none does. */
+  provenance?: BundleProvenance;
   errors: string[];
   /**
    * One entry per entry of `errors`, in the same order: the step's own
@@ -450,8 +454,8 @@ export interface SolutionExecutionResult {
   step_count: number;
   stepTimings: StepTiming[];
   /**
-   * What each answer rests on, by slug: hand it to `outcomeFromOutput` with
-   * the step's output, or an answer about nothing the caller sent is charged.
+   * What each answer rests on, by slug: `outcomeOfBundleRun` reads it with
+   * the step's output. Without it an answer about nothing the caller sent is charged.
    */
   basis: Record<string, StepBasis>;
   /**
@@ -459,7 +463,11 @@ export interface SolutionExecutionResult {
    * executed and the caller must not be charged: the bundle could not do the
    * work it was sold for. The answer it CAN give is still in `steps`.
    */
-  gated?: { capabilitySlug: string; field: string; observed: unknown; reason: string };
+  gated?: {
+    capabilitySlug: string; field: string; observed: unknown; reason: string;
+    /** Set when the gate step itself failed, which stops the run the same way: why it gave no result. */
+    failed?: string;
+  };
 }
 
 /** A step's optional precondition. Deliberately a literal comparison and not
@@ -516,6 +524,7 @@ function safeJson(s: string): unknown {
 export interface GateEvaluable {
   capabilitySlug: string;
   gateCondition: unknown;
+  /** The step's result, its error or skip marker included. Null when it never ran. */
   output: Record<string, unknown> | null;
   /** The step was skipped because it had no input to run on. */
   hadNoInput?: boolean;
@@ -528,6 +537,12 @@ export interface GateEvaluable {
  * these tests would still pass if the whole enforcement block were deleted.
  *
  * Returns the first tripped gate in group order, or null.
+ *
+ * A gate step that failed, was skipped or was withheld stops the run too: the
+ * question every later step depends on has no answer. Continuing ran those
+ * steps against a target nobody had cleared, and one that still answered was
+ * enough to charge the full bundle price (website-launch-check on a site that
+ * redirects to a private address, review of #1321).
  */
 export function evaluateGates(
   group: GateEvaluable[],
@@ -535,6 +550,19 @@ export function evaluateGates(
   for (const step of group) {
     const gate = parseGateCondition(step.gateCondition);
     if (!gate || (step.hadNoInput && gate.without_input)) continue;
+    if (step.output != null && !outcomeFromOutput(step.capabilitySlug, step.output).success) {
+      const { error, reason } = step.output;
+      const failed = sanitizeFailureReason(
+        [error, reason].find((v): v is string => typeof v === "string" && v !== "") ?? "it returned no result",
+      ).replace(/\.$/, "");
+      return {
+        capabilitySlug: step.capabilitySlug,
+        field: gate.field,
+        observed: null,
+        failed,
+        reason: `${step.capabilitySlug} gave no result (${failed}), so the remaining checks were not run. You were not charged.`,
+      };
+    }
     if (!gateTrips(step.output, gate)) continue;
     return {
       capabilitySlug: step.capabilitySlug,
@@ -649,6 +677,8 @@ export async function executeSolution(
 
   const startMs = Date.now();
   const stepResults: Record<string, unknown> = {};
+  // Kept by output: a tool that runs twice shows one result, and only that one's notice is owed.
+  const provenanceOf = new Map<unknown, unknown>();
   const stepErrors: string[] = [];
   const stepFailures: StepFailure[] = [];
   let gated: SolutionExecutionResult["gated"] = undefined;
@@ -731,6 +761,16 @@ export async function executeSolution(
       .from(capabilities)
       .where(inArray(capabilities.slug, groupSlugs));
     const freshBySlug = new Map(freshRows.map((r) => [r.slug, r]));
+
+    // What a step of this group may read: the results of earlier groups. Its
+    // siblings run beside it, and each waits for a database check before it reads
+    // its inputs, so reading the live results let chance decide whether a
+    // sibling's answer was there yet.
+    const earlierSteps = [...completedSteps];
+    // In step order, not in the order in which the steps finished.
+    const earlierResults = Object.fromEntries(steps
+      .filter((step) => step.capabilitySlug in stepResults)
+      .map((step) => [step.capabilitySlug, stepResults[step.capabilitySlug]]));
 
     const executions = groupSteps.map(async (step) => {
       // WP8: is this capability fit to run at all? Checked BEFORE the executor
@@ -828,7 +868,7 @@ export async function executeSolution(
         let stepInput: Record<string, unknown> = {};
         const inputMap = step.inputMap as Record<string, string>;
         for (const [stepField, sourceExpr] of Object.entries(inputMap)) {
-          stepInput[stepField] = resolveInputRef(sourceExpr, inputs, completedSteps, stepResults);
+          stepInput[stepField] = resolveInputRef(sourceExpr, inputs, earlierSteps, earlierResults);
         }
 
         const missingInput = missingInputReason(inputMap, stepInput);
@@ -838,9 +878,9 @@ export async function executeSolution(
           const notSent = requiredInputNotSent(fresh?.inputSchema, inputMap, stepInput);
           const gap = registerGap({
             slug: step.capabilitySlug, inputMap, stepInput, bundleSchema: bundle?.inputSchema, steps: steps.map((s) => s.capabilitySlug),
-            answerOf: (n) => (basisOfSteps[n] !== undefined && isSuccessfulStepOutput(completedSteps[n]) ? completedSteps[n] : null),
+            answerOf: (n) => (basisOfSteps[n] !== undefined && isSuccessfulStepOutput(earlierSteps[n]) ? earlierSteps[n] : null),
           });
-          const blank = blankInputs(inputMap, stepInput, completedSteps);
+          const blank = blankInputs(inputMap, stepInput, earlierSteps);
           const reason = notSent ? `The input '${notSent}' was not provided`
             : gap?.reason ?? (blank.length > 0 ? noValueFor(blank.map(({ field }) => field)) : missingInput);
           stepResults[step.capabilitySlug] = { skipped: true, reason };
@@ -851,7 +891,7 @@ export async function executeSolution(
           return;
         }
 
-        const restsOn = stepBasis(inputMap, stepInput, completedSteps, basisOfSteps);
+        const restsOn = stepBasis(inputMap, stepInput, earlierSteps, basisOfSteps);
         const ownBasis = restsOn === "general" && !hasSubject ? "subject" : restsOn;
 
         // A step that only summarises the others has nothing to work on when
@@ -859,7 +899,7 @@ export async function executeSolution(
         // describe a list of failures that the caller is not charged for.
         if (
           ownBasis === "summary" &&
-          !Object.entries(stepResults).some(([slug, output]) => basis[slug] === "subject" && outcomeFromOutput(slug, output).success)
+          !Object.entries(earlierResults).some(([slug, output]) => basis[slug] === "subject" && outcomeFromOutput(slug, output).success)
         ) {
           stepResults[step.capabilitySlug] = { skipped: true, reason: "No other step returned a result to summarise" };
           completedSteps[stepIndex.get(step)!] = {};
@@ -901,9 +941,10 @@ export async function executeSolution(
         }
 
         phase = "executor";
-        const result = await executeWithTransientRetry(executor, stepInput, {
+        const answer = await executeWithTransientRetry(executor, stepInput, {
           slug: step.capabilitySlug, capabilityType: fresh?.capabilityType,
         });
+        const result = { ...answer, output: bundleStepOutput(step.capabilitySlug, answer.output as Record<string, unknown>) };
         // Google round-2 report 07: a step that returns files cannot deliver
         // them inside a bundle (sync path, no job to attach them to). Same
         // guard /v1/do and x402 apply. Thrown into the catch below, which
@@ -943,6 +984,7 @@ export async function executeSolution(
         // F-B-016: index by step position, not completion order.
         completedSteps[stepIndex.get(step)!] = output;
         stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
+        provenanceOf.set(output, result.provenance);
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         await recordPaidInvocation({
@@ -979,7 +1021,9 @@ export async function executeSolution(
 
     await Promise.all(executions);
 
-    // Gate evaluation, after the group settles. A tripped gate stops the run:
+    // Gate evaluation, after the group settles. It reads stepResults, where a
+    // failed, skipped or withheld step is marked as such; completedSteps holds
+    // only {} for the last two. A tripped gate stops the run:
     // the remaining steps are recorded as skipped-by-gate rather than executed,
     // and the caller is refunded upstream (routes/solution-execute.ts). Without
     // this, a bundle whose first step legitimately reports "there is nothing
@@ -992,7 +1036,7 @@ export async function executeSolution(
     gated = evaluateGates(groupSteps.map((step) => ({
       capabilitySlug: step.capabilitySlug,
       gateCondition: step.gateCondition,
-      output: completedSteps[stepIndex.get(step)!],
+      output: (stepResults[step.capabilitySlug] ?? null) as Record<string, unknown> | null,
       hadNoInput: starved[stepIndex.get(step)!] !== undefined,
     }))) ?? undefined;
     if (gated) {
@@ -1031,9 +1075,14 @@ export async function executeSolution(
   });
 
   const latencyMs = Date.now() - startMs;
+  const provenance = bundleProvenance(
+    steps.map((s) => s.capabilitySlug),
+    Object.fromEntries(Object.entries(stepResults).map(([slug, shown]) => [slug, provenanceOf.get(shown)])),
+  );
 
   return {
     steps: stepResults,
+    ...(provenance ? { provenance } : {}),
     errors: stepErrors,
     failures: stepFailures,
     latency_ms: latencyMs,

@@ -241,8 +241,8 @@ still need `anyOf`.
 floor, canary floor)`: `free_unlimited` (or NULL) is 1 h (~2 days, 5 distinct days binds); `free_quota` adds a 24 h floor (tier C 72 h, ~4.3 results/day, ~9-10 days);
 `paid_with_free_tier` 72 h. Trap: `onboard.ts` generated `dependency_health` rules `{"checks":[{"field":"status","operator":"not_null"}]}` for outputs with no `status` field,
 so 4/5 suites pass = 80% forever (auto-remediation fixes it only on the second consecutive failure; 2 failures at 40 results is exactly 95.0%). Do not blanket-strip it:
-`cve-details` genuinely has `status`. Check `cost_class` before quoting a date. New suites carry `scheduled_testing_eligible=false` until the next boot, so the clock starts at
-the first deploy after onboarding.
+`cve-details` genuinely has `status`. Check `cost_class` before quoting a date. Suites of `free_unlimited` and `free_quota` tools are eligible at once
+(`suitesAreSchedulable`), so the clock starts at onboarding.
 
 **`onboard.ts` write surface is narrower than its banner.** `--backfill` syncs limitations only on a drift-clean capability (an `AuthorityViolationError` gate hard-fails on
 any pre-existing manifest-vs-DB drift); on a drifted one use targeted SQL into `capability_limitations`. For an unlaunched capability the reliable resync is DELETE its rows
@@ -437,7 +437,7 @@ from the sha, push. `gh pr merge` refuses "head branch is not up to date" -> `gh
 
 **Repo auto-merge is enabled (2026-09-04), `delete_branch_on_merge` is true.** After the independent review PASSes and findings are pushed: `gh pr merge <n> --auto --squash`.
 A failed flaky job blocks auto-merge silently; when a PR sits BLOCKED longer than one CI cycle run `gh pr checks` and `gh run rerun --failed` (known flake
-`codex-backlog.test.mjs` ENOTEMPTY teardown race). Verified 2026-10-31: `gh api repos/strale-io/strale --jq .allow_auto_merge` returns true.
+`codex-backlog.test.mjs` ENOTEMPTY teardown race). Verified 2026-10-31: `gh api repos/strale-io/strale --jq .allow_auto_merge` returns true. Re-run only the newest commit's run: since 2026-12-24 a pull request keeps one CI run at a time, so re-running an older one cancels the current one.
 
 **Verify against `origin/main`, then against open PRs.** 2026-05-13 a "did #89 ship" report was produced from a worktree on a stale feature branch and labelled "partially
 executed" when the deletion had fully shipped. Compare `git rev-parse HEAD` and `origin/main`; `git log --oneline HEAD..origin/main -- <path>`. Also `gh pr list --state open
@@ -487,9 +487,9 @@ calls.
 
 ## 7. CI and checks
 
-**Run the whole CI `check` job locally in one non-aborting pass.** It is ~47 steps under `bash -e` and stops at the first failure, hiding the rest (2026-09-05: three pushes,
+**Run the whole CI `gates` job locally in one non-aborting pass** (`check` until 2026-12-24; the apps/api suite is now the `api-tests` job). It is ~47 steps under `bash -e` and stops at the first failure, hiding the rest (2026-09-05: three pushes,
 each fixing the one gate CI surfaced: `lint:no-unguarded-user-fetch`, `check-cost-class-coherence`, `generate-archive-index --check`). Extract the commands with `awk '/^
-check:/{f=1} f && /^  [a-z-]+:/ && !/^  check:/{f=0} f' .github/workflows/ci.yml | grep -E "^\s+(- )?run: " | sed 's/^\s*- run: //;s/^\s*run: //'`. Derive the list every time
+gates:/{f=1} f && /^  [a-z-]+:/ && !/^  gates:/{f=0} f' .github/workflows/ci.yml | grep -E "^\s+(- )?run: " | sed 's/^\s*- run: //;s/^\s*run: //'`. Derive the list every time
 (a hand-kept runner fell behind twice; main adds `vendors:*`, `scheduled:*`, `distribution:*`, `candidates:test`) and merge `origin/main` first. Local-vs-CI disagreements:
 `npm run typecheck` fails on a phantom missing module until `packages/mcp-server` and `packages/sdk-typescript` are built (CI builds them as steps 1-2); generated files need
 `context:generate` and `archive:index` re-run after adding receipts, handoffs or manifests. Also in CI: `guard-production-write- access.mjs` refuses any textual reference to

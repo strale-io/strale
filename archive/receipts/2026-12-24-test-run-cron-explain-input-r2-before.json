@@ -1,0 +1,1692 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "76970479bd70b88e7ff8c44d8e40ebc3794e3b18"
+  },
+  "at": "2026-12-24T02:30:46.299Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-c2-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 8,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 129,
+    "numPassedTests": 94,
+    "numFailedTests": 35,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798079306780,
+    "success": false
+  },
+  "topic": "cron-explain-input-r2-before",
+  "raw": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 8,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 129,
+    "numPassedTests": 94,
+    "numFailedTests": 35,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798079306780,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish an unclosed CDATA section",
+            "status": "passed",
+            "title": "an unclosed CDATA section",
+            "duration": 3.8799149999999827,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish an unclosed comment",
+            "status": "passed",
+            "title": "an unclosed comment",
+            "duration": 0.5331509999999753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish an unclosed processing instruction",
+            "status": "passed",
+            "title": "an unclosed processing instruction",
+            "duration": 0.4342149999999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish an unclosed closing tag",
+            "status": "passed",
+            "title": "an unclosed closing tag",
+            "duration": 0.325994000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a very long first company name",
+            "status": "passed",
+            "title": "a very long first company name",
+            "duration": 0.5683420000000297,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a very long second company name",
+            "status": "passed",
+            "title": "a very long second company name",
+            "duration": 0.46341899999993075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a very long person name",
+            "status": "passed",
+            "title": "a very long person name",
+            "duration": 0.5750429999999369,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish more than 100 timezones",
+            "status": "failed",
+            "title": "more than 100 timezones",
+            "duration": 14.414947999999981,
+            "failureMessages": [
+              "Error: expected CapabilityRefusalError: 'timezones' must … { …(2) } to match object { isCapabilityRefusal: true, …(2) }\n(1 matching property omitted from actual)\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a wide header over many short rows",
+            "status": "failed",
+            "title": "a wide header over many short rows",
+            "duration": 20.614512999999988,
+            "failureMessages": [
+              "Error: expected CapabilityRefusalError: 'csv' must have r… { …(2) } to match object { isCapabilityRefusal: true, …(2) }\n(1 matching property omitted from actual)\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish two very long cells",
+            "status": "passed",
+            "title": "two very long cells",
+            "duration": 3004.483974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a slow pattern in a rule",
+            "status": "passed",
+            "title": "a slow pattern in a rule",
+            "duration": 1002.1727549999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a slow pattern in a schema",
+            "status": "passed",
+            "title": "a slow pattern in a schema",
+            "duration": 1002.186275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a slow pattern in an expected schema",
+            "status": "passed",
+            "title": "a slow pattern in an expected schema",
+            "duration": 1002.1969880000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish very deep nesting in XML",
+            "status": "failed",
+            "title": "very deep nesting in XML",
+            "duration": 7.05842500000017,
+            "failureMessages": [
+              "Error: expected RangeError: Maximum call stack size excee… to match object { isCapabilityRefusal: true, …(2) }\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish very deep nesting in the output to check",
+            "status": "failed",
+            "title": "very deep nesting in the output to check",
+            "duration": 75.36628699999983,
+            "failureMessages": [
+              "Error: expected RangeError: Maximum call stack size excee… to match object { isCapabilityRefusal: true, …(2) }\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish very deep nesting in data and schema",
+            "status": "failed",
+            "title": "very deep nesting in data and schema",
+            "duration": 3.0709740000002057,
+            "failureMessages": [
+              "Error: expected RangeError: Maximum call stack size excee… to match object { isCapabilityRefusal: true, …(2) }\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish many brackets that never close",
+            "status": "passed",
+            "title": "many brackets that never close",
+            "duration": 1002.0313420000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a very long column name over many rows",
+            "status": "failed",
+            "title": "a very long column name over many rows",
+            "duration": 8.784128999999666,
+            "failureMessages": [
+              "Error: promise resolved \"'answered'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish rows that share no field, as CSV",
+            "status": "failed",
+            "title": "rows that share no field, as CSV",
+            "duration": 15032.08771,
+            "failureMessages": [
+              "Error: promise resolved \"'answered'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish rows that share no field, to describe",
+            "status": "failed",
+            "title": "rows that share no field, to describe",
+            "duration": 11735.256147,
+            "failureMessages": [
+              "Error: promise resolved \"'answered'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a very long name over many items",
+            "status": "failed",
+            "title": "a very long name over many items",
+            "duration": 2261.2284070000023,
+            "failureMessages": [
+              "Error: promise resolved \"'answered'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a very long name over many changes",
+            "status": "failed",
+            "title": "a very long name over many changes",
+            "duration": 1.662306999998691,
+            "failureMessages": [
+              "Error: promise resolved \"'answered'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a very long name over many corrections",
+            "status": "failed",
+            "title": "a very long name over many corrections",
+            "duration": 2222.386056999996,
+            "failureMessages": [
+              "Error: promise resolved \"'answered'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish very deep nesting to turn into TypeScript",
+            "status": "failed",
+            "title": "very deep nesting to turn into TypeScript",
+            "duration": 3.489029999997001,
+            "failureMessages": [
+              "Error: expected RangeError: Maximum call stack size excee… to match object { isCapabilityRefusal: true, …(2) }\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish very deep nesting to turn into Zod",
+            "status": "failed",
+            "title": "very deep nesting to turn into Zod",
+            "duration": 2.181984000002558,
+            "failureMessages": [
+              "Error: expected RangeError: Maximum call stack size excee… to match object { isCapabilityRefusal: true, …(2) }\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish very deep nesting to turn into Pydantic",
+            "status": "failed",
+            "title": "very deep nesting to turn into Pydantic",
+            "duration": 2.208851000003051,
+            "failureMessages": [
+              "Error: expected RangeError: Maximum call stack size excee… to match object { isCapabilityRefusal: true, …(2) }\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish many payments that never close",
+            "status": "failed",
+            "title": "many payments that never close",
+            "duration": 25102.049907999994,
+            "failureMessages": [
+              "Error: promise resolved \"'answered'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish very deep nesting in a header",
+            "status": "failed",
+            "title": "very deep nesting in a header",
+            "duration": 8.153597000004083,
+            "failureMessages": [
+              "Error: expected RangeError: Maximum call stack size excee… to match object { isCapabilityRefusal: true, …(2) }\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish many conflicting licences",
+            "status": "failed",
+            "title": "many conflicting licences",
+            "duration": 350.0251370000042,
+            "failureMessages": [
+              "Error: promise resolved \"'answered'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:79:58\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input many brackets that never close",
+            "status": "passed",
+            "title": "many brackets that never close",
+            "duration": 30.03154699999868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input a long run of digits",
+            "status": "passed",
+            "title": "a long run of digits",
+            "duration": 25.03033499999583,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input more rows than fit in one call's arguments",
+            "status": "passed",
+            "title": "more rows than fit in one call's arguments",
+            "duration": 103.7091919999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input reads output with a fence that never closes, before many spaces",
+            "status": "failed",
+            "title": "reads output with a fence that never closes, before many spaces",
+            "duration": 4811.863952,
+            "failureMessages": [
+              "Error: STACK_TRACE_ERROR\n    at task (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at Object.chain (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:7\n    at Array.forEach (<anonymous>)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2021:10\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:96:52\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input reads output with a fence that never closes, before many line breaks",
+            "status": "failed",
+            "title": "reads output with a fence that never closes, before many line breaks",
+            "duration": 4801.686405,
+            "failureMessages": [
+              "Error: STACK_TRACE_ERROR\n    at task (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at Object.chain (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:7\n    at Array.forEach (<anonymous>)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2021:10\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:96:52\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input reads many children under a very long element name",
+            "status": "failed",
+            "title": "reads many children under a very long element name",
+            "duration": 7342.023677999998,
+            "failureMessages": [
+              "Error: STACK_TRACE_ERROR\n    at task (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:102:3\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input matches two long lists of skills",
+            "status": "failed",
+            "title": "matches two long lists of skills",
+            "duration": 41231.931207,
+            "failureMessages": [
+              "Error: STACK_TRACE_ERROR\n    at task (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:107:3\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input describes a long column of numbers",
+            "status": "failed",
+            "title": "describes a long column of numbers",
+            "duration": 77.99803200000315,
+            "failureMessages": [
+              "RangeError: Maximum call stack size exceeded\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/schema-infer.ts:67:24\n    at Array.map (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/schema-infer.ts:32:41\n    at run (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:36:99)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:113:30\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input reads XML nested 500 levels deep",
+            "status": "passed",
+            "title": "reads XML nested 500 levels deep",
+            "duration": 7.262805999998818,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input prints repaired output without indentation when the spaces would be most of it",
+            "status": "failed",
+            "title": "prints repaired output without indentation when the spaces would be most of it",
+            "duration": 629.3421339999913,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:123:108\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input normalises a very long name of single letters",
+            "status": "passed",
+            "title": "normalises a very long name of single letters",
+            "duration": 42.42355099999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a long list of findings"
+            ],
+            "fullName": "a long list of findings json-schema-validate counts every error, lists the first 200 and says so",
+            "status": "failed",
+            "title": "json-schema-validate counts every error, lists the first 200 and says so",
+            "duration": 81.80732900000294,
+            "failureMessages": [
+              "AssertionError: expected { valid: false, …(2) } to match object { valid: false, …(2) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:142:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a long list of findings"
+            ],
+            "fullName": "a long list of findings llm-output-validate counts every error, lists the first 200 and says so",
+            "status": "failed",
+            "title": "llm-output-validate counts every error, lists the first 200 and says so",
+            "duration": 129.09982199998922,
+            "failureMessages": [
+              "AssertionError: expected { valid: false, …(5) } to match object { valid: false, …(2) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:142:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a long list of findings"
+            ],
+            "fullName": "a long list of findings data-quality-check counts every issue and lists the first 200",
+            "status": "passed",
+            "title": "data-quality-check counts every issue and lists the first 200",
+            "duration": 1.954717000000528,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a long list of findings"
+            ],
+            "fullName": "a long list of findings does not repeat long values from the input in every finding",
+            "status": "failed",
+            "title": "does not repeat long values from the input in every finding",
+            "duration": 110.25465500001155,
+            "failureMessages": [
+              "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/json-schema-validate.ts:129\n\t\t\t\t\terrors.push(...validateNode(obj[key], propSchema, `${path}/${key}`));\n\t\t\t\t\t       ^\n\nRangeError: Maximum call stack size exceeded\n    at validateNode (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/json-schema-validate.ts:130:18)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/json-schema-validate.ts:13:11\n    at evalmachine.<anonymous>:1:1\n    at Script.runInContext (node:vm:149:12)\n    at withTimeLimit (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/time-limit.ts:23:19)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/json-schema-validate.ts:12:18\n    at run (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:36:99)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:156:13\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a long list of findings"
+            ],
+            "fullName": "a long list of findings adds no note, and keeps the values, when everything is listed",
+            "status": "passed",
+            "title": "adds no note, and keeps the values, when everything is listed",
+            "duration": 1.049364999998943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a long list of findings"
+            ],
+            "fullName": "a long list of findings a schema that must not match still sees every error",
+            "status": "passed",
+            "title": "a schema that must not match still sees every error",
+            "duration": 0.4519259999942733,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before xml-to-json",
+            "status": "passed",
+            "title": "xml-to-json",
+            "duration": 0.36214500000642147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before company-name-match",
+            "status": "passed",
+            "title": "company-name-match",
+            "duration": 2.434375999990152,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before llm-output-validate",
+            "status": "passed",
+            "title": "llm-output-validate",
+            "duration": 0.21023300000524614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before json-schema-validate",
+            "status": "passed",
+            "title": "json-schema-validate",
+            "duration": 0.373782000009669,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before data-quality-check",
+            "status": "passed",
+            "title": "data-quality-check",
+            "duration": 0.3003500000049826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before markdown-to-html",
+            "status": "passed",
+            "title": "markdown-to-html",
+            "duration": 1.0490499999868916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before name-parse",
+            "status": "passed",
+            "title": "name-parse",
+            "duration": 0.3717329999926733,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before deduplicate",
+            "status": "passed",
+            "title": "deduplicate",
+            "duration": 0.9365700000053039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before skill-gap-analyze",
+            "status": "passed",
+            "title": "skill-gap-analyze",
+            "duration": 2.6386160000110976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before csv-to-json",
+            "status": "passed",
+            "title": "csv-to-json",
+            "duration": 0.23540000000502914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before flatten-json",
+            "status": "passed",
+            "title": "flatten-json",
+            "duration": 0.10429299999668729,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "withTimeLimit"
+            ],
+            "fullName": "withTimeLimit stops synchronous work at the limit",
+            "status": "passed",
+            "title": "stops synchronous work at the limit",
+            "duration": 51.245957000006456,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "withTimeLimit"
+            ],
+            "fullName": "withTimeLimit treats work that nests too deep, or builds too long a text, as over the limit",
+            "status": "failed",
+            "title": "treats work that nests too deep, or builds too long a text, as over the limit",
+            "duration": 2.9047579999896698,
+            "failureMessages": [
+              "AssertionError: expected [Function] to throw error including 'limit' but got 'Maximum call stack size exceeded'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1552:16)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:211:57\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "withTimeLimit"
+            ],
+            "fullName": "withTimeLimit returns the result, and passes on an error from the work itself",
+            "status": "passed",
+            "title": "returns the result, and passes on an error from the work itself",
+            "duration": 0.8264199999975972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "withTimeLimit"
+            ],
+            "fullName": "withTimeLimit can be used inside itself, and again after a stop",
+            "status": "passed",
+            "title": "can be used inside itself, and again after a stop",
+            "duration": 21.32799299999897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance  / ",
+            "status": "passed",
+            "title": " / ",
+            "duration": 0.13712200000009034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance  / abc",
+            "status": "passed",
+            "title": " / abc",
+            "duration": 0.0476770000095712,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance abc / ",
+            "status": "passed",
+            "title": "abc / ",
+            "duration": 0.03924799998640083,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance kitten / sitting",
+            "status": "passed",
+            "title": "kitten / sitting",
+            "duration": 0.03918500000145286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance flaw / lawn",
+            "status": "passed",
+            "title": "flaw / lawn",
+            "duration": 0.03389900000183843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance same / same",
+            "status": "passed",
+            "title": "same / same",
+            "duration": 0.04144700001052115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance is not affected by a longer comparison before it",
+            "status": "passed",
+            "title": "is not affected by a longer comparison before it",
+            "duration": 4.532435000000987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798079307600,
+        "endTime": 1798079430991.5325,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns every 15 minutes",
+            "status": "passed",
+            "title": "every 15 minutes",
+            "duration": 2.7132910000000265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns the next minute, never the current one",
+            "status": "passed",
+            "title": "the next minute, never the current one",
+            "duration": 0.6676669999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns weekdays, over a weekend",
+            "status": "passed",
+            "title": "weekdays, over a weekend",
+            "duration": 0.30219799999997576,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns weekdays by name",
+            "status": "passed",
+            "title": "weekdays by name",
+            "duration": 0.18606199999999262,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns 7 as Sunday",
+            "status": "passed",
+            "title": "7 as Sunday",
+            "duration": 0.20251500000000533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns a stepped range",
+            "status": "passed",
+            "title": "a stepped range",
+            "duration": 0.11665099999999029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns a start with a step",
+            "status": "passed",
+            "title": "a start with a step",
+            "duration": 0.17254299999996192,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns every other day from Monday, not Sunday",
+            "status": "failed",
+            "title": "every other day from Monday, not Sunday",
+            "duration": 8.073841999999956,
+            "failureMessages": [
+              "AssertionError: expected [ '2026-12-25T00:00', …(2) ] to deeply equal [ '2026-12-25T00:00', …(2) ]\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts:34:33\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns every other day of the week",
+            "status": "passed",
+            "title": "every other day of the week",
+            "duration": 0.450621999999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns every third day from Thursday",
+            "status": "failed",
+            "title": "every third day from Thursday",
+            "duration": 1.1522580000000175,
+            "failureMessages": [
+              "AssertionError: expected [ '2026-12-27T00:00', …(2) ] to deeply equal [ '2026-12-31T00:00', …(2) ]\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts:34:33\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns 7 with a step as Sunday",
+            "status": "passed",
+            "title": "7 with a step as Sunday",
+            "duration": 0.26988499999998794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns a step longer than the field",
+            "status": "failed",
+            "title": "a step longer than the field",
+            "duration": 1.0001320000000078,
+            "failureMessages": [
+              "Error: The minute field must use values from 0 to 59, ranges that go from low to high, and steps of 1 or more.\n    at runs (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts:11:32)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts:34:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns either day field when both are set",
+            "status": "passed",
+            "title": "either day field when both are set",
+            "duration": 0.18693700000000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns both day fields when one starts with *",
+            "status": "passed",
+            "title": "both day fields when one starts with *",
+            "duration": 0.0972849999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns 29 February only in leap years",
+            "status": "passed",
+            "title": "29 February only in leap years",
+            "duration": 0.5028289999999629,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns a month by name",
+            "status": "passed",
+            "title": "a month by name",
+            "duration": 0.2820459999999798,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns returns no runs for a date that never comes",
+            "status": "passed",
+            "title": "returns no runs for a date that never comes",
+            "duration": 7.659790999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron */0 * * * *",
+            "status": "passed",
+            "title": "*/0 * * * *",
+            "duration": 0.2372050000000172,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron */-1 * * * *",
+            "status": "passed",
+            "title": "*/-1 * * * *",
+            "duration": 0.06800900000001775,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron */0.00001 * * * *",
+            "status": "passed",
+            "title": "*/0.00001 * * * *",
+            "duration": 0.050092000000006465,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 60 * * * *",
+            "status": "passed",
+            "title": "60 * * * *",
+            "duration": 0.05296799999996438,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 24 * * *",
+            "status": "passed",
+            "title": "0 24 * * *",
+            "duration": 0.05278200000003608,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 0 0 * *",
+            "status": "passed",
+            "title": "0 0 0 * *",
+            "duration": 0.042071000000021286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 0 * 13 *",
+            "status": "passed",
+            "title": "0 0 * 13 *",
+            "duration": 0.04468500000001541,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 0 * * 8",
+            "status": "passed",
+            "title": "0 0 * * 8",
+            "duration": 0.04308499999996229,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 30-10 * * * *",
+            "status": "passed",
+            "title": "30-10 * * * *",
+            "duration": 0.08045199999997976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron *-5 * * * *",
+            "status": "passed",
+            "title": "*-5 * * * *",
+            "duration": 0.05108899999999039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron a * * * *",
+            "status": "passed",
+            "title": "a * * * *",
+            "duration": 0.08466199999998025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 1,,2 * * * *",
+            "status": "passed",
+            "title": "1,,2 * * * *",
+            "duration": 0.04697199999998247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 0 L * *",
+            "status": "passed",
+            "title": "0 0 L * *",
+            "duration": 1.3543940000000134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron * * *",
+            "status": "passed",
+            "title": "* * *",
+            "duration": 0.13925800000004074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a zero step",
+            "status": "passed",
+            "title": "refuses a zero step",
+            "duration": 1.4749069999999733,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a negative step",
+            "status": "passed",
+            "title": "refuses a negative step",
+            "duration": 0.305357000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a fractional step",
+            "status": "passed",
+            "title": "refuses a fractional step",
+            "duration": 0.15448099999997567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses an empty step",
+            "status": "passed",
+            "title": "refuses an empty step",
+            "duration": 0.11743200000000797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a step that is not a number",
+            "status": "passed",
+            "title": "refuses a step that is not a number",
+            "duration": 0.268195999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a zero step in six fields",
+            "status": "passed",
+            "title": "refuses a zero step in six fields",
+            "duration": 0.14025900000001457,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a value out of range",
+            "status": "passed",
+            "title": "refuses a value out of range",
+            "duration": 0.29098399999998037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a negative start",
+            "status": "passed",
+            "title": "refuses a negative start",
+            "duration": 0.1286489999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a huge range",
+            "status": "passed",
+            "title": "refuses a huge range",
+            "duration": 0.20715599999999768,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a reversed range",
+            "status": "passed",
+            "title": "refuses a reversed range",
+            "duration": 0.18307800000002317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a long list of values out of range",
+            "status": "passed",
+            "title": "refuses a long list of values out of range",
+            "duration": 6.297271000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain names the field and shows what to send",
+            "status": "passed",
+            "title": "names the field and shows what to send",
+            "duration": 0.4286069999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 0 L * *",
+            "status": "passed",
+            "title": "still explains another cron dialect, without run times: 0 0 L * *",
+            "duration": 0.5798330000000078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 0 15W * *",
+            "status": "passed",
+            "title": "still explains another cron dialect, without run times: 0 0 15W * *",
+            "duration": 0.13887799999997696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 0 * * 5L",
+            "status": "passed",
+            "title": "still explains another cron dialect, without run times: 0 0 * * 5L",
+            "duration": 0.10861800000003541,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 0 * * MON#2",
+            "status": "passed",
+            "title": "still explains another cron dialect, without run times: 0 0 * * MON#2",
+            "duration": 0.1017800000000193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 15 9 1 1 ?",
+            "status": "failed",
+            "title": "still explains another cron dialect, without run times: 0 15 9 1 1 ?",
+            "duration": 2.165187000000003,
+            "failureMessages": [
+              "AssertionError: expected { …(6) } to match object { is_valid: true, …(2) }\n(3 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts:80:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 15 9 1 1 ? 2027",
+            "status": "failed",
+            "title": "still explains another cron dialect, without run times: 0 15 9 1 1 ? 2027",
+            "duration": 0.9130719999999997,
+            "failureMessages": [
+              "AssertionError: expected { …(6) } to match object { is_valid: true, …(2) }\n(3 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts:80:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 30 9 15 1 ?",
+            "status": "passed",
+            "title": "still explains another cron dialect, without run times: 0 30 9 15 1 ?",
+            "duration": 0.21966400000002295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 30 9 L 1 ? 2027",
+            "status": "passed",
+            "title": "still explains another cron dialect, without run times: 0 30 9 L 1 ? 2027",
+            "duration": 0.13855399999999918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain explains the days of 0 0 1 * 1",
+            "status": "failed",
+            "title": "explains the days of 0 0 1 * 1",
+            "duration": 0.7269259999999917,
+            "failureMessages": [
+              "AssertionError: expected { cron_expression: '0 0 1 * 1', …(5) } to match object { Object (explanation) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts:90:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain explains the days of 0 9 1,15 1 1-5",
+            "status": "failed",
+            "title": "explains the days of 0 9 1,15 1 1-5",
+            "duration": 0.5657769999999687,
+            "failureMessages": [
+              "AssertionError: expected { …(6) } to match object { Object (explanation) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts:90:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain explains the days of 0 0 1 * *",
+            "status": "passed",
+            "title": "explains the days of 0 0 1 * *",
+            "duration": 0.14770000000004302,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain explains the days of 0 0 * * 7",
+            "status": "failed",
+            "title": "explains the days of 0 0 * * 7",
+            "duration": 0.5763059999999882,
+            "failureMessages": [
+              "AssertionError: expected { cron_expression: '0 0 * * 7', …(5) } to match object { explanation: 'At 0:00, on Sunday' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts:90:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain reads long lists in every field",
+            "status": "passed",
+            "title": "reads long lists in every field",
+            "duration": 17.511128999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain answers with no run times for a date that never comes",
+            "status": "passed",
+            "title": "answers with no run times for a date that never comes",
+            "duration": 1.6159230000000093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain num_next -1 gives 0 run times",
+            "status": "passed",
+            "title": "num_next -1 gives 0 run times",
+            "duration": 0.26286199999998416,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain num_next 1000000000 gives 20 run times",
+            "status": "passed",
+            "title": "num_next 1000000000 gives 20 run times",
+            "duration": 0.5369660000000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain num_next x gives 0 run times",
+            "status": "passed",
+            "title": "num_next x gives 0 run times",
+            "duration": 0.11012299999998731,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain num_next null gives 5 run times",
+            "status": "passed",
+            "title": "num_next null gives 5 run times",
+            "duration": 0.75202900000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798079307312,
+        "endTime": 1798079307376.752,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts"
+      }
+    ]
+  }
+}

@@ -1,0 +1,541 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "5d9ca0aa655fa72cf4b9133963468cd9a029fccd"
+  },
+  "at": "2026-12-24T13:36:47.524Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/claude-image-to-text-refusals/order-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 38,
+    "numPassedTests": 28,
+    "numFailedTests": 10,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798119360053,
+    "success": false
+  },
+  "topic": "image-to-text-refusals-round2-before",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 38,
+    "numPassedTests": 28,
+    "numFailedTests": 10,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798119360053,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError recognizes raw SDK error messages and nested Anthropic error payloads",
+            "status": "passed",
+            "title": "recognizes raw SDK error messages and nested Anthropic error payloads",
+            "duration": 4.248023999999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError recognizes a reached spend limit or billing stop: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.\"}}",
+            "status": "passed",
+            "title": "recognizes a reached spend limit or billing stop: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.\"}}",
+            "duration": 0.3930710000000772,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError recognizes a reached spend limit or billing stop: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"You have reached your specified workspace API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.\"}}",
+            "status": "passed",
+            "title": "recognizes a reached spend limit or billing stop: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"You have reached your specified workspace API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.\"}}",
+            "duration": 0.1666459999999006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError recognizes a reached spend limit or billing stop: 402 {\"type\":\"error\",\"error\":{\"type\":\"billing_error\",\"message\":\"Check your payment details.\"}}",
+            "status": "passed",
+            "title": "recognizes a reached spend limit or billing stop: 402 {\"type\":\"error\",\"error\":{\"type\":\"billing_error\",\"message\":\"Check your payment details.\"}}",
+            "duration": 0.2022949999999355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError recognizes a reached spend limit or billing stop: 429 {\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Access paused.\",\"details\":{\"error_code\":\"enforced_spend_limit_reached\"}}}",
+            "status": "passed",
+            "title": "recognizes a reached spend limit or billing stop: 429 {\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Access paused.\",\"details\":{\"error_code\":\"enforced_spend_limit_reached\"}}}",
+            "duration": 0.14526599999999235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: empty balance",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: empty balance",
+            "duration": 1.7512669999999844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: empty balance, other product name",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: empty balance, other product name",
+            "duration": 1.0820209999999406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: spend limit",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: spend limit",
+            "duration": 0.22192400000005819,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: billing stop",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: billing stop",
+            "duration": 0.5281709999999293,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: monthly cap",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: monthly cap",
+            "duration": 0.25482399999998506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: empty balance, details first",
+            "status": "failed",
+            "title": "the alarm and the failure class agree: empty balance, details first",
+            "duration": 9.11399700000004,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/anthropic-client.test.ts:92:52\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: empty balance, message first",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: empty balance, message first",
+            "duration": 0.3061440000000175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: empty balance, unknown fields first",
+            "status": "failed",
+            "title": "the alarm and the failure class agree: empty balance, unknown fields first",
+            "duration": 0.8558410000000549,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/anthropic-client.test.ts:92:52\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: spend limit, message first",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: spend limit, message first",
+            "duration": 0.17468399999995654,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: spend limit, unknown field between",
+            "status": "failed",
+            "title": "the alarm and the failure class agree: spend limit, unknown field between",
+            "duration": 0.6213910000000169,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/anthropic-client.test.ts:92:52\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: billing stop, message first",
+            "status": "failed",
+            "title": "the alarm and the failure class agree: billing stop, message first",
+            "duration": 0.5454630000000407,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/anthropic-client.test.ts:92:52\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: billing stop, unknown field first",
+            "status": "failed",
+            "title": "the alarm and the failure class agree: billing stop, unknown field first",
+            "duration": 0.8457250000000158,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/anthropic-client.test.ts:92:52\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: monthly cap, details first",
+            "status": "failed",
+            "title": "the alarm and the failure class agree: monthly cap, details first",
+            "duration": 0.6150340000000369,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/anthropic-client.test.ts:92:52\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: monthly cap, details between",
+            "status": "failed",
+            "title": "the alarm and the failure class agree: monthly cap, details between",
+            "duration": 0.6165550000000621,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/anthropic-client.test.ts:92:52\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: monthly cap, unknown fields first",
+            "status": "failed",
+            "title": "the alarm and the failure class agree: monthly cap, unknown fields first",
+            "duration": 0.5436479999999619,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/anthropic-client.test.ts:92:52\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: quoted fields after a stepped-over field",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: quoted fields after a stepped-over field",
+            "duration": 3.024107000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: quoted fields inside details",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: quoted fields inside details",
+            "duration": 1.959430999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: the error code quoted inside details",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: the error code quoted inside details",
+            "duration": 0.18614500000001044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: another error code",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: another error code",
+            "duration": 0.1496869999999717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: another vendor's reordered answer",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: another vendor's reordered answer",
+            "duration": 0.1383299999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: a message that quotes a billing stop",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: a message that quotes a billing stop",
+            "duration": 0.11142800000004627,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: a message that quotes a whole answer",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: a message that quotes a whole answer",
+            "duration": 0.11027000000001408,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: a message that quotes the credit words",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: a message that quotes the credit words",
+            "duration": 0.17132299999991574,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: a message that quotes the limit words",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: a message that quotes the limit words",
+            "duration": 0.10355299999991985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError the alarm and the failure class agree: a rate limit",
+            "status": "passed",
+            "title": "the alarm and the failure class agree: a rate limit",
+            "duration": 0.0930950000000621,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError allows white space between fields, and stays linear on a very long answer",
+            "status": "failed",
+            "title": "allows white space between fields, and stays linear on a very long answer",
+            "duration": 0.9342510000000175,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/anthropic-client.test.ts:99:94\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError ignores a refused image",
+            "status": "passed",
+            "title": "ignores a refused image",
+            "duration": 0.24508100000002742,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError ignores unrelated API errors",
+            "status": "passed",
+            "title": "ignores unrelated API errors",
+            "duration": 0.15957700000001296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "createAnthropicClient credit-exhaustion alert"
+            ],
+            "fullName": "createAnthropicClient credit-exhaustion alert fires a deduplicated critical alert when Anthropic rejects due to low credit balance and still rethrows",
+            "status": "passed",
+            "title": "fires a deduplicated critical alert when Anthropic rejects due to low credit balance and still rethrows",
+            "duration": 9.079364999999939,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "createAnthropicClient credit-exhaustion alert"
+            ],
+            "fullName": "createAnthropicClient credit-exhaustion alert fires a deduplicated critical alert when Anthropic rejects due to low credit balance and still rethrows, with the provider's fields in another order",
+            "status": "failed",
+            "title": "fires a deduplicated critical alert when Anthropic rejects due to low credit balance and still rethrows, with the provider's fields in another order",
+            "duration": 0.9216840000000275,
+            "failureMessages": [
+              "AssertionError: expected \"vi.fn()\" to be called 1 times, but got 0 times\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/anthropic-client.test.ts:147:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "createAnthropicClient credit-exhaustion alert"
+            ],
+            "fullName": "createAnthropicClient credit-exhaustion alert does not fire the credit alert on unrelated upstream errors",
+            "status": "passed",
+            "title": "does not fire the credit alert on unrelated upstream errors",
+            "duration": 0.6632600000000366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "createAnthropicClient credit-exhaustion alert"
+            ],
+            "fullName": "createAnthropicClient credit-exhaustion alert preserves the original Anthropic error even if alertOnce fails",
+            "status": "passed",
+            "title": "preserves the original Anthropic error even if alertOnce fails",
+            "duration": 1.0936719999999696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "createAnthropicClient credit-exhaustion alert"
+            ],
+            "fullName": "createAnthropicClient credit-exhaustion alert collapses concurrent credit-exhaustion bursts to a single alertOnce call",
+            "status": "passed",
+            "title": "collapses concurrent credit-exhaustion bursts to a single alertOnce call",
+            "duration": 2.17928100000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798119361002,
+        "endTime": 1798119361047.1792,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/anthropic-client.test.ts"
+      }
+    ]
+  }
+}

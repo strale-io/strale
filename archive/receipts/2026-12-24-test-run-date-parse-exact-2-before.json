@@ -1,0 +1,2498 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "43af1c599adad0319899add2bb410fcc6db8c885"
+  },
+  "at": "2026-12-24T13:05:57.628Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dp/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 13,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 9,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 178,
+    "numPassedTests": 34,
+    "numFailedTests": 144,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798117545684,
+    "success": false
+  },
+  "topic": "date-parse-exact-2-before",
+  "raw": {
+    "numTotalTestSuites": 13,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 9,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 178,
+    "numPassedTests": 34,
+    "numFailedTests": 144,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798117545684,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025-03-04",
+            "status": "failed",
+            "title": "2025-03-04",
+            "duration": 44.130799000000025,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025-3-4",
+            "status": "failed",
+            "title": "2025-3-4",
+            "duration": 1.1346409999999878,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025/03/04 10:00",
+            "status": "failed",
+            "title": "2025/03/04 10:00",
+            "duration": 1.097697999999923,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025.03.04",
+            "status": "failed",
+            "title": "2025.03.04",
+            "duration": 0.7837999999999283,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025 03 04",
+            "status": "failed",
+            "title": "2025 03 04",
+            "duration": 0.877301999999986,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025-03-04T10:00:00Z",
+            "status": "failed",
+            "title": "2025-03-04T10:00:00Z",
+            "duration": 0.6691450000000714,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025-03-04 10:00:00.123456",
+            "status": "failed",
+            "title": "2025-03-04 10:00:00.123456",
+            "duration": 0.5320030000000315,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025-03-04+02:00",
+            "status": "failed",
+            "title": "2025-03-04+02:00",
+            "duration": 0.5856230000000551,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025-03-04-08:00",
+            "status": "failed",
+            "title": "2025-03-04-08:00",
+            "duration": 1.0102949999999282,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 4. mars 2025",
+            "status": "failed",
+            "title": "4. mars 2025",
+            "duration": 0.7189199999999119,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text den 4:e mars 2025",
+            "status": "failed",
+            "title": "den 4:e mars 2025",
+            "duration": 0.6699669999999287,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 1er février 2025",
+            "status": "failed",
+            "title": "1er février 2025",
+            "duration": 0.5694730000000163,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 4. März 2025",
+            "status": "failed",
+            "title": "4. März 2025",
+            "duration": 0.44034799999997176,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 4 de marzo de 2025",
+            "status": "failed",
+            "title": "4 de marzo de 2025",
+            "duration": 0.47146299999997154,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text March 4, 2025",
+            "status": "failed",
+            "title": "March 4, 2025",
+            "duration": 0.4227290000000039,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 4th of March, 2025",
+            "status": "failed",
+            "title": "4th of March, 2025",
+            "duration": 0.44420500000001084,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text Sept 5, 2025",
+            "status": "failed",
+            "title": "Sept 5, 2025",
+            "duration": 0.40072600000007697,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025 Mar 4",
+            "status": "failed",
+            "title": "2025 Mar 4",
+            "duration": 0.5054450000000088,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025 4 mars",
+            "status": "failed",
+            "title": "2025 4 mars",
+            "duration": 0.4437599999999975,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text Mar 2025 4",
+            "status": "failed",
+            "title": "Mar 2025 4",
+            "duration": 0.4257479999999987,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 04MAR2025",
+            "status": "failed",
+            "title": "04MAR2025",
+            "duration": 0.3929249999999911,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 04-Mar-2025",
+            "status": "failed",
+            "title": "04-Mar-2025",
+            "duration": 0.36166000000002896,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 4/Mar/2025:10:00:00 +0000",
+            "status": "failed",
+            "title": "4/Mar/2025:10:00:00 +0000",
+            "duration": 0.416206000000102,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025. augusztus 15.",
+            "status": "failed",
+            "title": "2025. augusztus 15.",
+            "duration": 0.3978980000000547,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 4 Mart 2025",
+            "status": "failed",
+            "title": "4 Mart 2025",
+            "duration": 0.396150999999918,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text Published on March 4, 2025 by Jane 12",
+            "status": "failed",
+            "title": "Published on March 4, 2025 by Jane 12",
+            "duration": 0.392784000000006,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text Date: 2025-03-04",
+            "status": "failed",
+            "title": "Date: 2025-03-04",
+            "duration": 0.3764899999999898,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 31/12/2025",
+            "status": "failed",
+            "title": "31/12/2025",
+            "duration": 0.46793700000000626,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 12/31/2025 10:00",
+            "status": "failed",
+            "title": "12/31/2025 10:00",
+            "duration": 0.4215279999999666,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text Tue, 04 Mar 2025 10:00:00 GMT",
+            "status": "failed",
+            "title": "Tue, 04 Mar 2025 10:00:00 GMT",
+            "duration": 0.435004000000049,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text Tue Mar 04 2025 10:00:00 GMT+0100 (Central European Standard Time)",
+            "status": "failed",
+            "title": "Tue Mar 04 2025 10:00:00 GMT+0100 (Central European Standard Time)",
+            "duration": 0.3861699999999928,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2026-W53-7",
+            "status": "failed",
+            "title": "2026-W53-7",
+            "duration": 0.3600660000000744,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2020-W01-1",
+            "status": "failed",
+            "title": "2020-W01-1",
+            "duration": 0.48485200000004625,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 10:00 Feb 28 2025",
+            "status": "failed",
+            "title": "10:00 Feb 28 2025",
+            "duration": 0.43795399999999063,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 10 am 4 March 2025",
+            "status": "failed",
+            "title": "10 am 4 March 2025",
+            "duration": 0.4265500000000202,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text kl 10 den 4 mars 2025",
+            "status": "failed",
+            "title": "kl 10 den 4 mars 2025",
+            "duration": 0.41304700000000594,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text Tue Mar 4 10:00:00 UTC 2025",
+            "status": "failed",
+            "title": "Tue Mar 4 10:00:00 UTC 2025",
+            "duration": 0.48395399999992605,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text Order 4521 from 4 March 2025",
+            "status": "failed",
+            "title": "Order 4521 from 4 March 2025",
+            "duration": 0.4381029999999555,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text Invoice 12/2025 dated 4 March 2025",
+            "status": "failed",
+            "title": "Invoice 12/2025 dated 4 March 2025",
+            "duration": 0.4271859999998924,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text Mar.4.2025",
+            "status": "failed",
+            "title": "Mar.4.2025",
+            "duration": 0.3957789999999477,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 20250228",
+            "status": "failed",
+            "title": "20250228",
+            "duration": 0.37770499999999174,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 20250304T103000Z",
+            "status": "failed",
+            "title": "20250304T103000Z",
+            "duration": 0.4392249999999649,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 20250304103000",
+            "status": "failed",
+            "title": "20250304103000",
+            "duration": 0.4214070000000447,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025-03-04T23:30:00-08:00",
+            "status": "failed",
+            "title": "2025-03-04T23:30:00-08:00",
+            "duration": 3.0744439999999713,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 12/31/2025 23:30 -0800",
+            "status": "failed",
+            "title": "12/31/2025 23:30 -0800",
+            "duration": 0.600881999999956,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025/03/04 23:30:00 -0800",
+            "status": "failed",
+            "title": "2025/03/04 23:30:00 -0800",
+            "duration": 0.43258399999990615,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 2025/03/04 00:30 +0200",
+            "status": "failed",
+            "title": "2025/03/04 00:30 +0200",
+            "duration": 0.4587149999999838,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text March 4 2025 11:30 PM PST",
+            "status": "failed",
+            "title": "March 4 2025 11:30 PM PST",
+            "duration": 0.45496000000002823,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text Tue 03/04/2025",
+            "status": "failed",
+            "title": "Tue 03/04/2025",
+            "duration": 0.47868499999992764,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text Thu 03/04/2025",
+            "status": "failed",
+            "title": "Thu 03/04/2025",
+            "duration": 0.4667460000000574,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text torsdag 03/04/2025",
+            "status": "failed",
+            "title": "torsdag 03/04/2025",
+            "duration": 0.5714359999999488,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 03/04/2025 (3 April 2025)",
+            "status": "failed",
+            "title": "03/04/2025 (3 April 2025)",
+            "duration": 0.42515800000001036,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 02/02/2002",
+            "status": "failed",
+            "title": "02/02/2002",
+            "duration": 0.5029950000000554,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: one date, all of it in the text"
+            ],
+            "fullName": "date-parse: one date, all of it in the text 0025-03-04",
+            "status": "failed",
+            "title": "0025-03-04",
+            "duration": 0.3893190000000004,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way 03/04/2025",
+            "status": "failed",
+            "title": "03/04/2025",
+            "duration": 0.3807170000000042,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:75:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way 3/4/25",
+            "status": "failed",
+            "title": "3/4/25",
+            "duration": 0.2418440000000146,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:75:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way 01/02/03",
+            "status": "failed",
+            "title": "01/02/03",
+            "duration": 0.21331799999995837,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:75:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way 25-12-24",
+            "status": "failed",
+            "title": "25-12-24",
+            "duration": 0.29854900000009366,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:75:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way 4.3.2025 10:30",
+            "status": "failed",
+            "title": "4.3.2025 10:30",
+            "duration": 0.2668390000000045,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:75:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way 3/4/2025 10:00",
+            "status": "failed",
+            "title": "3/4/2025 10:00",
+            "duration": 0.4842029999999795,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:75:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way 3/4/2025 23:30 -0800",
+            "status": "failed",
+            "title": "3/4/2025 23:30 -0800",
+            "duration": 0.4595600000000104,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:75:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way Due 04/03/2025",
+            "status": "failed",
+            "title": "Due 04/03/2025",
+            "duration": 0.2457480000000487,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:75:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way 2025-03-04 to 2025-03-10",
+            "status": "failed",
+            "title": "2025-03-04 to 2025-03-10",
+            "duration": 0.2857649999999694,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:75:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way Friday 03/04/2025",
+            "status": "failed",
+            "title": "Friday 03/04/2025",
+            "duration": 0.2621680000000879,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:75:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way 03/04/2025 with DMY",
+            "status": "failed",
+            "title": "03/04/2025 with DMY",
+            "duration": 0.3114030000000412,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:84:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way 03/04/2025 with MDY",
+            "status": "failed",
+            "title": "03/04/2025 with MDY",
+            "duration": 0.19349399999998695,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:84:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way 03/04/2025 with MM/DD/YYYY",
+            "status": "failed",
+            "title": "03/04/2025 with MM/DD/YYYY",
+            "duration": 0.173020000000065,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:84:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way 3/4/2025 10:00 with dmy",
+            "status": "failed",
+            "title": "3/4/2025 10:00 with dmy",
+            "duration": 0.23654599999997572,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:84:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way 01/02/03 with YMD",
+            "status": "failed",
+            "title": "01/02/03 with YMD",
+            "duration": 0.1722419999999829,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:84:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way 31/04/25 with YMD",
+            "status": "failed",
+            "title": "31/04/25 with YMD",
+            "duration": 0.18044399999996585,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:84:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a text that can be read in more than one way"
+            ],
+            "fullName": "date-parse: a text that can be read in more than one way does not force an order that gives no date",
+            "status": "failed",
+            "title": "does not force an order that gives no date",
+            "duration": 0.23238499999990836,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:87:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: what had to be assumed"
+            ],
+            "fullName": "date-parse: what had to be assumed 1735689600",
+            "status": "failed",
+            "title": "1735689600",
+            "duration": 0.40242000000000644,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:99:51\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: what had to be assumed"
+            ],
+            "fullName": "date-parse: what had to be assumed 1735689600000",
+            "status": "failed",
+            "title": "1735689600000",
+            "duration": 0.18220899999994344,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:99:51\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: what had to be assumed"
+            ],
+            "fullName": "date-parse: what had to be assumed 2025-W14",
+            "status": "failed",
+            "title": "2025-W14",
+            "duration": 0.21787000000006174,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:99:51\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: what had to be assumed"
+            ],
+            "fullName": "date-parse: what had to be assumed March 2025",
+            "status": "failed",
+            "title": "March 2025",
+            "duration": 0.18191799999999603,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:99:51\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: what had to be assumed"
+            ],
+            "fullName": "date-parse: what had to be assumed 2025-03",
+            "status": "failed",
+            "title": "2025-03",
+            "duration": 0.24310500000001412,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:99:51\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: what had to be assumed"
+            ],
+            "fullName": "date-parse: what had to be assumed 12/2025",
+            "status": "failed",
+            "title": "12/2025",
+            "duration": 0.17150600000002214,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:99:51\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: what had to be assumed"
+            ],
+            "fullName": "date-parse: what had to be assumed Mar '25",
+            "status": "failed",
+            "title": "Mar '25",
+            "duration": 0.15856699999994817,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:99:51\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: what had to be assumed"
+            ],
+            "fullName": "date-parse: what had to be assumed 04-Mar-25",
+            "status": "failed",
+            "title": "04-Mar-25",
+            "duration": 0.14948200000003453,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:99:51\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: what had to be assumed"
+            ],
+            "fullName": "date-parse: what had to be assumed 99/12/31",
+            "status": "failed",
+            "title": "99/12/31",
+            "duration": 0.1572879999999941,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:99:51\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: what had to be assumed"
+            ],
+            "fullName": "date-parse: what had to be assumed 28 Feb 51",
+            "status": "failed",
+            "title": "28 Feb 51",
+            "duration": 0.14952099999993607,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:99:51\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: what had to be assumed"
+            ],
+            "fullName": "date-parse: what had to be assumed Monday 4 March 2025",
+            "status": "failed",
+            "title": "Monday 4 March 2025",
+            "duration": 0.2357360000000881,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:99:51\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 12/25 has no year",
+            "status": "failed",
+            "title": "12/25 has no year",
+            "duration": 1.0229369999999562,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"12/25\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:104:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 3/4 has no year",
+            "status": "failed",
+            "title": "3/4 has no year",
+            "duration": 0.2789420000000291,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"3/4\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:104:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed Monday 3/4 has no year",
+            "status": "failed",
+            "title": "Monday 3/4 has no year",
+            "duration": 0.17817100000002029,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"Monday 3/4\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:104:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed March 4th has no year",
+            "status": "failed",
+            "title": "March 4th has no year",
+            "duration": 0.15091500000005453,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"March 4th\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:104:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed Feb 28 has no year",
+            "status": "failed",
+            "title": "Feb 28 has no year",
+            "duration": 0.3392059999999901,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"Feb 28\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:104:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed Feb 30 has no year",
+            "status": "failed",
+            "title": "Feb 30 has no year",
+            "duration": 0.24564500000008138,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"Feb 30\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:104:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed Mar 31 has no year",
+            "status": "failed",
+            "title": "Mar 31 has no year",
+            "duration": 0.1988020000000006,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"Mar 31\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:104:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 4 mars has no year",
+            "status": "failed",
+            "title": "4 mars has no year",
+            "duration": 0.13672699999995075,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"4 mars\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:104:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed Mar 25 has no year",
+            "status": "failed",
+            "title": "Mar 25 has no year",
+            "duration": 0.3494299999999839,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"Mar 25\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:104:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed hello 5 holds no date",
+            "status": "failed",
+            "title": "hello 5 holds no date",
+            "duration": 0.30081700000005185,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"hello 5\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed hello holds no date",
+            "status": "failed",
+            "title": "hello holds no date",
+            "duration": 0.170146999999929,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"hello\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 5 out of 10 holds no date",
+            "status": "failed",
+            "title": "5 out of 10 holds no date",
+            "duration": 0.1347369999999728,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"5 out of 10\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed maybe 5 2025 holds no date",
+            "status": "failed",
+            "title": "maybe 5 2025 holds no date",
+            "duration": 0.121454999999969,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"maybe 5 2025\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed version 2.10.15 holds no date",
+            "status": "failed",
+            "title": "version 2.10.15 holds no date",
+            "duration": 0.2073240000000851,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"version 2.10.15\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 1.2.3 holds no date",
+            "status": "failed",
+            "title": "1.2.3 holds no date",
+            "duration": 0.13698499999998148,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"1.2.3\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 3/4/5 holds no date",
+            "status": "failed",
+            "title": "3/4/5 holds no date",
+            "duration": 0.15346099999999296,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"3/4/5\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 192.168.1.10 holds no date",
+            "status": "failed",
+            "title": "192.168.1.10 holds no date",
+            "duration": 0.14164799999991828,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"192.168.1.10\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 555-12-3456 holds no date",
+            "status": "failed",
+            "title": "555-12-3456 holds no date",
+            "duration": 0.12501800000006824,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"555-12-3456\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 12 34 56 holds no date",
+            "status": "failed",
+            "title": "12 34 56 holds no date",
+            "duration": 0.1140179999999873,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"12 34 56\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 2025 holds no date",
+            "status": "failed",
+            "title": "2025 holds no date",
+            "duration": 0.16011600000001636,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"2025\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 99 holds no date",
+            "status": "failed",
+            "title": "99 holds no date",
+            "duration": 0.15622900000005302,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"99\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 7 holds no date",
+            "status": "failed",
+            "title": "7 holds no date",
+            "duration": 0.11995999999999185,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"7\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 250304 holds no date",
+            "status": "failed",
+            "title": "250304 holds no date",
+            "duration": 0.1153789999999617,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"250304\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 45720 holds no date",
+            "status": "failed",
+            "title": "45720 holds no date",
+            "duration": 0.1113709999999628,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"45720\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 999999999 holds no date",
+            "status": "failed",
+            "title": "999999999 holds no date",
+            "duration": 0.1078499999999849,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"999999999\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 4102444800 holds no date",
+            "status": "failed",
+            "title": "4102444800 holds no date",
+            "duration": 0.10596799999996165,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"4102444800\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 0701234567 holds no date",
+            "status": "failed",
+            "title": "0701234567 holds no date",
+            "duration": 0.10250999999993837,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"0701234567\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed Tuesday holds no date",
+            "status": "failed",
+            "title": "Tuesday holds no date",
+            "duration": 0.10695200000009208,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"Tuesday\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 10:00 holds no date",
+            "status": "failed",
+            "title": "10:00 holds no date",
+            "duration": 0.2119199999999637,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"10:00\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed today holds no date",
+            "status": "failed",
+            "title": "today holds no date",
+            "duration": 0.1328320000000076,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"today\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed constructor holds no date",
+            "status": "failed",
+            "title": "constructor holds no date",
+            "duration": 0.11322799999993549,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"constructor\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 11. listopada 2012 holds no date",
+            "status": "failed",
+            "title": "11. listopada 2012 holds no date",
+            "duration": 0.12416499999994812,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"11. listopada 2012\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:110:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 4-8 March 2025 is a range with one year",
+            "status": "failed",
+            "title": "4-8 March 2025 is a range with one year",
+            "duration": 2.65428200000008,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"4-8 March 2025\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:113:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed March 4-8, 2025 is a range with one year",
+            "status": "failed",
+            "title": "March 4-8, 2025 is a range with one year",
+            "duration": 0.28640200000006644,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"March 4-8, 2025\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:113:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed March 14-18, 2025 is a range with one year",
+            "status": "failed",
+            "title": "March 14-18, 2025 is a range with one year",
+            "duration": 0.1716279999999415,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"March 14-18, 2025\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:113:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed 4 March to 8 March 2025 is a range with one year",
+            "status": "failed",
+            "title": "4 March to 8 March 2025 is a range with one year",
+            "duration": 0.1437310000000025,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"4 March to 8 March 2025\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:113:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed Mar 4 - Apr 6, 2025 is a range with one year",
+            "status": "failed",
+            "title": "Mar 4 - Apr 6, 2025 is a range with one year",
+            "duration": 0.13267599999994673,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"Mar 4 - Apr 6, 2025\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:113:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed between 1 and 4 March 2025 is a range with one year",
+            "status": "failed",
+            "title": "between 1 and 4 March 2025 is a range with one year",
+            "duration": 0.2572860000000219,
+            "failureMessages": [
+              "AssertionError: {\"date_string\":\"between 1 and 4 March 2025\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:113:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: refused, not billed"
+            ],
+            "fullName": "date-parse: refused, not billed a number, and a document",
+            "status": "failed",
+            "title": "a number, and a document",
+            "duration": 2.3419830000000275,
+            "failureMessages": [
+              "AssertionError: TypeError: (input.date_string ?? input.date ?? input.task ?? \"\").trim is not a function: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:26:53)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:116:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 2025-02-30",
+            "status": "failed",
+            "title": "2025-02-30",
+            "duration": 0.3519569999999703,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 2025-02-30T10:00:00Z",
+            "status": "failed",
+            "title": "2025-02-30T10:00:00Z",
+            "duration": 0.30092899999999645,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 2025-13-01",
+            "status": "failed",
+            "title": "2025-13-01",
+            "duration": 0.18641200000001845,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 2025-03-041",
+            "status": "failed",
+            "title": "2025-03-041",
+            "duration": 0.15068399999995563,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 31/04/2025",
+            "status": "failed",
+            "title": "31/04/2025",
+            "duration": 0.15894200000002456,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 99/99/9999",
+            "status": "failed",
+            "title": "99/99/9999",
+            "duration": 0.1668329999999969,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 30 February 2025",
+            "status": "failed",
+            "title": "30 February 2025",
+            "duration": 0.2933770000000777,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist February 45, 2025",
+            "status": "failed",
+            "title": "February 45, 2025",
+            "duration": 0.20443999999997686,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 2025-W53",
+            "status": "failed",
+            "title": "2025-W53",
+            "duration": 0.22316699999998946,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 2025-W60",
+            "status": "failed",
+            "title": "2025-W60",
+            "duration": 0.1598989999999958,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 2025-W14-0",
+            "status": "failed",
+            "title": "2025-W14-0",
+            "duration": 0.1802069999999958,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 02/30/2025 10:00",
+            "status": "failed",
+            "title": "02/30/2025 10:00",
+            "duration": 0.2023619999999937,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 2025 02 30",
+            "status": "failed",
+            "title": "2025 02 30",
+            "duration": 0.2260199999999486,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 02/30/05",
+            "status": "failed",
+            "title": "02/30/05",
+            "duration": 0.18716199999994387,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 29/02/23",
+            "status": "failed",
+            "title": "29/02/23",
+            "duration": 0.16335300000002917,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 31/04/25",
+            "status": "failed",
+            "title": "31/04/25",
+            "duration": 0.14831600000002254,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist Sun 02/30/2025",
+            "status": "failed",
+            "title": "Sun 02/30/2025",
+            "duration": 0.22493499999995947,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 20250230",
+            "status": "failed",
+            "title": "20250230",
+            "duration": 0.1606059999999161,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 1900-02-29",
+            "status": "failed",
+            "title": "1900-02-29",
+            "duration": 0.13877999999999702,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse: a day that does not exist"
+            ],
+            "fullName": "date-parse: a day that does not exist 0000-00-00",
+            "status": "failed",
+            "title": "0000-00-00",
+            "duration": 0.14558499999998276,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:126:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse manifest"
+            ],
+            "fullName": "date-parse manifest lists every field with its level, and its example is a real answer",
+            "status": "failed",
+            "title": "lists every field with its level, and its example is a real answer",
+            "duration": 0.5454570000000558,
+            "failureMessages": [
+              "AssertionError: input: expected { day: 'guaranteed', …(5) } to have property \"input\"\n    at parse (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:19:90)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts:135:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798117546357,
+        "endTime": 1798117546455.5454,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/date-parse.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "ISO tables — data invariants"
+            ],
+            "fullName": "ISO tables — data invariants has no duplicate names, alpha-2, alpha-3, or numeric codes across both tables",
+            "status": "passed",
+            "title": "has no duplicate names, alpha-2, alpha-3, or numeric codes across both tables",
+            "duration": 1.9365750000000048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ISO tables — data invariants"
+            ],
+            "fullName": "ISO tables — data invariants covers the full ISO 3166-1 set, plus Kosovo",
+            "status": "passed",
+            "title": "covers the full ISO 3166-1 set, plus Kosovo",
+            "duration": 1.3594090000000278,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ISO tables — data invariants"
+            ],
+            "fullName": "ISO tables — data invariants uses well-formed identifiers throughout",
+            "status": "passed",
+            "title": "uses well-formed identifiers throughout",
+            "duration": 8.583910000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ISO tables — data invariants"
+            ],
+            "fullName": "ISO tables — data invariants keeps the supplementary entries out of the rich lookup table",
+            "status": "passed",
+            "title": "keeps the supplementary entries out of the rich lookup table",
+            "duration": 0.39476999999999407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accepts"
+            ],
+            "fullName": "resolveCountryAlpha2 — accepts alpha-2 codes, case-insensitively, canonicalising to uppercase",
+            "status": "passed",
+            "title": "alpha-2 codes, case-insensitively, canonicalising to uppercase",
+            "duration": 0.2837449999999535,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accepts"
+            ],
+            "fullName": "resolveCountryAlpha2 — accepts alpha-3 codes",
+            "status": "passed",
+            "title": "alpha-3 codes",
+            "duration": 0.1765879999999811,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accepts"
+            ],
+            "fullName": "resolveCountryAlpha2 — accepts three-digit numeric codes, including those with a leading zero",
+            "status": "passed",
+            "title": "three-digit numeric codes, including those with a leading zero",
+            "duration": 0.14836400000001504,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accepts"
+            ],
+            "fullName": "resolveCountryAlpha2 — accepts countries only present in the supplementary identifier table",
+            "status": "passed",
+            "title": "countries only present in the supplementary identifier table",
+            "duration": 0.18095999999997048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accepts"
+            ],
+            "fullName": "resolveCountryAlpha2 — accepts exact country names, case-insensitively",
+            "status": "passed",
+            "title": "exact country names, case-insensitively",
+            "duration": 6.347477000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accepts"
+            ],
+            "fullName": "resolveCountryAlpha2 — accepts the UK alias, which is not ISO but which Google's gl accepts",
+            "status": "passed",
+            "title": "the UK alias, which is not ISO but which Google's gl accepts",
+            "duration": 0.22835800000001427,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — rejects"
+            ],
+            "fullName": "resolveCountryAlpha2 — rejects the production incident value",
+            "status": "passed",
+            "title": "the production incident value",
+            "duration": 0.20601399999998193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — rejects"
+            ],
+            "fullName": "resolveCountryAlpha2 — rejects empty and whitespace-only input",
+            "status": "passed",
+            "title": "empty and whitespace-only input",
+            "duration": 0.08047199999998611,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — rejects"
+            ],
+            "fullName": "resolveCountryAlpha2 — rejects plausible-looking but invalid codes",
+            "status": "passed",
+            "title": "plausible-looking but invalid codes",
+            "duration": 0.08946500000001834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — rejects"
+            ],
+            "fullName": "resolveCountryAlpha2 — rejects short digit strings, which would otherwise pad into an unrelated market",
+            "status": "passed",
+            "title": "short digit strings, which would otherwise pad into an unrelated market",
+            "duration": 0.06869100000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — rejects"
+            ],
+            "fullName": "resolveCountryAlpha2 — rejects partial names that would be ambiguous under substring matching",
+            "status": "passed",
+            "title": "partial names that would be ambiguous under substring matching",
+            "duration": 0.08073199999995495,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — rejects"
+            ],
+            "fullName": "resolveCountryAlpha2 — rejects but still resolves a name that is exact even though it is a substring of others",
+            "status": "passed",
+            "title": "but still resolves a name that is exact even though it is a substring of others",
+            "duration": 0.04292400000002772,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — rejects"
+            ],
+            "fullName": "resolveCountryAlpha2 — rejects capital cities, which searchCountries matches but which are not countries",
+            "status": "passed",
+            "title": "capital cities, which searchCountries matches but which are not countries",
+            "duration": 0.04923700000000508,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryOrThrow"
+            ],
+            "fullName": "resolveCountryOrThrow returns the canonical alpha-2 for anything resolvable",
+            "status": "passed",
+            "title": "returns the canonical alpha-2 for anything resolvable",
+            "duration": 0.19300299999997605,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryOrThrow"
+            ],
+            "fullName": "resolveCountryOrThrow returns null when nothing is supplied and no fallback is given",
+            "status": "passed",
+            "title": "returns null when nothing is supplied and no fallback is given",
+            "duration": 0.07696199999998043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryOrThrow"
+            ],
+            "fullName": "resolveCountryOrThrow applies the fallback when nothing is supplied",
+            "status": "passed",
+            "title": "applies the fallback when nothing is supplied",
+            "duration": 0.06811799999996992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryOrThrow"
+            ],
+            "fullName": "resolveCountryOrThrow throws on an unresolvable value even when a fallback exists",
+            "status": "passed",
+            "title": "throws on an unresolvable value even when a fallback exists",
+            "duration": 0.5608209999999758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryOrThrow"
+            ],
+            "fullName": "resolveCountryOrThrow coerces a numeric code sent as a JSON number",
+            "status": "passed",
+            "title": "coerces a numeric code sent as a JSON number",
+            "duration": 0.15769699999998466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryOrThrow"
+            ],
+            "fullName": "resolveCountryOrThrow treats null and undefined as absent",
+            "status": "passed",
+            "title": "treats null and undefined as absent",
+            "duration": 0.20968799999997145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryOrThrow"
+            ],
+            "fullName": "resolveCountryOrThrow rejects other non-string types instead of silently dropping them",
+            "status": "passed",
+            "title": "rejects other non-string types instead of silently dropping them",
+            "duration": 0.21879599999999755,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryOrThrow"
+            ],
+            "fullName": "resolveCountryOrThrow truncates an oversized value in the error rather than reflecting it whole",
+            "status": "passed",
+            "title": "truncates an oversized value in the error rather than reflecting it whole",
+            "duration": 0.26763699999997925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryOrThrow"
+            ],
+            "fullName": "resolveCountryOrThrow names the offending value in the error so the caller can fix it",
+            "status": "passed",
+            "title": "names the offending value in the error so the caller can fix it",
+            "duration": 0.11435599999998658,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accent and alias handling"
+            ],
+            "fullName": "resolveCountryAlpha2 — accent and alias handling resolves accented names typed without their accents",
+            "status": "passed",
+            "title": "resolves accented names typed without their accents",
+            "duration": 0.11301500000001852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accent and alias handling"
+            ],
+            "fullName": "resolveCountryAlpha2 — accent and alias handling resolves real-world names ISO does not use",
+            "status": "passed",
+            "title": "resolves real-world names ISO does not use",
+            "duration": 0.23660200000000486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accent and alias handling"
+            ],
+            "fullName": "resolveCountryAlpha2 — accent and alias handling maps the UK's constituent countries to GB, which is what gl accepts",
+            "status": "passed",
+            "title": "maps the UK's constituent countries to GB, which is what gl accepts",
+            "duration": 0.13720699999998942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accent and alias handling"
+            ],
+            "fullName": "resolveCountryAlpha2 — accent and alias handling still refuses names that need a guess",
+            "status": "passed",
+            "title": "still refuses names that need a guess",
+            "duration": 0.0702009999999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accent and alias handling"
+            ],
+            "fullName": "resolveCountryAlpha2 — accent and alias handling finds no country named constructor",
+            "status": "failed",
+            "title": "finds no country named constructor",
+            "duration": 4.447234000000037,
+            "failureMessages": [
+              "AssertionError: expected [Function Object] to be null\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/iso-3166.test.ts:257:40\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accent and alias handling"
+            ],
+            "fullName": "resolveCountryAlpha2 — accent and alias handling finds no country named __proto__",
+            "status": "failed",
+            "title": "finds no country named __proto__",
+            "duration": 1.3207429999999931,
+            "failureMessages": [
+              "AssertionError: expected { …(12) } to be null\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/iso-3166.test.ts:257:40\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accent and alias handling"
+            ],
+            "fullName": "resolveCountryAlpha2 — accent and alias handling finds no country named toString",
+            "status": "passed",
+            "title": "finds no country named toString",
+            "duration": 0.81078100000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accent and alias handling"
+            ],
+            "fullName": "resolveCountryAlpha2 — accent and alias handling finds no country named hasOwnProperty",
+            "status": "passed",
+            "title": "finds no country named hasOwnProperty",
+            "duration": 0.2749949999999899,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accent and alias handling"
+            ],
+            "fullName": "resolveCountryAlpha2 — accent and alias handling finds no country named valueOf",
+            "status": "passed",
+            "title": "finds no country named valueOf",
+            "duration": 0.26011300000004667,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2 — accent and alias handling"
+            ],
+            "fullName": "resolveCountryAlpha2 — accent and alias handling lets a real ISO code win over any alias key",
+            "status": "passed",
+            "title": "lets a real ISO code win over any alias key",
+            "duration": 0.08961199999998826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798117546070,
+        "endTime": 1798117546101.26,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/iso-3166.test.ts"
+      }
+    ]
+  }
+}

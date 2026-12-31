@@ -1,0 +1,87 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "ef074e54944abff91e7f814fe206a7313c941563"
+  },
+  "at": "2026-12-23T22:41:42.704Z",
+  "inputs": {
+    "source": "solution-execute.ts, client packages, their charge-safety tests, solution-idempotency.integration.test.ts"
+  },
+  "summary": {
+    "numTotalTests": 376,
+    "numPassedTests": 376,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "note": "The same test files against the changed code. 'mutations' lists the tests that fail when one line is changed: in the three Python packages the function that takes out the key returns its input, and in the bundle route the lookup of an idempotency key leaves out the user. Each change was undone. The database test ran on a throwaway local PostgreSQL 16."
+  },
+  "topic": "client-charge-safety-2-error-texts-after",
+  "raw": {
+    "numTotalTests": 376,
+    "numPassedTests": 376,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "note": "The same test files against the changed code. 'mutations' lists the tests that fail when one line is changed: in the three Python packages the function that takes out the key returns its input, and in the bundle route the lookup of an idempotency key leaves out the user. Each change was undone. The database test ran on a throwaway local PostgreSQL 16.",
+    "suites": {
+      "packages/langchain-strale": {
+        "passed": 72,
+        "failed": 0,
+        "failing": []
+      },
+      "packages/crewai-strale": {
+        "passed": 43,
+        "failed": 0,
+        "failing": []
+      },
+      "packages/sdk-python": {
+        "passed": 64,
+        "failed": 0,
+        "failing": []
+      },
+      "packages/sdk-typescript": {
+        "passed": 46,
+        "failed": 0,
+        "failing": []
+      },
+      "packages/langchain": {
+        "passed": 58,
+        "failed": 0,
+        "failing": []
+      },
+      "packages/ai-sdk-strale": {
+        "passed": 24,
+        "failed": 0,
+        "failing": []
+      },
+      "packages/mcp-server": {
+        "passed": 54,
+        "failed": 0,
+        "failing": []
+      },
+      "apps/api, database: solution-idempotency": {
+        "passed": 15,
+        "failed": 0,
+        "failing": []
+      }
+    },
+    "mutations": {
+      "packages/langchain-strale": [
+        "an error that repeats the request headers is shown without the key [JSON]",
+        "an error that repeats the request headers is shown without the key [not JSON]"
+      ],
+      "packages/crewai-strale": [
+        "an error that repeats the request headers is shown without the key [JSON]",
+        "the key is taken out of text and of JSON"
+      ],
+      "packages/sdk-python": [
+        "a network error that quotes a header is not shown (2 cases)",
+        "an error page that repeats the headers is quoted without the key",
+        "an error that repeats the request headers is shown without the key [JSON]",
+        "the key is taken out of text and of JSON"
+      ],
+      "apps/api, database: solution-idempotency": [
+        "two customers with the same key each get and pay for their own run"
+      ]
+    }
+  }
+}

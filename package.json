@@ -11,6 +11,7 @@
     "mcp:build": "npm run build --workspace=packages/mcp-server",
     "mcp:dev": "npm run dev --workspace=packages/mcp-server",
     "test": "npm run test --workspace=apps/api",
+    "pretypecheck": "npm run build --workspace=packages/sdk-typescript && npm run build --workspace=packages/mcp-server",
     "typecheck": "npm run typecheck --workspace=apps/api && npm run typecheck:scripts --workspace=apps/api && npm run typecheck --workspace=packages/sdk-typescript && npm run typecheck --workspace=packages/langchain && npm run typecheck --workspace=packages/mcp-server && npm run typecheck --workspace=packages/ai-sdk-strale && npm run typecheck --workspace=packages/cli",
     "validate:coverage-matrix": "node apps/api/scripts/validate-coverage-matrix.mjs",
     "coverage-matrix:summary": "node apps/api/scripts/regenerate-coverage-matrix-summary.mjs",
@@ -75,7 +76,8 @@
     "handoff:baseline": "node scripts/handoff/handoff-check.mjs baseline",
     "hooks:install": "node scripts/handoff/install-hooks.mjs",
     "prepare": "node scripts/handoff/install-hooks.mjs || exit 0",
-    "gates:test": "node --test scripts/empty-inputs.test.mjs scripts/ci/boot-probe.test.mjs scripts/ci/boot-workflow.test.mjs scripts/ci/docs-only-scanner-gate.test.mjs scripts/provision-verify-role.test.mjs",
+    "preflight": "node scripts/ci/preflight.mjs",
+    "gates:test": "node --test scripts/ci/preflight.test.mjs scripts/empty-inputs.test.mjs scripts/ci/boot-probe.test.mjs scripts/ci/boot-workflow.test.mjs scripts/ci/queue-tested.test.mjs scripts/ci/docs-only-scanner-gate.test.mjs scripts/provision-verify-role.test.mjs",
     "verify-role:check": "node scripts/provision-verify-role.mjs --check",
     "anthropic:check": "node apps/api/scripts/check-anthropic-client.mjs",
     "anthropic:test": "node --test apps/api/scripts/check-anthropic-client.test.mjs"
