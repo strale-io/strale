@@ -1,0 +1,371 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2f7afb0e9101a5a119d3b3f0cc64cab2445ca021"
+  },
+  "at": "2026-12-31T05:09:20.828Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/tn-before-billing.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 24,
+    "numPassedTests": 15,
+    "numFailedTests": 9,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798692108415,
+    "success": false
+  },
+  "topic": "typed-number-stop-billing-before",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 24,
+    "numPassedTests": 15,
+    "numFailedTests": 9,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798692108415,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number wallet: null for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "status": "passed",
+            "title": "wallet: null for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "duration": 229.0975959999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number wallet: an empty text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "status": "passed",
+            "title": "wallet: an empty text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "duration": 92.35223200000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number wallet: a blank text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "status": "passed",
+            "title": "wallet: a blank text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "duration": 86.85568899999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number does not use up the hourly spend cap",
+            "status": "passed",
+            "title": "does not use up the hourly spend cap",
+            "duration": 190.12400499999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number a repeat of the key on solutions gives the same uncharged answer and asks no register",
+            "status": "passed",
+            "title": "a repeat of the key on solutions gives the same uncharged answer and asks no register",
+            "duration": 93.00926700000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number a repeat of the key on /v1/do gives the same uncharged answer and asks no register",
+            "status": "passed",
+            "title": "a repeat of the key on /v1/do gives the same uncharged answer and asks no register",
+            "duration": 104.1245600000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number the audit record says what ran, why the rest did not, and that it was refunded",
+            "status": "passed",
+            "title": "the audit record says what ran, why the rest did not, and that it was refunded",
+            "duration": 112.94066500000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number x402: settles nothing, returns the register's answer and why, and records the call without a payment",
+            "status": "passed",
+            "title": "x402: settles nothing, returns the register's answer and why, and records the call without a payment",
+            "duration": 86.39761700000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number x402: the unspent payment sent again gets the same uncharged answer, and a third time is refused unread",
+            "status": "passed",
+            "title": "x402: the unspent payment sent again gets the same uncharged answer, and a third time is refused unread",
+            "duration": 130.3142399999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number x402: the unspent payment pays once when the register gives the name by then",
+            "status": "passed",
+            "title": "x402: the unspent payment pays once when the register gives the name by then",
+            "duration": 138.48382200000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number both rails run every check and charge the price when the register gives the name",
+            "status": "passed",
+            "title": "both rails run every check and charge the price when the register gives the name",
+            "duration": 155.1527900000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number goes on, at its price, when the caller sent the name that the sanctions check then uses",
+            "status": "passed",
+            "title": "goes on, at its price, when the caller sent the name that the sanctions check then uses",
+            "duration": 115.87748100000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand wallet: null for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "status": "failed",
+            "title": "wallet: null for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "duration": 120.88958199999979,
+            "failureMessages": [
+              "AssertionError: expected [ 'irish-company-data', …(2) ] to deeply equal [ 'irish-company-data' ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/bundle-no-name.billing.integration.test.ts:140:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand wallet: an empty text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "status": "failed",
+            "title": "wallet: an empty text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "duration": 90.07672699999966,
+            "failureMessages": [
+              "AssertionError: expected [ 'irish-company-data', …(2) ] to deeply equal [ 'irish-company-data' ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/bundle-no-name.billing.integration.test.ts:140:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand wallet: a blank text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "status": "failed",
+            "title": "wallet: a blank text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "duration": 80.25214899999992,
+            "failureMessages": [
+              "AssertionError: expected [ 'irish-company-data', …(2) ] to deeply equal [ 'irish-company-data' ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/bundle-no-name.billing.integration.test.ts:140:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand does not use up the hourly spend cap",
+            "status": "failed",
+            "title": "does not use up the hourly spend cap",
+            "duration": 123.68435500000032,
+            "failureMessages": [
+              "AssertionError: {\"error_code\":\"spend_cap_exceeded\",\"message\":\"The account's hourly spend limit (€1.50) would be exceeded. Spent in the last hour: €1.50, requested: €1.50. You were not charged.\",\"details\":{\"fix\":\"Retry after 2026-12-31T05:41:56.521Z if nothing else is bought until then. The account owner can change this limit with PATCH /v1/account/spend-limit, sending 'max_spend_per_hour_cents' with the primary key.\",\"retryable\":false,\"spent_cents\":150,\"requested_cents\":150,\"limit_cents\":150,\"retry_after_seconds\":3600}}: expected 429 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/bundle-no-name.billing.integration.test.ts:160:42\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand a repeat of the key on solutions gives the same uncharged answer and asks no register",
+            "status": "failed",
+            "title": "a repeat of the key on solutions gives the same uncharged answer and asks no register",
+            "duration": 91.57267600000068,
+            "failureMessages": [
+              "AssertionError: expected { …(6) } to match object { status: 'completed', …(2) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/bundle-no-name.billing.integration.test.ts:174:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand a repeat of the key on /v1/do gives the same uncharged answer and asks no register",
+            "status": "failed",
+            "title": "a repeat of the key on /v1/do gives the same uncharged answer and asks no register",
+            "duration": 216.1293029999997,
+            "failureMessages": [
+              "AssertionError: expected { …(3) } to match object { status: 'completed', …(2) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/bundle-no-name.billing.integration.test.ts:174:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand the audit record says what ran, why the rest did not, and that it was refunded",
+            "status": "failed",
+            "title": "the audit record says what ran, why the rest did not, and that it was refunded",
+            "duration": 86.0382069999996,
+            "failureMessages": [
+              "AssertionError: expected { …(49) } to match object { …(4) }\n(66 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/bundle-no-name.billing.integration.test.ts:185:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand x402: settles nothing, returns the register's answer and why, and records the call without a payment",
+            "status": "failed",
+            "title": "x402: settles nothing, returns the register's answer and why, and records the call without a payment",
+            "duration": 101.39455300000009,
+            "failureMessages": [
+              "AssertionError: expected [ 'irish-company-data', …(2) ] to deeply equal [ 'irish-company-data' ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/bundle-no-name.billing.integration.test.ts:203:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand x402: the unspent payment sent again gets the same uncharged answer, and a third time is refused unread",
+            "status": "failed",
+            "title": "x402: the unspent payment sent again gets the same uncharged answer, and a third time is refused unread",
+            "duration": 129.35338200000115,
+            "failureMessages": [
+              "AssertionError: expected { status: 200, body: { …(3) } } to deeply equal { status: 200, body: { …(3) } }\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/bundle-no-name.billing.integration.test.ts:219:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand x402: the unspent payment pays once when the register gives the name by then",
+            "status": "passed",
+            "title": "x402: the unspent payment pays once when the register gives the name by then",
+            "duration": 129.41101899999921,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand both rails run every check and charge the price when the register gives the name",
+            "status": "passed",
+            "title": "both rails run every check and charge the price when the register gives the name",
+            "duration": 137.0902930000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand goes on, at its price, when the caller sent the name that the sanctions check then uses",
+            "status": "passed",
+            "title": "goes on, at its price, when the caller sent the name that the sanctions check then uses",
+            "duration": 119.35461299999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798692114582,
+        "endTime": 1798692117551.3545,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/bundle-no-name.billing.integration.test.ts"
+      }
+    ]
+  }
+}

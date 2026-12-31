@@ -1,0 +1,509 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2f7afb0e9101a5a119d3b3f0cc64cab2445ca021"
+  },
+  "at": "2026-12-31T05:09:21.064Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/j-rec.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 6,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 37,
+    "numPassedTests": 37,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798693685525,
+    "success": true
+  },
+  "topic": "typed-number-stop-record",
+  "raw": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 6,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 37,
+    "numPassedTests": 37,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798693685525,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a company check without a company record"
+            ],
+            "fullName": "a company check without a company record is charged on neither rail, whatever else the buyer sent, and runs no other check",
+            "status": "passed",
+            "title": "is charged on neither rail, whatever else the buyer sent, and runs no other check",
+            "duration": 5972.852892000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company check without a company record"
+            ],
+            "fullName": "a company check without a company record tells the buyer why, that nothing was charged, and that a register that is down may answer later",
+            "status": "passed",
+            "title": "tells the buyer why, that nothing was charged, and that a register that is down may answer later",
+            "duration": 38.59444799999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company check without a company record"
+            ],
+            "fullName": "a company check without a company record vendor-onboard refuses a Norwegian number before any call, with the real Swedish tool",
+            "status": "passed",
+            "title": "vendor-onboard refuses a Norwegian number before any call, with the real Swedish tool",
+            "duration": 57.29578600000059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company check without a company record"
+            ],
+            "fullName": "a company check without a company record vendor-onboard refuses a Polish ten-digit number before any call, with the real Swedish tool",
+            "status": "passed",
+            "title": "vendor-onboard refuses a Polish ten-digit number before any call, with the real Swedish tool",
+            "duration": 30.421682000000146,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company check without a company record"
+            ],
+            "fullName": "a company check without a company record vendor-onboard refuses a mistyped number before any call, with the real Swedish tool",
+            "status": "passed",
+            "title": "vendor-onboard refuses a mistyped number before any call, with the real Swedish tool",
+            "duration": 34.1899599999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a register that answers without a company record"
+            ],
+            "fullName": "a register that answers without a company record is charged on neither rail when the identifier is an empty text and the status says active",
+            "status": "passed",
+            "title": "is charged on neither rail when the identifier is an empty text and the status says active",
+            "duration": 1758.5875770000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a register that answers without a company record"
+            ],
+            "fullName": "a register that answers without a company record is charged on neither rail when the identifier is a blank text and the status says active",
+            "status": "passed",
+            "title": "is charged on neither rail when the identifier is a blank text and the status says active",
+            "duration": 1879.989853000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a register that answers without a company record"
+            ],
+            "fullName": "a register that answers without a company record is charged on neither rail when the real tool gets HTTP 200 with {}",
+            "status": "passed",
+            "title": "is charged on neither rail when the real tool gets HTTP 200 with {}",
+            "duration": 639.865687999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a register that answers without a company record"
+            ],
+            "fullName": "a register that answers without a company record is charged on neither rail when the real tool gets HTTP 200 with []",
+            "status": "passed",
+            "title": "is charged on neither rail when the real tool gets HTTP 200 with []",
+            "duration": 552.4439650000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a register that answers without a company record"
+            ],
+            "fullName": "a register that answers without a company record is charged on neither rail when the real tool gets HTTP 200 with a maintenance message",
+            "status": "passed",
+            "title": "is charged on neither rail when the real tool gets HTTP 200 with a maintenance message",
+            "duration": 575.8334170000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company check with a company record"
+            ],
+            "fullName": "a company check with a company record runs every check, costs its price and lists nothing when the record has what they need",
+            "status": "passed",
+            "title": "runs every check, costs its price and lists nothing when the record has what they need",
+            "duration": 3018.1735750000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company check with a company record"
+            ],
+            "fullName": "a company check with a company record stops at the register, charges nothing and hands over its answer in these 48 bundles, when it gives nothing for a name",
+            "status": "passed",
+            "title": "stops at the register, charges nothing and hands over its answer in these 48 bundles, when it gives nothing for a name",
+            "duration": 2220.6628710000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company check with a company record"
+            ],
+            "fullName": "a company check with a company record stops at the register, charges nothing and hands over its answer in these 48 bundles, when it gives a blank text for a name",
+            "status": "passed",
+            "title": "stops at the register, charges nothing and hands over its answer in these 48 bundles, when it gives a blank text for a name",
+            "duration": 2234.2544849999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company check with a company record"
+            ],
+            "fullName": "a company check with a company record goes on in those 48 bundles, at full price, when the buyer sent the name that the sanctions check then uses",
+            "status": "passed",
+            "title": "goes on in those 48 bundles, at full price, when the buyer sent the name that the sanctions check then uses",
+            "duration": 2137.14501,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company check with a company record"
+            ],
+            "fullName": "a company check with a company record stops, uncharged, in the 26 other bundles when the register gives no name and the buyer typed a number for one",
+            "status": "passed",
+            "title": "stops, uncharged, in the 26 other bundles when the register gives no name and the buyer typed a number for one",
+            "duration": 624.0895329999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company check with a company record"
+            ],
+            "fullName": "a company check with a company record goes on in them, at full price, when the buyer typed a name, also one with digits",
+            "status": "passed",
+            "title": "goes on in them, at full price, when the buyer typed a name, also one with digits",
+            "duration": 986.7743949999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company check with a company record"
+            ],
+            "fullName": "a company check with a company record goes on in them, at full price, when the buyer typed a number and the register gives the name",
+            "status": "passed",
+            "title": "goes on in them, at full price, when the buyer typed a number and the register gives the name",
+            "duration": 1039.7167089999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company check with a company record"
+            ],
+            "fullName": "a company check with a company record lists each check that had to do without the register's people or VAT number, on both rails, at the full price",
+            "status": "passed",
+            "title": "lists each check that had to do without the register's people or VAT number, on both rails, at the full price",
+            "duration": 2936.2360230000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company check with a company record"
+            ],
+            "fullName": "a company check with a company record says that the Spanish list of people was unavailable when the register's own answer says so",
+            "status": "passed",
+            "title": "says that the Spanish list of people was unavailable when the register's own answer says so",
+            "duration": 56.778612000001885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company check with a company record"
+            ],
+            "fullName": "a company check with a company record does not list a check for which the buyer left out an optional input",
+            "status": "passed",
+            "title": "does not list a check for which the buyer left out an optional input",
+            "duration": 972.5274589999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional runs on no number, costs its price, and says that no company record was looked up",
+            "status": "passed",
+            "title": "runs on no number, costs its price, and says that no company record was looked up",
+            "duration": 39.059588000003714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional runs on null for the number, costs its price, and says that no company record was looked up",
+            "status": "passed",
+            "title": "runs on null for the number, costs its price, and says that no company record was looked up",
+            "duration": 34.7962469999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional stops on a number, while the register is down, and costs nothing",
+            "status": "passed",
+            "title": "stops on a number, while the register is down, and costs nothing",
+            "duration": 36.65643800000544,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional stops on an empty text as the number, and costs nothing",
+            "status": "passed",
+            "title": "stops on an empty text as the number, and costs nothing",
+            "duration": 32.15561899999739,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional gives the UK register the number with the country the buyer sent",
+            "status": "passed",
+            "title": "gives the UK register the number with the country the buyer sent",
+            "duration": 41.862842000002274,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional looks up the owners by name when no number was sent",
+            "status": "passed",
+            "title": "looks up the owners by name when no number was sent",
+            "duration": 33.930262000001676,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional says that owners are covered for UK companies only, for another country with a number",
+            "status": "passed",
+            "title": "says that owners are covered for UK companies only, for another country with a number",
+            "duration": 40.424064999999246,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional says that owners are covered for UK companies only, for another country without one",
+            "status": "passed",
+            "title": "says that owners are covered for UK companies only, for another country without one",
+            "duration": 33.954797999998846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional asks for the owners of the company that the register step found, however the number was written",
+            "status": "passed",
+            "title": "asks for the owners of the company that the register step found, however the number was written",
+            "duration": 42.62625500000286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional refuses a number sent as org_number before any check, and names the field it reads",
+            "status": "passed",
+            "title": "refuses a number sent as org_number before any check, and names the field it reads",
+            "duration": 23.64332899999863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional refuses a number sent as registration_number before any check, and names the field it reads",
+            "status": "passed",
+            "title": "refuses a number sent as registration_number before any check, and names the field it reads",
+            "duration": 16.085549999996147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional refuses a number sent as companyNumber before any check, and names the field it reads",
+            "status": "passed",
+            "title": "refuses a number sent as companyNumber before any check, and names the field it reads",
+            "duration": 12.46053799999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional refuses a number sent as number before any check, and names the field it reads",
+            "status": "passed",
+            "title": "refuses a number sent as number before any check, and names the field it reads",
+            "duration": 11.914698000000499,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional refuses a misnamed number on the first x402 path too",
+            "status": "passed",
+            "title": "refuses a misnamed number on the first x402 path too",
+            "duration": 9.838517000003776,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional refuses a misnamed number on x402 with GET too",
+            "status": "passed",
+            "title": "refuses a misnamed number on x402 with GET too",
+            "duration": 12.046017999993637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enhanced-due-diligence, where the company number is optional"
+            ],
+            "fullName": "enhanced-due-diligence, where the company number is optional a required number that cannot be used is not a number left out",
+            "status": "passed",
+            "title": "a required number that cannot be used is not a number left out",
+            "duration": 29.74941399999807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "prospect-profile, where three of the four checks read the website"
+            ],
+            "fullName": "prospect-profile, where three of the four checks read the website gives the three website checks without an SEC record, at its price, and names the SEC check as failed",
+            "status": "passed",
+            "title": "gives the three website checks without an SEC record, at its price, and names the SEC check as failed",
+            "duration": 34.59693200000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798693693707,
+        "endTime": 1798693721965.597,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/company-bundle-record.pglite.test.ts"
+      }
+    ]
+  }
+}

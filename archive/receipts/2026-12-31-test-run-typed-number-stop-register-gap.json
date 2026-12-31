@@ -1,0 +1,542 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2f7afb0e9101a5a119d3b3f0cc64cab2445ca021"
+  },
+  "at": "2026-12-31T05:09:21.568Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/j-register-gap.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 39,
+    "numPassedTests": 39,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798693591283,
+    "success": true
+  },
+  "topic": "typed-number-stop-register-gap",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 39,
+    "numPassedTests": 39,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798693591283,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave no name",
+            "status": "passed",
+            "title": "names the register when it gave no name",
+            "duration": 1.9819610000000125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave a name of spaces",
+            "status": "passed",
+            "title": "names the register when it gave a name of spaces",
+            "duration": 0.2818929999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave no VAT number",
+            "status": "passed",
+            "title": "names the register when it gave no VAT number",
+            "duration": 0.15177900000000477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave an empty list of directors",
+            "status": "passed",
+            "title": "names the register when it gave an empty list of directors",
+            "duration": 0.21042899999997644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave no representatives",
+            "status": "passed",
+            "title": "names the register when it gave no representatives",
+            "duration": 0.22033899999999562,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave another value",
+            "status": "passed",
+            "title": "names the register when it gave another value",
+            "duration": 0.13459000000000287,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave no name, beside a country that the check still has",
+            "status": "passed",
+            "title": "names the register when it gave no name, beside a country that the check still has",
+            "duration": 0.13205800000000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave no name, in a bundle without a schema",
+            "status": "passed",
+            "title": "names the register when it gave no name, in a bundle without a schema",
+            "duration": 0.13415299999999775,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap says that the list of people was unavailable when the register's own answer says so",
+            "status": "passed",
+            "title": "says that the list of people was unavailable when the register's own answer says so",
+            "duration": 0.6096620000000144,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap points to the register step, wherever it stands",
+            "status": "passed",
+            "title": "points to the register step, wherever it stands",
+            "duration": 0.16817600000001676,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap is silent when the check has the value",
+            "status": "passed",
+            "title": "is silent when the check has the value",
+            "duration": 0.1520800000000122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap is silent when the buyer could have sent it",
+            "status": "passed",
+            "title": "is silent when the buyer could have sent it",
+            "duration": 0.10346900000001824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap is silent when the register did not answer, which is listed itself",
+            "status": "passed",
+            "title": "is silent when the register did not answer, which is listed itself",
+            "duration": 0.08310800000000995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap is silent when the earlier step is not a company register",
+            "status": "passed",
+            "title": "is silent when the earlier step is not a company register",
+            "duration": 0.05130499999998506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap is silent when the value was to come from the buyer",
+            "status": "passed",
+            "title": "is silent when the value was to come from the buyer",
+            "duration": 0.044054999999985966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap is silent when the step does not exist",
+            "status": "passed",
+            "title": "is silent when the step does not exist",
+            "duration": 0.07890599999998926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate"
+            ],
+            "fullName": "missingNameGate stops at the register when the name is null",
+            "status": "passed",
+            "title": "stops at the register when the name is null",
+            "duration": 0.26159699999999475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate"
+            ],
+            "fullName": "missingNameGate stops at the register when the name is an empty text",
+            "status": "passed",
+            "title": "stops at the register when the name is an empty text",
+            "duration": 0.08450700000000211,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate"
+            ],
+            "fullName": "missingNameGate stops at the register when the name is a blank text",
+            "status": "passed",
+            "title": "stops at the register when the name is a blank text",
+            "duration": 0.07654599999997913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate"
+            ],
+            "fullName": "missingNameGate stops at the register when the name is nothing",
+            "status": "passed",
+            "title": "stops at the register when the name is nothing",
+            "duration": 0.12072499999999309,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate"
+            ],
+            "fullName": "missingNameGate finds the register wherever it stands, and asks for the name that the sanctions check reads",
+            "status": "passed",
+            "title": "finds the register wherever it stands, and asks for the name that the sanctions check reads",
+            "duration": 0.16880699999998683,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate",
+              "with the caller's text as the name"
+            ],
+            "fullName": "missingNameGate with the caller's text as the name stops when what the check falls back on is a register number",
+            "status": "passed",
+            "title": "stops when what the check falls back on is a register number",
+            "duration": 0.1698780000000113,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate",
+              "with the caller's text as the name"
+            ],
+            "fullName": "missingNameGate with the caller's text as the name stops when the check takes the name from the caller, who sent a register number",
+            "status": "passed",
+            "title": "stops when the check takes the name from the caller, who sent a register number",
+            "duration": 0.10149599999999737,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate",
+              "with the caller's text as the name"
+            ],
+            "fullName": "missingNameGate with the caller's text as the name stops when the check takes the name from the caller, who sent none",
+            "status": "passed",
+            "title": "stops when the check takes the name from the caller, who sent none",
+            "duration": 0.11496499999998377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate",
+              "with the caller's text as the name"
+            ],
+            "fullName": "missingNameGate with the caller's text as the name goes on when it is a name with digits in it",
+            "status": "passed",
+            "title": "goes on when it is a name with digits in it",
+            "duration": 0.08941699999999742,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate",
+              "with the caller's text as the name"
+            ],
+            "fullName": "missingNameGate with the caller's text as the name goes on when it is a name, in a check that takes it from the caller",
+            "status": "passed",
+            "title": "goes on when it is a name, in a check that takes it from the caller",
+            "duration": 0.0684349999999938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate",
+              "with the caller's text as the name"
+            ],
+            "fullName": "missingNameGate with the caller's text as the name goes on when the register gives a name that is a number",
+            "status": "passed",
+            "title": "goes on when the register gives a name that is a number",
+            "duration": 2.052509999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate",
+              "with the caller's text as the name"
+            ],
+            "fullName": "missingNameGate with the caller's text as the name goes on when the register gives the name",
+            "status": "passed",
+            "title": "goes on when the register gives the name",
+            "duration": 0.1940620000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate",
+              "with the caller's text as the name"
+            ],
+            "fullName": "missingNameGate with the caller's text as the name goes on when the register did not run",
+            "status": "passed",
+            "title": "goes on when the register did not run",
+            "duration": 0.06968900000001099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate",
+              "with the caller's text as the name"
+            ],
+            "fullName": "missingNameGate with the caller's text as the name goes on when the tool has not said how it tells a number from a name",
+            "status": "passed",
+            "title": "goes on when the tool has not said how it tells a number from a name",
+            "duration": 0.0671169999999961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate"
+            ],
+            "fullName": "missingNameGate lets the run go on when the check has a name, from the register or from the caller",
+            "status": "passed",
+            "title": "lets the run go on when the check has a name, from the register or from the caller",
+            "duration": 0.07529099999999289,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate"
+            ],
+            "fullName": "missingNameGate lets the run go on when the register did not answer",
+            "status": "passed",
+            "title": "lets the run go on when the register did not answer",
+            "duration": 0.04571999999998866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate"
+            ],
+            "fullName": "missingNameGate lets the run go on when the register step has not settled",
+            "status": "passed",
+            "title": "lets the run go on when the register step has not settled",
+            "duration": 0.036025999999992564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate"
+            ],
+            "fullName": "missingNameGate lets the run go on when the sanctions check has already run",
+            "status": "passed",
+            "title": "lets the run go on when the sanctions check has already run",
+            "duration": 0.03734099999999785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate"
+            ],
+            "fullName": "missingNameGate lets the run go on when the sanctions check screens a person that the caller named",
+            "status": "passed",
+            "title": "lets the run go on when the sanctions check screens a person that the caller named",
+            "duration": 0.03532699999999522,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate"
+            ],
+            "fullName": "missingNameGate lets the run go on when the sanctions check takes it from another step",
+            "status": "passed",
+            "title": "lets the run go on when the sanctions check takes it from another step",
+            "duration": 0.03466499999998973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate"
+            ],
+            "fullName": "missingNameGate lets the run go on when the sanctions check screens another field",
+            "status": "passed",
+            "title": "lets the run go on when the sanctions check screens another field",
+            "duration": 0.10482200000001285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate"
+            ],
+            "fullName": "missingNameGate lets the run go on when only another check needs the name",
+            "status": "passed",
+            "title": "lets the run go on when only another check needs the name",
+            "duration": 0.04480399999999918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingNameGate"
+            ],
+            "fullName": "missingNameGate lets the run go on when the step is not a company register",
+            "status": "passed",
+            "title": "lets the run go on when the step is not a company register",
+            "duration": 0.03644299999999134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798693591559,
+        "endTime": 1798693591568.1047,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/register-gap.test.ts"
+      }
+    ]
+  }
+}

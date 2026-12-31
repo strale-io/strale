@@ -1,0 +1,293 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2f7afb0e9101a5a119d3b3f0cc64cab2445ca021"
+  },
+  "at": "2026-12-31T05:09:22.001Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/j-da.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 19,
+    "numPassedTests": 19,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798693681362,
+    "success": true
+  },
+  "topic": "typed-number-stop-distribution",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 19,
+    "numPassedTests": 19,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798693681362,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "real distribution entry routes"
+            ],
+            "fullName": "real distribution entry routes MCP initialize records the query src through the real transport",
+            "status": "passed",
+            "title": "MCP initialize records the query src through the real transport",
+            "duration": 47.68014799999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real distribution entry routes"
+            ],
+            "fullName": "real distribution entry routes MCP rejection records src from the real tool callback",
+            "status": "passed",
+            "title": "MCP rejection records src from the real tool callback",
+            "duration": 13.259188999999878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real distribution entry routes"
+            ],
+            "fullName": "real distribution entry routes MCP execution forwards query src into the actual REST request",
+            "status": "passed",
+            "title": "MCP execution forwards query src into the actual REST request",
+            "duration": 6.201114999999845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real distribution entry routes"
+            ],
+            "fullName": "real distribution entry routes /v1/do passes query src to the real handler's metadata consumer",
+            "status": "passed",
+            "title": "/v1/do passes query src to the real handler's metadata consumer",
+            "duration": 3.733302999999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real distribution entry routes"
+            ],
+            "fullName": "real distribution entry routes x402 catalog records query src",
+            "status": "passed",
+            "title": "x402 catalog records query src",
+            "duration": 3.447317000000112,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real distribution entry routes"
+            ],
+            "fullName": "real distribution entry routes x402 execution records src on the transaction (failure=false), excluding tracking inputs",
+            "status": "passed",
+            "title": "x402 execution records src on the transaction (failure=false), excluding tracking inputs",
+            "duration": 48.11011300000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real distribution entry routes"
+            ],
+            "fullName": "real distribution entry routes x402 execution records src on the transaction (failure=true), excluding tracking inputs",
+            "status": "passed",
+            "title": "x402 execution records src on the transaction (failure=true), excluding tracking inputs",
+            "duration": 490.7465750000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real distribution entry routes"
+            ],
+            "fullName": "real distribution entry routes x402 solution records src on the transaction (gated=false)",
+            "status": "passed",
+            "title": "x402 solution records src on the transaction (gated=false)",
+            "duration": 2.72778500000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real distribution entry routes"
+            ],
+            "fullName": "real distribution entry routes x402 solution records src on the transaction (gated=true)",
+            "status": "passed",
+            "title": "x402 solution records src on the transaction (gated=true)",
+            "duration": 3.0005620000001727,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real distribution entry routes"
+            ],
+            "fullName": "real distribution entry routes GET input extraction drops tracking fields with schema null",
+            "status": "passed",
+            "title": "GET input extraction drops tracking fields with schema null",
+            "duration": 0.9324000000001433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real distribution entry routes"
+            ],
+            "fullName": "real distribution entry routes GET input extraction drops tracking fields with schema {\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}}}",
+            "status": "passed",
+            "title": "GET input extraction drops tracking fields with schema {\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}}}",
+            "duration": 0.4917000000000371,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MCP distribution contracts"
+            ],
+            "fullName": "MCP distribution contracts preserves source on an x402 handoff",
+            "status": "passed",
+            "title": "preserves source on an x402 handoff",
+            "duration": 0.33043199999974604,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MCP distribution contracts"
+            ],
+            "fullName": "MCP distribution contracts all tools have titles and honest wallet-aware annotations (web3Assurance undefined)",
+            "status": "passed",
+            "title": "all tools have titles and honest wallet-aware annotations (web3Assurance undefined)",
+            "duration": 1.7430229999999938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MCP distribution contracts"
+            ],
+            "fullName": "MCP distribution contracts all tools have titles and honest wallet-aware annotations (web3Assurance true)",
+            "status": "passed",
+            "title": "all tools have titles and honest wallet-aware annotations (web3Assurance true)",
+            "duration": 1.4349440000000868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MCP distribution contracts"
+            ],
+            "fullName": "MCP distribution contracts recognises https://claude.com/connectors/strale",
+            "status": "passed",
+            "title": "recognises https://claude.com/connectors/strale",
+            "duration": 0.4218839999998636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MCP distribution contracts"
+            ],
+            "fullName": "MCP distribution contracts recognises https://context7.com/strale",
+            "status": "passed",
+            "title": "recognises https://context7.com/strale",
+            "duration": 0.24236599999994723,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MCP distribution contracts"
+            ],
+            "fullName": "MCP distribution contracts recognises https://registry.modelcontextprotocol.io",
+            "status": "passed",
+            "title": "recognises https://registry.modelcontextprotocol.io",
+            "duration": 0.17417400000022099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MCP distribution contracts"
+            ],
+            "fullName": "MCP distribution contracts recognises https://402index.com",
+            "status": "passed",
+            "title": "recognises https://402index.com",
+            "duration": 0.15039299999989453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MCP distribution contracts"
+            ],
+            "fullName": "MCP distribution contracts recognises https://pipedream.com",
+            "status": "passed",
+            "title": "recognises https://pipedream.com",
+            "duration": 0.1336260000002767,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798693684067,
+        "endTime": 1798693684692.2424,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/distribution-attribution.test.ts"
+      }
+    ]
+  }
+}
