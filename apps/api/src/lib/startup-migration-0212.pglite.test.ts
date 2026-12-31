@@ -1,5 +1,5 @@
 /**
- * Block 0211 against the real schema (drizzle-kit DDL from src/db/schema.ts, in
+ * Block 0212 against the real schema (drizzle-kit DDL from src/db/schema.ts, in
  * PGlite): us-drug-label-lookup and fda-safety-search are each listed once, on
  * their own, after their first green week. The conditions are block 0191's, and
  * so are these cases; new are the personal-data label, the seven days since
@@ -13,7 +13,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import yaml from "js-yaml";
 import "../capabilities/us-drug-label-lookup.js";
 import "../capabilities/fda-safety-search.js";
-import { LISTINGS_0211, runMigration0211_listUsOpenFdaTools as run } from "../startup-migrations/blocks/0211-list-us-openfda-tools.js";
+import { LISTINGS_0212, runMigration0212_listUsOpenFdaTools as run } from "../startup-migrations/blocks/0212-list-us-openfda-tools.js";
 import { PROMOTION_CONFIG_0191, REQUIRED_SUITES_0191 } from "../startup-migrations/blocks/0191-list-us-medical-device-check.js";
 import { runMigration0131_startupMigrationApplied } from "../startup-migrations/blocks/0131-startup-migration-applied.js";
 import { runDailyListing, startCapabilityPromotion } from "../jobs/capability-promotion.js";
@@ -129,7 +129,7 @@ async function onboard(db: PGlite, slug: string, days = 6) {
 
 const capRow = async (db: PGlite, slug: string) =>
   (await db.query(`SELECT visible, lifecycle_state, x402_enabled, price_cents FROM capabilities WHERE slug = $1`, [slug])).rows[0];
-const keyOf = (slug: string) => LISTINGS_0211.find((l) => l.slug === slug)!.ledgerKey;
+const keyOf = (slug: string) => LISTINGS_0212.find((l) => l.slug === slug)!.ledgerKey;
 const ledger = async (db: PGlite) => {
   const made = await db.query<{ t: string | null }>(`SELECT to_regclass('startup_migration_ledger')::text AS t`);
   if (!made.rows[0].t) return {};
@@ -147,13 +147,13 @@ const cap = (change: string): Step => (db, slug) => db.query(`UPDATE capabilitie
 const query = (text: string): Step => (db) => db.query(text);
 
 // A fresh database per test; a loaded machine needs more than the default five seconds.
-describe("block 0211: list the two openFDA tools", { timeout: 30_000 }, () => {
+describe("block 0212: list the two openFDA tools", { timeout: 30_000 }, () => {
   it("is registered as every_boot (a waiting return is not completion)", () => {
-    expect(BLOCKS.map((fn) => fn.name)).toContain("runMigration0211_listUsOpenFdaTools");
-    expect(BLOCK_RUN_POLICY.runMigration0211_listUsOpenFdaTools.policy).toBe("every_boot");
+    expect(BLOCKS.map((fn) => fn.name)).toContain("runMigration0212_listUsOpenFdaTools");
+    expect(BLOCK_RUN_POLICY.runMigration0212_listUsOpenFdaTools.policy).toBe("every_boot");
   });
 
-  it.each(LISTINGS_0211.map((l) => [l.slug, l] as const))("%s: lists at the manifest price, carries the label, and is out of the job's reach", (slug, listing) => {
+  it.each(LISTINGS_0212.map((l) => [l.slug, l] as const))("%s: lists at the manifest price, carries the label, and is out of the job's reach", (slug, listing) => {
     const m = manifestOf(slug);
     expect(m).toMatchObject({ price_cents: listing.priceCents, processes_personal_data: true, cost_class: "free_quota" });
     const fastestHours = minRetestIntervalHours("normal", "live", "A", m.cost_class);
@@ -185,7 +185,7 @@ describe("block 0211: list the two openFDA tools", { timeout: 30_000 }, () => {
       for (const e of ev) {
         expect(e).toMatchObject({
           event_type: "capability_promotion", tier: 1, action_taken: "promoted_with_x402", human_override: false,
-          details: { mode: "enforce", source: "startup-migration 0211", dec: "DEC-20260812-A", reason: expect.stringMatching(/green week met/) },
+          details: { mode: "enforce", source: "startup-migration 0212", dec: "DEC-20260812-A", reason: expect.stringMatching(/green week met/) },
         });
       }
       for (const p of params.flat()) {

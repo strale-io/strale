@@ -7,7 +7,7 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
 import { PROMOTION_CONFIG_0191, REQUIRED_SUITES_0191 } from "./0191-list-us-medical-device-check.js";
 
 /**
- * Block 0211: list us-drug-label-lookup and fda-safety-search, each on its own
+ * Block 0212: list us-drug-label-lookup and fda-safety-search, each on its own
  * and once, after its first green week (2026-12-31).
  *
  * The same check as block 0191, for the same reason: both tools are free_quota,
@@ -25,6 +25,10 @@ import { PROMOTION_CONFIG_0191, REQUIRED_SUITES_0191 } from "./0191-list-us-medi
  * promotion job (runDailyListing in jobs/capability-promotion.ts), so that the
  * listing does not wait for a deploy.
  *
+ * How soon: four suites run every 25 hours (a floor of 24, looked at once an
+ * hour, on the suite's own minute) and edge_case every 73. That is 22 results
+ * on five days at the fifth daily run, and never more than 31 in a week.
+ *
  * Authority: the founder approved both launches, their prices and the label on
  * 2026-12-30 ("Launch the five tools"). Promotion itself is delegated
  * (DEC-20260815-A).
@@ -35,7 +39,7 @@ import { PROMOTION_CONFIG_0191, REQUIRED_SUITES_0191 } from "./0191-list-us-medi
  * holds the other back. One row a tool at most; no bulk operation
  * (DEC-20260504-B). Only strings are bound (DEC-20260504-A).
  */
-const BLOCK = "0211_listUsOpenFdaTools";
+const BLOCK = "0212_listUsOpenFdaTools";
 
 interface Listing {
   slug: string;
@@ -47,14 +51,14 @@ interface Listing {
   shippedWith?: string;
 }
 
-export const LISTINGS_0211: readonly Listing[] = [
-  { slug: "us-drug-label-lookup", priceCents: 4, ledgerKey: "0211_listUsDrugLabelLookup" },
-  { slug: "fda-safety-search", priceCents: 5, ledgerKey: "0211_listFdaSafetySearch", shippedWith: "runMigration0209_fdaSafetySearchPersonalData" },
+export const LISTINGS_0212: readonly Listing[] = [
+  { slug: "us-drug-label-lookup", priceCents: 4, ledgerKey: "0212_listUsDrugLabelLookup" },
+  { slug: "fda-safety-search", priceCents: 5, ledgerKey: "0212_listFdaSafetySearch", shippedWith: "runMigration0209_fdaSafetySearchPersonalData" },
 ];
 
 const rowsOf = <T>(res: unknown): T[] => (Array.isArray(res) ? (res as T[]) : []);
 
-export async function runMigration0211_listUsOpenFdaTools(
+export async function runMigration0212_listUsOpenFdaTools(
   tx: MigrationExecutor,
   /** Overridden only by tests. */
   register: Parameters<typeof sourceTermsFor>[2] = VENDOR_TERMS_RECORDS,
@@ -68,7 +72,7 @@ export async function runMigration0211_listUsOpenFdaTools(
     )`);
   const outcomes: string[] = [];
   let rows = 0;
-  for (const listing of LISTINGS_0211) {
+  for (const listing of LISTINGS_0212) {
     const result = await listOnce(tx, listing, register);
     outcomes.push(`${listing.slug}: ${result.outcome}`);
     rows += result.rows;
@@ -175,7 +179,7 @@ async function listOnce(
                mode: "enforce",
                reason: `${greenWeek}. Listed by this block because free_quota pacing keeps the tool below the promotion job's ${DEFAULT_PROMOTION_CONFIG.minTests}-result floor`,
                dec: "DEC-20260812-A",
-               source: "startup-migration 0211",
+               source: "startup-migration 0212",
              })}::jsonb,
              false
         FROM listed

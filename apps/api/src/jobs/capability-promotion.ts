@@ -529,7 +529,7 @@ class PromotionRaced extends Error {
 }
 
 /**
- * Lists the two openFDA tools that the tick above cannot reach (block 0211 says
+ * Lists the two openFDA tools that the tick above cannot reach (block 0212 says
  * why) on the day their green week is done, not at the first deploy after it.
  * The block asks the same questions as at boot and records each tool, so
  * running it here and at boot is safe. A failure is logged and never stops the
@@ -538,8 +538,8 @@ class PromotionRaced extends Error {
 export async function runDailyListing(): Promise<void> {
   try {
     // Imported here because the block imports this file's evidence query.
-    const { runMigration0211_listUsOpenFdaTools } = await import("../startup-migrations/blocks/0211-list-us-openfda-tools.js");
-    const { outcome, rows_affected } = await getDb().transaction((tx) => runMigration0211_listUsOpenFdaTools(tx));
+    const { runMigration0212_listUsOpenFdaTools } = await import("../startup-migrations/blocks/0212-list-us-openfda-tools.js");
+    const { outcome, rows_affected } = await getDb().transaction((tx) => runMigration0212_listUsOpenFdaTools(tx));
     logWarn("capability-promotion-openfda-listing", outcome, { rows_affected });
   } catch (err) {
     logError("capability-promotion-openfda-listing-failed", err);

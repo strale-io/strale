@@ -93,8 +93,8 @@ const REVIEWED_NOT_DECIDING = new Set([
   // hidden row onboarding leaves, and to see that the row was moved another way
   // and must be left alone. No request path calls it.
   "startup-migrations/blocks/0191-list-us-medical-device-check.ts",
-  // 0211 WRITES the same transition, once each, for the two other openFDA tools.
-  "startup-migrations/blocks/0211-list-us-openfda-tools.ts",
+  // 0212 WRITES the same transition, once each, for the two other openFDA tools.
+  "startup-migrations/blocks/0212-list-us-openfda-tools.ts",
   // Writes and reverses vendor-owned suspensions. It never gates a request;
   // the shared serving predicates observe the resulting capability state.
   "lib/vendor-control-tower.ts",
