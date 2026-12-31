@@ -2,6 +2,13 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+# Status 31 December 10:40
+
+- **#1314 (1 January price) is ready again:** head b1e8130df8dab0be947a002ccfbf01e276b871d7 with main 0d533574 merged in, GO after a fresh read of the merge, receipt complete. If another startup block reaches main before midnight, the ledger conflicts again: take main in once more and have the difference read (reminder at 20:35). After the merge, read all seven bundle sums (no 166, uk 163, de 176, fr 166, at, es and gr 161), not only the price.
+- **#1488:** round 2 ended with two medium findings and no high ones; the builder fixes them, no third round. Record the outcome when the fixes are in and green.
+- **In review:** #1489 (published example answers closed by default, 3ce48b74) and #1490 (a buyer's text the database can't store, 5ae5a481, money path). **Being built:** stored examples in the public tool list, on top of #1489.
+- **Bundle texts:** the list of old and new texts is corrected and ready to show Petter in its turn.
+
 # Status 31 December 10:20
 
 - **The question about the daily AI limit is still open** (see 08:35 below); the limit has not been changed.
@@ -118,7 +125,7 @@ Already live since 28 December: Terms section 11, the notice on the pricing page
 1. Check the lease. Check that nothing from Petter since 28 December says otherwise.
 2. **Free calls.** Confirm that production `/health` has a commit that contains #1333. With an account key, call one free tool (free tools only, no paid call) and read `GET /v1/wallet/balance`: the limit must show 300 for the month, counting from zero on 1 January.
 3. **`officer-pep-screen`.** Merge strale-io/strale#1314 (branch `claude/officer-pep-price-clean`), not before 01:00 on 1 January.
-   - Head must be `99ba0057c01f423bf16fc9fd91e32f8861035204`: reviewed GO at that commit, rounds 2, CI 14 of 14. On 30 December it was open, a draft on purpose, and merged cleanly.
+   - Head must be `b1e8130df8dab0be947a002ccfbf01e276b871d7` (31 December, main merged in), or a later head whose merge of main has been read: see the GO line in the PR. It is a draft on purpose.
    - A new head, red CI or a conflict: stop, fix, and get a fresh review before merging.
    - Mark it ready: `gh api -X POST repos/strale-io/strale/pulls/1314/ccr/ready_for_review`. Then queue it: `gh api -X PUT repos/strale-io/strale/pulls/1314/ccr/auto_merge -f merge_method=squash`.
    - If a permission check refuses the merge, stop and ask Petter. Don't work around it.
