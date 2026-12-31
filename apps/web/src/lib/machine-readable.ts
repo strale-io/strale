@@ -58,6 +58,8 @@ ${L1.perCall} ${L1.x402}
 
 This file is a short pointer. The authoritative, current list of tools, prices and counts is served by the API, so read it there.
 
+You can read the pages of this site as Markdown: add .md to the address, as in ${s}/pricing.md. The homepage is ${s}/index.md.
+
 ## Read
 
 - [Dynamic llms.txt](${api("llms")}): the API's own, generated from the live catalogue

@@ -1,0 +1,8 @@
+Intent: a web page with one very long character number must not end a customer's call.
+
+parse5 throws "Invalid code point NaN" on a character reference of about 256 hexadecimal or 309 decimal digits, zeros in front included. Every reader of web pages here goes through parse5, so one such reference in a page ended the call with an error. Nobody was charged for it.
+
+- `capabilities/lib/character-reference.ts` writes these numbers short, with the same meaning. It is called where HTML goes into parse5: `lib/html-tags.ts`, `lib/page-links.ts`, `lib/html-parse-bound.ts` and `lib/company-enrich/structured-metadata.ts`.
+- Reached from: accessibility-audit, broken-link-check, company-enrich, company-tech-stack, domain-contact-extract, link-extract, og-image-check, seo-audit and url-to-markdown.
+- `long-character-references.test.ts` runs each of the four readers on such a page. All four fail without the change.
+- The same file is in the search-and-read pull request, with the same content, so the two merge in any order.
