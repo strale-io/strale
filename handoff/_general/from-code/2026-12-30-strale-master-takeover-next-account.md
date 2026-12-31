@@ -2,15 +2,19 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
-# Status 31 December 03:55
+# Status 31 December 04:20
 
-- **Done:** #1351 merged, deployed and checked live: the shipping cost tool is gone from the API, the x402 list, the website and the sitemap. Petter was told.
-- **#1474** (guessed addresses): GO round 1 at f297a5de; small fixes pushed as 53c6eeac; second review running. On GO and green checks: merge, check a few addresses live, tell Petter.
-- **#1475** (text pages): built, first review running. Same steps. Asking for Markdown at the normal address is not on; it would need two rewrite rules in the Cloudflare dashboard (written out, untested, in that branch's `apps/web/README.md`).
-- **#1473** (homepage questions): built, green. Two sentences are not fully true and Petter must see corrections first: Sweden's lookup is down, so 23 countries work, not 24; and the highest-price limit is only required with an API key. Merge only after the 1 January check.
-- **#1350** (US drug label): GO at 1dbac481 with small fixes, sent to the builder. Then a short second review, merge, onboard.
-- **#1369** (Hong Kong): one red test and a conflict with main, sent to the builder.
-- **Open question to Petter:** may the note "Offshore countries come from two lists" go on the AML Risk Score page? Next after that: the two homepage sentences.
+- **Live and told to Petter:** the shipping cost tool is off sale (#1351); guessed addresses lead to the right page (#1474, checked 24 addresses and the API hints).
+- **#1350 (US drug label):** merged, onboarded hidden at 04:11 with "verification passed". First test day is 31 December UTC, so it can be listed from 4 January at the earliest. It needs a listing block of its own (builder of #1338 works on that). Petter has not been given a date yet.
+- **#1476** (sign-up): GO round 1 at 76dbd8c8; two sentences are being corrected. Then check the difference, merge, check live without a real sign-up, tell Petter.
+- **#1475** (text pages): GO with small notes at 98335958; fixes under way, then a short second review.
+- **#1477** (personal-data labels): GO round 1 at 906c0eea; the walk-through receipt is being added. Then merge, rebuild the website, check, tell Petter.
+- **#1316** (UK tenders): GO round 1 at c76e3075; the advice "raise limit for more" at the maximum is being fixed. Then a short check, merge, onboard.
+- **#1334** (search and read): NO-GO round 1, one page could make a whole call fail; being fixed, then round 2.
+- **#1369** with `claude/hong-kong-launch`, **#1338**, **#1368/#1370**: with their builders.
+- **#1473** (homepage questions): two sentences are not fully true and Petter must see corrections first: Sweden's lookup is down, so 23 countries work, not 24; and the highest-price limit is only required with an API key. Merge only after the 1 January check.
+- **Before every merge:** `node .claude/skills/verify/scripts/flows.mjs check --pr <n>` must exit 0, as a step of its own. Receipt lines must not stand in a code fence.
+- **Questions to Petter, one per message, in this order:** (1) asked, no answer yet: may the note "Offshore countries come from two lists" go on the AML Risk Score page? (2) the two homepage sentences. (3) the Security page says that personal data comes back only where a court or registry publishes it; news headlines, package authors and WHOIS answers can hold it too, so the sentence needs a correction from him.
 
 # Status 31 December 03:15: what is being built now
 
