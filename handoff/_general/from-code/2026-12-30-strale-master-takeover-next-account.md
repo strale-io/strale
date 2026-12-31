@@ -2,6 +2,15 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+# Status 31 December 13:10
+
+- **The question about the daily AI limit is still open** (see 08:35 below). No answer from Petter since 04:54. It goes first; then the politically-exposed-person wording in `aml-risk-score`, then the questions already listed.
+- **Waiting only for the merge call** (GO, green, receipt 0): #1489 (examples closed by default, errors without our settings, 05e6aa3d), #1487 (translate, 6f9ea174), #1490 (records of paid calls, money path, abd0c89c), #1486 (before 4 January 14:41), #1484, #1477, #1481, #1482. After those: #1483 after #1481, #1488 (18cf1c48) after #1484, #1491 (423f7d24) after #1489. #1490 conflicts with #1489 in `solution-executor.ts`; whichever is second takes in main and gets a short read of the difference.
+- **#1477 before midnight makes #1314 conflict again** in the migration ledger. Prefer it after the 1 January start.
+- **#1493** (examples for five compliance tools, block 0215, ff9a56b6): GO, green. Merges only after Petter's yes to the five texts, and after #1491.
+- **#1494** (UK Filing History returned broken links, dabc6132): green, in review. After the deploy call the tool once for a large listed company and open one link.
+- **Found:** `company-news` promises sentiment estimates, but its source call does not seem to return any. Confirm with one live search, then ask Petter about the text.
+
 # Status 31 December 10:40
 
 - **#1314 (1 January price) is ready again:** head b1e8130df8dab0be947a002ccfbf01e276b871d7 with main 0d533574 merged in, GO after a fresh read of the merge, receipt complete. If another startup block reaches main before midnight, the ledger conflicts again: take main in once more and have the difference read (reminder at 20:35). After the merge, read all seven bundle sums (no 166, uk 163, de 176, fr 166, at, es and gr 161), not only the price.
