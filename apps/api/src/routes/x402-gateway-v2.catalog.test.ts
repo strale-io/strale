@@ -506,6 +506,18 @@ describe("D2 offline CDP/Bazaar discovery gate", () => {
     expect((body.extensions.bazaar as any).schema.properties.output.properties.example).toEqual({ type: "object", properties: { description: { type: "string" }, price: { type: "number" } } });
     expect(body.accepts[0].outputSchema).toMatchObject({ output: { description: { type: "string" }, price: { type: "number" } } });
   });
+  it.each([1, 2] as const)("clears the repeated field list first and leaves the one in accepts whole, version %i", version => {
+    const manifest = discoveryManifests.find(item => item.slug === "fda-safety-search")!;
+    const states = new Set<string>();
+    for (let padding = 0; padding < 3000; padding += 16) {
+      const schema = { ...manifest.input_schema, description: "z".repeat(padding) };
+      const { body } = build402(manifest.name, manifest.description, .054, `https://api.strale.io/x402/${version === 2 ? "v2/" : ""}${manifest.slug}`, schema, "POST", manifest.output_schema, version, { kind: "capability", slug: manifest.slug });
+      const shown = (requirement: any) => Object.keys(requirement.outputSchema ?? {}).length > 0;
+      states.add(`accepts ${shown(body.accepts[0])}, repeated ${shown(body.paymentRequirements[0])}`);
+    }
+    expect(states).toContain("accepts true, repeated false");
+    expect(states).not.toContain("accepts false, repeated true");
+  }, 60_000);
   it("drops output before input as the header approaches its budget", () => {
     const manifest = discoveryManifests.find(item => {
       const metadata = metadataFromManifest(item);

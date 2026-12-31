@@ -327,6 +327,11 @@ function strings(v: unknown): string[] {
   return (Array.isArray(v) ? v : [v]).map(str).filter((s): s is string => s !== null);
 }
 
+/** Nothing there: no value, a blank text, or a list of only those. Content in a form we do not know is still content. */
+function isEmpty(v: unknown): boolean {
+  return v === undefined || v === null || (typeof v === "string" ? v.trim() === "" : Array.isArray(v) && v.every((item) => item === null || (typeof item === "string" && item.trim() === "")));
+}
+
 /** Cuts at a space where there is one near the end, and never inside a character. */
 function shorten(text: string, max: number): string {
   if (text.length <= max) return text;
@@ -550,8 +555,11 @@ export function mapLabel(r: Row, q: LabelQuery, max: number) {
   };
   const used = new Set([...Object.values(sections).flatMap((s) => s?.from ?? []), ...WARNING_SECTIONS]);
   // openFDA repeats a section's tables under "<section>_table". Without the section itself, the table is all there is.
-  const tableOnly = Object.keys(r).filter((k) => k.endsWith("_table") && strings(r[k]).length > 0 && strings(r[k.slice(0, -"_table".length)]).length === 0);
-  const others = Object.keys(r).filter((k) => !NOT_SECTIONS.has(k) && !used.has(k) && (!k.endsWith("_table") || tableOnly.includes(k)));
+  const tableOnly = Object.keys(r).filter((k) => {
+    const its = r[k.slice(0, -"_table".length)];
+    return k.endsWith("_table") && strings(its).length === 0 && !(isEmpty(r[k]) && isEmpty(its));
+  });
+  const others = Object.keys(r).filter((k) => !NOT_SECTIONS.has(k) && !used.has(k) && !isEmpty(r[k]) && (!k.endsWith("_table") || tableOnly.includes(k)));
 
   const notes: string[] = [];
   if (tableOnly.includes("boxed_warning_table")) {

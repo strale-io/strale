@@ -700,6 +700,30 @@ describe("label sections", () => {
     }
   });
 
+  it("a boxed warning table in a form we do not know keeps its note", () => {
+    for (const table of [[{ html: "x" }], { html: "x" }, [["x"]], [7], [null, { html: "x" }]]) {
+      const label = mapLabel({ openfda: { brand_name: ["EXAMPLE"] }, boxed_warning_table: table, warnings: ["Do not swallow"] }, q, 200);
+      expect(label.other_sections).toEqual(["boxed_warning_table"]);
+      expect(label.notes.join(" ")).toContain("This label has a boxed warning");
+    }
+  });
+
+  it("an empty section is not listed as a section", () => {
+    for (const empty of [[], [""], " ", null]) {
+      for (const rest of [{}, { boxed_warning_table: [] }]) {
+        const label = mapLabel({ openfda: { brand_name: ["EXAMPLE"] }, boxed_warning: empty, ...rest, description: empty, warnings: ["Do not swallow"] }, q, 200);
+        expect(label.boxed_warning).toBeNull();
+        expect(label.other_sections).toEqual([]);
+        expect(label.notes.join(" ")).not.toContain("boxed warning");
+      }
+    }
+    // Content we cannot read as text is still named.
+    expect(mapLabel({ boxed_warning: [{ html: "x" }] }, q, 200).other_sections).toEqual(["boxed_warning"]);
+    const beside = mapLabel({ boxed_warning: [{ html: "x" }], boxed_warning_table: [] }, q, 200);
+    expect(beside.other_sections).toEqual(["boxed_warning"]);
+    expect(beside.notes.join(" ")).toContain("This label has a boxed warning");
+  });
+
   it("a table is left out only where its section is there", () => {
     const both = mapLabel({ openfda: { brand_name: ["EXAMPLE"] }, boxed_warning: ["WARNING"], boxed_warning_table: ["<table/>"], description: ["White"], description_table: ["<table/>"] }, q, 200);
     expect(both.other_sections).toEqual(["description"]);

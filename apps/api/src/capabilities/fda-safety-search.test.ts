@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import yaml from "js-yaml";
 import { getDirectExecutor } from "./index.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
+import { inputsMatchSchema } from "../lib/input-validation.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { LEGAL_FORMS } from "./lib/openfda-phrase.js";
 import { formatFdaDate, buildSearch, matchedIn, readSearch } from "./fda-safety-search.js";
@@ -447,7 +448,9 @@ describe("fda-safety-search", () => {
     expect((await exec({ query: "aspirin", limit: 51 })).output.summary).toMatch(/^50 FDA drug enforcement reports match\. /);
 
     const manifest = yaml.load(readFileSync(new URL("../../../../manifests/fda-safety-search.yaml", import.meta.url), "utf8")) as { input_schema: { properties: { limit: unknown } } };
-    expect(manifest.input_schema.properties.limit).toMatchObject({ type: "integer", minimum: 1, maximum: 50, description: expect.stringContaining("A number above 50 returns 50.") });
+    expect(manifest.input_schema.properties.limit).toEqual({ type: "integer", description: expect.stringContaining("A number above 50 returns 50.") });
+    // The input check, once it refuses calls, must let through what the tool accepts.
+    expect(inputsMatchSchema(manifest.input_schema, { query: "aspirin", limit: 500 })).toBe(true);
   });
 
   it("[not-found] an empty answer never reads as proof that there was no recall", async () => {
