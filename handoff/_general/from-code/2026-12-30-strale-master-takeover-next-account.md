@@ -2,6 +2,16 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+# Status 31 December 18:15
+
+- **Still open:** the question about the daily AI limit (08:35 below). `translate` has had no paid traffic since about 10:10, so it is less urgent.
+- **#1494** (UK Filing History links, dabc6132): GO in round 1, green, receipt 0. It joins the list under 13:10 that waits only for the merge call. Petter has been told that nine fixes wait for an OK in the app.
+- **`swedish-company-data` is off the list.** The daily quality job hid it at 15:29, because Bolagsverket refuses our requests. The website was rebuilt at 16:19 and says 23 countries. When the register answers again: relist this tool by hand, and the four Swedish bundles (`2026-12-24-pause-swedish-bundles.md`). The tool list is 290 long.
+- **Homepage (#1473):** the approved sentence says 24 countries; it must follow the computed number. Hong Kong changes the number again on 4 January.
+- **Small fix for later:** `apps/api/src/lib/activation-emails.ts:171` names `swedish-company-data` by hand.
+- **`company-news`:** the live search could not be made from the cloud container; the connection is dropped every time. The stored example has no sentiment for any article. Ask Petter about the text on that basis and say what was not tested.
+- **#1314 (1 January price):** still merges cleanly at 18:11.
+
 # Status 31 December 13:10
 
 - **The question about the daily AI limit is still open** (see 08:35 below). No answer from Petter since 04:54. It goes first; then the politically-exposed-person wording in `aml-risk-score`, then the questions already listed.
