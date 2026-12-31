@@ -62,11 +62,15 @@ output_schema:
     address:
       type: string
     krs_number:
-      type: string
+      type:
+        - string
+        - "null"
     legal_form:
       type: string
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     registration_date:
       type: string
     nip:

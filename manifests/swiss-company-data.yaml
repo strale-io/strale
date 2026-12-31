@@ -42,9 +42,13 @@ output_schema:
     data_attribution: "Data from Zefix, Federal Office of Justice, Switzerland"
   properties:
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     uid:
-      type: string
+      type:
+        - string
+        - "null"
     ehraid:
       type: integer
     ch_id:

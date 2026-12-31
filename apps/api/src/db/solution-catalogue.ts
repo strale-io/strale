@@ -3153,7 +3153,7 @@ export const SOLUTIONS: SolutionDef[] = [
     description:
       "Check a public GitHub repository: activity and maintenance analysis, known vulnerabilities in the dependencies its root package.json or requirements.txt declares, license compatibility with your use, and a scan of its README for leaked secrets.",
     longDescription:
-      "Four checks on a public GitHub repository: (1) Repository analysis: stars, forks, open issues, recent commits, contributors and documentation, with an AI-written maintenance assessment. (2) Dependency audit: known vulnerabilities (OSV.dev) and outdated packages among the first 50 dependencies declared in the root package.json, or in the root requirements.txt when there is no package.json or it declares none; skipped when neither declares any. (3) License check: whether the license GitHub reports for the repository fits your use case. (4) Secret scan of the README text only; the rest of the code is not scanned.",
+      "Four checks on a public GitHub repository: (1) Repository analysis: stars, forks, open issues, recent commits, contributors and documentation, with an AI-written maintenance assessment. (2) Dependency audit: known vulnerabilities (OSV.dev) and outdated packages among the first 50 dependencies declared in the root package.json, or in the root requirements.txt when there is no package.json or it declares none; skipped when neither declares any, or when that file is larger than 256 KB. (3) License check: whether the license GitHub reports for the repository fits your use case. (4) Secret scan of the README text only; the rest of the code is not scanned.",
     agentDescription:
       "repo health check, GitHub repository audit, dependency scan, is this repo maintained, known vulnerabilities in a repo's dependencies, open source risk assessment",
     category: "security",
@@ -3241,7 +3241,7 @@ export const SOLUTIONS: SolutionDef[] = [
         licenses: {
           type: "array",
           items: { type: "string" },
-          description: "Optional SPDX identifiers of the licenses to check (e.g. ['MIT', 'Apache-2.0'])",
+          description: "Optional list of the licenses to check, by their standard short names (e.g. ['MIT', 'Apache-2.0'])",
         },
         use_case: {
           type: "string",

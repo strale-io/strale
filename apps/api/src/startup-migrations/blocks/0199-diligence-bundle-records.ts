@@ -21,7 +21,7 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  *
  * Once only (startup_migration_ledger key and run policy "once"): a value set
  * back on purpose stays. At most eleven values, so not a bulk operation
- * (DEC-20260504-B). Only strings and integers are bound (DEC-20260504-A).
+ * (DEC-20260504-B). Only strings and integers are bound; timestamps are now() (DEC-20260504-A).
  */
 export interface Change { slug: string; from: string; to: string }
 
@@ -124,21 +124,21 @@ export async function runMigration0199_diligenceBundleRecords(tx: MigrationExecu
   for (const { slug, from, to } of DESCRIPTIONS_0199) {
     await write(
       `${slug} description`,
-      sql`UPDATE solutions SET description = ${to} WHERE slug = ${slug} AND description = ${from} RETURNING slug`,
+      sql`UPDATE solutions SET description = ${to}, updated_at = now() WHERE slug = ${slug} AND description = ${from} RETURNING slug`,
       sql`SELECT slug FROM solutions WHERE slug = ${slug} AND description = ${to}`,
     );
   }
   for (const { slug, from, to } of LONG_DESCRIPTIONS_0199) {
     await write(
       `${slug} long description`,
-      sql`UPDATE solutions SET long_description = ${to} WHERE slug = ${slug} AND long_description = ${from} RETURNING slug`,
+      sql`UPDATE solutions SET long_description = ${to}, updated_at = now() WHERE slug = ${slug} AND long_description = ${from} RETURNING slug`,
       sql`SELECT slug FROM solutions WHERE slug = ${slug} AND long_description = ${to}`,
     );
   }
   for (const { slug, from, to } of AGENT_DESCRIPTIONS_0199) {
     await write(
       `${slug} agent description`,
-      sql`UPDATE solutions SET agent_description = ${to} WHERE slug = ${slug} AND agent_description = ${from} RETURNING slug`,
+      sql`UPDATE solutions SET agent_description = ${to}, updated_at = now() WHERE slug = ${slug} AND agent_description = ${from} RETURNING slug`,
       sql`SELECT slug FROM solutions WHERE slug = ${slug} AND agent_description = ${to}`,
     );
   }
@@ -147,7 +147,7 @@ export async function runMigration0199_diligenceBundleRecords(tx: MigrationExecu
   await write(
     `${number.slug} company_number text`,
     sql`UPDATE solutions
-           SET input_schema = jsonb_set(input_schema, '{properties,company_number,description}', to_jsonb(${number.to}::text))
+           SET input_schema = jsonb_set(input_schema, '{properties,company_number,description}', to_jsonb(${number.to}::text)), updated_at = now()
          WHERE slug = ${number.slug}
            AND input_schema #>> '{properties,company_number,description}' = ${number.from}
         RETURNING slug`,
@@ -179,7 +179,7 @@ export async function runMigration0199_diligenceBundleRecords(tx: MigrationExecu
     await write(
       `${slug} example`,
       sql`UPDATE solutions
-             SET example_input = jsonb_set(example_input, '{gemi_number}', to_jsonb(${to}::text))
+             SET example_input = jsonb_set(example_input, '{gemi_number}', to_jsonb(${to}::text)), updated_at = now()
            WHERE slug = ${slug} AND example_input ->> 'gemi_number' = ${from}
           RETURNING slug`,
       sql`SELECT slug FROM solutions WHERE slug = ${slug} AND example_input ->> 'gemi_number' = ${to}`,

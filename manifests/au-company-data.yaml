@@ -33,7 +33,9 @@ output_schema:
     retrieved_at: "2026-03-20T10:00:00.000Z"
   properties:
     abn:
-      type: string
+      type:
+        - string
+        - "null"
     acn:
       type: string
     state:
@@ -43,7 +45,9 @@ output_schema:
     postcode:
       type: string
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     entity_type:
       type: string
     gst_registered:

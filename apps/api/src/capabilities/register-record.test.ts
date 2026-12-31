@@ -6,6 +6,8 @@
  *
  * All fetches are stubbed; no network and no real keys.
  */
+import { readFileSync } from "node:fs";
+import { parse } from "yaml";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { autoRegisterCapabilities } from "./auto-register.js";
 import { getDirectExecutor, getExecutor } from "./index.js";
@@ -76,8 +78,8 @@ afterEach(() => {
 });
 
 /** Runs a tool against a register that gives this answer. The record as sold, or what the buyer reads instead. */
-async function lookUp(slug: string, answer: Body): Promise<{ output?: Record<string, unknown>; error?: string; asked: number }> {
-  const { input, before = {} } = TOOLS[slug];
+async function lookUp(slug: string, answer: Body, input = TOOLS[slug].input): Promise<{ output?: Record<string, unknown>; error?: string; asked: number }> {
+  const { before = {} } = TOOLS[slug];
   let asked = 0;
   vi.stubGlobal("fetch", vi.fn(async (request: unknown) => {
     const url = String(request);
@@ -115,21 +117,41 @@ describe.each(Object.entries(TOOLS))("%s", (slug, tool) => {
   });
 });
 
+/** The type that a tool's manifest gives for a field: buyers read there that it can be null. */
+function declaredType(slug: string, field: string): unknown {
+  const manifest = parse(readFileSync(new URL(`../../../../manifests/${slug}.yaml`, import.meta.url), "utf8"));
+  return manifest.output_schema.properties[field]?.type;
+}
+
 describe("a record with little more than its number", () => {
   it.each([
     ["au-company-data", "abn", "<response><businessEntity201408><ABN><identifierValue>11111111111</identifierValue></ABN></businessEntity201408></response>", "11111111111"],
+    ["belgian-company-data", "registration_number", { data: { cbe_number: "0111111111", denomination: null, denomination_with_legal_form: null } }, "0111.111.111"],
     ["canadian-company-data", "registration_number", [{ corporationId: "2000001" }], "2000001"],
+    ["croatian-company-data", "mbs", { mbs: 11111111 }, "11111111"],
+    ["cz-company-data", "ico", { ico: "11111111" }, "11111111"],
     ["danish-company-data", "cvr_number", { vat: 11111111 }, "11111111"],
+    ["dutch-company-data", "registration_number", { success: true, data: [{ companyNumber: "11111111" }] }, "11111111"],
+    ["estonian-company-data", "registry_code", { status: "OK", data: [{ reg_code: 11111111 }] }, "11111111"],
     ["finnish-company-data", "business_id", { companies: [{ businessId: { value: "1111111-1" } }] }, "1111111-1"],
+    ["french-company-data", "siren", { results: [{ siren: "111111111" }] }, "111111111"],
     ["greek-company-data", "org_number", { arGemi: "111111111111" }, "111111111111"],
+    ["irish-company-data", "cro_number", { success: true, result: { records: [{ company_num: 111111, company_name: null }] } }, "111111"],
+    ["italian-company-data", "registration_number", { success: true, data: [{ taxCode: "11111111111" }] }, "11111111111"],
+    ["latvian-company-data", "reg_number", { success: true, result: { records: [{ regcode: 11111111111 }] } }, "11111111111"],
     ["norwegian-company-data", "org_number", { organisasjonsnummer: "111111111" }, "111111111"],
     ["polish-company-data", "krs_number", { odpis: { naglowekP: { numerKRS: "0000000001" } } }, "0000000001"],
     ["portuguese-company-data", "registration_number", { success: true, data: [{ taxCode: "111111111" }] }, "111111111"],
+    ["slovak-company-data", "ico", { id: 1, identifiers: [{ value: "00151653" }] }, "00151653"],
+    ["slovenian-company-data", "reg_number", { success: true, result: { records: [{ "Matična številka": "5025796000" }] } }, "5025796000"],
+    ["swedish-company-data", "org_number", { organisationer: [{ organisationsidentitet: { identitetsbeteckning: "5567037485" } }] }, "556703-7485"],
+    ["swiss-company-data", "uid", { uid: "CHE111111111" }, "CHE111111111"],
     ["uk-company-data", "company_number", { company_number: "11111111" }, "11111111"],
     ["us-company-data", "cik", { cik: "0000000002" }, "0000000002"],
   ])("%s gives the register's own number and no invented name", async (slug, field, answer, sent) => {
     const { output } = await lookUp(slug, answer);
     expect(output).toMatchObject({ [field]: sent, company_name: null });
+    expect(declaredType(slug, "company_name")).toEqual(["string", "null"]);
   });
 });
 
@@ -144,16 +166,29 @@ describe("a record with a name and no number", () => {
     ["estonian-company-data", "registry_code", { status: "OK", data: [{ name: "Example" }] }],
     ["finnish-company-data", "business_id", { companies: [{ names: [{ type: "1", name: "Example" }] }] }],
     ["french-company-data", "siren", { results: [{ nom_complet: "Example" }] }],
+    ["greek-company-data", "org_number", { coNameEl: "Example" }],
+    ["irish-company-data", "cro_number", { success: true, result: { records: [{ company_name: "Example" }] } }],
     ["italian-company-data", "registration_number", { success: true, data: [{ companyName: "Example" }] }],
     ["norwegian-company-data", "org_number", { navn: "Example" }],
     ["polish-company-data", "krs_number", { odpis: { dane: { dzial1: { danePodmiotu: { nazwa: "Example" } } } } }],
     ["portuguese-company-data", "registration_number", { success: true, data: [{ companyName: "Example", taxCode: " " }] }],
+    ["slovenian-company-data", "reg_number", { success: true, result: { records: [{ "Popolno ime": "Example" }] } }],
+    ["swiss-company-data", "uid", { name: "Example" }],
     ["uk-company-data", "company_number", { company_name: "Example" }],
     ["us-company-data", "cik", { name: "Example" }],
   ])("%s is given, with null and not the number the buyer typed", async (slug, field, answer) => {
     const { output, error } = await lookUp(slug, answer);
     expect(error).toBeUndefined();
     expect(output).toMatchObject({ company_name: "Example", [field]: null });
+    expect(declaredType(slug, field)).toEqual(["string", "null"]);
+  });
+
+  it("is given in Singapore for a search by name; a UEN only finds a record that has it", async () => {
+    const answer = { success: true, result: { total: 1, records: [{ entity_name: "EXAMPLE PTE. LTD.", uen_status_desc: "Registered" }] } };
+    const { output, error } = await lookUp("singapore-company-data", answer, { company_name: "Example Pte. Ltd." });
+    expect(error).toBeUndefined();
+    expect(output).toMatchObject({ entity_name: "EXAMPLE PTE. LTD.", uen: null });
+    expect(declaredType("singapore-company-data", "uen")).toEqual(["string", "null"]);
   });
 
   it("is refused in Latvia, where the insolvency entries are looked up by that number", async () => {

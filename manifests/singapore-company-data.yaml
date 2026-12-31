@@ -61,7 +61,9 @@ output_schema:
     entity_name:
       type: string
     uen:
-      type: string
+      type:
+        - string
+        - "null"
     entity_type:
       type: string
     status:

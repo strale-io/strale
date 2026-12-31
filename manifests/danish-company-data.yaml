@@ -129,11 +129,15 @@ output_schema:
     address:
       type: string
     cvr_number:
-      type: string
+      type:
+        - string
+        - "null"
     start_date:
       type: string
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     business_type:
       type: string
     industry_code:

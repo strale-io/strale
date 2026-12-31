@@ -40,9 +40,9 @@ output_schema:
     source_as_of: "2026-05-10T15:19:30.000Z"
     last_filing_date: "2024-12-31"
   properties:
-    company_name: { type: string }
+    company_name: { type: ["string", "null"] }
     native_company_name: { type: ["string", "null"] }
-    registration_number: { type: string }
+    registration_number: { type: ["string", "null"] }
     vat_number: { type: string }
     country_code: { type: string }
     legal_form: { type: ["string", "null"] }

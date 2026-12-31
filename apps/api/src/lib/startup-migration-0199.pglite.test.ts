@@ -93,7 +93,12 @@ describe("block 0199 against the real schema", { timeout: 60_000 }, () => {
       agent_description: defined(row.slug).agentDescription,
       input_schema: defined(row.slug).inputSchema,
       example_input: defined(row.slug).exampleInput,
+      updated_at: NAMED.includes(row.slug) ? expect.any(Date) : row.updated_at,
     })));
+    const changedAt = async (slug: string) => (await solutionsOf(db)).find((s) => s.slug === slug)!.updated_at as Date;
+    for (const row of oldRows.filter((r) => NAMED.includes(r.slug))) {
+      expect((await changedAt(row.slug)).getTime(), row.slug).toBeGreaterThan((row.updated_at as Date).getTime());
+    }
     const stepOf = (row: Row) => defined(row.slug).steps.find((s) => s.stepOrder === row.step_order)!;
     expect(await stepsOf(db)).toEqual(oldSteps.map((row) => ({ ...row, input_map: stepOf(row).inputMap })));
 

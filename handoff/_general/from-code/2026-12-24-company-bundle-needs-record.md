@@ -94,6 +94,6 @@ Main's own tests showed that `registerIdentifier` refused too much. An answer th
 
 - **Bundles** still stop, unbilled, on such a record, because their other checks read the number. The buyer gets the record. The reason now says "gave us no complete company record", which is true for an empty answer and for this one.
 - **Latvia** still refuses it, with its own reason. The insolvency, liquidation, suspension and officer entries are looked up by the number, so a company in insolvency would read as clean.
-- **Reliability levels** of the number fields stay `guaranteed`: no register has been seen to leave one out.
+- **Reliability levels** of the number fields stay `guaranteed`: no register has been seen to leave one out. `guaranteed` says that the field is always there, not that it always has a value. The manifests therefore allow null in the output schema for every name and number that a tool can return as null, as the French and German ones already did (23 manifests). `register-record.test.ts` holds each of them to what the tool returns.
 - **One fixture changed:** the Polish record in `output-field-reliability.test.ts` had neither name nor number in one of its cases. The header of a KRS extract holds the number (`numerKRS`); the fixture now has it too.
 - **`invoice-validate`:** a French VAT number with a letter that is not allowed (FROI123456789) was taken for a possible Mexican tax number and not checked. A Mexican number holds a date after its letters, so that shape now needs a real month and day.
