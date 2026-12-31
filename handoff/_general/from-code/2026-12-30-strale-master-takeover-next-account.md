@@ -2,6 +2,16 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+# Status 31 December 06:15
+
+- **On sale by themselves, if their daily tests keep passing:** link checker 3 January, UK tenders and Hong Kong 4 January, all in the 14:41 listing run. #1316, #1369 and #1478 are live; Hong Kong was onboarded in backfill mode with discover off (run 52904956996) and its known answer passed. Petter has all these dates. Scheduled checks: 3 and 4 January, 14:55.
+- **Reviewed, green, GO and receipt recorded, waiting only for the merge call:** #1481 (paid test run, c32f2e4f), #1477 (labels on four tools, 68067379), #1482 (follow-up to #1479, 94a0e1d2). The permission check refused all three; Petter can allow each one.
+- **After #1481:** a mode `check` run for `iban-validate` must be refused with "Nothing was run". Confirm that Serper answers normally (a 401 or 403 during a check suspends every tool that needs it), then run `check` for `search-and-read` (at most three calls, about one cent each). Then #1483, its listing block, needs a fresh review; then give Petter a date.
+- **After #1477:** website rebuild, live check, tell Petter. Then the builder of #1480 merges main and points it at main, second review round, merge before 14:41 on 4 January, and add a check for 7 January 14:55 (FDA safety search).
+- **1 January price start, #1314:** it will conflict with #1477 in the migration ledger only. Take main in before midnight, have a fresh reviewer read the difference, check the receipt, and only then merge after 01:00.
+- **#1368 and #1370 (bundles):** GO with notes in round 1; the builder is closing the last gap and correcting the customer texts. Next: a short second review, then show Petter old and new texts as a question of its own. Nothing merges before the answer.
+- **Questions to Petter after the first three below:** (4) the bundle texts.
+
 # Status 31 December 05:10
 
 - **Live and hidden from customers:** #1338 (FDA safety search; its reviewed known answer passed live, run 52898239216) and #1334 (search-and-read; onboarded with discover off, run 52898491577, result "unverified" as expected: our own tests never spend money, so a paid tool has no test results yet).
