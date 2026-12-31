@@ -382,13 +382,14 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "224218fdb6087876fe5ffb20c693c3beb862fc96bfa00ebbde06f630212c6ac7",
+      "sha256": "e5055e517c51358195d466b5b84ab12d440bf194ef4339cbc4d1cab959fb3169",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
         "apps/api/scripts/attribution-rollup.ts",
         "apps/api/scripts/check-vendor-roster-drift.ts",
         "apps/api/src/capabilities/auto-register.ts",
+        "apps/api/src/capabilities/hong-kong-company-data.ts",
         "apps/api/src/db/schema.ts",
         "apps/api/src/lib/attribution.ts",
         "apps/api/src/lib/auto-topup.ts",
@@ -631,6 +632,7 @@
         "docs/strategy/2026-11-01-codex-builder-lanes-decision.md",
         "docs/strategy/2026-11-06-revenue-plan.md",
         "docs/strategy/2026-12-22-paid-monitors-design.md",
+        "docs/strategy/2026-12-24-hong-kong-register-approval.md",
         "docs/strategy/2026-12-30-launch-five-tools-approval.md",
         "docs/strategy/2026-12-30-search-and-read-decision.md",
         "package.json",

@@ -243,6 +243,10 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
     value: { current_prompt: "Summarize this article in three bullet points." },
     reason: "A generic instruction with no person, place or contact in it. The value screen reads any two words as a possible personal name.",
   },
+  "hong-kong-company-data": {
+    value: { business_registration_number: "21318567" },
+    reason: "The public business registration number of CLP Holdings Limited, a company listed in Hong Kong. It names no private person.",
+  },
   "fda-safety-search": {
     value: { query: "aspirin", domain: "drug", limit: 1 },
     reason: "The name of a common medicine. The tool is labelled for personal data because a few recalling firms are named after a person; the sample names no firm and no person.",

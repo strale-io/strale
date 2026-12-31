@@ -131,18 +131,13 @@ const DEACTIVATED = new Map<string, string>([
     "australian-company-data",
     "duplicate of au-company-data which is the clean direct-API path; this Browserless scrape of abr.business.gov.au violated Tier 1 of DEC-20260428-A; stays off under DEC-20261023-A as redundant",
   ],
-  // hong-kong-company-data: probed 2026-04-29. The public
-  // data.cr.gov.hk/cr/api/api/v1/api_builder/json/local/search endpoint is
-  // documented and works, but the underlying dataset only contains "C"-prefix
-  // BRNs — i.e. Companies Limited by Guarantee (charities, foundations, NPOs).
-  // Regular limited-by-shares HK companies (HSBC HK CR 263876 etc.) return
-  // "No result found". Shipping this as "Hong Kong company data" would be
-  // misleading. Reactivation requires a different source: paid Companies
-  // Registry e-Search subscription, ICRIS API, or a licensed aggregator.
-  [
-    "hong-kong-company-data",
-    "data.cr.gov.hk public dataset only covers CLG/NPO entities — no clean source for limited-by-shares companies (probed 2026-04-29)",
-  ],
+  // hong-kong-company-data was here from 2026-04-29 to 2026-12-24, because the
+  // register's open data was thought to hold only companies limited by guarantee.
+  // That was wrong. It holds live companies limited by shares too, HSBC
+  // (00173611), CLP Holdings (21318567) and MTR (30958055) among them, under
+  // their eight-digit business registration number. The April test had asked for
+  // HSBC by its older company number, which the data cannot be searched by.
+  // Rebuilt on that source: docs/strategy/2026-12-24-hong-kong-register-approval.md.
   // indian-company-data: probed 2026-04-29. data.gov.in publishes "Company
   // Master Data" with ~30 datasets, one per Registrar of Companies (RoC)
   // state. CIN format encodes state in chars 6-7, so the executor would parse
