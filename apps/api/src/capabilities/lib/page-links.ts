@@ -14,6 +14,7 @@
  */
 import { parseFragment, type DefaultTreeAdapterMap } from "parse5";
 import { sliceStorable } from "../../lib/storable-json.js";
+import { shortReferences } from "./character-reference.js";
 
 export interface PageLink {
   /** The address as written, with character references decoded; null when it is too long, or costs too much, to decode. */
@@ -75,7 +76,8 @@ function referenceDecoder(): Decode {
       let value = seen.get(ref);
       if (value === undefined) {
         work -= 50 + ref.length;
-        const node = parseFragment(inAttribute ? `<a href="${ref}"></a>` : ref).childNodes[0];
+        const short = shortReferences(ref);
+        const node = parseFragment(inAttribute ? `<a href="${short}"></a>` : short).childNodes[0];
         value = (inAttribute ? (node as DefaultTreeAdapterMap["element"]).attrs[0]?.value : (node as DefaultTreeAdapterMap["textNode"] | undefined)?.value) ?? ref;
         seen.set(ref, value);
       }
