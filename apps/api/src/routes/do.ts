@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, getTableColumns, gte, inArray, isNull, sql } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { createHash } from "node:crypto";
 import { checkCallbackUrl } from "../lib/jobs/callbacks.js";
@@ -14,6 +14,7 @@ import { hasMissingRequiredCredential } from "../lib/dependency-manifest.js";
 import { apiError } from "../lib/errors.js";
 import { shouldExecuteAsync } from "../lib/execution-routing.js";
 import { fireAndForget } from "../lib/fire-and-forget.js";
+import { freeCallsBeforeStart, freeCallsUsedUp, isMeteredFreeTool, priceAboveMaximum, readAccountFreeCalls, withFreeCalls, type FreeCalls } from "../lib/account-free-calls.js";
 import { enforceFreeTierAllowance } from "../lib/free-tier-allowance.js";
 import { getFreeTierSlugs } from "../lib/free-tier.js";
 import { computeIdempotencyFingerprint } from "../lib/idempotency-fingerprint.js";
@@ -35,8 +36,10 @@ import type { AppEnv } from "../types.js";
 import { executeAsync, executeFreeTier, executeFreeTierAuthenticated, executeSync } from "../lib/do/dispatch.js";
 import { doTimeoutSeconds, X402_VERIFY_TIMEOUT_MS } from "../lib/do/timeout.js";
 import { replaySyncRequest } from "../lib/do/idempotency.js";
+import { runBundle } from "./solution-execute.js";
 import { envelopeKeysIn } from "../lib/do/envelope-keys.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
+import { accountCapError, limitRefusal } from "../lib/account-spend-limit.js";
 
 // F-0-009 Stage 2: integrity hashing moved to jobs/integrity-hash-retry.ts.
 
@@ -105,6 +108,18 @@ async function anonymousPaidRefusal(
   );
 }
 
+/** The answer when a bundle's slug comes from a caller this route does not run it for. */
+export function bundleSlugRefusal(slug: string) {
+  return apiError(
+    "invalid_request",
+    `'${slug}' is a solution (a bundle of checks), not a single capability. POST /v1/do runs capabilities only.`,
+    {
+      solution_slug: slug,
+      fix: `Run it with POST /v1/solutions/${slug}/execute. GET /v1/solutions/${slug} lists its price and inputs.`,
+    },
+  );
+}
+
 /**
  * The answer for a `capability_slug` that names no capability this route
  * serves, or null when the slug is a live capability and the caller's usual
@@ -117,12 +132,13 @@ async function anonymousPaidRefusal(
  * Inactive and hidden capabilities get the same 404 as a slug that never
  * existed, and suggestions come only from active, visible, servable slugs, so
  * nothing withdrawn or internal is revealed. A live solution slug is named as
- * one and pointed at the route that runs it.
+ * one and pointed at the route that runs it. A caller with an API key never
+ * gets that answer: the handler runs the bundle instead.
  */
 async function unknownSlugAnswer(
   db: ReturnType<typeof getDb>,
   slug: string,
-): Promise<{ status: 400 | 404; body: ReturnType<typeof apiError> } | null> {
+): Promise<{ status: 400 | 404; bundle?: true; body: ReturnType<typeof apiError> } | null> {
   const [cap] = await db
     .select({ isActive: capabilities.isActive, visible: capabilities.visible })
     .from(capabilities)
@@ -136,17 +152,7 @@ async function unknownSlugAnswer(
     .where(and(eq(solutions.slug, slug), eq(solutions.isActive, true)))
     .limit(1);
   if (solution) {
-    return {
-      status: 400,
-      body: apiError(
-        "invalid_request",
-        `'${slug}' is a solution (a bundle of checks), not a single capability. POST /v1/do runs capabilities only.`,
-        {
-          solution_slug: slug,
-          fix: `Run it with POST /v1/solutions/${slug}/execute. GET /v1/solutions/${slug} lists its price and inputs.`,
-        },
-      ),
-    };
+    return { status: 400, bundle: true, body: bundleSlugRefusal(slug) };
   }
 
   const live = await db
@@ -229,7 +235,7 @@ doRoute.post(
     acceptLanguage: c.req.header("accept-language")?.split(",")[0]?.trim() ?? null,
     // Fingerprint fallback for rate limiting when IP is undetectable.
     // Hash of UA + Accept-Language + Origin/Referer — not unique but
-    // stable enough for conservative rate limiting (3/day cap).
+    // stable enough for conservative limits (lib/free-tier-allowance.ts).
     fingerprintHash: (() => {
       const ua = c.req.header("user-agent") ?? "";
       const lang = c.req.header("accept-language") ?? "";
@@ -370,20 +376,31 @@ doRoute.post(
 
   if (idempotencyKey && user) {
     const [existing] = await db
-      .select()
+      .select({
+        ...getTableColumns(transactions),
+        // A row from before fingerprints were stored replays for any request. It
+        // must not answer for a bundle: true when the slug this call names is a
+        // bundle's and not that of the tool the row is for.
+        toolRunForBundle: typeof capabilitySlug === "string"
+          ? sql<boolean>`${transactions.solutionSlug} is null
+              and exists (select 1 from ${solutions} s where s.slug = ${capabilitySlug} and s.is_active)
+              and not exists (select 1 from ${capabilities} t where t.slug = ${capabilitySlug} and t.id = ${transactions.capabilityId})`
+          : sql<boolean>`false`,
+      })
       .from(transactions)
-      // Scoped to the capability rail. A key is per-customer, but it is not
-      // per-PLATFORM: without this, a prior solution row could be replayed as a
-      // capability result. The solutions route carries the mirror of this.
+      // A bundle's row is included, because the key is unique over the account:
+      // replaySyncRequest refuses it. Left out, a free tool under such a key
+      // failed on the unique index.
       .where(and(
         eq(transactions.idempotencyKey, idempotencyKey),
         eq(transactions.userId, user.id),
-        isNull(transactions.solutionSlug),
         isNull(transactions.deletedAt),
       ))
       .limit(1);
 
-    if (existing) return replaySyncRequest(c, db, existing, idempotencyFingerprint, capabilitySlug, user.id);
+    // A run of the bundle this call names is left to runBundle, which replays it.
+    const ownRun = !!existing?.solutionSlug && existing.solutionSlug === capabilitySlug;
+    if (existing && !ownRun) return replaySyncRequest(c, db, existing, idempotencyFingerprint, capabilitySlug, user.id);
 
     // Keys are account-wide. A key already spent on a batch (POST /v1/do/batch,
     // whose item rows carry no key) is not a retry of this call; running it
@@ -527,6 +544,25 @@ doRoute.post(
       );
     }
 
+    // A named slug that is no capability we serve. With an API key a bundle's
+    // exact slug runs that bundle, by the solutions route's own code. Only the
+    // slug decides: words in `task` never pick a bundle.
+    const unknown = capabilitySlug ? await unknownSlugAnswer(db, capabilitySlug) : null;
+    if (user && typeof capabilitySlug === "string" && unknown?.bundle) {
+      // Clients stop waiting before a long bundle is done, and it is then still
+      // charged. Naming a bundle here was a 400 before, so nobody relies on a
+      // run without a key, and requiring one keeps a repeat from buying it twice.
+      if (!idempotencyKey && !dryRun) {
+        return c.json(apiError("invalid_request",
+          `'${capabilitySlug}' is a bundled check, which can take longer than a client waits. It needs an Idempotency-Key header, so that repeating the call never buys it twice. Nothing ran and you were not charged.`,
+          {
+            fix: `Send an Idempotency-Key header with a new, unique value for each run. If no answer comes, repeat the call with the same value. POST /v1/solutions/${capabilitySlug}/execute also runs it, and does not require that header.`,
+            solution_slug: capabilitySlug,
+          }), 400);
+      }
+      return runBundle(c, capabilitySlug, { dryRun, requireFresh, maxLatencyMs });
+    }
+
     // Log the failed request for demand analysis (DEC-20260225-P-c5d6)
     // Now captures both authenticated and unauthenticated failures
     const clientIp = getClientIp(c);
@@ -544,13 +580,9 @@ doRoute.post(
       { label: "failed-request-log", context: { failureType: "no_match", userId: user?.id ?? null } },
     );
 
-    // A named slug that is no capability we serve: say so, with the nearest
-    // slugs, before any answer about keys or payment (which would tell the
-    // caller to pay for something that does not exist).
-    if (capabilitySlug) {
-      const unknown = await unknownSlugAnswer(db, capabilitySlug);
-      if (unknown) return c.json(unknown.body, unknown.status);
-    }
+    // Say so, with the nearest slugs, before any answer about keys or payment
+    // (which would tell the caller to pay for something that does not exist).
+    if (unknown) return c.json(unknown.body, unknown.status);
 
     // Unauthenticated task-based requests that found no free-tier match
     if (!user) {
@@ -580,6 +612,9 @@ doRoute.post(
 
   const capability = match.capability;
   const isFreeTier = capability.isFreeTier;
+  // An account's calls to it count towards the monthly free calls (DEC-20261224-A).
+  const beforeStart = user && isMeteredFreeTool(capability) ? freeCallsBeforeStart(user) : null;
+  const meteredFree = !!user && !beforeStart && isMeteredFreeTool(capability);
   const capabilityTimeoutSeconds = doTimeoutSeconds(body.timeout_seconds, capability.slug);
   if (capabilityTimeoutSeconds !== timeoutSeconds) {
     timeoutSeconds = capabilityTimeoutSeconds;
@@ -598,15 +633,17 @@ doRoute.post(
   // ── 3b. Hourly spend cap fast-fail (DEC-21) — authenticated only ───────
   // Cert-audit C8: this is the cheap pre-check that catches the obvious
   // over-budget case without holding any locks. The authoritative check
-  // runs INSIDE the wallet-locked transaction (executeWithSpendCapCheck)
+  // runs INSIDE the wallet-locked transaction (spendCapWouldExceed,
+  // lib/do/idempotency.ts)
   // so concurrent requests can't each pass the pre-check and collectively
   // blow the cap. Race window: two requests arrive milliseconds apart,
   // both read SUM=950, both pass `950+50 ≤ 1000`, and both proceed to
   // debit — the cap is breached. The atomic check inside the tx fixes
   // it; this pre-check is kept only to avoid spinning up the executor
   // for the trivially-over case.
-  // Free-tier calls debit nothing, so the cap does not apply to them (a cap
-  // of 0 blocks paid spend, not free tools).
+  // Free calls debit nothing, so the cap does not apply to them (a cap of 0
+  // blocks paid spend, not free tools). A free tool past the account's monthly
+  // allowance is paid spend: executeSync/executeAsync check the cap then.
   if (user && !isFreeTier && user.maxSpendPerHourCents != null) {
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
     const [spendRow] = await db
@@ -622,18 +659,7 @@ doRoute.post(
 
     const spent = Number(spendRow?.total ?? 0);
     if (spent + capability.priceCents > user.maxSpendPerHourCents) {
-      return c.json(
-        apiError(
-          "spend_cap_exceeded",
-          `Hourly spend limit (€${(user.maxSpendPerHourCents / 100).toFixed(2)}) would be exceeded. Spent: €${(spent / 100).toFixed(2)}, requested: €${(capability.priceCents / 100).toFixed(2)}.`,
-          {
-            spent_cents: spent,
-            requested_cents: capability.priceCents,
-            limit_cents: user.maxSpendPerHourCents,
-          },
-        ),
-        429,
-      );
+      return limitRefusal(c, accountCapError(spent, capability.priceCents, user.maxSpendPerHourCents));
     }
   }
 
@@ -642,15 +668,26 @@ doRoute.post(
     if (user) {
       const snap = await walletService.readWalletSnapshot(db, user.id);
       const available = snap?.availableCents ?? 0;
+      // A free tool costs its list price only when the account's free calls
+      // for the month are used up. A dry run takes none of them.
+      const calls = meteredFree ? await readAccountFreeCalls(db, user.id) : null;
+      const charged = !isFreeTier || calls?.remaining === 0;
+      if (calls && charged) {
+        const refusal = priceAboveMaximum(capability, effectiveMaxPrice, calls);
+        if (refusal) return c.json(refusal, 402);
+      }
+      const priceCents = charged ? capability.priceCents : 0;
       return c.json({
         dry_run: true,
         would_execute: capability.slug,
-        price_cents: capability.priceCents,
+        price_cents: priceCents,
+        ...(isFreeTier ? { would_be_charged: charged, list_price_cents: capability.priceCents } : {}),
+        ...(calls || beforeStart ? { free_calls: calls ?? beforeStart } : {}),
         wallet_balance_cents: snap?.balanceCents ?? 0,
         available_cents: available,
         held_cents: snap?.heldCents ?? 0,
         // Sufficient means spendable: open holds are already promised elsewhere.
-        wallet_sufficient: available >= capability.priceCents,
+        wallet_sufficient: available >= priceCents,
       });
     }
     // Unauthenticated dry run (free-tier only)
@@ -938,18 +975,26 @@ doRoute.post(
     return anonymousPaidRefusal(c, db, capability);
   }
 
-  // Free-tier with auth: skip wallet operations but still record transaction
+  // Free tool with an account: no wallet operations, but still a transaction
+  // row, while the account has free calls left this month. After that it is an
+  // ordinary paid call, if the caller's maximum covers the price.
+  let allowanceUsed: FreeCalls | null = null;
   if (user && isFreeTier) {
-    return executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness });
+    const now = new Date();
+    const free = await executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, metered: meteredFree, beforeStart, now });
+    if (free) return free;
+    // Known from the refused slot, so nothing is read once the money is taken:
+    // an error there would answer a paid call with a retryable 500.
+    allowanceUsed = freeCallsUsedUp(now);
+    const refusal = priceAboveMaximum(capability, effectiveMaxPrice, allowanceUsed);
+    if (refusal) return c.json(refusal, 402);
   }
 
   // Paid execution: sync or async (DEC-22)
-  const isAsync = shouldExecuteAsync(capability.avgLatencyMs);
-  if (isAsync) {
-    return executeAsync({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, callbackUrl });
-  } else {
-    return executeSync({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, timeoutMs: timeoutSeconds * 1000 });
-  }
+  const paid = shouldExecuteAsync(capability.avgLatencyMs)
+    ? await executeAsync({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, callbackUrl })
+    : await executeSync({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, timeoutMs: timeoutSeconds * 1000 });
+  return allowanceUsed && paid ? withFreeCalls(c, paid, capability, allowanceUsed) : paid;
 });
 
 

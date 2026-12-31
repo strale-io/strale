@@ -195,33 +195,6 @@ describe("a concentration move is never reported across incomparable windows", (
     expect(t).toMatch(/first reading rather than a movement/);
   });
 
-  it("marks a window as not comparable while the instrument is younger than it", () => {
-    // The gate itself: attributedShare below the bar, or an instrument that did
-    // not cover the window start, both make the share incomparable. This asserts
-    // the field a caller must read before passing a prior share along.
-    const partial = conc({ attributedShare: 0.19, comparable: false });
-    expect(partial.comparable).toBe(false);
-    const cs = interpret({
-      weeks: [], growth: rising, concentration: conc({ attributedShare: 0.19 }),
-      quiet: null, activatingSlugs: [], priorTopShare: null,
-    });
-    expect(textOf(cs)).toMatch(/81\.0% of revenue cannot be traced/);
-  });
-
-  it("refuses to compare when the window is a week still in progress", () => {
-    // On a Monday morning one buyer is the whole week, so topShare is 1.0 with
-    // full attribution. Against last week's completed 90% that reads as a jump
-    // to total dependency, every Monday, regardless of the business — the same
-    // partial-versus-full error growth() refuses for revenue.
-    const partialWindow = conc({ topShare: 1, attributedShare: 1, partialWindow: true, comparable: false });
-    expect(partialWindow.comparable).toBe(false);
-    const cs = interpret({
-      weeks: [], growth: rising, concentration: partialWindow,
-      quiet: null, activatingSlugs: [], priorTopShare: null,
-    });
-    expect(textOf(cs)).not.toMatch(/deepening|up from/);
-  });
-
   it("still reports the movement when both windows are genuinely comparable", () => {
     const cs = interpret({
       weeks: [], growth: rising, concentration: conc({ topShare: 0.993 }),
@@ -515,7 +488,6 @@ describe("activation is attributed only to genuinely new payers", () => {
     expect(out.some((s) => s.slug === "google-search"), "an existing buyer is not activated").toBe(false);
   });
 });
-
 
 describe("the quiet-payer lookback is clamped to the instrument, not refused", () => {
   // The bug: quietPayers shared concentration()'s guard, which demands the

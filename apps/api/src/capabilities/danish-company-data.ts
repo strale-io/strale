@@ -1,5 +1,6 @@
 import { extractCompanyName as extractSharedCompanyName } from "./lib/browserless-extract.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { ORG_NR, REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 import { deriveVatDK } from "../lib/vat-derivation.js";
 import { firstString } from "./lib/input-aliases.js";
 import { assertSingleResultMatch } from "../lib/company-name-match.js";
@@ -14,17 +15,12 @@ import { registerIdentifier } from "./lib/register-record.js";
 const CVR_API = "https://cvrapi.dk/api";
 
 // Danish CVR numbers: 8 digits
-const CVR_RE = /^\d{8}$/;
-
-function isCvrNumber(input: string): string | null {
-  const cleaned = input.replace(/[\s.-]/g, "");
-  return CVR_RE.test(cleaned) ? cleaned : null;
-}
 
 function findCvrNumber(input: string): string | null {
-  const match = input.match(/\d{8}/);
-  if (!match) return null;
-  return isCvrNumber(match[0]);
+  // A Danish VAT number is DK and the CVR number. The check digit is not tested:
+  // no official source says that every new number still follows modulus 11. It
+  // only tells phone numbers apart inside a sentence.
+  return registerNumberFrom(input, { lengths: [8], names: ["CVR"], labels: ["DK", "VAT", ORG_NR], groups: ["2-2-2-2", "4-4"], usualRule: REGISTER_CHECKS.danish }, "cvr_number", "a Danish CVR number (8 digits)");
 }
 
 async function extractCompanyName(naturalLanguage: string): Promise<string> {
@@ -127,7 +123,7 @@ registerCapability("danish-company-data", async (input: CapabilityInput) => {
   }
 
   const trimmed = rawInput.trim();
-  const cvrNumber = isCvrNumber(trimmed) ?? findCvrNumber(trimmed);
+  const cvrNumber = findCvrNumber(trimmed);
 
   let output: Record<string, unknown>;
   if (cvrNumber) {

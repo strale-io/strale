@@ -1,0 +1,2548 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "83472d05bb58e4e4ded63c5bc3191af2ecf6c493"
+  },
+  "at": "2026-12-28T10:25:57.065Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/d1.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 48,
+    "numPassedTestSuites": 48,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 197,
+    "numPassedTests": 197,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798453474319,
+    "success": true
+  },
+  "topic": "free-calls-start-hosted-texts",
+  "raw": {
+    "numTotalTestSuites": 48,
+    "numPassedTestSuites": 48,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 197,
+    "numPassedTests": 197,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798453474319,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "docs/api-quickstart.md carries the start sentence",
+            "status": "passed",
+            "title": "docs/api-quickstart.md carries the start sentence",
+            "duration": 22.621643000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "docs/claude-connector.md carries the start sentence",
+            "status": "passed",
+            "title": "docs/claude-connector.md carries the start sentence",
+            "duration": 0.350373999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "README.md carries the start sentence",
+            "status": "passed",
+            "title": "README.md carries the start sentence",
+            "duration": 0.405838000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "packages/mcp-server/src/tools.ts carries the start sentence",
+            "status": "passed",
+            "title": "packages/mcp-server/src/tools.ts carries the start sentence",
+            "duration": 16.304077000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798453496352,
+        "endTime": 1798453496392.304,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/lib/free-calls-start.docs.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "internal artifacts never reach the storefront"
+            ],
+            "fullName": "internal artifacts never reach the storefront catches the artifact that was actually live on the card",
+            "status": "passed",
+            "title": "catches the artifact that was actually live on the card",
+            "duration": 5.660075000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal artifacts never reach the storefront"
+            ],
+            "fullName": "internal artifacts never reach the storefront catches the scaffolding conventions",
+            "status": "passed",
+            "title": "catches the scaffolding conventions",
+            "duration": 0.42707400000017515,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal artifacts never reach the storefront"
+            ],
+            "fullName": "internal artifacts never reach the storefront does not catch real services whose names merely contain 'test'",
+            "status": "passed",
+            "title": "does not catch real services whose names merely contain 'test'",
+            "duration": 0.2606909999999516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the card itself, built against a stubbed catalogue"
+            ],
+            "fullName": "the card itself, built against a stubbed catalogue prices every paid skill in both text and structured fields",
+            "status": "passed",
+            "title": "prices every paid skill in both text and structured fields",
+            "duration": 103.61037099999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the card itself, built against a stubbed catalogue"
+            ],
+            "fullName": "the card itself, built against a stubbed catalogue never advertises a payment endpoint the gateway would 404",
+            "status": "passed",
+            "title": "never advertises a payment endpoint the gateway would 404",
+            "duration": 62.45559500000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the card itself, built against a stubbed catalogue"
+            ],
+            "fullName": "the card itself, built against a stubbed catalogue marks a free tool as free, and gives the price an account pays after its free calls",
+            "status": "passed",
+            "title": "marks a free tool as free, and gives the price an account pays after its free calls",
+            "duration": 55.65793299999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the card itself, built against a stubbed catalogue"
+            ],
+            "fullName": "the card itself, built against a stubbed catalogue names no account limit on a free tool while its switch is off",
+            "status": "passed",
+            "title": "names no account limit on a free tool while its switch is off",
+            "duration": 151.70930400000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the card itself, built against a stubbed catalogue"
+            ],
+            "fullName": "the card itself, built against a stubbed catalogue puts the proven seller above the never-bought skill",
+            "status": "passed",
+            "title": "puts the proven seller above the never-bought skill",
+            "duration": 86.01516200000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the card itself, built against a stubbed catalogue"
+            ],
+            "fullName": "the card itself, built against a stubbed catalogue excludes the internal artifact even when the database returns it",
+            "status": "passed",
+            "title": "excludes the internal artifact even when the database returns it",
+            "duration": 74.54486799999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the card itself, built against a stubbed catalogue"
+            ],
+            "fullName": "the card itself, built against a stubbed catalogue tells a payment-capable agent where the catalogue is",
+            "status": "passed",
+            "title": "tells a payment-capable agent where the catalogue is",
+            "duration": 92.69439499999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798453493305,
+        "endTime": 1798453493939.6943,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/a2a-card.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "public agent skill"
+            ],
+            "fullName": "public agent skill serves both URLs as cached Markdown with front matter and live facts",
+            "status": "passed",
+            "title": "serves both URLs as cached Markdown with front matter and live facts",
+            "duration": 581.246762,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public agent skill"
+            ],
+            "fullName": "public agent skill changes all catalogue figures when facts change and handles an empty paid catalogue",
+            "status": "passed",
+            "title": "changes all catalogue figures when facts change and handles an empty paid catalogue",
+            "duration": 19.733253000000104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public agent skill"
+            ],
+            "fullName": "public agent skill contains no digit-count or price literals in the template",
+            "status": "passed",
+            "title": "contains no digit-count or price literals in the template",
+            "duration": 0.6571890000000167,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public agent skill"
+            ],
+            "fullName": "public agent skill returns 503 without a good cache, then serves stale instructions during an outage",
+            "status": "passed",
+            "title": "returns 503 without a good cache, then serves stale instructions during an outage",
+            "duration": 36.00358600000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "API discovery messaging"
+            ],
+            "fullName": "API discovery messaging uses live coverage and adopted framing in llms.txt, welcome, catalog and MCP card",
+            "status": "passed",
+            "title": "uses live coverage and adopted framing in llms.txt, welcome, catalog and MCP card",
+            "duration": 590.8020759999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "API discovery messaging"
+            ],
+            "fullName": "API discovery messaging recommends the current TypeScript package, not the deprecated scoped one (2026-12-21)",
+            "status": "passed",
+            "title": "recommends the current TypeScript package, not the deprecated scoped one (2026-12-21)",
+            "duration": 22.24380899999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "API discovery messaging"
+            ],
+            "fullName": "API discovery messaging names the strale-io GitHub repository and claims no regulation in llms.txt and the MCP card (2026-12-19)",
+            "status": "passed",
+            "title": "names the strale-io GitHub repository and claims no regulation in llms.txt and the MCP card (2026-12-19)",
+            "duration": 48.77176799999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "API discovery messaging"
+            ],
+            "fullName": "API discovery messaging removes retired framing and fixed coverage from the OpenAPI description and solution catalogue",
+            "status": "passed",
+            "title": "removes retired framing and fixed coverage from the OpenAPI description and solution catalogue",
+            "duration": 303.2659219999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "API discovery messaging"
+            ],
+            "fullName": "API discovery messaging states the free allowance from facts in OpenAPI /v1/do and the MCP card, with no fixed slug list",
+            "status": "passed",
+            "title": "states the free allowance from facts in OpenAPI /v1/do and the MCP card, with no fixed slug list",
+            "duration": 92.78362500000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "API discovery messaging"
+            ],
+            "fullName": "API discovery messaging states when the account limit starts, and names no such limit while its switch is off",
+            "status": "passed",
+            "title": "states when the account limit starts, and names no such limit while its switch is off",
+            "duration": 99.18898400000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "API discovery messaging"
+            ],
+            "fullName": "API discovery messaging lists the scoped MCP servers with a use-when line in llms.txt and the MCP card",
+            "status": "passed",
+            "title": "lists the scoped MCP servers with a use-when line in llms.txt and the MCP card",
+            "duration": 19.62874899999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798453487036,
+        "endTime": 1798453488850.6287,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/agent-surfaces.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls runs free and shows what is left, one allowance for all free tools",
+            "status": "passed",
+            "title": "runs free and shows what is left, one allowance for all free tools",
+            "duration": 376.3991299999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "when the limit starts",
+              "one date for every account"
+            ],
+            "fullName": "an account's monthly free calls when the limit starts one date for every account an existing account is neither counted nor charged before its start, and is told when that is",
+            "status": "passed",
+            "title": "an existing account is neither counted nor charged before its start, and is told when that is",
+            "duration": 237.80048799999895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "when the limit starts",
+              "one date for every account"
+            ],
+            "fullName": "an account's monthly free calls when the limit starts one date for every account an existing account has the limit from its start, counted from zero",
+            "status": "passed",
+            "title": "an existing account has the limit from its start, counted from zero",
+            "duration": 196.97982299999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "when the limit starts",
+              "one date for every account"
+            ],
+            "fullName": "an account's monthly free calls when the limit starts one date for every account an account created at the start has the limit at once",
+            "status": "passed",
+            "title": "an account created at the start has the limit at once",
+            "duration": 169.74926099999902,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "when the limit starts",
+              "existing accounts moved to a later date"
+            ],
+            "fullName": "an account's monthly free calls when the limit starts existing accounts moved to a later date an existing account is neither counted nor charged before its start, and is told when that is",
+            "status": "passed",
+            "title": "an existing account is neither counted nor charged before its start, and is told when that is",
+            "duration": 160.1218910000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "when the limit starts",
+              "existing accounts moved to a later date"
+            ],
+            "fullName": "an account's monthly free calls when the limit starts existing accounts moved to a later date an existing account has the limit from its start, counted from zero",
+            "status": "passed",
+            "title": "an existing account has the limit from its start, counted from zero",
+            "duration": 219.45397700000103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "when the limit starts",
+              "existing accounts moved to a later date"
+            ],
+            "fullName": "an account's monthly free calls when the limit starts existing accounts moved to a later date an account created at the start has the limit at once",
+            "status": "passed",
+            "title": "an account created at the start has the limit at once",
+            "duration": 119.84841799999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "when the limit starts"
+            ],
+            "fullName": "an account's monthly free calls when the limit starts no account is limited before the start, whatever its creation date says",
+            "status": "passed",
+            "title": "no account is limited before the start, whatever its creation date says",
+            "duration": 116.57810400000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "when the limit starts"
+            ],
+            "fullName": "an account's monthly free calls when the limit starts a paid tool costs its price before the start",
+            "status": "passed",
+            "title": "a paid tool costs its price before the start",
+            "duration": 62.30148899999949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a paid tool neither uses nor shows free calls",
+            "status": "passed",
+            "title": "a paid tool neither uses nor shows free calls",
+            "duration": 49.8983530000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls calls made before the counter existed do not count",
+            "status": "passed",
+            "title": "calls made before the counter existed do not count",
+            "duration": 90.73131400000057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls the call after the last free one costs the list price, through the wallet",
+            "status": "passed",
+            "title": "the call after the last free one costs the list price, through the wallet",
+            "duration": 290.6131940000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls 10 calls at once with 3 free calls left: 3 are free, 7 are charged, none lost",
+            "status": "passed",
+            "title": "10 calls at once with 3 free calls left: 3 are free, 7 are charged, none lost",
+            "duration": 661.5055979999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls 10 calls at once with a maximum below the price: 3 run, 7 are refused uncharged",
+            "status": "passed",
+            "title": "10 calls at once with a maximum below the price: 3 run, 7 are refused uncharged",
+            "duration": 318.96591499999886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a failed call gives its free call back",
+            "status": "passed",
+            "title": "a failed call gives its free call back",
+            "duration": 75.75764700000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls an answer that is not billable gives its free call back, and costs nothing past the allowance",
+            "status": "passed",
+            "title": "an answer that is not billable gives its free call back, and costs nothing past the allowance",
+            "duration": 282.76309800000126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls concurrent failures at the end of the allowance lose no free calls",
+            "status": "passed",
+            "title": "concurrent failures at the end of the allowance lose no free calls",
+            "duration": 237.69637499999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls gives a free call back to the month it was taken from",
+            "status": "passed",
+            "title": "gives a free call back to the month it was taken from",
+            "duration": 40.09954099999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a call that fails after the month turned gives its free call back to the month it began in",
+            "status": "passed",
+            "title": "a call that fails after the month turned gives its free call back to the month it began in",
+            "duration": 150.88344399999914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a call refused its free call as the month turns is told about that month, not the next",
+            "status": "passed",
+            "title": "a call refused its free call as the month turns is told about that month, not the next",
+            "duration": 180.3408159999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls once the money is taken, a failing counter read cannot turn the answer into an error",
+            "status": "passed",
+            "title": "once the money is taken, a failing counter read cannot turn the answer into an error",
+            "duration": 181.75209499999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls last month's use does not count this month",
+            "status": "passed",
+            "title": "last month's use does not count this month",
+            "duration": 42.05720399999882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls free calls held by a process that died come back before anyone is charged",
+            "status": "passed",
+            "title": "free calls held by a process that died come back before anyone is charged",
+            "duration": 98.74568700000236,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a call that fails after its free call was reclaimed does not give back a second one",
+            "status": "passed",
+            "title": "a call that fails after its free call was reclaimed does not give back a second one",
+            "duration": 210.55396200000177,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls does not reclaim a call that is still running",
+            "status": "passed",
+            "title": "does not reclaim a call that is still running",
+            "duration": 73.86944900000162,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "refusals charge nothing and say what to do"
+            ],
+            "fullName": "an account's monthly free calls refusals charge nothing and say what to do the maximum is below the price",
+            "status": "passed",
+            "title": "the maximum is below the price",
+            "duration": 75.1609099999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "refusals charge nothing and say what to do"
+            ],
+            "fullName": "an account's monthly free calls refusals charge nothing and say what to do no maximum at all is refused, as for every tool",
+            "status": "passed",
+            "title": "no maximum at all is refused, as for every tool",
+            "duration": 46.76630400000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "refusals charge nothing and say what to do"
+            ],
+            "fullName": "an account's monthly free calls refusals charge nothing and say what to do the wallet is empty",
+            "status": "passed",
+            "title": "the wallet is empty",
+            "duration": 93.92578800000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "refusals charge nothing and say what to do"
+            ],
+            "fullName": "an account's monthly free calls refusals charge nothing and say what to do the account's hourly cap is 0",
+            "status": "passed",
+            "title": "the account's hourly cap is 0",
+            "duration": 72.61007600000084,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls an hourly cap of 0 does not stop the free calls",
+            "status": "passed",
+            "title": "an hourly cap of 0 does not stop the free calls",
+            "duration": 69.83101199999874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key of a free call: same answer, no free call used, also after the allowance is gone",
+            "status": "passed",
+            "title": "of a free call: same answer, no free call used, also after the allowance is gone",
+            "duration": 174.8412900000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key of a charged call: not charged again, and uses no free call after a month change",
+            "status": "passed",
+            "title": "of a charged call: not charged again, and uses no free call after a month change",
+            "duration": 109.86913400000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key is answered from the record even with a lower maximum",
+            "status": "passed",
+            "title": "is answered from the record even with a lower maximum",
+            "duration": 121.692922000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key sent many times at once around the last free call: one run, one slot, no charge",
+            "status": "passed",
+            "title": "sent many times at once around the last free call: one run, one slot, no charge",
+            "duration": 1586.8454990000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "retry with the same Idempotency-Key"
+            ],
+            "fullName": "an account's monthly free calls retry with the same Idempotency-Key that waited for the last free call is answered from the record, not refused for its price",
+            "status": "passed",
+            "title": "that waited for the last free call is answered from the record, not refused for its price",
+            "duration": 199.29874300000301,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "dry_run"
+            ],
+            "fullName": "an account's monthly free calls dry_run says a call would be free, and takes nothing",
+            "status": "passed",
+            "title": "says a call would be free, and takes nothing",
+            "duration": 54.328981000002386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "dry_run"
+            ],
+            "fullName": "an account's monthly free calls dry_run says a call would be charged, and refuses a maximum below the price",
+            "status": "passed",
+            "title": "says a call would be charged, and refuses a maximum below the price",
+            "duration": 53.656371999997646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls a slow tool is free on the spot, then charged with a 202",
+            "status": "passed",
+            "title": "a slow tool is free on the spot, then charged with a 202",
+            "duration": 179.16593099999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls by task: the same allowance, and the same refusal after it",
+            "status": "passed",
+            "title": "by task: the same allowance, and the same refusal after it",
+            "duration": 180.56880000000092,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "other ways in, without a maximum from the caller"
+            ],
+            "fullName": "an account's monthly free calls other ways in, without a maximum from the caller A2A: free, then refused uncharged, then charged when a maximum is sent",
+            "status": "passed",
+            "title": "A2A: free, then refused uncharged, then charged when a maximum is sent",
+            "duration": 220.91361099999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls",
+              "other ways in, without a maximum from the caller"
+            ],
+            "fullName": "an account's monthly free calls other ways in, without a maximum from the caller hosted MCP: free, then refused uncharged, then charged when a maximum is sent",
+            "status": "passed",
+            "title": "hosted MCP: free, then refused uncharged, then charged when a maximum is sent",
+            "duration": 454.10789400000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls GET /v1/wallet/balance shows the free calls left",
+            "status": "passed",
+            "title": "GET /v1/wallet/balance shows the free calls left",
+            "duration": 45.28882900000099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls the batch route still refuses free tools",
+            "status": "passed",
+            "title": "the batch route still refuses free tools",
+            "duration": 43.547873999999865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls switched off: an account created before the start has free calls again and is told of no limit",
+            "status": "passed",
+            "title": "switched off: an account created before the start has free calls again and is told of no limit",
+            "duration": 249.87573399999746,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an account's monthly free calls"
+            ],
+            "fullName": "an account's monthly free calls switched off: an account created after it has free calls again and is told of no limit",
+            "status": "passed",
+            "title": "switched off: an account created after it has free calls again and is told of no limit",
+            "duration": 121.12128999999914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798453486586,
+        "endTime": 1798453495389.1213,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/do.account-free-calls.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent initialize returns instructions naming the first call, free tools and the paid routes",
+            "status": "passed",
+            "title": "initialize returns instructions naming the first call, free tools and the paid routes",
+            "duration": 184.332406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent answers an unknown slug as not found with the nearest slugs, never an x402 URL",
+            "status": "passed",
+            "title": "answers an unknown slug as not found with the nearest slugs, never an x402 URL",
+            "duration": 35.28681800000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent with an API key, lets the API decide a slug the public catalogue omits",
+            "status": "passed",
+            "title": "with an API key, lets the API decide a slug the public catalogue omits",
+            "duration": 23.16365999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent flags a paid tool without a key as an error and keeps the x402 hand-off",
+            "status": "passed",
+            "title": "flags a paid tool without a key as an error and keeps the x402 hand-off",
+            "duration": 17.9858549999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent hands a bundle off to its own x402 path",
+            "status": "passed",
+            "title": "hands a bundle off to its own x402 path",
+            "duration": 16.301450999999815,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent flags an API error (missing input) as an error and a result as not one",
+            "status": "passed",
+            "title": "flags an API error (missing input) as an error and a result as not one",
+            "duration": 25.238614999999754,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent flags strale_balance without a key as an error",
+            "status": "passed",
+            "title": "flags strale_balance without a key as an error",
+            "duration": 9.619492000000264,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent names company-data in strale_search's category filter",
+            "status": "passed",
+            "title": "names company-data in strale_search's category filter",
+            "duration": 14.988654000000224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798453491204,
+        "endTime": 1798453491530.9888,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/mcp-agent-friendliness.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "hosted MCP catalogue"
+            ],
+            "fullName": "hosted MCP catalogue is not loaded on import, only when warmed or asked for",
+            "status": "passed",
+            "title": "is not loaded on import, only when warmed or asked for",
+            "duration": 1363.008677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hosted MCP catalogue"
+            ],
+            "fullName": "hosted MCP catalogue answers callers with the old copy while one shared reload runs",
+            "status": "passed",
+            "title": "answers callers with the old copy while one shared reload runs",
+            "duration": 64.49547200000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hosted MCP catalogue"
+            ],
+            "fullName": "hosted MCP catalogue shares one load between callers when there is no copy",
+            "status": "passed",
+            "title": "shares one load between callers when there is no copy",
+            "duration": 86.99238400000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hosted MCP catalogue"
+            ],
+            "fullName": "hosted MCP catalogue makes a caller wait for the reload once the copy is past its maximum age",
+            "status": "passed",
+            "title": "makes a caller wait for the reload once the copy is past its maximum age",
+            "duration": 34.15259200000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hosted MCP catalogue"
+            ],
+            "fullName": "hosted MCP catalogue keeps the old copy and pauses before retrying when a reload fails",
+            "status": "passed",
+            "title": "keeps the old copy and pauses before retrying when a reload fails",
+            "duration": 141.9185950000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hosted MCP catalogue"
+            ],
+            "fullName": "hosted MCP catalogue keeps the old copy and pauses before retrying when a reload answers with no capabilities",
+            "status": "passed",
+            "title": "keeps the old copy and pauses before retrying when a reload answers with no capabilities",
+            "duration": 61.172014999999874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hosted MCP catalogue"
+            ],
+            "fullName": "hosted MCP catalogue tries again at once when a load fails and there is no copy",
+            "status": "passed",
+            "title": "tries again at once when a load fails and there is no copy",
+            "duration": 21.41348599999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hosted MCP catalogue"
+            ],
+            "fullName": "hosted MCP catalogue gives up on a load that hangs, so a later one can start",
+            "status": "passed",
+            "title": "gives up on a load that hangs, so a later one can start",
+            "duration": 44.26742400000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798453494183,
+        "endTime": 1798453496005.2673,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/mcp-catalogue.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "tool annotations the directory requires"
+            ],
+            "fullName": "tool annotations the directory requires every tool on /mcp has a title and a read-only or destructive hint",
+            "status": "passed",
+            "title": "every tool on /mcp has a title and a read-only or destructive hint",
+            "duration": 86.97183700000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tool annotations the directory requires"
+            ],
+            "fullName": "tool annotations the directory requires every tool on /mcp/connector has a title and a read-only or destructive hint",
+            "status": "passed",
+            "title": "every tool on /mcp/connector has a title and a read-only or destructive hint",
+            "duration": 20.522911999999906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tool annotations the directory requires"
+            ],
+            "fullName": "tool annotations the directory requires the connector leaves out the on-chain tool and mentions no x402 or USDC",
+            "status": "passed",
+            "title": "the connector leaves out the on-chain tool and mentions no x402 or USDC",
+            "duration": 6.250641000000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tool annotations the directory requires"
+            ],
+            "fullName": "tool annotations the directory requires connector descriptions only describe the tool",
+            "status": "passed",
+            "title": "connector descriptions only describe the tool",
+            "duration": 8.079208000000108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "annotations.title on the connector"
+            ],
+            "fullName": "annotations.title on the connector every connector tool repeats its title inside its annotations",
+            "status": "passed",
+            "title": "every connector tool repeats its title inside its annotations",
+            "duration": 7.465235000000121,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "annotations.title on the connector"
+            ],
+            "fullName": "annotations.title on the connector the broad /mcp keeps its annotations without a title",
+            "status": "passed",
+            "title": "the broad /mcp keeps its annotations without a title",
+            "duration": 5.470458000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector tool results direct no calls"
+            ],
+            "fullName": "connector tool results direct no calls search on the typeahead path and the local fallback",
+            "status": "passed",
+            "title": "search on the typeahead path and the local fallback",
+            "duration": 16.785812999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector tool results direct no calls"
+            ],
+            "fullName": "connector tool results direct no calls trust profile not found, by 404 and by a missing entry",
+            "status": "passed",
+            "title": "trust profile not found, by 404 and by a missing entry",
+            "duration": 9.749696000000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector tool results direct no calls"
+            ],
+            "fullName": "connector tool results direct no calls methodology, getting started and the excluded-tool refusal",
+            "status": "passed",
+            "title": "methodology, getting started and the excluded-tool refusal",
+            "duration": 18.33917100000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector tool results direct no calls"
+            ],
+            "fullName": "connector tool results direct no calls the broad /mcp keeps its next-step tips",
+            "status": "passed",
+            "title": "the broad /mcp keeps its next-step tips",
+            "duration": 5.05309699999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lazy authentication on /mcp/connector"
+            ],
+            "fullName": "lazy authentication on /mcp/connector answers a paid tool without a token with 401 and a challenge, before running it",
+            "status": "passed",
+            "title": "answers a paid tool without a token with 401 and a challenge, before running it",
+            "duration": 1.6099100000001272,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lazy authentication on /mcp/connector"
+            ],
+            "fullName": "lazy authentication on /mcp/connector answers a bundle without a token with 401 and a challenge, before running it",
+            "status": "passed",
+            "title": "answers a bundle without a token with 401 and a challenge, before running it",
+            "duration": 1.3520730000000185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lazy authentication on /mcp/connector"
+            ],
+            "fullName": "lazy authentication on /mcp/connector answers the balance without a token with 401 and a challenge, before running it",
+            "status": "passed",
+            "title": "answers the balance without a token with 401 and a challenge, before running it",
+            "duration": 0.8537270000001627,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lazy authentication on /mcp/connector"
+            ],
+            "fullName": "lazy authentication on /mcp/connector runs a free tool without a token",
+            "status": "passed",
+            "title": "runs a free tool without a token",
+            "duration": 4.475609000000077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lazy authentication on /mcp/connector"
+            ],
+            "fullName": "lazy authentication on /mcp/connector refuses a crypto tool by name or category without calling it",
+            "status": "passed",
+            "title": "refuses a crypto tool by name or category without calling it",
+            "duration": 11.877177000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lazy authentication on /mcp/connector"
+            ],
+            "fullName": "lazy authentication on /mcp/connector refuses a malformed bearer with invalid_token",
+            "status": "passed",
+            "title": "refuses a malformed bearer with invalid_token",
+            "duration": 1.3007790000001478,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lazy authentication on /mcp/connector"
+            ],
+            "fullName": "lazy authentication on /mcp/connector the broad /mcp keeps its x402 hand-off and never answers 401",
+            "status": "passed",
+            "title": "the broad /mcp keeps its x402 hand-off and never answers 401",
+            "duration": 16.215059999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unexpanded placeholder bearer reads as no token"
+            ],
+            "fullName": "an unexpanded placeholder bearer reads as no token runs a free tool anonymously with \"${STRALE_API_KEY}\", forwarding no Authorization",
+            "status": "passed",
+            "title": "runs a free tool anonymously with \"${STRALE_API_KEY}\", forwarding no Authorization",
+            "duration": 7.404694000000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unexpanded placeholder bearer reads as no token"
+            ],
+            "fullName": "an unexpanded placeholder bearer reads as no token runs a free tool anonymously with \"<your-key>\", forwarding no Authorization",
+            "status": "passed",
+            "title": "runs a free tool anonymously with \"<your-key>\", forwarding no Authorization",
+            "duration": 3.0324860000000626,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unexpanded placeholder bearer reads as no token"
+            ],
+            "fullName": "an unexpanded placeholder bearer reads as no token runs a free tool anonymously with \"YOUR_API_KEY\", forwarding no Authorization",
+            "status": "passed",
+            "title": "runs a free tool anonymously with \"YOUR_API_KEY\", forwarding no Authorization",
+            "duration": 5.995284999999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unexpanded placeholder bearer reads as no token"
+            ],
+            "fullName": "an unexpanded placeholder bearer reads as no token answers a paid tool with \"${STRALE_API_KEY}\" with the no-token challenge, not invalid_token",
+            "status": "passed",
+            "title": "answers a paid tool with \"${STRALE_API_KEY}\" with the no-token challenge, not invalid_token",
+            "duration": 1.1163430000001426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unexpanded placeholder bearer reads as no token"
+            ],
+            "fullName": "an unexpanded placeholder bearer reads as no token answers a paid tool with \"<your-key>\" with the no-token challenge, not invalid_token",
+            "status": "passed",
+            "title": "answers a paid tool with \"<your-key>\" with the no-token challenge, not invalid_token",
+            "duration": 0.7858790000000226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unexpanded placeholder bearer reads as no token"
+            ],
+            "fullName": "an unexpanded placeholder bearer reads as no token answers a paid tool with \"YOUR_API_KEY\" with the no-token challenge, not invalid_token",
+            "status": "passed",
+            "title": "answers a paid tool with \"YOUR_API_KEY\" with the no-token challenge, not invalid_token",
+            "duration": 5.147021999999879,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unexpanded placeholder bearer reads as no token"
+            ],
+            "fullName": "an unexpanded placeholder bearer reads as no token keeps the broad /mcp x402 hand-off for a paid tool with a placeholder",
+            "status": "passed",
+            "title": "keeps the broad /mcp x402 hand-off for a paid tool with a placeholder",
+            "duration": 6.738474000000224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results /mcp keeps pricing and free eligibility consistent through the transport",
+            "status": "passed",
+            "title": "/mcp keeps pricing and free eligibility consistent through the transport",
+            "duration": 35.7956379999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results /mcp/connector keeps pricing and free eligibility consistent through the transport",
+            "status": "passed",
+            "title": "/mcp/connector keeps pricing and free eligibility consistent through the transport",
+            "duration": 36.64088899999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results /mcp exposes the redaction and pricing limits in tool discovery",
+            "status": "passed",
+            "title": "/mcp exposes the redaction and pricing limits in tool discovery",
+            "duration": 6.247433000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results /mcp/connector exposes the redaction and pricing limits in tool discovery",
+            "status": "passed",
+            "title": "/mcp/connector exposes the redaction and pricing limits in tool discovery",
+            "duration": 7.0482200000001285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results",
+              "/mcp on the account limit"
+            ],
+            "fullName": "connector-mode tool results /mcp on the account limit says when it starts until then, wherever it names the allowance, and not after",
+            "status": "passed",
+            "title": "says when it starts until then, wherever it names the allowance, and not after",
+            "duration": 75.55126999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results",
+              "/mcp on the account limit"
+            ],
+            "fullName": "connector-mode tool results /mcp on the account limit names no limit while its switch is off, before the start and after it",
+            "status": "passed",
+            "title": "names no limit while its switch is off, before the start and after it",
+            "duration": 50.849251000000095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results",
+              "/mcp/connector on the account limit"
+            ],
+            "fullName": "connector-mode tool results /mcp/connector on the account limit says when it starts until then, wherever it names the allowance, and not after",
+            "status": "passed",
+            "title": "says when it starts until then, wherever it names the allowance, and not after",
+            "duration": 30.62937299999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results",
+              "/mcp/connector on the account limit"
+            ],
+            "fullName": "connector-mode tool results /mcp/connector on the account limit names no limit while its switch is off, before the start and after it",
+            "status": "passed",
+            "title": "names no limit while its switch is off, before the start and after it",
+            "duration": 50.83247100000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results",
+              "/mcp/eu-vat-check on the account limit"
+            ],
+            "fullName": "connector-mode tool results /mcp/eu-vat-check on the account limit says when it starts until then, wherever it names the allowance, and not after",
+            "status": "passed",
+            "title": "says when it starts until then, wherever it names the allowance, and not after",
+            "duration": 42.888284999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results",
+              "/mcp/eu-vat-check on the account limit"
+            ],
+            "fullName": "connector-mode tool results /mcp/eu-vat-check on the account limit names no limit while its switch is off, before the start and after it",
+            "status": "passed",
+            "title": "names no limit while its switch is off, before the start and after it",
+            "duration": 51.98952300000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results getting started lists no crypto tool and offers sign-in, not x402",
+            "status": "passed",
+            "title": "getting started lists no crypto tool and offers sign-in, not x402",
+            "duration": 3.233635999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results /mcp search shows a paid tool's catalogue price, on the typeahead and local paths",
+            "status": "passed",
+            "title": "/mcp search shows a paid tool's catalogue price, on the typeahead and local paths",
+            "duration": 47.96684099999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results /mcp/connector search shows a paid tool's catalogue price, on the typeahead and local paths",
+            "status": "passed",
+            "title": "/mcp/connector search shows a paid tool's catalogue price, on the typeahead and local paths",
+            "duration": 18.29211899999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results search drops crypto results",
+            "status": "passed",
+            "title": "search drops crypto results",
+            "duration": 9.48831999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connectorProtectedCall"
+            ],
+            "fullName": "connectorProtectedCall finds a protected call anywhere in a batch and ignores the rest",
+            "status": "passed",
+            "title": "finds a protected call anywhere in a batch and ignores the rest",
+            "duration": 1.747385000000122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798453487861,
+        "endTime": 1798453488589.7473,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/mcp-connector.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "narrow MCP entry points"
+            ],
+            "fullName": "narrow MCP entry points serves only the entry point's own tools that the catalogue has, under its own server name",
+            "status": "passed",
+            "title": "serves only the entry point's own tools that the catalogue has, under its own server name",
+            "duration": 75.09967700000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "narrow MCP entry points"
+            ],
+            "fullName": "narrow MCP entry points labels funnel rows with the entry point and keeps the venue src on them",
+            "status": "passed",
+            "title": "labels funnel rows with the entry point and keeps the venue src on them",
+            "duration": 11.876193999999941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "narrow MCP entry points"
+            ],
+            "fullName": "narrow MCP entry points a paid tool without a key records an entry-labelled rejection and hands off to x402 tagged mcp-<id>",
+            "status": "passed",
+            "title": "a paid tool without a key records an entry-labelled rejection and hands off to x402 tagged mcp-<id>",
+            "duration": 11.50312699999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "narrow MCP entry points"
+            ],
+            "fullName": "narrow MCP entry points forwards a call to /v1/do with src=mcp-<id> and the capability slug, without broad-server next steps",
+            "status": "passed",
+            "title": "forwards a call to /v1/do with src=mcp-<id> and the capability slug, without broad-server next steps",
+            "duration": 11.755960999999843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "narrow MCP entry points"
+            ],
+            "fullName": "narrow MCP entry points does not expose a capability outside the entry point",
+            "status": "passed",
+            "title": "does not expose a capability outside the entry point",
+            "duration": 4.050149000000147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "narrow MCP entry points"
+            ],
+            "fullName": "narrow MCP entry points returns 404 for an unknown entry point and leaves the broad server on /mcp",
+            "status": "passed",
+            "title": "returns 404 for an unknown entry point and leaves the broad server on /mcp",
+            "duration": 13.069342000000233,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "narrow MCP entry points"
+            ],
+            "fullName": "narrow MCP entry points gives every entry point a distinct id and an mcp-<id> attribution tag",
+            "status": "passed",
+            "title": "gives every entry point a distinct id and an mcp-<id> attribution tag",
+            "duration": 0.3316550000004099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798453491230,
+        "endTime": 1798453491358.3315,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/mcp-entry-points.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "classifyMcpRequest"
+            ],
+            "fullName": "classifyMcpRequest classifies initialize, with clientInfo as a UA override",
+            "status": "passed",
+            "title": "classifies initialize, with clientInfo as a UA override",
+            "duration": 1.9325790000000325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyMcpRequest"
+            ],
+            "fullName": "classifyMcpRequest classifies initialize with no clientInfo — no UA override",
+            "status": "passed",
+            "title": "classifies initialize with no clientInfo — no UA override",
+            "duration": 0.515194000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyMcpRequest"
+            ],
+            "fullName": "classifyMcpRequest defaults clientInfo version to '?' when name is present but version is missing",
+            "status": "passed",
+            "title": "defaults clientInfo version to '?' when name is present but version is missing",
+            "duration": 0.31275299999992967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyMcpRequest"
+            ],
+            "fullName": "classifyMcpRequest classifies tools/list",
+            "status": "passed",
+            "title": "classifies tools/list",
+            "duration": 0.20385600000008708,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyMcpRequest"
+            ],
+            "fullName": "classifyMcpRequest classifies tools/call with the tool name",
+            "status": "passed",
+            "title": "classifies tools/call with the tool name",
+            "duration": 0.26834200000007513,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyMcpRequest"
+            ],
+            "fullName": "classifyMcpRequest falls back to 'unknown' when tools/call has no name",
+            "status": "passed",
+            "title": "falls back to 'unknown' when tools/call has no name",
+            "duration": 0.1964060000000245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyMcpRequest"
+            ],
+            "fullName": "classifyMcpRequest sanitizes an oddly-charactered or oversized tool name",
+            "status": "passed",
+            "title": "sanitizes an oddly-charactered or oversized tool name",
+            "duration": 0.31716800000003786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyMcpRequest"
+            ],
+            "fullName": "classifyMcpRequest returns null for untracked methods (notifications, ping, resources/*)",
+            "status": "passed",
+            "title": "returns null for untracked methods (notifications, ping, resources/*)",
+            "duration": 0.2427580000000944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyMcpRequest"
+            ],
+            "fullName": "classifyMcpRequest returns null for a null or method-less peek (peek failed / non-JSON body)",
+            "status": "passed",
+            "title": "returns null for a null or method-less peek (peek failed / non-JSON body)",
+            "duration": 5.674792000000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "funnelEventEndpoint"
+            ],
+            "fullName": "funnelEventEndpoint encodes rejection type and tool name",
+            "status": "passed",
+            "title": "encodes rejection type and tool name",
+            "duration": 0.6057780000001003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "funnelEventEndpoint"
+            ],
+            "fullName": "funnelEventEndpoint sanitizes the tool name the same way classifyMcpRequest does",
+            "status": "passed",
+            "title": "sanitizes the tool name the same way classifyMcpRequest does",
+            "duration": 0.28804600000012215,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798453496882,
+        "endTime": 1798453496898.288,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/mcp.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "balance and dry_run show spendable money"
+            ],
+            "fullName": "balance and dry_run show spendable money GET /v1/wallet/balance reports available and held next to the raw balance",
+            "status": "passed",
+            "title": "GET /v1/wallet/balance reports available and held next to the raw balance",
+            "duration": 247.36078999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "balance and dry_run show spendable money"
+            ],
+            "fullName": "balance and dry_run show spendable money ignores terminal holds and debit-mode rows",
+            "status": "passed",
+            "title": "ignores terminal holds and debit-mode rows",
+            "duration": 46.39206600000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "balance and dry_run show spendable money"
+            ],
+            "fullName": "balance and dry_run show spendable money dry_run says not sufficient when the open holds leave less than the price",
+            "status": "passed",
+            "title": "dry_run says not sufficient when the open holds leave less than the price",
+            "duration": 144.35407300000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "balance and dry_run show spendable money"
+            ],
+            "fullName": "balance and dry_run show spendable money dry_run says sufficient when nothing is held",
+            "status": "passed",
+            "title": "dry_run says sufficient when nothing is held",
+            "duration": 48.62067699999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798453495250,
+        "endTime": 1798453495736.6206,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/wallet-available-balance.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup creates a Stripe Checkout session with correct amount, currency, user linkage, and exact redirect URLs",
+            "status": "passed",
+            "title": "creates a Stripe Checkout session with correct amount, currency, user linkage, and exact redirect URLs",
+            "duration": 107.16629600000033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup accepts the suggested amount 1000, once or with auto top-up, and states the bonus the page shows",
+            "status": "passed",
+            "title": "accepts the suggested amount 1000, once or with auto top-up, and states the bonus the page shows",
+            "duration": 183.90895199999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup accepts the suggested amount 2500, once or with auto top-up, and states the bonus the page shows",
+            "status": "passed",
+            "title": "accepts the suggested amount 2500, once or with auto top-up, and states the bonus the page shows",
+            "duration": 72.56180900000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup accepts the suggested amount 5000, once or with auto top-up, and states the bonus the page shows",
+            "status": "passed",
+            "title": "accepts the suggested amount 5000, once or with auto top-up, and states the bonus the page shows",
+            "duration": 68.55870800000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup accepts the suggested amount 10000, once or with auto top-up, and states the bonus the page shows",
+            "status": "passed",
+            "title": "accepts the suggested amount 10000, once or with auto top-up, and states the bonus the page shows",
+            "duration": 46.102554000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup accepts the suggested amount 25000, once or with auto top-up, and states the bonus the page shows",
+            "status": "passed",
+            "title": "accepts the suggested amount 25000, once or with auto top-up, and states the bonus the page shows",
+            "duration": 68.82488899999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup accepts the suggested amount 50000, once or with auto top-up, and states the bonus the page shows",
+            "status": "passed",
+            "title": "accepts the suggested amount 50000, once or with auto top-up, and states the bonus the page shows",
+            "duration": 48.02350200000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup rejects a missing amount_cents with a structured 400",
+            "status": "passed",
+            "title": "rejects a missing amount_cents with a structured 400",
+            "duration": 24.18083400000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup rejects an amount below the €10 minimum with a structured 400",
+            "status": "passed",
+            "title": "rejects an amount below the €10 minimum with a structured 400",
+            "duration": 13.638664000000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup rejects an amount above the €10,000 maximum with a structured 400",
+            "status": "passed",
+            "title": "rejects an amount above the €10,000 maximum with a structured 400",
+            "duration": 3.218963000000258,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup rejects a non-integer amount_cents with a structured 400",
+            "status": "passed",
+            "title": "rejects a non-integer amount_cents with a structured 400",
+            "duration": 3.1929479999998875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup returns 401 for a request with no Authorization header, without calling Stripe",
+            "status": "passed",
+            "title": "returns 401 for a request with no Authorization header, without calling Stripe",
+            "duration": 5.991671000000224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup — via the real app.ts pipeline (MAJOR 1)"
+            ],
+            "fullName": "POST /v1/wallet/topup — via the real app.ts pipeline (MAJOR 1) a Stripe API failure surfaces via app.ts's real onError as a structured error, not a raw exception",
+            "status": "passed",
+            "title": "a Stripe API failure surfaces via app.ts's real onError as a structured error, not a raw exception",
+            "duration": 8420.014242000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/balance"
+            ],
+            "fullName": "GET /v1/wallet/balance returns balance_cents as an integer (wire-shape rule), scoped to the authenticated user",
+            "status": "passed",
+            "title": "returns balance_cents as an integer (wire-shape rule), scoped to the authenticated user",
+            "duration": 7.545849000000089,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/balance"
+            ],
+            "fullName": "GET /v1/wallet/balance returns balance_cents 0 when no wallet row exists yet",
+            "status": "passed",
+            "title": "returns balance_cents 0 when no wallet row exists yet",
+            "duration": 9.062333999998373,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/balance"
+            ],
+            "fullName": "GET /v1/wallet/balance returns 401 without an Authorization header",
+            "status": "passed",
+            "title": "returns 401 without an Authorization header",
+            "duration": 13.802186000000802,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/transactions"
+            ],
+            "fullName": "GET /v1/wallet/transactions returns the transaction list with integer-cents shape, scoped to the authenticated user's wallet",
+            "status": "passed",
+            "title": "returns the transaction list with integer-cents shape, scoped to the authenticated user's wallet",
+            "duration": 1.9610479999992094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/transactions"
+            ],
+            "fullName": "GET /v1/wallet/transactions caps the result at 100 rows (regression: .limit(100) in the query)",
+            "status": "passed",
+            "title": "caps the result at 100 rows (regression: .limit(100) in the query)",
+            "duration": 7.621510999999373,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/transactions"
+            ],
+            "fullName": "GET /v1/wallet/transactions returns an empty list when no wallet row exists yet, and does not issue a second query for wallet_transactions",
+            "status": "passed",
+            "title": "returns an empty list when no wallet row exists yet, and does not issue a second query for wallet_transactions",
+            "duration": 1.5973860000012792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/transactions"
+            ],
+            "fullName": "GET /v1/wallet/transactions returns 401 without an Authorization header",
+            "status": "passed",
+            "title": "returns 401 without an Authorization header",
+            "duration": 10.237913999999364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798453477540,
+        "endTime": 1798453486662.2378,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/routes/wallet.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the counter"
+            ],
+            "fullName": "the counter gives out exactly the allowance",
+            "status": "passed",
+            "title": "gives out exactly the allowance",
+            "duration": 7508.279016999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counter"
+            ],
+            "fullName": "the counter starts again with the month, and returns a call to the month it came from",
+            "status": "passed",
+            "title": "starts again with the month, and returns a call to the month it came from",
+            "duration": 1187.7478640000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counter"
+            ],
+            "fullName": "the counter keeps accounts apart, and never goes below zero",
+            "status": "passed",
+            "title": "keeps accounts apart, and never goes below zero",
+            "duration": 775.3162469999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counter"
+            ],
+            "fullName": "the counter reclaims only this month's old, unfinished, free calls of this account",
+            "status": "passed",
+            "title": "reclaims only this month's old, unfinished, free calls of this account",
+            "duration": 615.0665939999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when the limit starts"
+            ],
+            "fullName": "when the limit starts is 1 January 2027 for every account",
+            "status": "passed",
+            "title": "is 1 January 2027 for every account",
+            "duration": 3.899720999999772,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when the limit starts"
+            ],
+            "fullName": "when the limit starts can be later for the accounts that existed before it",
+            "status": "passed",
+            "title": "can be later for the accounts that existed before it",
+            "duration": 1.0726190000004863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "when the limit starts"
+            ],
+            "fullName": "when the limit starts is a midnight UTC, because the texts give only the day, and never earlier for earlier accounts",
+            "status": "passed",
+            "title": "is a midnight UTC, because the texts give only the day, and never earlier for earlier accounts",
+            "duration": 0.3771710000000894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "an account whose creation date is undefined is not limited before the start date, and that is logged",
+            "status": "passed",
+            "title": "an account whose creation date is undefined is not limited before the start date, and that is logged",
+            "duration": 4.998969000000216,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "an account whose creation date is null is not limited before the start date, and that is logged",
+            "status": "passed",
+            "title": "an account whose creation date is null is not limited before the start date, and that is logged",
+            "duration": 1.0271229999998468,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "an account whose creation date is Invalid Date is not limited before the start date, and that is logged",
+            "status": "passed",
+            "title": "an account whose creation date is Invalid Date is not limited before the start date, and that is logged",
+            "duration": 0.8071110000000772,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told counts free tools with a price, unless the switch is off",
+            "status": "passed",
+            "title": "counts free tools with a price, unless the switch is off",
+            "duration": 0.5194789999986824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told the switch reads \"off\" as off",
+            "status": "passed",
+            "title": "the switch reads \"off\" as off",
+            "duration": 0.14248500000030617,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told the switch reads \"OFF\" as off",
+            "status": "passed",
+            "title": "the switch reads \"OFF\" as off",
+            "duration": 0.07604399999945599,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told the switch reads \" Off \" as off",
+            "status": "passed",
+            "title": "the switch reads \" Off \" as off",
+            "duration": 0.13078200000018114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told the switch reads \"false\" as off",
+            "status": "passed",
+            "title": "the switch reads \"false\" as off",
+            "duration": 0.07804499999838299,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told the switch reads \"False\" as off",
+            "status": "passed",
+            "title": "the switch reads \"False\" as off",
+            "duration": 0.06082099999912316,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told the switch reads \"0\" as off",
+            "status": "passed",
+            "title": "the switch reads \"0\" as off",
+            "duration": 3.8619029999990744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told the switch leaves the limit on for undefined",
+            "status": "passed",
+            "title": "the switch leaves the limit on for undefined",
+            "duration": 0.35767200000009325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told the switch leaves the limit on for \"\"",
+            "status": "passed",
+            "title": "the switch leaves the limit on for \"\"",
+            "duration": 0.11609099999986938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told the switch leaves the limit on for \"on\"",
+            "status": "passed",
+            "title": "the switch leaves the limit on for \"on\"",
+            "duration": 0.08492999999907624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told the switch leaves the limit on for \"true\"",
+            "status": "passed",
+            "title": "the switch leaves the limit on for \"true\"",
+            "duration": 0.0732399999997142,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told the switch leaves the limit on for \"1\"",
+            "status": "passed",
+            "title": "the switch leaves the limit on for \"1\"",
+            "duration": 0.0598599999993894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told the switch leaves the limit on for \"offline\"",
+            "status": "passed",
+            "title": "the switch leaves the limit on for \"offline\"",
+            "duration": 0.0524040000000241,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told refuses only when the maximum is below the price",
+            "status": "passed",
+            "title": "refuses only when the maximum is below the price",
+            "duration": 0.7437159999990399,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told adds free_calls beside a result and in the details of a refusal",
+            "status": "passed",
+            "title": "adds free_calls beside a result and in the details of a refusal",
+            "duration": 29.441302000001087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a caller is told"
+            ],
+            "fullName": "what a caller is told leaves a replay as it was recorded",
+            "status": "passed",
+            "title": "leaves a replay as it was recorded",
+            "duration": 3.8960900000001857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798453475868,
+        "endTime": 1798453486006.896,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/lib/account-free-calls.pglite.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "low balance: says either that free calls are limited or when that starts, never both",
+            "status": "passed",
+            "title": "low balance: says either that free calls are limited or when that starts, never both",
+            "duration": 14.09438799999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "empty wallet: says either that free calls are limited or when that starts, never both",
+            "status": "passed",
+            "title": "empty wallet: says either that free calls are limited or when that starts, never both",
+            "duration": 0.7157520000000659,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "low balance: names no limit while its switch is off",
+            "status": "passed",
+            "title": "low balance: names no limit while its switch is off",
+            "duration": 0.7091769999999542,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "empty wallet: names no limit while its switch is off",
+            "status": "passed",
+            "title": "empty wallet: names no limit while its switch is off",
+            "duration": 0.46687199999996665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798453496968,
+        "endTime": 1798453496984.4668,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/lib/conversion-emails.test.ts"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1719 @@
+{
+ "_note": "Live replies read on 2026-12-23 for each series, trimmed: ONS replies keep the description fields the tool reads and the newest rows plus October 2022; US Treasury replies keep the data rows. Contact details removed.",
+ "ons d7g7/mm23": {
+  "description": {
+   "title": "CPI ANNUAL RATE 00: ALL ITEMS 2015=100",
+   "cdid": "D7G7",
+   "datasetId": "MM23",
+   "releaseDate": "2026-12-16T00:00:00.000Z",
+   "nextRelease": "20 January 2027"
+  },
+  "months": [
+   {
+    "date": "2022 OCT",
+    "label": "2022 OCT",
+    "value": "11.1",
+    "updateDate": "2022-11-16T00:00:00.000Z"
+   },
+   {
+    "date": "2025 AUG",
+    "label": "2025 AUG",
+    "value": "3.8",
+    "updateDate": "2025-09-16T23:00:00.000Z"
+   },
+   {
+    "date": "2025 SEP",
+    "label": "2025 SEP",
+    "value": "3.8",
+    "updateDate": "2025-10-21T23:00:00.000Z"
+   },
+   {
+    "date": "2025 OCT",
+    "label": "2025 OCT",
+    "value": "3.6",
+    "updateDate": "2025-11-19T00:00:00.000Z"
+   },
+   {
+    "date": "2025 NOV",
+    "label": "2025 NOV",
+    "value": "3.2",
+    "updateDate": "2025-12-17T00:00:00.000Z"
+   },
+   {
+    "date": "2025 DEC",
+    "label": "2025 DEC",
+    "value": "3.4",
+    "updateDate": "2026-01-21T00:00:00.000Z"
+   },
+   {
+    "date": "2026 JAN",
+    "label": "2026 JAN",
+    "value": "3.0",
+    "updateDate": "2026-02-18T00:00:00.000Z"
+   },
+   {
+    "date": "2026 FEB",
+    "label": "2026 FEB",
+    "value": "3.0",
+    "updateDate": "2026-03-20T00:00:00.000Z"
+   },
+   {
+    "date": "2026 MAR",
+    "label": "2026 MAR",
+    "value": "3.3",
+    "updateDate": "2026-04-21T23:00:00.000Z"
+   },
+   {
+    "date": "2026 APR",
+    "label": "2026 APR",
+    "value": "2.8",
+    "updateDate": "2026-05-19T23:00:00.000Z"
+   },
+   {
+    "date": "2026 MAY",
+    "label": "2026 MAY",
+    "value": "2.8",
+    "updateDate": "2026-06-16T23:00:00.000Z"
+   },
+   {
+    "date": "2026 JUN",
+    "label": "2026 JUN",
+    "value": "2.6",
+    "updateDate": "2026-07-21T23:00:00.000Z"
+   },
+   {
+    "date": "2026 JUL",
+    "label": "2026 JUL",
+    "value": "2.9",
+    "updateDate": "2026-08-18T23:00:00.000Z"
+   },
+   {
+    "date": "2026 AUG",
+    "label": "2026 AUG",
+    "value": "3.1",
+    "updateDate": "2026-09-15T23:00:00.000Z"
+   },
+   {
+    "date": "2026 SEP",
+    "label": "2026 SEP",
+    "value": "3.5",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2026 OCT",
+    "label": "2026 OCT",
+    "value": "3.6",
+    "updateDate": "2026-11-18T00:00:00.000Z"
+   },
+   {
+    "date": "2026 NOV",
+    "label": "2026 NOV",
+    "value": "3.6",
+    "updateDate": "2026-12-16T00:00:00.000Z"
+   }
+  ],
+  "quarters": [
+   {
+    "date": "2022 Q4",
+    "label": "2022 Q4",
+    "value": "10.7",
+    "updateDate": "2023-01-18T00:00:00.000Z"
+   },
+   {
+    "date": "2023 Q1",
+    "label": "2023 Q1",
+    "value": "10.2",
+    "updateDate": "2023-04-18T23:00:00.000Z"
+   },
+   {
+    "date": "2023 Q2",
+    "label": "2023 Q2",
+    "value": "8.4",
+    "updateDate": "2023-07-18T23:00:00.000Z"
+   },
+   {
+    "date": "2023 Q3",
+    "label": "2023 Q3",
+    "value": "6.7",
+    "updateDate": "2023-10-17T23:00:00.000Z"
+   },
+   {
+    "date": "2023 Q4",
+    "label": "2023 Q4",
+    "value": "4.2",
+    "updateDate": "2024-01-17T00:00:00.000Z"
+   },
+   {
+    "date": "2024 Q1",
+    "label": "2024 Q1",
+    "value": "3.5",
+    "updateDate": "2024-04-16T23:00:00.000Z"
+   },
+   {
+    "date": "2024 Q2",
+    "label": "2024 Q2",
+    "value": "2.1",
+    "updateDate": "2024-07-16T23:00:00.000Z"
+   },
+   {
+    "date": "2024 Q3",
+    "label": "2024 Q3",
+    "value": "2.0",
+    "updateDate": "2024-10-15T23:00:00.000Z"
+   },
+   {
+    "date": "2024 Q4",
+    "label": "2024 Q4",
+    "value": "2.5",
+    "updateDate": "2025-01-15T00:00:00.000Z"
+   },
+   {
+    "date": "2025 Q1",
+    "label": "2025 Q1",
+    "value": "2.8",
+    "updateDate": "2025-04-15T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q2",
+    "label": "2025 Q2",
+    "value": "3.5",
+    "updateDate": "2025-07-15T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q3",
+    "label": "2025 Q3",
+    "value": "3.8",
+    "updateDate": "2025-10-21T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q4",
+    "label": "2025 Q4",
+    "value": "3.4",
+    "updateDate": "2026-01-21T00:00:00.000Z"
+   },
+   {
+    "date": "2026 Q1",
+    "label": "2026 Q1",
+    "value": "3.1",
+    "updateDate": "2026-04-21T23:00:00.000Z"
+   },
+   {
+    "date": "2026 Q2",
+    "label": "2026 Q2",
+    "value": "2.8",
+    "updateDate": "2026-07-21T23:00:00.000Z"
+   },
+   {
+    "date": "2026 Q3",
+    "label": "2026 Q3",
+    "value": "3.1",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   }
+  ]
+ },
+ "ons mgsx/lms": {
+  "description": {
+   "title": "Unemployment rate (aged 16 and over, seasonally adjusted): %",
+   "cdid": "MGSX",
+   "datasetId": "LMS",
+   "releaseDate": "2026-12-15T00:00:00.000Z",
+   "nextRelease": "19 January 2027"
+  },
+  "months": [
+   {
+    "date": "2022 OCT",
+    "label": "2022 SEP-NOV",
+    "value": "3.9",
+    "updateDate": "2024-12-17T00:00:00.000Z"
+   },
+   {
+    "date": "2025 JUN",
+    "label": "2025 MAY-JUL",
+    "value": "4.7",
+    "updateDate": "2025-09-15T23:00:00.000Z"
+   },
+   {
+    "date": "2025 JUL",
+    "label": "2025 JUN-AUG",
+    "value": "4.8",
+    "updateDate": "2025-10-13T23:00:00.000Z"
+   },
+   {
+    "date": "2025 AUG",
+    "label": "2025 JUL-SEP",
+    "value": "5.0",
+    "updateDate": "2025-11-11T00:00:00.000Z"
+   },
+   {
+    "date": "2025 SEP",
+    "label": "2025 AUG-OCT",
+    "value": "5.1",
+    "updateDate": "2025-12-16T00:00:00.000Z"
+   },
+   {
+    "date": "2025 OCT",
+    "label": "2025 SEP-NOV",
+    "value": "5.1",
+    "updateDate": "2026-01-20T00:00:00.000Z"
+   },
+   {
+    "date": "2025 NOV",
+    "label": "2025 OCT-DEC",
+    "value": "5.2",
+    "updateDate": "2026-02-17T00:00:00.000Z"
+   },
+   {
+    "date": "2025 DEC",
+    "label": "2025 NOV-JAN",
+    "value": "5.2",
+    "updateDate": "2026-03-19T00:00:00.000Z"
+   },
+   {
+    "date": "2026 JAN",
+    "label": "2025 DEC-FEB",
+    "value": "4.9",
+    "updateDate": "2026-04-20T23:00:00.000Z"
+   },
+   {
+    "date": "2026 FEB",
+    "label": "2026 JAN-MAR",
+    "value": "5.0",
+    "updateDate": "2026-05-18T23:00:00.000Z"
+   },
+   {
+    "date": "2026 MAR",
+    "label": "2026 FEB-APR",
+    "value": "4.9",
+    "updateDate": "2026-06-17T23:00:00.000Z"
+   },
+   {
+    "date": "2026 APR",
+    "label": "2026 MAR-MAY",
+    "value": "4.9",
+    "updateDate": "2026-07-20T23:00:00.000Z"
+   },
+   {
+    "date": "2026 MAY",
+    "label": "2026 APR-JUN",
+    "value": "4.9",
+    "updateDate": "2026-08-17T23:00:00.000Z"
+   },
+   {
+    "date": "2026 JUN",
+    "label": "2026 MAY-JUL",
+    "value": "4.9",
+    "updateDate": "2026-09-14T23:00:00.000Z"
+   },
+   {
+    "date": "2026 JUL",
+    "label": "2026 JUN-AUG",
+    "value": "4.7",
+    "updateDate": "2026-10-19T23:00:00.000Z"
+   },
+   {
+    "date": "2026 AUG",
+    "label": "2026 JUL-SEP",
+    "value": "4.6",
+    "updateDate": "2026-11-17T00:00:00.000Z"
+   },
+   {
+    "date": "2026 SEP",
+    "label": "2026 AUG-OCT",
+    "value": "4.7",
+    "updateDate": "2026-12-15T00:00:00.000Z"
+   }
+  ],
+  "quarters": [
+   {
+    "date": "2022 Q4",
+    "label": "2022 Q4",
+    "value": "3.9",
+    "updateDate": "2024-02-13T00:00:00.000Z"
+   },
+   {
+    "date": "2023 Q1",
+    "label": "2023 Q1",
+    "value": "4.0",
+    "updateDate": "2024-02-13T00:00:00.000Z"
+   },
+   {
+    "date": "2023 Q2",
+    "label": "2023 Q2",
+    "value": "4.2",
+    "updateDate": "2023-08-14T23:00:00.000Z"
+   },
+   {
+    "date": "2023 Q3",
+    "label": "2023 Q3",
+    "value": "4.1",
+    "updateDate": "2024-02-13T00:00:00.000Z"
+   },
+   {
+    "date": "2023 Q4",
+    "label": "2023 Q4",
+    "value": "3.9",
+    "updateDate": "2024-12-17T00:00:00.000Z"
+   },
+   {
+    "date": "2024 Q1",
+    "label": "2024 Q1",
+    "value": "4.3",
+    "updateDate": "2024-05-13T23:00:00.000Z"
+   },
+   {
+    "date": "2024 Q2",
+    "label": "2024 Q2",
+    "value": "4.2",
+    "updateDate": "2024-08-12T23:00:00.000Z"
+   },
+   {
+    "date": "2024 Q3",
+    "label": "2024 Q3",
+    "value": "4.3",
+    "updateDate": "2024-11-12T00:00:00.000Z"
+   },
+   {
+    "date": "2024 Q4",
+    "label": "2024 Q4",
+    "value": "4.4",
+    "updateDate": "2025-02-18T00:00:00.000Z"
+   },
+   {
+    "date": "2025 Q1",
+    "label": "2025 Q1",
+    "value": "4.6",
+    "updateDate": "2026-07-20T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q2",
+    "label": "2025 Q2",
+    "value": "4.7",
+    "updateDate": "2025-08-11T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q3",
+    "label": "2025 Q3",
+    "value": "5.0",
+    "updateDate": "2025-11-11T00:00:00.000Z"
+   },
+   {
+    "date": "2025 Q4",
+    "label": "2025 Q4",
+    "value": "5.2",
+    "updateDate": "2026-02-17T00:00:00.000Z"
+   },
+   {
+    "date": "2026 Q1",
+    "label": "2026 Q1",
+    "value": "5.0",
+    "updateDate": "2026-05-18T23:00:00.000Z"
+   },
+   {
+    "date": "2026 Q2",
+    "label": "2026 Q2",
+    "value": "4.9",
+    "updateDate": "2026-08-17T23:00:00.000Z"
+   },
+   {
+    "date": "2026 Q3",
+    "label": "2026 Q3",
+    "value": "4.6",
+    "updateDate": "2026-11-17T00:00:00.000Z"
+   }
+  ]
+ },
+ "ons ihyq/qna": {
+  "description": {
+   "title": "Gross Domestic Product: Quarter on Quarter growth: CVM SA %",
+   "cdid": "IHYQ",
+   "datasetId": "QNA",
+   "releaseDate": "2026-12-22T00:00:00.000Z",
+   "nextRelease": "12 February 2027"
+  },
+  "months": [],
+  "quarters": [
+   {
+    "date": "2022 Q4",
+    "label": "2022 Q4",
+    "value": "0.3",
+    "updateDate": "2024-09-29T23:00:00.000Z"
+   },
+   {
+    "date": "2023 Q1",
+    "label": "2023 Q1",
+    "value": "0.1",
+    "updateDate": "2024-09-29T23:00:00.000Z"
+   },
+   {
+    "date": "2023 Q2",
+    "label": "2023 Q2",
+    "value": "0.0",
+    "updateDate": "2023-12-22T00:00:00.000Z"
+   },
+   {
+    "date": "2023 Q3",
+    "label": "2023 Q3",
+    "value": "-0.2",
+    "updateDate": "2025-09-29T23:00:00.000Z"
+   },
+   {
+    "date": "2023 Q4",
+    "label": "2023 Q4",
+    "value": "-0.3",
+    "updateDate": "2025-09-29T23:00:00.000Z"
+   },
+   {
+    "date": "2024 Q1",
+    "label": "2024 Q1",
+    "value": "0.7",
+    "updateDate": "2026-06-29T23:00:00.000Z"
+   },
+   {
+    "date": "2024 Q2",
+    "label": "2024 Q2",
+    "value": "0.6",
+    "updateDate": "2025-09-29T23:00:00.000Z"
+   },
+   {
+    "date": "2024 Q3",
+    "label": "2024 Q3",
+    "value": "0.2",
+    "updateDate": "2025-09-29T23:00:00.000Z"
+   },
+   {
+    "date": "2024 Q4",
+    "label": "2024 Q4",
+    "value": "0.4",
+    "updateDate": "2026-06-29T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q1",
+    "label": "2025 Q1",
+    "value": "0.6",
+    "updateDate": "2026-06-29T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q2",
+    "label": "2025 Q2",
+    "value": "0.0",
+    "updateDate": "2026-09-29T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q3",
+    "label": "2025 Q3",
+    "value": "0.2",
+    "updateDate": "2026-09-29T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q4",
+    "label": "2025 Q4",
+    "value": "0.1",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   },
+   {
+    "date": "2026 Q1",
+    "label": "2026 Q1",
+    "value": "0.6",
+    "updateDate": "2026-06-29T23:00:00.000Z"
+   },
+   {
+    "date": "2026 Q2",
+    "label": "2026 Q2",
+    "value": "0.5",
+    "updateDate": "2026-09-29T23:00:00.000Z"
+   },
+   {
+    "date": "2026 Q3",
+    "label": "2026 Q3",
+    "value": "0.6",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   }
+  ]
+ },
+ "ons ihyq/pn2": {
+  "description": {
+   "title": "Gross Domestic Product: Quarter on Quarter growth: CVM SA %",
+   "cdid": "IHYQ",
+   "datasetId": "PN2",
+   "releaseDate": "2026-11-12T00:00:00.000Z",
+   "nextRelease": "22 December 2026"
+  },
+  "months": [],
+  "quarters": [
+   {
+    "date": "2022 Q4",
+    "label": "2022 Q4",
+    "value": "0.3",
+    "updateDate": "2024-11-15T00:00:00.000Z"
+   },
+   {
+    "date": "2023 Q1",
+    "label": "2023 Q1",
+    "value": "0.1",
+    "updateDate": "2024-11-15T00:00:00.000Z"
+   },
+   {
+    "date": "2023 Q2",
+    "label": "2023 Q2",
+    "value": "0.0",
+    "updateDate": "2024-02-15T00:00:00.000Z"
+   },
+   {
+    "date": "2023 Q3",
+    "label": "2023 Q3",
+    "value": "-0.2",
+    "updateDate": "2025-11-13T00:00:00.000Z"
+   },
+   {
+    "date": "2023 Q4",
+    "label": "2023 Q4",
+    "value": "-0.3",
+    "updateDate": "2025-11-13T00:00:00.000Z"
+   },
+   {
+    "date": "2024 Q1",
+    "label": "2024 Q1",
+    "value": "0.7",
+    "updateDate": "2026-05-13T23:00:00.000Z"
+   },
+   {
+    "date": "2024 Q2",
+    "label": "2024 Q2",
+    "value": "0.6",
+    "updateDate": "2025-11-13T00:00:00.000Z"
+   },
+   {
+    "date": "2024 Q3",
+    "label": "2024 Q3",
+    "value": "0.2",
+    "updateDate": "2025-11-13T00:00:00.000Z"
+   },
+   {
+    "date": "2024 Q4",
+    "label": "2024 Q4",
+    "value": "0.4",
+    "updateDate": "2026-05-13T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q1",
+    "label": "2025 Q1",
+    "value": "0.6",
+    "updateDate": "2026-05-13T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q2",
+    "label": "2025 Q2",
+    "value": "0.0",
+    "updateDate": "2026-11-12T00:00:00.000Z"
+   },
+   {
+    "date": "2025 Q3",
+    "label": "2025 Q3",
+    "value": "0.2",
+    "updateDate": "2026-11-12T00:00:00.000Z"
+   },
+   {
+    "date": "2025 Q4",
+    "label": "2025 Q4",
+    "value": "0.0",
+    "updateDate": "2026-11-12T00:00:00.000Z"
+   },
+   {
+    "date": "2026 Q1",
+    "label": "2026 Q1",
+    "value": "0.6",
+    "updateDate": "2026-05-13T23:00:00.000Z"
+   },
+   {
+    "date": "2026 Q2",
+    "label": "2026 Q2",
+    "value": "0.5",
+    "updateDate": "2026-11-12T00:00:00.000Z"
+   },
+   {
+    "date": "2026 Q3",
+    "label": "2026 Q3",
+    "value": "0.7",
+    "updateDate": "2026-11-12T00:00:00.000Z"
+   }
+  ]
+ },
+ "ons hf6x/pusf": {
+  "description": {
+   "title": "PS: Net Debt (excluding public sector banks) as a % of GDP: NSA",
+   "cdid": "HF6X",
+   "datasetId": "PUSF",
+   "releaseDate": "2026-12-22T00:00:00.000Z",
+   "nextRelease": "22 January 2027"
+  },
+  "months": [
+   {
+    "date": "2022 OCT",
+    "label": "2022 OCT",
+    "value": "92.1",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2025 AUG",
+    "label": "2025 AUG",
+    "value": "94.8",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2025 SEP",
+    "label": "2025 SEP",
+    "value": "94.7",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2025 OCT",
+    "label": "2025 OCT",
+    "value": "93.8",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   },
+   {
+    "date": "2025 NOV",
+    "label": "2025 NOV",
+    "value": "94.5",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2025 DEC",
+    "label": "2025 DEC",
+    "value": "94.1",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   },
+   {
+    "date": "2026 JAN",
+    "label": "2026 JAN",
+    "value": "92.1",
+    "updateDate": "2026-11-20T00:00:00.000Z"
+   },
+   {
+    "date": "2026 FEB",
+    "label": "2026 FEB",
+    "value": "92.3",
+    "updateDate": "2026-11-20T00:00:00.000Z"
+   },
+   {
+    "date": "2026 MAR",
+    "label": "2026 MAR",
+    "value": "92.9",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   },
+   {
+    "date": "2026 APR",
+    "label": "2026 APR",
+    "value": "93.4",
+    "updateDate": "2026-11-20T00:00:00.000Z"
+   },
+   {
+    "date": "2026 MAY",
+    "label": "2026 MAY",
+    "value": "94.2",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   },
+   {
+    "date": "2026 JUN",
+    "label": "2026 JUN",
+    "value": "94.5",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   },
+   {
+    "date": "2026 JUL",
+    "label": "2026 JUL",
+    "value": "93.9",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   },
+   {
+    "date": "2026 AUG",
+    "label": "2026 AUG",
+    "value": "93.8",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   },
+   {
+    "date": "2026 SEP",
+    "label": "2026 SEP",
+    "value": "94.4",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   },
+   {
+    "date": "2026 OCT",
+    "label": "2026 OCT",
+    "value": "95.4",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   },
+   {
+    "date": "2026 NOV",
+    "label": "2026 NOV",
+    "value": "95.8",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   }
+  ],
+  "quarters": [
+   {
+    "date": "2022 Q4",
+    "label": "2022 Q4",
+    "value": "92.6",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2023 Q1",
+    "label": "2023 Q1",
+    "value": "92.7",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2023 Q2",
+    "label": "2023 Q2",
+    "value": "94.3",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2023 Q3",
+    "label": "2023 Q3",
+    "value": "93.3",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2023 Q4",
+    "label": "2023 Q4",
+    "value": "95.2",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2024 Q1",
+    "label": "2024 Q1",
+    "value": "93.7",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2024 Q2",
+    "label": "2024 Q2",
+    "value": "94.0",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2024 Q3",
+    "label": "2024 Q3",
+    "value": "93.3",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2024 Q4",
+    "label": "2024 Q4",
+    "value": "94.1",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q1",
+    "label": "2025 Q1",
+    "value": "92.9",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q2",
+    "label": "2025 Q2",
+    "value": "94.2",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q3",
+    "label": "2025 Q3",
+    "value": "94.7",
+    "updateDate": "2026-10-20T23:00:00.000Z"
+   },
+   {
+    "date": "2025 Q4",
+    "label": "2025 Q4",
+    "value": "94.1",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   },
+   {
+    "date": "2026 Q1",
+    "label": "2026 Q1",
+    "value": "92.9",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   },
+   {
+    "date": "2026 Q2",
+    "label": "2026 Q2",
+    "value": "94.5",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   },
+   {
+    "date": "2026 Q3",
+    "label": "2026 Q3",
+    "value": "94.4",
+    "updateDate": "2026-12-22T00:00:00.000Z"
+   }
+  ]
+ },
+ "vector 41690973": [
+  {
+   "status": "SUCCESS",
+   "object": {
+    "responseStatusCode": 0,
+    "productId": 18100004,
+    "coordinate": "2.2.0.0.0.0.0.0.0.0",
+    "vectorId": 41690973,
+    "vectorDataPoint": [
+     {
+      "refPer": "2024-11-01",
+      "refPer2": "",
+      "refPerRaw": "2024-11-01",
+      "refPerRaw2": "",
+      "value": 161.8,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2024-12-17T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2024-12-01",
+      "refPer2": "",
+      "refPerRaw": "2024-12-01",
+      "refPerRaw2": "",
+      "value": 161.2,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2025-01-21T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2025-01-01",
+      "refPer2": "",
+      "refPerRaw": "2025-01-01",
+      "refPerRaw2": "",
+      "value": 161.3,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2025-02-18T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2025-02-01",
+      "refPer2": "",
+      "refPerRaw": "2025-02-01",
+      "refPerRaw2": "",
+      "value": 163,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2025-03-18T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2025-03-01",
+      "refPer2": "",
+      "refPerRaw": "2025-03-01",
+      "refPerRaw2": "",
+      "value": 163.5,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2025-04-15T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2025-04-01",
+      "refPer2": "",
+      "refPerRaw": "2025-04-01",
+      "refPerRaw2": "",
+      "value": 163.4,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2025-05-20T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2025-05-01",
+      "refPer2": "",
+      "refPerRaw": "2025-05-01",
+      "refPerRaw2": "",
+      "value": 164.3,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2025-06-24T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2025-06-01",
+      "refPer2": "",
+      "refPerRaw": "2025-06-01",
+      "refPerRaw2": "",
+      "value": 164.4,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2025-07-15T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2025-07-01",
+      "refPer2": "",
+      "refPerRaw": "2025-07-01",
+      "refPerRaw2": "",
+      "value": 164.9,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2025-08-19T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2025-08-01",
+      "refPer2": "",
+      "refPerRaw": "2025-08-01",
+      "refPerRaw2": "",
+      "value": 164.8,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2025-09-16T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2025-09-01",
+      "refPer2": "",
+      "refPerRaw": "2025-09-01",
+      "refPerRaw2": "",
+      "value": 164.9,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2025-10-21T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2025-10-01",
+      "refPer2": "",
+      "refPerRaw": "2025-10-01",
+      "refPerRaw2": "",
+      "value": 165.3,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2025-11-17T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2025-11-01",
+      "refPer2": "",
+      "refPerRaw": "2025-11-01",
+      "refPerRaw2": "",
+      "value": 165.4,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2025-12-15T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2025-12-01",
+      "refPer2": "",
+      "refPerRaw": "2025-12-01",
+      "refPerRaw2": "",
+      "value": 165,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-01-19T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-01-01",
+      "refPer2": "",
+      "refPerRaw": "2026-01-01",
+      "refPerRaw2": "",
+      "value": 165,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-02-17T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-02-01",
+      "refPer2": "",
+      "refPerRaw": "2026-02-01",
+      "refPerRaw2": "",
+      "value": 165.9,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-03-16T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-03-01",
+      "refPer2": "",
+      "refPerRaw": "2026-03-01",
+      "refPerRaw2": "",
+      "value": 167.4,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-04-20T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-04-01",
+      "refPer2": "",
+      "refPerRaw": "2026-04-01",
+      "refPerRaw2": "",
+      "value": 168,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-05-19T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-05-01",
+      "refPer2": "",
+      "refPerRaw": "2026-05-01",
+      "refPerRaw2": "",
+      "value": 169.6,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-06-22T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-06-01",
+      "refPer2": "",
+      "refPerRaw": "2026-06-01",
+      "refPerRaw2": "",
+      "value": 169,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-07-20T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-07-01",
+      "refPer2": "",
+      "refPerRaw": "2026-07-01",
+      "refPerRaw2": "",
+      "value": 169.9,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-08-17T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-08-01",
+      "refPer2": "",
+      "refPerRaw": "2026-08-01",
+      "refPerRaw2": "",
+      "value": 169.8,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-09-14T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-09-01",
+      "refPer2": "",
+      "refPerRaw": "2026-09-01",
+      "refPerRaw2": "",
+      "value": 170,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-10-19T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-10-01",
+      "refPer2": "",
+      "refPerRaw": "2026-10-01",
+      "refPerRaw2": "",
+      "value": 170.4,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-11-16T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-11-01",
+      "refPer2": "",
+      "refPerRaw": "2026-11-01",
+      "refPerRaw2": "",
+      "value": 169.3,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-12-14T08:30",
+      "frequencyCode": 6
+     }
+    ]
+   }
+  }
+ ],
+ "vector 2062815": [
+  {
+   "status": "SUCCESS",
+   "object": {
+    "responseStatusCode": 0,
+    "productId": 14100287,
+    "coordinate": "1.7.1.1.1.1.0.0.0.0",
+    "vectorId": 2062815,
+    "vectorDataPoint": [
+     {
+      "refPer": "2025-11-01",
+      "refPer2": "",
+      "refPerRaw": "2025-11-01",
+      "refPerRaw2": "",
+      "value": 6.6,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-06-05T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2025-12-01",
+      "refPer2": "",
+      "refPerRaw": "2025-12-01",
+      "refPerRaw2": "",
+      "value": 6.8,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-07-10T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-01-01",
+      "refPer2": "",
+      "refPerRaw": "2026-01-01",
+      "refPerRaw2": "",
+      "value": 6.5,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-08-07T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-02-01",
+      "refPer2": "",
+      "refPerRaw": "2026-02-01",
+      "refPerRaw2": "",
+      "value": 6.7,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-09-04T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-03-01",
+      "refPer2": "",
+      "refPerRaw": "2026-03-01",
+      "refPerRaw2": "",
+      "value": 6.7,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-10-09T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-04-01",
+      "refPer2": "",
+      "refPerRaw": "2026-04-01",
+      "refPerRaw2": "",
+      "value": 6.9,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-11-06T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-05-01",
+      "refPer2": "",
+      "refPerRaw": "2026-05-01",
+      "refPerRaw2": "",
+      "value": 6.6,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-12-04T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-06-01",
+      "refPer2": "",
+      "refPerRaw": "2026-06-01",
+      "refPerRaw2": "",
+      "value": 6.5,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-12-04T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-07-01",
+      "refPer2": "",
+      "refPerRaw": "2026-07-01",
+      "refPerRaw2": "",
+      "value": 6.4,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-12-04T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-08-01",
+      "refPer2": "",
+      "refPerRaw": "2026-08-01",
+      "refPerRaw2": "",
+      "value": 6.4,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-12-04T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-09-01",
+      "refPer2": "",
+      "refPerRaw": "2026-09-01",
+      "refPerRaw2": "",
+      "value": 6.5,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-12-04T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-10-01",
+      "refPer2": "",
+      "refPerRaw": "2026-10-01",
+      "refPerRaw2": "",
+      "value": 6.7,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-12-04T08:30",
+      "frequencyCode": 6
+     },
+     {
+      "refPer": "2026-11-01",
+      "refPer2": "",
+      "refPerRaw": "2026-11-01",
+      "refPerRaw2": "",
+      "value": 6.4,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-12-04T08:30",
+      "frequencyCode": 6
+     }
+    ]
+   }
+  }
+ ],
+ "vector 1594571783": [
+  {
+   "status": "SUCCESS",
+   "object": {
+    "responseStatusCode": 0,
+    "productId": 36100104,
+    "coordinate": "1.7.1.30.0.0.0.0.0.0",
+    "vectorId": 1594571783,
+    "vectorDataPoint": [
+     {
+      "refPer": "2025-07-01",
+      "refPer2": "",
+      "refPerRaw": "2025-09-01",
+      "refPerRaw2": "",
+      "value": 0.3,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-11-30T08:30",
+      "frequencyCode": 9
+     },
+     {
+      "refPer": "2025-10-01",
+      "refPer2": "",
+      "refPerRaw": "2025-12-01",
+      "refPerRaw2": "",
+      "value": -0.1,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-11-30T08:30",
+      "frequencyCode": 9
+     },
+     {
+      "refPer": "2026-01-01",
+      "refPer2": "",
+      "refPerRaw": "2026-03-01",
+      "refPerRaw2": "",
+      "value": 0.2,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-11-30T08:30",
+      "frequencyCode": 9
+     },
+     {
+      "refPer": "2026-04-01",
+      "refPer2": "",
+      "refPerRaw": "2026-06-01",
+      "refPerRaw2": "",
+      "value": 1,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-11-30T08:30",
+      "frequencyCode": 9
+     },
+     {
+      "refPer": "2026-07-01",
+      "refPer2": "",
+      "refPerRaw": "2026-09-01",
+      "refPerRaw2": "",
+      "value": 0.5,
+      "decimals": 1,
+      "scalarFactorCode": 0,
+      "symbolCode": 0,
+      "statusCode": 0,
+      "securityLevelCode": 0,
+      "releaseTime": "2026-11-30T08:30",
+      "frequencyCode": 9
+     }
+    ]
+   }
+  }
+ ],
+ "valet 2026-12-23": {
+  "terms": {
+   "url": "https://www.bankofcanada.ca/terms/"
+  },
+  "seriesDetail": {
+   "V39079": {
+    "label": "Target for the overnight rate (business daily)",
+    "description": "Also called the policy interest rate, the average rate that the Bank of Canada wants to see in the market for overnight money market financing. (V39079)",
+    "dimension": {
+     "key": "d",
+     "name": "Date"
+    },
+    "dateFormat": "daily",
+    "metadata": {
+     "unit": "Percent",
+     "frequency": "Business daily"
+    }
+   }
+  },
+  "observations": [
+   {
+    "d": "2026-12-07",
+    "V39079": {
+     "v": "2.50"
+    }
+   },
+   {
+    "d": "2026-12-08",
+    "V39079": {
+     "v": "2.50"
+    }
+   },
+   {
+    "d": "2026-12-09",
+    "V39079": {
+     "v": "2.50"
+    }
+   },
+   {
+    "d": "2026-12-10",
+    "V39079": {
+     "v": "2.75"
+    }
+   },
+   {
+    "d": "2026-12-11",
+    "V39079": {
+     "v": "2.75"
+    }
+   },
+   {
+    "d": "2026-12-14",
+    "V39079": {
+     "v": "2.75"
+    }
+   },
+   {
+    "d": "2026-12-15",
+    "V39079": {
+     "v": "2.75"
+    }
+   },
+   {
+    "d": "2026-12-16",
+    "V39079": {
+     "v": "2.75"
+    }
+   },
+   {
+    "d": "2026-12-17",
+    "V39079": {
+     "v": "2.75"
+    }
+   },
+   {
+    "d": "2026-12-18",
+    "V39079": {
+     "v": "2.75"
+    }
+   },
+   {
+    "d": "2026-12-21",
+    "V39079": {
+     "v": "2.75"
+    }
+   },
+   {
+    "d": "2026-12-22",
+    "V39079": {
+     "v": "2.75"
+    }
+   }
+  ]
+ },
+ "fiscal debt_to_penny": {
+  "data": [
+   {
+    "record_date": "2026-12-21",
+    "tot_pub_debt_out_amt": "40866811799353.39"
+   },
+   {
+    "record_date": "2026-12-18",
+    "tot_pub_debt_out_amt": "40858694366824.34"
+   }
+  ]
+ },
+ "fiscal avg_interest_rates": {
+  "data": [
+   {
+    "record_date": "2026-11-30",
+    "avg_interest_rate_amt": "3.625",
+    "security_desc": "Total Marketable"
+   },
+   {
+    "record_date": "2026-10-31",
+    "avg_interest_rate_amt": "3.570",
+    "security_desc": "Total Marketable"
+   }
+  ]
+ },
+ "valet 2024-07-25": {
+  "terms": {
+   "url": "https://www.bankofcanada.ca/terms/"
+  },
+  "seriesDetail": {
+   "V39079": {
+    "label": "Target for the overnight rate (business daily)",
+    "description": "Also called the policy interest rate, the average rate that the Bank of Canada wants to see in the market for overnight money market financing. (V39079)",
+    "dimension": {
+     "key": "d",
+     "name": "Date"
+    },
+    "dateFormat": "daily",
+    "metadata": {
+     "unit": "Percent",
+     "frequency": "Business daily"
+    }
+   }
+  },
+  "observations": [
+   {
+    "d": "2024-07-08",
+    "V39079": {
+     "v": "4.75"
+    }
+   },
+   {
+    "d": "2024-07-09",
+    "V39079": {
+     "v": "4.75"
+    }
+   },
+   {
+    "d": "2024-07-10",
+    "V39079": {
+     "v": "4.75"
+    }
+   },
+   {
+    "d": "2024-07-11",
+    "V39079": {
+     "v": "4.75"
+    }
+   },
+   {
+    "d": "2024-07-12",
+    "V39079": {
+     "v": "4.75"
+    }
+   },
+   {
+    "d": "2024-07-15",
+    "V39079": {
+     "v": "4.75"
+    }
+   },
+   {
+    "d": "2024-07-16",
+    "V39079": {
+     "v": "4.75"
+    }
+   },
+   {
+    "d": "2024-07-17",
+    "V39079": {
+     "v": "4.75"
+    }
+   },
+   {
+    "d": "2024-07-18",
+    "V39079": {
+     "v": "4.75"
+    }
+   },
+   {
+    "d": "2024-07-19",
+    "V39079": {
+     "v": "4.75"
+    }
+   },
+   {
+    "d": "2024-07-22",
+    "V39079": {
+     "v": "4.75"
+    }
+   },
+   {
+    "d": "2024-07-23",
+    "V39079": {
+     "v": "4.75"
+    }
+   },
+   {
+    "d": "2024-07-24",
+    "V39079": {
+     "v": "4.75"
+    }
+   },
+   {
+    "d": "2024-07-25",
+    "V39079": {
+     "v": "4.50"
+    }
+   }
+  ]
+ }
+}

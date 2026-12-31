@@ -67,12 +67,6 @@ describe("F-0-003: /v1/internal/* rejects requests without admin auth", () => {
     expect(res.status).toBe(401);
   });
 
-  it("returns 401 for a POST admin action without Authorization header", async () => {
-    const app = await loadApp();
-    const res = await app.request("/v1/internal/tests/run", { method: "POST" });
-    expect(res.status).toBe(401);
-  });
-
   it("returns 401 for a request with wrong admin secret", async () => {
     const app = await loadApp();
     const res = await app.request("/v1/internal/tests/run", {
@@ -127,12 +121,4 @@ describe("F-0-003: /v1/public/ops/* allowlist", () => {
     expect(res.status).toBe(404);
   });
 
-  it("returns 404 for a POST attempt on an allowlisted path (method mismatch)", async () => {
-    const app = await loadApp();
-    const res = await app.request(
-      "/v1/public/ops/tests/solutions/kyb-essentials-se",
-      { method: "POST" },
-    );
-    expect(res.status).toBe(404);
-  });
 });

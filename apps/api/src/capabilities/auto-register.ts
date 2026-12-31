@@ -391,22 +391,12 @@ const DEACTIVATED = new Map<string, string>([
   // tools"), until their sources are replaced; that is the founder gate for
   // deactivating revenue earners (DEC-20260812-A). Block 0181 records the
   // reasons in the database and withholds any solution with one of them as a
-  // step. Record: docs/strategy/2026-12-23-founder-approvals.md.
+  // step. Record: docs/strategy/2026-12-23-founder-approvals.md. The three
+  // holiday tools moved to another source and left this list the same day
+  // (block 0182 relists them).
   [
     "brazilian-company-data",
-    "paused 2026-12-23 (Petter, 2026-12-23, \"Pause all four tools\"): it calls ReceitaWS (receitaws.com.br), whose terms (receitaws.com.br/terms.pdf, clause 8, read 2026-12-23) say: \"Os dados retornados através das APIs podem ser utilizados apenas para benefício próprio do usuário, não sendo permitida qualquer comercialização através de outros sites ou qualquer outro meio.\" Selling each lookup per call is reselling against vendor terms, a never item under DEC-20261023-A. Block 0181 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
-  ],
-  [
-    "public-holiday-lookup",
-    "paused 2026-12-23 (Petter, 2026-12-23, \"Pause all four tools\"): its holidays come from Nager.Date, through holiday-calendar, whose terms of service (https://nagerholidays.com/legal/termsofservice, read 2026-12-23) say: \"The Web API can be used for private or non-profit projects. For commercial purposes we require active sponsorship.\" No sponsorship is on record, so selling it per call is reselling against vendor terms, a never item under DEC-20261023-A. Block 0181 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
-  ],
-  [
-    "holiday-calendar",
-    "paused 2026-12-23 (Petter, 2026-12-23, \"Pause all four tools\"): its holidays come from Nager.Date, whose terms of service (https://nagerholidays.com/legal/termsofservice, read 2026-12-23) say: \"The Web API can be used for private or non-profit projects. For commercial purposes we require active sponsorship.\" No sponsorship is on record, so selling it per call is reselling against vendor terms, a never item under DEC-20261023-A. Block 0181 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
-  ],
-  [
-    "business-day-check",
-    "paused 2026-12-23 (Petter, 2026-12-23, \"Pause all four tools\"): it checks each date against Nager.Date's holidays, whose terms of service (https://nagerholidays.com/legal/termsofservice, read 2026-12-23) say: \"The Web API can be used for private or non-profit projects. For commercial purposes we require active sponsorship.\" No sponsorship is on record, so selling it per call is reselling against vendor terms, a never item under DEC-20261023-A. Block 0181 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
+    "paused 2026-12-23 (Petter, 2026-12-23, \"Pause all four tools\"): it called ReceitaWS (receitaws.com.br), whose terms (receitaws.com.br/terms.pdf, clause 8, read 2026-12-23) say: \"Os dados retornados através das APIs podem ser utilizados apenas para benefício próprio do usuário, não sendo permitida qualquer comercialização através de outros sites ou qualquer outro meio.\" Selling each lookup per call is reselling against vendor terms, a never item under DEC-20261023-A. Block 0181 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates) Update, same day: the executor now reads OpenCNPJ, whose FAQ allows commercial use without naming resale (quoted in lib/vendor-terms.data.json); it stays paused until that source is accepted",
   ],
   // ─── Crypto data: the source's terms do not cover our use, paused 2026-12-23 ──
   // Petter approved the three in session on 2026-12-23 ("Pause the three

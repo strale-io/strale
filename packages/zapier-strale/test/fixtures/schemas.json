@@ -842,6 +842,9 @@
         "valid": {
           "type": "boolean"
         },
+        "domain": {
+          "type": "string"
+        },
         "is_disposable": {
           "type": "boolean"
         },
@@ -850,9 +853,6 @@
         },
         "is_role_address": {
           "type": "boolean"
-        },
-        "domain": {
-          "type": "string"
         }
       }
     }

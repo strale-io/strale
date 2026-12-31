@@ -121,16 +121,15 @@ const SCANNED: Scanned[] = walk(SRC).map((file) => {
  * `assertTargetAllowed`.
  *
  * That last term is #432 round 1, and it found a real one. A capability may
- * hand a caller's URL to a FIXED vendor host — Google PageSpeed, Safe
- * Browsing, Browserless — and then the fetch names that vendor's host, with no
+ * hand a caller's URL to a FIXED vendor host — Safe Browsing, Browserless — and then the fetch names that vendor's host, with no
  * safeFetch anywhere, because the host is ours and the caller's URL travels as
  * a query parameter. The response is still caller-shaped.
  * `assertTargetAllowed` is this codebase's own marker for
  * exactly that situation (the `unguarded-fetch-ok:` annotations on those
  * fetches say "caller URL gated by assertTargetAllowed above" in so many
  * words), so adopting it as a filter term is reading a convention that already
- * exists rather than inventing one. Without it, `page-speed-test`'s unbounded
- * read of a full Lighthouse report sat outside every class.
+ * exists rather than inventing one. Without it, `page-speed-test`'s then
+ * unbounded read of Google's whole PageSpeed report sat outside every class.
  *
  * The completeness of this filter is INHERITED, not independent: it holds
  * because a raw `fetch()` of a caller-supplied URL is already a failure of the
@@ -156,8 +155,8 @@ describe("class A — a caller's URL is never read unbounded", () => {
    * `lib/resource-limits.ts`.
    *
    * `page-speed-test` was the last entry and the only one ever sanctioned. It
-   * came out by measuring the ceiling of what Lighthouse can emit rather than
-   * a sample of what it usually emits — see `MAX_PAGESPEED_REPORT_BYTES`.
+   * now runs Lighthouse in a child process with its own heap cap and reads no
+   * remote body here (lib/lighthouse/engine.ts).
    *
    * An entry may be added back only with a written reason for why a
    * caller-shaped body may be materialized without a ceiling. "It is probably

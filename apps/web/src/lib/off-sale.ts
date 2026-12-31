@@ -13,6 +13,7 @@ import { resolve } from "node:path";
 import { SOLUTIONS } from "../../../api/src/db/solution-catalogue.ts";
 import { buildAllKybSolutions } from "../../../api/src/db/kyb-solution-builders.ts";
 import { parseRedirects, resolveRedirect, type Rule } from "./redirects.ts";
+import { REPO_ROOT } from "./site-data.ts";
 import type { SiteData } from "./types.ts";
 
 export const TOOLS_LISTING = "/tools";
@@ -38,16 +39,36 @@ export function knownBundles(): string[] {
   return [...new Set([...SOLUTIONS, ...buildAllKybSolutions()].map((s) => s.slug))].sort();
 }
 
-/** One 302 per known slug that is not on sale, skipping any address an existing rule already answers. */
-export function offSaleRules(d: Pick<SiteData, "mode" | "capabilities" | "solutions">, known: { tools: string[]; bundles: string[] }, existing: Rule[]): Rule[] {
-  const missing = (slugs: string[], onSale: { slug: string }[]) => {
-    const live = new Set(onSale.map((x) => x.slug));
-    return slugs.filter((s) => !live.has(s));
-  };
+type Catalogue = Pick<SiteData, "mode" | "capabilities" | "solutions">;
+
+function missing(slugs: string[], onSale: { slug: string }[]): string[] {
+  const live = new Set(onSale.map((x) => x.slug));
+  return slugs.filter((s) => !live.has(s));
+}
+
+/**
+ * Tools and bundled checks the repository knows and the live catalogue does not sell right now: the
+ * quality floor or a person paused them. Pages that need one step aside until it returns, so a pause
+ * never stops the site from building. A slug the repository does not know is a mistake and is not in
+ * here, so it still fails the build. A preview build shows the repository's own catalogue, where a
+ * missing slug is always a mistake: nothing is paused there, and CI catches it.
+ */
+export function pausedSlugs(d: Catalogue): { tools: Set<string>; bundles: Set<string> } {
+  if (d.mode !== "live") return { tools: new Set(), bundles: new Set() };
+  return { tools: new Set(missing(knownTools(REPO_ROOT), d.capabilities)), bundles: new Set(missing(knownBundles(), d.solutions)) };
+}
+
+/**
+ * One 302 per known slug that is not on sale, and per page that is left out because of one (`hidden`),
+ * skipping any address an existing rule already answers.
+ */
+export function offSaleRules(d: Catalogue, known: { tools: string[]; bundles: string[] }, existing: Rule[], hidden: { guides: string[]; useCases: string[] } = { guides: [], useCases: [] }): Rule[] {
   const rules = [
     ...missing(known.tools, d.capabilities).map((s) => ({ from: `/tools/${s}`, to: TOOLS_LISTING, status: 302 })),
     // A preview build has no bundles at all, so absence there says nothing about what is on sale.
     ...(d.mode === "live" ? missing(known.bundles, d.solutions).map((s) => ({ from: `/solutions/${s}`, to: BUNDLES_LISTING, status: 302 })) : []),
+    ...hidden.guides.map((s) => ({ from: `/guides/${s}`, to: "/guides", status: 302 })),
+    ...hidden.useCases.map((s) => ({ from: `/use-cases/${s}`, to: "/use-cases", status: 302 })),
   ].filter((r) => !resolveRedirect(existing, r.from));
   if (rules.length > MAX_OFF_SALE_RULES) throw new Error(`${rules.length} off-sale redirects is more than ${MAX_OFF_SALE_RULES}; refusing to build`);
   return rules;

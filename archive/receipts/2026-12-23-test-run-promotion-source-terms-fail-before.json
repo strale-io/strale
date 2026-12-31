@@ -1,0 +1,925 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "5cb1eeaac8a79bd222d77bb3752b8e628c791143"
+  },
+  "at": "2026-12-23T14:07:07.569Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/claude-new-tools-us-1/promo-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 16,
+    "numPassedTestSuites": 14,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 70,
+    "numPassedTests": 65,
+    "numFailedTests": 5,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798033719948,
+    "success": false
+  },
+  "topic": "promotion-source-terms-fail-before",
+  "raw": {
+    "numTotalTestSuites": 16,
+    "numPassedTestSuites": 14,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 70,
+    "numPassedTests": 65,
+    "numFailedTests": 5,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798033719948,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — the happy path"
+            ],
+            "fullName": "evaluatePromotion — the happy path promotes a delisted capability with a green week and opens x402",
+            "status": "passed",
+            "title": "promotes a delisted capability with a green week and opens x402",
+            "duration": 1.9300579999999172,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — the happy path"
+            ],
+            "fullName": "evaluatePromotion — the happy path promotes out of probation and out of active-but-invisible, not just validating",
+            "status": "passed",
+            "title": "promotes out of probation and out of active-but-invisible, not just validating",
+            "duration": 0.3417819999999665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — evidence gates"
+            ],
+            "fullName": "evaluatePromotion — evidence gates holds below the 95% pass rate even though the 70% floor would keep it listed",
+            "status": "passed",
+            "title": "holds below the 95% pass rate even though the 70% floor would keep it listed",
+            "duration": 0.6417930000002343,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — evidence gates"
+            ],
+            "fullName": "evaluatePromotion — evidence gates holds on too few results, however green",
+            "status": "passed",
+            "title": "holds on too few results, however green",
+            "duration": 0.2651420000001963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — evidence gates"
+            ],
+            "fullName": "evaluatePromotion — evidence gates holds when a whole week of results landed on too few calendar days",
+            "status": "passed",
+            "title": "holds when a whole week of results landed on too few calendar days",
+            "duration": 8.227304000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — evidence gates"
+            ],
+            "fullName": "evaluatePromotion — evidence gates refuses when liveness is green but correctness is failing",
+            "status": "passed",
+            "title": "refuses when liveness is green but correctness is failing",
+            "duration": 0.30792699999983597,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — evidence gates"
+            ],
+            "fullName": "evaluatePromotion — evidence gates refuses when there is no known_answer evidence at all",
+            "status": "passed",
+            "title": "refuses when there is no known_answer evidence at all",
+            "duration": 0.25189199999977063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed"
+            ],
+            "fullName": "evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed holds a first listing when terms are unrecorded",
+            "status": "failed",
+            "title": "holds a first listing when terms are unrecorded",
+            "duration": 24.666187000000264,
+            "failureMessages": [
+              "AssertionError: expected { slug: 'x', action: 'promote', …(7) } to match object { action: 'none', enableX402: false }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/capability-promotion.test.ts:116:15\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed"
+            ],
+            "fullName": "evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed holds a first listing when terms are not_permitted",
+            "status": "failed",
+            "title": "holds a first listing when terms are not_permitted",
+            "duration": 1.3615050000003066,
+            "failureMessages": [
+              "AssertionError: expected { slug: 'x', action: 'promote', …(7) } to match object { action: 'none', enableX402: false }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/capability-promotion.test.ts:116:15\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed"
+            ],
+            "fullName": "evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed lists it when terms are permitted",
+            "status": "passed",
+            "title": "lists it when terms are permitted",
+            "duration": 0.20969900000000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed"
+            ],
+            "fullName": "evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed lists it when terms are no_source",
+            "status": "passed",
+            "title": "lists it when terms are no_source",
+            "duration": 0.11868500000036875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed"
+            ],
+            "fullName": "evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed still recovers a floor-quarantined tool that was sold before records were required, but never one with a refusing record",
+            "status": "failed",
+            "title": "still recovers a floor-quarantined tool that was sold before records were required, but never one with a refusing record",
+            "duration": 10.757861000000048,
+            "failureMessages": [
+              "AssertionError: expected 'promote' to be 'none' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/capability-promotion.test.ts:127:82\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed"
+            ],
+            "fullName": "evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed does not spend the per-run budget on a held tool",
+            "status": "failed",
+            "title": "does not spend the per-run budget on a held tool",
+            "duration": 20.731541000000107,
+            "failureMessages": [
+              "AssertionError: expected [ [ 'a-held', 'promote' ], …(1) ] to deeply equal [ [ 'a-held', 'none' ], …(1) ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/capability-promotion.test.ts:135:54\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed"
+            ],
+            "fullName": "evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed reads the register: a permitted record lists a tool, and its absence holds it",
+            "status": "failed",
+            "title": "reads the register: a permitted record lists a tool, and its absence holds it",
+            "duration": 1.2150259999998525,
+            "failureMessages": [
+              "AssertionError: expected 'promote' to be 'none' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/capability-promotion.test.ts:143:55\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sourceTermsFor"
+            ],
+            "fullName": "sourceTermsFor no record, fetches from a source",
+            "status": "passed",
+            "title": "no record, fetches from a source",
+            "duration": 8.232078000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sourceTermsFor"
+            ],
+            "fullName": "sourceTermsFor no record, lane unknown",
+            "status": "passed",
+            "title": "no record, lane unknown",
+            "duration": 0.07354200000008859,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sourceTermsFor"
+            ],
+            "fullName": "sourceTermsFor no record, fetches nothing",
+            "status": "passed",
+            "title": "no record, fetches nothing",
+            "duration": 0.042269000000032975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sourceTermsFor"
+            ],
+            "fullName": "sourceTermsFor a record for another tool",
+            "status": "passed",
+            "title": "a record for another tool",
+            "duration": 0.034940000000005966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sourceTermsFor"
+            ],
+            "fullName": "sourceTermsFor one permitted record",
+            "status": "passed",
+            "title": "one permitted record",
+            "duration": 0.04820500000005268,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sourceTermsFor"
+            ],
+            "fullName": "sourceTermsFor one permitted and one unverified record",
+            "status": "passed",
+            "title": "one permitted and one unverified record",
+            "duration": 0.06765999999970518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — the week's average must not outvote today"
+            ],
+            "fullName": "evaluatePromotion — the week's average must not outvote today refuses when the most recent known_answer result failed",
+            "status": "passed",
+            "title": "refuses when the most recent known_answer result failed",
+            "duration": 0.12140999999974156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — the week's average must not outvote today"
+            ],
+            "fullName": "evaluatePromotion — the week's average must not outvote today refuses when the trailing 24h is degrading, however green the week",
+            "status": "passed",
+            "title": "refuses when the trailing 24h is degrading, however green the week",
+            "duration": 0.09312799999997878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — the week's average must not outvote today"
+            ],
+            "fullName": "evaluatePromotion — the week's average must not outvote today refuses when the last 24h carries too little evidence to judge",
+            "status": "passed",
+            "title": "refuses when the last 24h carries too little evidence to judge",
+            "duration": 0.14249199999994744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — real customers outrank our own harness"
+            ],
+            "fullName": "evaluatePromotion — real customers outrank our own harness refuses when piggyback (real paid calls) is failing under a green harness",
+            "status": "passed",
+            "title": "refuses when piggyback (real paid calls) is failing under a green harness",
+            "duration": 0.09405800000013187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — real customers outrank our own harness"
+            ],
+            "fullName": "evaluatePromotion — real customers outrank our own harness promotes when piggyback evidence exists and is green",
+            "status": "passed",
+            "title": "promotes when piggyback evidence exists and is green",
+            "duration": 0.05721399999993082,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery"
+            ],
+            "fullName": "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery never promotes a capability that carries a deactivation reason",
+            "status": "passed",
+            "title": "never promotes a capability that carries a deactivation reason",
+            "duration": 0.07703799999990224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery"
+            ],
+            "fullName": "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery never promotes a marketplace-ineligible capability",
+            "status": "passed",
+            "title": "never promotes a marketplace-ineligible capability",
+            "duration": 0.048765000000003056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery"
+            ],
+            "fullName": "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery auto-reverses (promotes) a quality-floor quarantine that clears the bar",
+            "status": "passed",
+            "title": "auto-reverses (promotes) a quality-floor quarantine that clears the bar",
+            "duration": 0.08097700000007535,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery"
+            ],
+            "fullName": "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery still flags rather than promotes something an operator unpublished (not a floor quarantine)",
+            "status": "passed",
+            "title": "still flags rather than promotes something an operator unpublished (not a floor quarantine)",
+            "duration": 0.06575199999997494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery"
+            ],
+            "fullName": "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery refuses to auto-reverse a REPEAT floor quarantine — flags for human instead",
+            "status": "passed",
+            "title": "refuses to auto-reverse a REPEAT floor quarantine — flags for human instead",
+            "duration": 0.1451560000000427,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery"
+            ],
+            "fullName": "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery a third-plus repeat is refused the same way, and the count is named in the reason",
+            "status": "passed",
+            "title": "a third-plus repeat is refused the same way, and the count is named in the reason",
+            "duration": 0.08298500000000786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery"
+            ],
+            "fullName": "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery the repeat-bounce reason says re-listed-and-re-quarantined, and does not claim the prior re-list was this job's own auto-reversal",
+            "status": "passed",
+            "title": "the repeat-bounce reason says re-listed-and-re-quarantined, and does not claim the prior re-list was this job's own auto-reversal",
+            "duration": 0.2274640000000545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery"
+            ],
+            "fullName": "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery a human deactivation_reason refuses promotion even for an otherwise-eligible floor quarantine",
+            "status": "passed",
+            "title": "a human deactivation_reason refuses promotion even for an otherwise-eligible floor quarantine",
+            "duration": 0.06498200000032739,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery"
+            ],
+            "fullName": "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery still promotes a capability whose last listing event was a promotion",
+            "status": "passed",
+            "title": "still promotes a capability whose last listing event was a promotion",
+            "duration": 0.05261100000006991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery"
+            ],
+            "fullName": "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery flags rather than promotes a fragile maintenance class",
+            "status": "passed",
+            "title": "flags rather than promotes a fragile maintenance class",
+            "duration": 0.06964399999969828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery"
+            ],
+            "fullName": "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery a fragile maintenance class still refuses auto-reversal of a floor quarantine",
+            "status": "passed",
+            "title": "a fragile maintenance class still refuses auto-reversal of a floor quarantine",
+            "duration": 0.06469499999957407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery"
+            ],
+            "fullName": "evaluatePromotion — human takedowns are never overturned; floor takedowns can be, on recovery ignores capabilities that are already visible",
+            "status": "passed",
+            "title": "ignores capabilities that are already visible",
+            "duration": 0.09005600000000413,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — safety interlocks"
+            ],
+            "fullName": "evaluatePromotion — safety interlocks never promotes while the circuit breaker is not closed",
+            "status": "passed",
+            "title": "never promotes while the circuit breaker is not closed",
+            "duration": 0.09904499999993277,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — safety interlocks"
+            ],
+            "fullName": "evaluatePromotion — safety interlocks treats a missing breaker row as permitted",
+            "status": "passed",
+            "title": "treats a missing breaker row as permitted",
+            "duration": 0.04841499999974985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — safety interlocks"
+            ],
+            "fullName": "evaluatePromotion — safety interlocks self-throttles to the per-run budget, best evidence first",
+            "status": "passed",
+            "title": "self-throttles to the per-run budget, best evidence first",
+            "duration": 0.2237199999999575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluatePromotion — safety interlocks"
+            ],
+            "fullName": "evaluatePromotion — safety interlocks publishes to the catalog but closes x402 when the rail is inapplicable",
+            "status": "passed",
+            "title": "publishes to the catalog but closes x402 when the rail is inapplicable",
+            "duration": 0.1649409999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the job's enforcement gate"
+            ],
+            "fullName": "the job's enforcement gate is dry-run unless explicitly armed",
+            "status": "passed",
+            "title": "is dry-run unless explicitly armed",
+            "duration": 0.3156020000001263,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the evidence query"
+            ],
+            "fullName": "the evidence query only ever considers active, delisted capabilities",
+            "status": "passed",
+            "title": "only ever considers active, delisted capabilities",
+            "duration": 0.09555799999998271,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the evidence query"
+            ],
+            "fullName": "the evidence query scopes the aggregate to the promotion window rather than all history",
+            "status": "passed",
+            "title": "scopes the aggregate to the promotion window rather than all history",
+            "duration": 0.046295999999983906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the evidence query"
+            ],
+            "fullName": "the evidence query the last-listing-event lateral pins 'quarantined' to quality_floor only — the string wasFloorQuarantine relies on",
+            "status": "passed",
+            "title": "the last-listing-event lateral pins 'quarantined' to quality_floor only — the string wasFloorQuarantine relies on",
+            "duration": 0.05571199999985765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the evidence query",
+              "LISTING_EVENT_MATCH_SQL requires enforce mode (Codex blocker #2)"
+            ],
+            "fullName": "the evidence query LISTING_EVENT_MATCH_SQL requires enforce mode (Codex blocker #2) the quality_floor branch requires details->>'mode' = 'enforce'",
+            "status": "passed",
+            "title": "the quality_floor branch requires details->>'mode' = 'enforce'",
+            "duration": 0.06605199999967226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the evidence query",
+              "LISTING_EVENT_MATCH_SQL requires enforce mode (Codex blocker #2)"
+            ],
+            "fullName": "the evidence query LISTING_EVENT_MATCH_SQL requires enforce mode (Codex blocker #2) the capability_promotion branch also requires enforce mode",
+            "status": "passed",
+            "title": "the capability_promotion branch also requires enforce mode",
+            "duration": 0.05003600000009101,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the evidence query",
+              "LISTING_EVENT_MATCH_SQL requires enforce mode (Codex blocker #2)"
+            ],
+            "fullName": "the evidence query LISTING_EVENT_MATCH_SQL requires enforce mode (Codex blocker #2) exactly two branches carry the mode filter — lifecycle_transition (human events) is unfiltered",
+            "status": "passed",
+            "title": "exactly two branches carry the mode filter — lifecycle_transition (human events) is unfiltered",
+            "duration": 0.05606600000010076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the evidence query",
+              "LISTING_EVENT_MATCH_SQL requires enforce mode (Codex blocker #2)"
+            ],
+            "fullName": "the evidence query LISTING_EVENT_MATCH_SQL requires enforce mode (Codex blocker #2) PROMOTION_EVIDENCE_SQL embeds the shared constant verbatim rather than a copy that can drift",
+            "status": "passed",
+            "title": "PROMOTION_EVIDENCE_SQL embeds the shared constant verbatim rather than a copy that can drift",
+            "duration": 0.043704000000161614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the evidence query",
+              "LISTING_EVENT_MATCH_SQL requires enforce mode (Codex blocker #2)"
+            ],
+            "fullName": "the evidence query LISTING_EVENT_MATCH_SQL requires enforce mode (Codex blocker #2) the lifecycle_transition branch carries the complete grouped clause: event-type scope, all three prefixes, and the arrow shape",
+            "status": "passed",
+            "title": "the lifecycle_transition branch carries the complete grouped clause: event-type scope, all three prefixes, and the arrow shape",
+            "duration": 0.13512700000001132,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the evidence query",
+              "evidence is clamped to since-the-quarantine (Codex blocker #1a)"
+            ],
+            "fullName": "the evidence query evidence is clamped to since-the-quarantine (Codex blocker #1a) the test_results join is bounded by GREATEST(7d, since-quarantine)",
+            "status": "passed",
+            "title": "the test_results join is bounded by GREATEST(7d, since-quarantine)",
+            "duration": 8.18824100000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the evidence query",
+              "evidence is clamped to since-the-quarantine (Codex blocker #1a)"
+            ],
+            "fullName": "the evidence query evidence is clamped to since-the-quarantine (Codex blocker #1a) the latest-known_answer lateral is bounded the same way, so a stale pre-quarantine pass can't stand in for 'broken now'",
+            "status": "passed",
+            "title": "the latest-known_answer lateral is bounded the same way, so a stale pre-quarantine pass can't stand in for 'broken now'",
+            "duration": 0.1349199999999655,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the evidence query",
+              "evidence is clamped to since-the-quarantine (Codex blocker #1a)"
+            ],
+            "fullName": "the evidence query evidence is clamped to since-the-quarantine (Codex blocker #1a) quarantined_at resolves ONLY for the floor's own quarantine, never a promotion or human takedown",
+            "status": "passed",
+            "title": "quarantined_at resolves ONLY for the floor's own quarantine, never a promotion or human takedown",
+            "duration": 0.06114900000011403,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the evidence query",
+              "floor_quarantine_count counts every enforce quarantine ever, for this slug"
+            ],
+            "fullName": "the evidence query floor_quarantine_count counts every enforce quarantine ever, for this slug is exposed as a dedicated column, defaulted to 0 rather than left null",
+            "status": "passed",
+            "title": "is exposed as a dedicated column, defaulted to 0 rather than left null",
+            "duration": 0.09179600000015853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the evidence query",
+              "floor_quarantine_count counts every enforce quarantine ever, for this slug"
+            ],
+            "fullName": "the evidence query floor_quarantine_count counts every enforce quarantine ever, for this slug counts enforce-mode quarantine events only",
+            "status": "passed",
+            "title": "counts enforce-mode quarantine events only",
+            "duration": 0.11123399999996764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isListingStateEvent — producer coverage (Codex round-3 MAJOR)"
+            ],
+            "fullName": "isListingStateEvent — producer coverage (Codex round-3 MAJOR) matches the real string from 'lib/lifecycle.ts:121 (canonical write…'",
+            "status": "passed",
+            "title": "matches the real string from 'lib/lifecycle.ts:121 (canonical write…'",
+            "duration": 0.11061900000004243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isListingStateEvent — producer coverage (Codex round-3 MAJOR)"
+            ],
+            "fullName": "isListingStateEvent — producer coverage (Codex round-3 MAJOR) matches the real string from 'routes/internal-health-monitor.ts:94 …'",
+            "status": "passed",
+            "title": "matches the real string from 'routes/internal-health-monitor.ts:94 …'",
+            "duration": 0.03848400000015317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isListingStateEvent — producer coverage (Codex round-3 MAJOR)"
+            ],
+            "fullName": "isListingStateEvent — producer coverage (Codex round-3 MAJOR) matches the real string from 'routes/internal-health-monitor.ts:408…'",
+            "status": "passed",
+            "title": "matches the real string from 'routes/internal-health-monitor.ts:408…'",
+            "duration": 0.03353500000002896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isListingStateEvent — producer coverage (Codex round-3 MAJOR)"
+            ],
+            "fullName": "isListingStateEvent — producer coverage (Codex round-3 MAJOR) matches the real string from 'routes/internal-health-monitor.ts:463…'",
+            "status": "passed",
+            "title": "matches the real string from 'routes/internal-health-monitor.ts:463…'",
+            "duration": 0.03355999999985215,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isListingStateEvent — producer coverage (Codex round-3 MAJOR)"
+            ],
+            "fullName": "isListingStateEvent — producer coverage (Codex round-3 MAJOR) matches the real string from 'routes/reply-webhook.ts:368 (restore …'",
+            "status": "passed",
+            "title": "matches the real string from 'routes/reply-webhook.ts:368 (restore …'",
+            "duration": 0.028330000000096334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isListingStateEvent — producer coverage (Codex round-3 MAJOR)"
+            ],
+            "fullName": "isListingStateEvent — producer coverage (Codex round-3 MAJOR) still matches the two literal-prefix producers (publish/unpublish) that are NOT arrow-form",
+            "status": "passed",
+            "title": "still matches the two literal-prefix producers (publish/unpublish) that are NOT arrow-form",
+            "duration": 0.07426600000007966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isListingStateEvent — producer coverage (Codex round-3 MAJOR)"
+            ],
+            "fullName": "isListingStateEvent — producer coverage (Codex round-3 MAJOR) negative fixture: an unrelated lifecycle_transition-shaped string with no arrow and no known prefix does NOT match",
+            "status": "passed",
+            "title": "negative fixture: an unrelated lifecycle_transition-shaped string with no arrow and no known prefix does NOT match",
+            "duration": 0.03922099999999773,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isListingStateEvent — producer coverage (Codex round-3 MAJOR)"
+            ],
+            "fullName": "isListingStateEvent — producer coverage (Codex round-3 MAJOR) event_type scopes the arrow-shape match — a '→' in an unrelated event_type never matches",
+            "status": "passed",
+            "title": "event_type scopes the arrow-shape match — a '→' in an unrelated event_type never matches",
+            "duration": 0.06509299999970608,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toPromotionStats"
+            ],
+            "fullName": "toPromotionStats maps every SQL column to the field the core reads",
+            "status": "passed",
+            "title": "maps every SQL column to the field the core reads",
+            "duration": 0.24778100000003178,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toPromotionStats"
+            ],
+            "fullName": "toPromotionStats reads a takedown from the last listing event, and a promotion as not one",
+            "status": "passed",
+            "title": "reads a takedown from the last listing event, and a promotion as not one",
+            "duration": 0.24739099999987957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toPromotionStats"
+            ],
+            "fullName": "toPromotionStats narrows wasFloorQuarantine to exactly the quality-floor's own ENFORCE-mode 'quarantined' event",
+            "status": "passed",
+            "title": "narrows wasFloorQuarantine to exactly the quality-floor's own ENFORCE-mode 'quarantined' event",
+            "duration": 0.25132799999983035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toPromotionStats"
+            ],
+            "fullName": "toPromotionStats a dry_run quarantine event does NOT set wasFloorQuarantine, even with the right action_taken string",
+            "status": "passed",
+            "title": "a dry_run quarantine event does NOT set wasFloorQuarantine, even with the right action_taken string",
+            "duration": 0.054763999999977386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toPromotionStats"
+            ],
+            "fullName": "toPromotionStats a 'quarantined' event with no recorded mode (ad-hoc/manual write) does NOT set wasFloorQuarantine",
+            "status": "passed",
+            "title": "a 'quarantined' event with no recorded mode (ad-hoc/manual write) does NOT set wasFloorQuarantine",
+            "duration": 0.046741000000110944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toPromotionStats"
+            ],
+            "fullName": "toPromotionStats maps last_listing_event_id and floor_quarantine_count straight through",
+            "status": "passed",
+            "title": "maps last_listing_event_id and floor_quarantine_count straight through",
+            "duration": 0.07611300000007759,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toPromotionStats"
+            ],
+            "fullName": "toPromotionStats carries a correctness failure through the mapping into a refusal",
+            "status": "passed",
+            "title": "carries a correctness failure through the mapping into a refusal",
+            "duration": 0.11290800000006129,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798033722631,
+        "endTime": 1798033722725.1128,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/capability-promotion.test.ts"
+      }
+    ]
+  }
+}

@@ -3,7 +3,7 @@
 
 slug: shipping-track
 name: "Shipment Tracking Links"
-description: "Work out the carrier from a tracking number and return its tracking link. Covers UPS, FedEx, USPS, DHL, Royal Mail, PostNord and more."
+description: "Recognise possible carriers from a tracking number's format and return their tracking links. Does not track the parcel. Covers UPS, FedEx, USPS, DHL and more."
 category: data-extraction
 cost_class: free_unlimited
 quota_window: none
@@ -19,26 +19,97 @@ input_schema:
 output_schema:
   type: object
   example:
-    format:
-      length: 4
-      is_alpha: true
-      is_numeric: false
-      is_alphanumeric: false
-    best_match: null
-    carrier_count: 0
-    original_input: test
-    tracking_number: TEST
-    detected_carriers: []
-    universal_tracking_urls:
-      - https://parcelsapp.com/en/tracking/TEST
-      - https://www.17track.net/en/track#nums=TEST
-  properties:
+    tracking_number: RR473124829SE
+    original_input: RR473124829SE
+    detected_carriers:
+      - name: PostNord
+        code: postnord
+        tracking_url: https://tracking.postnord.com/tracking.html?id=RR473124829SE
+        confidence: high
+        basis: International postal number (UPU S10) issued in Sweden; its check digit is correct
+        check_digit_valid: true
+        country_code: SE
+    carrier_count: 1
     best_match:
-      type: object
+      name: PostNord
+      code: postnord
+      tracking_url: https://tracking.postnord.com/tracking.html?id=RR473124829SE
+      confidence: high
+      basis: International postal number (UPU S10) issued in Sweden; its check digit is correct
+      check_digit_valid: true
+      country_code: SE
+    ambiguous: false
+    note: "The carrier is recognised from the number's format. The parcel itself was not looked up: open a tracking link for its status."
+    format:
+      length: 13
+      is_alpha: false
+      is_numeric: false
+      is_alphanumeric: true
+    universal_tracking_urls:
+      - https://parcelsapp.com/en/tracking/RR473124829SE
+      - https://www.17track.net/en/track#nums=RR473124829SE
+  properties:
     tracking_number:
       type: string
+      description: The number in upper case, without spaces and hyphens
+    original_input:
+      type: string
+      description: The number as it was sent, without spaces around it
     detected_carriers:
       type: array
+      description: Every covered carrier whose number format fits, most likely first
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          code:
+            type: string
+          tracking_url:
+            type:
+              - string
+              - "null"
+            description: Null when we have no direct link for the carrier, such as another country's postal service
+          confidence:
+            type: string
+            enum:
+              - high
+              - medium
+              - low
+            description: High only when a check digit or a prefix that the carrier documents as its own confirms it. Medium when the format points at one covered carrier, or at two companies that share it. Low otherwise.
+          basis:
+            type: string
+          check_digit_valid:
+            type:
+              - boolean
+              - "null"
+            description: Null when the format has no published check digit
+          country_code:
+            type: string
+            description: The country that issued an international postal number
+    carrier_count:
+      type: integer
+    best_match:
+      type:
+        - object
+        - "null"
+      description: The carrier that stands out. Null when several fit equally well or the check digit is wrong
+    ambiguous:
+      type: boolean
+    note:
+      type: string
+    format:
+      type: object
+      properties:
+        length:
+          type: integer
+        is_numeric:
+          type: boolean
+        is_alpha:
+          type: boolean
+        is_alphanumeric:
+          type: boolean
+          description: True when the number has both letters and digits
     universal_tracking_urls:
       type: array
 data_source: "Tracking-number pattern matching; returns carrier tracking links (no carrier lookup)"
@@ -51,43 +122,57 @@ processes_personal_data: false
 geography: global
 test_fixtures:
   known_answer:
+    # Serial 47312482 with check digit 9 is the worked example in UPU S10-12, clause 5.4.
     input:
-      tracking_number: test_value
+      tracking_number: RR473124829SE
     expected_fields:
       - field: tracking_number
-        operator: not_null
+        operator: equals
         reliability: guaranteed
-      - field: tracking_number
-        operator: type
+        value: RR473124829SE
+      - field: carrier_count
+        operator: equals
         reliability: guaranteed
-        value: string
-      - field: detected_carriers
-        operator: not_null
-        reliability: guaranteed
+        value: 1
+      - field: best_match.code
+        operator: equals
+        reliability: common
+        value: postnord
+      - field: best_match.confidence
+        operator: equals
+        reliability: common
+        value: high
       - field: detected_carriers
         operator: type
         reliability: guaranteed
         value: array
-      - field: universal_tracking_urls
-        operator: not_null
-        reliability: guaranteed
       - field: universal_tracking_urls
         operator: type
         reliability: guaranteed
         value: array
   health_check_input:
-    tracking_number: test
+    tracking_number: RR473124829SE
 output_field_reliability:
-  best_match: guaranteed
   tracking_number: guaranteed
+  original_input: guaranteed
   detected_carriers: guaranteed
+  carrier_count: guaranteed
+  best_match: common
+  ambiguous: guaranteed
+  note: guaranteed
+  format: guaranteed
   universal_tracking_urls: guaranteed
 limitations:
-  - title: Some regional carriers are not covered
-    text: Tracking via carrier websites — supported carriers may vary and some regional carriers are not covered
+  - title: The parcel is not tracked
+    text: Recognises the carrier from the number's format and returns tracking links. No carrier is asked, so the answer has no status, location or delivery date.
     category: coverage
+    severity: warning
+    workaround: Open the tracking link for the parcel's status
+  - title: Many formats are shared
+    text: Several carriers use plain numbers of the same length, such as 9 or 12 digits, and DHL's companies share the JJD and JVGL prefixes. Every covered carrier that fits is returned, none is singled out, and carriers outside the list may fit too.
+    category: accuracy
     severity: info
-    workaround: If tracking fails, use the tracking number format to identify the carrier and check their website directly
+    workaround: Use the carrier named by the sender when several are returned
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

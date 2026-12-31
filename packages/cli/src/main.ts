@@ -1,3 +1,22 @@
+import {
+  cleanApiKey,
+  errorName,
+  errorOnRetry,
+  FAILED_BEFORE,
+  idempotencyKeyFor,
+  isAlreadyRunning,
+  isFailedReplay,
+  isTimeout,
+  lostAnswer,
+  mayHaveBeenCharged,
+  neverSent,
+  notCharged,
+  nothingWasSent,
+  saysWhatHappened,
+  stillRunning,
+  strangeAnswer,
+  withoutApiKey,
+} from "./charge-safety.js";
 import { CLIENT_ID, VERSION } from "./package-version.js";
 
 // Agent-safe CLI for the Strale API. Contract (README "Contract"):
@@ -153,11 +172,59 @@ interface RequestOptions {
   path: string;
   body?: unknown;
   auth?: "required" | "optional" | "none";
-  headers?: Record<string, string>;
+  charge?: Charge;
+}
+
+/** A call that may cost money, and the key that collects its result. */
+interface Charge {
+  key: string;
+  /** The caller brought the key, so an earlier call may have used it. */
+  repeated: boolean;
+  /** False for a dry run and for a call without an API key. */
+  chargeable: boolean;
+}
+
+const AGAIN = "Run the command again";
+
+const rerunFix = (key: string) => `Run the same command again with '--idempotency-key ${key}'.`;
+
+/** The request may have been charged, or cannot have been. */
+function unclear(what: string, charge: Charge, body: Omit<CliErrorBody, "message" | "source">, exitCode: number): CliError {
+  if (!charge.chargeable) return new CliError({ ...body, message: notCharged(what), retryable: true, source: "cli" }, exitCode);
+  return new CliError(
+    {
+      ...body,
+      message: mayHaveBeenCharged(what, AGAIN),
+      fix: rerunFix(charge.key),
+      // The same command without the key would be a new paid call.
+      retryable: charge.repeated,
+      source: "cli",
+      details: { ...body.details, idempotency_key: charge.key },
+    },
+    exitCode,
+  );
+}
+
+function apiKeyFrom(deps: CliDeps): string | undefined {
+  try {
+    return cleanApiKey(deps.env.STRALE_API_KEY) || undefined;
+  } catch (err) {
+    throw new CliError(
+      {
+        error_code: "unauthorized",
+        message: (err as Error).message,
+        fix: "Set STRALE_API_KEY to the key exactly as strale.io shows it.",
+        retryable: false,
+        source: "cli",
+      },
+      EXIT.AUTH,
+    );
+  }
 }
 
 async function request<T>(deps: CliDeps, opts: RequestOptions): Promise<T> {
-  const apiKey = deps.env.STRALE_API_KEY?.trim() || undefined;
+  const { charge } = opts;
+  const apiKey = opts.auth === "none" ? undefined : apiKeyFrom(deps);
   if (opts.auth === "required" && !apiKey) {
     throw new CliError(
       {
@@ -174,26 +241,47 @@ async function request<T>(deps: CliDeps, opts: RequestOptions): Promise<T> {
     Accept: "application/json",
     "User-Agent": CLIENT_ID,
     "X-Strale-Client": CLIENT_ID,
-    ...opts.headers,
   };
-  if (apiKey && opts.auth !== "none") headers.Authorization = `Bearer ${apiKey}`;
+  // A dry run or a keyless call costs nothing and needs no key of its own.
+  if (charge && (charge.chargeable || charge.repeated)) headers["Idempotency-Key"] = charge.key;
+  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
   const init: RequestInit = { method: opts.method, headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
   if (opts.body !== undefined) {
     headers["Content-Type"] = "application/json";
     init.body = JSON.stringify(opts.body);
   }
+  // A redirect that is followed can fail after the call ran (see neverSent).
+  if (charge) init.redirect = "manual";
 
   let response: Response;
+  let text: string;
   try {
     response = await deps.fetch(`${API_BASE_URL}${opts.path}`, init);
+    text = await response.text();
   } catch (err) {
-    const timedOut = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+    const timedOut = isTimeout(err);
+    if (charge) {
+      const error_code = timedOut ? "timeout_exceeded" : "network_error";
+      if (!neverSent(err)) throw unclear(lostAnswer(err, REQUEST_TIMEOUT_MS), charge, { error_code }, EXIT.NETWORK);
+      const keepsKey = charge.repeated && charge.chargeable;
+      throw new CliError(
+        {
+          error_code,
+          message: nothingWasSent(err, keepsKey, AGAIN),
+          fix: "Check network access to api.strale.io and retry.",
+          retryable: true,
+          source: "cli",
+          ...(keepsKey ? { details: { idempotency_key: charge.key } } : {}),
+        },
+        EXIT.NETWORK,
+      );
+    }
     throw new CliError(
       {
         error_code: timedOut ? "timeout_exceeded" : "network_error",
         message: timedOut
           ? `No response from ${API_BASE_URL} within ${REQUEST_TIMEOUT_MS / 1000} seconds.`
-          : `Could not reach ${API_BASE_URL}: ${err instanceof Error ? err.message : String(err)}`,
+          : `Could not reach ${API_BASE_URL} (${errorName(err)}).`,
         fix: "Check network access to api.strale.io and retry.",
         retryable: true,
         source: "cli",
@@ -202,12 +290,17 @@ async function request<T>(deps: CliDeps, opts: RequestOptions): Promise<T> {
     );
   }
 
-  const text = await response.text();
   let data: unknown;
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
     data = undefined;
+  }
+
+  if (charge && !saysWhatHappened(response.status, data)) {
+    const code = data && typeof data === "object" ? (data as Record<string, unknown>).error_code : undefined;
+    const error_code = typeof code === "string" ? code : "execution_failed";
+    throw unclear(strangeAnswer(response.status), charge, { error_code, http_status: response.status }, EXIT.API_ERROR);
   }
 
   if (!response.ok) {
@@ -250,6 +343,14 @@ async function request<T>(deps: CliDeps, opts: RequestOptions): Promise<T> {
     const { fix: _fix, retryable: _retryable, next_step: _nextStep, ...rest } = details ?? {};
     const extra = { ...topLevel, ...rest };
     if (Object.keys(extra).length > 0) out.details = extra;
+    const keepsKey = charge?.chargeable && (charge.repeated || isAlreadyRunning(errorCode));
+    const retry = keepsKey ? errorOnRetry(errorCode, details, AGAIN) : null;
+    if (charge && retry) {
+      out.message = retry.replaces ? retry.note : `${out.message} ${retry.note}`;
+      if (retry.replaces || !out.fix) out.fix = rerunFix(charge.key);
+      if (!charge.repeated) out.retryable = false;
+      out.details = { ...out.details, idempotency_key: charge.key };
+    }
     throw new CliError(out, exitCodeFor(errorCode, response.status));
   }
 
@@ -359,38 +460,67 @@ async function cmdRun(deps: CliDeps, argv: string[]): Promise<unknown> {
   }
   const timeoutSeconds = intFlag(p, "timeout", 5, 60);
   const waitSeconds = intFlag(p, "wait", 0, 600) ?? DEFAULT_WAIT_SECONDS;
-  const idempotencyKey = stringFlag(p, "idempotency-key");
-  if (idempotencyKey !== undefined && (idempotencyKey.length === 0 || idempotencyKey.length > 255)) {
+  const givenKey = stringFlag(p, "idempotency-key");
+  if (givenKey !== undefined && (givenKey.length === 0 || givenKey.length > 255)) {
     throw usage("'--idempotency-key' must be 1 to 255 characters.", "Pass a shorter key, such as a UUID.");
+  }
+  let key: string;
+  try {
+    key = idempotencyKeyFor(givenKey);
+  } catch (err) {
+    throw usage((err as Error).message, "Pass the key from 'details.idempotency_key' of the earlier error, or leave out '--idempotency-key' for a new call.");
   }
 
   const body: Record<string, unknown> = { capability_slug: slug, inputs, max_price_cents: maxPriceCents };
   if (timeoutSeconds !== undefined) body.timeout_seconds = timeoutSeconds;
   if (p.flags.has("dry-run")) body.dry_run = true;
-  const headers: Record<string, string> = {};
-  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
 
   // The API rejects max_price_cents <= 0 from an authenticated caller, so a
   // cap of 0 ("free tier only") is sent without the key, on the keyless path.
   const auth = maxPriceCents === 0 ? "none" : "optional";
-  const first = await request<DoBody>(deps, { method: "POST", path: "/v1/do?src=cli", body, auth, headers });
+  const paid = auth === "optional" && apiKeyFrom(deps) !== undefined;
+  const charge: Charge = { key, repeated: givenKey !== undefined, chargeable: paid && !p.flags.has("dry-run") };
+  const first = await request<DoBody>(deps, { method: "POST", path: "/v1/do?src=cli", body, auth, charge });
+  if (isFailedReplay(first)) {
+    throw new CliError(
+      {
+        error_code: "execution_failed",
+        // Without the flag, the next run has a new key by itself.
+        message: FAILED_BEFORE.replace(
+          "call without idempotency_key",
+          givenKey === undefined ? "repeat the command" : "leave out '--idempotency-key'",
+        ),
+        retryable: true,
+        source: "api",
+        details: { result: first.result ?? first },
+      },
+      EXIT.API_ERROR,
+    );
+  }
   const txId = first.result?.transaction_id;
   if (first.result?.status !== "executing" || !txId) return first;
-  return poll(deps, txId, waitSeconds);
+  return poll(deps, txId, waitSeconds, charge);
 }
 
-async function poll(deps: CliDeps, txId: string, waitSeconds: number): Promise<unknown> {
+async function poll(deps: CliDeps, txId: string, waitSeconds: number, charge: Charge): Promise<unknown> {
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const now = deps.now ?? Date.now;
   const deadline = now() + waitSeconds * 1000;
   let last: Record<string, unknown> = {};
   while (now() < deadline) {
     await sleep(POLL_INTERVAL_MS);
-    last = await request<Record<string, unknown>>(deps, {
-      method: "GET",
-      path: `/v1/transactions/${encodeURIComponent(txId)}?src=cli`,
-      auth: "optional",
-    });
+    try {
+      last = (await request<Record<string, unknown> | null>(deps, {
+        method: "GET",
+        path: `/v1/transactions/${encodeURIComponent(txId)}?src=cli`,
+        auth: "optional",
+      })) ?? {};
+    } catch (err) {
+      // The call was accepted and only the look-up failed.
+      if (!(err instanceof CliError)) throw err;
+      const { message, source: _source, ...rest } = err.body;
+      throw unclear(message, charge, { ...rest, details: { ...rest.details, transaction_id: txId } }, err.exitCode);
+    }
     if (last.status === "completed") return last;
     if (last.status === "failed") {
       const details = last.details && typeof last.details === "object" ? (last.details as Record<string, unknown>) : {};
@@ -405,14 +535,16 @@ async function poll(deps: CliDeps, txId: string, waitSeconds: number): Promise<u
       throw new CliError(out, EXIT.API_ERROR);
     }
   }
+  const waited = `Transaction ${txId} was still '${String(last.status ?? "executing")}' after ${waitSeconds} seconds`;
+  if (!charge.chargeable) throw unclear(`${waited}.`, charge, { error_code: "timeout_exceeded", details: { transaction_id: txId } }, EXIT.API_ERROR);
   throw new CliError(
     {
       error_code: "timeout_exceeded",
-      message: `Transaction ${txId} was still '${String(last.status ?? "executing")}' after ${waitSeconds} seconds.`,
-      fix: `The call was accepted and may already be charged; do not rerun it blindly. Fetch the result later with GET ${API_BASE_URL}/v1/transactions/${txId}, or pass '--idempotency-key' and a larger '--wait' next time.`,
-      retryable: false,
+      message: stillRunning(`${waited} and is already paid for.`, AGAIN),
+      fix: `${rerunFix(charge.key)} A larger '--wait' gives it more time.`,
+      retryable: charge.repeated,
       source: "cli",
-      details: { transaction_id: txId },
+      details: { transaction_id: txId, idempotency_key: charge.key },
     },
     EXIT.API_ERROR,
   );
@@ -439,7 +571,7 @@ export const HELP = {
   output: "One JSON document on stdout on success. One JSON error on stderr on failure.",
   exit_codes: {
     "0": "success",
-    "1": "the API returned an error not listed below, the capability failed, or an async call outlived --wait (it may be charged; fetch it by transaction id)",
+    "1": "the API returned an error not listed below, the capability failed, or an async call outlived --wait (it is charged; rerun with the returned idempotency_key)",
     "2": "usage error; nothing was sent",
     "3": "missing or rejected API key",
     "4": "payment: balance, price cap or spend cap",
@@ -501,7 +633,8 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
             },
             EXIT.API_ERROR,
           );
-    deps.io.stderr(`${JSON.stringify({ error: cliErr.body })}\n`);
+    const shown = withoutApiKey(JSON.stringify({ error: cliErr.body }), (deps.env.STRALE_API_KEY ?? "").trim());
+    deps.io.stderr(`${shown}\n`);
     return cliErr.exitCode;
   }
 }

@@ -2,9 +2,10 @@
 // each with the tools an agent calls for it, in call order. Editorial copy lives
 // here; everything else is read from the catalogue at build time:
 //
-//   - every tool slug must be a visible tool, and every bundled-check slug a live
-//     bundled check, or resolveUseCases() throws naming the slug (test/editorial.test.ts
-//     checks the tool slugs against manifests/ too, so a rename fails in CI first);
+//   - every tool and bundled-check slug must exist, or resolveUseCases() throws naming
+//     the slug (test/editorial.test.ts checks the tool slugs against manifests/ too, so
+//     a rename fails in CI first). While a step's tool or bundled check is paused, the
+//     whole use case is left out (publishedUseCases) and returns with it;
 //   - prices, names, free status and x402 eligibility come from the catalogue;
 //   - a worked-example step without its own `output` shows the tool's published
 //     example (`output_schema.example`), field by field, and a field it does not
@@ -20,6 +21,7 @@
 //
 // Adding a use case is a content change: add an entry below. Never rank or pick
 // tools by popularity (claims.yaml `most-popular-tools` is forbidden).
+import { pausedSlugs } from "../lib/off-sale.ts";
 import type { Capability, SiteData, Solution, X402Item } from "../lib/types.ts";
 
 /** Spot illustrations in src/assets/illustrations, by file name. */
@@ -68,8 +70,8 @@ export const USE_CASES: UseCase[] = [
     slug: "research-agents",
     title: "Research the web",
     headline: "Ask a question. Your agent comes back with the answer, the source and the papers behind it.",
-    line: "Search the web, turn the best page into clean text, and pull the scholarly papers behind it.",
-    lead: "A research agent needs three things: a search engine, a way to read what it finds, and the literature. Strale gives it all three through the connection it already has, paid per call.",
+    line: "Search the web, turn the best page into clean text, and look up the scholarly papers it cites.",
+    lead: "A research agent needs three things: a search engine, a way to read what it finds, and the papers it cites. Strale gives it all three through the connection it already has, paid per call.",
     scenario: "Someone asks the agent what the research says about large language models in education.",
     outcome: "The agent answers from a page it actually read, and cites a paper it can link to.",
     steps: [
@@ -86,10 +88,10 @@ export const USE_CASES: UseCase[] = [
         output: { title: "Large language models in the classroom: a review", markdown: "# Large language models in the classroom\n\nStudies since 2023 point to three uses that hold up…", word_count: 2140 },
       },
       {
-        slug: "academic-paper-search",
-        does: "Finds the papers behind the claims, with authors, citations and an open-access link.",
-        input: { query: "large language models", limit: 1 },
-        fields: ["papers", "returned"],
+        slug: "paper-details",
+        does: "Looks up the paper behind a claim by its DOI, with its authors, citation count and open-access status.",
+        input: { doi: "10.5555/12345678" },
+        output: { doi: "https://doi.org/10.5555/12345678", title: "Large language models in the classroom", publication_year: 2025, venue: "Example Journal of Education", authors: [{ name: "A. Example" }], cited_by_count: 48, is_open_access: true },
       },
     ],
     art: "search-web",
@@ -149,7 +151,7 @@ export const USE_CASES: UseCase[] = [
         slug: "phone-validate",
         does: "Checks the phone number and returns it in international format, with its country and type.",
         input: { phone_number: "+46701740605" },
-        output: { valid: true, e164: "+46701740605", country_code: "SE", phone_type: "mobile" },
+        output: { valid: true, e164: "+46701740605", country_code: "SE", phone_type: "MOBILE" },
       },
       {
         slug: "iban-validate",
@@ -374,19 +376,26 @@ function resolveBundle(d: SiteData, uc: string, step: Pick<UseCaseStep, "slug" |
 /** Screening and synthesis tools feed a decision about a person or company (manifest gdpr_art_22_classification). */
 const DECISION_FEEDING = new Set(["screening_signal", "risk_synthesis"]);
 
-/** Every use case, checked against and priced from the catalogue. Throws on a slug or field the catalogue does not have. */
+/** The use cases to build now: all of them, except those with a step that is paused. */
+export function publishedUseCases(d: SiteData): UseCase[] {
+  const paused = pausedSlugs(d);
+  return USE_CASES.filter((u) => !u.steps.some((s) => (s.bundle ? paused.bundles : paused.tools).has(s.slug)));
+}
+
+/** Every published use case, checked against and priced from the catalogue. Throws on a slug that does not exist or a field the tool does not have. */
 export function resolveUseCases(d: SiteData): ResolvedUseCase[] {
   const caps = new Map(d.capabilities.map((c) => [c.slug, c]));
   const free = new Set(d.facts.capability_counts.free_tier_slugs);
   const x402Tools = new Map(d.x402.capabilities.map((x) => [x.slug, x]));
   const x402Bundles = new Map(d.x402.solutions.map((x) => [x.slug, x]));
+  const pausedBundles = pausedSlugs(d).bundles;
   const seen = new Set<string>();
-  return USE_CASES.map((u) => {
+  return publishedUseCases(d).map((u) => {
     if (seen.has(u.slug)) fail(u.slug, "slug is used twice.");
     seen.add(u.slug);
     if (u.steps.length < 1 || u.steps.length > 5) fail(u.slug, `has ${u.steps.length} steps; a use case names one to five tools or bundled checks.`);
     const steps = u.steps.map((s) => (s.bundle ? resolveBundle(d, u.slug, s, caps, x402Bundles) : resolveTool(d, u.slug, s, caps, free, x402Tools)));
-    const oneCall = u.oneCall ? { ...resolveBundle(d, u.slug, { slug: u.oneCall.slug, does: u.oneCall.pitch }, caps, x402Bundles), pitch: u.oneCall.pitch } : null;
+    const oneCall = u.oneCall && !pausedBundles.has(u.oneCall.slug) ? { ...resolveBundle(d, u.slug, { slug: u.oneCall.slug, does: u.oneCall.pitch }, caps, x402Bundles), pitch: u.oneCall.pitch } : null;
     const reached = [...steps.flatMap((s) => (s.bundle ? s.bundleSteps.map((b) => b.slug) : [s.slug])), ...(oneCall?.bundleSteps.map((b) => b.slug) ?? [])];
     const feeding = reached.filter((slug) => DECISION_FEEDING.has(d.manifests.get(slug)?.gdpr_art_22_classification ?? ""));
     if (feeding.length && !u.human) fail(u.slug, `calls ${[...new Set(feeding)].join(", ")}, which feed a decision about a person or company; say where the person stays in the loop (human).`);

@@ -1,0 +1,2120 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "021fbffd5263be76951903185c63c997dd10e6a0"
+  },
+  "at": "2026-12-24T07:52:47.637Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/lookup-pdf/r2-replay-full.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 13,
+    "numPassedTestSuites": 13,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 171,
+    "numPassedTests": 168,
+    "numFailedTests": 0,
+    "numPendingTests": 3,
+    "numTodoTests": 0,
+    "startTime": 1798098708836,
+    "success": true
+  },
+  "topic": "url-to-text-pdf-round-2-replay",
+  "raw": {
+    "numTotalTestSuites": 13,
+    "numPassedTestSuites": 13,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 171,
+    "numPassedTests": 168,
+    "numFailedTests": 0,
+    "numPendingTests": 3,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798098708836,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors judges at least 29 executors",
+            "status": "passed",
+            "title": "judges at least 29 executors",
+            "duration": 20.582981000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors records only active network executors, each on its current known_answer input",
+            "status": "passed",
+            "title": "records only active network executors, each on its current known_answer input",
+            "duration": 283.5926949999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors records no executor that reaches the network without fetch",
+            "status": "passed",
+            "title": "records no executor that reaches the network without fetch",
+            "duration": 953.3520699999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors api-health-check meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "api-health-check meets its known answer on the recorded upstream",
+            "duration": 1057.4346410000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors base64-encode-url meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "base64-encode-url meets its known answer on the recorded upstream",
+            "duration": 109.93876199999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors breach-exposure-check meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "breach-exposure-check meets its known answer on the recorded upstream",
+            "duration": 97.19488699999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors charity-lookup-uk meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "charity-lookup-uk meets its known answer on the recorded upstream",
+            "duration": 58.95650899999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors country-economic-indicators meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "country-economic-indicators meets its known answer on the recorded upstream",
+            "duration": 113.65048999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors currency-convert meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "currency-convert meets its known answer on the recorded upstream",
+            "duration": 244.41136600000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cve-details meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "cve-details meets its known answer on the recorded upstream",
+            "duration": 91.29123699999946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cve-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "cve-lookup meets its known answer on the recorded upstream",
+            "duration": 38.47312899999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cz-unreliable-vat-payer meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "cz-unreliable-vat-payer meets its known answer on the recorded upstream",
+            "duration": 47.23652800000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors eori-validate meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "eori-validate meets its known answer on the recorded upstream",
+            "duration": 71.57963600000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors exchange-rate meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "exchange-rate meets its known answer on the recorded upstream",
+            "duration": 28.002039999999397,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors food-safety-rating-uk meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "food-safety-rating-uk meets its known answer on the recorded upstream",
+            "duration": 48.44668100000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors forex-history meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "forex-history meets its known answer on the recorded upstream",
+            "duration": 89.1510189999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors gleif-l2-children-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "gleif-l2-children-lookup meets its known answer on the recorded upstream",
+            "duration": 58.04419299999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors gleif-l2-ubo-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "gleif-l2-ubo-lookup meets its known answer on the recorded upstream",
+            "duration": 48.07908299999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors lei-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "lei-lookup meets its known answer on the recorded upstream",
+            "duration": 141.50102400000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors meta-extract meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "meta-extract meets its known answer on the recorded upstream",
+            "duration": 82.71379999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors no-bankruptcy-check meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "no-bankruptcy-check meets its known answer on the recorded upstream",
+            "duration": 204.05634800000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors og-image-check meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "og-image-check meets its known answer on the recorded upstream",
+            "duration": 96.42958400000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors page-exists meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "page-exists meets its known answer on the recorded upstream",
+            "duration": 43.06342399999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors postal-code-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "postal-code-lookup meets its known answer on the recorded upstream",
+            "duration": 44.561499999999796,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors pypi-package-info meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "pypi-package-info meets its known answer on the recorded upstream",
+            "duration": 40.10525400000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors robots-txt-parse meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "robots-txt-parse meets its known answer on the recorded upstream",
+            "duration": 59.94963299999927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors sitemap-parse meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "sitemap-parse meets its known answer on the recorded upstream",
+            "duration": 140.72879000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors ted-procurement meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "ted-procurement meets its known answer on the recorded upstream",
+            "duration": 205.09142599999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors url-to-text meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "url-to-text meets its known answer on the recorded upstream",
+            "duration": 313.8683779999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors us-product-recall-search meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "us-product-recall-search meets its known answer on the recorded upstream",
+            "duration": 144.36672399999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors usgs-earthquake-search meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "usgs-earthquake-search meets its known answer on the recorded upstream",
+            "duration": 128.5399779999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors website-carbon-estimate meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "website-carbon-estimate meets its known answer on the recorded upstream",
+            "duration": 92.55362700000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors api-health-check fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "api-health-check fails its known answer when the upstream content is gone",
+            "duration": 160.87569799999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors base64-encode-url fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "base64-encode-url fails its known answer when the upstream content is gone",
+            "duration": 156.70882699999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors breach-exposure-check fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "breach-exposure-check fails its known answer when the upstream content is gone",
+            "duration": 133.37867800000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors charity-lookup-uk fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "charity-lookup-uk fails its known answer when the upstream content is gone",
+            "duration": 58.717367000001104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors country-economic-indicators fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "country-economic-indicators fails its known answer when the upstream content is gone",
+            "duration": 122.20058199999949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors currency-convert fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "currency-convert fails its known answer when the upstream content is gone",
+            "duration": 76.99032299999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cve-details fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "cve-details fails its known answer when the upstream content is gone",
+            "duration": 95.47183899999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cve-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "cve-lookup fails its known answer when the upstream content is gone",
+            "duration": 73.58966899999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cz-unreliable-vat-payer fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "cz-unreliable-vat-payer fails its known answer when the upstream content is gone",
+            "duration": 126.709202,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors eori-validate fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "eori-validate fails its known answer when the upstream content is gone",
+            "duration": 97.29531700000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors exchange-rate fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "exchange-rate fails its known answer when the upstream content is gone",
+            "duration": 95.89370100000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors food-safety-rating-uk fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "food-safety-rating-uk fails its known answer when the upstream content is gone",
+            "duration": 97.1249970000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors forex-history fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "forex-history fails its known answer when the upstream content is gone",
+            "duration": 188.75509600000078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors gleif-l2-children-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "gleif-l2-children-lookup fails its known answer when the upstream content is gone",
+            "duration": 77.57551200000125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors gleif-l2-ubo-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "gleif-l2-ubo-lookup fails its known answer when the upstream content is gone",
+            "duration": 154.77933800000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors lei-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "lei-lookup fails its known answer when the upstream content is gone",
+            "duration": 86.01361400000133,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors meta-extract fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "meta-extract fails its known answer when the upstream content is gone",
+            "duration": 228.80561099999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors no-bankruptcy-check fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "no-bankruptcy-check fails its known answer when the upstream content is gone",
+            "duration": 131.70498100000077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors og-image-check fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "og-image-check fails its known answer when the upstream content is gone",
+            "duration": 201.67561600000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors page-exists fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "page-exists fails its known answer when the upstream content is gone",
+            "duration": 285.49974099999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors postal-code-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "postal-code-lookup fails its known answer when the upstream content is gone",
+            "duration": 141.9347629999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors pypi-package-info fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "pypi-package-info fails its known answer when the upstream content is gone",
+            "duration": 152.69684299999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors robots-txt-parse fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "robots-txt-parse fails its known answer when the upstream content is gone",
+            "duration": 252.70609400000103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors sitemap-parse fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "sitemap-parse fails its known answer when the upstream content is gone",
+            "duration": 198.56041100000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors ted-procurement fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "ted-procurement fails its known answer when the upstream content is gone",
+            "duration": 98.71737899999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors url-to-text fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "url-to-text fails its known answer when the upstream content is gone",
+            "duration": 238.6515070000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors us-product-recall-search fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "us-product-recall-search fails its known answer when the upstream content is gone",
+            "duration": 140.0538570000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors usgs-earthquake-search fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "usgs-earthquake-search fails its known answer when the upstream content is gone",
+            "duration": 76.99434199999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors website-carbon-estimate fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "website-carbon-estimate fails its known answer when the upstream content is gone",
+            "duration": 224.0846849999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798098711756,
+        "endTime": 1798098721129.0847,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/upstream-replay-contract.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup",
+            "duration": 1.7553740000000744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect",
+            "status": "passed",
+            "title": "company-id-detect",
+            "duration": 0.25132300000007035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify",
+            "status": "passed",
+            "title": "dangerous-goods-classify",
+            "duration": 0.2432489999999916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain",
+            "status": "passed",
+            "title": "incoterms-explain",
+            "duration": 0.15260599999999158,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup",
+            "status": "passed",
+            "title": "iso-country-lookup",
+            "duration": 0.138992999999914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse",
+            "status": "passed",
+            "title": "name-parse",
+            "duration": 0.15596599999992122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract",
+            "status": "passed",
+            "title": "skill-extract",
+            "duration": 0.13402700000006007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup declares every key production returned",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup declares every key production returned",
+            "duration": 13.425540999999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect declares every key production returned",
+            "status": "passed",
+            "title": "company-id-detect declares every key production returned",
+            "duration": 7.317674000000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify declares every key production returned",
+            "status": "passed",
+            "title": "dangerous-goods-classify declares every key production returned",
+            "duration": 0.2241669999999658,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain declares every key production returned",
+            "status": "passed",
+            "title": "incoterms-explain declares every key production returned",
+            "duration": 0.19397700000001805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup declares every key production returned",
+            "status": "passed",
+            "title": "iso-country-lookup declares every key production returned",
+            "duration": 0.08468100000004597,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse declares every key production returned",
+            "status": "passed",
+            "title": "name-parse declares every key production returned",
+            "duration": 0.1624140000000125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract declares every key production returned",
+            "status": "passed",
+            "title": "skill-extract declares every key production returned",
+            "duration": 0.1840909999999667,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup annotates reliability for exactly its declared fields",
+            "duration": 0.7124559999999747,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "company-id-detect annotates reliability for exactly its declared fields",
+            "duration": 0.10590799999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "dangerous-goods-classify annotates reliability for exactly its declared fields",
+            "duration": 0.11251499999991665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "incoterms-explain annotates reliability for exactly its declared fields",
+            "duration": 0.05598999999995158,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "iso-country-lookup annotates reliability for exactly its declared fields",
+            "duration": 0.0585519999999633,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "name-parse annotates reliability for exactly its declared fields",
+            "duration": 0.04452100000003156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "skill-extract annotates reliability for exactly its declared fields",
+            "duration": 0.04419800000005125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor iso-country-lookup: an empty envelope still fails the sentinel",
+            "status": "passed",
+            "title": "iso-country-lookup: an empty envelope still fails the sentinel",
+            "duration": 0.14307299999995848,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor dangerous-goods-classify: losing `matches` entirely still fails",
+            "status": "passed",
+            "title": "dangerous-goods-classify: losing `matches` entirely still fails",
+            "duration": 0.22272099999997863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor incoterms-explain: a hollowed-out response still fails on null ratio",
+            "status": "passed",
+            "title": "incoterms-explain: a hollowed-out response still fails on null ratio",
+            "duration": 0.078516000000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor name-parse: losing the actual name parts still fails",
+            "status": "passed",
+            "title": "name-parse: losing the actual name parts still fails",
+            "duration": 0.05586299999993116,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor name-parse: an ordinary name with no prefix or nickname PASSES",
+            "status": "passed",
+            "title": "name-parse: an ordinary name with no prefix or nickname PASSES",
+            "duration": 0.05304599999999482,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor skill-extract: extracting nothing from a real résumé still fails",
+            "status": "passed",
+            "title": "skill-extract: extracting nothing from a real résumé still fails",
+            "duration": 0.05526399999996556,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor beneficial-ownership-lookup: dropping the identity fields still fails",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup: dropping the identity fields still fails",
+            "duration": 0.0803920000000744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor company-id-detect: dropping the echo or the verdict still fails",
+            "status": "passed",
+            "title": "company-id-detect: dropping the echo or the verdict still fails",
+            "duration": 0.07708100000002105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor company-id-detect: the not-detected branch is legitimate and passes",
+            "status": "passed",
+            "title": "company-id-detect: the not-detected branch is legitimate and passes",
+            "duration": 0.05222500000002128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/beneficial-ownership-lookup.yaml matches",
+            "status": "passed",
+            "title": "manifests/beneficial-ownership-lookup.yaml matches",
+            "duration": 20.95032200000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/company-id-detect.yaml matches",
+            "status": "passed",
+            "title": "manifests/company-id-detect.yaml matches",
+            "duration": 0.9404120000000376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/dangerous-goods-classify.yaml matches",
+            "status": "passed",
+            "title": "manifests/dangerous-goods-classify.yaml matches",
+            "duration": 17.795313999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/incoterms-explain.yaml matches",
+            "status": "passed",
+            "title": "manifests/incoterms-explain.yaml matches",
+            "duration": 3.9226320000000214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/iso-country-lookup.yaml matches",
+            "status": "passed",
+            "title": "manifests/iso-country-lookup.yaml matches",
+            "duration": 4.738878999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/name-parse.yaml matches",
+            "status": "passed",
+            "title": "manifests/name-parse.yaml matches",
+            "duration": 0.6887649999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/skill-extract.yaml matches",
+            "status": "passed",
+            "title": "manifests/skill-extract.yaml matches",
+            "duration": 11.530449999999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module no manifest still carries a placeholder known-answer input",
+            "status": "passed",
+            "title": "no manifest still carries a placeholder known-answer input",
+            "duration": 28.703295000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798098721729,
+        "endTime": 1798098721845.7034,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/lib/capability-output-contracts.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "manifest text sync against disposable Postgres"
+            ],
+            "fullName": "manifest text sync against disposable Postgres applies once, roundtrips JSONB as objects and limitations, and leaves DB-owned values intact",
+            "status": "skipped",
+            "title": "applies once, roundtrips JSONB as objects and limitations, and leaves DB-owned values intact",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest text sync against disposable Postgres"
+            ],
+            "fullName": "manifest text sync against disposable Postgres skips an overlapping boot under a real session lock and resumes after release",
+            "status": "skipped",
+            "title": "skips an overlapping boot under a real session lock and resumes after release",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest text sync against disposable Postgres"
+            ],
+            "fullName": "manifest text sync against disposable Postgres refuses injected empty limitations without deleting the stored limitation",
+            "status": "skipped",
+            "title": "refuses injected empty limitations without deleting the stored limitation",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798098708836,
+        "endTime": 1798098708836,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/lib/manifest-text-sync.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "updates only reviewed text and limitations, preserves ALL serving and DB-owned columns, and skips the second run",
+            "status": "passed",
+            "title": "updates only reviewed text and limitations, preserves ALL serving and DB-owned columns, and skips the second run",
+            "duration": 69.55503299999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "compliance/methodology and DB classification guards report without writing",
+            "status": "passed",
+            "title": "compliance/methodology and DB classification guards report without writing",
+            "duration": 5.804492000000209,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "rolls back a failed row, continues to the next, and warns on zero progress",
+            "status": "passed",
+            "title": "rolls back a failed row, continues to the next, and warns on zero progress",
+            "duration": 23.113382999999885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "bounds writes per boot and prioritises remaining work on the next boot",
+            "status": "passed",
+            "title": "bounds writes per boot and prioritises remaining work on the next boot",
+            "duration": 8912.432743999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "hash ignores YAML object key order and includes limitations",
+            "status": "passed",
+            "title": "hash ignores YAML object key order and includes limitations",
+            "duration": 1.0513780000001134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "bounds compliance reporting as well as writes",
+            "status": "passed",
+            "title": "bounds compliance reporting as well as writes",
+            "duration": 1994.3383550000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "is wired after listen with no awaited sync before serve",
+            "status": "passed",
+            "title": "is wired after listen with no awaited sync before serve",
+            "duration": 0.8163840000015625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "loads the shipped source/dist manifest layout and validates actual reviewed text",
+            "status": "passed",
+            "title": "loads the shipped source/dist manifest layout and validates actual reviewed text",
+            "duration": 648.5533939999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uses NO KEY UPDATE and holds the session advisory lock across the run",
+            "status": "passed",
+            "title": "uses NO KEY UPDATE and holds the session advisory lock across the run",
+            "duration": 1.439512000000832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "skips at info without reading manifests or writing when another boot owns the lock",
+            "status": "passed",
+            "title": "skips at info without reading manifests or writing when another boot owns the lock",
+            "duration": 1.0076400000034482,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "status": "passed",
+            "title": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "duration": 1.6509469999982684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "status": "passed",
+            "title": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "duration": 0.9396530000012717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "logs failure names, PG codes and zod paths without error values, and releases on failure",
+            "status": "passed",
+            "title": "logs failure names, PG codes and zod paths without error values, and releases on failure",
+            "duration": 2.856714000001375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "strict sweep goes green after complete sync despite report-only and non-synced drift; writable drift fails",
+            "status": "passed",
+            "title": "strict sweep goes green after complete sync despite report-only and non-synced drift; writable drift fails",
+            "duration": 9.603932999998506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "keeps a runtime-captured output_schema example on write and in report-only comparison",
+            "status": "passed",
+            "title": "keeps a runtime-captured output_schema example on write and in report-only comparison",
+            "duration": 1.241256000001158,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798098716018,
+        "endTime": 1798098727694.2412,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/lib/manifest-text-sync.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF returns the text, says it was a PDF and how much of it was read",
+            "status": "passed",
+            "title": "returns the text, says it was a PDF and how much of it was read",
+            "duration": 635.0719159999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF recognises a PDF served as text/plain",
+            "status": "passed",
+            "title": "recognises a PDF served as text/plain",
+            "duration": 456.9503029999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF recognises a PDF served as application/octet-stream",
+            "status": "passed",
+            "title": "recognises a PDF served as application/octet-stream",
+            "duration": 585.4430819999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF recognises a PDF served as application/x-pdf",
+            "status": "passed",
+            "title": "recognises a PDF served as application/x-pdf",
+            "duration": 912.3523159999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF recognises a PDF served as null",
+            "status": "passed",
+            "title": "recognises a PDF served as null",
+            "duration": 1391.770246000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF recognises a PDF behind a byte-order mark",
+            "status": "passed",
+            "title": "recognises a PDF behind a byte-order mark",
+            "duration": 1791.3862440000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF recognises a PDF behind white space",
+            "status": "passed",
+            "title": "recognises a PDF behind white space",
+            "duration": 1861.8896049999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF reads Japanese, Chinese and Korean text in the standard character maps",
+            "status": "passed",
+            "title": "reads Japanese, Chinese and Korean text in the standard character maps",
+            "duration": 5859.795133999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts every page whose font cannot be loaded, and never calls that answer complete",
+            "status": "passed",
+            "title": "counts every page whose font cannot be loaded, and never calls that answer complete",
+            "duration": 423.3950580000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page that cannot be opened, and never calls that answer complete",
+            "status": "passed",
+            "title": "counts a page that cannot be opened, and never calls that answer complete",
+            "duration": 277.3979389999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page with a part it cannot read",
+            "status": "passed",
+            "title": "counts a page with a part it cannot read",
+            "duration": 321.76340699999855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page with one of two parts damaged at its start",
+            "status": "passed",
+            "title": "counts a page with one of two parts damaged at its start",
+            "duration": 335.36521399999765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page with an unknown compression",
+            "status": "passed",
+            "title": "counts a page with an unknown compression",
+            "duration": 469.1193710000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page with the character U+0000, which stands for text that could not be decoded",
+            "status": "passed",
+            "title": "counts a page with the character U+0000, which stands for text that could not be decoded",
+            "duration": 327.1702640000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page with a private-use character, which stands for text that could not be decoded",
+            "status": "passed",
+            "title": "counts a page with a private-use character, which stands for text that could not be decoded",
+            "duration": 330.7453580000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page with U+FFFD, which stands for text that could not be decoded",
+            "status": "passed",
+            "title": "counts a page with U+FFFD, which stands for text that could not be decoded",
+            "duration": 520.7206680000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page with a word in a symbol font's own codes, which stands for text that could not be decoded",
+            "status": "passed",
+            "title": "counts a page with a word in a symbol font's own codes, which stands for text that could not be decoded",
+            "duration": 331.53011400000105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF does not count a page for its bullets, which word processors write as one symbol-font character",
+            "status": "passed",
+            "title": "does not count a page for its bullets, which word processors write as one symbol-font character",
+            "duration": 306.7536809999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page whose right-to-left letters are placed one by one from the left, and not one in reading order",
+            "status": "passed",
+            "title": "counts a page whose right-to-left letters are placed one by one from the left, and not one in reading order",
+            "duration": 904.7913090000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF starts no new page after the soft time limit, and says so",
+            "status": "passed",
+            "title": "starts no new page after the soft time limit, and says so",
+            "duration": 292.8633770000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF returns what a text field holds",
+            "status": "passed",
+            "title": "returns what a text field holds",
+            "duration": 269.8487509999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF returns what a text field of several lines holds",
+            "status": "passed",
+            "title": "returns what a text field of several lines holds",
+            "duration": 452.7036169999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF returns what a choice, by the words shown for it holds",
+            "status": "passed",
+            "title": "returns what a choice, by the words shown for it holds",
+            "duration": 449.0763259999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF returns what a free-text note holds",
+            "status": "passed",
+            "title": "returns what a free-text note holds",
+            "duration": 445.15544899999804,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF adds nothing for an empty field",
+            "status": "passed",
+            "title": "adds nothing for an empty field",
+            "duration": 351.59189999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF adds nothing for a password field",
+            "status": "passed",
+            "title": "adds nothing for a password field",
+            "duration": 417.6754460000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF adds nothing for a hidden field",
+            "status": "passed",
+            "title": "adds nothing for a hidden field",
+            "duration": 270.2314100000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page with a form field that cannot be read",
+            "status": "passed",
+            "title": "counts a page with a form field that cannot be read",
+            "duration": 283.52048899999863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page with a note that cannot be read",
+            "status": "passed",
+            "title": "counts a page with a note that cannot be read",
+            "duration": 246.24326700000165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF returns a field's value once when the page prints it in the same place, and still when it stands elsewhere",
+            "status": "passed",
+            "title": "returns a field's value once when the page prints it in the same place, and still when it stands elsewhere",
+            "duration": 591.3820989999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF holds field values to the text limit, and says so",
+            "status": "passed",
+            "title": "holds field values to the text limit, and says so",
+            "duration": 418.8289339999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts every page of a form that exists only as XFA, and not of one that also has ordinary fields",
+            "status": "passed",
+            "title": "counts every page of a form that exists only as XFA, and not of one that also has ordinary fields",
+            "duration": 772.329909,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts pages without text, so a partly scanned document shows",
+            "status": "passed",
+            "title": "counts pages without text, so a partly scanned document shows",
+            "duration": 388.45539199999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF stops at the page limit and says so",
+            "status": "passed",
+            "title": "stops at the page limit and says so",
+            "duration": 444.6654060000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF stops at the text limit and says so",
+            "status": "passed",
+            "title": "stops at the text limit and says so",
+            "duration": 599.170130999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF leaves a web page's answer as it was",
+            "status": "passed",
+            "title": "leaves a web page's answer as it was",
+            "duration": 1.7251429999996617,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason a scan with no text layer",
+            "status": "passed",
+            "title": "a scan with no text layer",
+            "duration": 343.2258189999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason a scan with only a stamp",
+            "status": "passed",
+            "title": "a scan with only a stamp",
+            "duration": 356.5220219999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason one whose characters mostly have no meaning",
+            "status": "passed",
+            "title": "one whose characters mostly have no meaning",
+            "duration": 396.48560200000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason one whose only font cannot be loaded",
+            "status": "passed",
+            "title": "one whose only font cannot be loaded",
+            "duration": 308.89029200000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason a form whose only page asks for Adobe's software",
+            "status": "passed",
+            "title": "a form whose only page asks for Adobe's software",
+            "duration": 255.64116000000286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason one that needs a password",
+            "status": "passed",
+            "title": "one that needs a password",
+            "duration": 306.4069670000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason one whose author forbids copying",
+            "status": "passed",
+            "title": "one whose author forbids copying",
+            "duration": 333.08498300000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason a truncated file",
+            "status": "passed",
+            "title": "a truncated file",
+            "duration": 348.32379100000253,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason a web page sent with a PDF type",
+            "status": "passed",
+            "title": "a web page sent with a PDF type",
+            "duration": 299.918531000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason one over the size limit, by its declared length",
+            "status": "passed",
+            "title": "one over the size limit, by its declared length",
+            "duration": 0.8189549999951851,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API one that inflates past the memory limit is refused, and the next document is read",
+            "status": "passed",
+            "title": "one that inflates past the memory limit is refused, and the next document is read",
+            "duration": 4434.663657000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API one that uses up its processor time is refused as too heavy",
+            "status": "passed",
+            "title": "one that uses up its processor time is refused as too heavy",
+            "duration": 1993.1749060000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API one a busy server has not finished in time is killed and told to retry, without blocking the event loop",
+            "status": "passed",
+            "title": "one a busy server has not finished in time is killed and told to retry, without blocking the event loop",
+            "duration": 1920.2498780000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API the child gets none of our settings, writes nothing, starts nothing and reads only the installed code",
+            "status": "passed",
+            "title": "the child gets none of our settings, writes nothing, starts nothing and reads only the installed code",
+            "duration": 269.78939200000605,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API documents wait their turn; one too many is told to retry",
+            "status": "passed",
+            "title": "documents wait their turn; one too many is told to retry",
+            "duration": 1956.5021999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API the next in line outwaits one heavy document",
+            "status": "passed",
+            "title": "the next in line outwaits one heavy document",
+            "duration": 0.19467099999747006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API a document that waits too long is told to retry, and its place is given up",
+            "status": "passed",
+            "title": "a document that waits too long is told to retry, and its place is given up",
+            "duration": 613.7331049999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API a reader that cannot start is our failure, not a refusal",
+            "status": "passed",
+            "title": "a reader that cannot start is our failure, not a refusal",
+            "duration": 9.770044000004418,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798098714281,
+        "endTime": 1798098753210.77,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts"
+      }
+    ]
+  }
+}

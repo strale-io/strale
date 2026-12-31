@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { nameCandidateRefusal } from "../lib/company-name-match.js";
 
 // DeFi Llama — Protocol TVL API (free, no key required)
 const API = "https://api.llama.fi";
@@ -55,11 +56,20 @@ registerCapability("protocol-tvl-lookup", async (input: CapabilityInput) => {
   if (!data || data.statusCode === 400) {
     const protocols = await getProtocolsList();
     const searchLower = protocol.toLowerCase();
-    const match = protocols.find(
-      (p) => p.slug === searchLower || p.name.toLowerCase() === searchLower,
-    ) ?? protocols.find(
+    const exact = protocols.find((p) => p.slug === searchLower)
+      ?? protocols.find((p) => p.name.toLowerCase() === searchLower);
+    const containing = exact ? [] : protocols.filter(
       (p) => p.slug.includes(searchLower) || p.name.toLowerCase().includes(searchLower),
     );
+    if (containing.length > 1) {
+      const listing = containing.slice(0, 5).map((p) => `${p.name} (${p.slug})`).join("; ");
+      throw nameCandidateRefusal(
+        `Ambiguous protocol name "${protocol}": ${containing.length} protocols contain it, such as ${listing}. Send the DeFi Llama slug.`,
+        "protocol",
+        containing.map((p) => ({ name: p.name, id: p.slug, match: "close" })),
+      );
+    }
+    const match = exact ?? containing[0];
 
     if (!match) {
       throw new Error(`Protocol "${protocol}" not found. Use DeFi Llama slug (e.g., 'aave-v3', 'uniswap', 'lido').`);

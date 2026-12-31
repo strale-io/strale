@@ -5,6 +5,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { APIRoute } from "astro";
+import { publishedUseCases, USE_CASES } from "../content/use-cases.ts";
+import { loadGuides, publishedGuides } from "../lib/guides.ts";
 import { knownBundles, knownTools, offSaleRules, renderRedirects } from "../lib/off-sale.ts";
 import { parseRedirects } from "../lib/redirects.ts";
 import { REPO_ROOT, getSiteData } from "../lib/site-data.ts";
@@ -17,7 +19,11 @@ export const GET: APIRoute = async () => {
   const known = { tools: knownTools(REPO_ROOT), bundles: knownBundles() };
   const unlisted = data.solutions.filter((s) => !known.bundles.includes(s.slug)).map((s) => s.slug);
   if (unlisted.length) console.warn(`\nBundles on sale with no definition in the repository, so no test reads their steps; add them to apps/api/src/db/solution-catalogue.ts: ${unlisted.join(", ")}`);
-  const rules = offSaleRules(data, known, parseRedirects(handWritten));
-  console.log(`\n_redirects: ${rules.length} addresses of tools and bundles that are not on sale`);
+  const left = <T extends { slug: string }>(all: T[], published: T[]) => all.filter((x) => !published.includes(x)).map((x) => x.slug);
+  const hidden = { guides: left(loadGuides(), publishedGuides(data)), useCases: left(USE_CASES, publishedUseCases(data)) };
+  const pages = [...hidden.guides.map((s) => `/guides/${s}`), ...hidden.useCases.map((s) => `/use-cases/${s}`)];
+  if (pages.length) console.warn(`\nPages left out because a tool or bundled check they need is not on sale; they return with it: ${pages.join(", ")}`);
+  const rules = offSaleRules(data, known, parseRedirects(handWritten), hidden);
+  console.log(`\n_redirects: ${rules.length} addresses of tools, bundles and pages that are not on sale`);
   return new Response(renderRedirects(handWritten, rules), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 };

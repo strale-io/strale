@@ -1,0 +1,926 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "4f3d0cf649b0576b82322c9259cfdc9a93b0b403"
+  },
+  "at": "2026-12-24T01:07:27.044Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/sal-int.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 12,
+    "numPassedTestSuites": 12,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 68,
+    "numPassedTests": 68,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798074429965,
+    "success": true
+  },
+  "topic": "account-spend-limit-int",
+  "raw": {
+    "numTotalTestSuites": 12,
+    "numPassedTestSuites": 12,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 68,
+    "numPassedTests": 68,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798074429965,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the account's hourly spend limit"
+            ],
+            "fullName": "the account's hourly spend limit lets the primary key read and change it, from the next call on",
+            "status": "passed",
+            "title": "lets the primary key read and change it, from the next call on",
+            "duration": 200.27501800000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the account's hourly spend limit"
+            ],
+            "fullName": "the account's hourly spend limit refuses an additional key, and leaves the limit alone",
+            "status": "passed",
+            "title": "refuses an additional key, and leaves the limit alone",
+            "duration": 41.19788100000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the account's hourly spend limit"
+            ],
+            "fullName": "the account's hourly spend limit changes only the caller's own account",
+            "status": "passed",
+            "title": "changes only the caller's own account",
+            "duration": 33.237191000000166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the account's hourly spend limit"
+            ],
+            "fullName": "the account's hourly spend limit POST /v1/do over the limit: refused, uncharged, with the wait",
+            "status": "passed",
+            "title": "POST /v1/do over the limit: refused, uncharged, with the wait",
+            "duration": 40.05879100000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the account's hourly spend limit"
+            ],
+            "fullName": "the account's hourly spend limit POST /v1/do with an additional key over the limit: refused, uncharged, with the wait",
+            "status": "passed",
+            "title": "POST /v1/do with an additional key over the limit: refused, uncharged, with the wait",
+            "duration": 30.663375000000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the account's hourly spend limit"
+            ],
+            "fullName": "the account's hourly spend limit POST /v1/do/batch over the limit: refused, uncharged, with the wait",
+            "status": "passed",
+            "title": "POST /v1/do/batch over the limit: refused, uncharged, with the wait",
+            "duration": 30.83066500000041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the account's hourly spend limit"
+            ],
+            "fullName": "the account's hourly spend limit a bundle over the limit: refused, uncharged, with the wait",
+            "status": "passed",
+            "title": "a bundle over the limit: refused, uncharged, with the wait",
+            "duration": 33.966302000000724,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the account's hourly spend limit"
+            ],
+            "fullName": "the account's hourly spend limit the check under the wallet lock says the same (sync)",
+            "status": "passed",
+            "title": "the check under the wallet lock says the same (sync)",
+            "duration": 24.713436,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the account's hourly spend limit"
+            ],
+            "fullName": "the account's hourly spend limit the check under the wallet lock says the same (async)",
+            "status": "passed",
+            "title": "the check under the wallet lock says the same (async)",
+            "duration": 29.751352000000225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the account's hourly spend limit"
+            ],
+            "fullName": "the account's hourly spend limit does not promise that waiting helps when one request is over the whole limit",
+            "status": "passed",
+            "title": "does not promise that waiting helps when one request is over the whole limit",
+            "duration": 48.64710800000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the account's hourly spend limit"
+            ],
+            "fullName": "the account's hourly spend limit POST /v1/do: a key's own hourly cap is told apart and also says when it frees up",
+            "status": "passed",
+            "title": "POST /v1/do: a key's own hourly cap is told apart and also says when it frees up",
+            "duration": 57.46774000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the account's hourly spend limit"
+            ],
+            "fullName": "the account's hourly spend limit POST /v1/do/batch: a key's own hourly cap is told apart and also says when it frees up",
+            "status": "passed",
+            "title": "POST /v1/do/batch: a key's own hourly cap is told apart and also says when it frees up",
+            "duration": 38.19455000000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the account's hourly spend limit"
+            ],
+            "fullName": "the account's hourly spend limit a bundle: a key's own hourly cap is told apart and also says when it frees up",
+            "status": "passed",
+            "title": "a bundle: a key's own hourly cap is told apart and also says when it frees up",
+            "duration": 33.531442999999854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the account's hourly spend limit"
+            ],
+            "fullName": "the account's hourly spend limit a key's lifetime cap never frees up, and says so",
+            "status": "passed",
+            "title": "a key's lifetime cap never frees up, and says so",
+            "duration": 32.3722659999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074434552,
+        "endTime": 1798074435227.3723,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/routes/account-spend-limit.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres authenticates, updates last-used once a minute and makes revoked/unknown 401 identical",
+            "status": "passed",
+            "title": "authenticates, updates last-used once a minute and makes revoked/unknown 401 identical",
+            "duration": 96.40234800000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres two parallel calls cannot both fit one hourly key budget",
+            "status": "passed",
+            "title": "two parallel calls cannot both fit one hourly key budget",
+            "duration": 170.74722499999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres two parallel calls cannot both fit one total key budget",
+            "status": "passed",
+            "title": "two parallel calls cannot both fit one total key budget",
+            "duration": 82.15133100000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres account cap applies across primary and additional keys; primary has no key cap",
+            "status": "passed",
+            "title": "account cap applies across primary and additional keys; primary has no key cap",
+            "duration": 99.64599099999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres creates once-only secrets, lists net spending, updates, and primary revokes it while primary still works",
+            "status": "passed",
+            "title": "creates once-only secrets, lists net spending, updates, and primary revokes it while primary still works",
+            "duration": 55.09780000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres cannot mutate another account's key or revoke the primary through this API",
+            "status": "passed",
+            "title": "cannot mutate another account's key or revoke the primary through this API",
+            "duration": 42.08631199999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres rejects invalid cap, malformed IDs, empty updates and unauthenticated management",
+            "status": "passed",
+            "title": "rejects invalid cap, malformed IDs, empty updates and unauthenticated management",
+            "duration": 16.444666999999754,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres GET /v1/api-keys requires the primary key and still works for it",
+            "status": "passed",
+            "title": "GET /v1/api-keys requires the primary key and still works for it",
+            "duration": 28.82196500000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres POST /v1/api-keys requires the primary key and still works for it",
+            "status": "passed",
+            "title": "POST /v1/api-keys requires the primary key and still works for it",
+            "duration": 23.912529000000177,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres PATCH /v1/api-keys/KEY requires the primary key and still works for it",
+            "status": "passed",
+            "title": "PATCH /v1/api-keys/KEY requires the primary key and still works for it",
+            "duration": 46.219618999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres DELETE /v1/api-keys/KEY requires the primary key and still works for it",
+            "status": "passed",
+            "title": "DELETE /v1/api-keys/KEY requires the primary key and still works for it",
+            "duration": 21.662636999999904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres POST /v1/auth/api-key requires the primary key and still works for it",
+            "status": "passed",
+            "title": "POST /v1/auth/api-key requires the primary key and still works for it",
+            "duration": 26.436185000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres DELETE /v1/auth/me requires the primary key and still works for it",
+            "status": "passed",
+            "title": "DELETE /v1/auth/me requires the primary key and still works for it",
+            "duration": 52.76547699999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres DELETE /v1/transactions/TX requires the primary key and still works for it",
+            "status": "passed",
+            "title": "DELETE /v1/transactions/TX requires the primary key and still works for it",
+            "duration": 21.9828150000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres POST /v1/transactions/TX/audit-token requires the primary key and still works for it",
+            "status": "passed",
+            "title": "POST /v1/transactions/TX/audit-token requires the primary key and still works for it",
+            "duration": 23.324874999999793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres POST /v1/wallet/topup requires the primary key and still works for it",
+            "status": "passed",
+            "title": "POST /v1/wallet/topup requires the primary key and still works for it",
+            "duration": 19.89449599999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres serializes two concurrent creates at 24 active keys",
+            "status": "passed",
+            "title": "serializes two concurrent creates at 24 active keys",
+            "duration": 41.23307599999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres leaves additional spending keys active after email recovery and warns the owner",
+            "status": "passed",
+            "title": "leaves additional spending keys active after email recovery and warns the owner",
+            "duration": 58.90882699999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres refunds release key budget and an old refund cannot offset new spending",
+            "status": "passed",
+            "title": "refunds release key budget and an old refund cannot offset new spending",
+            "duration": 24.69499399999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres uses current limits under the wallet lock and denies a revoked key",
+            "status": "passed",
+            "title": "uses current limits under the wallet lock and denies a revoked key",
+            "duration": 14.48898700000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres keeps async reservations inside key caps and tags their debit",
+            "status": "passed",
+            "title": "keeps async reservations inside key caps and tags their debit",
+            "duration": 93.27260500000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres solution debits are attributed and cannot bypass a key's budget",
+            "status": "passed",
+            "title": "solution debits are attributed and cannot bypass a key's budget",
+            "duration": 77.2741430000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres account closure revokes and anonymizes additional keys",
+            "status": "passed",
+            "title": "account closure revokes and anonymizes additional keys",
+            "duration": 50.75637199999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "additional keys against real Postgres"
+            ],
+            "fullName": "additional keys against real Postgres migration re-runs without changing keys, primary hash or ledger attribution",
+            "status": "passed",
+            "title": "migration re-runs without changing keys, primary hash or ledger attribution",
+            "duration": 33.866619000000355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074440807,
+        "endTime": 1798074442029.8667,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/routes/api-keys.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item charges every item once when all succeed, in input order",
+            "status": "passed",
+            "title": "charges every item once when all succeed, in input order",
+            "duration": 174.575644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item captures only the items that succeeded and releases the rest (DEC-14)",
+            "status": "passed",
+            "title": "captures only the items that succeeded and releases the rest (DEC-14)",
+            "duration": 96.94590399999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item an item whose inputs do not match the tool's schema does not count against the tool",
+            "status": "passed",
+            "title": "an item whose inputs do not match the tool's schema does not count against the tool",
+            "duration": 552.2654340000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item fails and releases an item whose tool returned files, which a batch cannot deliver (Google round-2 report 07)",
+            "status": "passed",
+            "title": "fails and releases an item whose tool returned files, which a batch cannot deliver (Google round-2 report 07)",
+            "duration": 52.7353820000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses the whole batch when the wallet cannot fund the quote, reserving nothing",
+            "status": "passed",
+            "title": "refuses the whole batch when the wallet cannot fund the quote, reserving nothing",
+            "duration": 13.793408,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses a quote above max_total_price_cents before reserving",
+            "status": "passed",
+            "title": "refuses a quote above max_total_price_cents before reserving",
+            "duration": 8.360858999999891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses the whole batch when any item is invalid, naming it by index",
+            "status": "passed",
+            "title": "refuses the whole batch when any item is invalid, naming it by index",
+            "duration": 9.446093999999903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item counts every item against the hourly spend cap",
+            "status": "passed",
+            "title": "counts every item against the hourly spend cap",
+            "duration": 10.941057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item holds the spend cap for items that have not started yet",
+            "status": "passed",
+            "title": "holds the spend cap for items that have not started yet",
+            "duration": 195.01531999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item replays a batch for the same Idempotency-Key without charging again",
+            "status": "passed",
+            "title": "replays a batch for the same Idempotency-Key without charging again",
+            "duration": 59.536757999999736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses the same Idempotency-Key for different inputs",
+            "status": "passed",
+            "title": "refuses the same Idempotency-Key for different inputs",
+            "duration": 48.39979100000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses a key already spent on a single call",
+            "status": "passed",
+            "title": "refuses a key already spent on a single call",
+            "duration": 43.75858599999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item counts the whole quote against an additional key's total limit, and debits under that key",
+            "status": "passed",
+            "title": "counts the whole quote against an additional key's total limit, and debits under that key",
+            "duration": 84.26425900000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item releases items the time budget never reached, with no transaction row, and replays them as not_run",
+            "status": "passed",
+            "title": "releases items the time budget never reached, with no transaction row, and replays them as not_run",
+            "duration": 20.331725000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item answers a retry 409 request_in_progress while the first batch's holds are open",
+            "status": "passed",
+            "title": "answers a retry 409 request_in_progress while the first batch's holds are open",
+            "duration": 99.87954100000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item lets only one of two concurrent batches reserve when the wallet funds one",
+            "status": "passed",
+            "title": "lets only one of two concurrent batches reserve when the wallet funds one",
+            "duration": 77.11832099999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses a single call that reuses a key already spent on a batch",
+            "status": "passed",
+            "title": "refuses a single call that reuses a key already spent on a batch",
+            "duration": 45.36571099999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item leaves holds the reconciler can release when a crash strands them",
+            "status": "passed",
+            "title": "leaves holds the reconciler can release when a crash strands them",
+            "duration": 38.262616999999864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074436751,
+        "endTime": 1798074438383.2627,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/routes/do.batch.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "/v1/do with an hourly cap of 0"
+            ],
+            "fullName": "/v1/do with an hourly cap of 0 still runs a free-tier tool, without a debit",
+            "status": "passed",
+            "title": "still runs a free-tier tool, without a debit",
+            "duration": 121.26731900000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "/v1/do with an hourly cap of 0"
+            ],
+            "fullName": "/v1/do with an hourly cap of 0 refuses a paid tool",
+            "status": "passed",
+            "title": "refuses a paid tool",
+            "duration": 19.47863600000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074443473,
+        "endTime": 1798074443613.4785,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/routes/do.free-tier-cap.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "spendCapWouldExceed — real Postgres round-trip"
+            ],
+            "fullName": "spendCapWouldExceed — real Postgres round-trip does NOT throw on the round-trip — postgres-js encoder accepts the typed-column Date binding",
+            "status": "passed",
+            "title": "does NOT throw on the round-trip — postgres-js encoder accepts the typed-column Date binding",
+            "duration": 30.297161999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spendCapWouldExceed — real Postgres round-trip"
+            ],
+            "fullName": "spendCapWouldExceed — real Postgres round-trip returns null when prior spend + requested ≤ cap",
+            "status": "passed",
+            "title": "returns null when prior spend + requested ≤ cap",
+            "duration": 9.71757500000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spendCapWouldExceed — real Postgres round-trip"
+            ],
+            "fullName": "spendCapWouldExceed — real Postgres round-trip returns { spent } when prior spend + requested > cap",
+            "status": "passed",
+            "title": "returns { spent } when prior spend + requested > cap",
+            "duration": 8.240853000000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spendCapWouldExceed — real Postgres round-trip"
+            ],
+            "fullName": "spendCapWouldExceed — real Postgres round-trip counts both 'completed' and 'executing' rows (in-flight async cap-tightening)",
+            "status": "passed",
+            "title": "counts both 'completed' and 'executing' rows (in-flight async cap-tightening)",
+            "duration": 9.150895999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spendCapWouldExceed — real Postgres round-trip"
+            ],
+            "fullName": "spendCapWouldExceed — real Postgres round-trip excludes 'failed' rows from the spend total",
+            "status": "passed",
+            "title": "excludes 'failed' rows from the spend total",
+            "duration": 10.494875999999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spendCapWouldExceed — real Postgres round-trip"
+            ],
+            "fullName": "spendCapWouldExceed — real Postgres round-trip excludes rows older than the 1-hour window",
+            "status": "passed",
+            "title": "excludes rows older than the 1-hour window",
+            "duration": 9.12617899999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spendCapWouldExceed — real Postgres round-trip"
+            ],
+            "fullName": "spendCapWouldExceed — real Postgres round-trip isolates by user_id (one capped user's spend doesn't affect another's check)",
+            "status": "passed",
+            "title": "isolates by user_id (one capped user's spend doesn't affect another's check)",
+            "duration": 11.667980000000057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074446360,
+        "endTime": 1798074446449.668,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/routes/do.spend-cap.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "solutions honour the account hourly cap on the primary key"
+            ],
+            "fullName": "solutions honour the account hourly cap on the primary key refuses a bundle that would take the primary key past the hourly cap, and charges nothing",
+            "status": "passed",
+            "title": "refuses a bundle that would take the primary key past the hourly cap, and charges nothing",
+            "duration": 116.6522550000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solutions honour the account hourly cap on the primary key"
+            ],
+            "fullName": "solutions honour the account hourly cap on the primary key treats a cap of 0 as no paid spend, not as no cap",
+            "status": "passed",
+            "title": "treats a cap of 0 as no paid spend, not as no cap",
+            "duration": 25.539780999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solutions honour the account hourly cap on the primary key"
+            ],
+            "fullName": "solutions honour the account hourly cap on the primary key runs the bundle when it fits under the cap",
+            "status": "passed",
+            "title": "runs the bundle when it fits under the cap",
+            "duration": 64.27326500000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074445337,
+        "endTime": 1798074445543.2732,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/routes/solution-spend-cap.integration.test.ts"
+      }
+    ]
+  }
+}

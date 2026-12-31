@@ -40,11 +40,12 @@ output_schema:
       type: number
     status:
       type: string
+      description: registered or removed; unknown when the source does not say which.
     charity_name:
       type: string
     charity_number:
       type: string
-data_source: Charity Commission for England and Wales API
+data_source: "findthatcharity.uk (register data from the Charity Commission for England and Wales)"
 data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch

@@ -1,0 +1,112 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "4fc4dee3e9f9c405afdbad5d938230ef1202bcf8"
+  },
+  "at": "2026-12-23T21:05:03.031Z",
+  "inputs": {
+    "source": "named test files run against the source files at 4fc4dee3"
+  },
+  "summary": {
+    "numTotalTests": 263,
+    "numPassedTests": 215,
+    "numFailedTests": 48,
+    "numPendingTests": 0,
+    "note": "The new tests against the seven changed source files as they were at 4fc4dee3. In n8n the refusal cases (), id:k-1 and k-1(copy) were sent there; the other five refusal cases fail only on the wording of the message. In Zapier a failing case ends the file early, so the cases after it did not run."
+  },
+  "topic": "client-charge-safety-2-stored-answer-fail-before",
+  "raw": {
+    "numTotalTests": 263,
+    "numPassedTests": 215,
+    "numFailedTests": 48,
+    "numPendingTests": 0,
+    "note": "The new tests against the seven changed source files as they were at 4fc4dee3. In n8n the refusal cases (), id:k-1 and k-1(copy) were sent there; the other five refusal cases fail only on the wording of the message. In Zapier a failing case ends the file early, so the cases after it did not run.",
+    "suites": {
+      "apps/api: solution-replay, x402-settlement-characterization": {
+        "passed": 71,
+        "failed": 6,
+        "failing": [
+          "src/lib/solution-replay.test.ts > the answer to a repeated key of a bundle says what the first answer stored > partial, with a skipped step that is not counted as failed",
+          "src/lib/solution-replay.test.ts > the answer to a repeated key of a bundle says what the first answer stored > the reason of a refund that the results do not show, and no gate that was added later",
+          "src/lib/solution-replay.test.ts > the answer to a repeated key of a bundle says what the first answer stored > the text of a failed step only in its redacted form",
+          "src/lib/solution-replay.test.ts > the answer to a repeated key of a bundle, for a run from before the answer was stored > does not call a run stopped by a gate of today when it was refunded for another reason",
+          "src/lib/solution-replay.test.ts > the answer to a repeated key of a bundle, for a run from before the answer was stored > says that a stopped bundle was stopped and not charged, as a run with its stored answer does",
+          "src/routes/x402-settlement-characterization.test.ts > a repeated payment for a bundle names the steps that were not done, as the first answer did"
+        ]
+      },
+      "apps/api, database: solution-idempotency": {
+        "passed": 10,
+        "failed": 3,
+        "failing": [
+          "src/routes/solution-idempotency.integration.test.ts > solution execute: Idempotency-Key > a repeat says what the first answer said > failed",
+          "src/routes/solution-idempotency.integration.test.ts > solution execute: Idempotency-Key > a repeat says what the first answer said > partial, and charged",
+          "src/routes/solution-idempotency.integration.test.ts > solution execute: Idempotency-Key > a repeat says what the first answer said > refunded because Strale withheld a step"
+        ]
+      },
+      "packages/langchain": {
+        "passed": 40,
+        "failed": 17,
+        "failing": [
+          "a repeat that cannot be read is not sent: the same line as the task",
+          "a repeat that cannot be read is not sent: the key alone",
+          "a repeat that cannot be read is not sent: the key alone, in backticks",
+          "a repeat that cannot be read is not sent: an escaped underscore",
+          "a repeat that cannot be read is not sent: a non-breaking hyphen in the label",
+          "a repeat that cannot be read is not sent: en dashes in the key, alone",
+          "a repeat that cannot be read is not sent: the label idempotency",
+          "a repeat that cannot be read is not sent: the label idempotent_key",
+          "a repeat that cannot be read is not sent: the label idempotency_id",
+          "a repeat that cannot be read is not sent: the label key",
+          "a repeat that cannot be read is not sent: the label key without a separator",
+          "a repeat that cannot be read is not sent: another label",
+          "a repeat that cannot be read is not sent: a cut-off key alone",
+          "a repeat that cannot be read is not sent: the label key on the line of the task",
+          "nothing is cut from the task's own line",
+          "a key without its task is not sent",
+          "a long text takes no noticeable time to read"
+        ]
+      },
+      "packages/cli": {
+        "passed": 24,
+        "failed": 1,
+        "failing": [
+          "a recorded failure is an error, also when the caller gave no key"
+        ]
+      },
+      "packages/n8n-nodes-strale": {
+        "passed": 55,
+        "failed": 15,
+        "failing": [
+          "the key field reads the key in (k-1)",
+          "the key field reads the key in <k-1>",
+          "the key field reads the key in [k-1]",
+          "the key field reads the key in Key:k-1",
+          "the key field reads the key in key: k-1",
+          "the key field reads the key in (Idempotency Key: k-1)",
+          "the key field reads the key in Idempotency Key: <k-1>",
+          "the key field refuses k 1 without sending",
+          "the key field refuses my key k-1 without sending",
+          "the key field refuses Idempotency Key: without sending",
+          "the key field refuses Idempotency Key k-1 without sending",
+          "the key field refuses \"\" without sending",
+          "the key field refuses () without sending",
+          "the key field refuses id:k-1 without sending",
+          "the key field refuses k-1(copy) without sending"
+        ]
+      },
+      "packages/zapier-strale": {
+        "passed": 15,
+        "failed": 6,
+        "failing": [
+          "reads the key in (k-1)",
+          "reads the key in <k-1>",
+          "reads the key in [k-1]",
+          "reads the key in Key:k-1",
+          "reads the key in key: k-1",
+          "\"after each\" hook for \"reads the key in key: k-1\""
+        ]
+      }
+    }
+  }
+}

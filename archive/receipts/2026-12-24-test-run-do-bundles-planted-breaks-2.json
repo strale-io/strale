@@ -1,0 +1,76 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "cbb4930cc5bdf8e487e316a9c53514e14ca5282d"
+  },
+  "at": "2026-12-24T08:32:55.305Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r2-breaks.json"
+  },
+  "summary": {
+    "mutation_checks": 7,
+    "caught": 7,
+    "ok": true,
+    "tested_commit": "cbb4930c"
+  },
+  "topic": "do-bundles-planted-breaks-2",
+  "raw": {
+    "planted": 7,
+    "caught": 7,
+    "breaks": [
+      {
+        "break": "a2a: a failed run is reported as completed",
+        "caught": true,
+        "failing": [
+          "a bundle that failed after the wait ended is collected as failed, with no result",
+          "a tool that failed after the wait ended is collected as failed, with no result"
+        ]
+      },
+      {
+        "break": "a2a: old refusal text for callers with a key",
+        "caught": true,
+        "failing": [
+          "a bundle suggested from a message's words is described, never run"
+        ]
+      },
+      {
+        "break": "do: a bundle runs without an Idempotency-Key",
+        "caught": true,
+        "failing": [
+          "is refused without one before anything runs, with what to send and the other endpoint",
+          "a bundle without an Idempotency-Key is refused before anything runs"
+        ]
+      },
+      {
+        "break": "do: a dry run needs a key too",
+        "caught": true,
+        "failing": [
+          "a dry run, a tool and the bundle's own endpoint do not"
+        ]
+      },
+      {
+        "break": "do: a tool row without a fingerprint is replayed as the bundle",
+        "caught": true,
+        "failing": [
+          "a tool's key is refused for a bundle on both routes, without a fingerprint on its row"
+        ]
+      },
+      {
+        "break": "do: any tool row without a fingerprint is no longer replayed",
+        "caught": true,
+        "failing": [
+          "a tool's key is refused for a bundle on both routes, without a fingerprint on its row"
+        ]
+      },
+      {
+        "break": "do: a tool with a bundle's slug is no longer replayed",
+        "caught": true,
+        "failing": [
+          "a tool's key is refused for a bundle on both routes, with a fingerprint on its row",
+          "a tool's key is refused for a bundle on both routes, without a fingerprint on its row"
+        ]
+      }
+    ]
+  }
+}

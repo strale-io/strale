@@ -1,18 +1,27 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { requireHost, socketHost, splitPort, toTypedHost } from "../lib/target-input.js";
 import { validateHost } from "../lib/url-validator.js";
 import { connectTlsVetted, portInput } from "../lib/vetted-connect.js";
 
 registerCapability("ssl-certificate-chain", async (input: CapabilityInput) => {
-  let host = ((input.host as string) ?? (input.domain as string) ?? (input.url as string) ?? (input.task as string) ?? "").trim();
-  if (!host) throw new Error("'host' (hostname or domain) is required.");
+  const raw = ((input.host as string) ?? (input.domain as string) ?? (input.url as string) ?? (input.task as string) ?? "").trim();
+  if (!raw) throw new Error("'host' (hostname or domain) is required.");
 
-  // Strip protocol/path
-  host = host.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-  // Strip a port only from `host:port`; a bare IPv6 literal has many colons and
-  // its last group is not a port.
-  if (host.split(":").length === 2) host = host.replace(/:\d+$/, "");
-  const port = input.port === undefined || input.port === null ? 443 : portInput(input.port, "port");
-  await validateHost(host);
+  // `www.` stays: that host can have a certificate of its own.
+  const { host: typedHost, port: typedPort } = splitPort(requireHost(toTypedHost(raw), "host", raw));
+  if (typedPort && (Number(typedPort) < 1 || Number(typedPort) > 65535)) {
+    throw inputRefusal("The port in 'host' must be from 1 to 65535.", "host", "Send 'host' with a port from 1 to 65535, such as example.com:443, or without one.");
+  }
+  // The certificate of one port is no answer for another, so a typed port is
+  // the one that is checked, and two different ones are a question for the caller.
+  const givenPort = input.port === undefined || input.port === null ? null : portInput(input.port, "port");
+  if (givenPort !== null && typedPort && Number(typedPort) !== givenPort) {
+    throw inputRefusal("'port' must be the same as the port in 'host'.", "port", "Send 'host' without a port, or leave out 'port'.");
+  }
+  const port = givenPort ?? (typedPort ? Number(typedPort) : 443);
+  await validateHost(typedHost);
+  const host = socketHost(typedHost);
 
   return new Promise((resolve, reject) => {
     // The socket exists before the timer is armed: if connect threw

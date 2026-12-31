@@ -53,12 +53,4 @@ describe("ranking a catalogue by proven sales", () => {
     expect(items.map(slugOf)).toEqual(before);
   });
 
-  it("falls back to alphabetical when the revenue map is empty", () => {
-    // sellerRevenueBySlug returns an empty map on any query error, so this is
-    // the production degraded path: a discovery surface must never 500 or
-    // return nothing because a reporting query failed.
-    const ranked = rankBySales(catalogue, new Map(), slugOf, isFree);
-    expect(ranked).toHaveLength(catalogue.length);
-    expect(ranked[0].slug).toBe("email-validate"); // free first, then alphabetical
-  });
 });

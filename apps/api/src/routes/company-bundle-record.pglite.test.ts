@@ -211,6 +211,9 @@ const NO_NUMBER =
 const UK_ONLY =
   "This check looks up company numbers in the UK company register only. It gave us no company record, so the other checks were not run. You were not charged.";
 const reasonOf = (b: Bundle) => (b === dueDiligence ? UK_ONLY : NO_COMPANY_RECORD);
+/** A register that failed gives its own reason; the ones above are for a register that answered without a record. */
+const gaveNoResult = (slug: string, why = "The register is not answering") =>
+  `${slug} gave no result (${why}), so the remaining checks were not run. You were not charged.`;
 
 describe("a company check without a company record", { timeout: 300_000 }, () => {
   it("is charged on neither rail, whatever else the buyer sent, and runs no other check", async () => {
@@ -222,7 +225,7 @@ describe("a company check without a company record", { timeout: 300_000 }, () =>
         ran = [];
         const { wallet, x402 } = await sell(b, inputs(b));
         const others = ran.filter((slug) => !isRegister(slug));
-        if (wallet.spent || x402.settled || others.length || wallet.result.gated?.reason !== reasonOf(b)) {
+        if (wallet.spent || x402.settled || others.length || wallet.result.gated?.reason !== gaveNoResult(firstStep(b).capabilitySlug)) {
           wrong.push(`${b.slug}, ${label}: wallet ${wallet.spent}, x402 settled ${x402.settled}, also ran ${others.join(" ") || "nothing"}`);
         }
       }
@@ -231,6 +234,7 @@ describe("a company check without a company record", { timeout: 300_000 }, () =>
   });
 
   it("tells the buyer why, that nothing was charged, and that a register that is down may answer later", async () => {
+    const reason = gaveNoResult("swedish-company-data");
     const { wallet, x402 } = await sell(vendor, { company_name: "Example AB", org_number: "556012-5790" });
     expect(wallet).toMatchObject({
       http: 200,
@@ -239,16 +243,16 @@ describe("a company check without a company record", { timeout: 300_000 }, () =>
         status: "failed",
         price_cents: 0,
         errors: ["swedish-company-data: The register is not answering."],
-        gated: { stopped_at: "swedish-company-data", reason: NO_COMPANY_RECORD, charged: false },
+        gated: { stopped_at: "swedish-company-data", reason, charged: false },
         details: { retryable: true, next_step: expect.stringContaining("This run was refunded; retry") },
-        steps: { "sanctions-check": { skipped: true, reason: `Not run — ${NO_COMPANY_RECORD}` } },
+        steps: { "sanctions-check": { skipped: true, reason: `Not run — ${reason}` } },
       },
     });
     expect(x402).toMatchObject({
       http: 502,
       settled: 0,
       body: {
-        error: `Solution could not run: ${NO_COMPANY_RECORD} No payment was taken.`,
+        error: `Solution could not run: ${reason} No payment was taken.`,
         errors: ["swedish-company-data: The register is not answering."],
         failure_class: "gate_tripped",
         details: { retryable: true },
@@ -282,7 +286,7 @@ describe("a register that answers without a company record", { timeout: 300_000 
       ran = [];
       const { wallet, x402 } = await sell(b, VARIANTS[1][1](b));
       const others = ran.filter((slug) => !isRegister(slug));
-      if (wallet.spent || x402.settled || others.length || wallet.result.gated?.charged !== false) {
+      if (wallet.spent || x402.settled || others.length || wallet.result.gated?.charged !== false || wallet.result.gated.reason !== reasonOf(b)) {
         wrong.push(`${b.slug}: wallet ${wallet.spent}, x402 settled ${x402.settled}, also ran ${others.join(" ") || "nothing"}`);
       }
     }
@@ -353,7 +357,7 @@ describe("enhanced-due-diligence, where the company number is optional", { timeo
   ])("stops on %s, and costs nothing", async (_label, company_number) => {
     const { wallet, x402 } = await sell(dueDiligence, { ...named, company_number });
     expect(ran).toEqual(["uk-company-data", "uk-company-data"]);
-    expect(wallet).toMatchObject({ spent: 0, result: { status: "failed", gated: { reason: UK_ONLY, charged: false } } });
+    expect(wallet).toMatchObject({ spent: 0, result: { status: "failed", gated: { reason: gaveNoResult("uk-company-data"), charged: false } } });
     expect(x402).toMatchObject({ http: 502, settled: 0, body: { failure_class: "gate_tripped" } });
   });
 
@@ -444,7 +448,7 @@ describe("enhanced-due-diligence, where the company number is optional", { timeo
   it("a required number that cannot be used is not a number left out", async () => {
     const { wallet, x402 } = await sell(vendor, { company_name: "Example AB", org_number: [] });
     expect(ran).toEqual([]);
-    expect(wallet).toMatchObject({ spent: 0, result: { gated: { reason: NO_COMPANY_RECORD } } });
+    expect(wallet).toMatchObject({ spent: 0, result: { gated: { reason: gaveNoResult("swedish-company-data", "All required inputs were not provided") } } });
     expect(x402).toMatchObject({ http: 502, settled: 0 });
   });
 });

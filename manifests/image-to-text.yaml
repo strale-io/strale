@@ -69,7 +69,9 @@ output_field_reliability:
   language_detected: guaranteed
 limitations:
   - title: Supported image formats
-    text: Accepts PNG, JPEG, GIF and WebP; the type is read from the image itself.
+    text: >-
+      Accepts PNG, JPEG, GIF and WebP; the type is read from the image itself. HEIC, AVIF, TIFF, BMP, SVG and PDF
+      files, web pages and damaged images are refused without charge. Only the first frame of an animated image is read.
     category: coverage
     severity: info
   - title: Handwriting and complex layouts reduce OCR accuracy
@@ -83,6 +85,12 @@ limitations:
     text: >-
       Images supplied by URL or base64 are refused above 4 MiB of decoded data, with a caller_input
       error naming the input field and no charge. Resize or compress the image before submitting.
+    category: coverage
+    severity: info
+  - title: Input images are limited to 8,000 pixels per side
+    text: >-
+      An image wider or taller than 8,000 pixels is refused without charge. Resize it, or split it into parts, before
+      submitting.
     category: coverage
     severity: info
 

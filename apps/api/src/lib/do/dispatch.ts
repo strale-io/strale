@@ -1,8 +1,9 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { type Context } from "hono";
 import { getDb } from "../../db/index.js";
 import { LOW_BALANCE_CEILING_CENTS, daysLeftAtRecentRate, shouldSendLowBalance } from "../low-balance.js";
 import { transactions, users, wallets } from "../../db/schema.js";
+import { freeCalls, freeCallsBeforeStart, type FreeCallsBeforeStart, reclaimInterruptedFreeCalls, reserveAccountFreeCall, returnAccountFreeCalls } from "../account-free-calls.js";
 import { keyCapError } from "../api-keys.js";
 import { getShareableUrl } from "../audit-token.js";
 import { noteUnknownCost, setCostDeadline } from "../call-cost.js";
@@ -18,7 +19,7 @@ import { assertBillableOutput, outcomeFromError, outcomeFromOutput, shouldCountA
 import { fireAndForget } from "../fire-and-forget.js";
 import { computeServedFree, recordAnonymousInvocation } from "../invocation-facts.js";
 import { logError, logWarn } from "../log.js";
-import { checkMilestone } from "../milestones.js";
+import { recordMilestone } from "../milestones.js";
 import { inputForPersistence } from "../never-persist-inputs.js";
 import { persistCallCost } from "../persist-call-cost.js";
 import { buildFailureProvenance, getProcessingJurisdictions } from "../provenance-builder.js";
@@ -44,6 +45,7 @@ import { buildFailureAudit, buildFullAudit, getTransparencyMarker } from "./audi
 import { replaySyncRequest, spendCapWouldExceed } from "./idempotency.js";
 import type { CapabilityInfo } from "./types.js";
 import { buildUpgradeBlock, getUpgradePrices } from "./upgrade.js";
+import { accountCapError, limitRefusal } from "../account-spend-limit.js";
 
 // F-0-009 Stage 2: integrity hashing moved to jobs/integrity-hash-retry.ts.
 
@@ -155,9 +157,9 @@ export async function executeWithRetry(
 // Cert-audit C7 follow-up: hard wall-clock timeout for the async executor
 // path. Even if a capability skips AbortSignal on its fetch (or hangs in a
 // CPU loop), the watchdog forces the promise chain to reject so the catch
-// block runs the refund + mark-failed path. The stuck-deferred sweep
-// (integrity-hash-retry) is a janitor that runs at 30-min cadence — this
-// is the closer-fitting bound that cuts off the executor in real time.
+// block runs the refund + mark-failed path. jobs/reservation-reconciler.ts
+// only recovers a charge once its reservation is 15 minutes old — this is
+// the closer-fitting bound that cuts off the executor in real time.
 // Override per-cap or globally with EXEC_HARD_TIMEOUT_MS env.
 const EXEC_HARD_TIMEOUT_MS = parseInt(process.env.EXEC_HARD_TIMEOUT_MS ?? "300000", 10);
 
@@ -293,6 +295,11 @@ type ExecuteFreeTierOptions = {
   timeoutMs?: number;
 };
 
+/**
+ * A call with no account: a free tool, a tool unlocked for this caller, or a
+ * call paid by x402 (POST /v1/do with a payment header). Paid x402 calls settle
+ * in here, so this is not only the free path.
+ */
 export async function executeFreeTier({ c, db, capability, executor, executionInput, outputSchema, freshness, timeoutMs }: ExecuteFreeTierOptions) {
   const startTime = Date.now();
   const marker = getTransparencyMarker(capability.transparencyTag);
@@ -638,40 +645,92 @@ type ExecuteFreeTierAuthenticatedOptions = {
   idempotencyFingerprint: string;
   outputSchema: Record<string, unknown>;
   freshness: FreshnessInfo | null;
+  /** Counts towards the account's free calls (isMeteredFreeTool). */
+  metered: boolean;
+  /** Shown instead of a count while this account's limit has not started. */
+  beforeStart: FreeCallsBeforeStart | null;
+  /** Decides which month the free call is taken from; the caller's refusal names the same month. */
+  now: Date;
 };
 
-export async function executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness }: ExecuteFreeTierAuthenticatedOptions) {
+/** Rolls back the slot of a call whose Idempotency-Key already has a row. */
+class KeyAlreadyUsed extends Error {
+  constructor(readonly row: typeof transactions.$inferSelect) {
+    super("Idempotency-Key already used");
+  }
+}
+
+/**
+ * A free tool called with an account. When `metered`, the call takes one of
+ * the account's free calls this month; returns null, having run and recorded
+ * nothing, when none is left, and the caller goes on to the paid path.
+ */
+export async function executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, metered, beforeStart, now }: ExecuteFreeTierAuthenticatedOptions): Promise<Response | null> {
   const startTime = Date.now();
   const marker = getTransparencyMarker(capability.transparencyTag);
 
-  // Create transaction record (for usage history), but no wallet lock/debit
-  const [txnRecord] = await db
-    .insert(transactions)
-    .values({
-      // Captured at INSERT because neither is recoverable later:
-      // the rail is not a property of the row, and the deploy commit
-      // drifts the moment anything redeploys (block 0110).
-      receiptRail: "v1_do",
-      receiptDeployCommit: deployCommitOrNull(),
-      userId: user.id,
-      capabilityId: capability.id,
-      idempotencyKey,
-      // Review finding, and the sharpest kind: the parameter was threaded into
-      // this function and then never written, so it READ as done. Every
-      // authenticated free-tier call carrying a key produced a row with a NULL
-      // fingerprint — and a NULL fingerprint is replayable by design, so the
-      // guard was permanently off for this path rather than off for a draining
-      // legacy set. tsc cannot catch an unused parameter, and the integration
-      // tests all seed paid capabilities, so nothing exercised it.
-      idempotencyFingerprint,
-      status: "executing",
-      clientMeta: c.get("clientMeta") ?? null,
-      input: inputForPersistence(capability.slug, executionInput),
-      priceCents: 0,
-      transparencyMarker: marker,
-      dataJurisdiction: getProcessingJurisdictions(capability.capabilityType, capability.transparencyTag).join(","),
-    })
-    .returning({ id: transactions.id });
+  // One transaction: take a free call, then record the call (for usage history;
+  // no wallet lock or debit). Whatever stops the insert gives the slot back.
+  let started: { id: string; slot: { used: number; month: Date } | null } | null;
+  try {
+    started = await db.transaction(async (tx) => {
+      let slot = metered ? await reserveAccountFreeCall(tx, user.id, now) : null;
+      if (metered && !slot && (await reclaimInterruptedFreeCalls(tx, user.id, now)) > 0) {
+        slot = await reserveAccountFreeCall(tx, user.id, now);
+      }
+      // The preflight lookup can race: the same key may have been used while
+      // this call waited for the counter. A retry uses no slot and never moves
+      // on to the paid path.
+      if (idempotencyKey) {
+        const [existing] = await tx.select().from(transactions).where(and(
+          eq(transactions.userId, user.id), eq(transactions.idempotencyKey, idempotencyKey),
+        )).limit(1);
+        if (existing) throw new KeyAlreadyUsed(existing);
+      }
+      if (metered && !slot) return null;
+      const [row] = await tx
+        .insert(transactions)
+        .values({
+          // Captured at INSERT because neither is recoverable later:
+          // the rail is not a property of the row, and the deploy commit
+          // drifts the moment anything redeploys (block 0110).
+          receiptRail: "v1_do",
+          receiptDeployCommit: deployCommitOrNull(),
+          userId: user.id,
+          capabilityId: capability.id,
+          idempotencyKey,
+          // Review finding, and the sharpest kind: the parameter was threaded into
+          // this function and then never written, so it READ as done. Every
+          // authenticated free-tier call carrying a key produced a row with a NULL
+          // fingerprint — and a NULL fingerprint is replayable by design, so the
+          // guard was permanently off for this path rather than off for a draining
+          // legacy set. tsc cannot catch an unused parameter, and the integration
+          // tests all seed paid capabilities, so nothing exercised it.
+          idempotencyFingerprint,
+          status: "executing",
+          clientMeta: c.get("clientMeta") ?? null,
+          input: inputForPersistence(capability.slug, executionInput),
+          priceCents: 0,
+          transparencyMarker: marker,
+          dataJurisdiction: getProcessingJurisdictions(capability.capabilityType, capability.transparencyTag).join(","),
+        })
+        .returning({ id: transactions.id });
+      return { id: row.id, slot };
+    });
+  } catch (err) {
+    let existing = err instanceof KeyAlreadyUsed ? err.row : null;
+    if (!existing && idempotencyKey && pgErrorCode(err) === "23505") {
+      [existing] = await db.select().from(transactions).where(and(
+        eq(transactions.userId, user.id), eq(transactions.idempotencyKey, idempotencyKey),
+      )).limit(1);
+    }
+    const replay = existing && await replaySyncRequest(c, db, existing, idempotencyFingerprint, capability.slug, user.id);
+    if (replay) return replay;
+    throw err;
+  }
+  if (!started) return null;
+  const { slot } = started;
+  const txnRecord = { id: started.id };
 
   try {
     const capResult = await executeWithRetry(executor, executionInput, capability, { kind: "account", userId: user.id });
@@ -749,6 +808,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
       meta: {
         audit,
       },
+      ...(slot ? { free_calls: freeCalls(slot.used, slot.month) } : beforeStart ? { free_calls: beforeStart } : {}),
     });
   } catch (err) {
     const latencyMs = Date.now() - startTime;
@@ -762,17 +822,23 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
       capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error",
     );
 
-    await db
-      .update(transactions)
-      .set({
-        status: "failed",
-        error: errorMessage,
-        latencyMs,
-        completedAt: new Date(),
-        auditTrail: failAudit,
-        provenance: failProvenance,
-      })
-      .where(eq(transactions.id, txnRecord.id));
+    // The slot goes back with the update that ends the call, and only if this
+    // is that update (see reclaimInterruptedFreeCalls for the other one).
+    const usedNow = await db.transaction(async (tx) => {
+      const ended = await tx
+        .update(transactions)
+        .set({
+          status: "failed",
+          error: errorMessage,
+          latencyMs,
+          completedAt: new Date(),
+          auditTrail: failAudit,
+          provenance: failProvenance,
+        })
+        .where(and(eq(transactions.id, txnRecord.id), ne(transactions.status, "failed")))
+        .returning({ id: transactions.id });
+      return slot && ended.length > 0 ? returnAccountFreeCalls(tx, user.id, slot.month) : slot?.used;
+    });
     await settleReceiptFor(txnRecord.id);
 
     // F-0-009 Stage 2: the row lands with compliance_hash_state = 'pending'
@@ -807,6 +873,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
           error: sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema }),
           ...refusalDetails(err),
           wallet_balance_cents: wallet?.balanceCents ?? 0,
+          ...(slot ? { free_calls: freeCalls(usedNow ?? slot.used, slot.month) } : beforeStart ? { free_calls: beforeStart } : {}),
         },
       ),
       500,
@@ -819,7 +886,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
 type ExecuteSyncOptions = {
   c: Context<AppEnv>;
   db: ReturnType<typeof getDb>;
-  user: { id: string; maxSpendPerHourCents?: number | null; email?: string | null };
+  user: { id: string; createdAt: Date; maxSpendPerHourCents?: number | null; email?: string | null };
   capability: CapabilityInfo;
   executor: (input: Record<string, unknown>) => Promise<any>;
   executionInput: Record<string, unknown>;
@@ -913,7 +980,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
       // Cert-audit C8: authoritative spend-cap re-check INSIDE the wallet-
       // locked tx. Concurrent requests for this user serialize on the wallet
       // FOR UPDATE lock, so the SUM here reflects every previously-committed
-      // debit. Pre-check at line 698 is a fast-fail; this is the closer.
+      // debit. The pre-check in routes/do.ts is a fast-fail; this is the closer.
       if (user.maxSpendPerHourCents != null) {
         const capCheck = await spendCapWouldExceed(
           tx,
@@ -1131,17 +1198,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
       output: result.output,
       outputSchema,
     });
-    // Check transaction milestones (fire-and-forget)
-    fireAndForget(
-      async () => {
-        const res: any = await db.execute(
-          sql`SELECT COUNT(*)::text AS count FROM transactions WHERE status = 'completed' AND created_at >= DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC')`,
-        );
-        const rows = Array.isArray(res) ? res : res?.rows ?? [];
-        checkMilestone(Number(rows[0]?.count ?? 0));
-      },
-      { label: "milestone-check" },
-    );
+    recordMilestone(db);
     // Activation hook: detect first successful call (sync paid)
     fireAndForget(
       async () => {
@@ -1164,7 +1221,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
 
   // ── Return response ───────────────────────────────────────────────────
   if (!result.ok && result.errorCode === "key_policy") {
-    return c.json(result.keyError, result.keyError.error_code === "unauthorized" ? 401 : 429);
+    return limitRefusal(c, result.keyError);
   }
 
   if (!result.ok && result.errorCode === "insufficient_balance") {
@@ -1187,18 +1244,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
     // Cert-audit C8: hit the in-tx authoritative check after the pre-check
     // already passed. Treat as the same client-facing error so SDKs don't
     // need to handle two error codes.
-    return c.json(
-      apiError(
-        "spend_cap_exceeded",
-        `Hourly spend limit (€${(result.limit / 100).toFixed(2)}) would be exceeded. Spent: €${(result.spent / 100).toFixed(2)}, requested: €${(result.required / 100).toFixed(2)}.`,
-        {
-          spent_cents: result.spent,
-          requested_cents: result.required,
-          limit_cents: result.limit,
-        },
-      ),
-      429,
-    );
+    return limitRefusal(c, accountCapError(result.spent, result.required, result.limit));
   }
 
   if (!result.ok && result.errorCode === "execution_failed") {
@@ -1237,7 +1283,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
       async () => {
         const { sendZeroBalanceEmail } = await import("../conversion-emails.js");
         const usage = await buildUsageSummaryForUser(db, user.id);
-        return sendZeroBalanceEmail(userEmail, usage);
+        return sendZeroBalanceEmail(userEmail, usage, freeCallsBeforeStart(user)?.note);
       },
       { label: "conversion-email-zero-balance", context: { userId: user.id } },
     );
@@ -1250,7 +1296,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
         if (!decision.send) return;
         const { sendLowBalanceEmail } = await import("../conversion-emails.js");
         const usage = await buildUsageSummaryForUser(db, user.id);
-        return sendLowBalanceEmail(userEmail, result.balanceAfter, usage, daysLeftAtRecentRate(result.balanceAfter, decision.spentLastWeekCents));
+        return sendLowBalanceEmail(userEmail, result.balanceAfter, usage, daysLeftAtRecentRate(result.balanceAfter, decision.spentLastWeekCents), freeCallsBeforeStart(user)?.note);
       },
       { label: "conversion-email-low-balance", context: { userId: user.id } },
     );
@@ -1426,22 +1472,11 @@ export async function executeAsync({ c, db, user, capability, executor, executio
   });
 
   if (!setupResult.ok && setupResult.errorCode === "key_policy") {
-    return c.json(setupResult.keyError, setupResult.keyError.error_code === "unauthorized" ? 401 : 429);
+    return limitRefusal(c, setupResult.keyError);
   }
 
   if (!setupResult.ok && setupResult.errorCode === "spend_cap_exceeded") {
-    return c.json(
-      apiError(
-        "spend_cap_exceeded",
-        `Hourly spend limit (€${(setupResult.limit / 100).toFixed(2)}) would be exceeded. Spent: €${(setupResult.spent / 100).toFixed(2)}, requested: €${(setupResult.required / 100).toFixed(2)}.`,
-        {
-          spent_cents: setupResult.spent,
-          requested_cents: setupResult.required,
-          limit_cents: setupResult.limit,
-        },
-      ),
-      429,
-    );
+    return limitRefusal(c, accountCapError(setupResult.spent, setupResult.required, setupResult.limit));
   }
 
   if (!setupResult.ok) {
@@ -1469,8 +1504,8 @@ export async function executeAsync({ c, db, user, capability, executor, executio
   // Cert-audit Y-6: wrap with trackBackgroundTask so SIGTERM drains
   // this promise before the HTTP server / DB pool tear down. Without
   // tracking, a Railway redeploy in the middle of a 12-second
-  // executor would kill it mid-write, leaving the row in `executing`
-  // for the 30-min janitor sweep and stranding the optimistic debit.
+  // executor would kill it mid-write, leaving the row in `executing` and the
+  // debit held until jobs/reservation-reconciler.ts refunds it (15 min).
   trackBackgroundTask(
     `async-exec:${capability.slug}:${transactionId}`,
     executeInBackground({
@@ -1592,10 +1627,9 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
 
     // Cert-audit C7: hard timeout on the executor. Without this, an executor
     // that hangs (no AbortSignal on its fetch, infinite CPU loop, deadlock)
-    // would leave the row in 'deferred' until the integrity-hash-retry
-    // janitor flips it to 'failed' 30 min later — and would never refund
-    // the optimistic debit. The race forces the catch block to run when
-    // the wall-clock budget is up.
+    // would leave the row open and the debit held until
+    // jobs/reservation-reconciler.ts refunds it (15 min). The race forces the
+    // catch block to run when the wall-clock budget is up.
     const capResult = await executeWithHardTimeout(
       executeWithRetry(executor, executionInput, capability, actor),
       EXEC_HARD_TIMEOUT_MS,
@@ -1701,17 +1735,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
     // F-0-009 Stage 2: row already has compliance_hash_state = 'pending'
     // by column default; retry worker fills it in.
 
-    // Check transaction milestones (fire-and-forget)
-    fireAndForget(
-      async () => {
-        const res: any = await db.execute(
-          sql`SELECT COUNT(*)::text AS count FROM transactions WHERE status = 'completed' AND created_at >= DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC')`,
-        );
-        const rows = Array.isArray(res) ? res : res?.rows ?? [];
-        checkMilestone(Number(rows[0]?.count ?? 0));
-      },
-      { label: "milestone-check" },
-    );
+    recordMilestone(db);
   } catch (err) {
     const latencyMs = Date.now() - startTime;
     const errorMessage =

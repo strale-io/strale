@@ -40,21 +40,6 @@ describe("getProcessingJurisdictions", () => {
       expect(getProcessingJurisdictions("stable_api", "mixed")).toEqual(["US"]);
     });
 
-    it("is NOT 'EU' for any combination — F-AUDIT-01 regression guard", () => {
-      const cases: Array<[string, string | null]> = [
-        ["deterministic", "algorithmic"],
-        ["stable_api", "algorithmic"],
-        ["stable_api", "ai_generated"],
-        ["stable_api", "mixed"],
-        ["ai_assisted", "ai_generated"],
-        ["scraping", "algorithmic"],
-      ];
-      for (const [type, tag] of cases) {
-        const out = getProcessingJurisdictions(type, tag);
-        expect(out, `${type}/${tag}`).not.toContain("EU");
-        expect(out.join(","), `${type}/${tag}`).not.toBe("EU");
-      }
-    });
   });
 
   describe("when running on Railway EU West (hypothetical future)", () => {

@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("commit-message-generate", async (input: CapabilityInput) => {
   const diff = ((input.diff as string) ?? (input.changes as string) ?? (input.task as string) ?? "").trim();
@@ -21,7 +22,7 @@ registerCapability("commit-message-generate", async (input: CapabilityInput) => 
     prompt: `Generate a git commit message for these changes. Style: ${style}. Return ONLY valid JSON.
 
 Changes:
-${diff.slice(0, 5000)}
+${wholeText(diff, 15000, "diff", "the diff")}
 
 Return JSON:
 {

@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("schema-migration-generate", async (input: CapabilityInput) => {
   const currentSchema = ((input.current_schema as string) ?? "").trim();
@@ -24,10 +25,10 @@ registerCapability("schema-migration-generate", async (input: CapabilityInput) =
     prompt: `Generate a database migration from current schema to desired schema. ORM: ${orm}. Return ONLY valid JSON.
 
 Current schema:
-${currentSchema.slice(0, 4000)}
+${wholeText(currentSchema, 4000, "current_schema", "the current schema")}
 
 Desired schema:
-${desiredSchema.slice(0, 4000)}
+${wholeText(desiredSchema, 4000, "desired_schema", "the desired schema")}
 
 Return JSON:
 {

@@ -611,9 +611,12 @@ export function outcomeFromPlatformFault(error: unknown): ExecutionOutcome {
   };
 }
 
-/** A gate step reported the bundle cannot do what it was sold for. */
+/**
+ * A gate step reported the bundle cannot do what it was sold for, or failed
+ * (`failed` says why), so nobody knows whether it can. Neither is charged.
+ */
 export function outcomeFromGate(
-  gate: { capabilitySlug: string; field: string },
+  gate: { capabilitySlug: string; field: string; failed?: string },
 ): ExecutionOutcome {
   return {
     success: false,
@@ -621,12 +624,16 @@ export function outcomeFromGate(
     // The single most important line in this module. The wallet rail already
     // refunded here; the x402 rail settled in full. Both now read this.
     billable: false,
-    retryable: false,
-    // The gate step answered correctly — it is not the capability's failure.
+    // A gate that answered gives the same answer again. One that failed may
+    // not; both rails also ask whether the step's own failure can be retried.
+    retryable: gate.failed !== undefined,
+    // The gate step's own failure is recorded on the step, never on the bundle.
     fault: "provider",
     output_assessment: null,
     counts_against_capability: false,
-    error_message: `gate tripped: ${gate.capabilitySlug}.${gate.field}`,
+    error_message: gate.failed === undefined
+      ? `gate tripped: ${gate.capabilitySlug}.${gate.field}`
+      : `${gate.capabilitySlug} gave no result (${gate.failed}), so the remaining checks were not run`,
   };
 }
 
@@ -647,7 +654,7 @@ export interface SolutionOutcome extends ExecutionOutcome {
  */
 export function aggregateSolutionOutcome(
   stepOutcomes: ExecutionOutcome[],
-  gate?: { capabilitySlug: string; field: string },
+  gate?: { capabilitySlug: string; field: string; failed?: string },
 ): SolutionOutcome {
   const steps_total = stepOutcomes.length;
   const steps_succeeded = stepOutcomes.filter((o) => o.success).length;
@@ -742,6 +749,49 @@ export function aggregateSolutionOutcome(
     error_message: null,
     steps_total,
     steps_succeeded,
+  };
+}
+
+/**
+ * Bundles sold on particular checks, by slug. When none of those checks
+ * answered, the run is not charged, whatever else came back: an HR screening
+ * with a valid email address but no sanctions or PEP result screened nobody.
+ * One of them answering is partial delivery, charged as in any other bundle.
+ */
+export const BUNDLE_SOLD_ON: Readonly<Record<string, { steps: readonly string[]; unmet: string }>> = {
+  "hr-candidate-screen": {
+    steps: ["sanctions-check", "pep-check"],
+    unmet: "neither the sanctions check nor the PEP check returned a result, so the candidate was not screened",
+  },
+};
+
+/** One bundle run's outcome. Both rails charge on this, so neither can apply a rule the other lacks. */
+export function outcomeOfBundleRun(
+  solutionSlug: string,
+  run: {
+    steps: Record<string, unknown>;
+    basis: Record<string, StepBasis>;
+    gated?: { capabilitySlug: string; field: string; failed?: string };
+  },
+): SolutionOutcome {
+  const bySlug = new Map(
+    Object.entries(run.steps).map(([slug, output]) => [slug, outcomeFromOutput(slug, output, undefined, run.basis[slug])]),
+  );
+  const outcome = aggregateSolutionOutcome([...bySlug.values()], run.gated);
+  const soldOn = Object.hasOwn(BUNDLE_SOLD_ON, solutionSlug) ? BUNDLE_SOLD_ON[solutionSlug] : undefined;
+  if (!outcome.billable || !soldOn) return outcome;
+
+  // A bundle whose steps were changed so that it holds none of them is charged by the general rule.
+  const checks = soldOn.steps.flatMap((slug) => bySlug.get(slug) ?? []);
+  if (checks.length === 0 || checks.some((o) => o.success)) return outcome;
+  return {
+    ...outcome,
+    success: false,
+    failure_class: "output_unusable",
+    billable: false,
+    retryable: checks.some((o) => o.retryable),
+    fault: "provider",
+    error_message: soldOn.unmet,
   };
 }
 

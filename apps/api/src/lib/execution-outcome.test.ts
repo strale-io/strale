@@ -14,9 +14,11 @@ import { describe, expect, it } from "vitest";
 import {
   aggregateSolutionOutcome,
   assessOutput,
+  BUNDLE_SOLD_ON,
   outcomeFromError,
   outcomeFromGate,
   outcomeFromOutput,
+  outcomeOfBundleRun,
   shouldCountAgainstCapability,
   transactionStatusFor,
   UnbillableOutputError,
@@ -28,6 +30,7 @@ import {
 } from "../capabilities/guarded-executor.js";
 import { assertTargetAllowed } from "./tos-blocklist.js";
 import { siteAccessRefusal } from "./site-access.js";
+import { SOLUTIONS } from "../db/solution-catalogue.js";
 
 const okStep = outcomeFromOutput("x", { answer: 1 });
 const failStep = outcomeFromOutput("x", { error: "upstream 503" });
@@ -45,17 +48,6 @@ describe("the two rails bill a gated solution identically", () => {
     expect(outcome.billable).toBe(false);
     expect(outcome.failure_class).toBe("gate_tripped");
     expect(outcome.steps_succeeded).toBe(3);
-  });
-
-  it("gives one answer, so no rail can reach a different one", () => {
-    // The property that actually matters: billability is a function of the
-    // execution, not of the caller's payment method. Any rail passing the same
-    // steps gets the same boolean.
-    const walletView = aggregateSolutionOutcome([okStep, okStep], gate);
-    const x402View = aggregateSolutionOutcome([okStep, okStep], gate);
-
-    expect(x402View.billable).toBe(walletView.billable);
-    expect(x402View.failure_class).toBe(walletView.failure_class);
   });
 
   it("still bills a partially-successful run with no gate", () => {
@@ -171,6 +163,51 @@ describe("an answer about nothing the caller sent never makes a bundle billable 
   });
 });
 
+describe("a bundle sold on particular checks is not charged when none of them answered", () => {
+  const HR = "hr-candidate-screen";
+  const ok = { answer: 1 };
+  const down = { error: "upstream 503" };
+  const skipped = { skipped: true, reason: "no input" };
+  const run = (sanctions: unknown, pep: unknown) => ({
+    steps: { "resume-parse": ok, "email-validate": ok, "sanctions-check": sanctions, "pep-check": pep }, basis: {},
+  });
+
+  it.each([["failed", down, down, true], ["were skipped", skipped, skipped, false], ["failed or were skipped", down, skipped, true]])(
+    "when both %s", (_label, sanctions, pep, retryable) => {
+      expect(outcomeOfBundleRun(HR, run(sanctions, pep))).toMatchObject({
+        success: false, billable: false, failure_class: "output_unusable", counts_against_capability: false,
+        retryable, steps_succeeded: 2, steps_total: 4, error_message: BUNDLE_SOLD_ON[HR].unmet,
+      });
+    });
+
+  it("is charged as before when one of them answered, whatever the answer", () => {
+    for (const checks of [run(ok, down), run(down, { is_pep: false, matches: [] }), run(ok, ok)]) {
+      expect(outcomeOfBundleRun(HR, checks)).toEqual(aggregateSolutionOutcome(Object.values(checks.steps).map((o) => outcomeFromOutput("x", o))));
+      expect(outcomeOfBundleRun(HR, checks).billable).toBe(true);
+    }
+  });
+
+  it("leaves every other bundle, a stopped run and an all-failed run to the general rule", () => {
+    expect(outcomeOfBundleRun("another-bundle", run(down, down))).toMatchObject({ billable: true, steps_succeeded: 2 });
+    expect(outcomeOfBundleRun("constructor", run(down, down)).billable).toBe(true);
+    expect(outcomeOfBundleRun(HR, { ...run(skipped, skipped), gated: { capabilitySlug: "resume-parse", field: "name" } }).failure_class).toBe("gate_tripped");
+    expect(outcomeOfBundleRun(HR, { steps: { "resume-parse": down, "sanctions-check": down }, basis: {} }).error_message).toBe("no step produced usable output");
+    expect(outcomeOfBundleRun(HR, { steps: { "resume-parse": ok }, basis: {} }).billable).toBe(true);
+  });
+
+  it("passes on what each answer rests on, so general information alone is still not charged", () => {
+    const run = { steps: { index: ok, "a-check": down }, basis: { index: "general", "a-check": "subject" } as const };
+    expect(outcomeOfBundleRun("another-bundle", run).billable).toBe(false);
+  });
+
+  it("names a bundle and steps that exist", () => {
+    for (const [slug, { steps }] of Object.entries(BUNDLE_SOLD_ON)) {
+      const has = SOLUTIONS.find((s) => s.slug === slug)?.steps.map((s) => s.capabilitySlug);
+      expect(has, slug).toEqual(expect.arrayContaining([...steps]));
+    }
+  });
+});
+
 describe("an {error, status} shaped output is not billable", () => {
   // The second defect: isSuccessfulStepOutput matched EXACTLY {error: string},
   // so an executor resolving with an error plus transport metadata converted a
@@ -248,7 +285,7 @@ describe("contract validation informs quality without blocking the charge", () =
   // The third defect was that capability-output-contracts.ts was imported only
   // by startup-migrations.ts, so output validation never reached a billing
   // decision at all. It reaches one now — as a recorded observation.
-  // company-id-detect guarantees BOTH `input` and `detected`. Chosen over
+  // company-id-detect guarantees `input` and `detected`, among others. Chosen over
   // iso-country-lookup, whose only guaranteed field is `query` because its
   // response shape is bimodal — a reminder that most fields in this table are
   // deliberately `common`, so `contract_valid: false` is rare by design.
@@ -261,7 +298,9 @@ describe("contract validation informs quality without blocking the charge", () =
   it("passes a contract-satisfying output", () => {
     const assessment = assessOutput("company-id-detect", {
       input: "5593957979",
-      detected: { country: "SE" },
+      detected: true,
+      ambiguous: false,
+      all_matches: [{ country_code: "SE" }],
     });
     expect(assessment.contract_valid).toBe(true);
   });
@@ -370,7 +409,7 @@ describe("error classification drives retry and blame", () => {
   });
 
   it("never bills a thrown error, whatever its class", () => {
-    for (const e of [new Error("x"), "a string", null, { weird: true }]) {
+    for (const e of [new Error("x"), "a string", null, { weird: true }, new Error("Upstream returned 400 Bad Request")]) {
       expect(outcomeFromError(e).billable).toBe(false);
     }
   });
@@ -432,6 +471,17 @@ describe("gate outcome", () => {
     expect(outcome({ error: "The register is not answering." })).toMatchObject({ billable: false, retryable: true });
     expect(outcome({ company_name: "Example AB", org_number: null })).toMatchObject({ billable: false, retryable: false });
   });
+
+  it("does not bill a gate step that failed, says why, and leaves room for a retry", () => {
+    const outcome = aggregateSolutionOutcome(
+      [outcomeFromOutput("s", { error: "boom" }), outcomeFromOutput("later", { answer: 1 })],
+      { capabilitySlug: "s", field: "f", failed: "boom" },
+    );
+    expect(outcome).toMatchObject({
+      billable: false, retryable: true, counts_against_capability: false,
+      error_message: "s gave no result (boom), so the remaining checks were not run",
+    });
+  });
 });
 
 /**
@@ -457,16 +507,6 @@ describe("an unrecognised failure is recorded as unattributed, not as a defect (
     // No evidence it was transient either, so retrying on this basis would be
     // a second guess resting on the same absent evidence.
     expect(outcome.retryable).toBe(false);
-  });
-
-  it("moves no money — the reclassification is not billable either way", () => {
-    // F1 step 3's falsification attempt was economic: CALLER_ATTRIBUTABLE is
-    // read by this module as well as by the floor, so widening what leaves the
-    // denominator could in principle change a charge. It does not, and this
-    // pins it: both the old destination (provider_rejected) and the new one
-    // are unbillable.
-    expect(outcomeFromError(new Error("fetch failed")).billable).toBe(false);
-    expect(outcomeFromError(new Error("Upstream returned 400 Bad Request")).billable).toBe(false);
   });
 
   it("a positively identified crash still counts against the capability", () => {
@@ -495,6 +535,8 @@ describe("own Anthropic account state is health-neutral", () => {
   it.each([
     '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}',
     '401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}',
+    '400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."}}',
+    '429 {"type":"error","error":{"type":"rate_limit_error","message":"You have reached your API usage limits: access resumes 2027-01-01.","details":{"error_code":"enforced_spend_limit_reached"}}}',
   ])("does not count against the capability: %s", (message) => {
     const outcome = outcomeFromError(new Error(message));
     expect(outcome.counts_against_capability).toBe(false);

@@ -34,14 +34,14 @@
  * Per DEC-20260513-A open follow-up.
  */
 
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { randomUUID } from "node:crypto";
 
-import { capabilitiesRoute } from "./capabilities.js";
+import { capabilitiesRoute, __resetCapabilityListCacheForTests } from "./capabilities.js";
 import { capabilities } from "../db/schema.js";
 
 // WP1: routes exercised here resolve getDb() through DATABASE_URL, so the
@@ -111,6 +111,10 @@ describeMaybe("Capability endpoint contract: list ↔ detail field parity", () =
     await client.end({ timeout: 2 });
   });
 
+  beforeEach(() => {
+    __resetCapabilityListCacheForTests();
+  });
+
   afterEach(async () => {
     if (createdCapabilityIds.length > 0) {
       await client`DELETE FROM transactions WHERE capability_id IN ${client(createdCapabilityIds)}`;
@@ -148,14 +152,6 @@ describeMaybe("Capability endpoint contract: list ↔ detail field parity", () =
     createdCapabilityIds.push(id);
     return { id, slug };
   }
-
-  it("FRONTEND_SHARED_FIELDS is non-empty and includes the A0c.1 fields", () => {
-    expect(FRONTEND_SHARED_FIELDS.length).toBeGreaterThan(0);
-    // Pin the canonical A0c.1 failure-mode fields so a future cleanup
-    // that drops them from the shared-fields set has to do so deliberately.
-    expect(FRONTEND_SHARED_FIELDS).toContain("cost_class");
-    expect(FRONTEND_SHARED_FIELDS).toContain("last_customer_call_at");
-  });
 
   for (const field of FRONTEND_SHARED_FIELDS) {
     it(`field "${field}" is present on both LIST and DETAIL with equal values`, async () => {

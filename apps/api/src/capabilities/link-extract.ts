@@ -6,6 +6,7 @@ import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { targetUnavailable } from "../lib/upstream-result.js";
 import { UrlValidationError } from "../lib/url-validator.js";
 import { toFetchUrl } from "../lib/target-input.js";
+import { livePage, openTags, textOf } from "./lib/html-tags.js";
 
 // Extract links via HTTP GET (no Browserless — fast and cheap)
 registerCapability("link-extract", async (input: CapabilityInput) => {
@@ -53,15 +54,13 @@ registerCapability("link-extract", async (input: CapabilityInput) => {
   }
 
   // Parse all <a> tags
-  const linkRegex = /<a\s[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
   const links: Array<Record<string, unknown>> = [];
   const seen = new Set<string>();
 
-  let match: RegExpExecArray | null;
-  while ((match = linkRegex.exec(html)) !== null) {
-    const href = match[1].trim();
-    const anchorHtml = match[2];
-    const tagStr = match[0];
+  for (const tag of openTags(livePage(html), "a")) {
+    const href = tag.attr("href");
+    // "#x" only points inside this page.
+    if (!href || href.startsWith("#")) continue;
 
     // Skip javascript:, mailto:, tel:
     if (/^(javascript|mailto|tel):/i.test(href)) continue;
@@ -82,11 +81,10 @@ registerCapability("link-extract", async (input: CapabilityInput) => {
     if (filter === "external" && !isExternal) continue;
 
     // Extract anchor text
-    const anchorText = anchorHtml.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+    const anchorText = textOf(tag.inner());
 
     // Extract rel attribute
-    const relMatch = tagStr.match(/rel=["']([^"']+)["']/i);
-    const relAttributes = relMatch ? relMatch[1].split(/\s+/) : [];
+    const relAttributes = tag.attr("rel")?.split(/\s+/).filter(Boolean) ?? [];
 
     links.push({
       url: absoluteUrl,

@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("curl-to-code", async (input: CapabilityInput) => {
   const curlCommand = ((input.curl_command as string) ?? (input.curl as string) ?? (input.task as string) ?? "").trim();
@@ -21,7 +22,7 @@ registerCapability("curl-to-code", async (input: CapabilityInput) => {
     prompt: `Convert this curl command to ${targetLanguage} code. Return ONLY valid JSON.
 
 curl command:
-${curlCommand.slice(0, 3000)}
+${wholeText(curlCommand, 3000, "curl_command", "the curl command")}
 
 Return JSON:
 {

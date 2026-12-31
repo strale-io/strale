@@ -13,26 +13,6 @@ import {
  * identity — by design, there is now only one source per enum.
  */
 describe("Cluster 2 Phase 1: enum exports", () => {
-  it("VALID_MAINTENANCE_CLASSES is a non-empty array", () => {
-    expect(Array.isArray(VALID_MAINTENANCE_CLASSES)).toBe(true);
-    expect(VALID_MAINTENANCE_CLASSES.length).toBeGreaterThan(0);
-  });
-
-  it("VALID_TRANSPARENCY_TAGS is a non-empty array", () => {
-    expect(Array.isArray(VALID_TRANSPARENCY_TAGS)).toBe(true);
-    expect(VALID_TRANSPARENCY_TAGS.length).toBeGreaterThan(0);
-  });
-
-  it("VALID_CATEGORIES is a non-empty array", () => {
-    expect(Array.isArray(VALID_CATEGORIES)).toBe(true);
-    expect(VALID_CATEGORIES.length).toBeGreaterThan(0);
-  });
-
-  it("PII_CATEGORY_ENUM is a non-empty array", () => {
-    expect(Array.isArray(PII_CATEGORY_ENUM)).toBe(true);
-    expect(PII_CATEGORY_ENUM.length).toBeGreaterThan(0);
-  });
-
   it("VALID_MAINTENANCE_CLASSES pins the 6 canonical values", () => {
     expect(VALID_MAINTENANCE_CLASSES.length).toBe(6);
     expect(VALID_MAINTENANCE_CLASSES).toContain("free-stable-api");
