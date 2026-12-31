@@ -1,0 +1,505 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b701c123dae43d269d1daade0d5a59ca401b4923"
+  },
+  "at": "2026-12-24T06:19:31.535Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/lookup-pdf/pdf-round1-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 34,
+    "numPassedTests": 18,
+    "numFailedTests": 16,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798093158248,
+    "success": false
+  },
+  "topic": "url-to-text-pdf-round-1-before",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 34,
+    "numPassedTests": 18,
+    "numFailedTests": 16,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798093158248,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF returns the text, says it was a PDF and how much of it was read",
+            "status": "failed",
+            "title": "returns the text, says it was a PDF and how much of it was read",
+            "duration": 206.16789600000004,
+            "failureMessages": [
+              "AssertionError: expected { …(10) } to deeply equal { …(11) }\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:90:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF recognises a PDF served as text/plain",
+            "status": "passed",
+            "title": "recognises a PDF served as text/plain",
+            "duration": 173.09240699999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF recognises a PDF served as application/octet-stream",
+            "status": "passed",
+            "title": "recognises a PDF served as application/octet-stream",
+            "duration": 174.681689,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF recognises a PDF served as application/x-pdf",
+            "status": "passed",
+            "title": "recognises a PDF served as application/x-pdf",
+            "duration": 192.89030200000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF recognises a PDF served as null",
+            "status": "passed",
+            "title": "recognises a PDF served as null",
+            "duration": 189.4434150000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF recognises a PDF behind a byte-order mark",
+            "status": "failed",
+            "title": "recognises a PDF behind a byte-order mark",
+            "duration": 5.095763999999917,
+            "failureMessages": [
+              "AssertionError: expected { …(5) } to match object { source_type: 'pdf', …(1) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:113:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF reads Japanese, Chinese and Korean text in the standard character maps",
+            "status": "failed",
+            "title": "reads Japanese, Chinese and Korean text in the standard character maps",
+            "duration": 161.77017199999977,
+            "failureMessages": [
+              "AssertionError: expected { text: 'Annual report summary', …(9) } to match object { text: StringContaining{…}, …(2) }\n(8 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:118:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts every page whose font cannot be loaded, and never calls that answer complete",
+            "status": "failed",
+            "title": "counts every page whose font cannot be loaded, and never calls that answer complete",
+            "duration": 164.2900050000003,
+            "failureMessages": [
+              "AssertionError: expected { …(10) } to match object { page_count: 3, pages_read: 3, …(3) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:129:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page that cannot be opened, and never calls that answer complete",
+            "status": "failed",
+            "title": "counts a page that cannot be opened, and never calls that answer complete",
+            "duration": 162.27858000000015,
+            "failureMessages": [
+              "AssertionError: expected { …(10) } to match object { …(6) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:139:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page with a part it cannot read",
+            "status": "failed",
+            "title": "counts a page with a part it cannot read",
+            "duration": 162.16756600000008,
+            "failureMessages": [
+              "AssertionError: expected { …(10) } to match object { …(3) }\n(8 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:148:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page with one of two parts damaged at its start",
+            "status": "failed",
+            "title": "counts a page with one of two parts damaged at its start",
+            "duration": 193.93300899999986,
+            "failureMessages": [
+              "AssertionError: expected { …(10) } to match object { …(3) }\n(8 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:148:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts a page with an unknown compression",
+            "status": "failed",
+            "title": "counts a page with an unknown compression",
+            "duration": 163.325558,
+            "failureMessages": [
+              "AssertionError: expected { …(10) } to match object { …(3) }\n(8 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:148:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF starts no new page after the soft time limit, and says so",
+            "status": "passed",
+            "title": "starts no new page after the soft time limit, and says so",
+            "duration": 178.98629500000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF counts pages without text, so a partly scanned document shows",
+            "status": "passed",
+            "title": "counts pages without text, so a partly scanned document shows",
+            "duration": 154.15183500000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF stops at the page limit and says so",
+            "status": "passed",
+            "title": "stops at the page limit and says so",
+            "duration": 219.96219199999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF stops at the text limit and says so",
+            "status": "passed",
+            "title": "stops at the text limit and says so",
+            "duration": 235.14252100000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads the text layer of a PDF"
+            ],
+            "fullName": "url-to-text reads the text layer of a PDF leaves a web page's answer as it was",
+            "status": "passed",
+            "title": "leaves a web page's answer as it was",
+            "duration": 1.2902799999997114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason a scan with no text layer",
+            "status": "failed",
+            "title": "a scan with no text layer",
+            "duration": 145.7690090000001,
+            "failureMessages": [
+              "AssertionError: expected '\\'url\\' must be a PDF with a text lay…' to match /^'url' must be a PDF with a text laye…/\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:202:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason a scan with only a stamp",
+            "status": "passed",
+            "title": "a scan with only a stamp",
+            "duration": 178.3002080000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason one whose characters mostly have no meaning",
+            "status": "failed",
+            "title": "one whose characters mostly have no meaning",
+            "duration": 203.68931800000064,
+            "failureMessages": [
+              "AssertionError: expected '\\'url\\' must be a PDF with a text lay…' to match /^'url' must be a PDF with a text laye…/\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:202:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason one whose only font cannot be loaded",
+            "status": "failed",
+            "title": "one whose only font cannot be loaded",
+            "duration": 161.32363299999997,
+            "failureMessages": [
+              "AssertionError: expected '\\'url\\' must be a PDF with a text lay…' to match /^'url' must be a PDF whose text can b…/\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:202:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason one that needs a password",
+            "status": "passed",
+            "title": "one that needs a password",
+            "duration": 149.78716900000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason one whose author forbids copying",
+            "status": "passed",
+            "title": "one whose author forbids copying",
+            "duration": 146.3527039999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason a truncated file",
+            "status": "passed",
+            "title": "a truncated file",
+            "duration": 135.00080400000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason a web page sent with a PDF type",
+            "status": "passed",
+            "title": "a web page sent with a PDF type",
+            "duration": 138.02090299999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a PDF that cannot be read is refused, uncharged, with a reason"
+            ],
+            "fullName": "a PDF that cannot be read is refused, uncharged, with a reason one over the size limit, by its declared length",
+            "status": "passed",
+            "title": "one over the size limit, by its declared length",
+            "duration": 0.8656330000003436,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API one that inflates past the memory limit is refused, and the next document is read",
+            "status": "failed",
+            "title": "one that inflates past the memory limit is refused, and the next document is read",
+            "duration": 2406.205038,
+            "failureMessages": [
+              "AssertionError: expected '\\'url\\' must be a PDF that can be rea…' to be '\\'url\\' must be a PDF that can be rea…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:221:56\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API one that uses up its processor time is refused as too heavy",
+            "status": "failed",
+            "title": "one that uses up its processor time is refused as too heavy",
+            "duration": 1230.503941,
+            "failureMessages": [
+              "AssertionError: expected '\\'url\\' must be a PDF that can be rea…' to be '\\'url\\' must be a PDF that can be rea…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:230:29\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API one a busy server has not finished in time is killed and told to retry, without blocking the event loop",
+            "status": "failed",
+            "title": "one a busy server has not finished in time is killed and told to retry, without blocking the event loop",
+            "duration": 1650.145724,
+            "failureMessages": [
+              "AssertionError: expected { Object (retryable, field, ...) } to match object { retryable: true, …(1) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:246:68\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API the child gets none of our settings, writes nothing, starts nothing and reads only the installed code",
+            "status": "failed",
+            "title": "the child gets none of our settings, writes nothing, starts nothing and reads only the installed code",
+            "duration": 4.325505999999223,
+            "failureMessages": [
+              "TypeError: __vi_import_8__.spawnReader is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:259:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API documents wait their turn; one too many is told to retry",
+            "status": "passed",
+            "title": "documents wait their turn; one too many is told to retry",
+            "duration": 852.412456,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API the next in line outwaits one heavy document",
+            "status": "failed",
+            "title": "the next in line outwaits one heavy document",
+            "duration": 0.516048999999839,
+            "failureMessages": [
+              "AssertionError: expected 5000 to be greater than 8000\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts:283:44\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API a document that waits too long is told to retry, and its place is given up",
+            "status": "passed",
+            "title": "a document that waits too long is told to retry, and its place is given up",
+            "duration": 386.80348100000083,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile PDF cannot hurt the API"
+            ],
+            "fullName": "a hostile PDF cannot hurt the API a reader that cannot start is our failure, not a refusal",
+            "status": "passed",
+            "title": "a reader that cannot start is our failure, not a refusal",
+            "duration": 7.386744999999792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798093159275,
+        "endTime": 1798093169813.3867,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/lib/pdf-text.test.ts"
+      }
+    ]
+  }
+}

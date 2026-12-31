@@ -113,7 +113,7 @@ test("run posts to /v1/do with src=cli, client header, key and cap", async () =>
 });
 
 test("run without a key sends no Authorization header (free tier)", async () => {
-  const h = harness({ responses: [jsonResponse(200, { result: { status: "completed" }, free_tier: true })] });
+  const h = harness({ responses: [jsonResponse(200, { result: { transaction_id: "t1", status: "completed" }, free_tier: true })] });
   assert.equal(await h.run(["run", "iban-validate", "--max-price-cents", "0", "--input", "{}"]), EXIT.OK);
   assert.equal(h.calls[0].init.headers.Authorization, undefined);
   assert.equal(JSON.parse(h.calls[0].init.body).max_price_cents, 0);
@@ -326,11 +326,11 @@ test("README documents every exit code the CLI defines", async () => {
 });
 
 test("a cap of 0 takes the keyless free-tier path even when a key is set", async () => {
-  const h = harness({ env: { STRALE_API_KEY: "sk_live_k" }, responses: [jsonResponse(200, { result: { status: "completed" } })] });
+  const h = harness({ env: { STRALE_API_KEY: "sk_live_k" }, responses: [jsonResponse(200, { result: { transaction_id: "t1", status: "completed" } })] });
   assert.equal(await h.run(["run", "iban-validate", "--max-price-cents", "0"]), EXIT.OK);
   assert.equal(h.calls[0].init.headers.Authorization, undefined);
 
-  const h2 = harness({ env: { STRALE_API_KEY: "sk_live_k" }, responses: [jsonResponse(200, { result: { status: "completed" } })] });
+  const h2 = harness({ env: { STRALE_API_KEY: "sk_live_k" }, responses: [jsonResponse(200, { result: { transaction_id: "t1", status: "completed" } })] });
   assert.equal(await h2.run(["run", "iban-validate", "--max-price-cents", "1"]), EXIT.OK);
   assert.equal(h2.calls[0].init.headers.Authorization, "Bearer sk_live_k");
 });

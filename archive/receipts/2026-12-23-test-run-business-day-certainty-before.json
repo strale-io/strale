@@ -1,0 +1,1922 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "64fbe565c756d43ca539dba77915e46296d4b959"
+  },
+  "at": "2026-12-23T18:19:47.629Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/source-terms-fixes/bdc-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 8,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 144,
+    "numPassedTests": 84,
+    "numFailedTests": 60,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798049978375,
+    "success": false
+  },
+  "topic": "business-day-certainty-before",
+  "raw": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 8,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 144,
+    "numPassedTests": 84,
+    "numFailedTests": 60,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798049978375,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers names the holiday, and carries the source's licence",
+            "status": "passed",
+            "title": "names the holiday, and carries the source's licence",
+            "duration": 24.3027689999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers counts the adjacent year's holidays in both directions",
+            "status": "passed",
+            "title": "counts the adjacent year's holidays in both directions",
+            "duration": 10.021949999999833,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers US 2026-05-08 is a business day: Truman Day, one state: only federal holidays count without a region",
+            "status": "passed",
+            "title": "US 2026-05-08 is a business day: Truman Day, one state: only federal holidays count without a region",
+            "duration": 8.835736999999881,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers US 2026-04-03 is a business day: Good Friday, a minority of states",
+            "status": "passed",
+            "title": "US 2026-04-03 is a business day: Good Friday, a minority of states",
+            "duration": 5.650628000000324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers US 2026-12-24 is a business day: Christmas Eve, federal offices closed by executive order",
+            "status": "passed",
+            "title": "US 2026-12-24 is a business day: Christmas Eve, federal offices closed by executive order",
+            "duration": 22.271788000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers IT 2026-06-29 is a business day: a patron saint's day in Rome: only the national list counts without a region",
+            "status": "passed",
+            "title": "IT 2026-06-29 is a business day: a patron saint's day in Rome: only the national list counts without a region",
+            "duration": 10.060919999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers FR 2026-12-28 is a business day: after a day off in Alsace-Moselle that fell on a Saturday",
+            "status": "passed",
+            "title": "FR 2026-12-28 is a business day: after a day off in Alsace-Moselle that fell on a Saturday",
+            "duration": 0.9177620000000388,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers SE 2026-05-15 is a business day: squeeze day",
+            "status": "passed",
+            "title": "SE 2026-05-15 is a business day: squeeze day",
+            "duration": 0.3852759999999762,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers SE 2026-12-23 is a business day: banks close at 14",
+            "status": "passed",
+            "title": "SE 2026-12-23 is a business day: banks close at 14",
+            "duration": 18.74971699999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers DK 2026-05-01 is a business day: Workers' Day, banks open",
+            "status": "passed",
+            "title": "DK 2026-05-01 is a business day: Workers' Day, banks open",
+            "duration": 13.717647999999826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers BR 2026-02-18 is a business day: Ash Wednesday",
+            "status": "passed",
+            "title": "BR 2026-02-18 is a business day: Ash Wednesday",
+            "duration": 2.052169000000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers CN 2027-03-08 is a business day: half a day for women",
+            "status": "passed",
+            "title": "CN 2027-03-08 is a business day: half a day for women",
+            "duration": 5.977607999999691,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers GB 2026-12-25 is not a business day: Christmas Day, in the whole country",
+            "status": "passed",
+            "title": "GB 2026-12-25 is not a business day: Christmas Day, in the whole country",
+            "duration": 0.6872320000002219,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers NL 2026-04-03 is not a business day: Good Friday, in the whole country",
+            "status": "passed",
+            "title": "NL 2026-04-03 is not a business day: Good Friday, in the whole country",
+            "duration": 0.24870700000019497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers CA 2026-05-18 is not a business day: Victoria Day, in the whole country",
+            "status": "passed",
+            "title": "CA 2026-05-18 is not a business day: Victoria Day, in the whole country",
+            "duration": 11.114102999999886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers CA 2026-10-12 is not a business day: Thanksgiving Day, in the whole country",
+            "status": "passed",
+            "title": "CA 2026-10-12 is not a business day: Thanksgiving Day, in the whole country",
+            "duration": 0.7044449999998506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers BR 2026-02-17 is not a business day: Carnival, in the whole country",
+            "status": "failed",
+            "title": "BR 2026-02-17 is not a business day: Carnival, in the whole country",
+            "duration": 38.16868400000021,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-02-17', …(5) } to match object { is_business_day: false, …(1) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:81:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers BR 2026-06-04 is not a business day: Corpus Christi, in the whole country",
+            "status": "failed",
+            "title": "BR 2026-06-04 is not a business day: Corpus Christi, in the whole country",
+            "duration": 1.8332470000000285,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-06-04', …(5) } to match object { is_business_day: false, …(1) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:81:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers ID 2026-12-24 is not a business day: Christmas Joint Holiday, in the whole country",
+            "status": "failed",
+            "title": "ID 2026-12-24 is not a business day: Christmas Joint Holiday, in the whole country",
+            "duration": 7.285759000000326,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-12-24', …(5) } to match object { is_business_day: false, …(1) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:81:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers DK 2026-06-05 is not a business day: Constitution Day, in the whole country",
+            "status": "failed",
+            "title": "DK 2026-06-05 is not a business day: Constitution Day, in the whole country",
+            "duration": 0.8943269999999757,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-06-05', …(5) } to match object { is_business_day: false, …(1) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:81:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers DK 2026-05-15 is not a business day: Day after Ascension Day, in the whole country",
+            "status": "failed",
+            "title": "DK 2026-05-15 is not a business day: Day after Ascension Day, in the whole country",
+            "duration": 5.1438130000001365,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-05-15', …(5) } to match object { is_business_day: false, …(1) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:81:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers US 2026-10-12 is not a business day: Columbus Day, in the whole country",
+            "status": "passed",
+            "title": "US 2026-10-12 is not a business day: Columbus Day, in the whole country",
+            "duration": 12.81942700000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers TH 2026-04-13 is not a business day: Songkran Festival, in the whole country",
+            "status": "passed",
+            "title": "TH 2026-04-13 is not a business day: Songkran Festival, in the whole country",
+            "duration": 0.6386800000000221,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers AE 2026-01-01 is not a business day: New Year's Day, in the whole country",
+            "status": "passed",
+            "title": "AE 2026-01-01 is not a business day: New Year's Day, in the whole country",
+            "duration": 0.38553700000011304,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers PL 2026-12-24 is not a business day: Christmas Eve, in the whole country",
+            "status": "passed",
+            "title": "PL 2026-12-24 is not a business day: Christmas Eve, in the whole country",
+            "duration": 0.22791400000005524,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers counts Poland's Christmas Eve only from 2025, when it became a holiday",
+            "status": "passed",
+            "title": "counts Poland's Christmas Eve only from 2025, when it became a holiday",
+            "duration": 0.5193399999998292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check answers"
+            ],
+            "fullName": "business-day-check answers gives Denmark's bank closing days of 2026 and 2027 as Danmarks Nationalbank lists them",
+            "status": "failed",
+            "title": "gives Denmark's bank closing days of 2026 and 2027 as Danmarks Nationalbank lists them",
+            "duration": 204.10819600000013,
+            "failureMessages": [
+              "AssertionError: expected [ '04-02', '04-03', '04-06', …(3) ] to deeply equal [ '04-02', '04-03', '04-06', …(7) ]\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:91:55\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027"
+            ],
+            "fullName": "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027 HK 2024",
+            "status": "failed",
+            "title": "HK 2024",
+            "duration": 240.08939400000054,
+            "failureMessages": [
+              "AssertionError: expected [ '01-01', '02-12', '02-13', …(10) ] to deeply equal [ '01-01', '02-12', '02-13', …(12) ]\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:131:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027"
+            ],
+            "fullName": "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027 HK 2025",
+            "status": "failed",
+            "title": "HK 2025",
+            "duration": 252.8156259999996,
+            "failureMessages": [
+              "AssertionError: expected [ '01-01', '01-29', '01-30', …(10) ] to deeply equal [ '01-01', '01-29', '01-30', …(12) ]\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:131:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027"
+            ],
+            "fullName": "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027 HK 2026",
+            "status": "failed",
+            "title": "HK 2026",
+            "duration": 210.4543539999995,
+            "failureMessages": [
+              "AssertionError: expected [ '01-01', '02-17', '02-18', …(10) ] to deeply equal [ '01-01', '02-17', '02-18', …(11) ]\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:131:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027"
+            ],
+            "fullName": "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027 HK 2027",
+            "status": "failed",
+            "title": "HK 2027",
+            "duration": 180.72583399999985,
+            "failureMessages": [
+              "AssertionError: expected [ '01-01', '02-08', '02-09', …(9) ] to deeply equal [ '01-01', '02-08', '02-09', …(10) ]\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:131:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027"
+            ],
+            "fullName": "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027 MO 2024",
+            "status": "failed",
+            "title": "MO 2024",
+            "duration": 139.98144899999988,
+            "failureMessages": [
+              "AssertionError: expected [ '01-01', '02-12', '04-04', …(5) ] to deeply equal [ '01-01', '02-12', '02-13', …(17) ]\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:131:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027"
+            ],
+            "fullName": "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027 MO 2025",
+            "status": "failed",
+            "title": "MO 2025",
+            "duration": 169.6803830000008,
+            "failureMessages": [
+              "AssertionError: expected [ '01-01', '01-29', '01-30', …(6) ] to deeply equal [ '01-01', '01-29', '01-30', …(17) ]\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:131:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027"
+            ],
+            "fullName": "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027 MO 2026",
+            "status": "failed",
+            "title": "MO 2026",
+            "duration": 126.24897300000066,
+            "failureMessages": [
+              "AssertionError: expected [ '01-01', '02-17', '02-18', …(3) ] to deeply equal [ '01-01', '02-17', '02-18', …(17) ]\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:131:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027"
+            ],
+            "fullName": "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027 MO 2027",
+            "status": "failed",
+            "title": "MO 2027",
+            "duration": 108.27348999999958,
+            "failureMessages": [
+              "AssertionError: expected [ '01-01', '02-08', '04-05', …(4) ] to deeply equal [ '01-01', '02-08', '02-09', …(17) ]\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:131:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027"
+            ],
+            "fullName": "Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027 walks over them",
+            "status": "failed",
+            "title": "walks over them",
+            "duration": 1.4675239999996847,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-04-02', …(5) } to match object { is_business_day: true, …(1) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:135:43\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "weekend days made into working days"
+            ],
+            "fullName": "weekend days made into working days CN 2026-02-14 is a business day",
+            "status": "failed",
+            "title": "CN 2026-02-14 is a business day",
+            "duration": 1.127172999999857,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-02-14', …(5) } to match object { is_business_day: true, reason: null }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:143:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "weekend days made into working days"
+            ],
+            "fullName": "weekend days made into working days CN 2026-10-10 is a business day",
+            "status": "failed",
+            "title": "CN 2026-10-10 is a business day",
+            "duration": 1.060369000000719,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-10-10', …(5) } to match object { is_business_day: true, reason: null }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:143:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "weekend days made into working days"
+            ],
+            "fullName": "weekend days made into working days HU 2026-01-10 is a business day",
+            "status": "failed",
+            "title": "HU 2026-01-10 is a business day",
+            "duration": 0.78454899999997,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-01-10', …(5) } to match object { is_business_day: true, reason: null }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:143:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "weekend days made into working days"
+            ],
+            "fullName": "weekend days made into working days holds for every such day in the table, also as the next and previous business day",
+            "status": "failed",
+            "title": "holds for every such day in the table, also as the next and previous business day",
+            "duration": 0.6810740000000806,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_4__.businessCalendar) is not a function\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:150:26\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "weekend days made into working days"
+            ],
+            "fullName": "weekend days made into working days leaves an ordinary Saturday in the same country a weekend",
+            "status": "passed",
+            "title": "leaves an ordinary Saturday in the same country a weekend",
+            "duration": 0.5386750000006941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE 2025-10-31 is refused without a region, and names Reformation Day",
+            "status": "failed",
+            "title": "DE 2025-10-31 is refused without a region, and names Reformation Day",
+            "duration": 0.5949940000000424,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2025-10-31\",\"country_code\":\"DE\",\"is_business_day\":false,\"reason\":\"public_holiday: Reformation Day\",\"next_business_day\":\"2025-11-03\",\"previous_business_day\":\"2025-10-30\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:182:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE 2026-06-04 is refused without a region, and names Corpus Christi",
+            "status": "failed",
+            "title": "DE 2026-06-04 is refused without a region, and names Corpus Christi",
+            "duration": 0.310631000000285,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2026-06-04\",\"country_code\":\"DE\",\"is_business_day\":true,\"reason\":null,\"next_business_day\":\"2026-06-05\",\"previous_business_day\":\"2026-06-03\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:182:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions CH 2026-04-03 is refused without a region, and names Good Friday",
+            "status": "failed",
+            "title": "CH 2026-04-03 is refused without a region, and names Good Friday",
+            "duration": 0.8492610000002969,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2026-04-03\",\"country_code\":\"CH\",\"is_business_day\":false,\"reason\":\"public_holiday: Good Friday\",\"next_business_day\":\"2026-04-07\",\"previous_business_day\":\"2026-04-02\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:182:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions GB 2026-08-03 is refused without a region, and names Summer Bank Holiday",
+            "status": "failed",
+            "title": "GB 2026-08-03 is refused without a region, and names Summer Bank Holiday",
+            "duration": 1.3977850000001126,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2026-08-03\",\"country_code\":\"GB\",\"is_business_day\":true,\"reason\":null,\"next_business_day\":\"2026-08-04\",\"previous_business_day\":\"2026-07-31\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:182:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions FR 2026-04-03 is refused without a region, and names Good Friday",
+            "status": "failed",
+            "title": "FR 2026-04-03 is refused without a region, and names Good Friday",
+            "duration": 0.42770500000005995,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2026-04-03\",\"country_code\":\"FR\",\"is_business_day\":true,\"reason\":null,\"next_business_day\":\"2026-04-07\",\"previous_business_day\":\"2026-04-02\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:182:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions MY 2026-06-05 is refused without a region, and names weekend",
+            "status": "failed",
+            "title": "MY 2026-06-05 is refused without a region, and names weekend",
+            "duration": 1.598903000000064,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2026-06-05\",\"country_code\":\"MY\",\"is_business_day\":true,\"reason\":null,\"next_business_day\":\"2026-06-08\",\"previous_business_day\":\"2026-06-04\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:182:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions refuses the day before too, whose next business day depends on the region",
+            "status": "failed",
+            "title": "refuses the day before too, whose next business day depends on the region",
+            "duration": 1.3901829999995243,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2025-10-30\",\"country_code\":\"DE\",\"is_business_day\":true,\"reason\":null,\"next_business_day\":\"2025-11-03\",\"previous_business_day\":\"2025-10-29\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:186:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE-BW 2025-10-31: business day true",
+            "status": "failed",
+            "title": "DE-BW 2025-10-31: business day true",
+            "duration": 0.8508749999991778,
+            "failureMessages": [
+              "AssertionError: expected { date: '2025-10-31', …(5) } to match object { region: 'BW', is_business_day: true }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE-BY 2025-10-31: business day true",
+            "status": "failed",
+            "title": "DE-BY 2025-10-31: business day true",
+            "duration": 0.6741460000002917,
+            "failureMessages": [
+              "AssertionError: expected { date: '2025-10-31', …(5) } to match object { region: 'BY', is_business_day: true }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE-HE 2025-10-31: business day true",
+            "status": "failed",
+            "title": "DE-HE 2025-10-31: business day true",
+            "duration": 0.5107400000006237,
+            "failureMessages": [
+              "AssertionError: expected { date: '2025-10-31', …(5) } to match object { region: 'HE', is_business_day: true }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE-NW 2025-10-31: business day true",
+            "status": "failed",
+            "title": "DE-NW 2025-10-31: business day true",
+            "duration": 2.0797190000002956,
+            "failureMessages": [
+              "AssertionError: expected { date: '2025-10-31', …(5) } to match object { region: 'NW', is_business_day: true }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE-NI 2025-10-31: business day false",
+            "status": "failed",
+            "title": "DE-NI 2025-10-31: business day false",
+            "duration": 0.7018099999995684,
+            "failureMessages": [
+              "AssertionError: expected { date: '2025-10-31', …(5) } to match object { Object (region, is_business_day) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions DE-SN 2025-10-31: business day false",
+            "status": "failed",
+            "title": "DE-SN 2025-10-31: business day false",
+            "duration": 0.5342209999998886,
+            "failureMessages": [
+              "AssertionError: expected { date: '2025-10-31', …(5) } to match object { Object (region, is_business_day) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions GB-SCT 2026-08-03: business day false",
+            "status": "failed",
+            "title": "GB-SCT 2026-08-03: business day false",
+            "duration": 0.529207999999926,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-08-03', …(5) } to match object { region: 'SCT', …(1) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions GB-ENG 2026-08-03: business day true",
+            "status": "failed",
+            "title": "GB-ENG 2026-08-03: business day true",
+            "duration": 0.49003999999968073,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-08-03', …(5) } to match object { Object (region, is_business_day) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions US-TX 2026-04-03: business day false",
+            "status": "failed",
+            "title": "US-TX 2026-04-03: business day false",
+            "duration": 4.652089999999589,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-04-03', …(5) } to match object { Object (region, is_business_day) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions US-NY 2026-04-03: business day true",
+            "status": "failed",
+            "title": "US-NY 2026-04-03: business day true",
+            "duration": 1.6626249999999345,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-04-03', …(5) } to match object { region: 'NY', is_business_day: true }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions US-TX 2026-10-12: business day false",
+            "status": "failed",
+            "title": "US-TX 2026-10-12: business day false",
+            "duration": 1.5272039999999834,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-10-12', …(5) } to match object { Object (region, is_business_day) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions IT-RM 2026-06-29: business day false",
+            "status": "failed",
+            "title": "IT-RM 2026-06-29: business day false",
+            "duration": 1.8124989999996615,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-06-29', …(5) } to match object { Object (region, is_business_day) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions MY-02 2026-06-05: business day false",
+            "status": "failed",
+            "title": "MY-02 2026-06-05: business day false",
+            "duration": 4.6527390000001105,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-06-05', …(5) } to match object { Object (region, is_business_day) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions MY-02 2026-06-07: business day true",
+            "status": "failed",
+            "title": "MY-02 2026-06-07: business day true",
+            "duration": 1.8209770000003118,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-06-07', …(5) } to match object { region: '02', is_business_day: true }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions MY-10 2026-06-05: business day true",
+            "status": "failed",
+            "title": "MY-10 2026-06-05: business day true",
+            "duration": 3.4906870000004346,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-06-05', …(5) } to match object { region: '10', is_business_day: true }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions MY-10 2026-06-07: business day false",
+            "status": "failed",
+            "title": "MY-10 2026-06-07: business day false",
+            "duration": 2.3286950000001525,
+            "failureMessages": [
+              "AssertionError: expected { date: '2026-06-07', …(5) } to match object { Object (region, is_business_day) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:201:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions answers without a region only when every region has the same answer, in 2026 and 2027",
+            "status": "failed",
+            "title": "answers without a region only when every region has the same answer, in 2026 and 2027",
+            "duration": 0.5388849999999366,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_4__.businessCalendar) is not a function\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:211:24\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions reads the region with or without the country, in any case",
+            "status": "failed",
+            "title": "reads the region with or without the country, in any case",
+            "duration": 1.407325999999557,
+            "failureMessages": [
+              "AssertionError: expected { date: '2025-10-31', …(5) } to match object { region: 'BY' }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:230:104\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions refuses a region it has no calendar for",
+            "status": "failed",
+            "title": "refuses a region it has no calendar for",
+            "duration": 0.44657399999960035,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2026-06-03\",\"country_code\":\"DE\",\"is_business_day\":true,\"reason\":null,\"next_business_day\":\"2026-06-04\",\"previous_business_day\":\"2026-06-02\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:236:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "regions"
+            ],
+            "fullName": "regions takes a day every region keeps under its own name as a day off, and a day some keep as a question",
+            "status": "failed",
+            "title": "takes a day every region keeps under its own name as a day off, and a day some keep as a question",
+            "duration": 0.522860000000037,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_7__.judgeDay) is not a function\n    at judge (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:243:7)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:244:12\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused holds for every nationwide weekday of 2024 to 2027",
+            "status": "failed",
+            "title": "holds for every nationwide weekday of 2024 to 2027",
+            "duration": 0.500358000000233,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_4__.businessCalendar) is not a function\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:271:24\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused refuses a kind of day nobody has decided, and answers it once somebody has",
+            "status": "failed",
+            "title": "refuses a kind of day nobody has decided, and answers it once somebody has",
+            "duration": 0.27775000000019645,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_7__.judgeDay) is not a function\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:298:14\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused MA 2026-01-01 is refused, and names New Year's Day",
+            "status": "failed",
+            "title": "MA 2026-01-01 is refused, and names New Year's Day",
+            "duration": 0.6041709999999512,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2026-01-01\",\"country_code\":\"MA\",\"is_business_day\":true,\"reason\":null,\"next_business_day\":\"2026-01-02\",\"previous_business_day\":\"2025-12-31\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:309:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused NL 2026-05-05 is refused, and names Liberation Day",
+            "status": "failed",
+            "title": "NL 2026-05-05 is refused, and names Liberation Day",
+            "duration": 0.30492299999968964,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2026-05-05\",\"country_code\":\"NL\",\"is_business_day\":true,\"reason\":null,\"next_business_day\":\"2026-05-06\",\"previous_business_day\":\"2026-05-04\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:309:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused PT 2026-02-17 is refused, and names Carnival",
+            "status": "failed",
+            "title": "PT 2026-02-17 is refused, and names Carnival",
+            "duration": 0.41633399999955145,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2026-02-17\",\"country_code\":\"PT\",\"is_business_day\":true,\"reason\":null,\"next_business_day\":\"2026-02-18\",\"previous_business_day\":\"2026-02-16\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:309:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused AE 2026-05-25 is refused, and names Eid al-Adha Holiday",
+            "status": "failed",
+            "title": "AE 2026-05-25 is refused, and names Eid al-Adha Holiday",
+            "duration": 0.29809800000020914,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2026-05-25\",\"country_code\":\"AE\",\"is_business_day\":true,\"reason\":null,\"next_business_day\":\"2026-06-01\",\"previous_business_day\":\"2026-05-22\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:309:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused BR 2020-12-31 is refused, and names New Year's Eve",
+            "status": "failed",
+            "title": "BR 2020-12-31 is refused, and names New Year's Eve",
+            "duration": 1.0455030000002807,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2020-12-31\",\"country_code\":\"BR\",\"is_business_day\":true,\"reason\":null,\"next_business_day\":\"2021-01-04\",\"previous_business_day\":\"2020-12-30\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:309:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused DK 2025-06-05 is refused, and names Constitution Day",
+            "status": "failed",
+            "title": "DK 2025-06-05 is refused, and names Constitution Day",
+            "duration": 0.7158040000003894,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2025-06-05\",\"country_code\":\"DK\",\"is_business_day\":true,\"reason\":null,\"next_business_day\":\"2025-06-06\",\"previous_business_day\":\"2025-06-04\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:309:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused ID 2025-08-18 is refused, and names Independence Day Joint Holiday",
+            "status": "failed",
+            "title": "ID 2025-08-18 is refused, and names Independence Day Joint Holiday",
+            "duration": 0.4370150000004287,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2025-08-18\",\"country_code\":\"ID\",\"is_business_day\":true,\"reason\":null,\"next_business_day\":\"2025-08-19\",\"previous_business_day\":\"2025-08-15\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:309:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused refuses a date whose next or previous business day walks over one",
+            "status": "failed",
+            "title": "refuses a date whose next or previous business day walks over one",
+            "duration": 0.3765460000004168,
+            "failureMessages": [
+              "Error: answered: {\"date\":\"2026-05-04\",\"country_code\":\"NL\",\"is_business_day\":true,\"reason\":null,\"next_business_day\":\"2026-05-05\",\"previous_business_day\":\"2026-05-01\"}\n    at err (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:73)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at expectRefusal (/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:28:15)\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:313:5\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "days off for some only: decided with a source, or refused"
+            ],
+            "fullName": "days off for some only: decided with a source, or refused has a source for every decision, and a day in the table for each",
+            "status": "failed",
+            "title": "has a source for every decision, and a day in the table for each",
+            "duration": 0.5120520000000397,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_4__.businessCalendar) is not a function\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts:323:20\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses a country without a calendar",
+            "status": "passed",
+            "title": "refuses a country without a calendar",
+            "duration": 0.938959000000068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses AF, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses AF, whose weekend is not confirmed",
+            "duration": 0.3919340000002194,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses BN, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses BN, whose weekend is not confirmed",
+            "duration": 0.27183400000012625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses CD, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses CD, whose weekend is not confirmed",
+            "duration": 0.17145200000049954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses DJ, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses DJ, whose weekend is not confirmed",
+            "duration": 0.1986480000005031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses IL, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses IL, whose weekend is not confirmed",
+            "duration": 0.31597299999975803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses IR, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses IR, whose weekend is not confirmed",
+            "duration": 0.2431719999995039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses JO, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses JO, whose weekend is not confirmed",
+            "duration": 0.16116299999976036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses KP, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses KP, whose weekend is not confirmed",
+            "duration": 0.23412800000005518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses MV, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses MV, whose weekend is not confirmed",
+            "duration": 0.1810249999998632,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses NE, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses NE, whose weekend is not confirmed",
+            "duration": 0.2682669999994687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses NP, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses NP, whose weekend is not confirmed",
+            "duration": 0.18917299999975512,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses PS, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses PS, whose weekend is not confirmed",
+            "duration": 0.14577299999928073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses SD, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses SD, whose weekend is not confirmed",
+            "duration": 0.14766400000007707,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses SO, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses SO, whose weekend is not confirmed",
+            "duration": 0.1459100000001854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses SY, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses SY, whose weekend is not confirmed",
+            "duration": 0.13655199999993783,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses TK, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses TK, whose weekend is not confirmed",
+            "duration": 0.2163060000002588,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses YE, whose weekend is not confirmed",
+            "status": "passed",
+            "title": "refuses YE, whose weekend is not confirmed",
+            "duration": 0.19581000000016502,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses no other country for its weekend",
+            "status": "passed",
+            "title": "refuses no other country for its weekend",
+            "duration": 0.155891999999767,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses dates its calendar, or the search around them, does not reach",
+            "status": "passed",
+            "title": "refuses dates its calendar, or the search around them, does not reach",
+            "duration": 3.2926870000001145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses AE until 2022-01-15, before the weekend it knows took effect, and answers from 2022-01-16",
+            "status": "passed",
+            "title": "refuses AE until 2022-01-15, before the weekend it knows took effect, and answers from 2022-01-16",
+            "duration": 0.7559869999995499,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses BD until 2005-09-23, before the weekend it knows took effect, and answers from 2005-09-24",
+            "status": "passed",
+            "title": "refuses BD until 2005-09-23, before the weekend it knows took effect, and answers from 2005-09-24",
+            "duration": 0.5233329999991838,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses BH until 2006-09-15, before the weekend it knows took effect, and answers from 2006-09-16",
+            "status": "passed",
+            "title": "refuses BH until 2006-09-15, before the weekend it knows took effect, and answers from 2006-09-16",
+            "duration": 0.4360770000002958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses DZ until 2009-08-28, before the weekend it knows took effect, and answers from 2009-08-29",
+            "status": "passed",
+            "title": "refuses DZ until 2009-08-28, before the weekend it knows took effect, and answers from 2009-08-29",
+            "duration": 0.4414390000001731,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses HK until 2006-09-18, before the weekend it knows took effect, and answers from 2006-09-19",
+            "status": "passed",
+            "title": "refuses HK until 2006-09-18, before the weekend it knows took effect, and answers from 2006-09-19",
+            "duration": 0.6296239999992395,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses IQ until 2005-03-15, before the weekend it knows took effect, and answers from 2005-03-16",
+            "status": "passed",
+            "title": "refuses IQ until 2005-03-15, before the weekend it knows took effect, and answers from 2005-03-16",
+            "duration": 1.8695330000000467,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses KW until 2007-09-15, before the weekend it knows took effect, and answers from 2007-09-16",
+            "status": "passed",
+            "title": "refuses KW until 2007-09-15, before the weekend it knows took effect, and answers from 2007-09-16",
+            "duration": 0.48906999999962864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses LY until 2007-01-15, before the weekend it knows took effect, and answers from 2007-01-16",
+            "status": "passed",
+            "title": "refuses LY until 2007-01-15, before the weekend it knows took effect, and answers from 2007-01-16",
+            "duration": 0.4958759999999529,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses MR until 2014-10-15, before the weekend it knows took effect, and answers from 2014-10-16",
+            "status": "passed",
+            "title": "refuses MR until 2014-10-15, before the weekend it knows took effect, and answers from 2014-10-16",
+            "duration": 0.5498619999998482,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses OM until 2013-05-15, before the weekend it knows took effect, and answers from 2013-05-16",
+            "status": "passed",
+            "title": "refuses OM until 2013-05-15, before the weekend it knows took effect, and answers from 2013-05-16",
+            "duration": 0.502306000000317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses QA until 2003-08-15, before the weekend it knows took effect, and answers from 2003-08-16",
+            "status": "passed",
+            "title": "refuses QA until 2003-08-15, before the weekend it knows took effect, and answers from 2003-08-16",
+            "duration": 0.9429679999993823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses SA until 2013-07-13, before the weekend it knows took effect, and answers from 2013-07-14",
+            "status": "passed",
+            "title": "refuses SA until 2013-07-13, before the weekend it knows took effect, and answers from 2013-07-14",
+            "duration": 0.5032970000002024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses TW until 2001-01-15, before the weekend it knows took effect, and answers from 2001-01-16",
+            "status": "passed",
+            "title": "refuses TW until 2001-01-15, before the weekend it knows took effect, and answers from 2001-01-16",
+            "duration": 0.43266200000016397,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool AE 2026-06-05: reason null, by the weekend in force",
+            "status": "passed",
+            "title": "AE 2026-06-05: reason null, by the weekend in force",
+            "duration": 0.27216299999963667,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool AE 2026-06-06: reason weekend, by the weekend in force",
+            "status": "passed",
+            "title": "AE 2026-06-06: reason weekend, by the weekend in force",
+            "duration": 0.19933000000037282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool SA 2026-06-05: reason weekend, by the weekend in force",
+            "status": "passed",
+            "title": "SA 2026-06-05: reason weekend, by the weekend in force",
+            "duration": 0.28425200000037876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool SA 2026-06-07: reason null, by the weekend in force",
+            "status": "passed",
+            "title": "SA 2026-06-07: reason null, by the weekend in force",
+            "duration": 0.4835900000007314,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool DZ 2026-06-05: reason weekend, by the weekend in force",
+            "status": "passed",
+            "title": "DZ 2026-06-05: reason weekend, by the weekend in force",
+            "duration": 0.21089000000029046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool DZ 2026-06-07: reason null, by the weekend in force",
+            "status": "passed",
+            "title": "DZ 2026-06-07: reason null, by the weekend in force",
+            "duration": 0.23822300000028918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool MR 2026-06-05: reason null, by the weekend in force",
+            "status": "passed",
+            "title": "MR 2026-06-05: reason null, by the weekend in force",
+            "duration": 0.1564539999999397,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool MR 2026-06-07: reason weekend, by the weekend in force",
+            "status": "passed",
+            "title": "MR 2026-06-07: reason weekend, by the weekend in force",
+            "duration": 2.6164319999998042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses Ukraine after 2022, and says why",
+            "status": "passed",
+            "title": "refuses Ukraine after 2022, and says why",
+            "duration": 0.9783159999997224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses the date 2026-02-30",
+            "status": "passed",
+            "title": "refuses the date 2026-02-30",
+            "duration": 0.29088300000057643,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses the date 2026-6-3",
+            "status": "passed",
+            "title": "refuses the date 2026-6-3",
+            "duration": 0.10803399999986141,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses the date 3 June 2026",
+            "status": "passed",
+            "title": "refuses the date 3 June 2026",
+            "duration": 0.0861190000005081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses the date 2026-06-03T10:00",
+            "status": "passed",
+            "title": "refuses the date 2026-06-03T10:00",
+            "duration": 0.0819870000004812,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses the country code 1!",
+            "status": "passed",
+            "title": "refuses the country code 1!",
+            "duration": 0.17380899999989197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses the country code Ö1",
+            "status": "passed",
+            "title": "refuses the country code Ö1",
+            "duration": 0.1271550000001298,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check refusals: unbilled, not counted against the tool"
+            ],
+            "fullName": "business-day-check refusals: unbilled, not counted against the tool refuses the country code ..",
+            "status": "passed",
+            "title": "refuses the country code ..",
+            "duration": 0.09886000000005879,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "weekends against the holiday library"
+            ],
+            "fullName": "weekends against the holiday library differs only where a reason is written",
+            "status": "passed",
+            "title": "differs only where a reason is written",
+            "duration": 16.88306400000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798049982230,
+        "endTime": 1798049984156.883,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/capabilities/business-day-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "official calendars"
+            ],
+            "fullName": "official calendars GB-ENG 2022: the weekdays off are gov.uk's",
+            "status": "passed",
+            "title": "GB-ENG 2022: the weekdays off are gov.uk's",
+            "duration": 36.081194000000096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "official calendars"
+            ],
+            "fullName": "official calendars GB-SCT 2026: the weekdays off are gov.uk's",
+            "status": "passed",
+            "title": "GB-SCT 2026: the weekdays off are gov.uk's",
+            "duration": 7.216104000000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "official calendars"
+            ],
+            "fullName": "official calendars GB-SCT 2027: the weekdays off are gov.uk's",
+            "status": "passed",
+            "title": "GB-SCT 2027: the weekdays off are gov.uk's",
+            "duration": 0.5246770000001106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "official calendars"
+            ],
+            "fullName": "official calendars GB-NIR 2026: the weekdays off are gov.uk's",
+            "status": "passed",
+            "title": "GB-NIR 2026: the weekdays off are gov.uk's",
+            "duration": 0.40622099999995953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "official calendars"
+            ],
+            "fullName": "official calendars US 2026: the nationwide weekdays off are OPM's federal holidays, 3 July (observed) included",
+            "status": "passed",
+            "title": "US 2026: the nationwide weekdays off are OPM's federal holidays, 3 July (observed) included",
+            "duration": 8.402038999999832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "official calendars"
+            ],
+            "fullName": "official calendars FR 2026: the nationwide days are the government's list",
+            "status": "passed",
+            "title": "FR 2026: the nationwide days are the government's list",
+            "duration": 2.2818170000000464,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "table and decoder"
+            ],
+            "fullName": "table and decoder holds every country in a readable record: valid dates in order, known types, regions named",
+            "status": "passed",
+            "title": "holds every country in a readable record: valid dates in order, known types, regions named",
+            "duration": 650.8031720000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "table and decoder"
+            ],
+            "fullName": "table and decoder has no year without a holiday: an empty list would claim a country keeps none",
+            "status": "passed",
+            "title": "has no year without a holiday: an empty list would claim a country keeps none",
+            "duration": 6215.069989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "table and decoder"
+            ],
+            "fullName": "table and decoder says why the list of Ukraine stops in 2022",
+            "status": "passed",
+            "title": "says why the list of Ukraine stops in 2022",
+            "duration": 1.4474539999991975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "table and decoder"
+            ],
+            "fullName": "table and decoder reads one-off, moving and regional days",
+            "status": "passed",
+            "title": "reads one-off, moving and regional days",
+            "duration": 0.9644630000002508,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "table and decoder"
+            ],
+            "fullName": "table and decoder calls a day fixed when it keeps its date, not when a substitute day repeats",
+            "status": "passed",
+            "title": "calls a day fixed when it keeps its date, not when a substitute day repeats",
+            "duration": 0.381612999999561,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "table and decoder"
+            ],
+            "fullName": "table and decoder keeps the kinds of day the source knows: a new one needs a decision in the generator",
+            "status": "failed",
+            "title": "keeps the kinds of day the source knows: a new one needs a decision in the generator",
+            "duration": 6.969349999999395,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal [ 'school', 'unofficial', 'workday' ]\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/lib/public-holidays.test.ts:88:28\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "table and decoder"
+            ],
+            "fullName": "table and decoder gives business-day-check the days the list tools leave out, the regions that skip a day, and the swapped weekend days",
+            "status": "failed",
+            "title": "gives business-day-check the days the list tools leave out, the regions that skip a day, and the swapped weekend days",
+            "duration": 0.6400499999999738,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_2__.businessCalendar) is not a function\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/lib/public-holidays.test.ts:98:16\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "table and decoder"
+            ],
+            "fullName": "table and decoder has no answer outside its countries and years",
+            "status": "passed",
+            "title": "has no answer outside its countries and years",
+            "duration": 0.35834500000055414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "table and decoder"
+            ],
+            "fullName": "table and decoder ships the library's licence notice beside the table, and names it in provenance",
+            "status": "failed",
+            "title": "ships the library's licence notice beside the table, and names it in provenance",
+            "duration": 53.47037400000045,
+            "failureMessages": [
+              "AssertionError: expected 'public-holidays.data.json is generate…' to contain 'Copyright (c) dr-prodigy <dr.prodigy.…'\n    at /home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/lib/public-holidays.test.ts:122:20\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798049980013,
+        "endTime": 1798049987014.4705,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a0cfca4ea0195949a/apps/api/src/lib/public-holidays.test.ts"
+      }
+    ]
+  }
+}

@@ -146,6 +146,8 @@ registerCapability("barcode-lookup", async (input: CapabilityInput) => {
         image_url: item.images?.[0] ?? null,
         ean: item.ean ?? null,
         upc: item.upc ?? null,
+        // UPCitemdb holds no nutrition data.
+        nutrition: null,
       },
       provenance: {
         source: "api.upcitemdb.com",
@@ -169,6 +171,9 @@ registerCapability("barcode-lookup", async (input: CapabilityInput) => {
     output: {
       barcode: cleaned,
       found: false,
+      product_name: null,
+      brand: null,
+      nutrition: null,
       message: `No product found for barcode ${cleaned}. The product may not be in the database.`,
     },
     provenance: { source: "barcode-lookup", fetched_at: new Date().toISOString() },

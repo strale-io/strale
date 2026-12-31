@@ -92,6 +92,7 @@ import "./header-security-check.js";
 import "./html-to-pdf.js";
 import "./job-posting-analyze.js";
 import "./landing-page-roast.js";
+import "./broken-link-check.js";
 import "./link-extract.js";
 import "./og-image-check.js";
 import "./page-exists.js";
@@ -151,6 +152,7 @@ const TOOLS: Array<[string, (v: string) => Record<string, unknown>]> = [
   ["accessibility-audit", (v) => ({ url: v })],
   ["api-health-check", (v) => ({ url: v })],
   ["base64-encode-url", (v) => ({ url: v })],
+  ["broken-link-check", (v) => ({ url: v })],
   ["competitor-compare", (v) => ({ domain1: v, domain2: v })],
   ["cookie-scan", (v) => ({ url: v })],
   ["gdpr-website-check", (v) => ({ url: v })],

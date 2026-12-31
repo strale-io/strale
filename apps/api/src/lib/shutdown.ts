@@ -31,10 +31,10 @@ export function isShuttingDown(): boolean {
 // a fire-and-forget promise — by the time SIGTERM arrives, the HTTP
 // layer thinks the request already finished and lets the server close,
 // after which SIGKILL kills the executor mid-write at +25s. The DB row
-// stays in `executing` until the 30-min integrity-hash-retry janitor
-// flips it to `failed`. Customer's wallet was already debited; refund
-// only fires on completion of the catch block in executeInBackground,
-// which never runs because the process was killed.
+// stays in `executing` and the customer stays debited until
+// jobs/reservation-reconciler.ts marks it `failed` and refunds it, 15
+// minutes after the reservation: the catch block in executeInBackground,
+// which refunds at once, never runs because the process was killed.
 //
 // Fix: every fire-and-forget background task that mutates DB state
 // registers itself with the tracker. On shutdown, we await all tracked

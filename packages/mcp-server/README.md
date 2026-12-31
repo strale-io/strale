@@ -20,7 +20,7 @@ npm install -g strale-mcp
 
 **Meta-tools only**: Instead of registering the entire catalogue as individual tools (which exceeds limits in ChatGPT, Cursor, and Copilot), the server exposes a compact set of discovery and execution tools. Agents discover capabilities via `strale_search`, then execute via `strale_execute`.
 
-At startup, the server fetches the capability catalog, solutions, and trust data from the Strale API and caches them for search.
+At startup, the server fetches the capability catalog and solutions from the Strale API and caches them for search.
 
 ## Setup
 
@@ -124,7 +124,7 @@ off is not offered.
 |----------|----------|---------|-------------|
 | `STRALE_API_KEY` | Yes (for execution) | — | Your Strale API key |
 | `STRALE_BASE_URL` | No | `https://api.strale.io` | API base URL |
-| `STRALE_MAX_PRICE_CENTS` | No | `200` | Default max price per execution (€2.00) |
+| `STRALE_MAX_PRICE_CENTS` | No | `200` | Default max price per execution (€2.00). A free tool past your monthly free calls is charged under it only when you set another value than the default |
 
 ## Available Tools
 
@@ -148,8 +148,8 @@ Before your agent pays for any external API call, use `paid-api-preflight` to ve
 |------|:---:|-------------|
 | `strale_ping` | No | Checks the MCP server is running. Returns server status, tool count, and the capability and solution counts loaded at start. It makes no API call, so it does not show the API is reachable right now. |
 | `strale_getting_started` | No | Onboarding guide. Returns free capabilities available without an API key, usage steps, and signup link. |
-| `strale_search` | No | Search capabilities and bundles by keyword or category. Returns input fields where available, geography, the price per call in `price_cents` (free-tier capabilities shown as 0; `null` only when the price is unknown, which does not mean free) and an explicit `is_free_tier` flag for capabilities. |
-| `strale_execute` | No* | Execute any capability or solution by slug. Returns output data, cost, latency, and data provenance; a solution returns its per-step results. Takes an optional `idempotency_key`, only for a retry. *Free-tier capabilities work without an API key; solutions need an API key or an x402 payment. |
+| `strale_search` | No | Search capabilities and bundles by keyword or category. Returns input fields where available, geography, the price per call in `price_cents` (for a free-tier capability, the price once your account's monthly free calls are used up; `null` only when the price is unknown, which does not mean free) and an explicit `is_free_tier` flag for capabilities. |
+| `strale_execute` | No* | Execute any capability or solution by slug. Returns output data, cost, latency, and data provenance; a solution returns its per-step results. Takes an optional `idempotency_key` for retries (see [When no clear answer comes back](#when-no-clear-answer-comes-back)). *Free-tier capabilities work without an API key. With one, calls after your account's monthly free calls are charged only when the call sets `max_price_cents`, or you set `STRALE_MAX_PRICE_CENTS` to another value than the default. Older versions, 0.3.0 included, send a €2.00 maximum with each call that sets none, so there those calls are charged. A version has the change when its description of `max_price_cents` says that a free tool has no default. The monthly limit for accounts starts on 1 January 2027 (UTC). Solutions need an API key or an x402 payment. |
 | `strale_execute_batch` | Yes | Runs one paid capability over up to 100 inputs in one request, with one quote. Every input is validated first; completed items are charged, failed and unstarted items are not. Takes `max_total_price_cents`, an optional `idempotency_key` and `dry_run`. Not offered by the Claude connector. |
 | `strale_methodology` | No | Explains testing modes, source context and transaction retrieval. |
 | `strale_trust_profile` | No | Reads current public test results for a tool or bundle: badge, tested flag, recent pass rate and last-tested time where available. Use the catalogue for inputs, limitations and sources. |
@@ -158,11 +158,15 @@ Before your agent pays for any external API call, use `paid-api-preflight` to ve
 
 The local stdio server does not offer `strale_web3_assurance`; the hosted `/mcp` lists it only when it is enabled on the server.
 
-Search uses the same pricing fields for ordinary search, category filters and local fallback results. `price_formatted` is the display version of `price_cents`; the older `price` field remains as a compatibility alias. Use `is_free_tier` to identify tools that run without payment. Anonymous free-tier calls remain subject to the monthly per-IP allowance. Bundle prices are integer EUR cents, or `null` when unavailable.
+Search uses the same pricing fields for ordinary search, category filters and local fallback results. `price_formatted` is the display version of `price_cents`; the older `price` field remains as a compatibility alias. Use `is_free_tier` to identify tools with free calls. Anonymous free-tier calls remain subject to the monthly per-IP allowance. Bundle prices are integer EUR cents, or `null` when unavailable.
 
 ### When no clear answer comes back
 
-After a timeout, a lost connection or an answer that does not come from Strale, such as a gateway error, a paid call may still have run and been charged. `strale_execute` and `strale_execute_batch` then return an error with an `idempotency_key`. Call the same tool again with the same inputs and that key to collect the result without a second charge. A key works for 90 days, or until you delete the transaction or close the account. If the original call is still running, the answer is `request_in_progress`: wait two seconds and repeat. A slow tool is paid for up front and answers `executing` with the same kind of key: repeat the call with it after a few seconds to get the result.
+When the connection to Strale is lost, or the answer does not come from Strale, such as a gateway error, a paid call may still have run and been charged. `strale_execute` and `strale_execute_batch` then return an error with an `idempotency_key`. Call the same tool again with the same inputs and that key to collect the result without a second charge. A key works for 90 days, or until you delete the transaction or close the account. If the original call is still running, the answer is `request_in_progress`: wait two seconds and repeat. A slow tool is paid for up front and answers `executing` with the same kind of key: repeat the call with it after a few seconds to get the result.
+
+If your MCP client stops waiting first, it never sees that error or its key. Many clients give up after about 60 seconds, and a bundle or a batch can take longer. Strale's MCP server then remembers the call: when the client makes the same call again while the first one is running, or within 10 minutes after it ended, it gets the first call's answer and nothing is charged again. The call after that is a new one. The hosted server does this for calls with the same credentials at the same address. This has limits. A restart of the server clears it, which for the hosted server includes each release, and it keeps up to 500 unseen answers, fewer when they are large; the hosted server shares that room between all accounts. Once the first call has ended, it works only if the client said in time that it stopped waiting: the current TypeScript and Python MCP SDKs do, version 1 of the Python SDK does not, and a client that gives up just as the answer is sent can be too late.
+
+If your code makes the calls, send your own new, unique `idempotency_key` with each paid call and repeat the call with the same inputs and key. That is safe with every client and server. A new key always starts a new charged call. Use each key for one call only: with the same inputs it returns the earlier result, not a fresh check.
 
 ## Trust Data
 
@@ -176,14 +180,14 @@ Strale offers available solutions that chain multiple capabilities:
 - **KYB Complete** (available countries) — Full compliance: registry, PEP, adverse media, digital presence + risk narrative. From €2.50.
 - **Invoice Verify** (available countries) — Fraud detection: company verify, payment validation, sender analysis + risk narrative. From €2.50.
 
-The exact price differs by country; `strale_search` returns it in `price_cents`.
+The exact price differs by country; `strale_search` returns it in `price_cents`. The default limit is €2.00 per call, so set `max_price_cents` for a bundle that costs more.
 
 ```
-Agent: strale_search(query: "kyb essentials sweden")
-→ Returns: kyb-essentials-se | €1.50 | 4 checks
+Agent: strale_search(query: "kyb essentials united kingdom")
+→ Returns: kyb-essentials-uk | €1.50 | 4 checks
 
-Agent: strale_execute(slug: "kyb-essentials-se", inputs: { org_number: "5591674668" })
-→ Returns: { output: { solution_slug: "kyb-essentials-se", status: "completed", steps: { ... }, step_count: 4 },
+Agent: strale_execute(slug: "kyb-essentials-uk", inputs: { company_number: "00445790" })
+→ Returns: { output: { solution_slug: "kyb-essentials-uk", status: "completed", steps: { ... }, step_count: 4 },
              price_cents: 150, transaction_id: "..." }
 ```
 
@@ -194,9 +198,9 @@ After connecting, ask your agent:
 - "Use Strale to validate the email hello@example.com"
 - "Use Strale to check the DNS records for github.com"
 - "Search Strale for KYB solutions"
-- "Run a full compliance check on a Swedish company"
+- "Run a KYB check on a UK company"
 
-These use free capabilities — no API key needed (KYB/Invoice solutions require an API key).
+The first three need no API key. Running a KYB or Invoice bundle needs one.
 
 ## Usage Workflow
 
@@ -212,12 +216,12 @@ These use free capabilities — no API key needed (KYB/Invoice solutions require
 ### Example
 
 ```
-Agent: strale_search(query: "swedish company")
-→ Returns: swedish-company-data | price shown in results | Required: company_name (string)
+Agent: strale_search(query: "uk company")
+→ Returns: uk-company-data | price shown in results | Input: company_number or company_name (string)
 
-Agent: strale_execute(slug: "swedish-company-data", inputs: { company_name: "Spotify AB" })
-→ Returns: { output: { org_number: "5568401925", ... }, price_cents: <catalogue price>, latency_ms: 2340,
-             provenance: { source: "Bolagsverket Värdefulla datamängder API", fetched_at: "2026-08-30T12:00:00Z" } }
+Agent: strale_execute(slug: "uk-company-data", inputs: { company_number: "00445790" })
+→ Returns: { output: { company_name: "TESCO PLC", company_number: "00445790", status: "active", ... },
+             price_cents: <catalogue price>, latency_ms: ..., provenance: { source: "api.company-information.service.gov.uk", fetched_at: "..." } }
 ```
 
 ## Development
@@ -232,7 +236,7 @@ npm run dev --workspace=packages/mcp-server
 
 ## How it works
 
-1. Server starts and fetches capabilities, solutions, and trust data from the Strale API
+1. Server starts and fetches capabilities and solutions from the Strale API
 2. The meta-tools are registered: ping, getting_started, search, execute, execute_batch, methodology, trust_profile, balance, transaction
 3. Agents use `strale_search` to discover capabilities with input requirements and pricing
 4. `strale_execute` sends `POST /v1/do` with `capability_slug` and `inputs` for a capability, and `POST /v1/solutions/{slug}/execute` with `inputs` for a solution
@@ -263,6 +267,8 @@ These free-tier capabilities work without an API key or signup, within a monthly
 - `json-repair` — fix malformed JSON
 - `url-to-markdown` — convert any URL to markdown
 - `iban-validate` — validate international bank account numbers
+
+With an API key your account has its own monthly allowance; each call after it costs the tool's normal price.
 
 For all available capabilities, [sign up](https://strale.io/signup?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1) for paid access; trial eligibility is determined at signup.
 

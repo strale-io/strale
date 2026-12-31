@@ -33,8 +33,34 @@ const URL_PATTERN =
 const HOSTNAME_PATTERN =
   /\b[a-z0-9][-a-z0-9]*\.[a-z]{2,}(?:\.[a-z]{2,})?\b/gi;
 
-const STACK_TRACE_PATTERN =
-  /\s+at\s+[\w$.]+\s*\(.*?\)/g;
+/** The beginning of a stack frame: ` at name (`. */
+const STACK_FRAME_START = /(?<!\s)\s+at\s+[\w$.]+\s*\(/g;
+const LINE_END = /[\r\n\u2028\u2029]/g;
+
+/**
+ * Removes each stack frame, from the space before `at` to the first `)` on the
+ * line of its `(`. Reads the text once, whatever it holds.
+ */
+function withoutStackFrames(text: string): string {
+  let out = "";
+  let done = 0;
+  let close = -1;
+  let lineEnd = -1;
+  for (const frame of text.matchAll(STACK_FRAME_START)) {
+    if (frame.index < done) continue;
+    const inside = frame.index + frame[0].length;
+    if (close < inside) close = text.indexOf(")", inside);
+    if (close === -1) break;
+    if (lineEnd < inside) {
+      LINE_END.lastIndex = inside;
+      lineEnd = LINE_END.exec(text)?.index ?? text.length;
+    }
+    if (close > lineEnd) continue;
+    out += text.slice(done, frame.index);
+    done = close + 1;
+  }
+  return out + text.slice(done);
+}
 
 const PROVIDER_NAMES = [
   /\bBrowserless\b/gi,
@@ -102,6 +128,13 @@ const HOST_FIELD = /(?:^|_)(?:domain|host|hostname|url|uri|website|site|email)\d
 /** More host fields than any tool declares (nine fields in all is the most today). */
 const MAX_HOST_FIELDS = 16;
 
+/**
+ * The names reserved for documentation (RFC 2606). Nobody's service runs on
+ * one, and our own refusals use them as the example of what to send:
+ * `'domain' must be a hostname such as example.com.`
+ */
+const DOCUMENTATION_HOST = /(?:^|\.)example\.(?:com|org|net)$/;
+
 /** A call as the caller sent it, with the input schema of the tool they called. */
 export interface CallerCall {
   input: unknown;
@@ -118,15 +151,24 @@ function plainHost(text: string): string {
 /**
  * Every whole host name in a text, with its position. `db.example.com`,
  * `example.com.internal` and `user@example.com` are each one run, so none of
- * them yields `example.com`.
+ * them yields `example.com` as a host standing alone. The domain of an email
+ * address comes with `inAddress` set.
  */
-function* hostsIn(text: string): Generator<{ host: string; start: number; end: number }> {
+function* hostsIn(text: string): Generator<{ host: string; start: number; end: number; inAddress: boolean }> {
   for (const run of text.matchAll(HOST_RUN)) {
-    const host = plainHost(run[0]);
+    const at = run[0].lastIndexOf("@") + 1;
+    const host = plainHost(run[0].slice(at));
     if (host.length > 253 || !WHOLE_HOST.test(host) || NOT_A_PUBLIC_HOST.test(host)) continue;
     let end = run.index + run[0].length;
     while (text[end - 1] === ".") end--;
-    yield { host, start: run.index, end };
+    yield { host, start: run.index + at, end, inAddress: at > 0 };
+  }
+}
+
+/** The hosts in a text that stay readable: the caller's own, and the documentation names. */
+function* readableHosts(text: string, callerHosts: ReadonlySet<string>) {
+  for (const found of hostsIn(text)) {
+    if (DOCUMENTATION_HOST.test(found.host) || (!found.inAddress && callerHosts.has(found.host))) yield found;
   }
 }
 
@@ -150,7 +192,7 @@ function callerHostsIn(message: string, call: CallerCall | undefined): ReadonlyS
   const declared = (call?.inputSchema as { properties?: unknown } | null | undefined)?.properties;
   if (!input || typeof input !== "object" || !declared || typeof declared !== "object") return own;
   const candidates = new Set<string>();
-  for (const { host } of hostsIn(message)) candidates.add(host);
+  for (const { host, inAddress } of hostsIn(message)) if (!inAddress) candidates.add(host);
   if (candidates.size === 0) return own;
 
   for (const field of Object.keys(declared).filter((name) => HOST_FIELD.test(name)).slice(0, MAX_HOST_FIELDS)) {
@@ -277,12 +319,10 @@ function redact(input: string, callerHosts: ReadonlySet<string>): string {
     if (HOSTNAME_ALLOWLIST.some((p) => token === p || token.endsWith(`.${p}`))) return match;
     return "[service]";
   });
-  if (callerHosts.size === 0) return maskHostnames(msg);
 
-  // Mask the text between the caller's own hosts, and leave those as they are.
+  // Mask the text between the readable hosts, and leave those as they are.
   let out = "", from = 0;
-  for (const { host, start, end } of hostsIn(msg)) {
-    if (!callerHosts.has(host)) continue;
+  for (const { start, end } of readableHosts(msg, callerHosts)) {
     out += maskHostnames(msg.slice(from, start)) + msg.slice(start, end);
     from = end;
   }
@@ -311,11 +351,11 @@ function namePrefix(msg: string): string {
  * first ` — `" — by convention a capability name, but in fact whatever the
  * upstream error happened to start with. So
  *
- *     GET https://internal.example.com/x — getaddrinfo ENOTFOUND upstream
+ *     GET https://internal.vendor.test/x — getaddrinfo ENOTFOUND upstream
  *
  * came back as
  *
- *     GET https://internal.example.com/x — Service temporarily unreachable
+ *     GET https://internal.vendor.test/x — Service temporarily unreachable
  *
  * with the internal URL intact — the precise leak this function exists to
  * prevent, escaping through the branch that fires when an error is at its most
@@ -350,7 +390,7 @@ export function sanitizeFailureReason(raw: string | null, call?: CallerCall): st
 
   // Strip stack traces first: they can contain both hostnames and the network
   // tokens the branches test for, and none of it should influence either.
-  let msg = raw.replace(STACK_TRACE_PATTERN, "")
+  let msg = withoutStackFrames(raw)
     .replace(TARGET_NOT_ANSWERING, (_, code: string) => TARGET_NOT_ANSWERING_WORDS[code]!);
 
   if (NETWORK_ERROR_PATTERN.test(msg)) {
@@ -387,9 +427,9 @@ export function sanitizeFailureReason(raw: string | null, call?: CallerCall): st
     const hardCut = 497;
     const lastSpace = msg.lastIndexOf(" ", hardCut);
     let cut = lastSpace >= hardCut - 32 ? lastSpace : hardCut;
-    // A caller's own host can be longer than that window: drop it whole.
-    for (const { host, start, end } of callerHosts.size > 0 ? hostsIn(msg) : []) {
-      if (start < cut && cut < end && callerHosts.has(host)) cut = start;
+    // A readable host can be longer than that window: drop it whole.
+    for (const { start, end } of readableHosts(msg, callerHosts)) {
+      if (start < cut && cut < end) cut = start;
     }
     msg = sliceStorable(msg, cut).trimEnd() + "...";
   }

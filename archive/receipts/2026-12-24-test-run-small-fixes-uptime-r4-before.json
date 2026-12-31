@@ -1,0 +1,1756 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "6095897260bb236a40856f8f200a89a232d408bc"
+  },
+  "at": "2026-12-24T01:15:32.199Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-r4b.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 13,
+    "numPassedTestSuites": 11,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 139,
+    "numPassedTests": 138,
+    "numFailedTests": 1,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798074875231,
+    "success": false
+  },
+  "topic": "small-fixes-uptime-r4-before",
+  "raw": {
+    "numTotalTestSuites": 13,
+    "numPassedTestSuites": 11,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 139,
+    "numPassedTests": 138,
+    "numFailedTests": 1,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798074875231,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs throws, rather than returning is_healthy:false, for a private address",
+            "status": "passed",
+            "title": "throws, rather than returning is_healthy:false, for a private address",
+            "duration": 9.606934999999794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout -1 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout -1 up front as an input refusal",
+            "duration": 0.6590810000002421,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout 0 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout 0 up front as an input refusal",
+            "duration": 0.34366099999988364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout 5 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout 5 up front as an input refusal",
+            "duration": 0.25071299999990515,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout 31000 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout 31000 up front as an input refusal",
+            "duration": 0.22263699999984965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout NaN up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout NaN up front as an input refusal",
+            "duration": 0.23242200000004232,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout abc up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout abc up front as an input refusal",
+            "duration": 0.20324299999992945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs refuses https://user:s3cret@site.test/?token=abc before any request, without repeating it",
+            "status": "passed",
+            "title": "refuses https://user:s3cret@site.test/?token=abc before any request, without repeating it",
+            "duration": 0.9916910000001735,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs refuses http://site.test:22/?token=abc before any request, without repeating it",
+            "status": "passed",
+            "title": "refuses http://site.test:22/?token=abc before any request, without repeating it",
+            "duration": 0.6865830000001552,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check request"
+            ],
+            "fullName": "api-health-check request sends the caller's headers, and no Accept of its own",
+            "status": "passed",
+            "title": "sends the caller's headers, and no Accept of its own",
+            "duration": 32.77537900000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check request"
+            ],
+            "fullName": "api-health-check request labels a body as JSON unless the caller says otherwise",
+            "status": "failed",
+            "title": "labels a body as JSON unless the caller says otherwise",
+            "duration": 24.68821600000001,
+            "failureMessages": [
+              "AssertionError: CONTENT-TYPE: expected { …(2) } to match object { 'content-type': 'text/plain' }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts:62:110\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else explains a private address found at connection time",
+            "status": "passed",
+            "title": "explains a private address found at connection time",
+            "duration": 6.957343999999921,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else fails, unbilled, when robots.txt cannot be read because the site refuses connections",
+            "status": "passed",
+            "title": "fails, unbilled, when robots.txt cannot be read because the site refuses connections",
+            "duration": 305.4937810000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else reports a name that does not exist as unhealthy, although robots.txt cannot be read either",
+            "status": "passed",
+            "title": "reports a name that does not exist as unhealthy, although robots.txt cannot be read either",
+            "duration": 3.3231919999998354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else reports an endpoint that drops the connection as unhealthy when robots.txt can be read",
+            "status": "passed",
+            "title": "reports an endpoint that drops the connection as unhealthy when robots.txt can be read",
+            "duration": 13.954247000000123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else throws, unbilled, when a redirect leads to a private address",
+            "status": "passed",
+            "title": "throws, unbilled, when a redirect leads to a private address",
+            "duration": 16.07589599999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else throws, unbilled, when a redirect leads to a malformed address",
+            "status": "passed",
+            "title": "throws, unbilled, when a redirect leads to a malformed address",
+            "duration": 1.0508380000001125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else does not sell a temporary name lookup failure",
+            "status": "passed",
+            "title": "does not sell a temporary name lookup failure",
+            "duration": 0.9755110000000968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else reports a redirect loop as unhealthy, without repeating the address",
+            "status": "passed",
+            "title": "reports a redirect loop as unhealthy, without repeating the address",
+            "duration": 42.37082899999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else keeps the status code when the answer breaks off after it",
+            "status": "passed",
+            "title": "keeps the status code when the answer breaks off after it",
+            "duration": 2.432557000000088,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074877794,
+        "endTime": 1798074878257.4326,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "scan of every executor's answers"
+            ],
+            "fullName": "scan of every executor's answers finds a missing guaranteed field only where already listed",
+            "status": "passed",
+            "title": "finds a missing guaranteed field only where already listed",
+            "duration": 2.7283070000003136,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scan of every executor's answers"
+            ],
+            "fullName": "scan of every executor's answers cannot read exactly the answers listed, and no others",
+            "status": "passed",
+            "title": "cannot read exactly the answers listed, and no others",
+            "duration": 0.5500069999998232,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scan of every executor's answers"
+            ],
+            "fullName": "scan of every executor's answers sees an answer in every tool but the one that only throws",
+            "status": "passed",
+            "title": "sees an answer in every tool but the one that only throws",
+            "duration": 0.3375949999999648,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a missing key",
+            "status": "passed",
+            "title": "a missing key",
+            "duration": 0.91848200000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a null key",
+            "status": "passed",
+            "title": "a null key",
+            "duration": 0.36065599999983533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a key that is literally undefined",
+            "status": "passed",
+            "title": "a key that is literally undefined",
+            "duration": 0.2135179999995671,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a spread it can follow",
+            "status": "passed",
+            "title": "a spread it can follow",
+            "duration": 20.61367600000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a key present on one side of a conditional only",
+            "status": "passed",
+            "title": "a key present on one side of a conditional only",
+            "duration": 0.5449749999997948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a spread it cannot follow",
+            "status": "passed",
+            "title": "a spread it cannot follow",
+            "duration": 0.4612200000001394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself an object filled in later",
+            "status": "passed",
+            "title": "an object filled in later",
+            "duration": 0.3980469999996785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a variable given a smaller object later",
+            "status": "passed",
+            "title": "a variable given a smaller object later",
+            "duration": 0.3070660000003045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a variable reassigned by destructuring",
+            "status": "passed",
+            "title": "a variable reassigned by destructuring",
+            "duration": 0.34339300000010553,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a deleted key",
+            "status": "passed",
+            "title": "a deleted key",
+            "duration": 0.2832669999997961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a key deleted through a second name",
+            "status": "passed",
+            "title": "a key deleted through a second name",
+            "duration": 0.24412200000006123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself an object handed to a function that may change it",
+            "status": "passed",
+            "title": "an object handed to a function that may change it",
+            "duration": 0.17201399999976275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a key that is undefined on one side of a conditional",
+            "status": "passed",
+            "title": "a key that is undefined on one side of a conditional",
+            "duration": 0.12121399999978166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a key set to void 0",
+            "status": "passed",
+            "title": "a key set to void 0",
+            "duration": 0.2289310000005571,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a key read with ?. and no fallback",
+            "status": "passed",
+            "title": "a key read with ?. and no fallback",
+            "duration": 0.13220499999988533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a key read with ?. and a fallback",
+            "status": "passed",
+            "title": "a key read with ?. and a fallback",
+            "duration": 0.17936399999962305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a variable that may be undefined",
+            "status": "passed",
+            "title": "a variable that may be undefined",
+            "duration": 4.745073999999477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a spread that may set a key to undefined",
+            "status": "passed",
+            "title": "a spread that may set a key to undefined",
+            "duration": 0.29662199999984296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself a parameter with the name of an outer object",
+            "status": "passed",
+            "title": "a parameter with the name of an outer object",
+            "duration": 0.16281400000025315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself an inner variable with the name of an outer object",
+            "status": "passed",
+            "title": "an inner variable with the name of an outer object",
+            "duration": 0.17968300000029558,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself an answer without a literal provenance",
+            "status": "passed",
+            "title": "an answer without a literal provenance",
+            "duration": 0.1089270000002216,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself an executor whose answer comes from another file",
+            "status": "passed",
+            "title": "an executor whose answer comes from another file",
+            "duration": 0.15295700000024226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself an executor whose answer comes from this file",
+            "status": "passed",
+            "title": "an executor whose answer comes from this file",
+            "duration": 0.1540000000004511,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scan itself"
+            ],
+            "fullName": "the scan itself names the line of each faulty answer",
+            "status": "passed",
+            "title": "names the line of each faulty answer",
+            "duration": 0.21503000000029715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out api-health-check: endpoint unreachable",
+            "status": "passed",
+            "title": "api-health-check: endpoint unreachable",
+            "duration": 126.39727100000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out exchange-rate: same currency twice",
+            "status": "passed",
+            "title": "exchange-rate: same currency twice",
+            "duration": 5.951817000000119,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out cron-explain: too few fields",
+            "status": "passed",
+            "title": "cron-explain: too few fields",
+            "duration": 6.427249999999731,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out timezone-lookup: unknown place",
+            "status": "passed",
+            "title": "timezone-lookup: unknown place",
+            "duration": 76.79635900000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out bank-bic-lookup: malformed BIC",
+            "status": "passed",
+            "title": "bank-bic-lookup: malformed BIC",
+            "duration": 21.22250299999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out bank-bic-lookup: unknown country in BIC",
+            "status": "passed",
+            "title": "bank-bic-lookup: unknown country in BIC",
+            "duration": 10.24283800000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out iban-to-bank: unknown country",
+            "status": "passed",
+            "title": "iban-to-bank: unknown country",
+            "duration": 2.082760000000235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out iban-to-bank: wrong length",
+            "status": "passed",
+            "title": "iban-to-bank: wrong length",
+            "duration": 12.014973000000282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out barcode-lookup: in neither database",
+            "status": "passed",
+            "title": "barcode-lookup: in neither database",
+            "duration": 11.010858999999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out barcode-lookup: found without nutrition data",
+            "status": "passed",
+            "title": "barcode-lookup: found without nutrition data",
+            "duration": 14.624510999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "second answers that used to leave fields out"
+            ],
+            "fullName": "second answers that used to leave fields out sitemap-parse: an index of sitemaps",
+            "status": "passed",
+            "title": "sitemap-parse: an index of sitemaps",
+            "duration": 8.596521000000394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074882281,
+        "endTime": 1798074882612.5964,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch stops a * disallow before requesting the page",
+            "status": "passed",
+            "title": "stops a * disallow before requesting the page",
+            "duration": 36.93775299999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch stops a StraleBot disallow before requesting the page",
+            "status": "passed",
+            "title": "stops a StraleBot disallow before requesting the page",
+            "duration": 9.84223800000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch allows a longer Allow rule and sends the honest agent on both requests",
+            "status": "passed",
+            "title": "allows a longer Allow rule and sends the honest agent on both requests",
+            "duration": 2.1783540000001267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch matches wildcard rules",
+            "status": "passed",
+            "title": "matches wildcard rules",
+            "duration": 13.500847000000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch caches for an hour per origin and checks each page path",
+            "status": "passed",
+            "title": "caches for an hour per origin and checks each page path",
+            "duration": 18.83177999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch robots HTTP 400 allows the page",
+            "status": "passed",
+            "title": "robots HTTP 400 allows the page",
+            "duration": 0.9426249999999072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch robots HTTP 401 allows the page",
+            "status": "passed",
+            "title": "robots HTTP 401 allows the page",
+            "duration": 7.420910000000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch robots HTTP 403 allows the page",
+            "status": "passed",
+            "title": "robots HTTP 403 allows the page",
+            "duration": 0.7001739999998335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch robots HTTP 404 allows the page",
+            "status": "passed",
+            "title": "robots HTTP 404 allows the page",
+            "duration": 0.8206800000000385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch robots HTTP 429 allows the page",
+            "status": "passed",
+            "title": "robots HTTP 429 allows the page",
+            "duration": 0.6065849999999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch robots 5xx stops before the page",
+            "status": "passed",
+            "title": "robots 5xx stops before the page",
+            "duration": 306.23717899999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch robots timeout is bounded and conservative",
+            "status": "passed",
+            "title": "robots timeout is bounded and conservative",
+            "duration": 306.4631539999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch vendor_api skips robots even within a page executor",
+            "status": "passed",
+            "title": "vendor_api skips robots even within a page executor",
+            "duration": 5.679554000000053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch direct_api skips robots even within a page executor",
+            "status": "passed",
+            "title": "direct_api skips robots even within a page executor",
+            "duration": 0.3741210000000592,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch checks a redirected path before requesting it",
+            "status": "passed",
+            "title": "checks a redirected path before requesting it",
+            "duration": 1.329731000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 0.1.2.3 before fetch",
+            "status": "passed",
+            "title": "refuses 0.1.2.3 before fetch",
+            "duration": 0.9247109999998884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 100.64.0.1 before fetch",
+            "status": "passed",
+            "title": "refuses 100.64.0.1 before fetch",
+            "duration": 0.5143740000000889,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 198.18.0.1 before fetch",
+            "status": "passed",
+            "title": "refuses 198.18.0.1 before fetch",
+            "duration": 6.724570000000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 198.19.255.254 before fetch",
+            "status": "passed",
+            "title": "refuses 198.19.255.254 before fetch",
+            "duration": 0.41860700000006545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 224.0.0.1 before fetch",
+            "status": "passed",
+            "title": "refuses 224.0.0.1 before fetch",
+            "duration": 0.28655400000002373,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 239.255.255.255 before fetch",
+            "status": "passed",
+            "title": "refuses 239.255.255.255 before fetch",
+            "duration": 0.24726799999984905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 240.0.0.1 before fetch",
+            "status": "passed",
+            "title": "refuses 240.0.0.1 before fetch",
+            "duration": 0.2816849999999249,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 255.255.255.255 before fetch",
+            "status": "passed",
+            "title": "refuses 255.255.255.255 before fetch",
+            "duration": 0.3433810000001358,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 192.0.2.1 before fetch",
+            "status": "passed",
+            "title": "refuses 192.0.2.1 before fetch",
+            "duration": 0.35510999999996784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 198.51.100.1 before fetch",
+            "status": "passed",
+            "title": "refuses 198.51.100.1 before fetch",
+            "duration": 0.34867099999996753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 203.0.113.1 before fetch",
+            "status": "passed",
+            "title": "refuses 203.0.113.1 before fetch",
+            "duration": 0.2497160000000349,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses ::ffff:10.0.0.1 before fetch",
+            "status": "passed",
+            "title": "refuses ::ffff:10.0.0.1 before fetch",
+            "duration": 13.438052999999854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses ::ffff:c612:1 before fetch",
+            "status": "passed",
+            "title": "refuses ::ffff:c612:1 before fetch",
+            "duration": 0.45925099999999475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 0:0:0:0:0:ffff:c612:1 before fetch",
+            "status": "passed",
+            "title": "refuses 0:0:0:0:0:ffff:c612:1 before fetch",
+            "duration": 0.2885529999998653,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 64:ff9b::808:808 before fetch",
+            "status": "passed",
+            "title": "refuses 64:ff9b::808:808 before fetch",
+            "duration": 0.2589860000000499,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 2002:0808:0808::1 before fetch",
+            "status": "passed",
+            "title": "refuses 2002:0808:0808::1 before fetch",
+            "duration": 6.042780999999877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 2001:db8::1 before fetch",
+            "status": "passed",
+            "title": "refuses 2001:db8::1 before fetch",
+            "duration": 0.38843599999995604,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses ff02::1 before fetch",
+            "status": "passed",
+            "title": "refuses ff02::1 before fetch",
+            "duration": 0.3036540000000514,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 0.1.2.3",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 0.1.2.3",
+            "duration": 16.76689199999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 100.64.0.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 100.64.0.1",
+            "duration": 0.5194470000001274,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 198.18.0.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 198.18.0.1",
+            "duration": 0.31222699999989345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 198.19.255.254",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 198.19.255.254",
+            "duration": 0.37741300000016054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 224.0.0.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 224.0.0.1",
+            "duration": 0.32198700000003555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 239.255.255.255",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 239.255.255.255",
+            "duration": 0.24745499999994536,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 240.0.0.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 240.0.0.1",
+            "duration": 0.1879830000000311,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 255.255.255.255",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 255.255.255.255",
+            "duration": 0.25361900000007154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 192.0.2.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 192.0.2.1",
+            "duration": 1.992428000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 198.51.100.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 198.51.100.1",
+            "duration": 0.324387999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 203.0.113.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 203.0.113.1",
+            "duration": 0.20050399999990987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses ::ffff:10.0.0.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses ::ffff:10.0.0.1",
+            "duration": 0.23128599999995458,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses ::ffff:c612:1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses ::ffff:c612:1",
+            "duration": 0.26570300000003044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 0:0:0:0:0:ffff:c612:1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 0:0:0:0:0:ffff:c612:1",
+            "duration": 0.16877699999986362,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 64:ff9b::808:808",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 64:ff9b::808:808",
+            "duration": 0.14688999999998487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 2002:0808:0808::1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 2002:0808:0808::1",
+            "duration": 0.17501399999991918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 2001:db8::1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 2001:db8::1",
+            "duration": 0.13520999999991545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses ff02::1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses ff02::1",
+            "duration": 0.13853500000004715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "H6 a robots transport failure advises bounded retry on object and string error paths",
+            "status": "passed",
+            "title": "H6 a robots transport failure advises bounded retry on object and string error paths",
+            "duration": 314.34137299999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "H6 the robots deadline includes stalled DNS and never fetches after late resolution",
+            "status": "passed",
+            "title": "H6 the robots deadline includes stalled DNS and never fetches after late resolution",
+            "duration": 357.94175399999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a header the customer sends replaces ours, whatever its spelling, instead of being added to it",
+            "status": "passed",
+            "title": "a header the customer sends replaces ours, whatever its spelling, instead of being added to it",
+            "duration": 1.0162390000000414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074876650,
+        "endTime": 1798074878096.0164,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/safe-fetch-hardening.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse finds exactly the tools that file a site's status as the target's",
+            "status": "passed",
+            "title": "finds exactly the tools that file a site's status as the target's",
+            "duration": 1.9500230000003285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse keeps an exemption only while its message is still built and still excused",
+            "status": "passed",
+            "title": "keeps an exemption only while its message is still built and still excused",
+            "duration": 0.19534999999996217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse reads a status message the way the classifiers do",
+            "status": "passed",
+            "title": "reads a status message the way the classifiers do",
+            "duration": 0.27131199999985256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse reads an Accept value the way a server does",
+            "status": "passed",
+            "title": "reads an Accept value the way a server does",
+            "duration": 0.5568169999996826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse api-health-check.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "api-health-check.ts: every safeFetch accepts */*",
+            "duration": 2.4107500000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse base64-encode-url.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "base64-encode-url.ts: every safeFetch accepts */*",
+            "duration": 0.35099199999967823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse cookie-scan.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "cookie-scan.ts: every safeFetch accepts */*",
+            "duration": 0.30080200000065815,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse domain-contact-extract.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "domain-contact-extract.ts: every safeFetch accepts */*",
+            "duration": 0.38615699999991193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse domain-reputation.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "domain-reputation.ts: every safeFetch accepts */*",
+            "duration": 0.4604880000006233,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse gdpr-website-check.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "gdpr-website-check.ts: every safeFetch accepts */*",
+            "duration": 0.21683000000030006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse header-security-check.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "header-security-check.ts: every safeFetch accepts */*",
+            "duration": 0.18307300000014948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse invoice-extract.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "invoice-extract.ts: every safeFetch accepts */*",
+            "duration": 0.23634600000059436,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse lib/bounded-dns.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "lib/bounded-dns.ts: every safeFetch accepts */*",
+            "duration": 0.048052000000097905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse lib/web-provider.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "lib/web-provider.ts: every safeFetch accepts */*",
+            "duration": 0.5020480000002863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse link-extract.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "link-extract.ts: every safeFetch accepts */*",
+            "duration": 0.15666299999975308,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse meta-extract.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "meta-extract.ts: every safeFetch accepts */*",
+            "duration": 0.18882099999973434,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse og-image-check.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "og-image-check.ts: every safeFetch accepts */*",
+            "duration": 0.3184209999999439,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse page-exists.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "page-exists.ts: every safeFetch accepts */*",
+            "duration": 13.063642000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse port-check.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "port-check.ts: every safeFetch accepts */*",
+            "duration": 0.08411400000022695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse robots-txt-parse.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "robots-txt-parse.ts: every safeFetch accepts */*",
+            "duration": 0.17746899999929155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse screenshot-url.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "screenshot-url.ts: every safeFetch accepts */*",
+            "duration": 0.03895600000032573,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse social-post-generate.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "social-post-generate.ts: every safeFetch accepts */*",
+            "duration": 0.1516780000001745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse tech-stack-detect.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "tech-stack-detect.ts: every safeFetch accepts */*",
+            "duration": 0.20240000000012515,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse uptime-check.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "uptime-check.ts: every safeFetch accepts */*",
+            "duration": 0.12453499999992346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse url-to-markdown.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "url-to-markdown.ts: every safeFetch accepts */*",
+            "duration": 0.18604899999991176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse url-to-text.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "url-to-text.ts: every safeFetch accepts */*",
+            "duration": 0.15293500000007043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse website-carbon-estimate.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "website-carbon-estimate.ts: every safeFetch accepts */*",
+            "duration": 0.145991999999751,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074883903,
+        "endTime": 1798074883926.2024,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/target-status-accept.test.ts"
+      }
+    ]
+  }
+}

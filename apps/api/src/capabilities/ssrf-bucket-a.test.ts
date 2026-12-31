@@ -42,6 +42,7 @@ const BUCKET_A = [
   "url-health-check",
   "meta-extract",
   "link-extract",
+  "broken-link-check",
   "og-image-check",
   "tech-stack-detect",
   "website-carbon-estimate",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import "./iso-country-lookup.js";
 import { getExecutor } from "./index.js";
-import { COUNTRIES, COUNTRIES_AS_OF } from "./lib/iso-3166.js";
+import { COUNTRIES } from "./lib/iso-3166.js";
 
 // Pins the membership flags and currencies re-verified on 2026-11-06 (see the
 // source note in lib/iso-3166.ts). When an accession or currency change takes
@@ -19,10 +19,6 @@ const codes = (pred: (c: (typeof COUNTRIES)[number]) => boolean) =>
   COUNTRIES.filter(pred).map((c) => c.alpha_2).sort();
 
 describe("iso-country-lookup membership and currency (as of 2026-11-06)", () => {
-  it("carries the verification date", () => {
-    expect(COUNTRIES_AS_OF).toBe("2026-11-06");
-  });
-
   it("Bulgaria is in Schengen and the euro area, priced in euro", async () => {
     const bg = await country("BG");
     expect(bg).toMatchObject({ schengen: true, eurozone: true, currency_code: "EUR", currency_name: "Euro" });

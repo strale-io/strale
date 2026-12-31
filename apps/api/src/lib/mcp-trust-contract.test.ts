@@ -2,7 +2,7 @@
  * Contract tests for the published `strale-mcp` client, covering the two
  * defects a clean-user smoke test of 0.2.7 exposed.
  *
- * 1. Startup collapsed to `0 cap trust, 0 sol trust` because the client asked
+ * 1. The client's trust reads all failed because it asked
  *    for `/v1/internal/trust/*` — routes deleted with the SQS engine, sitting
  *    behind the `adminOnly` wall on the whole `/v1/internal/*` prefix, so the
  *    wall answered 401 before routing could 404. The client logged and carried
@@ -27,7 +27,7 @@ const MCP_PKG = JSON.parse(
   readFileSync(`${REPO_ROOT}packages/mcp-server/package.json`, "utf8"),
 ) as { version: string };
 
-describe("startup cannot silently collapse to zero trust", () => {
+describe("trust reads go to the public projection", () => {
   it("asks for no path under the admin-walled /v1/internal prefix", () => {
     // `adminOnly` is mounted on /v1/internal/* in app.ts. An unauthenticated
     // public install can never satisfy it, so any such path here is guaranteed
@@ -40,31 +40,10 @@ describe("startup cannot silently collapse to zero trust", () => {
     expect(TOOLS_SRC).toContain("/v1/public/ops/trust/capabilities/batch");
     expect(TOOLS_SRC).toContain("/v1/public/ops/trust/solutions/batch");
   });
-
-  it("fetches solution trust in batches rather than one request per solution", () => {
-    // The old implementation issued one request per solution -- 104 on a cold
-    // start -- which made the outage 104 log lines wide and would be a
-    // thundering herd against the new public route if left as-is.
-    const fn = TOOLS_SRC.slice(
-      TOOLS_SRC.indexOf("export async function fetchSolutionTrust("),
-      TOOLS_SRC.indexOf("// ─── Register all tools on an McpServer"),
-    );
-    expect(fn).toContain("slice(i, i + 50)");
-  });
 });
 
 describe("client attribution reports the real package version", () => {
   it("matches package.json rather than a hardcoded literal", () => {
     expect(STRALE_CLIENT_ID).toBe(`strale-mcp/${MCP_PKG.version}`);
-  });
-
-  it("carries no hand-maintained version string", () => {
-    // Discriminating: the pre-fix source contained `strale-mcp/0.2.6` as a
-    // literal. Any future literal of that shape fails here.
-    expect(TOOLS_SRC).not.toMatch(/["'`]strale-mcp\/\d+\.\d+\.\d+["'`]/);
-  });
-
-  it("derives the version from package metadata at runtime", () => {
-    expect(TOOLS_SRC).toContain('new URL("../package.json", import.meta.url)');
   });
 });

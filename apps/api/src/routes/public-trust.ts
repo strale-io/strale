@@ -74,11 +74,29 @@ const untested = (): PublicTrustEntry => ({
 });
 
 /**
+ * Each given suite's newest result, one index probe per suite: sorting every
+ * stored result of the suites to find those rows made callers wait.
+ */
+export function latestSuiteResultsQuery(suiteIds: string[]) {
+  return sql`
+    SELECT ts.id AS test_suite_id, latest.passed, latest.executed_at
+    FROM test_suites ts
+    CROSS JOIN LATERAL (
+      SELECT passed, executed_at
+      FROM test_results
+      WHERE test_suite_id = ts.id
+      ORDER BY executed_at DESC
+      LIMIT 1
+    ) latest
+    WHERE ts.id IN (${sql.join(suiteIds.map((id) => sql`${id}`), sql`, `)})
+  `;
+}
+
+/**
  * Latest result per active suite, aggregated per capability slug.
  *
- * Mirrors the DISTINCT ON query the per-slug public tests handler already uses
- * (internal-tests.ts) rather than inventing a second definition of "the latest
- * test result" that could drift from it.
+ * "Latest" means what it means to the per-slug public tests handler
+ * (internal-tests.ts): the suite's result with the newest executed_at.
  */
 async function capabilityTrust(slugs: string[]): Promise<Map<string, PublicTrustEntry>> {
   const out = new Map<string, PublicTrustEntry>();
@@ -98,12 +116,7 @@ async function capabilityTrust(slugs: string[]): Promise<Map<string, PublicTrust
     test_suite_id: string;
     passed: boolean;
     executed_at: string | Date;
-  }>(sql`
-    SELECT DISTINCT ON (test_suite_id) test_suite_id, passed, executed_at
-    FROM test_results
-    WHERE test_suite_id IN (${sql.join(suiteIds.map((id) => sql`${id}`), sql`, `)})
-    ORDER BY test_suite_id, executed_at DESC
-  `);
+  }>(latestSuiteResultsQuery(suiteIds));
   const list = (Array.isArray(rows) ? rows : (rows as any)?.rows ?? []) as Array<{
     test_suite_id: string;
     passed: boolean;

@@ -7,7 +7,7 @@
  * refused. These tests drive the real routes against a real Postgres.
  */
 
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -32,6 +32,12 @@ if (process.env.DATABASE_URL_TEST) {
 }
 
 const DATABASE_URL_TEST = useTestDatabase();
+// The monthly limit has started, whatever day this test runs.
+vi.mock("../lib/free-calls-start.js", async (original) => ({
+  ...(await original<typeof import("../lib/free-calls-start.js")>()),
+  limitStartsAt: () => "2026-01-01T00:00:00.000Z",
+}));
+
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
 
 const BALANCE = 1_000;
@@ -127,6 +133,7 @@ describeMaybe("balance and dry_run show spendable money", () => {
       available_cents: BALANCE - HELD,
       held_cents: HELD,
       currency: "EUR",
+      free_calls: expect.objectContaining({ used: 0 }),
     });
     expect(res.headers.get("X-Credits-Remaining")).toBe(String(BALANCE - HELD));
   });

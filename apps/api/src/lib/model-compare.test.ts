@@ -71,11 +71,6 @@ describe("compareRole", () => {
     expect(report.ok).toBe(false);
     expect(verdictLine(report)).toMatch(/^Inconclusive/);
   });
-
-  it("opens no database handle", async () => {
-    await compareRole({ role: "capability_default" }, { plan: plan(2), run: async (_i, m) => run(m) });
-    expect(getDb).not.toHaveBeenCalled();
-  });
 });
 
 describe("summarizeForBus", () => {

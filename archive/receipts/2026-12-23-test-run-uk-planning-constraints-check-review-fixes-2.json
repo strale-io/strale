@@ -1,0 +1,509 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "989dd6568ad5b6d6ac1626578cab2dc0cc26c9b6"
+  },
+  "at": "2026-12-23T14:43:00.631Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/new-tools-uk-1/v2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 37,
+    "numPassedTests": 37,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798036806467,
+    "success": true
+  },
+  "topic": "uk-planning-constraints-check-review-fixes-2",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 37,
+    "numPassedTests": 37,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798036806467,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [success] returns the constraints at 10 Downing Street, each with its dataset and entry date",
+            "status": "passed",
+            "title": "[success] returns the constraints at 10 Downing Street, each with its dataset and entry date",
+            "duration": 93.54386899999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [success] carries the licences' credit lines and no link to planning.data.gov.uk",
+            "status": "passed",
+            "title": "[success] carries the licences' credit lines and no link to planning.data.gov.uk",
+            "duration": 19.512257999999747,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [not-found] says what was checked and that nothing recorded is not proof of no constraint",
+            "status": "passed",
+            "title": "[not-found] says what was checked and that nothing recorded is not proof of no constraint",
+            "duration": 15.860443000000487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [not-found] counts Newham's own records in force, not a neighbour's that touch its boundary",
+            "status": "passed",
+            "title": "[not-found] counts Newham's own records in force, not a neighbour's that touch its boundary",
+            "duration": 15.13065000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [not-found] counts Blaby's own records in force, not a neighbour's that touch its boundary",
+            "status": "passed",
+            "title": "[not-found] counts Blaby's own records in force, not a neighbour's that touch its boundary",
+            "duration": 1.5231880000001183,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [success] finds a listed building whose position is written with an exponent",
+            "status": "passed",
+            "title": "[success] finds a listed building whose position is written with an exponent",
+            "duration": 28.69312499999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [upstream-failure] marks the count as a minimum when a position cannot be read (\"\")",
+            "status": "passed",
+            "title": "[upstream-failure] marks the count as a minimum when a position cannot be read (\"\")",
+            "duration": 2.6494480000001204,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [upstream-failure] marks the count as a minimum when a position cannot be read (\"POINT EMPTY\")",
+            "status": "passed",
+            "title": "[upstream-failure] marks the count as a minimum when a position cannot be read (\"POINT EMPTY\")",
+            "duration": 25.159754000000248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [upstream-failure] marks the count as a minimum when a position cannot be read (\"POINT (x 50.873085)\")",
+            "status": "passed",
+            "title": "[upstream-failure] marks the count as a minimum when a position cannot be read (\"POINT (x 50.873085)\")",
+            "duration": 2.4899879999993573,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check sends coordinates in plain decimals",
+            "status": "passed",
+            "title": "sends coordinates in plain decimals",
+            "duration": 5.800905999999486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [upstream-failure] fails unbilled when an English postcode's reply holds no boundary at all",
+            "status": "passed",
+            "title": "[upstream-failure] fails unbilled when an English postcode's reply holds no boundary at all",
+            "duration": 2.508777000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check says a council's count is a minimum when the source stopped counting",
+            "status": "passed",
+            "title": "says a council's count is a minimum when the source stopped counting",
+            "duration": 17.25500600000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [upstream-failure] reports council coverage as unknown when the list of councils cannot be read",
+            "status": "passed",
+            "title": "[upstream-failure] reports council coverage as unknown when the list of councils cannot be read",
+            "duration": 2.262698999999884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check says so when more areas cover the point than were read",
+            "status": "passed",
+            "title": "says so when more areas cover the point than were read",
+            "duration": 2.8048629999993864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [upstream-failure] names flood_warnings as incomplete when one covers the point and another could not be read",
+            "status": "passed",
+            "title": "[upstream-failure] names flood_warnings as incomplete when one covers the point and another could not be read",
+            "duration": 7.425381000000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [upstream-failure] fails unbilled when the planning source or the postcode directory does not answer",
+            "status": "passed",
+            "title": "[upstream-failure] fails unbilled when the planning source or the postcode directory does not answer",
+            "duration": 9.553295000000617,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [upstream-failure] reports the flood part as unavailable, not as none, when the Agency is down",
+            "status": "passed",
+            "title": "[upstream-failure] reports the flood part as unavailable, not as none, when the Agency is down",
+            "duration": 4.591196000000309,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [upstream-failure] reports listed buildings, trees and council coverage as unread, not as zero",
+            "status": "passed",
+            "title": "[upstream-failure] reports listed buildings, trees and council coverage as unread, not as zero",
+            "duration": 19.11815099999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [not-in-england] refuses Wales, Northern Ireland and the islands, unbilled",
+            "status": "passed",
+            "title": "[not-in-england] refuses Wales, Northern Ireland and the islands, unbilled",
+            "duration": 1.061362999999801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [not-in-england] refuses coordinates outside England's boundary, unbilled",
+            "status": "passed",
+            "title": "[not-in-england] refuses coordinates outside England's boundary, unbilled",
+            "duration": 3.119155999999748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [bad-input] refuses input it cannot use before any request",
+            "status": "passed",
+            "title": "[bad-input] refuses input it cannot use before any request",
+            "duration": 9.224025000000438,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check holds radius_m to 250 metres and reports the radius used",
+            "status": "passed",
+            "title": "holds radius_m to 250 metres and reports the radius used",
+            "duration": 1.9826020000000426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check [bad-input] refuses a well-formed postcode the directory does not hold",
+            "status": "passed",
+            "title": "[bad-input] refuses a well-formed postcode the directory does not hold",
+            "duration": 0.47920199999953184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check drops ended records, strips markup from names and flags a cut-off count",
+            "status": "passed",
+            "title": "drops ended records, strips markup from names and flags a cut-off count",
+            "duration": 14.092931999999564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-planning-constraints-check"
+            ],
+            "fullName": "uk-planning-constraints-check asks ONS with the postcode area's box, which keeps the lookup fast",
+            "status": "passed",
+            "title": "asks ONS with the postcode area's box, which keeps the lookup fast",
+            "duration": 5.271262000000206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "flood warnings at a point"
+            ],
+            "fullName": "flood warnings at a point [success] reports the alert whose boundary covers the point",
+            "status": "passed",
+            "title": "[success] reports the alert whose boundary covers the point",
+            "duration": 1.3152069999996456,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "flood warnings at a point"
+            ],
+            "fullName": "flood warnings at a point leaves out a warning no longer in force, and says none only when every outline was read",
+            "status": "passed",
+            "title": "leaves out a warning no longer in force, and says none only when every outline was read",
+            "duration": 4.955662000000302,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "flood warnings at a point"
+            ],
+            "fullName": "flood warnings at a point [upstream-failure] is incomplete, not none, when an outline or an area's place is missing",
+            "status": "passed",
+            "title": "[upstream-failure] is incomplete, not none, when an outline or an area's place is missing",
+            "duration": 0.8043590000006589,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "flood warnings at a point"
+            ],
+            "fullName": "flood warnings at a point [upstream-failure] counts warnings past the outline limit as not known, never as not covering",
+            "status": "passed",
+            "title": "[upstream-failure] counts warnings past the outline limit as not known, never as not covering",
+            "duration": 85.14204500000051,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "flood warnings at a point"
+            ],
+            "fullName": "flood warnings at a point [success] finds a covering warning whose area is centred far away",
+            "status": "passed",
+            "title": "[success] finds a covering warning whose area is centred far away",
+            "duration": 4.988132000000405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "flood warnings at a point"
+            ],
+            "fullName": "flood warnings at a point does not claim to have checked warnings centred past the search radius",
+            "status": "passed",
+            "title": "does not claim to have checked warnings centred past the search radius",
+            "duration": 0.6530780000002778,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "flood warnings at a point"
+            ],
+            "fullName": "flood warnings at a point places an area newer than the held index by asking for that area alone",
+            "status": "passed",
+            "title": "places an area newer than the held index by asking for that area alone",
+            "duration": 1.9739879999997356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "flood warnings at a point"
+            ],
+            "fullName": "flood warnings at a point [upstream-failure] is incomplete, not none, when the Agency's list reached its limit",
+            "status": "passed",
+            "title": "[upstream-failure] is incomplete, not none, when the Agency's list reached its limit",
+            "duration": 1.0203190000001996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "flood warnings at a point"
+            ],
+            "fullName": "flood warnings at a point [upstream-failure] reads exponents in outlines, and is incomplete when part of one cannot be read",
+            "status": "passed",
+            "title": "[upstream-failure] reads exponents in outlines, and is incomplete when part of one cannot be read",
+            "duration": 6.404298000000381,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "flood warnings at a point"
+            ],
+            "fullName": "flood warnings at a point treats a hole in an outline as outside",
+            "status": "passed",
+            "title": "treats a hole in an outline as outside",
+            "duration": 0.3086119999998118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest (offline onboarding gates; the database-backed ones run at onboarding)"
+            ],
+            "fullName": "manifest (offline onboarding gates; the database-backed ones run at onboarding) passes the authoring and structural gates",
+            "status": "passed",
+            "title": "passes the authoring and structural gates",
+            "duration": 6.808436000000256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest (offline onboarding gates; the database-backed ones run at onboarding)"
+            ],
+            "fullName": "manifest (offline onboarding gates; the database-backed ones run at onboarding) describes the real output, whole and degraded, and names a reliability for every field",
+            "status": "passed",
+            "title": "describes the real output, whole and degraded, and names a reliability for every field",
+            "duration": 191.2919780000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798036810801,
+        "endTime": 1798036811418.292,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-acaf0c1692b91f3c1/apps/api/src/capabilities/uk-planning-constraints-check.test.ts"
+      }
+    ]
+  }
+}

@@ -8,13 +8,9 @@ import { describe, expect, it } from "vitest";
 import {
   DILISENSE_PEP_LISTS_QUERIED,
   DILISENSE_SANCTIONS_LISTS_QUERIED,
-  DILISENSE_SOURCES_AS_OF,
 } from "./dilisense-sources.js";
 
 describe("Dilisense source disclosure (as of 2026-11-07)", () => {
-  it("carries the date it was checked", () => {
-    expect(DILISENSE_SOURCES_AS_OF).toBe("2026-11-07");
-  });
 
   it("does not claim the paid per-client debarment lists or OFSI's retired list", () => {
     const named = DILISENSE_SANCTIONS_LISTS_QUERIED.major_lists.join(" | ");

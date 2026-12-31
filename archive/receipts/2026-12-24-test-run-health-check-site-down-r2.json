@@ -1,0 +1,4534 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "667e51aa380868d86c52c2f957334a78fd9abed5"
+  },
+  "at": "2026-12-24T06:13:51.887Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-r2a.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 31,
+    "numPassedTestSuites": 31,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 397,
+    "numPassedTests": 397,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798092813797,
+    "success": true
+  },
+  "topic": "health-check-site-down-r2",
+  "raw": {
+    "numTotalTestSuites": 31,
+    "numPassedTestSuites": 31,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 397,
+    "numPassedTests": 397,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798092813797,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs throws, rather than returning is_healthy:false, for a private address",
+            "status": "passed",
+            "title": "throws, rather than returning is_healthy:false, for a private address",
+            "duration": 27.591129999999794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout -1 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout -1 up front as an input refusal",
+            "duration": 1.9367510000001857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout 0 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout 0 up front as an input refusal",
+            "duration": 0.3854890000002342,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout 5 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout 5 up front as an input refusal",
+            "duration": 0.26553199999989374,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout 31000 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout 31000 up front as an input refusal",
+            "duration": 4.779880999999932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout NaN up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout NaN up front as an input refusal",
+            "duration": 0.3016149999998561,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout abc up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout abc up front as an input refusal",
+            "duration": 0.21174499999960972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs refuses https://user:s3cret@site.test/?token=abc before any request, without repeating it",
+            "status": "passed",
+            "title": "refuses https://user:s3cret@site.test/?token=abc before any request, without repeating it",
+            "duration": 1.0902209999999286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs refuses http://site.test:22/?token=abc before any request, without repeating it",
+            "status": "passed",
+            "title": "refuses http://site.test:22/?token=abc before any request, without repeating it",
+            "duration": 0.7080200000000332,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check request"
+            ],
+            "fullName": "api-health-check request sends the caller's headers, and no Accept of its own",
+            "status": "passed",
+            "title": "sends the caller's headers, and no Accept of its own",
+            "duration": 107.25942699999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check request"
+            ],
+            "fullName": "api-health-check request labels a body as JSON unless the caller says otherwise",
+            "status": "passed",
+            "title": "labels a body as JSON unless the caller says otherwise",
+            "duration": 29.428302000000258,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else explains a private address found at connection time",
+            "status": "passed",
+            "title": "explains a private address found at connection time",
+            "duration": 1.339617999999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else reports a name that does not exist as unhealthy, although robots.txt cannot be read either",
+            "status": "passed",
+            "title": "reports a name that does not exist as unhealthy, although robots.txt cannot be read either",
+            "duration": 7.793768999999884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else reports an endpoint that drops the connection as unhealthy when robots.txt can be read",
+            "status": "passed",
+            "title": "reports an endpoint that drops the connection as unhealthy when robots.txt can be read",
+            "duration": 1.1559660000002623,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else throws, unbilled, when a redirect leads to a private address",
+            "status": "passed",
+            "title": "throws, unbilled, when a redirect leads to a private address",
+            "duration": 1.313079000000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else throws, unbilled, when a redirect leads to a malformed address",
+            "status": "passed",
+            "title": "throws, unbilled, when a redirect leads to a malformed address",
+            "duration": 18.718513999999686,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else does not sell a temporary name lookup failure",
+            "status": "passed",
+            "title": "does not sell a temporary name lookup failure",
+            "duration": 1.5885549999998148,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else reports a redirect loop as unhealthy, without repeating the address",
+            "status": "passed",
+            "title": "reports a redirect loop as unhealthy, without repeating the address",
+            "duration": 46.55252799999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else keeps the status code when the answer breaks off after it",
+            "status": "passed",
+            "title": "keeps the status code when the answer breaks off after it",
+            "duration": 3.0166290000001936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check's timeout is the endpoint's"
+            ],
+            "fullName": "api-health-check's timeout is the endpoint's does not count the reading of a slow robots.txt",
+            "status": "passed",
+            "title": "does not count the reading of a slow robots.txt",
+            "duration": 302.9996189999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check's timeout is the endpoint's"
+            ],
+            "fullName": "api-health-check's timeout is the endpoint's does not count it on the way to a second host either",
+            "status": "passed",
+            "title": "does not count it on the way to a second host either",
+            "duration": 611.6678360000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check's timeout is the endpoint's"
+            ],
+            "fullName": "api-health-check's timeout is the endpoint's still reports an endpoint that is too slow, after a slow robots.txt or a quick one",
+            "status": "passed",
+            "title": "still reports an endpoint that is too slow, after a slow robots.txt or a quick one",
+            "duration": 411.6581730000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check's timeout is the endpoint's"
+            ],
+            "fullName": "api-health-check's timeout is the endpoint's counts the reading of the answer",
+            "status": "passed",
+            "title": "counts the reading of the answer",
+            "duration": 301.9205229999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check's timeout is the endpoint's"
+            ],
+            "fullName": "api-health-check's timeout is the endpoint's counts all hops together",
+            "status": "passed",
+            "title": "counts all hops together",
+            "duration": 225.88064300000042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer reports a site that is down as unhealthy with the cause (ECONNREFUSED)",
+            "status": "passed",
+            "title": "reports a site that is down as unhealthy with the cause (ECONNREFUSED)",
+            "duration": 307.9603299999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer reports a site that is down as unhealthy with the cause (ECONNRESET)",
+            "status": "passed",
+            "title": "reports a site that is down as unhealthy with the cause (ECONNRESET)",
+            "duration": 301.2829190000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer reports a site that is down as unhealthy with the cause (EHOSTUNREACH)",
+            "status": "passed",
+            "title": "reports a site that is down as unhealthy with the cause (EHOSTUNREACH)",
+            "duration": 310.8737770000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer reports a site that is down as unhealthy with the cause (CERT_HAS_EXPIRED)",
+            "status": "passed",
+            "title": "reports a site that is down as unhealthy with the cause (CERT_HAS_EXPIRED)",
+            "duration": 303.24439299999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer reports a site that is down as unhealthy with the cause (UND_ERR_CONNECT_TIMEOUT)",
+            "status": "passed",
+            "title": "reports a site that is down as unhealthy with the cause (UND_ERR_CONNECT_TIMEOUT)",
+            "duration": 320.7435080000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer reports a silent site as unhealthy with a timeout",
+            "status": "passed",
+            "title": "reports a silent site as unhealthy with a timeout",
+            "duration": 308.4681019999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer reports the second host of a redirect as unhealthy when that one is down",
+            "status": "passed",
+            "title": "reports the second host of a redirect as unhealthy when that one is down",
+            "duration": 315.0621200000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer stays a refusal when only robots.txt is silent and the site answers",
+            "status": "passed",
+            "title": "stays a refusal when only robots.txt is silent and the site answers",
+            "duration": 312.9519799999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer stays a refusal when only robots.txt is cut off and the site answers",
+            "status": "passed",
+            "title": "stays a refusal when only robots.txt is cut off and the site answers",
+            "duration": 303.8507469999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer stays a refusal, without asking the endpoint, when robots.txt answers with an error or a rule",
+            "status": "passed",
+            "title": "stays a refusal, without asking the endpoint, when robots.txt answers with an error or a rule",
+            "duration": 302.0090919999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer asks the endpoint without anything the customer sent",
+            "status": "passed",
+            "title": "asks the endpoint without anything the customer sent",
+            "duration": 336.4652530000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not judge an endpoint by where it sends a request without the customer's headers",
+            "status": "passed",
+            "title": "does not judge an endpoint by where it sends a request without the customer's headers",
+            "duration": 1213.5867099999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer follows the redirect when the customer's own request has no headers either",
+            "status": "passed",
+            "title": "follows the redirect when the customer's own request has no headers either",
+            "duration": 307.24726399999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer asks with HEAD when the customer does",
+            "status": "passed",
+            "title": "asks with HEAD when the customer does",
+            "duration": 301.52035199999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer gives the endpoint no longer than the timeout to answer the question",
+            "status": "passed",
+            "title": "gives the endpoint no longer than the timeout to answer the question",
+            "duration": 406.8187519999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer",
+              "response_time_ms"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer response_time_ms is the time the endpoint took, robots.txt left out",
+            "status": "passed",
+            "title": "is the time the endpoint took, robots.txt left out",
+            "duration": 303.18715599999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer",
+              "response_time_ms"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer response_time_ms counts each step of a redirect once",
+            "status": "passed",
+            "title": "counts each step of a redirect once",
+            "duration": 303.55284199999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a connection that failed on Strale's side (EAI_FAIL)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EAI_FAIL)",
+            "duration": 301.35054299999865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a connection that failed on Strale's side (ENETUNREACH)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (ENETUNREACH)",
+            "duration": 327.3875200000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a connection that failed on Strale's side (EAFNOSUPPORT)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EAFNOSUPPORT)",
+            "duration": 302.1769229999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a connection that failed on Strale's side (EADDRNOTAVAIL)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EADDRNOTAVAIL)",
+            "duration": 315.0959390000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a connection that failed on Strale's side (EMFILE)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EMFILE)",
+            "duration": 447.732621000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a connection that failed on Strale's side (ENFILE)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (ENFILE)",
+            "duration": 320.8212390000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a connection that failed on Strale's side (ENOBUFS)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (ENOBUFS)",
+            "duration": 318.87439300000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not judge a POST by where a GET is redirected",
+            "status": "passed",
+            "title": "does not judge a POST by where a GET is redirected",
+            "duration": 301.3537270000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not call a site that answers with redirects down",
+            "status": "passed",
+            "title": "does not call a site that answers with redirects down",
+            "duration": 306.73049100000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a lookup that fails for now, or a private address, found while asking",
+            "status": "passed",
+            "title": "does not sell a lookup that fails for now, or a private address, found while asking",
+            "duration": 602.2306110000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798092817078,
+        "endTime": 1798092828992.2307,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer carries every guaranteed field, and matches the published schema",
+            "status": "passed",
+            "title": "carries every guaranteed field, and matches the published schema",
+            "duration": 214.20499100000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer has every field the up answer has",
+            "status": "passed",
+            "title": "has every field the up answer has",
+            "duration": 10.926334000000224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer reports a name that does not resolve as down and says why",
+            "status": "passed",
+            "title": "reports a name that does not resolve as down and says why",
+            "duration": 0.7978510000002643,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer reports a rejected certificate as down and says why",
+            "status": "passed",
+            "title": "reports a rejected certificate as down and says why",
+            "duration": 0.6082710000000588,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer reports our own time limit as down and says why",
+            "status": "passed",
+            "title": "reports our own time limit as down and says why",
+            "duration": 0.6052629999999226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad timeout_ms before any request: {\"timeout_ms\":\"soon\"}",
+            "status": "passed",
+            "title": "refuses a bad timeout_ms before any request: {\"timeout_ms\":\"soon\"}",
+            "duration": 3.1855600000003506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad timeout_ms before any request: {\"timeout_ms\":0}",
+            "status": "passed",
+            "title": "refuses a bad timeout_ms before any request: {\"timeout_ms\":0}",
+            "duration": 0.5175690000000941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad timeout_ms before any request: {\"timeout_ms\":-5}",
+            "status": "passed",
+            "title": "refuses a bad timeout_ms before any request: {\"timeout_ms\":-5}",
+            "duration": 1.4277579999998125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad method before any request: {\"method\":\"NOT A METHOD\"}",
+            "status": "passed",
+            "title": "refuses a bad method before any request: {\"method\":\"NOT A METHOD\"}",
+            "duration": 0.5689930000003187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad method before any request: {\"method\":\"TRACE\"}",
+            "status": "passed",
+            "title": "refuses a bad method before any request: {\"method\":\"TRACE\"}",
+            "duration": 0.3903980000000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad method before any request: {\"method\":7}",
+            "status": "passed",
+            "title": "refuses a bad method before any request: {\"method\":7}",
+            "duration": 0.29021000000011554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a URL with a user name and password before any request, without repeating it",
+            "status": "passed",
+            "title": "refuses a URL with a user name and password before any request, without repeating it",
+            "duration": 0.5306479999999283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a URL with a user name and password, no scheme before any request, without repeating it",
+            "status": "passed",
+            "title": "refuses a URL with a user name and password, no scheme before any request, without repeating it",
+            "duration": 0.458114999999907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a URL with a port web requests may not use before any request, without repeating it",
+            "status": "passed",
+            "title": "refuses a URL with a port web requests may not use before any request, without repeating it",
+            "duration": 0.3309399999998277,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a URL with a port no address has before any request, without repeating it",
+            "status": "passed",
+            "title": "refuses a URL with a port no address has before any request, without repeating it",
+            "duration": 4.320636999999806,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else throws, unbilled, when a redirect leads to a private address",
+            "status": "passed",
+            "title": "throws, unbilled, when a redirect leads to a private address",
+            "duration": 1.2985899999998765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else throws, unbilled, when a redirect leads to another scheme",
+            "status": "passed",
+            "title": "throws, unbilled, when a redirect leads to another scheme",
+            "duration": 9.941192000000228,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else throws, unbilled, when a redirect leads to a malformed address",
+            "status": "passed",
+            "title": "throws, unbilled, when a redirect leads to a malformed address",
+            "duration": 4.713910999999825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else gives the same refusal when the address turns out private at connection time",
+            "status": "passed",
+            "title": "gives the same refusal when the address turns out private at connection time",
+            "duration": 0.686956999999893,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a temporary name lookup failure",
+            "status": "passed",
+            "title": "does not sell a temporary name lookup failure",
+            "duration": 12.21863200000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a connection that failed on Strale's side (EAI_FAIL)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EAI_FAIL)",
+            "duration": 0.615483999999924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a connection that failed on Strale's side (ENETUNREACH)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (ENETUNREACH)",
+            "duration": 0.48865299999988565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a connection that failed on Strale's side (EAFNOSUPPORT)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EAFNOSUPPORT)",
+            "duration": 0.31319100000018807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a connection that failed on Strale's side (EADDRNOTAVAIL)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EADDRNOTAVAIL)",
+            "duration": 5.970816999999897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a connection that failed on Strale's side (EMFILE)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EMFILE)",
+            "duration": 80.31215300000031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a connection that failed on Strale's side (ENFILE)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (ENFILE)",
+            "duration": 0.5864599999999882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a connection that failed on Strale's side (ENOBUFS)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (ENOBUFS)",
+            "duration": 0.38656300000002375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else judges a site with several addresses by all attempts: [\"ENETUNREACH\",\"ECONNREFUSED\"]",
+            "status": "passed",
+            "title": "judges a site with several addresses by all attempts: [\"ENETUNREACH\",\"ECONNREFUSED\"]",
+            "duration": 0.4825759999998809,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else judges a site with several addresses by all attempts: [\"ENETUNREACH\",\"EADDRNOTAVAIL\"]",
+            "status": "passed",
+            "title": "judges a site with several addresses by all attempts: [\"ENETUNREACH\",\"EADDRNOTAVAIL\"]",
+            "duration": 14.376626999999644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else reports a redirect loop as down, without repeating the address",
+            "status": "passed",
+            "title": "reports a redirect loop as down, without repeating the address",
+            "duration": 19.873165999999856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else still accepts the inputs it always did",
+            "status": "passed",
+            "title": "still accepts the inputs it always did",
+            "duration": 0.9026269999999386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798092817229,
+        "endTime": 1798092817621.9026,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "lib/admin-auth supplies admin recovery without customer-key advice",
+            "status": "passed",
+            "title": "lib/admin-auth supplies admin recovery without customer-key advice",
+            "duration": 19.614426000000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "routes/internal-health-monitor supplies admin recovery without customer-key advice",
+            "status": "passed",
+            "title": "routes/internal-health-monitor supplies admin recovery without customer-key advice",
+            "duration": 1.1992519999994329,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "routes/internal-onboarding supplies admin recovery without customer-key advice",
+            "status": "passed",
+            "title": "routes/internal-onboarding supplies admin recovery without customer-key advice",
+            "duration": 0.33278100000006816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "MCP preserves the 429 funnel event with apiKey=",
+            "status": "passed",
+            "title": "MCP preserves the 429 funnel event with apiKey=",
+            "duration": 354.65380599999935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "MCP preserves the 429 funnel event with apiKey=synthetic",
+            "status": "passed",
+            "title": "MCP preserves the 429 funnel event with apiKey=synthetic",
+            "duration": 0.8406459999996514,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "access refusal gives a different-source fix: Example: Terms of Service prohibit automated access",
+            "status": "passed",
+            "title": "access refusal gives a different-source fix: Example: Terms of Service prohibit automated access",
+            "duration": 0.23056999999971595,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "access refusal gives a different-source fix: robots.txt disallows this path; Strale stops at a site's block",
+            "status": "passed",
+            "title": "access refusal gives a different-source fix: robots.txt disallows this path; Strale stops at a site's block",
+            "duration": 0.09704400000009628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "bare refusal text never treats a caller-supplied domain as a field",
+            "status": "passed",
+            "title": "bare refusal text never treats a caller-supplied domain as a field",
+            "duration": 0.6376649999992878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "legacy caller-input execution errors are not retryable",
+            "status": "passed",
+            "title": "legacy caller-input execution errors are not retryable",
+            "duration": 18.32293000000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "solution retry advice follows refundRequired=true",
+            "status": "passed",
+            "title": "solution retry advice follows refundRequired=true",
+            "duration": 43.45486600000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "solution retry advice follows refundRequired=false",
+            "status": "passed",
+            "title": "solution retry advice follows refundRequired=false",
+            "duration": 31.10379699999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a refunded bundle whose every step a retry cannot change is not retryable, and keeps each step's advice",
+            "status": "passed",
+            "title": "a refunded bundle whose every step a retry cannot change is not retryable, and keeps each step's advice",
+            "duration": 23.694877999999335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a refunded bundle without a failed step says it was not charged, and why",
+            "status": "passed",
+            "title": "a refunded bundle without a failed step says it was not charged, and why",
+            "duration": 52.90663499999937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "one retryable step makes a refunded bundle retryable",
+            "status": "passed",
+            "title": "one retryable step makes a refunded bundle retryable",
+            "duration": 16.994002000000364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a tripped gate is final even when a failed step was transient, and the advice names the gate",
+            "status": "passed",
+            "title": "a tripped gate is final even when a failed step was transient, and the advice names the gate",
+            "duration": 16.716456999999536,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a withheld step is final even when another failed step was transient, and the advice says Strale withheld it",
+            "status": "passed",
+            "title": "a withheld step is final even when another failed step was transient, and the advice says Strale withheld it",
+            "duration": 33.32859600000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a step the platform stopped (withheld, not deployed, guarded refusal) advises no retry",
+            "status": "passed",
+            "title": "a step the platform stopped (withheld, not deployed, guarded refusal) advises no retry",
+            "duration": 0.4482060000000274,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "account spend cap advice points to support",
+            "status": "passed",
+            "title": "account spend cap advice points to support",
+            "duration": 0.09474800000043615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "unknown client IP requires a standard HTTP client",
+            "status": "passed",
+            "title": "unknown client IP requires a standard HTTP client",
+            "duration": 1.6846560000003592,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "x402 schema advice ends with one period",
+            "status": "passed",
+            "title": "x402 schema advice ends with one period",
+            "duration": 2815.7830350000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: Name must be at least 2 characters for sanctions screening.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: Name must be at least 2 characters for sanctions screening.",
+            "duration": 0.4458469999990484,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: Name must be at least 2 characters for PEP screening.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: Name must be at least 2 characters for PEP screening.",
+            "duration": 0.14328999999997905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: Name must be at least 2 characters for adverse media screening.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: Name must be at least 2 characters for adverse media screening.",
+            "duration": 0.0706369999988965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: Invalid date format. Use YYYY-MM-DD.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: Invalid date format. Use YYYY-MM-DD.",
+            "duration": 0.1480680000004213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: CSV is empty.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: CSV is empty.",
+            "duration": 0.06911500000023807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: CSV has no data rows.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: CSV has no data rows.",
+            "duration": 0.056045999999696505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: 'email' is required.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: 'email' is required.",
+            "duration": 0.05434600000080536,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: Invalid URL: \"bad\".",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: Invalid URL: \"bad\".",
+            "duration": 0.12144900000021153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "quality accounting attributes input refusal: IP addresses have no email-authentication DNS records — provide a domain name.",
+            "status": "passed",
+            "title": "quality accounting attributes input refusal: IP addresses have no email-authentication DNS records — provide a domain name.",
+            "duration": 0.15511499999956868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "other quality categories stay unchanged: HTTP 503",
+            "status": "passed",
+            "title": "other quality categories stay unchanged: HTTP 503",
+            "duration": 0.0815069999989646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "other quality categories stay unchanged: timeout",
+            "status": "passed",
+            "title": "other quality categories stay unchanged: timeout",
+            "duration": 0.04024500000014086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "other quality categories stay unchanged: rate limit",
+            "status": "passed",
+            "title": "other quality categories stay unchanged: rate limit",
+            "duration": 0.037812999999005115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "other quality categories stay unchanged: validation failed",
+            "status": "passed",
+            "title": "other quality categories stay unchanged: validation failed",
+            "duration": 0.042477999999391614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "other quality categories stay unchanged: Unexpected bug",
+            "status": "passed",
+            "title": "other quality categories stay unchanged: Unexpected bug",
+            "duration": 16.236408999999185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-geocode.ts:100 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-geocode.ts:100 fix names its field and accepted format",
+            "duration": 20.255675999998857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-geocode.ts:107 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-geocode.ts:107 fix names its field and accepted format",
+            "duration": 7.572407999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-geocode.ts:110 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-geocode.ts:110 fix names its field and accepted format",
+            "duration": 8.549912999998924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-parse.ts:11 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-parse.ts:11 fix names its field and accepted format",
+            "duration": 1.1721849999994447,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-validate.ts:14 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-validate.ts:14 fix names its field and accepted format",
+            "duration": 1.1660130000000208,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-validate.ts:36 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-validate.ts:36 fix names its field and accepted format",
+            "duration": 22.03794200000084,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-validate.ts:39 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-validate.ts:39 fix names its field and accepted format",
+            "duration": 0.8113909999992757,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address-validate.ts:46 fix names its field and accepted format",
+            "status": "passed",
+            "title": "address-validate.ts:46 fix names its field and accepted format",
+            "duration": 0.6705480000000534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "adverse-media-check.ts:295 fix names its field and accepted format",
+            "status": "passed",
+            "title": "adverse-media-check.ts:295 fix names its field and accepted format",
+            "duration": 24.84980099999848,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "adverse-media-check.ts:298 fix names its field and accepted format",
+            "status": "passed",
+            "title": "adverse-media-check.ts:298 fix names its field and accepted format",
+            "duration": 5.673688999999285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "api-health-check.ts:24 fix names its field and accepted format",
+            "status": "passed",
+            "title": "api-health-check.ts:24 fix names its field and accepted format",
+            "duration": 11.894218999999794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "business-day-check.ts:159 fix names its field and accepted format",
+            "status": "passed",
+            "title": "business-day-check.ts:159 fix names its field and accepted format",
+            "duration": 0.7570489999998244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "business-day-check.ts:165 fix names its field and accepted format",
+            "status": "passed",
+            "title": "business-day-check.ts:165 fix names its field and accepted format",
+            "duration": 10.026659999999538,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "business-day-check.ts:172 fix names its field and accepted format",
+            "status": "passed",
+            "title": "business-day-check.ts:172 fix names its field and accepted format",
+            "duration": 3.5726100000010774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "business-day-check.ts:191 fix names its field and accepted format",
+            "status": "passed",
+            "title": "business-day-check.ts:191 fix names its field and accepted format",
+            "duration": 4.455024999999296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "business-day-check.ts:196 fix names its field and accepted format",
+            "status": "passed",
+            "title": "business-day-check.ts:196 fix names its field and accepted format",
+            "duration": 12.578741000001173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "business-day-check.ts:199 fix names its field and accepted format",
+            "status": "passed",
+            "title": "business-day-check.ts:199 fix names its field and accepted format",
+            "duration": 4.997046999998929,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "business-day-check.ts:204 fix names its field and accepted format",
+            "status": "passed",
+            "title": "business-day-check.ts:204 fix names its field and accepted format",
+            "duration": 1.3100789999989502,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "company-id-detect.ts:72 fix names its field and accepted format",
+            "status": "passed",
+            "title": "company-id-detect.ts:72 fix names its field and accepted format",
+            "duration": 4.359093999999459,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "company-news.ts:68 fix names its field and accepted format",
+            "status": "passed",
+            "title": "company-news.ts:68 fix names its field and accepted format",
+            "duration": 0.6780799999996816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "company-tech-stack.ts:25 fix names its field and accepted format",
+            "status": "passed",
+            "title": "company-tech-stack.ts:25 fix names its field and accepted format",
+            "duration": 11.23618499999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "country-trade-data.ts:1030 fix names its field and accepted format",
+            "status": "passed",
+            "title": "country-trade-data.ts:1030 fix names its field and accepted format",
+            "duration": 38.01456799999869,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "country-trade-data.ts:1043 fix names its field and accepted format",
+            "status": "passed",
+            "title": "country-trade-data.ts:1043 fix names its field and accepted format",
+            "duration": 1.3582729999998264,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "csv-clean.ts:6 fix names its field and accepted format",
+            "status": "passed",
+            "title": "csv-clean.ts:6 fix names its field and accepted format",
+            "duration": 0.7787590000007185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "csv-clean.ts:30 fix names its field and accepted format",
+            "status": "passed",
+            "title": "csv-clean.ts:30 fix names its field and accepted format",
+            "duration": 0.6666480000003503,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "csv-to-json.ts:6 fix names its field and accepted format",
+            "status": "passed",
+            "title": "csv-to-json.ts:6 fix names its field and accepted format",
+            "duration": 26.95985699999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "csv-to-json.ts:25 fix names its field and accepted format",
+            "status": "passed",
+            "title": "csv-to-json.ts:25 fix names its field and accepted format",
+            "duration": 0.7819760000002134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "currency-convert.ts:9 fix names its field and accepted format",
+            "status": "passed",
+            "title": "currency-convert.ts:9 fix names its field and accepted format",
+            "duration": 28.744996999999785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "currency-convert.ts:11 fix names its field and accepted format",
+            "status": "passed",
+            "title": "currency-convert.ts:11 fix names its field and accepted format",
+            "duration": 0.6811859999997978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "customs-duty-lookup.ts:172 fix names its field and accepted format",
+            "status": "passed",
+            "title": "customs-duty-lookup.ts:172 fix names its field and accepted format",
+            "duration": 0.8998109999993176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "customs-duty-lookup.ts:192 fix names its field and accepted format",
+            "status": "passed",
+            "title": "customs-duty-lookup.ts:192 fix names its field and accepted format",
+            "duration": 11.801989999999932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "customs-duty-lookup.ts:207 fix names its field and accepted format",
+            "status": "passed",
+            "title": "customs-duty-lookup.ts:207 fix names its field and accepted format",
+            "duration": 0.9501980000004551,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "data-quality-check.ts:23 fix names its field and accepted format",
+            "status": "passed",
+            "title": "data-quality-check.ts:23 fix names its field and accepted format",
+            "duration": 0.647995000001174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "date-parse.ts:21 fix names its field and accepted format",
+            "status": "passed",
+            "title": "date-parse.ts:21 fix names its field and accepted format",
+            "duration": 9.132878999998866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "deduplicate.ts:7 fix names its field and accepted format",
+            "status": "passed",
+            "title": "deduplicate.ts:7 fix names its field and accepted format",
+            "duration": 15.810210999999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "deduplicate.ts:15 fix names its field and accepted format",
+            "status": "passed",
+            "title": "deduplicate.ts:15 fix names its field and accepted format",
+            "duration": 0.8590199999998731,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "dependency-audit.ts:196 fix names its field and accepted format",
+            "status": "passed",
+            "title": "dependency-audit.ts:196 fix names its field and accepted format",
+            "duration": 0.9384239999999409,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "dependency-audit.ts:201 fix names its field and accepted format",
+            "status": "passed",
+            "title": "dependency-audit.ts:201 fix names its field and accepted format",
+            "duration": 0.8086030000013125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "dns-lookup.ts:18 fix names its field and accepted format",
+            "status": "passed",
+            "title": "dns-lookup.ts:18 fix names its field and accepted format",
+            "duration": 0.7530790000000707,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "dns-lookup.ts:25 fix names its field and accepted format",
+            "status": "passed",
+            "title": "dns-lookup.ts:25 fix names its field and accepted format",
+            "duration": 12.025241999999707,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:83 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:83 fix names its field and accepted format",
+            "duration": 4.402532999998584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:96 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:96 fix names its field and accepted format",
+            "duration": 2.3036319999991974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:123 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:123 fix names its field and accepted format",
+            "duration": 0.6725449999994453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:132 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:132 fix names its field and accepted format",
+            "duration": 0.5970909999996366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:135 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:135 fix names its field and accepted format",
+            "duration": 4.53019299999869,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:138 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:138 fix names its field and accepted format",
+            "duration": 0.7346699999998236,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:156 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:156 fix names its field and accepted format",
+            "duration": 0.629731000000902,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:169 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:169 fix names its field and accepted format",
+            "duration": 0.530373999999938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:179 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:179 fix names its field and accepted format",
+            "duration": 0.5573179999992135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:180 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:180 fix names its field and accepted format",
+            "duration": 0.49324200000046403,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:186 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:186 fix names its field and accepted format",
+            "duration": 0.4976360000000568,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:197 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:197 fix names its field and accepted format",
+            "duration": 9.455128999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "document-ocr.ts:201 fix names its field and accepted format",
+            "status": "passed",
+            "title": "document-ocr.ts:201 fix names its field and accepted format",
+            "duration": 0.6295649999992747,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "domain-age-check.ts:164 fix names its field and accepted format",
+            "status": "passed",
+            "title": "domain-age-check.ts:164 fix names its field and accepted format",
+            "duration": 0.3226809999996476,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "domain-age-check.ts:222 fix names its field and accepted format",
+            "status": "passed",
+            "title": "domain-age-check.ts:222 fix names its field and accepted format",
+            "duration": 0.2904129999988072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "domain-age-check.ts:263 fix names its field and accepted format",
+            "status": "passed",
+            "title": "domain-age-check.ts:263 fix names its field and accepted format",
+            "duration": 0.29432100000121864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "domain-contact-extract.ts:379 fix names its field and accepted format",
+            "status": "passed",
+            "title": "domain-contact-extract.ts:379 fix names its field and accepted format",
+            "duration": 17.538729000001695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-auth-check.ts:111 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-auth-check.ts:111 fix names its field and accepted format",
+            "duration": 0.7002599999996164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-auth-check.ts:115 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-auth-check.ts:115 fix names its field and accepted format",
+            "duration": 0.4866149999998015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-auth-check.ts:117 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-auth-check.ts:117 fix names its field and accepted format",
+            "duration": 0.4841200000009849,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-auth-check.ts:123 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-auth-check.ts:123 fix names its field and accepted format",
+            "duration": 4.707039999999324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-deliverability-check.ts:68 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-deliverability-check.ts:68 fix names its field and accepted format",
+            "duration": 0.42507000000114203,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-pattern-discover.ts:52 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-pattern-discover.ts:52 fix names its field and accepted format",
+            "duration": 0.47471499999846856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-reputation-score.ts:41 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-reputation-score.ts:41 fix names its field and accepted format",
+            "duration": 0.33578399999896646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "email-validate.ts:164 fix names its field and accepted format",
+            "status": "passed",
+            "title": "email-validate.ts:164 fix names its field and accepted format",
+            "duration": 0.3088950000001205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "eori-validate.ts:145 fix names its field and accepted format",
+            "status": "passed",
+            "title": "eori-validate.ts:145 fix names its field and accepted format",
+            "duration": 0.34977599999911035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "exchange-rate.ts:9 fix names its field and accepted format",
+            "status": "passed",
+            "title": "exchange-rate.ts:9 fix names its field and accepted format",
+            "duration": 0.30339899999853515,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:17 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:17 fix names its field and accepted format",
+            "duration": 1.0572830000000977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:18 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:18 fix names its field and accepted format",
+            "duration": 1.0547829999995884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:28 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:28 fix names its field and accepted format",
+            "duration": 31.662490000000616,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:31 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:31 fix names its field and accepted format",
+            "duration": 1.1885399999991932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:34 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:34 fix names its field and accepted format",
+            "duration": 10.754118999999264,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:38 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:38 fix names its field and accepted format",
+            "duration": 0.9873010000010254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:60 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:60 fix names its field and accepted format",
+            "duration": 0.9581720000005589,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:61 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:61 fix names its field and accepted format",
+            "duration": 0.8868720000009489,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:64 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:64 fix names its field and accepted format",
+            "duration": 0.8360300000003917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "forex-history.ts:71 fix names its field and accepted format",
+            "status": "passed",
+            "title": "forex-history.ts:71 fix names its field and accepted format",
+            "duration": 0.8003690000005008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "french-company-data.ts:135 fix names its field and accepted format",
+            "status": "passed",
+            "title": "french-company-data.ts:135 fix names its field and accepted format",
+            "duration": 10.276131999999052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "google-news-search.ts:100 fix names its field and accepted format",
+            "status": "passed",
+            "title": "google-news-search.ts:100 fix names its field and accepted format",
+            "duration": 0.5494109999999637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "iban-validate.ts:103 fix names its field and accepted format",
+            "status": "passed",
+            "title": "iban-validate.ts:103 fix names its field and accepted format",
+            "duration": 0.3439300000009098,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "image-to-text.ts:80 fix names its field and accepted format",
+            "status": "passed",
+            "title": "image-to-text.ts:80 fix names its field and accepted format",
+            "duration": 0.33320499999899766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "image-to-text.ts:106 fix names its field and accepted format",
+            "status": "passed",
+            "title": "image-to-text.ts:106 fix names its field and accepted format",
+            "duration": 0.24038600000130828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "image-to-text.ts:122 fix names its field and accepted format",
+            "status": "passed",
+            "title": "image-to-text.ts:122 fix names its field and accepted format",
+            "duration": 0.21858400000019174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "image-to-text.ts:179 fix names its field and accepted format",
+            "status": "passed",
+            "title": "image-to-text.ts:179 fix names its field and accepted format",
+            "duration": 0.26523099999940314,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "invoice-extract.ts:164 fix names its field and accepted format",
+            "status": "passed",
+            "title": "invoice-extract.ts:164 fix names its field and accepted format",
+            "duration": 5.304599999999482,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "japanese-company-data.ts:11 fix names its field and accepted format",
+            "status": "passed",
+            "title": "japanese-company-data.ts:11 fix names its field and accepted format",
+            "duration": 1.0958250000003318,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "japanese-company-data.ts:16 fix names its field and accepted format",
+            "status": "passed",
+            "title": "japanese-company-data.ts:16 fix names its field and accepted format",
+            "duration": 1.0446049999991374,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "japanese-company-data.ts:21 fix names its field and accepted format",
+            "status": "passed",
+            "title": "japanese-company-data.ts:21 fix names its field and accepted format",
+            "duration": 6.319384000000355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "japanese-company-data.ts:24 fix names its field and accepted format",
+            "status": "passed",
+            "title": "japanese-company-data.ts:24 fix names its field and accepted format",
+            "duration": 1.157444000000396,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "json-repair.ts:256 fix names its field and accepted format",
+            "status": "passed",
+            "title": "json-repair.ts:256 fix names its field and accepted format",
+            "duration": 0.6085079999993468,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "json-repair.ts:286 fix names its field and accepted format",
+            "status": "passed",
+            "title": "json-repair.ts:286 fix names its field and accepted format",
+            "duration": 0.5498569999999745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "officer-pep-screen.ts:221 fix names its field and accepted format",
+            "status": "passed",
+            "title": "officer-pep-screen.ts:221 fix names its field and accepted format",
+            "duration": 1.23397500000101,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "officer-pep-screen.ts:232 fix names its field and accepted format",
+            "status": "passed",
+            "title": "officer-pep-screen.ts:232 fix names its field and accepted format",
+            "duration": 1.1259090000003198,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "package-security-audit.ts:44 fix names its field and accepted format",
+            "status": "passed",
+            "title": "package-security-audit.ts:44 fix names its field and accepted format",
+            "duration": 25.031770000001416,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "pdf-extract.ts:21 fix names its field and accepted format",
+            "status": "passed",
+            "title": "pdf-extract.ts:21 fix names its field and accepted format",
+            "duration": 0.5062050000015006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "pdf-extract.ts:39 fix names its field and accepted format",
+            "status": "passed",
+            "title": "pdf-extract.ts:39 fix names its field and accepted format",
+            "duration": 0.3046169999997801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "pep-check.ts:21 fix names its field and accepted format",
+            "status": "passed",
+            "title": "pep-check.ts:21 fix names its field and accepted format",
+            "duration": 0.4957940000003873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "pep-check.ts:24 fix names its field and accepted format",
+            "status": "passed",
+            "title": "pep-check.ts:24 fix names its field and accepted format",
+            "duration": 0.42158500000005006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "phone-validate.ts:29 fix names its field and accepted format",
+            "status": "passed",
+            "title": "phone-validate.ts:29 fix names its field and accepted format",
+            "duration": 0.2946769999998651,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "places-search.ts:31 fix names its field and accepted format",
+            "status": "passed",
+            "title": "places-search.ts:31 fix names its field and accepted format",
+            "duration": 0.4132580000004964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "places-search.ts:38 fix names its field and accepted format",
+            "status": "passed",
+            "title": "places-search.ts:38 fix names its field and accepted format",
+            "duration": 0.3243370000000141,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "places-search.ts:48 fix names its field and accepted format",
+            "status": "passed",
+            "title": "places-search.ts:48 fix names its field and accepted format",
+            "duration": 0.3128900000010617,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "places-search.ts:58 fix names its field and accepted format",
+            "status": "passed",
+            "title": "places-search.ts:58 fix names its field and accepted format",
+            "duration": 0.4004690000001574,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "places-search.ts:67 fix names its field and accepted format",
+            "status": "passed",
+            "title": "places-search.ts:67 fix names its field and accepted format",
+            "duration": 8.5202019999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "places-search.ts:72 fix names its field and accepted format",
+            "status": "passed",
+            "title": "places-search.ts:72 fix names its field and accepted format",
+            "duration": 0.5106349999987287,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "risk-narrative-generate.ts:482 fix names its field and accepted format",
+            "status": "passed",
+            "title": "risk-narrative-generate.ts:482 fix names its field and accepted format",
+            "duration": 0.4013149999991583,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "sanctions-check.ts:32 fix names its field and accepted format",
+            "status": "passed",
+            "title": "sanctions-check.ts:32 fix names its field and accepted format",
+            "duration": 0.49908700000014505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "sanctions-check.ts:35 fix names its field and accepted format",
+            "status": "passed",
+            "title": "sanctions-check.ts:35 fix names its field and accepted format",
+            "duration": 0.39138500000080967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "screenshot-url.ts:148 fix names its field and accepted format",
+            "status": "passed",
+            "title": "screenshot-url.ts:148 fix names its field and accepted format",
+            "duration": 0.5827099999987695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "screenshot-url.ts:152 fix names its field and accepted format",
+            "status": "passed",
+            "title": "screenshot-url.ts:152 fix names its field and accepted format",
+            "duration": 0.6055790000009438,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "screenshot-url.ts:210 fix names its field and accepted format",
+            "status": "passed",
+            "title": "screenshot-url.ts:210 fix names its field and accepted format",
+            "duration": 0.5328709999994317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "sec-edgar-filings.ts:142 fix names its field and accepted format",
+            "status": "passed",
+            "title": "sec-edgar-filings.ts:142 fix names its field and accepted format",
+            "duration": 7.590125999999145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "sec-edgar-filings.ts:169 fix names its field and accepted format",
+            "status": "passed",
+            "title": "sec-edgar-filings.ts:169 fix names its field and accepted format",
+            "duration": 0.6113119999990886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "ssl-check.ts:10 fix names its field and accepted format",
+            "status": "passed",
+            "title": "ssl-check.ts:10 fix names its field and accepted format",
+            "duration": 0.3879290000004403,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "startup-domain-check.ts:24 fix names its field and accepted format",
+            "status": "passed",
+            "title": "startup-domain-check.ts:24 fix names its field and accepted format",
+            "duration": 0.5081470000004629,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "tech-stack-detect.ts:104 fix names its field and accepted format",
+            "status": "passed",
+            "title": "tech-stack-detect.ts:104 fix names its field and accepted format",
+            "duration": 0.4280040000012377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "translate.ts:32 fix names its field and accepted format",
+            "status": "passed",
+            "title": "translate.ts:32 fix names its field and accepted format",
+            "duration": 0.33520400000088557,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-company-data.ts:181 fix names its field and accepted format",
+            "status": "passed",
+            "title": "uk-company-data.ts:181 fix names its field and accepted format",
+            "duration": 0.3910570000007283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-cop-check.ts:91 fix names its field and accepted format",
+            "status": "passed",
+            "title": "uk-cop-check.ts:91 fix names its field and accepted format",
+            "duration": 0.7157310000002326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-cop-check.ts:98 fix names its field and accepted format",
+            "status": "passed",
+            "title": "uk-cop-check.ts:98 fix names its field and accepted format",
+            "duration": 28.636812999999165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-cop-check.ts:105 fix names its field and accepted format",
+            "status": "passed",
+            "title": "uk-cop-check.ts:105 fix names its field and accepted format",
+            "duration": 0.6629860000011831,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-cop-check.ts:112 fix names its field and accepted format",
+            "status": "passed",
+            "title": "uk-cop-check.ts:112 fix names its field and accepted format",
+            "duration": 0.5290860000004614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-cop-check.ts:119 fix names its field and accepted format",
+            "status": "passed",
+            "title": "uk-cop-check.ts:119 fix names its field and accepted format",
+            "duration": 0.4508509999996022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uptime-check.ts:17 fix names its field and accepted format",
+            "status": "passed",
+            "title": "uptime-check.ts:17 fix names its field and accepted format",
+            "duration": 5.082258999998885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uptime-check.ts:29 fix names its field and accepted format",
+            "status": "passed",
+            "title": "uptime-check.ts:29 fix names its field and accepted format",
+            "duration": 0.4484040000006644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "url-to-markdown.ts:244 fix names its field and accepted format",
+            "status": "passed",
+            "title": "url-to-markdown.ts:244 fix names its field and accepted format",
+            "duration": 0.31297599999925296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "url-to-text.ts:70 fix names its field and accepted format",
+            "status": "passed",
+            "title": "url-to-text.ts:70 fix names its field and accepted format",
+            "duration": 0.27840699999978824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "url-to-text.ts:74 fix names its field and accepted format",
+            "status": "passed",
+            "title": "url-to-text.ts:74 fix names its field and accepted format",
+            "duration": 0.33068199999979697,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "url-to-text.ts:85 fix names its field and accepted format",
+            "status": "passed",
+            "title": "url-to-text.ts:85 fix names its field and accepted format",
+            "duration": 0.27456700000038836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "url-to-text.ts:90 fix names its field and accepted format",
+            "status": "passed",
+            "title": "url-to-text.ts:90 fix names its field and accepted format",
+            "duration": 4.478300000000672,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:640 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:640 fix names its field and accepted format",
+            "duration": 0.6818370000000868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:643 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:643 fix names its field and accepted format",
+            "duration": 0.5324839999993856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:646 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:646 fix names its field and accepted format",
+            "duration": 0.48044599999957427,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:658 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:658 fix names its field and accepted format",
+            "duration": 0.5115159999986645,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:661 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:661 fix names its field and accepted format",
+            "duration": 0.46848399999907997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:669 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:669 fix names its field and accepted format",
+            "duration": 0.5006810000013502,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:679 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:679 fix names its field and accepted format",
+            "duration": 8.602727000001323,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:686 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:686 fix names its field and accepted format",
+            "duration": 0.6551419999996142,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data-cobalt.ts:810 fix names its field and accepted format",
+            "status": "passed",
+            "title": "us-company-data-cobalt.ts:810 fix names its field and accepted format",
+            "duration": 3.253953999999794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "vat-validate.ts:147 fix names its field and accepted format",
+            "status": "passed",
+            "title": "vat-validate.ts:147 fix names its field and accepted format",
+            "duration": 2.4339490000002115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "vat-validate.ts:158 fix names its field and accepted format",
+            "status": "passed",
+            "title": "vat-validate.ts:158 fix names its field and accepted format",
+            "duration": 0.39731600000050094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "vat-validate.ts:166 fix names its field and accepted format",
+            "status": "passed",
+            "title": "vat-validate.ts:166 fix names its field and accepted format",
+            "duration": 0.26657800000066345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "weather-lookup.ts:502 fix names its field and accepted format",
+            "status": "passed",
+            "title": "weather-lookup.ts:502 fix names its field and accepted format",
+            "duration": 0.7037040000013803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "weather-lookup.ts:509 fix names its field and accepted format",
+            "status": "passed",
+            "title": "weather-lookup.ts:509 fix names its field and accepted format",
+            "duration": 4.768352999999479,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "weather-lookup.ts:530 fix names its field and accepted format",
+            "status": "passed",
+            "title": "weather-lookup.ts:530 fix names its field and accepted format",
+            "duration": 0.5599899999997433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "web-extract.ts:24 fix names its field and accepted format",
+            "status": "passed",
+            "title": "web-extract.ts:24 fix names its field and accepted format",
+            "duration": 0.4109730000000127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "web-extract.ts:38 fix names its field and accepted format",
+            "status": "passed",
+            "title": "web-extract.ts:38 fix names its field and accepted format",
+            "duration": 0.3079619999989518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "whois-lookup.ts:89 fix names its field and accepted format",
+            "status": "passed",
+            "title": "whois-lookup.ts:89 fix names its field and accepted format",
+            "duration": 0.32590000000163855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "workflow-security-audit.ts:273 fix names its field and accepted format",
+            "status": "passed",
+            "title": "workflow-security-audit.ts:273 fix names its field and accepted format",
+            "duration": 0.4994989999995596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "french-company-data schema exposes the company-name alternative",
+            "status": "passed",
+            "title": "french-company-data schema exposes the company-name alternative",
+            "duration": 0.48500700000113284,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-company-data schema exposes the company-name alternative",
+            "status": "passed",
+            "title": "uk-company-data schema exposes the company-name alternative",
+            "duration": 0.39313600000059523,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798092824086,
+        "endTime": 1798092828112.393,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/actionable-errors-round2.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps all Manifest snake_case fields to DB camelCase fields",
+            "status": "passed",
+            "title": "maps all Manifest snake_case fields to DB camelCase fields",
+            "duration": 2.649208000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) seeds search terms on create and never touches them on a backfill",
+            "status": "passed",
+            "title": "seeds search terms on create and never touches them on a backfill",
+            "duration": 13.298301000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) stamps lifecycleState='validating', visible=false, isActive=true on create",
+            "status": "passed",
+            "title": "stamps lifecycleState='validating', visible=false, isActive=true on create",
+            "duration": 0.2630299999999579,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) applies default dataClassification='public' when not declared",
+            "status": "passed",
+            "title": "applies default dataClassification='public' when not declared",
+            "duration": 0.13004300000000057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) honors manifest's data_classification when declared",
+            "status": "passed",
+            "title": "honors manifest's data_classification when declared",
+            "duration": 0.12412799999992785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) applies default maintenance_class when missing",
+            "status": "passed",
+            "title": "applies default maintenance_class when missing",
+            "duration": 0.10500899999999547,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: omits fields that are undefined (backfill doesn't clobber with nulls)",
+            "status": "passed",
+            "title": "partial mode: omits fields that are undefined (backfill doesn't clobber with nulls)",
+            "duration": 0.26012900000000627,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: does NOT stamp lifecycleState/visible/isActive",
+            "status": "passed",
+            "title": "partial mode: does NOT stamp lifecycleState/visible/isActive",
+            "duration": 0.2432099999999764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: preserves processes_personal_data=false (not treated as missing)",
+            "status": "passed",
+            "title": "partial mode: preserves processes_personal_data=false (not treated as missing)",
+            "duration": 0.3301440000000184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: omits processes_personal_data when undefined",
+            "status": "passed",
+            "title": "partial mode: omits processes_personal_data when undefined",
+            "duration": 0.1672639999999319,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps data_source_type 'computed' → capabilityType 'deterministic'",
+            "status": "passed",
+            "title": "maps data_source_type 'computed' → capabilityType 'deterministic'",
+            "duration": 0.1244930000000295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps data_source_type 'scrape' → capabilityType 'scraping'",
+            "status": "passed",
+            "title": "maps data_source_type 'scrape' → capabilityType 'scraping'",
+            "duration": 7.340130000000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps data_source_type 'ai_assisted' → capabilityType 'ai_assisted'",
+            "status": "passed",
+            "title": "maps data_source_type 'ai_assisted' → capabilityType 'ai_assisted'",
+            "duration": 0.11269300000003568,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps cost_class + quota_window + quota_cap + quota_reset_dom to camelCase row",
+            "status": "passed",
+            "title": "maps cost_class + quota_window + quota_cap + quota_reset_dom to camelCase row",
+            "duration": 0.13477599999998802,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) non-partial mode: emits null for missing cost_class fields (inverted default)",
+            "status": "passed",
+            "title": "non-partial mode: emits null for missing cost_class fields (inverted default)",
+            "duration": 0.12409600000000864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: omits cost_class fields when not declared (manifest authority preserved)",
+            "status": "passed",
+            "title": "partial mode: omits cost_class fields when not declared (manifest authority preserved)",
+            "duration": 0.18756099999995968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: passes through cost_class when declared",
+            "status": "passed",
+            "title": "partial mode: passes through cost_class when declared",
+            "duration": 0.10976700000003348,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) dataSourceTypeToCapType falls back to 'stable_api' for unknown values",
+            "status": "passed",
+            "title": "dataSourceTypeToCapType falls back to 'stable_api' for unknown values",
+            "duration": 0.06508000000007996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) passes processes_personal_data=true through to row",
+            "status": "passed",
+            "title": "passes processes_personal_data=true through to row",
+            "duration": 0.04740900000001602,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) passes personal_data_categories through",
+            "status": "passed",
+            "title": "passes personal_data_categories through",
+            "duration": 0.1402540000000272,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: ignores FIELD_CATEGORIES when not partial (create mode passes everything)",
+            "status": "passed",
+            "title": "partial mode: ignores FIELD_CATEGORIES when not partial (create mode passes everything)",
+            "duration": 0.10557000000005701,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: db-canonical price_cents is STRIPPED (Gate 2 footgun regression)",
+            "status": "passed",
+            "title": "partial mode: db-canonical price_cents is STRIPPED (Gate 2 footgun regression)",
+            "duration": 0.2278880000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: manifest-canonical slug/name passes through when DB matches",
+            "status": "passed",
+            "title": "partial mode: manifest-canonical slug/name passes through when DB matches",
+            "duration": 0.10263400000008005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: manifest-canonical name drift THROWS AuthorityViolationError",
+            "status": "passed",
+            "title": "partial mode: manifest-canonical name drift THROWS AuthorityViolationError",
+            "duration": 9.084898000000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid freshness_category with DB null → kept (fills gap)",
+            "status": "passed",
+            "title": "partial mode: hybrid freshness_category with DB null → kept (fills gap)",
+            "duration": 0.19416799999999057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid freshness_category with DB set → stripped (preserve operator)",
+            "status": "passed",
+            "title": "partial mode: hybrid freshness_category with DB set → stripped (preserve operator)",
+            "duration": 0.13757600000008097,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid geography with DB null → kept",
+            "status": "passed",
+            "title": "partial mode: hybrid geography with DB null → kept",
+            "duration": 0.09350499999993644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid geography with DB set → stripped",
+            "status": "passed",
+            "title": "partial mode: hybrid geography with DB set → stripped",
+            "duration": 0.08882099999993898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: --force-override-authority keeps db fields (operator reset-to-manifest)",
+            "status": "passed",
+            "title": "partial mode: --force-override-authority keeps db fields (operator reset-to-manifest)",
+            "duration": 0.09938399999998637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: --force-override-authority does NOT bypass manifest-canonical drift",
+            "status": "passed",
+            "title": "partial mode: --force-override-authority does NOT bypass manifest-canonical drift",
+            "duration": 0.18267600000001494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode marketplace_eligible: maps snake_case manifest field to camelCase row",
+            "status": "passed",
+            "title": "marketplace_eligible: maps snake_case manifest field to camelCase row",
+            "duration": 0.10112899999990077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode marketplace_eligible: omitted manifest field → undefined in row → DB default true applies",
+            "status": "passed",
+            "title": "marketplace_eligible: omitted manifest field → undefined in row → DB default true applies",
+            "duration": 0.0955900000000156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid marketplace_eligible with DB set → stripped (operator override preserved)",
+            "status": "passed",
+            "title": "partial mode: hybrid marketplace_eligible with DB set → stripped (operator override preserved)",
+            "duration": 0.11251300000003539,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid marketplace_eligible with DB null → kept (manifest fills the gap)",
+            "status": "passed",
+            "title": "partial mode: hybrid marketplace_eligible with DB null → kept (manifest fills the gap)",
+            "duration": 0.13540800000009767,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798092828269,
+        "endTime": 1798092828306.1355,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/capability-manifest.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "shouldExecuteAsync"
+            ],
+            "fullName": "shouldExecuteAsync routes sync below the threshold",
+            "status": "passed",
+            "title": "routes sync below the threshold",
+            "duration": 1.472927000000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shouldExecuteAsync"
+            ],
+            "fullName": "shouldExecuteAsync routes sync AT the threshold — the comparison is strictly greater",
+            "status": "passed",
+            "title": "routes sync AT the threshold — the comparison is strictly greater",
+            "duration": 0.22750599999994847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shouldExecuteAsync"
+            ],
+            "fullName": "shouldExecuteAsync routes async above the threshold",
+            "status": "passed",
+            "title": "routes async above the threshold",
+            "duration": 0.12811199999998735,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shouldExecuteAsync"
+            ],
+            "fullName": "shouldExecuteAsync routes an UNMEASURED capability sync, which is the risky default",
+            "status": "passed",
+            "title": "routes an UNMEASURED capability sync, which is the risky default",
+            "duration": 10.629172999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shouldExecuteAsync"
+            ],
+            "fullName": "shouldExecuteAsync page-speed-test's OLD declared latency routed it sync",
+            "status": "passed",
+            "title": "page-speed-test's OLD declared latency routed it sync",
+            "duration": 0.2111850000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shouldExecuteAsync"
+            ],
+            "fullName": "shouldExecuteAsync the value the operator UPDATE sets routes it async",
+            "status": "passed",
+            "title": "the value the operator UPDATE sets routes it async",
+            "duration": 0.11947199999997338,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the threshold and the wall"
+            ],
+            "fullName": "the threshold and the wall leaves a band where a capability is routed sync but can be killed",
+            "status": "passed",
+            "title": "leaves a band where a capability is routed sync but can be killed",
+            "duration": 0.20971299999996518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the threshold and the wall"
+            ],
+            "fullName": "the threshold and the wall the wall constant matches the one the sync path actually sets",
+            "status": "passed",
+            "title": "the wall constant matches the one the sync path actually sets",
+            "duration": 0.5437269999999899,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the threshold and the wall"
+            ],
+            "fullName": "the threshold and the wall do.ts reads the policy from here rather than restating it",
+            "status": "passed",
+            "title": "do.ts reads the policy from here rather than restating it",
+            "duration": 0.8134619999999586,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798092829682,
+        "endTime": 1798092829696.8135,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/execution-routing.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "manifest completeness gate (Phase 4b.1)"
+            ],
+            "fullName": "manifest completeness gate (Phase 4b.1) loads at least 275 manifests (catalog size guard)",
+            "status": "passed",
+            "title": "loads at least 275 manifests (catalog size guard)",
+            "duration": 1.4924959999998464,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest completeness gate (Phase 4b.1)"
+            ],
+            "fullName": "manifest completeness gate (Phase 4b.1) every manifest passes validateManifest() in strict (non-discover) mode",
+            "status": "passed",
+            "title": "every manifest passes validateManifest() in strict (non-discover) mode",
+            "duration": 3.0489040000002205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest completeness gate (Phase 4b.1)"
+            ],
+            "fullName": "manifest completeness gate (Phase 4b.1) every manifest slug matches its filename",
+            "status": "passed",
+            "title": "every manifest slug matches its filename",
+            "duration": 0.6884119999999712,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798092830917,
+        "endTime": 1798092830921.6885,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/manifest-completeness.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "fails only on sync-writable fields; other manifest and DB/hybrid fields report",
+            "status": "passed",
+            "title": "fails only on sync-writable fields; other manifest and DB/hybrid fields report",
+            "duration": 22.718155999999908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "JSONB key order agrees, and incomplete sweeps fail closed",
+            "status": "passed",
+            "title": "JSONB key order agrees, and incomplete sweeps fail closed",
+            "duration": 0.2376760000001923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uses both DB and manifest publication guards for strict drift",
+            "status": "passed",
+            "title": "uses both DB and manifest publication guards for strict drift",
+            "duration": 4.528686000000107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a runtime-captured output_schema example is not drift unless the manifest declares one",
+            "status": "passed",
+            "title": "a runtime-captured output_schema example is not drift unless the manifest declares one",
+            "duration": 0.4009409999998752,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798092830409,
+        "endTime": 1798092830437.401,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/manifest-drift.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "safeFetch — scheme rejection (F-0-006)"
+            ],
+            "fullName": "safeFetch — scheme rejection (F-0-006) rejects file://",
+            "status": "passed",
+            "title": "rejects file://",
+            "duration": 7.756595000000061,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "safeFetch — scheme rejection (F-0-006)"
+            ],
+            "fullName": "safeFetch — scheme rejection (F-0-006) rejects gopher://",
+            "status": "passed",
+            "title": "rejects gopher://",
+            "duration": 0.6648749999999382,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "safeFetch — scheme rejection (F-0-006)"
+            ],
+            "fullName": "safeFetch — scheme rejection (F-0-006) rejects javascript:",
+            "status": "passed",
+            "title": "rejects javascript:",
+            "duration": 0.47195800000008603,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "safeFetch — scheme rejection (F-0-006)"
+            ],
+            "fullName": "safeFetch — scheme rejection (F-0-006) rejects data:",
+            "status": "passed",
+            "title": "rejects data:",
+            "duration": 0.29830600000002505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "safeFetch — literal private-IP refusal (F-0-006)"
+            ],
+            "fullName": "safeFetch — literal private-IP refusal (F-0-006) rejects loopback 127.0.0.1",
+            "status": "passed",
+            "title": "rejects loopback 127.0.0.1",
+            "duration": 0.43649200000004384,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "safeFetch — literal private-IP refusal (F-0-006)"
+            ],
+            "fullName": "safeFetch — literal private-IP refusal (F-0-006) rejects IPv4-mapped IPv6 private host",
+            "status": "passed",
+            "title": "rejects IPv4-mapped IPv6 private host",
+            "duration": 16.766331000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "safeFetch — literal private-IP refusal (F-0-006)"
+            ],
+            "fullName": "safeFetch — literal private-IP refusal (F-0-006) rejects cloud metadata IP",
+            "status": "passed",
+            "title": "rejects cloud metadata IP",
+            "duration": 0.41778099999999085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — loop mechanics (F-0-006)"
+            ],
+            "fullName": "followRedirects — loop mechanics (F-0-006) follows a short chain and returns the final 200 response",
+            "status": "passed",
+            "title": "follows a short chain and returns the final 200 response",
+            "duration": 71.50380600000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — loop mechanics (F-0-006)"
+            ],
+            "fullName": "followRedirects — loop mechanics (F-0-006) throws when more than maxRedirects hops are required",
+            "status": "passed",
+            "title": "throws when more than maxRedirects hops are required",
+            "duration": 63.42152800000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — loop mechanics (F-0-006)"
+            ],
+            "fullName": "followRedirects — loop mechanics (F-0-006) refuses a redirect whose Location is a blocked URL (re-validation happens per hop)",
+            "status": "passed",
+            "title": "refuses a redirect whose Location is a blocked URL (re-validation happens per hop)",
+            "duration": 3.3102420000000166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — loop mechanics (F-0-006)"
+            ],
+            "fullName": "followRedirects — loop mechanics (F-0-006) returns the response as-is when it's a redirect without a Location header",
+            "status": "passed",
+            "title": "returns the response as-is when it's a redirect without a Location header",
+            "duration": 43.199186000000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — returnOnCap (Phase-4 tail fix)"
+            ],
+            "fullName": "followRedirects — returnOnCap (Phase-4 tail fix) returns the 3xx response at the cap instead of throwing when returnOnCap is true",
+            "status": "passed",
+            "title": "returns the 3xx response at the cap instead of throwing when returnOnCap is true",
+            "duration": 19.40693699999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — returnOnCap (Phase-4 tail fix)"
+            ],
+            "fullName": "followRedirects — returnOnCap (Phase-4 tail fix) still throws past the cap when returnOnCap is false (default) — existing callers unaffected",
+            "status": "passed",
+            "title": "still throws past the cap when returnOnCap is false (default) — existing callers unaffected",
+            "duration": 22.938440000000128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — returnOnCap (Phase-4 tail fix)"
+            ],
+            "fullName": "followRedirects — returnOnCap (Phase-4 tail fix) does not return early when the response at the cap boundary is not a redirect",
+            "status": "passed",
+            "title": "does not return early when the response at the cap boundary is not a redirect",
+            "duration": 2.0918390000001637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — returnOnCap (Phase-4 tail fix)"
+            ],
+            "fullName": "followRedirects — returnOnCap (Phase-4 tail fix) validates every hop's URL before fetching it, even in returnOnCap mode",
+            "status": "passed",
+            "title": "validates every hop's URL before fetching it, even in returnOnCap mode",
+            "duration": 26.7276310000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798092819306,
+        "endTime": 1798092819586.7275,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/safe-fetch.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse finds exactly the tools that file a site's status as the target's",
+            "status": "passed",
+            "title": "finds exactly the tools that file a site's status as the target's",
+            "duration": 10.321611999999732,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse keeps an exemption only while its message is still built and still excused",
+            "status": "passed",
+            "title": "keeps an exemption only while its message is still built and still excused",
+            "duration": 0.2475669999994352,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse reads a status message the way the classifiers do",
+            "status": "passed",
+            "title": "reads a status message the way the classifiers do",
+            "duration": 0.31806000000051426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse reads an Accept value the way a server does",
+            "status": "passed",
+            "title": "reads an Accept value the way a server does",
+            "duration": 0.5811039999998684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse api-health-check.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "api-health-check.ts: every safeFetch accepts */*",
+            "duration": 8.084907000000385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse base64-encode-url.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "base64-encode-url.ts: every safeFetch accepts */*",
+            "duration": 0.38452000000052067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse cookie-scan.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "cookie-scan.ts: every safeFetch accepts */*",
+            "duration": 0.37103899999965506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse domain-contact-extract.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "domain-contact-extract.ts: every safeFetch accepts */*",
+            "duration": 0.3808179999996355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse domain-reputation.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "domain-reputation.ts: every safeFetch accepts */*",
+            "duration": 0.4471739999999045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse gdpr-website-check.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "gdpr-website-check.ts: every safeFetch accepts */*",
+            "duration": 0.23268499999994674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse header-security-check.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "header-security-check.ts: every safeFetch accepts */*",
+            "duration": 12.3891050000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse invoice-extract.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "invoice-extract.ts: every safeFetch accepts */*",
+            "duration": 0.3034459999998944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse lib/bounded-dns.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "lib/bounded-dns.ts: every safeFetch accepts */*",
+            "duration": 0.06962399999974878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse lib/web-provider.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "lib/web-provider.ts: every safeFetch accepts */*",
+            "duration": 0.46735399999943184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse link-extract.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "link-extract.ts: every safeFetch accepts */*",
+            "duration": 0.1680129999995188,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse meta-extract.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "meta-extract.ts: every safeFetch accepts */*",
+            "duration": 0.19811399999980495,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse og-image-check.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "og-image-check.ts: every safeFetch accepts */*",
+            "duration": 0.30911699999978737,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse page-exists.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "page-exists.ts: every safeFetch accepts */*",
+            "duration": 0.24685299999964627,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse port-check.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "port-check.ts: every safeFetch accepts */*",
+            "duration": 0.04879299999993236,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse robots-txt-parse.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "robots-txt-parse.ts: every safeFetch accepts */*",
+            "duration": 0.15674500000022817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse screenshot-url.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "screenshot-url.ts: every safeFetch accepts */*",
+            "duration": 0.04350499999964086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse social-post-generate.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "social-post-generate.ts: every safeFetch accepts */*",
+            "duration": 0.16762199999993754,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse tech-stack-detect.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "tech-stack-detect.ts: every safeFetch accepts */*",
+            "duration": 0.20815800000036688,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse uptime-check.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "uptime-check.ts: every safeFetch accepts */*",
+            "duration": 0.11910399999942456,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse url-to-markdown.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "url-to-markdown.ts: every safeFetch accepts */*",
+            "duration": 0.1976360000007844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse url-to-text.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "url-to-text.ts: every safeFetch accepts */*",
+            "duration": 0.16954200000054698,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a tool that files a site's status as the target's sends an Accept the site cannot refuse"
+            ],
+            "fullName": "a tool that files a site's status as the target's sends an Accept the site cannot refuse website-carbon-estimate.ts: every safeFetch accepts */*",
+            "status": "passed",
+            "title": "website-carbon-estimate.ts: every safeFetch accepts */*",
+            "duration": 0.150485000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798092827495,
+        "endTime": 1798092827532.1504,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/target-status-accept.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable blocks exactly the ports the running Node refuses",
+            "status": "passed",
+            "title": "blocks exactly the ports the running Node refuses",
+            "duration": 1579.1330839999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable refuses a user name and password, and repeats neither password nor query",
+            "status": "passed",
+            "title": "refuses a user name and password, and repeats neither password nor query",
+            "duration": 0.7851680000003398,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable refuses a user name alone, and repeats neither password nor query",
+            "status": "passed",
+            "title": "refuses a user name alone, and repeats neither password nor query",
+            "duration": 0.31289099999958125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable refuses a password alone, and repeats neither password nor query",
+            "status": "passed",
+            "title": "refuses a password alone, and repeats neither password nor query",
+            "duration": 0.17709199999990233,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable refuses a blocked port, and repeats neither password nor query",
+            "status": "passed",
+            "title": "refuses a blocked port, and repeats neither password nor query",
+            "duration": 0.1480600000004415,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable refuses an address that cannot be read, and repeats neither password nor query",
+            "status": "passed",
+            "title": "refuses an address that cannot be read, and repeats neither password nor query",
+            "duration": 0.16176700000050914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable lets https://site.test/ through",
+            "status": "passed",
+            "title": "lets https://site.test/ through",
+            "duration": 0.2340250000006563,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable lets https://site.test:8443/a@b?x=y@z through",
+            "status": "passed",
+            "title": "lets https://site.test:8443/a@b?x=y@z through",
+            "duration": 0.07114499999988766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable lets http://site.test:8080/ through",
+            "status": "passed",
+            "title": "lets http://site.test:8080/ through",
+            "duration": 0.28475999999955093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable lets http://site.test:80/ through",
+            "status": "passed",
+            "title": "lets http://site.test:80/ through",
+            "duration": 0.11145200000009936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk gives one explained refusal for a restricted address found by the URL check",
+            "status": "passed",
+            "title": "gives one explained refusal for a restricted address found by the URL check",
+            "duration": 0.961011000000326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk gives one explained refusal for a restricted address found by the connection",
+            "status": "passed",
+            "title": "gives one explained refusal for a restricted address found by the connection",
+            "duration": 0.32606200000009267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk gives one explained refusal for a restricted address found by the connection, error not wrapped",
+            "status": "passed",
+            "title": "gives one explained refusal for a restricted address found by the connection, error not wrapped",
+            "duration": 0.13724399999955494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk does not sell a redirect to an address malformed, nor repeat it",
+            "status": "passed",
+            "title": "does not sell a redirect to an address malformed, nor repeat it",
+            "duration": 0.3221800000001167,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk does not sell a redirect to an address with a password, nor repeat it",
+            "status": "passed",
+            "title": "does not sell a redirect to an address with a password, nor repeat it",
+            "duration": 0.2095500000004904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk does not sell a redirect to an address on a blocked port, nor repeat it",
+            "status": "passed",
+            "title": "does not sell a redirect to an address on a blocked port, nor repeat it",
+            "duration": 0.18227200000001176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises a temporary name lookup failure: wrapped by fetch",
+            "status": "passed",
+            "title": "recognises a temporary name lookup failure: wrapped by fetch",
+            "duration": 0.31955399999969814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises a temporary name lookup failure: as the lookup throws it",
+            "status": "passed",
+            "title": "recognises a temporary name lookup failure: as the lookup throws it",
+            "duration": 0.11153899999953865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk leaves ENOTFOUND as the answer about the site",
+            "status": "passed",
+            "title": "leaves ENOTFOUND as the answer about the site",
+            "duration": 0.09518299999945157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk leaves ECONNREFUSED as the answer about the site",
+            "status": "passed",
+            "title": "leaves ECONNREFUSED as the answer about the site",
+            "duration": 0.1117340000000695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk leaves ECONNRESET as the answer about the site",
+            "status": "passed",
+            "title": "leaves ECONNRESET as the answer about the site",
+            "duration": 0.06110499999977037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk leaves CERT_HAS_EXPIRED as the answer about the site",
+            "status": "passed",
+            "title": "leaves CERT_HAS_EXPIRED as the answer about the site",
+            "duration": 0.057677000000694534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk leaves UND_ERR_CONNECT_TIMEOUT as the answer about the site",
+            "status": "passed",
+            "title": "leaves UND_ERR_CONNECT_TIMEOUT as the answer about the site",
+            "duration": 0.15055500000016764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises EAI_FAIL as a site that was not asked",
+            "status": "passed",
+            "title": "recognises EAI_FAIL as a site that was not asked",
+            "duration": 6.9292289999993955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises ENETUNREACH as a site that was not asked",
+            "status": "passed",
+            "title": "recognises ENETUNREACH as a site that was not asked",
+            "duration": 0.23144000000047527,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises EAFNOSUPPORT as a site that was not asked",
+            "status": "passed",
+            "title": "recognises EAFNOSUPPORT as a site that was not asked",
+            "duration": 0.13082699999995384,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises EADDRNOTAVAIL as a site that was not asked",
+            "status": "passed",
+            "title": "recognises EADDRNOTAVAIL as a site that was not asked",
+            "duration": 0.15892900000017107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises EMFILE as a site that was not asked",
+            "status": "passed",
+            "title": "recognises EMFILE as a site that was not asked",
+            "duration": 0.2149890000000596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises ENFILE as a site that was not asked",
+            "status": "passed",
+            "title": "recognises ENFILE as a site that was not asked",
+            "duration": 0.4532890000000407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises ENOBUFS as a site that was not asked",
+            "status": "passed",
+            "title": "recognises ENOBUFS as a site that was not asked",
+            "duration": 0.133719999999812,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises ENOMEM as a site that was not asked",
+            "status": "passed",
+            "title": "recognises ENOMEM as a site that was not asked",
+            "duration": 0.12720999999964988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises ENETDOWN as a site that was not asked",
+            "status": "passed",
+            "title": "recognises ENETDOWN as a site that was not asked",
+            "duration": 0.11954699999932927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises EPERM as a site that was not asked",
+            "status": "passed",
+            "title": "recognises EPERM as a site that was not asked",
+            "duration": 0.10394900000028429,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises EACCES as a site that was not asked",
+            "status": "passed",
+            "title": "recognises EACCES as a site that was not asked",
+            "duration": 1.0668960000002699,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk needs every address of a site to have failed on this side",
+            "status": "passed",
+            "title": "needs every address of a site to have failed on this side",
+            "duration": 2.049016999999367,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk leaves the time limit as the answer about the site",
+            "status": "passed",
+            "title": "leaves the time limit as the answer about the site",
+            "duration": 0.22179400000004534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failureText"
+            ],
+            "fullName": "failureText describes a redirect loop without the address",
+            "status": "passed",
+            "title": "describes a redirect loop without the address",
+            "duration": 0.12689299999965442,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failureText"
+            ],
+            "fullName": "failureText removes any other address",
+            "status": "passed",
+            "title": "removes any other address",
+            "duration": 0.06799499999942782,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798092816778,
+        "endTime": 1798092818375.2217,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts"
+      }
+    ]
+  }
+}

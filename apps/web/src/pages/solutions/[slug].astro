@@ -90,7 +90,7 @@ const transparency = solution.transparency_tag ? TRANSPARENCY[solution.transpare
         <section class="card stack-tight" aria-labelledby="price-title">
           <h2 id="price-title" class="label">Price per check</h2>
           <p class="t-stat">{formatEur(solution.price_cents)}</p>
-          <p class="t-compact muted">One price for every step. Charged in full when the steps return results, even if some fail; refunded when every step fails or Strale withholds a step.</p>
+          <p class="t-compact muted">One price for every step. Charged in full when the steps return results, even if some fail; refunded when every step fails, when no check returned a result about what you sent, or when Strale withholds a step.</p>
           {x402 && <p class="t-compact">Over x402: <span class="num">{formatUsd(x402.price_usd)}</span> USDC per request, no account.</p>}
           <a class="btn btn-primary" href="#call-title">Copy the call</a>
         </section>

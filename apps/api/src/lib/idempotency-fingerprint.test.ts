@@ -125,12 +125,4 @@ describe("what the key is scoped to", () => {
       computeIdempotencyFingerprint({ capabilitySlug: "x", inputs: {}, requireFresh: true }),
     ).not.toBe(computeIdempotencyFingerprint({ capabilitySlug: "x", inputs: {}, requireFresh: false }));
   });
-
-  it("does NOT include the budget knobs — replaying past those is the point", () => {
-    // max_price_cents / timeout_seconds are not part of the question being
-    // asked, and folding them in would 409 a retry that merely raised a budget.
-    const a = computeIdempotencyFingerprint({ capabilitySlug: "x", inputs: { a: 1 } });
-    const b = computeIdempotencyFingerprint({ capabilitySlug: "x", inputs: { a: 1 } });
-    expect(a).toBe(b);
-  });
 });

@@ -18,11 +18,13 @@ import {
   hashBlockSource,
   hashBlockWithData,
   humanizeFunctionName,
+  loadLedger,
   parseBlockRanges,
   SOURCE_PATH,
   LEDGER_PATH,
   BLOCKS_DIR,
   MIGRATION_DATA_RELOCATIONS,
+  serializeLedger,
 } from "./migration-ledger-lib.mjs";
 
 function withFixture(sourceText, ledger, fn) {
@@ -380,6 +382,13 @@ test("a declared data file that does not exist fails MIGRATION_DATA_MISSING", ()
     const found = codes(root);
     assert.ok(found.includes("MIGRATION_DATA_MISSING"), found.join(", "));
   });
+});
+
+test("--update writes the real ledger back byte for byte when no block is new", () => {
+  const root = repoRootFrom(import.meta.url);
+  const onDisk = readFileSync(join(root, LEDGER_PATH), "utf8").replace(/\r\n/g, "\n");
+  assert.ok(/\\u[0-9a-f]{4}/.test(onDisk), "the ledger holds escaped characters");
+  assert.equal(serializeLedger(loadLedger(root)), onDisk, "a hand edit is not in the file's own form: npm run migrations:check -- --update rewrites it");
 });
 
 test("--update accepts an uncommitted appended block beyond HEAD's source length", () => {

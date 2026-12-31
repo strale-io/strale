@@ -3,6 +3,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 // pre-1993 Czechoslovakia. The checksum rules differ (cz-validation also
 // exports isValidIcoChecksum, which is Czech-specific and not used here).
 import { normalizeIco } from "../lib/cz-validation.js";
+import { slovakLegalSituation, type RpoLegalFact, type RpoLegalStatus } from "./lib/slovak-legal-situation.js";
 
 // Slovak Register of Legal Persons (Register právnických osôb / RPO)
 // Operated by the Statistical Office of the Slovak Republic (ŠÚ SR).
@@ -66,6 +67,12 @@ interface RpoEntity {
   addresses?: RpoAddress[];
   legalForms?: RpoLegalForm[];
   establishment?: string;
+  /** End of the registration; absent while the company is registered. */
+  termination?: string;
+  /** Official legal-status codes (bankruptcy, liquidation and so on). */
+  legalStatuses?: RpoLegalStatus[];
+  /** Register entries published only as Slovak text. */
+  otherLegalFacts?: RpoLegalFact[];
   statutoryBodies?: RpoStatutoryBody[];
   sourceRegister?: {
     value?: { value?: string; code?: string };
@@ -139,17 +146,18 @@ async function fetchEntity(id: number): Promise<RpoEntity> {
 }
 
 /**
- * RPO does not publish an explicit active/dissolved flag at the entity
- * root. A deleted entity has its final address, legal form, and identifier
- * closed out with a validTo. If all three current entries are still open,
- * the company is treated as active.
+ * RPO has no registered/removed flag at the entity root. The registration is
+ * open when there is no termination date and the current address, legal form
+ * and identifier have no end date. Open does not mean active: bankruptcy and
+ * liquidation come from `legalStatuses` (see lib/slovak-legal-situation.ts).
  */
-function deriveStatus(
+function isRegistrationOpen(
+  entity: RpoEntity,
   addr: RpoAddress | undefined,
   form: RpoLegalForm | undefined,
   ident: RpoIdentifier | undefined,
-): string {
-  return [addr, form, ident].every((x) => x && !x.validTo) ? "active" : "inactive";
+): boolean {
+  return !entity.termination && [addr, form, ident].every((x) => x && !x.validTo);
 }
 
 registerCapability("slovak-company-data", async (input: CapabilityInput) => {
@@ -179,6 +187,12 @@ registerCapability("slovak-company-data", async (input: CapabilityInput) => {
   const currentIdentifier = pickCurrent(entity.identifiers);
   const currentRegOffice = pickCurrent(entity.sourceRegister?.registrationOffices);
   const currentRegNumber = pickCurrent(entity.sourceRegister?.registrationNumbers);
+  const situation = slovakLegalSituation({
+    registrationOpen: isRegistrationOpen(entity, currentAddress, currentLegalForm, currentIdentifier),
+    companyName: currentName?.value ?? null,
+    legalStatuses: entity.legalStatuses,
+    otherLegalFacts: entity.otherLegalFacts,
+  });
   // Structured representatives (NO/CZ/EE canonical shape with a type
   // discriminator); `directors` stays as the legacy name-only array and
   // keeps its ORIGINAL semantics — natural persons only — so consumers
@@ -214,7 +228,11 @@ registerCapability("slovak-company-data", async (input: CapabilityInput) => {
       legal_form: currentLegalForm?.value?.value ?? null,
       legal_form_code: currentLegalForm?.value?.code ?? null,
       registration_date: entity.establishment ?? null,
-      status: deriveStatus(currentAddress, currentLegalForm, currentIdentifier),
+      status: situation.status,
+      status_reason: situation.reason,
+      legal_situation: situation.term,
+      legal_situation_code: situation.code,
+      legal_situation_since: situation.since,
       source_register: entity.sourceRegister?.value?.value ?? null,
       registration_office: currentRegOffice?.value ?? null,
       registration_number: currentRegNumber?.value ?? null,

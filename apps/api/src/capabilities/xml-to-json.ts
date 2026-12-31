@@ -1,4 +1,9 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { MAX_NESTING } from "../lib/json-shape.js";
+import { withTimeLimit } from "../lib/time-limit.js";
+
+const unreadable = () => inputRefusal("'xml_string' must be a document that can be converted in one call.", "xml_string", "Send 'xml_string' in smaller parts, with less nesting.");
 
 registerCapability("xml-to-json", async (input: CapabilityInput) => {
   const xmlString = ((input.xml_string as string) ?? (input.xml as string) ?? (input.task as string) ?? "").trim();
@@ -9,6 +14,16 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
 
   function parseXml(xml: string): unknown {
     let pos = 0;
+    let openElements = 0;
+
+    /** The position just after the next `marker`, or a refusal when the document ends first. */
+    function after(marker: string, what: string): number {
+      const at = xml.indexOf(marker, pos);
+      if (at === -1) {
+        throw inputRefusal(`'xml_string' must be complete XML: ${what} is never closed.`, "xml_string", "Send 'xml_string' as the whole document, with every tag, comment and CDATA section closed.");
+      }
+      return at + marker.length;
+    }
 
     function skipWhitespace() {
       while (pos < xml.length && /\s/.test(xml[pos])) pos++;
@@ -19,21 +34,21 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
 
       // CDATA
       if (xml.startsWith("<![CDATA[", pos)) {
-        const end = xml.indexOf("]]>", pos);
-        const text = xml.slice(pos + 9, end);
-        pos = end + 3;
+        const end = after("]]>", "a CDATA section");
+        const text = xml.slice(pos + 9, end - 3);
+        pos = end;
         return text;
       }
 
       // Comment
       if (xml.startsWith("<!--", pos)) {
-        pos = xml.indexOf("-->", pos) + 3;
+        pos = after("-->", "a comment");
         return null;
       }
 
       // Processing instruction / declaration
       if (xml.startsWith("<?", pos)) {
-        pos = xml.indexOf("?>", pos) + 2;
+        pos = after("?>", "a declaration or processing instruction");
         return null;
       }
 
@@ -46,6 +61,7 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
           tagName += xml[pos++];
         }
         elementCount++;
+        if (++openElements > MAX_NESTING) throw unreadable();
 
         // Parse attributes
         const attrs: Record<string, string> = {};
@@ -76,6 +92,7 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
         // Self-closing
         if (xml[pos] === "/") {
           pos += 2; // skip />
+          openElements--;
           const result: Record<string, unknown> = {};
           for (const [k, v] of Object.entries(attrs)) result[`@${k}`] = v;
           return { [tagName]: Object.keys(result).length > 0 ? result : null };
@@ -86,11 +103,12 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
         // Parse children
         const children: unknown[] = [];
         let textContent = "";
+        const closing = `</${tagName}`;
 
         while (pos < xml.length) {
           skipWhitespace();
-          if (xml.startsWith(`</${tagName}`, pos)) {
-            pos = xml.indexOf(">", pos) + 1;
+          if (xml[pos] === "<" && xml[pos + 1] === "/" && xml.startsWith(closing, pos)) {
+            pos = after(">", "a closing tag");
             break;
           }
           if (xml[pos] === "<") {
@@ -103,6 +121,7 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
           }
         }
 
+        openElements--;
         textContent = textContent.trim();
 
         // Text-only element (no children, no attributes)
@@ -160,7 +179,7 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
     return result;
   }
 
-  const json = parseXml(xmlString);
+  const json = withTimeLimit(() => parseXml(xmlString), unreadable);
   const rootElement = typeof json === "object" && json !== null ? Object.keys(json as Record<string, unknown>)[0] ?? "root" : "root";
 
   return {

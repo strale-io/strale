@@ -13,7 +13,7 @@ import { clientIpOrNull } from "./client-ip.js";
  * (lib/oauth.ts). A token acts as the additional key its grant holds, so
  * requirePrimaryKey and that key's spend caps apply to it unchanged.
  */
-async function authenticateBearer(token: string): Promise<{ user: User; apiKeyId: string | null } | null> {
+export async function authenticateBearer(token: string): Promise<{ user: User; apiKeyId: string | null } | null> {
   if (isOAuthAccessToken(token)) return authenticateOAuthAccessToken(token);
   return authenticateApiKey(token);
 }

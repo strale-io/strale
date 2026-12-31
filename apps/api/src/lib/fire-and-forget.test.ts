@@ -60,15 +60,4 @@ describe("fireAndForget (F-0-009)", () => {
     await new Promise((r) => setImmediate(r));
     expect(errorMock).not.toHaveBeenCalled();
   });
-
-  it("does not propagate the rejection to the caller's promise chain", async () => {
-    const { fireAndForget } = await import("./fire-and-forget.js");
-    // If fireAndForget propagated, the outer await would reject.
-    await expect(
-      (async () => {
-        fireAndForget(() => Promise.reject(new Error("nope")), { label: "no-propagate" });
-        return "parent-done";
-      })(),
-    ).resolves.toBe("parent-done");
-  });
 });

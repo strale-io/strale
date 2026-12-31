@@ -63,6 +63,14 @@ export function apiError(
   return { error_code: code, message, details: recoveryDetails(code, message, details) };
 }
 
+/** When an hourly spend limit has room again: a rolling 60 minutes, not a clock hour. */
+function spendWaitAdvice(details: Record<string, unknown>): string {
+  const { retry_after_seconds: seconds, requested_cents: requested, limit_cents: limit } = details;
+  if (typeof seconds === "number") return `Retry after ${new Date(Date.now() + seconds * 1000).toISOString()} if nothing else is bought until then. `;
+  if (typeof requested === "number" && typeof limit === "number" && requested > limit) return "This request costs more than the whole hourly limit, so waiting does not help. ";
+  return "Wait until enough earlier spending has left the rolling hour. ";
+}
+
 /** Add recovery advice without changing any existing response field. */
 export function recoveryDetails(
   code: ErrorCode,
@@ -87,10 +95,11 @@ export function recoveryDetails(
     case "active_key_limit_exceeded":
       advice = { fix: "Revoke an unused key with DELETE /v1/api-keys/:id before creating another key (maximum 25 active additional keys).", limit: 25 }; break;
     case "key_hourly_cap_exceeded":
+      advice = { fix: `${spendWaitAdvice(details)}Ask the account owner to raise 'max_spend_per_hour_cents' with PATCH /v1/api-keys/:id using the primary key, or use another key.`, retryable: false }; break;
     case "key_total_cap_exceeded":
-      advice = { fix: `Ask the account owner to raise '${code === "key_hourly_cap_exceeded" ? "max_spend_per_hour_cents" : "max_spend_total_cents"}' with PATCH /v1/api-keys/:id using the primary key, or use another key.`, retryable: false }; break;
+      advice = { fix: "This limit covers the key's lifetime, so waiting does not free it. Ask the account owner to raise 'max_spend_total_cents' with PATCH /v1/api-keys/:id using the primary key, or use another key.", retryable: false }; break;
     case "spend_cap_exceeded":
-      advice = { fix: "Wait until the rolling hourly spend is below 'limit_cents', or contact support to change the account limit.", retryable: false }; break;
+      advice = { fix: `${spendWaitAdvice(details)}The account owner can change this limit with PATCH /v1/account/spend-limit, sending 'max_spend_per_hour_cents' with the primary key.`, retryable: false }; break;
     case "rate_limited": {
       const seconds = details.retry_after_seconds;
       advice = typeof seconds === "number"
@@ -107,6 +116,9 @@ export function recoveryDetails(
     case "idempotency_key_reused":
       advice = { fix: "Send a new Idempotency-Key for different inputs or a different capability." }; break;
     case "budget_exceeded":
+      if (typeof details.max_total_price_cents === "number") {
+        advice = { fix: `Raise 'max_total_price_cents' to at least ${details.required_cents ?? "the quoted total"}, or send fewer inputs.` }; break;
+      }
       advice = { fix: `Raise 'max_price_cents' to at least ${details.actual_price_cents ?? details.price_cents ?? details.required_cents ?? "the price returned by the catalogue"}, or choose a cheaper tool from GET /v1/capabilities.` }; break;
     case "no_matching_capability":
       advice = { fix: "Choose a 'capability_slug' from GET /v1/capabilities and set 'max_price_cents' to at least its 'price_cents', or describe the task more specifically." }; break;

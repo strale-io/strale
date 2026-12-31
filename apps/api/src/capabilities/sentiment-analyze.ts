@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { wholeText } from "./lib/whole-text.js";
 
 registerCapability("sentiment-analyze", async (input: CapabilityInput) => {
   const text = ((input.text as string) ?? (input.task as string) ?? "").trim();
@@ -40,7 +41,7 @@ registerCapability("sentiment-analyze", async (input: CapabilityInput) => {
 }
 
 Text:
-"${text.slice(0, 10000)}"`,
+"${wholeText(text, 10000, "text", "the text")}"`,
     truncationGuidance: "Provide a shorter text excerpt per call.",
     parseFailureError: () => new Error("Sentiment analysis failed."),
   });

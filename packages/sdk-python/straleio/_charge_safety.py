@@ -45,9 +45,15 @@ def clean_api_key(api_key: Optional[str]) -> str:
     return key
 
 
-def without_api_key(text: str, api_key: str) -> str:
-    """``text`` with any copy of the API key taken out."""
-    return text.replace(api_key, "[API key]") if api_key else text
+def without_api_key(value: Any, api_key: str) -> Any:
+    """``value``, a text or a JSON value, with any copy of the API key taken out of its texts."""
+    if isinstance(value, str):
+        return value.replace(api_key, "[API key]") if api_key else value
+    if isinstance(value, list):
+        return [without_api_key(v, api_key) for v in value]
+    if isinstance(value, dict):
+        return {k: without_api_key(v, api_key) for k, v in value.items()}
+    return value
 
 
 def idempotency_key_for(given: Optional[str]) -> str:

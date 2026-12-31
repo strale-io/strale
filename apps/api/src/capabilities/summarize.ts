@@ -5,6 +5,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { fenceUntrusted, singleLine } from "./lib/llm-structured.js";
 import { z } from "zod";
+import { wholeText } from "./lib/whole-text.js";
 
 const summarizeSchema = z
   .object({
@@ -51,7 +52,7 @@ Maximum length: approximately ${maxLength} words
   "detected_language": "language of the input text"
 }
 
-${fenceUntrusted("text to summarize", text.slice(0, 15000))}`,
+${fenceUntrusted("text to summarize", wholeText(text, 15000, "text", "the text"))}`,
     truncationGuidance: "Provide a shorter text excerpt per call.",
     parseFailureError: () => new Error("Summarization failed."),
   });
