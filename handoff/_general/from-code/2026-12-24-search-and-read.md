@@ -59,6 +59,10 @@ Receipts: `archive/receipts/2026-12-24-test-run-search-and-read.json`, and `arch
 
 @hono/node-server replaces the global `Response` and `Request`, and `broken-link-check` failed on that in production. This tool has no such test in its code or in the code it calls. Its tests now run with the server's classes, and the known answer was run in a process that has them: real pages, a hand-written result list, 8 of 8 checks. A fault planted on the search reply (`instanceof Response`) failed 113 of 137 tests.
 
+## A page could end the whole call
+
+A character number of about 256 hexadecimal or 309 decimal digits, zeros in front included, makes parse5 throw "Invalid code point NaN". One such page lost the search and the other pages. `lib/character-reference.ts` now writes those numbers short before the parser sees them, and any other fault in reading a page costs that page alone (`page_unavailable`, with a logged warning). `lib/html-tags.ts`, `lib/page-links.ts` and the Markdown converter have the same fault on `main`; that is a pull request of its own.
+
 ## Listing it
 
 It is `paid_prepaid`, so its hidden tests never run by themselves:

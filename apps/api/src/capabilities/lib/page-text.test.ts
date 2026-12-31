@@ -66,6 +66,14 @@ describe("readPageText", () => {
       .toBe("<b> &amp; ©2 ¬it; ∉ Ab Ag € \uFFFD \uFFFD \uFFFD & &; &# &#x &a &unknown; ∳x R&D");
   });
 
+  it("reads references of any length, and leaves the rest as written once a page has more kinds of them than real pages do", () => {
+    const zeros = "0".repeat(300);
+    expect(readPageText(`<title>&#x${zeros}41;</title><p>&#${zeros}65; &#x${"f".repeat(300)}; b`)).toMatchObject({ title: "A", text: "A \uFFFD b" });
+    expect(text(Array.from({ length: 20_001 }, (_x, i) => `&#${0x4e00 + i};`).join(""))).toMatch(/^一丁.*&#39968;$/);
+  });
+
+  it("keeps a < that begins no tag", () => { expect(text("a < b << c <3 <p>d < ")).toBe("a < b << c <3\nd <"); });
+
   it.each([
     ["news", '<script type="application/ld+json">{"@type":"NewsArticle"}</script>'], ["news", '<div typeof="NewsArticle">'], ["news", '<meta name="news_keywords" content="x">'], ["profile", '<meta property="og:type" content="profile">'],
     ["paywall", '<meta itemprop="isAccessibleForFree" content="false">'], ["optOut", '<meta name="robots" content="noai">'], ["optOut", '<meta name="tdm-reservation" content="1">'],
@@ -87,12 +95,13 @@ describe("readPageText", () => {
 
   it.each([
     ["unclosed scripts", "<script "], ["unclosed navigation", "<nav>"], ["closed dropped parts", "<nav></nav></footer>"], ["bare <", "<"], ["comments", "<!--"],
-    ["one tag with many attributes", " a=1"], ["quotes", '<a b="'], ["references", "&am"], ["spaces", "  "], ["lines", "\n<br>"], ["cells", "<td>"], ["hidden parts", "<div hidden>"], ["hidden parts, closed", "<p hidden>a</p>"], ["open inline parts", "<b>"], ["hidden inline parts", "<b hidden>a"], ["title ends", "<title></titl"],
+    ["one tag with many attributes", " a=1"], ["quotes", '<a b="'], ["references", "&am"], ["different references", ""], ["long references", `&#x${"0".repeat(500)}41;`], ["spaces", "  "], ["lines", "\n<br>"], ["cells", "<td>"], ["hidden parts", "<div hidden>"], ["hidden parts, closed", "<p hidden>a</p>"], ["open inline parts", "<b>"], ["hidden inline parts", "<b hidden>a"], ["title ends", "<title></titl"],
     ["structured data", '<script type="application/ld+json">"isAccessibleForFree"  </script>'],
   ])("reads 2 MB of %s in one pass", (_name, unit) => {
     const started = performance.now();
-    readPageText((_name.startsWith("one tag") ? "<p" : "") + unit.repeat(Math.ceil(2e6 / unit.length)));
-    readPageText(`<pre>${unit.repeat(Math.ceil(2e6 / unit.length))}`);
+    const body = _name === "different references" ? Array.from({ length: 220_000 }, (_x, i) => `&#${i + 1000};`).join("") : unit.repeat(Math.ceil(2e6 / unit.length));
+    readPageText((_name.startsWith("one tag") ? "<p" : "") + body);
+    readPageText(`<pre>${body}`);
     expect(performance.now() - started).toBeLessThan(6000);
   });
 });
@@ -103,7 +112,7 @@ describe("skipReason", () => {
     "https://docs.python.org/3/library/time.html", "https://newsletter.example.com/archive", "https://www.example.com/blog/2026/12/post",
     "https://time.is/", "https://archive.org/details/x", "https://notnorthdata.com/x", "https://find-and-update.company-information.service.gov.uk/company/1", "https://docs.aws.amazon.com/x", "https://notcnn.com.example/x", "https://example.com/newsroom-software", "https://example.com/blog/log-in-with-a-key",
     // Other companies, whose names are the names of listed sites or begin with them.
-    "https://www.newyorker.de/x", "https://www.dnb.no/x", "https://www.kompass.de/x", "https://people.co.uk/x", "https://www.pinterestingthings.com/x", "https://forbes.github.io/x",
+    "https://www.newyorker.de/x", "https://www.dnb.no/x", "https://www.kompass.de/x", "https://people.co.uk/x", "https://help.yahoo.com/x", "https://www.pinterestingthings.com/x", "https://forbes.github.io/x",
     "https://www.google.com/amphtml-guide", "https://192.0.2.1/x",
   ])("opens %s", (url) => { expect(skipReason(url)).toBeNull(); });
 
@@ -114,7 +123,7 @@ describe("skipReason", () => {
     ...["opencorporates.com/companies/gb/1", "www.endole.co.uk/x", "companycheck.co.uk/x", "www.northdata.de/x", "www.northdata.fr/x", "northdata.co.uk/x", "www.hoovers.com/x", "www.largestcompanies.com/x",
       "archive.is/x", "archive.ph/x", "archive.today/x", "12ft.io/https://www.nytimes.com/x", "web.archive.org/web/2020/https://www.nytimes.com/x"].map(a => [`https://${a}`, "site_not_allowed"]),
     // The same site under another country's domain.
-    ...["www.forbes.fr", "www.vogue.co.uk", "www.businessinsider.de", "www.wired.it", "www.huffingtonpost.co.uk", "www.theguardian.co.uk", "www.elle.se"].map(h => [`https://${h}/x`, "news_or_magazine"]),
+    ...["www.forbes.fr", "www.vogue.co.uk", "www.businessinsider.de", "www.wired.it", "www.huffingtonpost.co.uk", "www.theguardian.co.uk", "www.elle.se", "qz.com", "theconversation.com", "www.thelocal.se", "www.thelocal.de", "www.tomshardware.com", "9to5mac.com", "www.yahoo.com"].map(h => [`https://${h}/x`, "news_or_magazine"]),
     ...["www.pinterest.de", "www.pinterest.co.uk", "pinterest.com.au", "www.ancestry.co.uk", "www.myheritage.de", "www.whitepages.com.au", "mastodon.online"].map(h => [`https://${h}/x`, "social_or_people_page"]),
     ...["www.glassdoor.co.uk", "www.glassdoor.de", "de.linkedin.cn", "www.creditsafe.fr"].map(h => [`https://${h}/x`, "site_not_allowed"]),
     // Services that hand out copies of any page.

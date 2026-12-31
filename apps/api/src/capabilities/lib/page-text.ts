@@ -10,6 +10,7 @@
  * be able to load or crash.
  */
 import { parseFragment, type DefaultTreeAdapterMap } from "parse5";
+import { shortReferences } from "./character-reference.js";
 
 export interface PageText {
   title: string | null;
@@ -75,6 +76,9 @@ const GT = 0x3e, SLASH = 0x2f, EQUALS = 0x3d;
 const WANTED = new Set(["type", "name", "property", "content", "itemtype", "typeof", "itemprop", "href", "role", "hidden", "style"]);
 const MAX_VALUE_CHARS = 500;
 
+/** Does this "<" begin a tag or a comment? One that does not is text. */
+const startsMarkup = (html: string, lt: number) => /[a-z/!?]/i.test(html[lt + 1] ?? "");
+
 interface Tag { name: string; attrs: Map<string, string>; selfClosing: boolean; end: number }
 
 /** Read a tag from its name onwards, by the HTML standard's tokenizer rules. `end` is -1 when the page ends inside it. */
@@ -128,14 +132,17 @@ const REFERENCE = /&(?:#(?:x[\da-f]+|\d+)|[a-z][a-z\d]{1,30});?/gi;
 /** Stands between references while they are decoded. No reference decodes to it. */
 const BETWEEN = "\ud800";
 
+/** Different references decoded in one text, far more than real pages have. The rest stay as written, so a page made of them cannot hold the thread. */
+const MAX_REFERENCES = 20_000;
+
 /** Decode character references. Only the references go through the parser, each once: a whole page would hold the thread. */
 function decode(raw: string): string {
-  const found = [...new Set(raw.match(REFERENCE))];
+  const found = [...new Set(raw.match(REFERENCE))].slice(0, MAX_REFERENCES);
   if (found.length === 0) return raw;
-  const node = parseFragment(found.join(BETWEEN)).childNodes[0] as DefaultTreeAdapterMap["textNode"];
+  const node = parseFragment(shortReferences(found.join(BETWEEN))).childNodes[0] as DefaultTreeAdapterMap["textNode"];
   const values = node.value.split(BETWEEN);
   const decoded = new Map(found.map((reference, i) => [reference, values[i]!]));
-  return raw.replace(REFERENCE, reference => decoded.get(reference)!);
+  return raw.replace(REFERENCE, reference => decoded.get(reference) ?? reference);
 }
 
 /**
@@ -217,7 +224,8 @@ export function readPageText(html: string): PageText {
 
   let pos = 0;
   while (pos < html.length) {
-    const lt = html.indexOf("<", pos);
+    let lt = html.indexOf("<", pos);
+    while (lt !== -1 && !startsMarkup(html, lt)) lt = html.indexOf("<", lt + 1);
     if (lt === -1) { addText(pos, html.length); break; }
     addText(pos, lt);
     const next = html[lt + 1];
@@ -231,7 +239,6 @@ export function readPageText(html: string): PageText {
     const closing = next === "/";
     const nameAt = closing ? lt + 2 : lt + 1;
     if (!isLetter(html.charCodeAt(nameAt))) {
-      if (!closing) { push("<"); pos = lt + 1; continue; } // a bare "<"
       const gt = html.indexOf(">", nameAt);
       if (gt === -1) break;
       pos = gt + 1;

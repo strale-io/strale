@@ -43,8 +43,9 @@ const NEWS_HOSTS = hosts(`
   newscientist.* popsci.com wired.com wired.co.uk wired.it wired.jp wired.me theverge.com arstechnica.* techcrunch.* engadget.*
   gizmodo.* mashable.* zdnet.*
   cnet.com cnet.de cnetfrance.fr pcmag.* venturebeat.com theregister.com theregister.co.uk 404media.co semafor.com puck.news
-  fastcompany.com inc.com entrepreneur.com hbr.org
-  foreignpolicy.com foreignaffairs.com quantamagazine.org sports.yahoo.com finance.yahoo.com news.yahoo.com espn.* si.com
+  fastcompany.com inc.com entrepreneur.com hbr.org qz.com theconversation.com tomshardware.* 9to5mac.com
+  thelocal.com thelocal.se thelocal.no thelocal.dk thelocal.de thelocal.at thelocal.ch thelocal.fr thelocal.es thelocal.it
+  foreignpolicy.com foreignaffairs.com quantamagazine.org sports.yahoo.com finance.yahoo.com news.yahoo.com www.yahoo.com espn.* si.com
   theathletic.com bleacherreport.* msn.com apple.news flipboard.com seekingalpha.com investors.com coindesk.* cointelegraph.*
   bbc.com bbc.co.uk bbc.in theguardian.* independent.co.uk dailymail.* guardian.co.uk mirror.co.uk thesun.co.uk thesun.ie
   the-sun.com express.co.uk standard.co.uk metro.co.uk

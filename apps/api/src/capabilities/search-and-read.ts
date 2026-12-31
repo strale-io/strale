@@ -83,7 +83,7 @@ const REASONS = {
   page_too_large: "The page is larger than 2 MiB.",
   size_limit: "Not read: with this page, the pages opened for this search would pass 6 MiB, the most for one search.",
   too_little_text: "The page's HTML holds almost no text of its own; it may need JavaScript, or say that the page does not exist.",
-  page_unavailable: "The page did not answer, or answered with an error.",
+  page_unavailable: "The page did not answer, answered with an error, or could not be processed.",
   address_unknown: "The search gave no direct address for this result.",
   time_limit: "The time for one call ran out.",
   enough_pages: "Not opened: the number of pages asked for had been read.",
@@ -91,8 +91,8 @@ const REASONS = {
   same_page: "Leads to the same page as another result.",
 } as const;
 type Reason = keyof typeof REASONS;
-/** Results listed without Google's excerpt: news text, text about people, and text of sites this tool stays away from. */
-const NO_SNIPPET: ReadonlySet<Reason> = new Set<Reason>(["news_or_magazine", "social_or_people_page", "site_not_allowed"]);
+/** Results listed without Google's excerpt: news text, text about people, text of sites this tool stays away from, and text whose site is unknown. */
+const NO_SNIPPET: ReadonlySet<Reason> = new Set<Reason>(["news_or_magazine", "social_or_people_page", "site_not_allowed", "address_unknown"]);
 /** Answers that hold for a whole site. */
 const SITE_WIDE: ReadonlySet<Reason> = new Set<Reason>(["access_refused", "bot_challenge", "robots_unavailable"]);
 /** Reasons that may be gone on the next try. When nothing else kept the pages back, the search words were not at fault. */
@@ -134,7 +134,7 @@ registerCapability("search-and-read", async (input: CapabilityInput) => {
 
   const results = await search(query, language, country, started, time);
   if (results.length === 0) {
-    throw inputRefusal(`'query' must be a search Google has results for; it has none for '${query.slice(0, 100)}'.`, "query", "Send 'query' as broader search words.");
+    throw inputRefusal(`'query' must be a search Google has results for; it has none for '${[...query].slice(0, 100).join("")}'.`, "query", "Send 'query' as broader search words.");
   }
   await readPages(results, wanted, signal);
 
@@ -352,8 +352,7 @@ async function openAddress(address: string, signal: AbortSignal, visits: SiteVis
   const answer = await withDeadline(fetchAddress(address, signal, visits), signal).catch((err: unknown) => { throw notFetched(address, err, signal); });
   if (typeof answer === "string") return answer;
 
-  const page = answer.isPlain ? plainText(answer.body) : readPageText(answer.body);
-  const block = blockPage(page.title, page.text);
+  const { page, block } = readAnswer(answer);
   if (block) throw new NotRead(block);
   if (page.news) throw new NotRead("news_or_magazine");
   if (page.profile) throw new NotRead("social_or_people_page");
@@ -361,6 +360,18 @@ async function openAddress(address: string, signal: AbortSignal, visits: SiteVis
   if (page.optOut) throw new NotRead("owner_opted_out");
   if (page.text.length < MIN_TEXT_CHARS) throw new NotRead("too_little_text");
   return { finalUrl: answer.finalUrl, text: sliceStorable(page.text, MAX_TEXT_CHARS), total: page.text.length };
+}
+
+/** The text of a page and whether it is an anti-bot page. The page is hostile input: a fault in reading it costs that page, not the call. */
+function readAnswer({ body, isPlain }: { body: string; isPlain: boolean }) {
+  try {
+    const page = isPlain ? plainText(body) : readPageText(body);
+    return { page, block: blockPage(page.title, page.text) };
+  } catch (err) {
+    // degraded-ok: the result is returned as not read, with its reason, and the fault is logged.
+    logWarn("search-and-read-page-error", "A result page could not be processed", { error: err instanceof Error ? err.name : typeof err });
+    throw new NotRead("page_unavailable");
+  }
 }
 
 async function fetchAddress(address: string, signal: AbortSignal, visits: SiteVisits): Promise<{ body: string; isPlain: boolean; finalUrl: string } | string> {

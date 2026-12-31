@@ -36,6 +36,19 @@ vi.mock("../lib/url-validator.js", async (importOriginal) => {
   };
 });
 
+/** The reader throws on a page that holds this text: a stand-in for a fault nobody foresaw. */
+const broken = vi.hoisted(() => ({ page: null as string | null }));
+vi.mock("./lib/page-text.js", async (importOriginal) => {
+  const real = await importOriginal<typeof import("./lib/page-text.js")>();
+  return {
+    ...real,
+    readPageText: (html: string) => {
+      if (broken.page && html.includes(broken.page)) throw new RangeError("Invalid code point NaN, near a secret");
+      return real.readPageText(html);
+    },
+  };
+});
+
 import { setCostDeadline, withCallCost } from "../lib/call-cost.js";
 import { CapabilityRefusalError, isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
@@ -359,6 +372,34 @@ describe("[success] what is listed but not read", () => {
     expect(asked("site.test")).toEqual([]);
   });
 
+  it("a page with a character number of hundreds of digits, which stops the HTML parser, is read like any other", async () => {
+    on("bad.test/", html(`<p>${PROSE}&#x${"0".repeat(400)}41;&#${"9".repeat(400)};</p>`));
+    on("good.test/", page());
+    found("bad.test/", "good.test/");
+    const out = await run({ pages: 2 });
+    expect(out.results.map(r => r.read)).toEqual([true, true]);
+    expect(out.results[0]!.text!.endsWith("A\ufffd")).toBe(true);
+  });
+
+  it("a fault in reading one page costs that page and not the call", async () => {
+    const warned = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    broken.page = "Page that breaks the reader";
+    on("bad.test/", page(`${broken.page}. ${PROSE}`));
+    on("good.test/", page());
+    found("bad.test/", "good.test/");
+    try {
+      const out = await run({ pages: 1 });
+      expect(out.results.map(r => r.not_read_reason)).toEqual(["page_unavailable", null]);
+      expect(out.results[0]!.not_read_detail).toBe("The page did not answer, answered with an error, or could not be processed.");
+      expect(searches).toHaveLength(1);
+      expect(warned).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ label: "search-and-read-page-error", error: "RangeError" }), expect.any(String));
+      expect(JSON.stringify(warned.mock.calls)).not.toContain("secret");
+    } finally {
+      broken.page = null;
+      warned.mockRestore();
+    }
+  });
+
   it("a host name that does not exist, and a private address", async () => {
     expect((await outcome("gone.test/x")).not_read_reason).toBe("page_unavailable");
     expect((await outcome("private.test/x")).not_read_reason).toBe("page_unavailable");
@@ -497,7 +538,7 @@ describe("[success] what is listed but not read", () => {
     const hidden = "https://www.google.com/goto?url=opaque";
     serper = url => url.endsWith("/resolve") ? json({ organic: [{ link: hidden }] }) : json({ organic: [{ title: "Hidden", link: hidden, snippet: "S" }, { title: "A", link: u("a.test/") }] });
     const out = await run();
-    expect(out.results[0]).toMatchObject({ title: "Hidden", url: null, not_read_reason: "address_unknown" });
+    expect(out.results[0]).toMatchObject({ title: "Hidden", url: null, snippet: null, not_read_reason: "address_unknown" });
     expect(JSON.stringify(out)).not.toContain("goto");
     expect(searches.filter(s => s.url.endsWith("/search"))).toHaveLength(1);
   });
@@ -529,6 +570,8 @@ describe("[not-found] nothing to sell is not charged", () => {
     const error = await failure({ query: "zzzz qqqq" });
     expect(error).toBeInstanceOf(CapabilityRefusalError);
     expect(error.message).toBe("'query' must be a search Google has results for; it has none for 'zzzz qqqq'.");
+    // Cut between characters, not inside one.
+    expect((await failure({ query: "🔎".repeat(101) })).message).toContain(`'${"🔎".repeat(100)}'`);
   });
 
   it("results, but not one page that can be read", async () => {
