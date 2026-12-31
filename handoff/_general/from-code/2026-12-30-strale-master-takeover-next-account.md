@@ -2,6 +2,16 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+# Status 31 December 03:55
+
+- **Done:** #1351 merged, deployed and checked live: the shipping cost tool is gone from the API, the x402 list, the website and the sitemap. Petter was told.
+- **#1474** (guessed addresses): GO round 1 at f297a5de; small fixes pushed as 53c6eeac; second review running. On GO and green checks: merge, check a few addresses live, tell Petter.
+- **#1475** (text pages): built, first review running. Same steps. Asking for Markdown at the normal address is not on; it would need two rewrite rules in the Cloudflare dashboard (written out, untested, in that branch's `apps/web/README.md`).
+- **#1473** (homepage questions): built, green. Two sentences are not fully true and Petter must see corrections first: Sweden's lookup is down, so 23 countries work, not 24; and the highest-price limit is only required with an API key. Merge only after the 1 January check.
+- **#1350** (US drug label): GO at 1dbac481 with small fixes, sent to the builder. Then a short second review, merge, onboard.
+- **#1369** (Hong Kong): one red test and a conflict with main, sent to the builder.
+- **Open question to Petter:** may the note "Offshore countries come from two lists" go on the AML Risk Score page? Next after that: the two homepage sentences.
+
 # Status 31 December 03:15: what is being built now
 
 The weekly usage reset at 03:00. Started at once, each by its own builder, all as drafts until reviewed:
