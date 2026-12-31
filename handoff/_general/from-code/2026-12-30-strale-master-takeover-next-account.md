@@ -2,6 +2,17 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+# Status 31 December 03:15: what is being built now
+
+The weekly usage reset at 03:00. Started at once, each by its own builder, all as drafts until reviewed:
+
+- Four agent fixes (section 3): branches `claude/signup-attempts`, `claude/web-text-pages`, `claude/guessed-addresses`, `claude/homepage-questions` (the last one is merged only after the 1 January check).
+- Approved tools (section 4): #1369 with a second branch `claude/hong-kong-launch`, #1316, #1350, then #1338, with a listing block on `claude/list-us-openfda-tools`, and #1334.
+- Off sale and labels (section 4, questions 3 and 4): #1351, then `claude/personal-data-labels`.
+- Bundle rule "Stop and charge nothing": on #1368 and #1370. Not merged before Petter has approved the changed customer texts.
+
+The scheduled jobs of 03:03 to 03:24 are these; they don't need to run again. Next for each: a fresh read-only review, merge, check live, tell Petter.
+
 # 1. Scheduled jobs that stop at the switch
 
 | Job | When | Where it is written down |
