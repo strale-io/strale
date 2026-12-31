@@ -126,9 +126,10 @@ the job fails if any of them failed. The log is public, so a reason leaves out
 the text that came back; that is in the stored result.
 
 The results are kept as normal test results. A `health_monitor_events` row of
-type `paid_tool_check` names them, so a later listing can point to them. Test
-results and these events are deleted after 30 days, so list the tool before then
-or run the check again. A run that is cut off by the time limit stores nothing but
+type `paid_tool_check` names them, with a hash of each question and expected
+answer. A later listing can point to them, and see that a known answer was
+changed after the check. Test results and these events are deleted after 30 days,
+so list the tool before then or run the check again. A run that is cut off by the time limit stores nothing but
 the calls it counted.
 
 ## Read the result
