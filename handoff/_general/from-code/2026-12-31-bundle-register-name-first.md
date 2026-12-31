@@ -32,7 +32,9 @@ No other bundle has a company register step followed by a check on the typed nam
 
 Four step inputs, each written only while it is exactly the old one and the bundle still starts with its register. It sets `solutions.updated_at` for a bundle with a changed step (`solution_steps` has no such column). Once only. It runs after block 0199, whose owners input is the old one here. After the deploy the boot log must say `0214_bundleRegisterNameFirst: changed: …` with all four; a step it "left alone" is named and needs a look.
 
-## Test corrected
+## Tests corrected
+
+The test of block 0197 derives the four paused Swedish bundles from "the sanctions check reads the lookup". That is now true of `vendor-onboard` too, which was not paused because the buyer sends a name as well. The test now says so: the name comes from the lookup only. The list and the block are unchanged.
 
 The test of block 0199 passed when only its first update lacked `updated_at`, because later updates stamped the same bundle. A new test writes each of the nine bundle values on its own and checks the time. The block itself is unchanged. Its two step inputs do not set a time: they are written together with the texts of the same bundle.
 
