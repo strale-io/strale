@@ -85,7 +85,7 @@ describe("every way to run a tool gives the same answer to 'can I send this agai
     ["a refusal", new CapabilityRefusalError("'tax_id' must be a string.", { field: "tax_id", fix: "Send it as a string.", retryable: false }), false],
     ["a reader that is busy", new ConversionBusyError(), true],
     ["a caller that has to wait for the reader", new ConversionCallerCooldownError(), true],
-    ["another reader that is busy", new CapabilityRefusalError("The PDF reader is busy with other documents. Please retry in a few seconds.", { retryable: true, next_step: "Wait a few seconds, then retry this PDF." }), true],
+    ["another reader that is busy", new CapabilityRefusalError("The PDF reader is busy with other documents. Please retry in a few seconds.", { fix: "Send the same request again in a few seconds.", retryable: true, retry_after_seconds: 5, next_step: "Wait a few seconds, then retry this PDF." }), true],
     ["an error that says nothing", new Error("Something broke."), true],
     ...([
       [{ kind: "robots_unavailable", status: 0 }, true, true], [{ kind: "robots_unavailable", status: 503 }, true, true], [{ kind: "robots_disallow" }, false, false],
