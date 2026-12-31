@@ -70,7 +70,7 @@ describe("missingNameGate", () => {
 
   it("finds the register wherever it stands, and asks for the name that the sanctions check reads", () => {
     const asked: string[] = [];
-    const steps = [{ capabilitySlug: "vat-validate", inputMap: {} }, REGISTER, { ...SANCTIONS, inputMap: { country: "$input.country", name: "$steps[1].company_name" } }];
+    const steps: Parameters<typeof missingNameGate>[0]["steps"] = [{ capabilitySlug: "vat-validate", inputMap: {} }, REGISTER, { ...SANCTIONS, inputMap: { country: "$input.country", name: "$steps[1].company_name" } }];
     expect(run({ steps, settled: [0, 1], valueOf: (ref) => { asked.push(ref); return null; } })).toEqual(stop);
     expect(asked).toEqual(["$steps[1].company_name"]);
   });
