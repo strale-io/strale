@@ -1895,6 +1895,17 @@
         "startup_migration_ledger.rows_affected"
       ],
       "sha256": "c64fbd8f99476859431b5a089b1589a41494dbda50bdff1b834d80818a55e172"
+    },
+    {
+      "id": "M146",
+      "function": "runMigration0209_fdaSafetySearchPersonalData",
+      "title": "Fda Safety Search Personal Data",
+      "added": "2026-12-31",
+      "columns_written": [
+        "capabilities.personal_data_categories",
+        "capabilities.processes_personal_data"
+      ],
+      "sha256": "3df531bbd5051416ede0d071203078ca6127a46f4c8a1fc63ff2a471212429f6"
     }
   ],
   "known_overlaps": [

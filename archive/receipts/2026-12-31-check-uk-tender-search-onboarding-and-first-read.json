@@ -1,0 +1,149 @@
+{
+  "kind": "check",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "c4c6abd5d56f2c37c7fa524322903054b3e3083e"
+  },
+  "at": "2026-12-31T02:39:55.715Z",
+  "inputs": {
+    "what": "The tool, its job and the onboarding pipeline run from the source tree. Four live reads of Contracts Finder on 2026-12-31, spaced apart. The onboarding runs used a throwaway local database.",
+    "figures": "Copied from the console output of those runs."
+  },
+  "summary": {
+    "ok": true,
+    "live_known_answer.server_response_object_loaded": true,
+    "live_known_answer.open_notices": 627,
+    "live_known_answer.reads": "{\"seconds_to_headers\": 5.6, \"first_answer_seconds\": 7.1}, {\"seconds_to_headers\": 5.5}, {\"seconds_to_headers\": 9.8}, {\"seconds_to_headers\": 9}",
+    "live_known_answer.cleaning_with_cpv_90910000.result": "found",
+    "live_known_answer.cleaning_with_cpv_90910000.total_matches": 8,
+    "live_known_answer.cleaning_with_cpv_90910000.cpv_match": "code_or_narrower",
+    "live_known_answer.cleaning_with_cpv_90910000.notice_type": "tender",
+    "live_known_answer.cleaning_alone_total": 18,
+    "live_known_answer.cyber_security_exact_phrase_total": 2,
+    "live_known_answer.zeppelin_hangar": "not_found",
+    "live_known_answer.from_memory_ms": "66, 72, 13, 155",
+    "onboarding_on_a_local_database.runs": "{\"discover\": false}, {\"discover\": true}",
+    "onboarding_on_a_local_database.each_run.status": "success",
+    "onboarding_on_a_local_database.each_run.ready": true,
+    "onboarding_on_a_local_database.each_run.visible": false,
+    "onboarding_on_a_local_database.each_run.lifecycle_state": "validating",
+    "onboarding_on_a_local_database.each_run.price_cents": 5,
+    "onboarding_on_a_local_database.each_run.processes_personal_data": true,
+    "onboarding_on_a_local_database.each_run.suites": 7,
+    "onboarding_on_a_local_database.each_run.suites_eligible_for_schedule": 7,
+    "onboarding_on_a_local_database.each_run.tests_passed": 7,
+    "onboarding_on_a_local_database.each_run.tests_failed": 0,
+    "onboarding_on_a_local_database.each_run.requests_to_the_source": 1,
+    "job_with_a_live_source.first_request_seconds_after_start": 10,
+    "job_with_a_live_source.call_one_second_later.waited_seconds": 10.4,
+    "job_with_a_live_source.call_one_second_later.result": "found",
+    "job_with_a_live_source.test_30_seconds_after_process_start_ms": 54,
+    "job_in_the_local_server.request_seconds_after_start": 10.3,
+    "job_in_the_local_server.deploy_tests_start_seconds": 30,
+    "job_in_the_local_server.outbound": "blocked, so the read failed and was logged",
+    "fail_before.old_start_and_old_catalogue_rule.failed": 13,
+    "fail_before.old_start_and_old_catalogue_rule.passed": 5,
+    "fail_before.now.passed": 18,
+    "named_tests.tool_job_and_registers.files": 14,
+    "named_tests.tool_job_and_registers.tests": 2264,
+    "named_tests.tool_job_and_registers.failed": 0,
+    "named_tests.ratchets_and_guards.files": 11,
+    "named_tests.ratchets_and_guards.tests": 103,
+    "named_tests.ratchets_and_guards.failed": 0
+  },
+  "topic": "uk-tender-search-onboarding-and-first-read",
+  "raw": {
+    "ok": true,
+    "live_known_answer": {
+      "server_response_object_loaded": true,
+      "open_notices": 627,
+      "reads": [
+        {
+          "seconds_to_headers": 5.6,
+          "first_answer_seconds": 7.1
+        },
+        {
+          "seconds_to_headers": 5.5
+        },
+        {
+          "seconds_to_headers": 9.8
+        },
+        {
+          "seconds_to_headers": 9
+        }
+      ],
+      "cleaning_with_cpv_90910000": {
+        "result": "found",
+        "total_matches": 8,
+        "cpv_match": "code_or_narrower",
+        "notice_type": "tender"
+      },
+      "cleaning_alone_total": 18,
+      "cyber_security_exact_phrase_total": 2,
+      "zeppelin_hangar": "not_found",
+      "from_memory_ms": [
+        66,
+        72,
+        13,
+        155
+      ]
+    },
+    "onboarding_on_a_local_database": {
+      "runs": [
+        {
+          "discover": false
+        },
+        {
+          "discover": true
+        }
+      ],
+      "each_run": {
+        "status": "success",
+        "ready": true,
+        "visible": false,
+        "lifecycle_state": "validating",
+        "price_cents": 5,
+        "processes_personal_data": true,
+        "suites": 7,
+        "suites_eligible_for_schedule": 7,
+        "tests_passed": 7,
+        "tests_failed": 0,
+        "requests_to_the_source": 1
+      }
+    },
+    "job_with_a_live_source": {
+      "first_request_seconds_after_start": 10,
+      "call_one_second_later": {
+        "waited_seconds": 10.4,
+        "result": "found"
+      },
+      "test_30_seconds_after_process_start_ms": 54
+    },
+    "job_in_the_local_server": {
+      "request_seconds_after_start": 10.3,
+      "deploy_tests_start_seconds": 30,
+      "outbound": "blocked, so the read failed and was logged"
+    },
+    "fail_before": {
+      "old_start_and_old_catalogue_rule": {
+        "failed": 13,
+        "passed": 5
+      },
+      "now": {
+        "passed": 18
+      }
+    },
+    "named_tests": {
+      "tool_job_and_registers": {
+        "files": 14,
+        "tests": 2264,
+        "failed": 0
+      },
+      "ratchets_and_guards": {
+        "files": 11,
+        "tests": 103,
+        "failed": 0
+      }
+    }
+  }
+}

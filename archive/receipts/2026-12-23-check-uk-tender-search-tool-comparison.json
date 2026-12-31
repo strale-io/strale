@@ -1,0 +1,1366 @@
+{
+  "kind": "check",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "6cc1e65a529b4d1859db1b4a20baa280eb001825"
+  },
+  "at": "2026-12-23T21:26:08.385Z",
+  "inputs": {
+    "what": "The tool itself (its executor at the recorded commit), run on replies of Contracts Finder saved on 2026-12-23: all open notices, then one search per word and per phrase. Nothing was sent to the source for this run. The clock was fixed at 2026-12-23T12:00Z. The replies hold contact details and are not kept in the repository.",
+    "words": "One word, notice_type any. source is the source's own list for that word; tool is what the answer returns; not_confirmed is left_out.not_confirmed.",
+    "phrases": "The same for exact_phrase.",
+    "pairs": "Two words, match all_words. The source answers two words with every notice that has either, so the tool was given both single-word lists together and is compared with the notices that stand in both.",
+    "supersedes": "The receipts uk-tender-search-source-comparison and uk-tender-search-source-comparison-committed-code of the same day. They ran an earlier matching function without the tool around it, and showed cleaner as equal while the tool failed on it."
+  },
+  "summary": {
+    "ok": true,
+    "open_notices": 635,
+    "words": 94,
+    "words_equal": 85,
+    "words_source_notices": 2461,
+    "words_tool_notices": 2358,
+    "words_not_confirmed": 103,
+    "words_in_another_form_only": 383,
+    "words_errors": 0,
+    "phrases": 48,
+    "phrases_equal": 48,
+    "phrases_source_notices": 526,
+    "phrases_tool_notices": 526,
+    "phrases_errors": 0,
+    "pairs": 1717,
+    "pairs_equal": 1384,
+    "pairs_notices_in_both_source_lists": 7063,
+    "pairs_tool_notices": 6541,
+    "pairs_missed": 804,
+    "pairs_added": 282,
+    "pairs_errors": 0
+  },
+  "topic": "uk-tender-search-tool-comparison",
+  "raw": {
+    "ok": true,
+    "open_notices": 635,
+    "words": 94,
+    "words_equal": 85,
+    "words_source_notices": 2461,
+    "words_tool_notices": 2358,
+    "words_not_confirmed": 103,
+    "words_in_another_form_only": 383,
+    "words_errors": 0,
+    "phrases": 48,
+    "phrases_equal": 48,
+    "phrases_source_notices": 526,
+    "phrases_tool_notices": 526,
+    "phrases_errors": 0,
+    "pairs": 1717,
+    "pairs_equal": 1384,
+    "pairs_notices_in_both_source_lists": 7063,
+    "pairs_tool_notices": 6541,
+    "pairs_missed": 804,
+    "pairs_added": 282,
+    "pairs_errors": 0,
+    "pairs_missed_because_of": {
+      "electric": 303,
+      "electricity": 255,
+      "cleaner": 161,
+      "electrical": 95,
+      "building": 19,
+      "taxes": 11,
+      "supplies": 5,
+      "supply": 5,
+      "community": 2
+    },
+    "pairs_added_because_of": {
+      "buses": 89,
+      "gases": 78,
+      "building": 35,
+      "supplies": 15,
+      "supply": 15,
+      "taxes": 14,
+      "travel": 13,
+      "travelling": 13,
+      "children": 10
+    },
+    "word_rows": [
+      {
+        "search": "audit",
+        "source": 5,
+        "tool": 5,
+        "of_them_in_another_form_only": 3,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "box",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "boxes",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "builder",
+        "source": 1,
+        "tool": 1,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "building",
+        "source": 100,
+        "tool": 97,
+        "of_them_in_another_form_only": 49,
+        "not_confirmed": 3,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "bus",
+        "source": 15,
+        "tool": 15,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "buses",
+        "source": 3,
+        "tool": 3,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "care",
+        "source": 72,
+        "tool": 72,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "carers",
+        "source": 6,
+        "tool": 6,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "caring",
+        "source": 72,
+        "tool": 72,
+        "of_them_in_another_form_only": 71,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "catering",
+        "source": 14,
+        "tool": 14,
+        "of_them_in_another_form_only": 1,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "children",
+        "source": 48,
+        "tool": 48,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "cleaner",
+        "source": 20,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 20,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "cleaning",
+        "source": 20,
+        "tool": 20,
+        "of_them_in_another_form_only": 6,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "communication",
+        "source": 23,
+        "tool": 23,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "community",
+        "source": 57,
+        "tool": 56,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 1,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "consultancy",
+        "source": 22,
+        "tool": 22,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "consultation",
+        "source": 4,
+        "tool": 4,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "control",
+        "source": 14,
+        "tool": 14,
+        "of_them_in_another_form_only": 2,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "controlled",
+        "source": 14,
+        "tool": 14,
+        "of_them_in_another_form_only": 12,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "education",
+        "source": 78,
+        "tool": 78,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "educational",
+        "source": 18,
+        "tool": 18,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "electric",
+        "source": 37,
+        "tool": 4,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 33,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "electrical",
+        "source": 37,
+        "tool": 25,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 12,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "electricity",
+        "source": 37,
+        "tool": 11,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 26,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "energy",
+        "source": 22,
+        "tool": 22,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "engineer",
+        "source": 14,
+        "tool": 14,
+        "of_them_in_another_form_only": 11,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "engineering",
+        "source": 14,
+        "tool": 14,
+        "of_them_in_another_form_only": 3,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "ev",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "evs",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "fire",
+        "source": 25,
+        "tool": 25,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "flow",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "flower",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "furniture",
+        "source": 8,
+        "tool": 8,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "gas",
+        "source": 10,
+        "tool": 10,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "gases",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "hardware",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "health",
+        "source": 68,
+        "tool": 68,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "heating",
+        "source": 16,
+        "tool": 16,
+        "of_them_in_another_form_only": 5,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "hire",
+        "source": 6,
+        "tool": 6,
+        "of_them_in_another_form_only": 1,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "hiring",
+        "source": 6,
+        "tool": 6,
+        "of_them_in_another_form_only": 6,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "house",
+        "source": 131,
+        "tool": 131,
+        "of_them_in_another_form_only": 120,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "housing",
+        "source": 131,
+        "tool": 131,
+        "of_them_in_another_form_only": 8,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "installation",
+        "source": 38,
+        "tool": 38,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "insurance",
+        "source": 12,
+        "tool": 12,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "landscaping",
+        "source": 8,
+        "tool": 8,
+        "of_them_in_another_form_only": 3,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "legal",
+        "source": 8,
+        "tool": 8,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "library",
+        "source": 1,
+        "tool": 1,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "lift",
+        "source": 11,
+        "tool": 11,
+        "of_them_in_another_form_only": 3,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "lifts",
+        "source": 11,
+        "tool": 11,
+        "of_them_in_another_form_only": 3,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "maintain",
+        "source": 39,
+        "tool": 39,
+        "of_them_in_another_form_only": 17,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "maintenance",
+        "source": 62,
+        "tool": 62,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "management",
+        "source": 128,
+        "tool": 128,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "manager",
+        "source": 5,
+        "tool": 5,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "medical",
+        "source": 5,
+        "tool": 5,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "model",
+        "source": 15,
+        "tool": 15,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "modelling",
+        "source": 15,
+        "tool": 15,
+        "of_them_in_another_form_only": 14,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "museum",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "nursing",
+        "source": 7,
+        "tool": 7,
+        "of_them_in_another_form_only": 1,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "office",
+        "source": 63,
+        "tool": 63,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "officer",
+        "source": 3,
+        "tool": 3,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "playground",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "print",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "printer",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "road",
+        "source": 17,
+        "tool": 17,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "roads",
+        "source": 17,
+        "tool": 17,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "roofing",
+        "source": 14,
+        "tool": 14,
+        "of_them_in_another_form_only": 2,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "school",
+        "source": 92,
+        "tool": 92,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "schools",
+        "source": 92,
+        "tool": 92,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "security",
+        "source": 24,
+        "tool": 24,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "server",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "serving",
+        "source": 18,
+        "tool": 18,
+        "of_them_in_another_form_only": 14,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "software",
+        "source": 10,
+        "tool": 10,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "solar",
+        "source": 3,
+        "tool": 3,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "such",
+        "source": 40,
+        "tool": 40,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "supplies",
+        "source": 116,
+        "tool": 115,
+        "of_them_in_another_form_only": 6,
+        "not_confirmed": 1,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "supply",
+        "source": 116,
+        "tool": 115,
+        "of_them_in_another_form_only": 6,
+        "not_confirmed": 1,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "tax",
+        "source": 4,
+        "tool": 4,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "taxes",
+        "source": 8,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 6,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "trainer",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "training",
+        "source": 37,
+        "tool": 37,
+        "of_them_in_another_form_only": 4,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "transport",
+        "source": 63,
+        "tool": 63,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "transportation",
+        "source": 5,
+        "tool": 5,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "travel",
+        "source": 12,
+        "tool": 12,
+        "of_them_in_another_form_only": 5,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "travelling",
+        "source": 12,
+        "tool": 12,
+        "of_them_in_another_form_only": 7,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "tree",
+        "source": 6,
+        "tool": 6,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "trees",
+        "source": 6,
+        "tool": 6,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "vehicle",
+        "source": 37,
+        "tool": 37,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "vehicles",
+        "source": 37,
+        "tool": 37,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "waste",
+        "source": 20,
+        "tool": 20,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "water",
+        "source": 18,
+        "tool": 18,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "windows",
+        "source": 14,
+        "tool": 14,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "woman",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "women",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      }
+    ],
+    "phrase_rows": [
+      {
+        "search": "asbestos removal",
+        "source": 3,
+        "tool": 3,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "boiler replacement",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "building maintenance",
+        "source": 1,
+        "tool": 1,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "bus services",
+        "source": 6,
+        "tool": 6,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "consultancy services",
+        "source": 9,
+        "tool": 9,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "cyber security",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "dynamic purchasing system",
+        "source": 278,
+        "tool": 278,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "electric vehicles",
+        "source": 1,
+        "tool": 1,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "electrical installation",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "electrical works",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "fire doors",
+        "source": 1,
+        "tool": 1,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "fire safety",
+        "source": 6,
+        "tool": 6,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "grounds maintenance",
+        "source": 12,
+        "tool": 12,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "health services",
+        "source": 3,
+        "tool": 3,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "heating systems",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "home care",
+        "source": 5,
+        "tool": 5,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "housing repairs",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "legal services",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "mental health",
+        "source": 13,
+        "tool": 13,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "office furniture",
+        "source": 1,
+        "tool": 1,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "open framework",
+        "source": 10,
+        "tool": 10,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "professional services",
+        "source": 7,
+        "tool": 7,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "project management",
+        "source": 3,
+        "tool": 3,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "public realm",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "roof replacement",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "school cleaning",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "school transport",
+        "source": 18,
+        "tool": 18,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "social care",
+        "source": 33,
+        "tool": 33,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "software licences",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "solar panels",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "temporary staff",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "training provider",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "tree surgery",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "tree works",
+        "source": 3,
+        "tool": 3,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "waste collection",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "waste management",
+        "source": 6,
+        "tool": 6,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "water hygiene",
+        "source": 5,
+        "tool": 5,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "window cleaning",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "design and build",
+        "source": 4,
+        "tool": 4,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "expression of interest",
+        "source": 5,
+        "tool": 5,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "health and safety",
+        "source": 4,
+        "tool": 4,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "invitation to tender",
+        "source": 25,
+        "tool": 25,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "provision of sterile",
+        "source": 1,
+        "tool": 1,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "repairs and maintenance",
+        "source": 5,
+        "tool": 5,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "schools in london",
+        "source": 0,
+        "tool": 0,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "supply of food",
+        "source": 2,
+        "tool": 2,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "terms and conditions",
+        "source": 16,
+        "tool": 16,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      },
+      {
+        "search": "the supply",
+        "source": 30,
+        "tool": 30,
+        "of_them_in_another_form_only": 0,
+        "not_confirmed": 0,
+        "only_some_words": 0,
+        "errors": []
+      }
+    ]
+  }
+}
