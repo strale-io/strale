@@ -61,6 +61,7 @@ import {
 import { aiCatalogRoute } from "./routes/ai-catalog.js";
 import { logError, describeError } from "./lib/log.js";
 import { skillRoute } from "./routes/skill.js";
+import { noRouteBody } from "./lib/route-hints.js";
 import { llmsTxtRoute } from "./routes/llms-txt.js";
 import { recordDiscoveryHit } from "./lib/attribution.js";
 import { platformFactsRoute } from "./routes/platform-facts.js";
@@ -248,13 +249,7 @@ app.onError((err, c) => {
 
 // 404 handler for unmatched routes
 app.notFound((c) => {
-  return c.json(
-    {
-      error_code: "not_found" as const,
-      message: `No route matches ${c.req.method} ${c.req.path}`,
-    },
-    404,
-  );
+  return c.json(noRouteBody(c.req.method, c.req.path), 404);
 });
 
 // F-0-018: hono/logger removed. The structured logger in
