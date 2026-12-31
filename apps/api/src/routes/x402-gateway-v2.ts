@@ -816,7 +816,7 @@ export function schemaBadRequest(
 
 const NOT_CHARGED = " You were not charged.";
 /** Why a bundle stopped, for a caller without an account: the executor writes it for a wallet. */
-const inPaymentWords = (reason: string) => `${reason.replace(NOT_CHARGED, "")} No payment was taken.`;
+const inPaymentWords = (reason: string | undefined) => `${(reason ?? "a check it needs gave no result.").replace(NOT_CHARGED, "")} No payment was taken.`;
 /** The same for a step that the stop left out, so that one answer does not use two sentences for it. */
 function skippedInPaymentWords(step: unknown): unknown {
   const { skipped, reason } = (step ?? {}) as { skipped?: unknown; reason?: unknown };
