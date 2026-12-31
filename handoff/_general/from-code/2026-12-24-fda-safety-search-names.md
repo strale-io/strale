@@ -47,7 +47,7 @@ openFDA matches exact phrases, so a firm's full legal name gave a convincing, ch
 - An empty answer says which one of the three domains was searched and that it does not show that there has been no recall. The default domain is still drug, so a device maker searched without `domain` gives 0 with that sentence.
 - Only a legal form ("Inc.") is refused, uncharged, as are other scripts and more than 120 characters. A failed, limited or unreadable openFDA reply is a typed source failure, uncharged. A reply without its count is now one of those.
 - A query with too many spellings for one request is refused as the caller's, uncharged. Before, it was sent as a URL of up to 31,780 characters and counted as an openFDA failure.
-- Replies up to 16 MB are read. The 50 newest Abbott device reports are 8.4 MB because of serial numbers in a field we do not return, so that search always failed at `limit: 50`. Above 16 MB the caller is asked for a lower limit, uncharged.
+- Replies up to 16 MB are read. The 50 newest Abbott device reports are 8.4 MB because of serial numbers in a field we do not return, so that search always failed at `limit: 50`. Above 16 MB the caller is asked for a lower limit, uncharged. At `limit: 1` it is a source failure, because no lower limit would help.
 - A reply with an empty record, a text field that is no text, or a count that does not fit its list is a source failure. "µg" is searched as "mcg".
 
 ## Known limits
@@ -66,7 +66,7 @@ openFDA matches exact phrases, so a firm's full legal name gave a convincing, ch
 
 1. This merges. #1350, which had to come first, is on main.
 2. After the deploy, the boot sync (`apps/api/src/lib/manifest-text-sync.ts`) writes the new schema and limitations to the hidden row. It does not write the personal-data label, and an onboarding run in `backfill` mode is refused while the row says something else than the manifest. So startup block 0209 writes the label to the row, which was onboarded on 2026-09-06 with `false`.
-3. An onboarding run in `backfill` mode, with discover on: it writes the new known answer.
+3. An onboarding run in `backfill` mode with discover **off** and fix **on**: it writes the manifest's known answer to the suites. With discover on, the reviewed answer would be replaced by checks that only ask whether a field is there. Read the result afterwards: the stored known answer must be the manifest's, and "fix" must have changed no expected value.
 4. The listing step is on the branch `claude/list-us-openfda-tools`.
 
 ## Evidence

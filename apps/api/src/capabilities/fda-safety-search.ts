@@ -358,6 +358,10 @@ registerCapability("fda-safety-search", async (input: CapabilityInput) => {
   const unreadable = (cause?: unknown) =>
     new UpstreamUnavailableError(SOURCE, "the reply held no list of recalls; retry shortly.", { code: "unparseable", cause });
   const data = await readJsonWithLimit<FdaResponse | null>(res, MAX_REPLY_BYTES).catch((cause: unknown) => {
+    // One recall that is too long on its own is not the caller's doing: no lower limit would help.
+    if (cause instanceof ResourceLimitError && limit === 1) {
+      throw new UpstreamUnavailableError(SOURCE, "the reply was larger than 16 MB and was not read.", { code: "oversized", retryable: false, cause });
+    }
     if (cause instanceof ResourceLimitError) throw new Error("'limit' must be lower for this search: these recalls carry very long lists of serial numbers.");
     throw unreadable(cause);
   });

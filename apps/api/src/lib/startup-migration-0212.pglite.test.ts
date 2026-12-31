@@ -13,7 +13,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import yaml from "js-yaml";
 import "../capabilities/us-drug-label-lookup.js";
 import "../capabilities/fda-safety-search.js";
-import { LISTINGS_0212, runMigration0212_listUsOpenFdaTools as run } from "../startup-migrations/blocks/0212-list-us-openfda-tools.js";
+import { runMigration0212_listUsOpenFdaTools as run } from "../startup-migrations/blocks/0212-list-us-openfda-tools.js";
 import { PROMOTION_CONFIG_0191, REQUIRED_SUITES_0191 } from "../startup-migrations/blocks/0191-list-us-medical-device-check.js";
 import { runMigration0131_startupMigrationApplied } from "../startup-migrations/blocks/0131-startup-migration-applied.js";
 import { runDailyListing, startCapabilityPromotion } from "../jobs/capability-promotion.js";
@@ -129,7 +129,12 @@ async function onboard(db: PGlite, slug: string, days = 6) {
 
 const capRow = async (db: PGlite, slug: string) =>
   (await db.query(`SELECT visible, lifecycle_state, x402_enabled, price_cents FROM capabilities WHERE slug = $1`, [slug])).rows[0];
-const keyOf = (slug: string) => LISTINGS_0212.find((l) => l.slug === slug)!.ledgerKey;
+/** The approved prices and the ledger keys, written out here because the block keeps its own inside its function. */
+const APPROVED = [
+  { slug: LABEL, priceCents: 4, ledgerKey: "0212_listUsDrugLabelLookup" },
+  { slug: RECALLS, priceCents: 5, ledgerKey: "0212_listFdaSafetySearch" },
+];
+const keyOf = (slug: string) => APPROVED.find((l) => l.slug === slug)!.ledgerKey;
 const ledger = async (db: PGlite) => {
   const made = await db.query<{ t: string | null }>(`SELECT to_regclass('startup_migration_ledger')::text AS t`);
   if (!made.rows[0].t) return {};
@@ -153,7 +158,7 @@ describe("block 0212: list the two openFDA tools", { timeout: 30_000 }, () => {
     expect(BLOCK_RUN_POLICY.runMigration0212_listUsOpenFdaTools.policy).toBe("every_boot");
   });
 
-  it.each(LISTINGS_0212.map((l) => [l.slug, l] as const))("%s: lists at the manifest price, carries the label, and is out of the job's reach", (slug, listing) => {
+  it.each(APPROVED.map((l) => [l.slug, l] as const))("%s: lists at the manifest price, carries the label, and is out of the job's reach", (slug, listing) => {
     const m = manifestOf(slug);
     expect(m).toMatchObject({ price_cents: listing.priceCents, processes_personal_data: true, cost_class: "free_quota" });
     const fastestHours = minRetestIntervalHours("normal", "live", "A", m.cost_class);

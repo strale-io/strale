@@ -24,19 +24,25 @@ That is 4 results a day, 5 on every third. Stepped through with the scheduler's 
 
 The bar is 20 results on 5 days, 5 of them known answers, 95% passed. So the floor of 20 is reachable and 4 January is the earliest day. The most in any week is 31, so the promotion job, which wants 40, never lists these tools itself. One failed known answer holds the listing back until that result is seven days old.
 
+## Before this merges
+
+**Check the hidden `fda-safety-search` row: it must be `validating` or `probation`, not visible, active and without a deactivation reason.** This comes first because the block runs at the first boot after the merge. If the row is in another state, except `draft` or `hook_failed`, that boot takes it as moved by someone and writes its ledger row. That row is permanent: the tool is then never listed by this block, even if the state is put right later.
+
 ## What must happen
 
 `us-drug-label-lookup`, earliest **Monday 4 January 2027 at about 14:41 Stockholm time**:
 
 1. #1338 and this are merged and deployed before then. No deploy is needed on the day. If this lands later, the first boot with it, or the next daily run, does the listing.
-2. All five suites have run and passed, on the five days from 31 December.
+2. The backfill run below, because its onboarding ran with discover on and stored presence checks as its known answer.
+3. All five suites have run and passed, on the five days from 31 December.
 
 `fda-safety-search`, earliest **seven days after #1338 is deployed**, at the next daily run (deployed on 31 December before 14:41 Stockholm time: 7 January; later that day: 8 January):
 
 1. #1338 deploys. Block 0209 labels the row, and its time starts the seven days. The tool was onboarded hidden on 2026-09-06 and has been tested since, so its week is full of results of the old version. Neither the deploy nor a backfill clears them.
-2. Straight after the deploy, an onboarding run in `backfill` mode with discover on. `onboard` stops with "already exists". Until the backfill has run, the suites use the old inputs on the new code.
-3. Check that the hidden row is `validating` or `probation`. In any other state than those, `draft` or `hook_failed` the block takes it as moved by someone, records it and never lists it.
-4. Its suites were made in September. Check that all five types are there, active and `scheduled_testing_eligible`.
+2. Straight after the deploy, the backfill run below. `onboard` stops with "already exists". Until the backfill has run, the suites use the old inputs on the new code.
+3. Its suites were made in September. Check that all five types are there, active and `scheduled_testing_eligible`.
+
+**The backfill run, for both tools:** an onboarding run in `backfill` mode with discover **off** and fix **on**. Discover replaces the reviewed known answer with checks that only ask whether a field is there. Fix writes the manifest's input and expected values to the known-answer suite. It can also change an expected value that does not match the live answer, so read the result afterwards: the stored known answer must be the manifest's, and "fix" must have changed no expected value.
 
 The log line is `capability-promotion-openfda-listing`; while a tool waits it says for what. `CAPABILITY_PROMOTION_ENFORCE` must be true, as for the promotion job.
 

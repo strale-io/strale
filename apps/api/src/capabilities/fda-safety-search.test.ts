@@ -169,6 +169,11 @@ describe("fda-safety-search", () => {
     const err = await exec({ query: "Abbott", domain: "device", limit: 50 }).catch((e: Error) => e) as Error;
     expect(err.message).toMatch(/^'limit' must be lower for this search: /);
     expect(outcomeFromError(err).fault).toBe("caller");
+    const single = await exec({ query: "Abbott", domain: "device", limit: 1 }).catch((e: Error) => e) as Error;
+    expect(single).toBeInstanceOf(UpstreamUnavailableError);
+    expect(single.message).toContain("the reply was larger than 16 MB and was not read.");
+    expect(single.message).not.toContain("limit");
+    expect(outcomeFromError(single).fault).not.toBe("caller");
   });
 
   // Counts from openFDA device and drug recalls, 2026-12-24: as typed / by the name on file.
