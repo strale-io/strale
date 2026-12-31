@@ -133,15 +133,14 @@ describe("uk-tender-list", () => {
     answerAfterMs = ms;
     await start();
     await vi.advanceTimersByTimeAsync(30_000);
-    const test = search({ keywords: "cleaning" });
-    test.catch(() => {});
+    const test = search({ keywords: "cleaning" }).then((answer) => answer.output.result, (err: Error) => err.message);
     // Second by second: reading the list in takes real turns, which jump past no deadline this way.
     for (let s = 0; s < 13; s++) {
       await vi.advanceTimersByTimeAsync(1_000);
       await realTurn();
       await realTurn();
     }
-    expect((await test).output.result).toBe("found");
+    expect(await test).toBe("found");
     expect(reads).toEqual([0]);
   });
 

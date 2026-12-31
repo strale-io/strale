@@ -85,4 +85,5 @@ Nearly all missed notices come from electric/electrical/electricity, cleaner/cle
 - `archive/receipts/2026-12-24-check-uk-tender-search-warm-list.json`: the comparisons and filter combinations run again on the version with the job, the search for numbers in descriptions, and the times above.
 - `archive/receipts/2026-12-24-test-run-uk-tender-search-warm-list.json`: the tests of the tool and the job, the health list, and the sweeps named above.
 - `archive/receipts/2026-12-24-check-uk-tender-search-literal-phrase-and-shared-pause.json` and `archive/receipts/2026-12-24-test-run-uk-tender-search-literal-phrase-and-shared-pause.json`: the same checks and tests on the version after the fourth review, with one-word phrases and many searches at once.
+- `archive/receipts/2026-12-31-check-uk-tender-search-onboarding-and-first-read.json`: the live answers, the two onboarding runs and the time of the first read, on 2026-12-31.
 - The eight receipts of 2026-12-23 for this tool describe earlier versions.
