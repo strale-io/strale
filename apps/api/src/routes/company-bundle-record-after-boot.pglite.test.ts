@@ -178,6 +178,18 @@ async function liveSteps(pg: PGlite) {
   return bySlug;
 }
 
+/** The columns the three blocks write texts to. */
+async function liveTexts(pg: PGlite) {
+  const { rows } = await pg.query<{ slug: string }>(
+    `SELECT slug, description, long_description, agent_description, input_schema, example_input, example_output FROM solutions`,
+  );
+  return Object.fromEntries(rows.map(({ slug, ...texts }) => [slug, texts]));
+}
+const textsOf = (b: SolutionDef) => ({
+  description: b.description, long_description: b.longDescription ?? null, agent_description: b.agentDescription ?? null,
+  input_schema: b.inputSchema, example_input: b.exampleInput, example_output: b.exampleOutput ?? null,
+});
+
 /** Points the routes at the rows in this database. */
 function serve(pg: PGlite) {
   const db = drizzle(pg, { schema });
@@ -243,6 +255,7 @@ describe("company checks after the startup blocks", { timeout: 300_000 }, () => 
 
     const live = await liveSteps(pg);
     expect(live).toEqual(DEFINED);
+    expect(await liveTexts(pg)).toEqual(Object.fromEntries(SEEDED.map((b) => [b.slug, textsOf(b)])));
     const ungated = COMPANY_CHECKS.filter((b) => !(live[b.slug] as Array<{ gate_condition: unknown }>)[0].gate_condition);
     expect(ungated.map((b) => b.slug)).toEqual([...BUNDLES_WITHOUT_RECORD_GATE.keys()]);
     expect(await chargedWithoutARecord(pg, GATED)).toEqual([]);

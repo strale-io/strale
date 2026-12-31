@@ -1,0 +1,353 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2f7afb0e9101a5a119d3b3f0cc64cab2445ca021"
+  },
+  "at": "2026-12-31T05:09:21.304Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/j-bill.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 24,
+    "numPassedTests": 24,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798693722564,
+    "success": true
+  },
+  "topic": "typed-number-stop-billing",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 24,
+    "numPassedTests": 24,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798693722564,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number wallet: null for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "status": "passed",
+            "title": "wallet: null for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "duration": 141.19107900000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number wallet: an empty text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "status": "passed",
+            "title": "wallet: an empty text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "duration": 44.62407699999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number wallet: a blank text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "status": "passed",
+            "title": "wallet: a blank text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "duration": 41.7132059999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number does not use up the hourly spend cap",
+            "status": "passed",
+            "title": "does not use up the hourly spend cap",
+            "duration": 103.62667100000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number a repeat of the key on solutions gives the same uncharged answer and asks no register",
+            "status": "passed",
+            "title": "a repeat of the key on solutions gives the same uncharged answer and asks no register",
+            "duration": 53.79501900000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number a repeat of the key on /v1/do gives the same uncharged answer and asks no register",
+            "status": "passed",
+            "title": "a repeat of the key on /v1/do gives the same uncharged answer and asks no register",
+            "duration": 64.68281600000046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number the audit record says what ran, why the rest did not, and that it was refunded",
+            "status": "passed",
+            "title": "the audit record says what ran, why the rest did not, and that it was refunded",
+            "duration": 54.257362999999714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number x402: settles nothing, returns the register's answer and why, and records the call without a payment",
+            "status": "passed",
+            "title": "x402: settles nothing, returns the register's answer and why, and records the call without a payment",
+            "duration": 41.4019959999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number x402: the unspent payment sent again gets the same uncharged answer, and a third time is refused unread",
+            "status": "passed",
+            "title": "x402: the unspent payment sent again gets the same uncharged answer, and a third time is refused unread",
+            "duration": 68.3360619999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number x402: the unspent payment pays once when the register gives the name by then",
+            "status": "passed",
+            "title": "x402: the unspent payment pays once when the register gives the name by then",
+            "duration": 62.86559699999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number both rails run every check and charge the price when the register gives the name",
+            "status": "passed",
+            "title": "both rails run every check and charge the price when the register gives the name",
+            "duration": 78.64886999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer sent its number"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer sent its number goes on, at its price, when the caller sent the name that the sanctions check then uses",
+            "status": "passed",
+            "title": "goes on, at its price, when the caller sent the name that the sanctions check then uses",
+            "duration": 42.214954000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand wallet: null for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "status": "passed",
+            "title": "wallet: null for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "duration": 61.29150200000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand wallet: an empty text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "status": "passed",
+            "title": "wallet: an empty text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "duration": 40.39271000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand wallet: a blank text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "status": "passed",
+            "title": "wallet: a blank text for the name stops at the register, returns its answer and why, and leaves the trial credit whole",
+            "duration": 38.53996300000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand does not use up the hourly spend cap",
+            "status": "passed",
+            "title": "does not use up the hourly spend cap",
+            "duration": 109.63513299999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand a repeat of the key on solutions gives the same uncharged answer and asks no register",
+            "status": "passed",
+            "title": "a repeat of the key on solutions gives the same uncharged answer and asks no register",
+            "duration": 45.51650300000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand a repeat of the key on /v1/do gives the same uncharged answer and asks no register",
+            "status": "passed",
+            "title": "a repeat of the key on /v1/do gives the same uncharged answer and asks no register",
+            "duration": 51.96862400000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand the audit record says what ran, why the rest did not, and that it was refunded",
+            "status": "passed",
+            "title": "the audit record says what ran, why the rest did not, and that it was refunded",
+            "duration": 42.55434199999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand x402: settles nothing, returns the register's answer and why, and records the call without a payment",
+            "status": "passed",
+            "title": "x402: settles nothing, returns the register's answer and why, and records the call without a payment",
+            "duration": 41.508404999999584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand x402: the unspent payment sent again gets the same uncharged answer, and a third time is refused unread",
+            "status": "passed",
+            "title": "x402: the unspent payment sent again gets the same uncharged answer, and a third time is refused unread",
+            "duration": 65.66662199999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand x402: the unspent payment pays once when the register gives the name by then",
+            "status": "passed",
+            "title": "x402: the unspent payment pays once when the register gives the name by then",
+            "duration": 60.33567200000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand both rails run every check and charge the price when the register gives the name",
+            "status": "passed",
+            "title": "both rails run every check and charge the price when the register gives the name",
+            "duration": 70.89659599999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand"
+            ],
+            "fullName": "a company bundle whose register gives no company name, and the buyer typed its number where a name can stand goes on, at its price, when the caller sent the name that the sanctions check then uses",
+            "status": "passed",
+            "title": "goes on, at its price, when the caller sent the name that the sanctions check then uses",
+            "duration": 33.157240000000456,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798693726427,
+        "endTime": 1798693727892.1572,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/bundle-no-name.billing.integration.test.ts"
+      }
+    ]
+  }
+}

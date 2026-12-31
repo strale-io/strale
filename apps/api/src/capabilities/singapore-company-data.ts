@@ -2,6 +2,7 @@ import { classifyNameMatch, foldDiacritics, nameCandidateRefusal } from "../lib/
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { asUen, uensInText } from "../lib/singapore-uen.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { readsRegisterNumber } from "../lib/typed-register-number.js";
 import { registerIdentifier } from "./lib/register-record.js";
 
 /**
@@ -245,6 +246,8 @@ function formatAddress(record: SgRecord): string | null {
   if (!street && !postal) return null;
   return [street, postal && `Singapore ${postal}`].filter(Boolean).join(", ");
 }
+
+readsRegisterNumber("singapore-company-data", asUen);
 
 registerCapability("singapore-company-data", async (input: CapabilityInput) => {
   const raw =

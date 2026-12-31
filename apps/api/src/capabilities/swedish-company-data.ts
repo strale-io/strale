@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { readsRegisterNumber } from "../lib/typed-register-number.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { deriveVatSE } from "../lib/vat-derivation.js";
 import { isActiveStatus, statusFromSituation, swedishLegalSituation, swedishProcedures, whenClosed } from "./lib/registry-legal-situation.js";
@@ -291,6 +292,8 @@ async function fetchOrganisation(orgnr10: string): Promise<Organisation> {
   }
   return org;
 }
+
+readsRegisterNumber("swedish-company-data", readOrgNumber);
 
 registerCapability(
   "swedish-company-data",

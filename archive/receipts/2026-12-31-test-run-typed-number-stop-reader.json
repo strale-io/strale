@@ -1,0 +1,341 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2f7afb0e9101a5a119d3b3f0cc64cab2445ca021"
+  },
+  "at": "2026-12-31T05:09:21.781Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/j-typed-register-number.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 23,
+    "numPassedTests": 23,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798693644143,
+    "success": true
+  },
+  "topic": "typed-number-stop-reader",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 23,
+    "numPassedTests": 23,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798693644143,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads what the austrian register tool looks up by number as a number",
+            "status": "passed",
+            "title": "reads what the austrian register tool looks up by number as a number",
+            "duration": 1.693324000000075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads what the canadian register tool looks up by number as a number",
+            "status": "passed",
+            "title": "reads what the canadian register tool looks up by number as a number",
+            "duration": 3.313045000000102,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads what the german register tool looks up by number as a number",
+            "status": "passed",
+            "title": "reads what the german register tool looks up by number as a number",
+            "duration": 0.44255500000008396,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads what the irish register tool looks up by number as a number",
+            "status": "passed",
+            "title": "reads what the irish register tool looks up by number as a number",
+            "duration": 0.7385130000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads what the singapore register tool looks up by number as a number",
+            "status": "passed",
+            "title": "reads what the singapore register tool looks up by number as a number",
+            "duration": 0.30440299999986564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads what the spanish register tool looks up by number as a number",
+            "status": "passed",
+            "title": "reads what the spanish register tool looks up by number as a number",
+            "duration": 0.2416169999999056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads what the swedish register tool looks up by number as a number",
+            "status": "passed",
+            "title": "reads what the swedish register tool looks up by number as a number",
+            "duration": 0.5118919999999889,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads what the swiss register tool looks up by number as a number",
+            "status": "passed",
+            "title": "reads what the swiss register tool looks up by number as a number",
+            "duration": 0.31270400000016707,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads what the uk register tool looks up by number as a number",
+            "status": "passed",
+            "title": "reads what the uk register tool looks up by number as a number",
+            "duration": 6.65881400000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads what the us register tool looks up by number as a number",
+            "status": "passed",
+            "title": "reads what the us register tool looks up by number as a number",
+            "duration": 0.2569700000001376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads a name with digits in it as a name for the austrian register",
+            "status": "passed",
+            "title": "reads a name with digits in it as a name for the austrian register",
+            "duration": 0.3478979999999865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads a name with digits in it as a name for the canadian register",
+            "status": "passed",
+            "title": "reads a name with digits in it as a name for the canadian register",
+            "duration": 3.7170360000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads a name with digits in it as a name for the german register",
+            "status": "passed",
+            "title": "reads a name with digits in it as a name for the german register",
+            "duration": 0.21277299999997012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads a name with digits in it as a name for the irish register",
+            "status": "passed",
+            "title": "reads a name with digits in it as a name for the irish register",
+            "duration": 3.202827999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads a name with digits in it as a name for the singapore register",
+            "status": "passed",
+            "title": "reads a name with digits in it as a name for the singapore register",
+            "duration": 0.1864339999999629,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads a name with digits in it as a name for the spanish register",
+            "status": "passed",
+            "title": "reads a name with digits in it as a name for the spanish register",
+            "duration": 0.20144200000004275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads a name with digits in it as a name for the swedish register",
+            "status": "passed",
+            "title": "reads a name with digits in it as a name for the swedish register",
+            "duration": 0.26504399999998896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads a name with digits in it as a name for the swiss register",
+            "status": "passed",
+            "title": "reads a name with digits in it as a name for the swiss register",
+            "duration": 0.1715950000000248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads a name with digits in it as a name for the uk register",
+            "status": "passed",
+            "title": "reads a name with digits in it as a name for the uk register",
+            "duration": 2.027127999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads a name with digits in it as a name for the us register",
+            "status": "passed",
+            "title": "reads a name with digits in it as a name for the us register",
+            "duration": 0.24773900000013782,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads a Canadian numbered company as a name",
+            "status": "passed",
+            "title": "reads a Canadian numbered company as a name",
+            "duration": 0.2369490000000951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber reads digits that the tool refuses as another register's number as a number",
+            "status": "passed",
+            "title": "reads digits that the tool refuses as another register's number as a number",
+            "duration": 0.3544930000000477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRegisterNumber"
+            ],
+            "fullName": "isRegisterNumber knows no number for a register without a rule, nor in a value that is no text",
+            "status": "passed",
+            "title": "knows no number for a register without a rule, nor in a value that is no text",
+            "duration": 0.1742300000000796,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798693645357,
+        "endTime": 1798693645383.1743,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/typed-register-number.test.ts"
+      }
+    ]
+  }
+}

@@ -34,6 +34,7 @@ import {
   outcomeFromPlatformFault,
   type StepBasis,
 } from "./execution-outcome.js";
+import { missingNameGate, registerGap } from "./register-gap.js";
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
 import { bundleStepOutput } from "./bundle-step-fields.js";
@@ -244,8 +245,8 @@ export function resolveInputRef(
     if (stepOutput !== null) {
       try {
         const value = walkPath(stepOutput, segments, sourceExpr);
-        // If step output resolved to a non-null value, use it
-        if (value !== null && value !== undefined) return value;
+        // A blank text is no value: a register that answers with an empty name gave none.
+        if (value !== null && value !== undefined && !isBlankText(value)) return value;
       } catch {
         // walkPath threw — step output was null/undefined at some segment
       }
@@ -360,9 +361,13 @@ export function stepBasis(
 const namesSubject = (ref: string) =>
   isSubjectInput(INPUT_REF.exec(ref)?.[1]) || SUBJECT_INPUTS.has(topField(STEP_REF.exec(ref)?.[2] ?? ""));
 
+const isBlankText = (v: unknown) => typeof v === "string" && v.trim() === "";
+
 /** Every mapped value is missing. There must be one: a step that maps nothing runs as it is. */
 const hasNoValue = (stepInput: Record<string, unknown>) =>
   Object.keys(stepInput).length > 0 && Object.values(stepInput).every(isAbsentStepInput);
+
+const noValueFor = (fields: string[]) => `An earlier step returned no value for ${fields.map((f) => `'${f}'`).join(", ")}`;
 
 /**
  * Why a step must not run, or null when it can.
@@ -381,10 +386,10 @@ export function missingInputReason(inputMap: Record<string, string>, stepInput: 
   if (hasNoValue(stepInput)) return nothing;
   const referenced = Object.entries(inputMap).filter(([, ref]) => isReference(ref));
   const missing = referenced.filter(([field]) => isAbsentStepInput(stepInput[field]));
-  const fromSteps = missing.filter(([, ref]) => STEP_REF.test(ref)).map(([field]) => `'${field}'`);
+  const fromSteps = missing.filter(([, ref]) => STEP_REF.test(ref)).map(([field]) => field);
   const subjects = referenced.filter(([, ref]) => namesSubject(ref));
   const subjectLeft = subjects.some(([field]) => !isAbsentStepInput(stepInput[field]));
-  if (fromSteps.length > 0 && !subjectLeft) return `An earlier step returned no value for ${fromSteps.join(", ")}`;
+  if (fromSteps.length > 0 && !subjectLeft) return noValueFor(fromSteps);
   // A country without the company number it goes with leaves nothing to look up.
   const settingsOnly = subjects.length > 0 && !subjectLeft;
   return settingsOnly || (referenced.length > 0 && missing.length === referenced.length) ? nothing : null;
@@ -394,14 +399,38 @@ export function missingInputReason(inputMap: Record<string, string>, stepInput: 
  * The earlier steps (by index) that gave no value for an input of a step that
  * has other values. Run without it, the tool would answer from its own defaults or
  * fail, so skipping the step must not hide the gap. A step with no value at all
- * (the VAT check when neither the register nor the caller gives a number, the
- * officer screen when nobody is listed) is skipped without being reported.
+ * (the VAT check when neither the register nor the caller gives a number) is
+ * skipped without being reported, unless only the register could have given it
+ * (`registerGap`) or the earlier step answered with a blank text (`blankInputs`).
  */
 export function stepsWithoutValue(inputMap: Record<string, string>, stepInput: Record<string, unknown>): number[] {
   if (hasNoValue(stepInput)) return [];
   return Object.entries(inputMap).flatMap(([field, ref]) => {
     const fromStep = STEP_REF.exec(ref);
     return fromStep && isAbsentStepInput(stepInput[field]) ? [Number(fromStep[1])] : [];
+  });
+}
+
+/**
+ * For a step with no value at all: its inputs for which an earlier step answered
+ * with a blank text, by field, with that step's index. A web page read as ""
+ * leaves the redaction undone, so that is listed. A field the earlier step left
+ * out or set to null (a repository without a README) is not.
+ */
+export function blankInputs(
+  inputMap: Record<string, string>,
+  stepInput: Record<string, unknown>,
+  completedSteps: Array<Record<string, unknown> | null>,
+): Array<{ field: string; step: number }> {
+  if (!hasNoValue(stepInput)) return [];
+  return Object.entries(inputMap).flatMap(([field, ref]) => {
+    const [, index, path] = STEP_REF.exec(ref) ?? [];
+    if (index === undefined) return [];
+    try {
+      return isBlankText(walkPath(completedSteps[Number(index)], parsePath(path), ref)) ? [{ field, step: Number(index) }] : [];
+    } catch {
+      return []; // The earlier step has no such field.
+    }
   });
 }
 
@@ -668,6 +697,9 @@ export async function executeSolution(
   const inputMaps = steps.map((step) => (step.inputMap ?? {}) as Record<string, string>);
   const hasSubject = takesSubject(inputMaps);
   warnUnsortedInputs(solutionId, inputMaps);
+  /** What a step answered; null when it failed or did not run. */
+  const answered = (n: number, results: typeof completedSteps) =>
+    basisOfSteps[n] !== undefined && isSuccessfulStepOutput(results[n]) ? results[n]! : null;
   /** By step index: why a step was skipped, and the earlier steps that gave it no value. */
   const starved: Array<{ reason: string; by: number[] } | undefined> = new Array(steps.length).fill(undefined);
 
@@ -847,9 +879,15 @@ export async function executeSolution(
           // Name the input when the tool requires one: "all required inputs" would
           // be wrong for a step that did get its use case, but no licenses.
           const notSent = requiredInputNotSent(fresh?.inputSchema, inputMap, stepInput);
-          const reason = notSent ? `The input '${notSent}' was not provided` : missingInput;
+          const gap = registerGap({
+            slug: step.capabilitySlug, inputMap, stepInput, bundleSchema: bundle?.inputSchema, steps: steps.map((s) => s.capabilitySlug),
+            answerOf: (n) => answered(n, earlierSteps),
+          });
+          const blank = blankInputs(inputMap, stepInput, earlierSteps);
+          const reason = notSent ? `The input '${notSent}' was not provided`
+            : gap?.reason ?? (blank.length > 0 ? noValueFor(blank.map(({ field }) => field)) : missingInput);
           stepResults[step.capabilitySlug] = { skipped: true, reason };
-          starved[stepIndex.get(step)!] = { reason, by: stepsWithoutValue(inputMap, stepInput) };
+          starved[stepIndex.get(step)!] = { reason, by: gap ? [gap.step] : [...stepsWithoutValue(inputMap, stepInput), ...blank.map((b) => b.step)] };
           // F-B-016: index by step position, not append order.
           completedSteps[stepIndex.get(step)!] = {};
           stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: 0 });
@@ -1003,7 +1041,12 @@ export async function executeSolution(
       gateCondition: step.gateCondition,
       output: (stepResults[step.capabilitySlug] ?? null) as Record<string, unknown> | null,
       hadNoInput: starved[stepIndex.get(step)!] !== undefined,
-    }))) ?? undefined;
+    }))) ?? missingNameGate({
+      steps: steps.map((step, i) => ({ capabilitySlug: step.capabilitySlug, inputMap: inputMaps[i]! })),
+      settled: groupSteps.map((step) => stepIndex.get(step)!),
+      answerOf: (n) => answered(n, completedSteps),
+      valueOf: (ref) => resolveInputRef(ref, inputs, completedSteps, stepResults),
+    }) ?? undefined;
     if (gated) {
       logWarn("solution-executor-gated", "gate condition tripped; skipping remaining steps", {
         capability_slug: gated.capabilitySlug, field: gated.field,
@@ -1026,11 +1069,12 @@ export async function executeSolution(
     }
   }
 
-  // A step that had values of its own and was skipped because an earlier one
-  // gave no value is a gap in what was bought, so it is listed and the run
-  // reads as partial. Not when every such earlier step is listed itself: its
-  // own entry says why. Read here and not at the skip: the steps of one
-  // parallel group have not all answered by then.
+  // A step that was skipped because an earlier one gave no value, while it had
+  // values of its own, could get this one from the register only, or was given a
+  // blank text, is a gap in what was bought, so it is listed and the run reads
+  // as partial. Not when every such earlier step is listed itself: its own entry
+  // says why. Read here and not at the skip: the steps of one parallel group
+  // have not all answered by then.
   starved.forEach((gap, index) => {
     if (!gap || gap.by.every((n) => stepFailures.some((f) => f.capability_slug === steps[n]?.capabilitySlug))) return;
     const { capabilitySlug } = steps[index]!;

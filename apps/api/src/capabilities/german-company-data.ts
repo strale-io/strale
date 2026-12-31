@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { readsRegisterNumber } from "../lib/typed-register-number.js";
 import { classifyNameMatch, nameCandidateRefusal } from "../lib/company-name-match.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
@@ -352,6 +353,8 @@ function buildSources(sources: CompanyV1["sources"], fetchedAt: string): Array<R
   }
   return sources.map((s) => ({ ...(s ?? {}), fetched_at: fetchedAt }));
 }
+
+readsRegisterNumber("german-company-data", (text) => COMPANY_ID_RE.test(text) || HRB_RE.test(text));
 
 registerCapability("german-company-data", async (input: CapabilityInput) => {
   const companyId = (input.company_id as string)?.trim() ?? "";

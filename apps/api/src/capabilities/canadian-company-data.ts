@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { readsRegisterNumber } from "../lib/typed-register-number.js";
 import { readRegisterNumber, registerNumberFrom, type RegisterNumberSpec } from "../lib/register-number.js";
 import {
   MAX_FETCHED_API_RESPONSE_BYTES,
@@ -326,6 +327,8 @@ function exactMatchOrNull(text: string, candidates: CaNameCandidate[]): CaNameRe
     throw err;
   }
 }
+
+readsRegisterNumber("canadian-company-data", findRegistryNumber);
 
 registerCapability("canadian-company-data", async (input: CapabilityInput) => {
   const raw = (input.corporation_number as string) ?? (input.company_name as string) ?? (input.task as string) ?? "";

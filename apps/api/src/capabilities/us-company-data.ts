@@ -2,6 +2,7 @@ import { createAnthropicClient } from "../lib/anthropic-client.js";
 import { MODELS } from "../lib/models.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { readsRegisterNumber } from "../lib/typed-register-number.js";
 import { withRetry } from "../lib/retry.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { looksLikeExtractedName } from "./lib/browserless-extract.js";
@@ -245,6 +246,8 @@ async function fetchCompany(cik: string): Promise<Record<string, unknown>> {
     ...reportingFacts(data.filings?.recent),
   };
 }
+
+readsRegisterNumber("us-company-data", findCik);
 
 registerCapability("us-company-data", async (input: CapabilityInput) => {
   const raw = (input.cik as string) ?? (input.company as string) ?? (input.company_name as string) ?? (input.ticker as string) ?? "";

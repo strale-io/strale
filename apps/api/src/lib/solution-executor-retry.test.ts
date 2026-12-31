@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { APIError } from "@anthropic-ai/sdk";
 
 const ONE_STEP: Array<{ capabilitySlug: string; inputMap: Record<string, string> | null }> = [{ capabilitySlug: "test-llm", inputMap: { text: "$input.text" } }];
-const state = vi.hoisted(() => ({ executor: vi.fn(), noExecutor: false, steps: undefined as undefined | Array<{ capabilitySlug: string; inputMap: Record<string, string> | null }> }));
+const state = vi.hoisted(() => ({ executor: vi.fn(), noExecutor: false, inputSchema: undefined as object | undefined, steps: undefined as undefined | Array<{ capabilitySlug: string; inputMap: Record<string, string> | null }> }));
 vi.mock("../db/index.js", () => ({ getDb: () => ({
   select: () => ({ from: () => ({ where: () => {
     const steps = state.steps ?? ONE_STEP;
-    const rows = steps.map(({ capabilitySlug: slug }) => ({ slug, capabilityType: "ai_generated", isActive: true, visible: true, lifecycleState: "active" }));
+    const rows = steps.map(({ capabilitySlug: slug }) => ({ slug, capabilityType: "ai_generated", isActive: true, visible: true, lifecycleState: "active", inputSchema: state.inputSchema }));
     return Object.assign(Promise.resolve(rows), { orderBy: async () => steps.map((step, stepOrder) => (
       { ...step, stepOrder, canParallel: false, parallelGroup: null, gateCondition: null })) });
   } }) }),
@@ -23,9 +23,10 @@ import { anyStepRetryable } from "./solution-step-failure.js";
 import { targetUnavailable } from "./upstream-result.js";
 import { inputRefusal } from "./capability-refusal.js";
 import { recoveryDetails } from "./errors.js";
+import { NO_COMPANY_NAME } from "./register-gap.js";
 import { assertGuardedAllow, BudgetExhaustedError, CapabilityInvocationRefusedError, CapabilityNotClassifiedError } from "../capabilities/guarded-executor.js";
 
-afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); state.steps = undefined; });
+afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); state.steps = undefined; state.inputSchema = undefined; });
 it("a solution step succeeds after one real Anthropic 429", async () => {
   vi.useFakeTimers();
   state.executor.mockRejectedValueOnce(APIError.generate(429,
@@ -228,5 +229,51 @@ describe("a step that an earlier one gave no value for", () => {
     const result = await run();
     expect(result?.steps["step-a"]).toEqual({ found: true });
     expect(result?.failures.map((f) => f.capability_slug)).toEqual(["step-b"]);
+  });
+});
+
+describe("a check whose input can come from the register only", () => {
+  const REGISTER = { capabilitySlug: "swedish-company-data", inputMap: { org_number: "$input.org_number" } };
+  const check = (inputMap: Record<string, string>) => ({ capabilitySlug: "vat-validate", inputMap });
+  const VAT = { vat_number: "$steps[0].vat_number" };
+  const run = (inputs: Record<string, string>) => executeSolution("test-solution", inputs, { userId: null });
+  beforeEach(() => {
+    state.executor.mockReset().mockResolvedValue({ output: { org_number: "1", company_name: "", vat_number: "" }, provenance: { source: "test" } });
+    state.noExecutor = false;
+    state.steps = [REGISTER, check(VAT)];
+  });
+
+  it("is listed as not run when the register gave none", async () => {
+    const result = await run({ org_number: "1" });
+    const reason = "The company register gave no VAT number, so this check did not run. If you know the VAT number, run vat-validate with it";
+    expect(result?.steps["vat-validate"]).toMatchObject({ skipped: true, reason });
+    expect(result?.errors).toEqual([`vat-validate: ${reason}`]);
+    expect(state.executor).toHaveBeenCalledTimes(1);
+  });
+
+  it("is not reached when it is the sanctions check and the register gave no company name: the run stops, uncharged", async () => {
+    state.steps = [REGISTER, { capabilitySlug: "sanctions-check", inputMap: { name: "$steps[0].company_name" } }, check(VAT)];
+    const result = await run({ org_number: "1" });
+    expect(result?.gated).toMatchObject({ capabilitySlug: "swedish-company-data", field: "company_name", reason: NO_COMPANY_NAME });
+    expect(state.executor).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not blame the register when the register step was not run either", async () => {
+    const result = await run({});
+    expect(result?.steps["vat-validate"]).toMatchObject({ skipped: true });
+    expect(JSON.stringify(result)).not.toContain("The company register gave");
+  });
+
+  it("does not blame the register when its own answer is that it was skipped", async () => {
+    state.executor.mockResolvedValue({ output: { skipped: true, reason: "nothing to look up" }, provenance: { source: "test" } });
+    expect(JSON.stringify(await run({ org_number: "1" }))).not.toContain("The company register gave");
+  });
+
+  it("names the input that the caller left out first, and lists nothing", async () => {
+    state.inputSchema = { type: "object", required: ["country"], properties: { country: { type: "string" }, vat_number: { type: "string" } } };
+    state.steps = [REGISTER, check({ ...VAT, country: "$input.country", type: "$input.type" })];
+    const result = await run({ org_number: "1", type: "organization" });
+    expect(result?.steps["vat-validate"]).toEqual({ skipped: true, reason: "The input 'country' was not provided" });
+    expect(result?.errors).toEqual([]);
   });
 });

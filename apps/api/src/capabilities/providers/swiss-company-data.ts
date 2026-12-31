@@ -11,6 +11,7 @@
  */
 
 import { registerChain } from "../../lib/data-provider.js";
+import { readsRegisterNumber } from "../../lib/typed-register-number.js";
 import { classifyNameMatch } from "../../lib/company-name-match.js";
 import { registerIdentifier } from "../lib/register-record.js";
 
@@ -96,6 +97,8 @@ export function parseCompany(company: Record<string, unknown>): Record<string, u
     data_attribution: "Data from Zefix, Federal Office of Justice, Switzerland",
   };
 }
+
+readsRegisterNumber("swiss-company-data", (text) => UID_RE.test(text) || EHRAID_RE.test(text));
 
 registerChain({
   capabilitySlug: "swiss-company-data",
