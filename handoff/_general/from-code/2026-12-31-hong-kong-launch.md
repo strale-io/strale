@@ -22,3 +22,5 @@ Intent: prepare the launch of `hong-kong-company-data`, which the founder approv
 ## Open
 
 - `company-status-check` counts as a compliance text, so the boot text sync only reports its new limitation. It reaches the live page through an approved publication, as block 0169 did for others.
+
+Tests: `archive/receipts/2026-12-31-test-run-hong-kong-launch.json`.
