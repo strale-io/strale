@@ -10,7 +10,7 @@ import { withCallCost, setCostDeadline } from "../lib/call-cost.js";
 import { isCapabilityRefusal, refusalDetails } from "../lib/capability-refusal.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
-import { metadataFromManifest } from "../lib/x402-discovery-metadata.js";
+import { metadataFromManifest, publishedInputExample } from "../lib/x402-discovery-metadata.js";
 import yaml from "js-yaml";
 import { getDirectExecutor } from "./index.js";
 import "./hong-kong-company-data.js";
@@ -526,9 +526,12 @@ describe("hong-kong-company-data as declared in its manifest", () => {
     expect(manifest.processes_personal_data).toBe(true);
     expect(manifest.personal_data_categories).toEqual(["name", "address"]);
   });
-  it("publishes the listed company's number as the x402 sample request, and no sample answer", () => {
+  // The 400 answer to a badly formed x402 request shows it. The price quote does not: with this
+  // tool's schemas the quote's header is over its 8,192 bytes, so the route leaves the sample out.
+  it("has the listed company's number as its reviewed sample request, and no sample answer", () => {
     const metadata = metadataFromManifest(manifest);
     expect(metadata.inputExample).toEqual({ business_registration_number: "21318567" });
+    expect(publishedInputExample({ kind: "capability", slug: "hong-kong-company-data" }, manifest.input_schema)).toEqual(metadata.inputExample);
     expect(metadata.outputExample).toBeUndefined();
   });
 });
