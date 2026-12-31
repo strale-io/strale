@@ -58,6 +58,8 @@ ${L1.perCall} ${L1.x402}
 
 This file is a short pointer. The authoritative, current list of tools, prices and counts is served by the API, so read it there.
 
+You can read the pages of this site as Markdown: add .md to the address, as in ${s}/pricing.md. The homepage is ${s}/index.md.
+
 ## Read
 
 - [Dynamic llms.txt](${api("llms")}): the API's own, generated from the live catalogue
@@ -85,7 +87,7 @@ ${NARROW_MCP_SERVERS.map((m) => `- [${m.title}](${narrowMcpUrl(m.id)}): ${m.useW
 ## Pay
 
 - API key: create one at ${s}/signup, top up a prepaid wallet, pay per call.
-- Free, no key: some tools run with no key and no payment, within a monthly allowance per IP. Which tools, and the allowance, are in platform facts (GET ${api("facts")}, fields capability_counts.free_tier_slugs and static.free_tier_monthly_limit).
+- Free, no key: some tools run with no key and no payment, within a monthly allowance per IP. Which tools, and the allowance, are in platform facts (GET ${api("facts")}, fields capability_counts.free_tier_slugs and static.free_tier_monthly_limit). With an API key the allowance is per account, and each call after it costs the tool's normal price. Before that limit starts for an account, free_calls in its answers gives the date.
 - x402: on eligible tools only, pay per request in USDC on Base with no signup. Not every tool is eligible, so check the x402 catalog (${api("x402Catalog")}) before relying on it.
 
 ## Docs

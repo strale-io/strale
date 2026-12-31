@@ -20,10 +20,11 @@ import yaml from 'js-yaml';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
-/** Under apps/api. Ordered by how many failed pull request runs each explains. */
+/** Under apps/api. Ordered by how many failed pull request runs each explains; a new one goes last. */
 export const GUARD_TESTS = [
   'src/lib/actionable-errors-round2.test.ts',
   'src/lib/body-reader-ratchet.test.ts',
+  'src/lib/html-attribute-ratchet.test.ts',
   'src/lib/startup-migrations.test.ts',
   'src/lib/unbounded-body-reads.test.ts',
   'src/capabilities/upstream-replay-contract.test.ts',
@@ -32,6 +33,7 @@ export const GUARD_TESTS = [
   'src/lib/target-status-accept.test.ts',
   'src/routes/primary-key-boundary.test.ts',
   'src/capabilities/site-access-executors.test.ts',
+  'src/lib/global-response-instanceof.guard.test.ts',
 ];
 
 const WRAPPER = 'node scripts/ci/run-without-docs-reads.mjs ';

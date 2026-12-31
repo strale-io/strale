@@ -25,9 +25,10 @@ export const PAGES_DYNAMIC_LIMIT = 100;
 /**
  * A last stop against a wrong list of known slugs. It cannot notice a catalogue that came back
  * incomplete: the repository knows about 480 slugs in all (December 2026), so even an empty one stays
- * below it. loadLive catches that, by comparing the lists with the platform facts.
+ * below it. loadLive catches that, by comparing the lists with the platform facts. Half of what Pages reads,
+ * because each rule is written twice: for the page and for its Markdown version.
  */
-const MAX_OFF_SALE_RULES = 1000;
+const MAX_OFF_SALE_RULES = PAGES_STATIC_LIMIT / 2;
 
 /**
  * Bundles that exist only as database rows, with no definition in the repository. The live build
@@ -90,11 +91,14 @@ export function pagesRuleCounts(rules: Rule[]): { static: number; dynamic: numbe
   return { static: fixed, dynamic: rules.length - fixed };
 }
 
+/** The same rule for the page's text version ("/tools/x.md"), which the host would keep in its cache just as long. */
+const textVersionRule = (r: Rule): Rule => ({ from: `${r.from}.md`, to: `${r.to.replace(/#.*/, "")}.md`, status: r.status });
+
 /** The _redirects file to publish. The generated rules go first: after the first dynamic rule they would count against the limit of 100. */
 export function renderRedirects(handWritten: string, rules: Rule[]): string {
   const text = [
     "# Generated at build time (src/lib/off-sale.ts): tools and bundled checks that are not on sale.",
-    ...rules.map((r) => `${r.from}  ${r.to}  ${r.status}`),
+    ...rules.flatMap((r) => [r, textVersionRule(r)]).map((r) => `${r.from}  ${r.to}  ${r.status}`),
     "",
     handWritten,
   ].join("\n");

@@ -131,18 +131,13 @@ const DEACTIVATED = new Map<string, string>([
     "australian-company-data",
     "duplicate of au-company-data which is the clean direct-API path; this Browserless scrape of abr.business.gov.au violated Tier 1 of DEC-20260428-A; stays off under DEC-20261023-A as redundant",
   ],
-  // hong-kong-company-data: probed 2026-04-29. The public
-  // data.cr.gov.hk/cr/api/api/v1/api_builder/json/local/search endpoint is
-  // documented and works, but the underlying dataset only contains "C"-prefix
-  // BRNs — i.e. Companies Limited by Guarantee (charities, foundations, NPOs).
-  // Regular limited-by-shares HK companies (HSBC HK CR 263876 etc.) return
-  // "No result found". Shipping this as "Hong Kong company data" would be
-  // misleading. Reactivation requires a different source: paid Companies
-  // Registry e-Search subscription, ICRIS API, or a licensed aggregator.
-  [
-    "hong-kong-company-data",
-    "data.cr.gov.hk public dataset only covers CLG/NPO entities — no clean source for limited-by-shares companies (probed 2026-04-29)",
-  ],
+  // hong-kong-company-data was here from 2026-04-29 to 2026-12-24, because the
+  // register's open data was thought to hold only companies limited by guarantee.
+  // That was wrong. It holds live companies limited by shares too, HSBC
+  // (00173611), CLP Holdings (21318567) and MTR (30958055) among them, under
+  // their eight-digit business registration number. The April test had asked for
+  // HSBC by its older company number, which the data cannot be searched by.
+  // Rebuilt on that source: docs/strategy/2026-12-24-hong-kong-register-approval.md.
   // indian-company-data: probed 2026-04-29. data.gov.in publishes "Company
   // Master Data" with ~30 datasets, one per Registrar of Companies (RoC)
   // state. CIN format encodes state in chars 6-7, so the executor would parse
@@ -419,6 +414,11 @@ const DEACTIVATED = new Map<string, string>([
     "stablecoin-flow-check",
     "paused 2026-12-23 (Petter, 2026-12-23, \"Pause the three crypto-data tools? - yes, see if we can find replacements\"): it reads stablecoin supply from DefiLlama's public API (stablecoins.llama.fi), whose terms (https://defillama.com/terms, clauses 7 and 8, read 2026-12-23) license the service, public API included, \"for personal, non-commercial purposes\" and do not allow reselling the data without permission. " +
       "The source's terms do not cover this use, a never item under DEC-20261023-A. Block 0189 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
+  ],
+  // Record: docs/strategy/2026-12-30-shipping-cost-estimate-approval.md.
+  [
+    "shipping-cost-estimate",
+    "paused 2026-12-30 (Petter, 2026-12-30, \"do a screen first to see if we can find alternative sources. if not, take it off.\", then \"yes\" to \"Should I take the shipping cost tool off sale while I check and rebuild it?\") until its prices have a source: the 36 base prices and the weight steps in the tool name no carrier price list, and none was found for them. Block 0201 records the reason in the database. Relist only once every price comes from a named carrier price list whose terms permit this use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
   ],
   // ─── UK property vertical, parked 2026-04-28 ─────────────────────────────
   // Built on 2026-04-11 in a fast push to claim ground after a Reddit

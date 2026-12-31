@@ -10,6 +10,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Hono } from "hono";
+import { EARLIER_ACCOUNTS_LIMITED_FROM, LIMIT_LIVE_AT, LIMIT_START_SENTENCE } from "../lib/free-calls-start.js";
 
 const mocks = vi.hoisted(() => ({ record: vi.fn() }));
 
@@ -274,8 +275,12 @@ describe("connector-mode tool results", () => {
       { type: "capability", slug: "iban-validate", name: "IBAN", description: "d", category: "validation", price_cents: null, geography: null },
     ] }));
     // MCP search shows single-tool prices (DEC-20261219-A, extended to every
-    // MCP entry point); a free-tier tool is never debited, so it reads 0.
-    const expectedFree = { price_cents: 0, price_formatted: "€0.00", price: "€0.00", is_free_tier: true };
+    // MCP entry point), a free tool's too: an account pays it once its free calls
+    // this month are used up (DEC-20261224-A).
+    const expectedFree = {
+      price_cents: 5, price_formatted: "€0.05", price: "€0.05", is_free_tier: true,
+      price_note: expect.stringContaining("Free within a monthly allowance"),
+    };
     expect((await search({ query: "iban" }))[0]).toMatchObject(expectedFree);
     expect((await search({ query: "iban", category: "validation" }))[0]).toMatchObject(expectedFree);
     vi.mocked(fetch).mockRejectedValueOnce(new Error("fixture typeahead outage"));
@@ -296,7 +301,54 @@ describe("connector-mode tool results", () => {
     expect(description("strale_transaction")).toMatch(/Authenticated callers.*their own/);
     expect(description("strale_search")).toMatch(/price per call as integer EUR cents/);
     expect(description("strale_search")).toMatch(/null does not mean free/);
-    expect(description("strale_search")).toContain("monthly per-IP allowance");
+    expect(description("strale_search")).toContain("free within a monthly allowance: per IP without an");
+    expect(description("strale_execute")).toMatch(/costs the (tool's|listed) price and needs max_price_cents/);
+  });
+
+  describe.each(["/mcp", "/mcp/connector", "/mcp/eu-vat-check"])("%s on the account limit", (path) => {
+    const texts = async () => {
+      const init = await rpcResult(await post(path, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "fixture", version: "1" } } }));
+      const list = await rpcResult(await post(path, { jsonrpc: "2.0", id: 1, method: "tools/list" }));
+      if (path === "/mcp/eu-vat-check") return JSON.stringify([init, list]);
+      const started = await rpcResult(await post(path, call("strale_getting_started")));
+      vi.mocked(fetch).mockRejectedValueOnce(new Error("fixture typeahead outage"));
+      const search = JSON.parse((await rpcResult(await post(path, call("strale_search", { query: "iban" })))).content[0].text);
+      expect(search.results[0].price_cents).toBe(process.env.STRALE_ACCOUNT_FREE_CALL_LIMIT === "off" ? 0 : 5);
+      return JSON.stringify([init, list, started, search]);
+    };
+    const limit = /per[ -](connected )?account|own monthly allowance|(call|that) (after|costs)|free calls|used up|used its allowance|limit for accounts|limit starts/i;
+    const FIRST_START = Date.parse(LIMIT_LIVE_AT);
+    const LAST_START = Date.parse(EARLIER_ACCOUNTS_LIMITED_FROM);
+    const at = (ms: number) => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(ms); };
+    afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
+    // Every text in an answer, those inside a tool's JSON answer too.
+    const strings = (value: unknown): string[] => {
+      if (typeof value === "string") return value.startsWith("{") ? strings(JSON.parse(value)) : [value];
+      return value && typeof value === "object" ? Object.values(value).flatMap(strings) : [];
+    };
+    const sentence = path === "/mcp/connector"
+      ? LIMIT_START_SENTENCE.replace("with an API key", "with a connected account")
+      : LIMIT_START_SENTENCE;
+
+    it("says when it starts until then, wherever it names the allowance, and not after", async () => {
+      at(FIRST_START - 1000);
+      const before = await texts();
+      const naming = strings(JSON.parse(before)).filter((text) => /per (connected )?account|used its allowance|(after it|after that) costs|each call after that/i.test(text));
+      expect(naming.length).toBeGreaterThan(0);
+      for (const text of naming) expect(text).toContain(sentence);
+      at(LAST_START);
+      const after = await texts();
+      expect(after).toMatch(limit);
+      expect(after).not.toMatch(/limit for accounts|limit starts|Until then/i);
+    });
+
+    it("names no limit while its switch is off, before the start and after it", async () => {
+      vi.stubEnv("STRALE_ACCOUNT_FREE_CALL_LIMIT", "off");
+      for (const now of [FIRST_START - 1000, LAST_START]) {
+        at(now);
+        expect(await texts()).not.toMatch(limit);
+      }
+    });
   });
 
   it("getting started lists no crypto tool and offers sign-in, not x402", async () => {

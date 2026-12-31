@@ -118,7 +118,7 @@ afterEach(() => {
 /** Each attempt's view of the call deadline: the deadline itself, and what was left of it. */
 type Seen = { deadline: number | undefined; remaining: number | undefined };
 
-async function paidCall(firstAttemptMs: number) {
+async function paidCall(firstAttemptMs: number, slug = SLUG) {
   let clock = Date.now();
   const start = clock;
   vi.spyOn(Date, "now").mockImplementation(() => clock);
@@ -137,7 +137,7 @@ async function paidCall(firstAttemptMs: number) {
     };
   }) as never);
   const res = await withCallCost(
-    () => x402GatewayV2.request(`/${SLUG}`, {
+    () => x402GatewayV2.request(`/${slug}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ company_name: "Acme Roofing LLC", state: "TX" }),
@@ -157,6 +157,13 @@ describe("POST /x402/:slug — one deadline per paid call, not per attempt (four
     // The same deadline, not a fresh one set for the retry.
     expect(seen[1].deadline).toBe(seen[0].deadline);
     expect(seen[1].remaining).toBe(55_000 - 2_000);
+  });
+
+  it("hong-kong-company-data: the retry stays within the same 30 s", async () => {
+    state.capRows = [{ ...state.capRows[0], id: "cap-hk", slug: "hong-kong-company-data", inputSchema: { type: "object", properties: { company_name: { type: "string" } } } }];
+    const { res, seen, start } = await paidCall(2_000, "hong-kong-company-data");
+    expect(res.status).toBe(200);
+    expect(seen.map((s) => s.deadline)).toEqual([start + 30_000, start + 30_000]);
   });
 
   it("a slug with no per-call budget gets no deadline on this rail", async () => {

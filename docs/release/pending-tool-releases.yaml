@@ -10,6 +10,9 @@
 #   - slug: example-tool
 #     needs: [strale-capabilities]
 tools:
+  # The founder approved its launch on 2026-12-30.
+  - slug: broken-link-check
+    needs: [strale-capabilities]
   # Not new: its description names CPI inflation and the unemployment rate since 2026-12-25.
   - slug: country-economic-indicators
     needs: [strale-capabilities]
@@ -20,12 +23,19 @@ tools:
     needs: [strale-capabilities]
   - slug: eurostat-data
     needs: [strale-capabilities]
+  # The founder approved its launch on 2026-12-30.
   - slug: fda-safety-search
     needs: [strale-capabilities]
   # Not on sale until the founder answers on its personal data and on selling headlines and snippets.
   - slug: google-news-search
     needs: [strale-capabilities]
+  # The founder approved its launch on 2026-12-30. It stays hidden until the daily promotion job lists it after its green week.
+  - slug: hong-kong-company-data
+    needs: [strale-capabilities]
   - slug: official-economic-indicators
+    needs: [strale-capabilities]
+  # The founder approved its launch on 2026-12-30.
+  - slug: search-and-read
     needs: [strale-capabilities]
   # Not a new tool: its description and output changed on 2026-12-24.
   - slug: meta-extract
@@ -38,5 +48,11 @@ tools:
     needs: [strale-capabilities]
   - slug: security-identifier-lookup
     needs: [strale-capabilities]
+  # The founder approved its launch on 2026-12-30.
+  - slug: us-drug-label-lookup
+    needs: [strale-capabilities]
   - slug: us-medical-device-check
+    needs: [strale-capabilities]
+  # The founder approved its launch on 2026-12-30.
+  - slug: uk-tender-search
     needs: [strale-capabilities]

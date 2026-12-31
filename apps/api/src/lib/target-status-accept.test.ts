@@ -98,6 +98,7 @@ const EXPECTED_CALLS: Record<string, number> = {
   // second call only asks whether the site answers when robots.txt did not.
   "api-health-check.ts": 2,
   "base64-encode-url.ts": 1,
+  "broken-link-check.ts": 1,
   "cookie-scan.ts": 1,
   "domain-contact-extract.ts": 2,
   "domain-reputation.ts": 1,
@@ -122,6 +123,7 @@ const EXPECTED_CALLS: Record<string, number> = {
   "port-check.ts": 0,
   "robots-txt-parse.ts": 1,
   "screenshot-url.ts": 0,
+  "search-and-read.ts": 1,
   // Files the page it was asked to write about as the target's when it does
   // not answer (failure-billing audit, 2026-12-21); its one fetch accepts */*.
   "social-post-generate.ts": 1,

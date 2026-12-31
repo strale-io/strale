@@ -8,7 +8,8 @@
   "exports": {
     ".": "./dist/server.js",
     "./tools": "./dist/tools.js",
-    "./entry-points": "./dist/entry-points.js"
+    "./entry-points": "./dist/entry-points.js",
+    "./lost-answers": "./dist/lost-answers.js"
   },
   "bin": {
     "strale-mcp": "dist/server.js"

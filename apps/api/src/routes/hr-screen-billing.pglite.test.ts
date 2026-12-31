@@ -2,6 +2,7 @@
  * hr-candidate-screen is sold on the sanctions and PEP checks, and both take the
  * candidate's name from the resume. When the resume gives no name, nobody is
  * screened: the run stops, the buyer reads why, and pays nothing on either rail.
+ * Nor do they pay when there is a name but neither of the two checks answers.
  *
  * The bundle as production holds it (its first step has no gate), startup block
  * 0205, then the real wallet and x402 routes on the real schema. Every tool is a
@@ -66,12 +67,15 @@ const INPUTS = {
 
 let pg: PGlite;
 let resume: () => Record<string, unknown>;
+/** Tools that are down, by slug. */
+let down: Record<string, () => never> = {};
 let ran: Array<[string, unknown]> = [];
 
 beforeEach(async () => {
   __resetX402CacheForTests();
   settle.mockClear();
   ran = [];
+  down = {};
   pg = await realSchemaDb();
   const db = drizzle(pg, { schema });
   // postgres-js hands back the rows themselves; PGlite wraps them.
@@ -88,6 +92,7 @@ beforeEach(async () => {
   for (const { capabilitySlug: slug } of BUNDLE.steps) {
     registerCapability(slug, async (input) => {
       ran.push([slug, input]);
+      down[slug]?.();
       const output = slug === "resume-parse" ? resume() : { answer: slug };
       return { output, provenance: { source: "test", fetched_at: new Date().toISOString() } };
     });
@@ -179,6 +184,44 @@ describe("hr-candidate-screen without a candidate name", { timeout: 60_000 }, ()
     expect(wallet.result).not.toHaveProperty("gated");
     expect(later().sort()).toEqual([...LATER].sort());
     for (const slug of ["sanctions-check", "pep-check"]) expect(ran).toContainEqual([slug, { name: "Jane Smith" }]);
+    expect(await byX402()).toMatchObject({ http: 200, settled: 1 });
+  });
+});
+
+describe("hr-candidate-screen when the screening services are down", { timeout: 60_000 }, () => {
+  const outage = () => { throw new Error("The screening service did not answer."); };
+  const NOBODY = "neither the sanctions check nor the PEP check returned a result, so the candidate was not screened";
+  beforeEach(() => { resume = () => ({ name: "Jane Smith", skills: ["Java"] }); });
+
+  it("both down: costs nothing on either rail, says why, and still hands over what did answer", async () => {
+    down = { "sanctions-check": outage, "pep-check": outage };
+
+    const wallet = await byWallet();
+    expect(wallet.spent).toBe(0);
+    expect(wallet.result).toMatchObject({
+      status: "partial",
+      price_cents: 0,
+      wallet_balance_cents: START,
+      details: { charged: false, reason: NOBODY },
+      steps: { "resume-parse": { name: "Jane Smith" }, "email-validate": { answer: "email-validate" } },
+    });
+    const { rows } = await pg.query(`SELECT status, price_cents FROM transactions WHERE solution_slug = $1`, [BUNDLE.slug]);
+    expect(rows).toEqual([{ status: "completed", price_cents: 0 }]);
+
+    const x402 = await byX402();
+    expect(x402).toMatchObject({ http: 502, settled: 0 });
+    expect(x402.body.error).toBe(`Solution could not run: ${NOBODY}. No payment was taken.`);
+  });
+
+  it.each(["sanctions-check", "pep-check"])("only %s down: the other one screened the candidate, so it is charged as before", async (slug) => {
+    down = { [slug]: outage };
+    expect((await byWallet()).spent).toBe(BUNDLE.priceCents);
+    expect(await byX402()).toMatchObject({ http: 200, settled: 1 });
+  });
+
+  it("email and phone down: charged as before", async () => {
+    down = { "email-validate": outage, "phone-validate": outage };
+    expect((await byWallet()).spent).toBe(BUNDLE.priceCents);
     expect(await byX402()).toMatchObject({ http: 200, settled: 1 });
   });
 });

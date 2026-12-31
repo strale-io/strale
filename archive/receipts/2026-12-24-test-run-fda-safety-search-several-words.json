@@ -1,0 +1,833 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9f4681c2cc69101e02a0623c45d37119fa2e5b70"
+  },
+  "at": "2026-12-24T05:53:25.419Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/claude-fda-safety-search-names/r/sw.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 64,
+    "numPassedTests": 64,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798091602048,
+    "success": true
+  },
+  "topic": "fda-safety-search-several-words",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 64,
+    "numPassedTests": 64,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798091602048,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search reformats openFDA's bare YYYYMMDD dates",
+            "status": "passed",
+            "title": "reformats openFDA's bare YYYYMMDD dates",
+            "duration": 2.4235170000001744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search encodes each clause but leaves the operators literal",
+            "status": "passed",
+            "title": "encodes each clause but leaves the operators literal",
+            "duration": 28.516141999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses an unknown domain and an unknown classification before any call",
+            "status": "passed",
+            "title": "refuses an unknown domain and an unknown classification before any call",
+            "duration": 8.664166999999907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search accepts numeric and roman classification spellings",
+            "status": "passed",
+            "title": "accepts numeric and roman classification spellings",
+            "duration": 72.12639900000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [success] projects a recall record with normalized dates",
+            "status": "passed",
+            "title": "[success] projects a recall record with normalized dates",
+            "duration": 2.0183350000002065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [not-found] returns a no-match 404 as an empty result, not an error",
+            "status": "passed",
+            "title": "[not-found] returns a no-match 404 as an empty result, not an error",
+            "duration": 17.17542999999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 500",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 500",
+            "duration": 1.1302620000001298,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 429",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 429",
+            "duration": 0.4284699999998338,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 404",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 404",
+            "duration": 3.7641450000000987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 404",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 404",
+            "duration": 0.7970080000000053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] a timeout is the source's failure",
+            "status": "passed",
+            "title": "[upstream-failure] a timeout is the source's failure",
+            "duration": 0.7438499999998385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] a network error is the source's failure",
+            "status": "passed",
+            "title": "[upstream-failure] a network error is the source's failure",
+            "duration": 0.39049000000022716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with an empty object",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with an empty object",
+            "duration": 0.8314790000003995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with an error object",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with an error object",
+            "duration": 0.5819839999999203,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with an error beside an empty list",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with an error beside an empty list",
+            "duration": 0.6563980000000811,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with a list without its count",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with a list without its count",
+            "duration": 5.447306000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with results that are not a list",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with results that are not a list",
+            "duration": 0.42074400000001333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with a page instead of JSON",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with a page instead of JSON",
+            "duration": 7.01174600000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with null",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with null",
+            "duration": 0.4332059999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Radiometer A/S under radiometer",
+            "status": "passed",
+            "title": "finds the firm typed as Radiometer A/S under radiometer",
+            "duration": 8.274834999999712,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Fresenius Medical Care AG & Co. KGaA under fresenius medical care",
+            "status": "passed",
+            "title": "finds the firm typed as Fresenius Medical Care AG & Co. KGaA under fresenius medical care",
+            "duration": 1.097690000000057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as B. Braun SE under b braun",
+            "status": "passed",
+            "title": "finds the firm typed as B. Braun SE under b braun",
+            "duration": 1.3765979999998308,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as B. Braun SE under b.braun",
+            "status": "passed",
+            "title": "finds the firm typed as B. Braun SE under b.braun",
+            "duration": 0.7777229999996962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Dexcom, Incorporated under dexcom",
+            "status": "passed",
+            "title": "finds the firm typed as Dexcom, Incorporated under dexcom",
+            "duration": 0.5880000000001928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as DEXCOM INC under dexcom",
+            "status": "passed",
+            "title": "finds the firm typed as DEXCOM INC under dexcom",
+            "duration": 0.40410600000041086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Coloplast A/S under coloplast",
+            "status": "passed",
+            "title": "finds the firm typed as Coloplast A/S under coloplast",
+            "duration": 0.4256999999997788,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Karl Storz SE & Co. KG under karl storz",
+            "status": "passed",
+            "title": "finds the firm typed as Karl Storz SE & Co. KG under karl storz",
+            "duration": 0.48721199999999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Smith and Nephew under smith & nephew",
+            "status": "passed",
+            "title": "finds the firm typed as Smith and Nephew under smith & nephew",
+            "duration": 0.540136000000075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as SMITH AND NEPHEW INC under smith & nephew",
+            "status": "passed",
+            "title": "finds the firm typed as SMITH AND NEPHEW INC under smith & nephew",
+            "duration": 0.4842669999998179,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Dräger under draeger",
+            "status": "passed",
+            "title": "finds the firm typed as Dräger under draeger",
+            "duration": 0.5589749999999185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Dr. Reddy’s Laboratories Ltd. under dr. reddy's laboratories",
+            "status": "passed",
+            "title": "finds the firm typed as Dr. Reddy’s Laboratories Ltd. under dr. reddy's laboratories",
+            "duration": 0.9222740000000158,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Dr Reddys under dr reddy's",
+            "status": "passed",
+            "title": "finds the firm typed as Dr Reddys under dr reddy's",
+            "duration": 0.4794150000002446,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Children's Hospital under childrens hospital",
+            "status": "passed",
+            "title": "finds the firm typed as Children's Hospital under childrens hospital",
+            "duration": 0.47366299999976036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Koninklijke Philips N.V. under philips",
+            "status": "passed",
+            "title": "finds the firm typed as Koninklijke Philips N.V. under philips",
+            "duration": 0.5470310000000609,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as The Kroger Company under kroger",
+            "status": "passed",
+            "title": "finds the firm typed as The Kroger Company under kroger",
+            "duration": 0.44712299999991956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as OOO Medtronic under medtronic",
+            "status": "passed",
+            "title": "finds the firm typed as OOO Medtronic under medtronic",
+            "duration": 0.43877599999996164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Philips Group under philips",
+            "status": "passed",
+            "title": "finds the firm typed as Philips Group under philips",
+            "duration": 0.46739800000023024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Medtronic, Inc., Minneapolis, MN under medtronic",
+            "status": "passed",
+            "title": "finds the firm typed as Medtronic, Inc., Minneapolis, MN under medtronic",
+            "duration": 4.066826000000219,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Merck KGaA, Darmstadt, Germany under merck",
+            "status": "passed",
+            "title": "finds the firm typed as Merck KGaA, Darmstadt, Germany under merck",
+            "duration": 0.5819169999999758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Becton Dickinson & Co. (BD) under becton dickinson",
+            "status": "passed",
+            "title": "finds the firm typed as Becton Dickinson & Co. (BD) under becton dickinson",
+            "duration": 0.5050639999999476,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as DePuy Synthes, a division of Johnson & Johnson under depuy synthes",
+            "status": "passed",
+            "title": "finds the firm typed as DePuy Synthes, a division of Johnson & Johnson under depuy synthes",
+            "duration": 3.0427559999998266,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Covidien LP (subsidiary of Medtronic) under covidien",
+            "status": "passed",
+            "title": "finds the firm typed as Covidien LP (subsidiary of Medtronic) under covidien",
+            "duration": 0.6476739999998244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Arrow International, a Teleflex Company under arrow international",
+            "status": "passed",
+            "title": "finds the firm typed as Arrow International, a Teleflex Company under arrow international",
+            "duration": 0.5043179999997847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Baxter (Gambro) under baxter",
+            "status": "passed",
+            "title": "finds the firm typed as Baxter (Gambro) under baxter",
+            "duration": 0.38811100000020815,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Baxter (Gambro) Renal Care, Inc. under baxter renal care",
+            "status": "passed",
+            "title": "finds the firm typed as Baxter (Gambro) Renal Care, Inc. under baxter renal care",
+            "duration": 0.4726829999999609,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy under kalman health & wellness",
+            "status": "passed",
+            "title": "finds the firm typed as Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy under kalman health & wellness",
+            "duration": 0.7432100000000901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy under essential wellness pharmacy",
+            "status": "passed",
+            "title": "finds the firm typed as Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy under essential wellness pharmacy",
+            "duration": 0.7066419999996469,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search looks for a firm's name of several words in product_description too",
+            "status": "passed",
+            "title": "looks for a firm's name of several words in product_description too",
+            "duration": 9.157297999999628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search looks for a firm's name of several words in reason_for_recall too",
+            "status": "passed",
+            "title": "looks for a firm's name of several words in reason_for_recall too",
+            "duration": 12.610363000000234,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search looks for a firm's name of one word among firms only, never in product text or reasons",
+            "status": "passed",
+            "title": "looks for a firm's name of one word among firms only, never in product text or reasons",
+            "duration": 9.288935999999921,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search keeps a name whose rest would fit any firm",
+            "status": "passed",
+            "title": "keeps a name whose rest would fit any firm",
+            "duration": 1.541863999999805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not count the owner's recalls, or a place in brackets, as answers about the firm",
+            "status": "passed",
+            "title": "does not count the owner's recalls, or a place in brackets, as answers about the firm",
+            "duration": 0.922219000000041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search never searches for a legal form by itself",
+            "status": "passed",
+            "title": "never searches for a legal form by itself",
+            "duration": 0.6597240000000966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search leaves product words, numbers and package codes as typed",
+            "status": "passed",
+            "title": "leaves product words, numbers and package codes as typed",
+            "duration": 2.143949999999677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search sends openFDA plain ASCII and an expression it can take",
+            "status": "passed",
+            "title": "sends openFDA plain ASCII and an expression it can take",
+            "duration": 7.304364999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses Inc., which names nothing, before any call",
+            "status": "passed",
+            "title": "refuses Inc., which names nothing, before any call",
+            "duration": 0.4647749999999178,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses GmbH & Co. KG, which names nothing, before any call",
+            "status": "passed",
+            "title": "refuses GmbH & Co. KG, which names nothing, before any call",
+            "duration": 3.6691860000000815,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses Company, which names nothing, before any call",
+            "status": "passed",
+            "title": "refuses Company, which names nothing, before any call",
+            "duration": 0.2591429999997672,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses S.A., which names nothing, before any call",
+            "status": "passed",
+            "title": "refuses S.A., which names nothing, before any call",
+            "duration": 0.13526699999965786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses letters and lengths openFDA cannot search, before any call",
+            "status": "passed",
+            "title": "refuses letters and lengths openFDA cannot search, before any call",
+            "duration": 1.3397030000000996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search shows which field holds the words, so a firm's own recalls can be told apart",
+            "status": "passed",
+            "title": "shows which field holds the words, so a firm's own recalls can be told apart",
+            "duration": 0.7286540000000059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [success] names what was searched and what the count can include",
+            "status": "passed",
+            "title": "[success] names what was searched and what the count can include",
+            "duration": 0.6470620000000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [not-found] an empty answer never reads as proof that there was no recall",
+            "status": "passed",
+            "title": "[not-found] an empty answer never reads as proof that there was no recall",
+            "duration": 0.6282419999997728,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [not-found] sends a caller with a one-word firm name to a search of the product text",
+            "status": "passed",
+            "title": "[not-found] sends a caller with a one-word firm name to a search of the product text",
+            "duration": 0.49966700000004494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798091604447,
+        "endTime": 1798091604688.4998,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts"
+      }
+    ]
+  }
+}

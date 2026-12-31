@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "ba6861283f6f2d42d2e5fa6028806174f87686c6a031fe6e843e6f198c93a567",
+      "sha256": "88cd32063c30d89268a7ea52dd7cc9cee26debc222d0c52d500344934eada15d",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -258,7 +258,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "2f2656a6932c292172fc867bc961f3d66b40400da917da1297d07d379a28d86b",
+      "sha256": "94b23a44576e7234a2d4edfb7a3cc86d5fc8149ed860a7792e6aad172d91adc2",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -355,6 +355,7 @@
         "docs/strategy/2026-12-19-growth-decisions.md",
         "docs/strategy/2026-12-21-founder-approvals.md",
         "docs/strategy/2026-12-23-new-tools-standing-approval.md",
+        "docs/strategy/2026-12-30-shipping-cost-estimate-approval.md",
         "packages/zapier-strale/test/app.test.js",
         "scripts/agent-instructions.test.mjs",
         "scripts/check-claims.mjs",
@@ -383,13 +384,14 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "128a973d22165787a3cae3aea463d3973b81d1489e3918968bf9d8816205b85e",
+      "sha256": "e5055e517c51358195d466b5b84ab12d440bf194ef4339cbc4d1cab959fb3169",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
         "apps/api/scripts/attribution-rollup.ts",
         "apps/api/scripts/check-vendor-roster-drift.ts",
         "apps/api/src/capabilities/auto-register.ts",
+        "apps/api/src/capabilities/hong-kong-company-data.ts",
         "apps/api/src/db/schema.ts",
         "apps/api/src/lib/attribution.ts",
         "apps/api/src/lib/auto-topup.ts",
@@ -408,6 +410,7 @@
         "apps/api/src/startup-migrations/blocks/0181-pause-vendor-terms-tools.ts",
         "apps/api/src/startup-migrations/blocks/0182-relist-holiday-tools.ts",
         "apps/api/src/startup-migrations/blocks/0189-pause-crypto-data-tools.ts",
+        "apps/api/src/startup-migrations/blocks/0201-pause-shipping-cost-estimate.ts",
         "config/env-manifest.yaml",
         "config/vendors.schema.json",
         "config/vendors.yaml",
@@ -443,6 +446,7 @@
         "docs/research/2026-12-21-agentic-commerce-market.md",
         "docs/research/2026-12-21-agentic-commerce-standards.md",
         "docs/security/2026-12-20-public-events-log-exposure.md",
+        "manifests/uk-tender-search.yaml",
         "scripts/check-new-tools.test.mjs",
         "scripts/handoff/regenerate-indexes.test.mjs",
         "scripts/m2-closure-register-lib.mjs",
@@ -630,6 +634,9 @@
         "docs/strategy/2026-11-01-codex-builder-lanes-decision.md",
         "docs/strategy/2026-11-06-revenue-plan.md",
         "docs/strategy/2026-12-22-paid-monitors-design.md",
+        "docs/strategy/2026-12-24-hong-kong-register-approval.md",
+        "docs/strategy/2026-12-30-launch-five-tools-approval.md",
+        "docs/strategy/2026-12-30-search-and-read-decision.md",
         "package.json",
         "packages/zapier-strale/README.md",
         "packages/zapier-strale/test/fixtures/README.md",

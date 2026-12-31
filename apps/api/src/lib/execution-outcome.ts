@@ -748,6 +748,49 @@ export function aggregateSolutionOutcome(
   };
 }
 
+/**
+ * Bundles sold on particular checks, by slug. When none of those checks
+ * answered, the run is not charged, whatever else came back: an HR screening
+ * with a valid email address but no sanctions or PEP result screened nobody.
+ * One of them answering is partial delivery, charged as in any other bundle.
+ */
+export const BUNDLE_SOLD_ON: Readonly<Record<string, { steps: readonly string[]; unmet: string }>> = {
+  "hr-candidate-screen": {
+    steps: ["sanctions-check", "pep-check"],
+    unmet: "neither the sanctions check nor the PEP check returned a result, so the candidate was not screened",
+  },
+};
+
+/** One bundle run's outcome. Both rails charge on this, so neither can apply a rule the other lacks. */
+export function outcomeOfBundleRun(
+  solutionSlug: string,
+  run: {
+    steps: Record<string, unknown>;
+    basis: Record<string, StepBasis>;
+    gated?: { capabilitySlug: string; field: string; failed?: string };
+  },
+): SolutionOutcome {
+  const bySlug = new Map(
+    Object.entries(run.steps).map(([slug, output]) => [slug, outcomeFromOutput(slug, output, undefined, run.basis[slug])]),
+  );
+  const outcome = aggregateSolutionOutcome([...bySlug.values()], run.gated);
+  const soldOn = Object.hasOwn(BUNDLE_SOLD_ON, solutionSlug) ? BUNDLE_SOLD_ON[solutionSlug] : undefined;
+  if (!outcome.billable || !soldOn) return outcome;
+
+  // A bundle whose steps were changed so that it holds none of them is charged by the general rule.
+  const checks = soldOn.steps.flatMap((slug) => bySlug.get(slug) ?? []);
+  if (checks.length === 0 || checks.some((o) => o.success)) return outcome;
+  return {
+    ...outcome,
+    success: false,
+    failure_class: "output_unusable",
+    billable: false,
+    retryable: checks.some((o) => o.retryable),
+    fault: "provider",
+    error_message: soldOn.unmet,
+  };
+}
+
 /** The transaction-row vocabulary `/v1/do` and solutions already share. */
 export function transactionStatusFor(outcome: ExecutionOutcome): "completed" | "failed" {
   return outcome.success ? "completed" : "failed";

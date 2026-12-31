@@ -15,6 +15,8 @@
 
 import { Hono } from "hono";
 import { rateLimitByIp } from "../lib/rate-limit.js";
+import { accountFreeCallLimitOn } from "../lib/account-free-calls.js";
+import { limitStartNotice } from "../lib/free-calls-start.js";
 import { recordDiscoveryHit, type HeaderReader } from "../lib/attribution.js";
 import { log, logError } from "../lib/log.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -24,7 +26,7 @@ import {
   fetchSolutions,
   registerStraleTools,
   readPackageVersion,
-  STRALE_MCP_INSTRUCTIONS,
+  straleMcpInstructions,
   isConnectorExcluded,
   type Capability,
   type Solution,
@@ -45,6 +47,7 @@ import { clientIpFromHeaders } from "../lib/client-ip.js";
 import { web3AssuranceEnabled } from "../web3-assurance/enabled.js";
 import { monitorsLaunched } from "../lib/monitors/config.js";
 import { registerMonitorTools } from "../lib/monitors/mcp-tools.js";
+import { hostedLostAnswers, noteCancelledCalls } from "../lib/hosted-lost-answers.js";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
@@ -334,11 +337,12 @@ async function handleStatelessRequest(
   entry?: EntryPoint,
   connector = false,
 ): Promise<Response> {
+  const accountLimit = { accountLimitOff: !accountFreeCallLimitOn(), accountLimitStart: limitStartNotice(new Date()) };
   const server = new McpServer(
     { name: entry?.serverName ?? "strale", version: readPackageVersion() },
     // Only the broad server gets the instructions: they name tools the
     // connector and the narrow entry points do not register.
-    { capabilities: { tools: {} }, ...(entry || connector ? {} : { instructions: STRALE_MCP_INSTRUCTIONS }) },
+    { capabilities: { tools: {} }, ...(entry || connector ? {} : { instructions: straleMcpInstructions(accountLimit) }) },
   );
 
   const { capabilities, solutions } = await getCatalog();
@@ -359,8 +363,10 @@ async function handleStatelessRequest(
     version: readPackageVersion(),
     src: venueSrc,
     connector,
+    ...accountLimit,
     // Listed only when POST /v1/web3-assurance is switched on.
     web3Assurance: web3AssuranceEnabled(),
+    lostAnswers: hostedLostAnswers(apiKey, funnelPrefix(entry, connector)),
     onFunnelEvent: (event: McpFunnelEvent) => {
       recordDiscoveryHit(funnelEventEndpoint(event, funnelPrefix(entry, connector)), headerReader, { ip: clientIp ?? undefined, src: venueSrc });
     },
@@ -391,7 +397,10 @@ async function handleStatelessRequest(
   // any JSON-RPC events are sent (Content-Length: 0 symptom).
   if (response.body) {
     const { readable, writable } = new TransformStream();
-    response.body.pipeTo(writable).finally(() => {
+    response.body.pipeTo(writable).catch((err: unknown) => {
+      // The client closed the connection before the answer was sent.
+      log.info({ label: "mcp-http-client-left", reason: String(err) }, "mcp-http-client-left");
+    }).finally(() => {
       transport.close().catch((err: unknown) => logError("mcp-transport-close-failed", err));
       server.close().catch((err: unknown) => logError("mcp-server-close-failed", err));
     });
@@ -505,9 +514,9 @@ async function handleMcp(req: Request, entry?: EntryPoint, connector = false): P
     // above for what this captures and what it deliberately doesn't
     // (rejection outcomes, which come from the onFunnelEvent hook inside
     // handleStatelessRequest instead).
+    const body: unknown = await req.clone().json().catch(() => null);
     try {
-      const peek = (await req.clone().json().catch(() => null)) as McpPeekBody | null;
-      const classified = classifyMcpRequest(peek, funnelPrefix(entry, connector));
+      const classified = classifyMcpRequest(body as McpPeekBody | null, funnelPrefix(entry, connector));
       if (classified) {
         recordDiscoveryHit(classified.endpoint, {
           header: (n: string) =>
@@ -523,6 +532,7 @@ async function handleMcp(req: Request, entry?: EntryPoint, connector = false): P
       const challenge = await connectorAuthGate(req, apiKey, clientIp);
       if (challenge) return addCorsHeaders(challenge);
     }
+    if (apiKey) noteCancelledCalls(apiKey, path, body);
     const response = await handleStatelessRequest(req, apiKey, clientIp, entry, connector);
     return addCorsHeaders(response);
   }

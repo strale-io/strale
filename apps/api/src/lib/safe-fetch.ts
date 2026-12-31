@@ -233,6 +233,15 @@ function pausableTimeout(limitMs: number): { signal: AbortSignal; pause: () => v
 }
 
 /**
+ * The Location header, ready for `new URL()`. fetch() gives header bytes as
+ * Latin-1, so a raw UTF-8 "/café" would be encoded twice and miss the page.
+ * Browsers escape the bytes as they are, which this does.
+ */
+export function redirectLocation(response: Response): string | null {
+  return response.headers.get("location")?.replace(/[\x80-\xff]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`) ?? null;
+}
+
+/**
  * Drop-in replacement for `fetch()` that validates the URL (and every
  * redirect target) and routes through an undici Dispatcher that re-checks
  * the resolved IP at connection time.
@@ -379,7 +388,7 @@ function becomesGet(status: number, method: string): boolean {
  * address of its own.
  */
 export function unfollowedRedirect(response: Response, requestedUrl: string): string | null {
-  const location = REDIRECT_STATUSES.has(response.status) ? response.headers.get("location") : null;
+  const location = REDIRECT_STATUSES.has(response.status) ? redirectLocation(response) : null;
   return location ? new URL(location, response.url || requestedUrl).toString() : null;
 }
 
@@ -433,7 +442,7 @@ export async function followRedirects(
       return response;
     }
 
-    const location = response.headers.get("location");
+    const location = redirectLocation(response);
     if (!location) return response;
 
     hop++;

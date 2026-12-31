@@ -47,6 +47,7 @@ import { randomUUID } from "node:crypto";
 import { Hono } from "hono";
 
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
+import { STATIC_FACTS } from "../lib/platform-facts.js";
 import { users, wallets, walletTransactions } from "../db/schema.js";
 
 // ─── Hoisted mutable mock state ────────────────────────────────────────────
@@ -57,6 +58,12 @@ const mocks = vi.hoisted(() => ({
   executedUserIds: [] as unknown[],
   recordedSelects: [] as Array<{ table: unknown; cond: unknown }>,
   stripeCreate: vi.fn(),
+}));
+
+// The monthly limit has started, whatever day this test runs.
+vi.mock("../lib/free-calls-start.js", async (original) => ({
+  ...(await original<typeof import("../lib/free-calls-start.js")>()),
+  limitStartsAt: () => "2026-01-01T00:00:00.000Z",
 }));
 
 vi.mock("../db/index.js", () => ({
@@ -189,6 +196,8 @@ function buildUserRow(overrides: Record<string, unknown> = {}) {
     apiKeyHash: hashApiKey(TEST_API_KEY),
     keyPrefix: getKeyPrefix(TEST_API_KEY),
     maxSpendPerHourCents: null,
+    // Newer than the limit on free calls, so it holds at once.
+    createdAt: new Date("2027-01-01T00:00:00.000Z"),
     ...overrides,
   };
 }
@@ -417,6 +426,14 @@ describe("POST /v1/wallet/topup — via the real app.ts pipeline (MAJOR 1)", () 
 });
 
 describe("GET /v1/wallet/balance", () => {
+  // No counter row in this fixture: the account has all its free calls left.
+  const untouchedFreeCalls = {
+    monthly_limit: STATIC_FACTS.free_tier_monthly_limit,
+    used: 0,
+    remaining: STATIC_FACTS.free_tier_monthly_limit,
+    resets_at: expect.stringMatching(/^\d{4}-\d{2}-01T00:00:00\.000Z$/),
+  };
+
   it("returns balance_cents as an integer (wire-shape rule), scoped to the authenticated user", async () => {
     const user = buildUserRow();
     mocks.selectQueue.push([user]);
@@ -427,7 +444,7 @@ describe("GET /v1/wallet/balance", () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toEqual({ balance_cents: 4321, available_cents: 4021, held_cents: 300, currency: "EUR" });
+    expect(body).toEqual({ balance_cents: 4321, available_cents: 4021, held_cents: 300, currency: "EUR", free_calls: untouchedFreeCalls });
     expect(typeof body.balance_cents).toBe("number");
     expect(typeof body.available_cents).toBe("number");
     // The header is what the caller can spend, not the raw ledger figure.
@@ -455,7 +472,7 @@ describe("GET /v1/wallet/balance", () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toEqual({ balance_cents: 0, available_cents: 0, held_cents: 0, currency: "EUR" });
+    expect(body).toEqual({ balance_cents: 0, available_cents: 0, held_cents: 0, currency: "EUR", free_calls: untouchedFreeCalls });
   });
 
   it("returns 401 without an Authorization header", async () => {

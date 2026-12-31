@@ -3,8 +3,9 @@
  * idempotency_key. When it asks again, the same call would run and be charged
  * a second time. This hands it the answer of the first call instead.
  *
- * It works inside one process that serves one account (server.ts). The hosted
- * servers handle each request on its own, so they do not use it.
+ * One store serves one account (server.ts). The hosted endpoints share a store
+ * between accounts and put the account in each id
+ * (apps/api/src/lib/hosted-lost-answers.ts).
  */
 import type { ToolResult } from "./tools.js";
 
@@ -12,11 +13,14 @@ export type LostAnswers = (
   id: string,
   signal: AbortSignal | undefined,
   run: () => Promise<ToolResult>,
+  requestId?: string | number,
 ) => Promise<ToolResult>;
 
 const KEEP_MS = 10 * 60_000;
 /** Unseen answers kept at most. A running call is never dropped. */
 const MAX_KEPT = 500;
+/** Their total length at most, in characters: a screenshot can be megabytes. */
+const MAX_KEPT_LENGTH = 32_000_000;
 const NOTHING_CHARGED_AGAIN =
   "This is the answer to an identical call that was still running or whose answer was not received. Nothing was charged again. For a fresh result, make the same call once more: that is a new, charged call.";
 
@@ -42,11 +46,27 @@ const chargedNothing = (result: ToolResult) => result.isError === true && !gives
 /** `signal` is the request's own: it is aborted when the client stops waiting. */
 export function createLostAnswers(): LostAnswers {
   const calls = new Map<string, Promise<ToolResult>>();
-  const kept = new Set<string>();
+  const kept = new Map<string, { length: number; timer: ReturnType<typeof setTimeout> }>();
+  let keptLength = 0;
   const forget = (id: string, call: Promise<ToolResult> | undefined) => {
     if (calls.get(id) !== call) return;
     calls.delete(id);
+    const entry = kept.get(id);
+    if (!entry) return;
     kept.delete(id);
+    keptLength -= entry.length;
+    clearTimeout(entry.timer); // the timer holds the answer in memory
+  };
+  const keep = (id: string, call: Promise<ToolResult>, result: ToolResult) => {
+    const length = result.content.reduce((sum, part) => sum + part.text.length, 0);
+    const timer = setTimeout(forget, KEEP_MS, id, call);
+    timer.unref();
+    kept.set(id, { length, timer });
+    keptLength += length;
+    for (const oldest of kept.keys()) {
+      if (kept.size <= MAX_KEPT && keptLength <= MAX_KEPT_LENGTH) break;
+      forget(oldest, calls.get(oldest));
+    }
   };
 
   return async (id, signal, run) => {
@@ -69,20 +89,14 @@ export function createLostAnswers(): LostAnswers {
 
     const call = run();
     calls.set(id, call);
-    let keep = false;
+    let unseen: ToolResult | undefined;
     try {
       const result = await call;
-      keep = signal?.aborted === true && !chargedNothing(result);
+      if (signal?.aborted && !chargedNothing(result)) unseen = result;
       return result;
     } finally {
-      if (keep) {
-        kept.add(id);
-        const [oldest] = kept;
-        if (kept.size > MAX_KEPT) forget(oldest, calls.get(oldest));
-        setTimeout(forget, KEEP_MS, id, call).unref();
-      } else {
-        forget(id, call);
-      }
+      if (unseen) keep(id, call, unseen);
+      else forget(id, call);
     }
   };
 }
