@@ -2,9 +2,8 @@
  * DB-backed rate limiter for abuse-class endpoints (F-0-002).
  *
  * The in-memory limiter in `rate-limit.ts` resets on every Railway restart,
- * which defeats day-scale limits like "1 signup per IP per day" — a
- * redeploy hands the attacker another quota. This helper persists the
- * counter across restarts.
+ * which defeats long-window limits — a redeploy hands the attacker another
+ * quota. This helper persists the counter across restarts.
  *
  * Design:
  *  - One row per (bucket_key, window_start) in `rate_limit_counters`.
@@ -15,9 +14,9 @@
  *    through, mirroring F-0-020's fail-closed principle.
  *
  * Scope (what uses this vs. what stays in-memory):
- *  - USE this for: /v1/signup (1/day/IP), /v1/auth/register (3/min/IP),
- *    /v1/auth/recover (2/5min/IP). These are abuse-class, day-to-minute
- *    windows.
+ *  - USE this for: /v1/auth/register (3/min/IP), /v1/auth/recover
+ *    (2/5min/IP). These are abuse-class, multi-minute windows.
+ *  - /v1/signup has its own two limits on the same table: signup-limit.ts.
  *  - KEEP in-memory `rateLimitByIp`/`rateLimitByKey` for: per-second
  *    burst limits (/v1/do, /v1/wallet/*, /mcp). Sub-second windows don't
  *    benefit from persistence and the DB round-trip would dominate.
@@ -139,6 +138,21 @@ function setHeaders(
   }
 }
 
+/**
+ * No IP means a per-IP limit cannot be enforced. For abuse-class endpoints,
+ * refusing is safer than allowing through.
+ */
+export function unknownIpRefusal(c: Context) {
+  return c.json(
+    apiError(
+      "rate_limited",
+      "Unable to determine client IP for rate limiting. Retry with a standard HTTP client.",
+      { retryable: false, fix: "Send the request through a standard HTTP client that exposes the client IP." },
+    ),
+    429,
+  );
+}
+
 // ─── Public middleware factory ────────────────────────────────────────────────
 
 export interface DbRateLimitOptions {
@@ -153,7 +167,7 @@ export interface DbRateLimitOptions {
    * (default), such a request is allowed through — the caller is expected
    * to have its own layer (auth, CORS) catching anonymous traffic.
    *
-   * Abuse-class endpoints (signup, register, recover) set this to `true`.
+   * Abuse-class endpoints (register, recover) set this to `true`.
    */
   rejectUnknownIp?: boolean;
 }
@@ -169,19 +183,7 @@ export function rateLimitByIpDb(opts: DbRateLimitOptions) {
     const ip = extractClientIp(c);
 
     if (!ip) {
-      if (rejectUnknownIp) {
-        // No IP means we cannot enforce the per-IP limit. For abuse-class
-        // endpoints, refusing is safer than allowing through.
-        return c.json(
-          apiError(
-            "rate_limited",
-            "Unable to determine client IP for rate limiting. Retry with a standard HTTP client.",
-            { retryable: false, fix: "Send the request through a standard HTTP client that exposes the client IP." },
-          ),
-          429,
-        );
-      }
-      return next();
+      return rejectUnknownIp ? unknownIpRefusal(c) : next();
     }
 
     const bucketKey = `${scope}:${hashIp(ip)}`;

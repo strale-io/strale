@@ -38,7 +38,7 @@ function evaluate(n: ts.Expression, source: ts.SourceFile): any {
 }
 
 describe("route-level caller-fixable inventory", () => {
-  for (const file of [...routeFiles.map(f => `routes/${f}`), "lib/middleware", "lib/rate-limit", "lib/db-rate-limit", "lib/api-keys", "lib/admin-auth"]) {
+  for (const file of [...routeFiles.map(f => `routes/${f}`), "lib/middleware", "lib/rate-limit", "lib/db-rate-limit", "lib/signup-limit", "lib/api-keys", "lib/admin-auth"]) {
     const text = readFileSync(new URL(`../${file}.ts`, import.meta.url), "utf8");
     const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
     const calls: ts.CallExpression[] = [];

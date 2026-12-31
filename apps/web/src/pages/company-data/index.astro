@@ -59,7 +59,7 @@ const hasLei = ownership.some((t) => t.slug.startsWith("gleif-"));
       {byRegion.map((r) => (
         <div class="stack-tight">
           <h3 class="t-subhead">{r.region}</h3>
-          <ul class="matrix-cards" role="list">
+          <ul class="matrix-cards" role="list" data-text-version="skip">
             {r.rows.flatMap((c) => c.tools.map((t) => (
               <li class="matrix-card">
                 <p class="matrix-card-head"><a class="link" href={`/company-data/${c.path}`}>{c.name}</a><span class="num">{formatEur(t.price_cents)}</span></p>
