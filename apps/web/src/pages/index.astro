@@ -2,10 +2,11 @@
 // Home (SITE-STRUCTURE.md page 1), tightened to seven sections after the 2026-10-26 design
 // review: hero, the kinds of work, one call start to finish, company and compliance data (the
 // flagship, on the deep-violet stage), paying per call two ways, tested, and start (which also
-// carries the ways in). Every number on this page is computed from build-time data; none is typed.
+// carries the ways in). The questions before the start were added on 2026-12-31. Every number on this page is computed from build-time data; none is typed.
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import CodeBlock from "../components/CodeBlock.astro";
+import Questions from "../components/Questions.astro";
 import SwitchboardHero from "../components/SwitchboardHero.astro";
 import TestedNow from "../components/TestedNow.astro";
 // Spot illustrations (Open Flow 0.2, Daylight); briefs and hashes in assets/illustrations/provenance.json.
@@ -21,9 +22,10 @@ import artWallet from "../assets/illustrations/pay-wallet.webp";
 import artRibbons from "../assets/illustrations/cta-ribbons.webp";
 import { getSiteData, tools as allTools, coverage, API_BASE } from "../lib/site-data";
 import { formatEur, formatUsd, json, plural } from "../lib/format";
-import { executorSource } from "../lib/code-facts";
+import { executorSource, FREE_TIER_MONTHLY_LIMIT, TRIAL_CREDITS_CENTS } from "../lib/code-facts";
 import { JOB_GROUPS } from "../content/jobs";
 import { REGIONS } from "../content/countries";
+import { faqJsonLd, homeQuestions } from "../content/home-questions";
 import { L1, SHORT_DESCRIPTION } from "../content/positioning";
 
 const data = await getSiteData();
@@ -74,6 +76,18 @@ const testedRows = tools
   .sort((a, b) => Date.parse(b.tr.last_tested_at!) - Date.parse(a.tr.last_tested_at!))
   .slice(0, 5);
 
+// Questions: approved wording, with the figures from the same data as the sections above.
+const paidCents = tools.filter((t) => !t.free && t.price_cents > 0).map((t) => t.price_cents);
+const questions = homeQuestions({
+  toolCount: libraryCount,
+  countryCount: countries.length,
+  paidLoCents: Math.min(...paidCents),
+  paidHiCents: Math.max(...paidCents),
+  freeToolCount: freeCount,
+  freeCallsPerMonth: FREE_TIER_MONTHLY_LIMIT,
+  trialCreditCents: TRIAL_CREDITS_CENTS,
+});
+
 // Ways in, carried by the closing band.
 const WAYS = [
   { href: "/docs/mcp", title: "MCP", line: "Claude, Cursor or any MCP client" },
@@ -82,7 +96,7 @@ const WAYS = [
   { href: "/docs/x402", title: "x402", line: "Pay per request, no account" },
 ];
 ---
-<Base title="Strale — tools your agent can use and pay for per call" description={SHORT_DESCRIPTION}>
+<Base title="Strale — tools your agent can use and pay for per call" description={SHORT_DESCRIPTION} jsonLd={[faqJsonLd(questions)]}>
   <!-- 1 Hero: the Switchboard (DEC-20261025-A). L1 headline and support line, catalogue search, Browse tools and Read the docs (SITE-STRUCTURE §1). -->
   <SwitchboardHero tools={tools} libraryCount={libraryCount} headline={L1.headline} support={L1.support} />
 
@@ -232,7 +246,14 @@ const WAYS = [
     </section>
   )}
 
-  <!-- 7 Start, with the ways in. Deep violet in both themes. -->
+  <!-- 7 Questions. -->
+  <section class="section" aria-labelledby="questions-title">
+    <div class="container" data-reveal>
+      <Questions id="questions-title" heading="Questions" questions={questions} />
+    </div>
+  </section>
+
+  <!-- 8 Start, with the ways in. Deep violet in both themes. -->
   <section class="cta" aria-labelledby="start-title">
     <span class="cta-art" aria-hidden="true"><Image src={artRibbons} alt="" widths={[800, 1200, 1600]} sizes="(min-width: 1024px) 60vw, 100vw" loading="lazy" /></span>
     <div class="container cta-grid">
@@ -370,7 +391,7 @@ const WAYS = [
     .flow li { padding: var(--space-8) var(--space-12); }
   }
 
-  /* 7 Start */
+  /* 8 Start */
   .cta { position: relative; overflow: hidden; isolation: isolate; background: var(--surface-inverse); color: var(--text-inverse); padding-block: var(--section-space); }
   .cta-art { position: absolute; z-index: -1; right: calc(-1 * var(--space-64)); bottom: calc(-1 * var(--space-48)); width: 70%; max-width: calc(var(--space-160) * 6); opacity: 0.9; pointer-events: none; }
   .cta-art img { width: 100%; height: auto; }

@@ -1,0 +1,44 @@
+---
+// Questions and answers: a heading beside a list that opens one answer at a time. Used by the home
+// page, in the look of the questions on /pricing. The answer is one string, so the page and its
+// structured data (faqJsonLd) always say the same.
+import type { Question } from "../content/home-questions";
+
+interface Props { id: string; heading: string; questions: Question[] }
+const { id, heading, questions } = Astro.props;
+const parts = (q: Question) => {
+  if (!q.link) return null;
+  const at = q.answer.indexOf(q.link.words);
+  if (at < 0) throw new Error(`The answer to "${q.question}" does not contain "${q.link.words}"`);
+  return { before: q.answer.slice(0, at), after: q.answer.slice(at + q.link.words.length), ...q.link };
+};
+---
+<div class="faq-grid">
+  <h2 id={id} class="t-section">{heading}</h2>
+  <div class="faq">
+    {questions.map((q) => {
+      const p = parts(q);
+      return (
+        <details>
+          <summary>{q.question}</summary>
+          <p>{p ? <>{p.before}<a class="link" href={p.href}>{p.words}</a>{p.after}</> : q.answer}</p>
+        </details>
+      );
+    })}
+  </div>
+</div>
+
+<style>
+  .faq-grid { display: grid; gap: var(--space-32); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1024px) { .faq-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  .faq { display: grid; gap: var(--space-8); }
+  details { background: var(--surface); border: var(--border-width) solid var(--border); border-radius: var(--radius-card); transition: border-color var(--duration-fast) var(--ease-standard); }
+  details[open] { border-color: var(--border-strong); }
+  /* The padding is on the question itself, so the whole row opens it: a full-size target on a phone. */
+  summary { cursor: pointer; padding: var(--space-16) var(--space-20); border-radius: var(--radius-card); font-family: var(--type-ui-family); font-weight: var(--type-ui-weight); list-style: none; display: flex; justify-content: space-between; gap: var(--space-16); }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--text-muted); transition: transform var(--duration-base) var(--ease-standard); }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { padding: 0 var(--space-20) var(--space-16); color: var(--text-muted); max-width: var(--measure-body); }
+  @media (prefers-reduced-motion: reduce) { summary::after, details { transition: none; } }
+</style>
