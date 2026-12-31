@@ -1,8 +1,8 @@
 # Founder approval, 2026-12-30: launch five tools
 
-Petter replied in session on 2026-12-30 at about 18:47, Stockholm time: **"Launch the five
-tools"**. It covers the merge, the price, the personal-data label where the table says yes, and
-the run that puts each tool on sale.
+Petter replied in session on 2026-12-30 at about 18:47, Stockholm time:
+**"Launch the five tools"**. It covers the merge, the price, the personal-data label where the
+table says yes, and the run that puts each tool on sale.
 
 | Tool | Price per call | Personal-data label | Pull request |
 |---|---|---|---|
