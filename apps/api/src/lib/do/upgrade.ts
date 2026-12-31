@@ -65,7 +65,8 @@ export function resetUpgradePricesForTest(): void {
   priceLoad = null;
 }
 
-function priced(examples: Example[], prices: UpgradePrices | null): PricedExample[] {
+/** Each example with its live price; one that is not listed, or has no known price, is dropped. */
+export function pricedExamples<T extends Example>(examples: T[], prices: UpgradePrices | null): (T & PricedExample)[] {
   if (!prices) return [];
   return examples.flatMap((e) => {
     const cents = prices.get(e.slug);
@@ -106,7 +107,7 @@ export function buildUpgradeBlock(capabilitySlug: string, input?: Record<string,
       body: { email: "your-agent@yourdomain.com" },
       description: "Create an account programmatically with trial credits where eligible.",
     },
-    paid_examples: priced(nudge?.examples ?? FALLBACK_EXAMPLES[capabilitySlug] ?? DEFAULT_EXAMPLES, prices),
+    paid_examples: pricedExamples(nudge?.examples ?? FALLBACK_EXAMPLES[capabilitySlug] ?? DEFAULT_EXAMPLES, prices),
     x402_note: "Or pay per call with USDC on Base — no signup needed. Try: GET https://api.strale.io/x402/catalog",
   };
 }
