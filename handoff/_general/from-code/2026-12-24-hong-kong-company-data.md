@@ -13,10 +13,12 @@ Intent: build hong-kong-company-data, a lookup in the Hong Kong Companies Regist
 
 ## Before launch
 
-The database may have a row for this slug from an early seed (deactivated, 80 cents, category data-extraction). That could not be read from here: the public API answers 404 for a hidden row and for a missing one. The onboarding mode `onboard` skips a slug that exists, and `backfill` stops on the old category and does not write price or lifecycle. The start-up block 0206/M146 on the branch `claude/hong-kong-launch` corrects such a row and keeps it hidden. That branch also names Hong Kong among the countries `company-status-check` does not cover, because this source gives no company status. Its own note says which onboarding mode to run.
+The database may have a row for this slug from an early seed (deactivated, 80 cents, category data-extraction). That could not be read from here: the public API answers 404 for a hidden row and for a missing one. The onboarding mode `onboard` skips a slug that exists, and `backfill` stops on the old category and does not write price or lifecycle. The start-up block 0206 on the branch `claude/hong-kong-launch` corrects such a row and keeps it hidden. That branch also names Hong Kong among the countries `company-status-check` does not cover, because this source gives no company status. Its own note says which onboarding mode to run.
 
 `apps/api/src/jobs/fix-lifecycle-anomalies.ts`, a script from April that is run by hand, would have switched the tool off again. It no longer names it.
 
 Tests: `archive/receipts/2026-12-24-test-run-hong-kong-company-data.json`, after the first review `archive/receipts/2026-12-24-test-run-hong-kong-review-round-1.json`, and after the second `archive/receipts/2026-12-24-test-run-hong-kong-review-round-2.json`. After `main` of 31 December was merged in: `archive/receipts/2026-12-31-test-run-hong-kong-after-main.json`. That day the known answer was also run, on the saved real answers and without a call to the register, in a process where `@hono/node-server` has replaced the global `Request` and `Response`: it passed.
 
 `risk-narrative-generate` says in its summary that this register gives no company status, on the model route and on the fallback: `archive/receipts/2026-12-24-test-run-hong-kong-narrative-status.json`. The Slovenian register has no status either and gets no such sentence yet.
+
+After `name` was added to the label, with `main` of that day: `archive/receipts/2026-12-31-test-run-hong-kong-name-label.json`.
