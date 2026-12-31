@@ -76,7 +76,11 @@ export type InvocationContext =
   | { kind: "customer_paid"; userId: string | null; transactionId: string | null }
   | { kind: "internal_test"; suiteId: string; reason: "scheduled" | "manual" }
   | { kind: "health_probe"; probeId: string }
-  | { kind: "ci"; workflowRunId: string };
+  | { kind: "ci"; workflowRunId: string }
+  // A person started a one-off check of a hidden paid tool's reviewed answers
+  // (lib/paid-tool-check.ts). The one Strale-side context that may spend.
+  // `costCents` is the manifest's recorded cost of one call.
+  | { kind: "paid_check"; runId: string; costCents: number };
 
 /**
  * How long before the same budget alert may reach an inbox again. Seven days:
@@ -94,7 +98,11 @@ type Decision = "allow" | "refuse" | "budget_check";
 // permit execution. Read top-to-bottom:
 //
 //   * paid_prepaid × {internal_test, health_probe, ci} → refuse. Every call
-//     bills; non-customer paths must never spend.
+//     bills; automatic and test paths must never spend.
+//   * paid_prepaid × paid_check → budget_check. A check of a hidden tool that
+//     a person starts by hand, before the tool is listed. It has its own small
+//     daily budget in cents (reservePaidCheckCall). No timer creates this
+//     context. Every other class refuses it: those tools have other tests.
 //   * paid_subscription × {internal_test, ci} → refuse. Subscriptions have
 //     flat cost, but scheduling test traffic against them inflates the
 //     vendor's claimed-usage metric and may breach fair-use clauses.
@@ -114,30 +122,35 @@ const ALLOW_MATRIX: Record<CostClass, Record<InvocationContext["kind"], Decision
     internal_test: "allow",
     health_probe: "allow",
     ci: "allow",
+    paid_check: "refuse",
   },
   free_quota: {
     customer_paid: "allow",
     internal_test: "budget_check",
     health_probe: "allow",
     ci: "budget_check",
+    paid_check: "refuse",
   },
   paid_with_free_tier: {
     customer_paid: "allow",
     internal_test: "budget_check",
     health_probe: "allow",
     ci: "budget_check",
+    paid_check: "refuse",
   },
   paid_prepaid: {
     customer_paid: "allow",
     internal_test: "refuse",
     health_probe: "refuse",
     ci: "refuse",
+    paid_check: "budget_check",
   },
   paid_subscription: {
     customer_paid: "allow",
     internal_test: "refuse",
     health_probe: "allow",
     ci: "refuse",
+    paid_check: "refuse",
   },
 };
 
@@ -152,6 +165,7 @@ const NULL_DECISIONS: Record<InvocationContext["kind"], Decision> = {
   internal_test: "refuse",
   health_probe: "refuse",
   ci: "refuse",
+  paid_check: "refuse",
 };
 
 // ─── Error classes ──────────────────────────────────────────────────────────
@@ -516,6 +530,65 @@ export async function isBudgetExhausted(slug: string): Promise<boolean> {
   return row.test_count >= row.budget_cap;
 }
 
+// ─── One-off checks of a hidden paid tool ───────────────────────────────────
+
+/** The most a day's one-off checks of one tool may cost, in euro cents. */
+export const PAID_CHECK_DAILY_CAP_CENTS = 5;
+
+/** The day's cost cap for one tool's one-off checks is reached, or no cost is recorded. */
+export class PaidCheckBudgetError extends Error {
+  constructor(public slug: string, detail: string) {
+    super(`One-off check of '${slug}' refused: ${detail}`);
+    this.name = "PaidCheckBudgetError";
+  }
+}
+
+/** How many calls the daily cap allows at this recorded cost per call. */
+export function paidCheckDailyCalls(slug: string, costCents: number): number {
+  if (!Number.isInteger(costCents) || costCents < 1) {
+    throw new PaidCheckBudgetError(slug, "its manifest records no cost per call (external_cost_cents)");
+  }
+  return Math.floor(PAID_CHECK_DAILY_CAP_CENTS / costCents);
+}
+
+/** Calls left today, from the same counter the reservation below takes from. Writes nothing. */
+export async function paidCheckCallsLeft(slug: string, costCents: number, scope: ExecutionScope = {}): Promise<number> {
+  const cap = paidCheckDailyCalls(slug, costCents);
+  const windowStart = computeWindowStart("daily", null).toISOString();
+  const result = await (scope.db ?? getDb()).execute(sql`
+    SELECT test_count FROM capability_budget_counters
+     WHERE capability_slug = ${slug} AND window_start = ${windowStart} AND window_kind = 'daily'
+  `);
+  const rows = Array.isArray(result) ? result : (result as { rows?: unknown[] })?.rows ?? [];
+  return Math.max(0, cap - Number((rows[0] as { test_count?: number } | undefined)?.test_count ?? 0));
+}
+
+/**
+ * Take one call from the day's budget before the executor runs, in the counter
+ * table every other test budget uses. paid_prepaid tools never use that table
+ * otherwise. The conditional update is atomic, so two runs cannot both take the
+ * last call. A slot is not given back when the call fails: it may have cost money.
+ */
+async function reservePaidCheckCall(slug: string, costCents: number, scope: ExecutionScope): Promise<void> {
+  const cap = paidCheckDailyCalls(slug, costCents);
+  const windowStart = computeWindowStart("daily", null).toISOString();
+  const taken = cap < 1 ? [] : await (scope.db ?? getDb()).execute(sql`
+    INSERT INTO capability_budget_counters (capability_slug, window_start, window_kind, test_count, budget_cap)
+    VALUES (${slug}, ${windowStart}, 'daily', 1, ${cap})
+    ON CONFLICT (capability_slug, window_start, window_kind)
+    DO UPDATE SET test_count = capability_budget_counters.test_count + 1, budget_cap = ${cap}, updated_at = NOW()
+      WHERE capability_budget_counters.test_count < ${cap}
+    RETURNING test_count
+  `);
+  const rows = Array.isArray(taken) ? taken : (taken as { rows?: unknown[] })?.rows ?? [];
+  if (rows.length === 0) {
+    throw new PaidCheckBudgetError(
+      slug,
+      `its checks may cost ${PAID_CHECK_DAILY_CAP_CENTS} cents a day and one call costs ${costCents}. Try again tomorrow (UTC)`,
+    );
+  }
+}
+
 async function maybeFireThresholdAlerts(
   row: BudgetRow,
   slug: string,
@@ -664,8 +737,9 @@ export async function guardedExecute(
   const startedAt = Date.now();
   try {
     // Non-customer contexts may not spend money upstream, whatever the
-    // capability's cost_class says (lib/paid-call-guard.ts).
-    const result = ctx.kind === "customer_paid"
+    // capability's cost_class says (lib/paid-call-guard.ts). paid_check is the
+    // one exception, and it has just taken this call from its own budget.
+    const result = ctx.kind === "customer_paid" || ctx.kind === "paid_check"
       ? await executor(input)
       : await runWithoutPaidCalls(ctx.kind, () => executor(input));
     scope.signal?.throwIfAborted();
@@ -734,7 +808,10 @@ export async function assertGuardedAllow(
     throw new CapabilityInvocationRefusedError(slug, meta.cost_class, ctx.kind);
   }
 
-  if (decision === "budget_check") {
+  if (ctx.kind === "paid_check") {
+    // Only a "budget_check" cell gets here; "refuse" has thrown above.
+    await reservePaidCheckCall(slug, ctx.costCents, scope);
+  } else if (decision === "budget_check") {
     await assertBudgetAvailable(slug, meta, ctx, scope);
   }
 }

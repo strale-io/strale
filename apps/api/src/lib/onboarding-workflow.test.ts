@@ -86,6 +86,23 @@ describe("onboarding workflow client", () => {
     expect(await runWorkflow(config, polling, async () => {})).toBe(1);
     expect(polling).toHaveBeenCalledTimes(2);
   });
+  it("check mode takes one named tool", () => {
+    expect(parseSlugs("first-tool", "check")).toEqual(["first-tool"]);
+    for (const value of ["first-tool,second-tool", "all", ""]) expect(() => parseSlugs(value, "check")).toThrow("one tool a run");
+  });
+  it.each([
+    [{ status: "success", result: { status: "passed", answers: [{ test_name: "a-1", passed: true, reason: null }] }, errors: [] }, 0, "- a-1: passed"],
+    [{ status: "failed", result: { status: "failed", answers: [{ test_name: "a-1", passed: false, reason: "count: expected > 0, got 0" }] }, errors: [{ code: "answer_failed", message: "1 of 1 known answers failed." }] }, 1, "- a-1: failed. count: expected > 0, got 0"],
+    [{ status: "failed", result: { status: "refused", answers: [] }, errors: [{ code: "over_budget", message: "Try again tomorrow." }] }, 1, "Nothing was run."],
+  ])("check mode reports each answer and fails the job unless all pass (%#)", async (body, code, line) => {
+    const request = vi.fn().mockResolvedValue({ http: 200, body: { busy: false, ...body } });
+    expect(await runWorkflow({ ...env(), INPUT_MODE: "check", INPUT_SLUGS: "first-tool" }, request)).toBe(code);
+    expect(request).toHaveBeenCalledTimes(1);
+    const summary = readFileSync("summary.md", "utf8");
+    expect(summary).toContain(line);
+    for (const error of body.errors) expect(summary).toContain(error.message);
+    expect(summary).not.toContain("Readiness:");
+  });
   it("limits lists to 50 validated unique slugs", () => {
     expect(parseSlugs(" first-tool,second-tool ")).toEqual([
       "first-tool",
@@ -175,7 +192,7 @@ describe("onboarding workflow client", () => {
     expect(actions).toHaveLength(4);
     for (const action of actions) expect(action).toMatch(/@[a-f0-9]{40}$/);
     expect(workflow.match(/# v4/g)).toHaveLength(4);
-    expect(workflow).toContain("options: [onboard, backfill, limitations]");
+    expect(workflow).toContain("options: [onboard, backfill, limitations, check]");
     expect(workflow).toContain("workflow_dispatch:");
     expect(workflow).toContain("if: github.ref == 'refs/heads/main'");
     expect(workflow).toContain("environment: production-onboarding");
