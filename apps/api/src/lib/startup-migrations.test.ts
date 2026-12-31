@@ -1611,6 +1611,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0195_recallSearchReadsACopy",
       "runMigration0197_pauseSwedishBundles",
       "runMigration0205_hrScreenNameGate",
+      "runMigration0206_hongKongRowForOnboarding",
     ]);
   });
 });
