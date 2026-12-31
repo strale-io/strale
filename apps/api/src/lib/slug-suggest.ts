@@ -46,3 +46,10 @@ export function closestSlugs(input: string, candidates: readonly string[], limit
   scored.sort((a, b) => a.tier - b.tier || a.key - b.key || a.slug.localeCompare(b.slug));
   return scored.slice(0, limit).map((s) => s.slug);
 }
+
+/** The `fix` sentence for an unknown slug: the near misses first, then what else to do. */
+export function didYouMeanFix(didYouMean: readonly string[], otherwise: string): string {
+  return didYouMean.length
+    ? `Did you mean ${didYouMean.map((s) => `'${s}'`).join(", ")}? Otherwise ${otherwise}`
+    : otherwise.charAt(0).toUpperCase() + otherwise.slice(1);
+}
