@@ -32,7 +32,7 @@ import {
   computeIdempotencyFingerprint,
   isReplayable,
 } from "../lib/idempotency-fingerprint.js";
-import { inputForPersistence } from "../lib/never-persist-inputs.js";
+import { inputForFingerprint, inputForPersistence } from "../lib/never-persist-inputs.js";
 import { extractClientMeta } from "../lib/attribution.js";
 import { solutions, solutionSteps, walletTransactions, transactions, batchOrders } from "../db/schema.js";
 import { pgErrorCode } from "../lib/db-error.js";
@@ -51,7 +51,7 @@ import {
   outcomeOfBundleRun,
 } from "../lib/execution-outcome.js";
 import { sanitizeFailureReason, redactAuditTrail } from "../lib/sanitize.js";
-import { toStorableJson } from "../lib/storable-json.js";
+import { NESTS_TOO_DEEP, nestsTooDeep, toStorableJson } from "../lib/storable-json.js";
 import { logError, logWarn } from "../lib/log.js";
 import * as walletService from "../lib/wallet-service.js";
 import * as reservations from "../lib/wallet-reservations.js";
@@ -100,6 +100,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     }
 
     const inputs = body.inputs;
+    if (nestsTooDeep(inputs)) return c.json(apiError("invalid_request", NESTS_TOO_DEEP.message, { fix: NESTS_TOO_DEEP.fix }), 400);
 
     // WP6: bound to the bundle and its inputs, exactly as on the capability
     // rail, so one helper defines what "the same request" means everywhere.
@@ -117,7 +118,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     const idempotencyFingerprint = computeIdempotencyFingerprint({
       rail: "solution",
       capabilitySlug: slug,
-      inputs: inputForPersistence(slug, inputs as Record<string, unknown> | null),
+      inputs: inputForFingerprint(slug, inputs as Record<string, unknown> | null),
     });
     if (!inputs || typeof inputs !== "object" || Array.isArray(inputs)) {
       return c.json(

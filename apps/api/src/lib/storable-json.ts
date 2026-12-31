@@ -8,6 +8,9 @@
 const UNSTORABLE = /\u0000|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
 const HAS_UNSTORABLE = /\u0000|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 
+/** Lists and objects inside each other, at most: toStorableJson looks no deeper. */
+export const MAX_STORABLE_DEPTH = 200;
+
 export interface StorableResult<T> {
   value: T;
   /** Characters removed, across every string and key. */
@@ -31,7 +34,7 @@ export function toStorableJson<T>(value: T): StorableResult<T> {
   };
   const walk = (node: unknown, depth: number): unknown => {
     if (typeof node === "string") return clean(node);
-    if (depth > 200 || typeof node !== "object" || node === null) return node;
+    if (depth > MAX_STORABLE_DEPTH || typeof node !== "object" || node === null) return node;
     if (Array.isArray(node)) {
       let copy: unknown[] | undefined;
       for (let i = 0; i < node.length; i++) {
@@ -65,6 +68,31 @@ export function toStorableJson<T>(value: T): StorableResult<T> {
   const result = walk(value, 0) as T;
   return { value: result, removed };
 }
+
+/**
+ * True when lists and objects nest more than MAX_STORABLE_DEPTH levels in
+ * `value`. Such an input is refused before anything is paid: what sits deeper is
+ * not cleaned, and at a few thousand levels the row cannot be written at all.
+ * Uses no recursion, so no depth can exhaust the stack.
+ */
+export function nestsTooDeep(value: unknown): boolean {
+  let level: object[] = typeof value === "object" && value !== null ? [value] : [];
+  for (let depth = 1; level.length > 0; depth++) {
+    if (depth > MAX_STORABLE_DEPTH) return true;
+    const next: object[] = [];
+    for (const node of level) {
+      for (const child of Object.values(node)) if (typeof child === "object" && child !== null) next.push(child);
+    }
+    level = next;
+  }
+  return false;
+}
+
+/** What the caller is told, on every rail. */
+export const NESTS_TOO_DEEP = {
+  message: `The input has lists or objects nested more than ${MAX_STORABLE_DEPTH} levels deep. Nothing was run or charged.`,
+  fix: `Send an input with at most ${MAX_STORABLE_DEPTH} levels of nesting.`,
+};
 
 /**
  * `text.slice(0, max)`, backed off by one when the cut would land between the

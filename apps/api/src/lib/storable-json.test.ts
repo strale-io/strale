@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sliceStorable, toStorableJson } from "./storable-json.js";
+import { MAX_STORABLE_DEPTH, nestsTooDeep, sliceStorable, toStorableJson } from "./storable-json.js";
 
 describe("toStorableJson", () => {
   it("removes U+0000 from nested strings and keys and counts what it removed", () => {
@@ -68,5 +68,21 @@ describe("sliceStorable", () => {
     expect(sliceStorable("hello", 3)).toBe("hel");
     expect(sliceStorable("hello", 10)).toBe("hello");
     expect(sliceStorable("hello", 0)).toBe("");
+  });
+});
+
+describe("nestsTooDeep", () => {
+  const nested = (levels: number): unknown => JSON.parse("[".repeat(levels) + '"\\u0000"' + "]".repeat(levels));
+
+  it("takes what toStorableJson cleans to the bottom, and nothing deeper", () => {
+    expect(nestsTooDeep(nested(MAX_STORABLE_DEPTH))).toBe(false);
+    expect(toStorableJson(nested(MAX_STORABLE_DEPTH)).removed).toBe(1);
+    expect(nestsTooDeep(nested(MAX_STORABLE_DEPTH + 1))).toBe(true);
+    expect(nestsTooDeep(nested(100_000))).toBe(true);
+  });
+
+  it("counts levels, not size", () => {
+    expect(nestsTooDeep(Array.from({ length: 5_000 }, () => ({ a: [1] })))).toBe(false);
+    for (const plain of ["text", 1, null, undefined, {}, []]) expect(nestsTooDeep(plain)).toBe(false);
   });
 });

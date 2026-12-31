@@ -8,6 +8,7 @@ import { getDb } from "../db/index.js";
 import { batchOrders, capabilities, failedRequests, solutions, transactions } from "../db/schema.js";
 import * as walletService from "../lib/wallet-service.js";
 import { extractClientMeta } from "../lib/attribution.js";
+import { NESTS_TOO_DEEP, nestsTooDeep } from "../lib/storable-json.js";
 import { setCostDeadline } from "../lib/call-cost.js";
 import { checkCircuitBreaker } from "../lib/circuit-breaker.js";
 import { hasMissingRequiredCredential } from "../lib/dependency-manifest.js";
@@ -265,6 +266,7 @@ doRoute.post(
   const capabilitySlug: string | undefined = body.capability_slug;
   const inputs: Record<string, unknown> | undefined = body.inputs;
   const maxPriceCents: number | undefined = body.max_price_cents;
+  if (nestsTooDeep(inputs)) return c.json(apiError("invalid_request", NESTS_TOO_DEEP.message, { fix: NESTS_TOO_DEEP.fix }), 400);
   if (body.timeout_seconds !== undefined &&
       (typeof body.timeout_seconds !== "number" || !Number.isFinite(body.timeout_seconds) || body.timeout_seconds <= 0)) {
     return c.json(apiError("invalid_request", "'timeout_seconds' must be a positive finite number.",

@@ -1,0 +1,1413 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b8d8bc8f3768e5461576760d6c94e8442114d693"
+  },
+  "at": "2026-12-31T09:13:19.801Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 16,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 16,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 100,
+    "numPassedTests": 26,
+    "numFailedTests": 74,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798708349993,
+    "success": false
+  },
+  "topic": "storable-inputs-before",
+  "raw": {
+    "numTotalTestSuites": 16,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 16,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 100,
+    "numPassedTests": 26,
+    "numFailedTests": 74,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798708349993,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 3526.3700310000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 486.1471879999999,
+            "failureMessages": [
+              "AssertionError: Internal Server Error: expected 500 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:199:36\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 540.0380769999992,
+            "failureMessages": [
+              "AssertionError: Internal Server Error: expected 500 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:199:36\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 582.3224259999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 425.59064500000113,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 439.1793259999995,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' an input nested too deep to be recorded is refused before anything is paid or run",
+            "status": "failed",
+            "title": "an input nested too deep to be recorded is refused before anything is paid or run",
+            "duration": 408.2710739999984,
+            "failureMessages": [
+              "AssertionError: expected 'Internal Server Error' to contain 'nested more than 200 levels deep. Not…'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:236:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 416.30588499999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 355.7030849999992,
+            "failureMessages": [
+              "AssertionError: Internal Server Error: expected 500 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:199:36\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 352.65453999999954,
+            "failureMessages": [
+              "AssertionError: Internal Server Error: expected 500 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:199:36\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 335.37368700000115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 327.40701400000034,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 309.47824500000024,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' an input nested too deep to be recorded is refused before anything is paid or run",
+            "status": "failed",
+            "title": "an input nested too deep to be recorded is refused before anything is paid or run",
+            "duration": 394.4174640000001,
+            "failureMessages": [
+              "AssertionError: expected 'Internal Server Error' to contain 'nested more than 200 levels deep. Not…'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:236:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 420.2801670000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 397.8801719999992,
+            "failureMessages": [
+              "AssertionError: Internal Server Error: expected 500 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:199:36\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 434.91743000000133,
+            "failureMessages": [
+              "AssertionError: Internal Server Error: expected 500 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:199:36\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 479.5209309999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 497.42781600000126,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 572.4104189999998,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' an input nested too deep to be recorded is refused before anything is paid or run",
+            "status": "failed",
+            "title": "an input nested too deep to be recorded is refused before anything is paid or run",
+            "duration": 538.3652979999988,
+            "failureMessages": [
+              "AssertionError: expected 'Internal Server Error' to contain 'nested more than 200 levels deep. Not…'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:236:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 580.7143350000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 541.6076580000008,
+            "failureMessages": [
+              "AssertionError: Internal Server Error: expected 500 to be 202 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:199:36\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 491.99589300000116,
+            "failureMessages": [
+              "AssertionError: Internal Server Error: expected 500 to be 202 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:199:36\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 539.2432870000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 464.36652700000195,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 471.7973729999976,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' an input nested too deep to be recorded is refused before anything is paid or run",
+            "status": "failed",
+            "title": "an input nested too deep to be recorded is refused before anything is paid or run",
+            "duration": 575.778671,
+            "failureMessages": [
+              "AssertionError: expected 'Internal Server Error' to contain 'nested more than 200 levels deep. Not…'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:236:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 596.2644489999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 532.8864759999997,
+            "failureMessages": [
+              "AssertionError: {\"error_code\":\"execution_failed\",\"message\":\"Failed to process payment.\",\"details\":{\"retryable\":true,\"next_step\":\"Retry with exponential backoff; contact support with the transaction_id if the failure continues.\"}}: expected 500 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:199:36\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 502.23199999999997,
+            "failureMessages": [
+              "AssertionError: {\"error_code\":\"execution_failed\",\"message\":\"Failed to process payment.\",\"details\":{\"retryable\":true,\"next_step\":\"Retry with exponential backoff; contact support with the transaction_id if the failure continues.\"}}: expected 500 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:199:36\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 516.8508140000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 534.5651920000018,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 398.076767999999,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' an input nested too deep to be recorded is refused before anything is paid or run",
+            "status": "failed",
+            "title": "an input nested too deep to be recorded is refused before anything is paid or run",
+            "duration": 377.4804129999975,
+            "failureMessages": [
+              "AssertionError: expected '{\"error_code\":\"execution_failed\",\"mes…' to contain 'nested more than 200 levels deep. Not…'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:236:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 391.7321910000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 330.3982329999999,
+            "failureMessages": [
+              "AssertionError: Internal Server Error: expected 500 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:199:36\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 336.4607159999978,
+            "failureMessages": [
+              "AssertionError: Internal Server Error: expected 500 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:199:36\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 417.2188150000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 328.14184399999795,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 348.30705600000147,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' an input nested too deep to be recorded is refused before anything is paid or run",
+            "status": "failed",
+            "title": "an input nested too deep to be recorded is refused before anything is paid or run",
+            "duration": 310.9327940000003,
+            "failureMessages": [
+              "AssertionError: expected 'Internal Server Error' to contain 'nested more than 200 levels deep. Not…'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:236:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 358.53991499999756,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 291.18342699999994,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ { company_name: 'Wrong \ud83d Co' } ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:202:17\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 314.7973290000009,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ { company_name: 'Wrong \\u0000 Co' } ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:202:17\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 360.9858860000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 318.03047199999855,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 314.3307829999976,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' an input nested too deep to be recorded is refused before anything is paid or run",
+            "status": "failed",
+            "title": "an input nested too deep to be recorded is refused before anything is paid or run",
+            "duration": 293.5483220000024,
+            "failureMessages": [
+              "AssertionError: expected '{\"batch_id\":\"98bf98ca-f1a1-451a-9a1a-…' to contain 'nested more than 200 levels deep. Not…'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:236:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 313.037096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 298.1223879999998,
+            "failureMessages": [
+              "AssertionError: {\"error_code\":\"execution_failed\",\"message\":\"Failed to process payment.\",\"details\":{\"retryable\":true,\"next_step\":\"Retry with exponential backoff; contact support with the transaction_id if the failure continues.\"}}: expected 500 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:199:36\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 312.9225329999972,
+            "failureMessages": [
+              "AssertionError: {\"error_code\":\"execution_failed\",\"message\":\"Failed to process payment.\",\"details\":{\"retryable\":true,\"next_step\":\"Retry with exponential backoff; contact support with the transaction_id if the failure continues.\"}}: expected 500 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:199:36\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 321.1093800000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 301.9198069999984,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 285.44832099999985,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' an input nested too deep to be recorded is refused before anything is paid or run",
+            "status": "failed",
+            "title": "an input nested too deep to be recorded is refused before anything is paid or run",
+            "duration": 296.41124599999966,
+            "failureMessages": [
+              "AssertionError: expected '{\"error_code\":\"execution_failed\",\"mes…' to contain 'nested more than 200 levels deep. Not…'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:236:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 892.9494349999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 334.9649739999986,
+            "failureMessages": [
+              "AssertionError: expected { status: 'executing', …(4) } to match object { status: 'completed', …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:204:21\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 317.5849550000021,
+            "failureMessages": [
+              "AssertionError: expected { status: 'executing', …(4) } to match object { status: 'completed', …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:204:21\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 335.4428960000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 312.0993390000003,
+            "failureMessages": [
+              "AssertionError: expected { status: 'failed', …(4) } to match object { status: 'failed', input: { …(1) } }\n(3 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:228:21\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 308.19896700000027,
+            "failureMessages": [
+              "AssertionError: expected { status: 'failed', …(4) } to match object { status: 'failed', input: { …(1) } }\n(3 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:228:21\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' an input nested too deep to be recorded is refused before anything is paid or run",
+            "status": "failed",
+            "title": "an input nested too deep to be recorded is refused before anything is paid or run",
+            "duration": 312.7614969999995,
+            "failureMessages": [
+              "AssertionError: expected '{\"found\":true,\"_meta\":{\"capability\":\"…' to contain 'nested more than 200 levels deep. Not…'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:236:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 327.5638609999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 308.98066499999914,
+            "failureMessages": [
+              "AssertionError: expected { status: 'executing', …(4) } to match object { status: 'completed', …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:204:21\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 336.8488899999975,
+            "failureMessages": [
+              "AssertionError: expected { status: 'executing', …(4) } to match object { status: 'completed', …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:204:21\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 304.36392499999783,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 299.44501599999785,
+            "failureMessages": [
+              "AssertionError: expected { status: 'failed', …(4) } to match object { status: 'failed', input: { …(1) } }\n(3 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:228:21\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 311.5672659999982,
+            "failureMessages": [
+              "AssertionError: expected { status: 'failed', …(4) } to match object { status: 'failed', input: { …(1) } }\n(3 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:228:21\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' an input nested too deep to be recorded is refused before anything is paid or run",
+            "status": "failed",
+            "title": "an input nested too deep to be recorded is refused before anything is paid or run",
+            "duration": 305.46302399999695,
+            "failureMessages": [
+              "AssertionError: expected '{\"solution\":\"probe-bundle\",\"steps\":{\"…' to contain 'nested more than 200 levels deep. Not…'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:236:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 323.3208699999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 288.24355300000025,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ { company_name: 'Wrong \ud83d Co' } ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:202:17\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 312.431829000001,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ { company_name: 'Wrong \\u0000 Co' } ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:202:17\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 298.0451099999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 306.14154699999926,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 290.44318100000237,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' an input nested too deep to be recorded is refused before anything is paid or run",
+            "status": "failed",
+            "title": "an input nested too deep to be recorded is refused before anything is paid or run",
+            "duration": 312.8823530000009,
+            "failureMessages": [
+              "AssertionError: expected '{\"jsonrpc\":\"2.0\",\"error\":{\"data\":{\"de…' to contain 'nested more than 200 levels deep. Not…'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:236:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 347.92396399999416,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 307.7108739999967,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ { company_name: 'Wrong \ud83d Co' } ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:202:17\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 312.8712030000024,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ { company_name: 'Wrong \\u0000 Co' } ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:202:17\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 348.41011300000537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 321.83644999999524,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 307.89641299999494,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' an input nested too deep to be recorded is refused before anything is paid or run",
+            "status": "failed",
+            "title": "an input nested too deep to be recorded is refused before anything is paid or run",
+            "duration": 310.84770100000605,
+            "failureMessages": [
+              "AssertionError: expected 'event: message\\ndata: {\"result\":{\"con…' to contain 'nested more than 200 levels deep. Not…'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:236:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 331.7808010000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 325.6354280000014,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ { company_name: 'Wrong \ud83d Co' } ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:202:17\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "failed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 312.7764580000003,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ { company_name: 'Wrong \\u0000 Co' } ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:202:17\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 321.8007639999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 289.22455600000103,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "failed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 282.9200920000003,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:227:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' an input nested too deep to be recorded is refused before anything is paid or run",
+            "status": "failed",
+            "title": "an input nested too deep to be recorded is refused before anything is paid or run",
+            "duration": 293.29961699999694,
+            "failureMessages": [
+              "AssertionError: expected 'event: message\\ndata: {\"result\":{\"con…' to contain 'nested more than 200 levels deep. Not…'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:236:26\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the caller's own tag in the address"
+            ],
+            "fullName": "the caller's own tag in the address a null character: the paid call is recorded",
+            "status": "failed",
+            "title": "a null character: the paid call is recorded",
+            "duration": 285.5215289999978,
+            "failureMessages": [
+              "AssertionError: expected [ { status: 'executing', …(2) } ] to deeply equal [ { status: 'completed', …(2) }, …(1) ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:259:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the caller's own tag in the address"
+            ],
+            "fullName": "the caller's own tag in the address an emoji where it is cut off: the paid call is recorded",
+            "status": "failed",
+            "title": "an emoji where it is cut off: the paid call is recorded",
+            "duration": 290.36417300000176,
+            "failureMessages": [
+              "AssertionError: expected [ { status: 'executing', …(2) } ] to deeply equal [ { status: 'completed', …(2) }, …(1) ]\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:259:18\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one idempotency key"
+            ],
+            "fullName": "one idempotency key 'POST /v1/do': the input without the character is another request",
+            "status": "failed",
+            "title": "'POST /v1/do': the input without the character is another request",
+            "duration": 327.4698769999959,
+            "failureMessages": [
+              "AssertionError: expected '{\"result\":{\"transaction_id\":\"7db0e697…' to match /idempotency/i\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:269:24\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one idempotency key"
+            ],
+            "fullName": "one idempotency key 'POST /v1/do, free tool, with an accou…': the input without the character is another request",
+            "status": "failed",
+            "title": "'POST /v1/do, free tool, with an accou…': the input without the character is another request",
+            "duration": 284.8636970000007,
+            "failureMessages": [
+              "AssertionError: expected '{\"result\":{\"transaction_id\":\"20860de1…' to match /idempotency/i\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:269:24\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one idempotency key"
+            ],
+            "fullName": "one idempotency key 'POST /v1/do, slow tool': the input without the character is another request",
+            "status": "failed",
+            "title": "'POST /v1/do, slow tool': the input without the character is another request",
+            "duration": 281.10199000000284,
+            "failureMessages": [
+              "AssertionError: expected '{\"result\":{\"transaction_id\":\"d8300f9f…' to match /idempotency/i\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:269:24\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one idempotency key"
+            ],
+            "fullName": "one idempotency key 'POST /v1/do, a bundle': the input without the character is another request",
+            "status": "failed",
+            "title": "'POST /v1/do, a bundle': the input without the character is another request",
+            "duration": 381.91797300000326,
+            "failureMessages": [
+              "AssertionError: expected '{\"result\":{\"transaction_id\":\"c9f5bb57…' to match /idempotency/i\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:269:24\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one idempotency key"
+            ],
+            "fullName": "one idempotency key 'POST /v1/do/batch': the input without the character is another request",
+            "status": "failed",
+            "title": "'POST /v1/do/batch': the input without the character is another request",
+            "duration": 326.81776199999877,
+            "failureMessages": [
+              "AssertionError: expected [] to have a length of 1 but got +0\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:271:17\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one idempotency key"
+            ],
+            "fullName": "one idempotency key 'POST /v1/solutions/:slug/execute': the input without the character is another request",
+            "status": "failed",
+            "title": "'POST /v1/solutions/:slug/execute': the input without the character is another request",
+            "duration": 418.01377499999944,
+            "failureMessages": [
+              "AssertionError: expected '{\"result\":{\"transaction_id\":\"c829172b…' to match /idempotency/i\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:269:24\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one idempotency key"
+            ],
+            "fullName": "one idempotency key 'A2A': the input without the character is another request",
+            "status": "failed",
+            "title": "'A2A': the input without the character is another request",
+            "duration": 428.598324999999,
+            "failureMessages": [
+              "AssertionError: expected '{\"jsonrpc\":\"2.0\",\"result\":{\"id\":\"893f…' to match /idempotency/i\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts:269:24\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798708352903,
+        "endTime": 1798708393696.5984,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts"
+      }
+    ]
+  }
+}
