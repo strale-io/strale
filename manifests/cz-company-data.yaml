@@ -37,9 +37,13 @@ output_schema:
     ubo_availability_reason:
       type: string
     ico:
-      type: string
+      type:
+        - string
+        - "null"
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     address:
       type: string
     legal_form_code:

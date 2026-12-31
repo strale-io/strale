@@ -62,7 +62,9 @@ output_schema:
     ico:
       type: string
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     address:
       type: string
     legal_form:
@@ -218,10 +220,10 @@ limitations:
   - title: One IČO can have several registry entries
     text: >-
       The register can list a company's branches and closed entries under the same IČO. The answer is the entry of
-      the company itself. When only branches are listed and one is open, that branch is the answer, with is_branch
-      true. When no entry is clearly the one, the call is refused without charge and the entries are listed with
-      their register numbers. Branches are recognised by name and register section, because the register does
-      not state them as such. A branch of a foreign company whose name does not say so has is_branch false.
+      the company itself. When only branches are listed and one is open, that branch is the answer, and its
+      is_branch field is true. When no entry is clearly the one, the call is refused without charge and the entries
+      are listed with their register numbers. Branches are recognised by name and register section, because the register does
+      not state them as such. A branch of a foreign company whose name does not say so is not marked as one.
     category: coverage
     severity: info
     workaround: Send registration_number with the register number of the entry you mean, together with ico.

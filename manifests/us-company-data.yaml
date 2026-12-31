@@ -119,13 +119,17 @@ output_schema:
         - "null"
       description: Date that notice was filed (YYYY-MM-DD)
     cik:
-      type: string
+      type:
+        - string
+        - "null"
     state:
       type: string
     sic_code:
       type: string
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     fiscal_year_end:
       type: string
     searched_name:

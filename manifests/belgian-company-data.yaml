@@ -60,7 +60,9 @@ output_schema:
     data_as_of: "2026-12-01"
   properties:
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     registration_number:
       type: string
     status:

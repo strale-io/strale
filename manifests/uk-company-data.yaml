@@ -57,11 +57,15 @@ output_schema:
     address:
       type: string
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     business_type:
       type: string
     company_number:
-      type: string
+      type:
+        - string
+        - "null"
     incorporation_date:
       type: string
     jurisdiction:

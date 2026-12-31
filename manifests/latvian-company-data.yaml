@@ -50,7 +50,9 @@ output_schema:
         - string
         - "null"
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     reg_number:
       type: string
     company_type:

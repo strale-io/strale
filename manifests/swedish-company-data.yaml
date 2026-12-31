@@ -100,7 +100,9 @@ output_schema:
     vat_number:
       type: string
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
     company_type:
       type: string
     country_code:
