@@ -165,7 +165,7 @@ const WAYS = [
           <div class="coverage-region">
             <h3 class="region-title">{r.region}</h3>
             <ul class="country-row" role="list">
-              {r.list.map((c) => <li><a class="country" href={`/company-data/${c.path}`}><abbr title={c.name}>{c.iso}</abbr>{c.name}</a></li>)}
+              {r.list.map((c) => <li><a class="country" href={`/company-data/${c.path}`}><abbr title={c.name}>{c.iso}</abbr> {c.name}</a></li>)}
             </ul>
           </div>
         ))}
@@ -207,9 +207,9 @@ const WAYS = [
           <p class="t-compact muted">Your agent pays each request in USDC on {network} over x402. {plural(x402Tools, "tool")} take it today.</p>
           {quoteTool?.x402 && (
             <ol class="flow" role="list">
-              <li><span class="flow-n">1</span><span><strong>Call the tool</strong>, with no key</span></li>
-              <li><span class="flow-n">2</span><span><strong>Get a quote</strong>: {quoteTool.name}, {formatUsd(quoteTool.x402.price_usd)}</span></li>
-              <li><span class="flow-n">3</span><span><strong>Pay and get the answer</strong>, in one retry</span></li>
+              <li><span class="flow-n" aria-hidden="true">1</span><span><strong>Call the tool</strong>, with no key</span></li>
+              <li><span class="flow-n" aria-hidden="true">2</span><span><strong>Get a quote</strong>: {quoteTool.name}, {formatUsd(quoteTool.x402.price_usd)}</span></li>
+              <li><span class="flow-n" aria-hidden="true">3</span><span><strong>Pay and get the answer</strong>, in one retry</span></li>
             </ol>
           )}
         </article>

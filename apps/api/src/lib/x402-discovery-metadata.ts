@@ -243,6 +243,14 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
     value: { current_prompt: "Summarize this article in three bullet points." },
     reason: "A generic instruction with no person, place or contact in it. The value screen reads any two words as a possible personal name.",
   },
+  "hong-kong-company-data": {
+    value: { business_registration_number: "21318567" },
+    reason: "The public business registration number of CLP Holdings Limited, a company listed in Hong Kong. It names no private person.",
+  },
+  "us-drug-label-lookup": {
+    value: { ndc: "0003-0894", limit: 1 },
+    reason: "A public product code (Eliquis), already quoted in the input schema description. The tool is labelled for personal data because a few manufacturers are named after a person; the code names no one.",
+  },
 };
 
 const PLACEHOLDER_VALUE = /^\s*(?:test|string|example|foo|xxx|value|placeholder)\s*$/i;
