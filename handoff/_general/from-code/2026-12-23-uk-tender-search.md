@@ -8,7 +8,7 @@ It searches the notices open now on Contracts Finder by keyword, reference, CPV 
 
 1. Done: the founder approved the launch on 2026-12-30 ("Launch the five tools"), at €0.05 and with the personal-data label below: `docs/strategy/2026-12-30-launch-five-tools-approval.md`.
 2. Merge the PR, after a review of the changes of 2026-12-31.
-3. Dispatch `onboard-capability.yml` for the slug (mode onboard, fix off, discover on or off), a minute or more after the deploy, so that the list has been read; the founder approves the run in GitHub.
+3. Dispatch `onboard-capability.yml` for the slug (mode onboard, fix off, **discover off**), a minute or more after the deploy, so that the list has been read; the founder approves the run in GitHub.
 4. The test harness runs it, because `cost_class` is `free_unlimited`. After a green test week the promotion job lists it. There is no listing block.
 5. Check the served catalogue and one paid call.
 6. Check the job: `GET /health/jobs` shows `uk-tender-list` with `ok: true`, and `list_read_at` in two answers more than half an hour apart moves, though nobody called in between.
