@@ -247,6 +247,10 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
     value: { business_registration_number: "21318567" },
     reason: "The public business registration number of CLP Holdings Limited, a company listed in Hong Kong. It names no private person.",
   },
+  "fda-safety-search": {
+    value: { query: "aspirin", domain: "drug", limit: 1 },
+    reason: "The name of a common medicine. The tool is labelled for personal data because a few recalling firms are named after a person; the sample names no firm and no person.",
+  },
   "us-drug-label-lookup": {
     value: { ndc: "0003-0894", limit: 1 },
     reason: "A public product code (Eliquis), already quoted in the input schema description. The tool is labelled for personal data because a few manufacturers are named after a person; the code names no one.",
