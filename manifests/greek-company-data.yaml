@@ -19,7 +19,7 @@ input_schema:
 output_schema:
   type: object
   example:
-    company_name: EXAMPLE TRADING S.A.
+    company_name: EXAMPLE COMPANY (INVENTED) S.A.
     org_number: "000000000000"
     vat_number: EL000000000
     afm: "000000000"
@@ -30,7 +30,7 @@ output_schema:
     industry_description: Computer programming activities
     status: active
     directors:
-      - Jane Example
+      - Jane Example (Πρόεδρος)
     is_branch: false
   properties:
     company_name:

@@ -22,9 +22,7 @@ output_schema:
   example:
     title: How to repot a houseplant (example)
     channel: Example Channel
-    summary: >-
-      The presenter shows how to move a houseplant to a larger pot. They explain how to choose the pot and soil, loosen
-      the roots and water the plant afterwards.
+    summary: The presenter shows how to move a houseplant to a larger pot. They explain how to choose the pot and soil, loosen the roots and water the plant afterwards.
     key_points:
       - Pick a pot one size larger
       - Loosen the roots before planting
@@ -34,9 +32,9 @@ output_schema:
       - houseplants
     sentiment: educational
     recommended_for: People who are new to keeping houseplants
-    video_id: EXAMPLE0000
-    video_url: https://www.youtube.com/watch?v=EXAMPLE0000
-    transcript_length: 4200
+    video_id: EXAMPLEVID1
+    video_url: https://www.youtube.com/watch?v=EXAMPLEVID1
+    transcript_length: 2799
   properties:
     title:
       type: string

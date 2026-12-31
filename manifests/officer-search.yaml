@@ -36,7 +36,7 @@ input_schema:
 output_schema:
   type: object
   example:
-    company_name: EXAMPLE TRADING LTD
+    company_name: EXAMPLE COMPANY (INVENTED) LTD
     country: GB
     source: UK Companies House
     total_officers: 2

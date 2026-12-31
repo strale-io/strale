@@ -38,7 +38,7 @@ input_schema:
 output_schema:
   type: object
   example:
-    company_name: Example Trading GmbH
+    company_name: Example Company (invented) GmbH
     company_id: DE-HRB-X0000-000000
     registration_number: HRB 000000
     register_type: HRB

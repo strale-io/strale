@@ -31,7 +31,7 @@ output_schema:
     is_datacenter: true
     is_residential: false
     is_mobile: false
-    asn: AS64496
+    asn: "64496"
     isp: Example Hosting
     country_code: GB
     threats:

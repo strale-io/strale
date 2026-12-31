@@ -19,26 +19,21 @@ input_schema:
 output_schema:
   type: object
   example:
-    name: requests
-    author: Kenneth Reitz
-    license: Apache Software License
-    summary: Python HTTP for Humans.
-    version: 2.32.5
-    homepage: https://requests.readthedocs.io
+    name: pip
+    author: The pip developers <distutils-sig@python.org>
+    license: null
+    summary: The PyPA recommended tool for installing Python packages.
+    version: 26.3.1
+    homepage: https://pypi.org/project/pip/
     keywords: []
-    package_url: https://pypi.org/project/requests/
-    dependencies:
-      - charset_normalizer<4,>=2
-      - idna<4,>=2.5
-      - urllib3<3,>=1.21.1
-      - certifi>=2017.4.17
-      - PySocks!=1.5.7,>=1.5.6; extra == "socks"
-      - chardet<6,>=3.0.2; extra == "use-chardet-on-py3"
+    package_url: https://pypi.org/project/pip/
+    dependencies: []
     project_urls:
-      Source: https://github.com/psf/requests
-      Homepage: https://requests.readthedocs.io
-      Documentation: https://requests.readthedocs.io
-    total_releases: 157
+      Changelog: https://pip.pypa.io/en/stable/news/
+      Documentation: https://pip.pypa.io
+      Homepage: https://pip.pypa.io/
+      Source: https://github.com/pypa/pip
+    total_releases: 162
     python_versions:
       - "3"
       - Only
@@ -47,42 +42,42 @@ output_schema:
       - "3.12"
       - "3.13"
       - "3.14"
-      - "3.9"
+      - "3.15"
       - CPython
       - PyPy
     recent_releases:
-      - version: 2.9.2
-        upload_date: "2016-04-29T21:57:23.021820Z"
+      - version: 9.0.3
+        upload_date: "2018-03-22T01:09:39.999512Z"
+        python_requires: ">=2.6,!=3.0.*,!=3.1.*,!=3.2.*"
+      - version: 9.0.2
+        upload_date: "2018-03-17T03:40:44.170876Z"
+        python_requires: ">=2.6,!=3.0.*,!=3.1.*,!=3.2.*"
+      - version: 9.0.1
+        upload_date: "2016-11-06T18:51:46.325407Z"
+        python_requires: ">=2.6,!=3.0.*,!=3.1.*,!=3.2.*"
+      - version: 9.0.0
+        upload_date: "2016-11-02T18:24:13.838119Z"
+        python_requires: ">=2.6,!=3.0.*,!=3.1.*,!=3.2.*"
+      - version: 8.1.2
+        upload_date: "2016-05-11T00:40:59.205444Z"
         python_requires: null
-      - version: 2.9.1
-        upload_date: "2015-12-21T14:55:10.646407Z"
+      - version: 8.1.1
+        upload_date: "2016-03-17T13:53:43.930269Z"
         python_requires: null
-      - version: 2.9.0
-        upload_date: "2015-12-15T15:30:34.276097Z"
+      - version: 8.1.0
+        upload_date: "2016-03-05T16:57:24.463525Z"
         python_requires: null
-      - version: 2.8.1
-        upload_date: "2015-10-13T12:56:41.375848Z"
+      - version: 8.0.3
+        upload_date: "2016-02-25T17:19:05.770642Z"
         python_requires: null
-      - version: 2.8.0
-        upload_date: "2015-10-06T14:47:57.677398Z"
+      - version: 8.0.2
+        upload_date: "2016-01-21T23:49:36.011163Z"
         python_requires: null
-      - version: 2.7.0
-        upload_date: "2015-05-03T15:01:28.821871Z"
+      - version: 8.0.1
+        upload_date: "2016-01-21T19:35:44.204866Z"
         python_requires: null
-      - version: 2.6.2
-        upload_date: "2015-04-23T16:30:52.318157Z"
-        python_requires: null
-      - version: 2.6.1
-        upload_date: "2015-04-23T02:27:04.893535Z"
-        python_requires: null
-      - version: 2.6.0
-        upload_date: "2015-03-14T16:44:37.146829Z"
-        python_requires: null
-      - version: 2.5.3
-        upload_date: "2015-02-24T16:33:49.703522Z"
-        python_requires: null
-    requires_python: ">=3.9"
-    description_content_type: text/markdown
+    requires_python: ">=3.10"
+    description_content_type: text/x-rst
   properties:
     name:
       type: string

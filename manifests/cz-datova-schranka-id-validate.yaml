@@ -22,10 +22,10 @@ input_schema:
 output_schema:
   type: object
   example:
-    input: abc2def
-    normalized: ABC2DEF
-    is_valid: true
-    reason: Data box ID matches the 7-character format (letters A-Z excluding I/O, digits 2-9).
+    input: abcdio2
+    normalized: ABCDIO2
+    is_valid: false
+    reason: "Data box ID must be exactly 7 characters: uppercase A-Z (excluding I and O) or digits 2-9."
     format_spec: 7 chars, [A-HJ-NP-Z2-9]
   properties:
     input:

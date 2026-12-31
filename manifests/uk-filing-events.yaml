@@ -34,7 +34,7 @@ input_schema:
 output_schema:
   type: "object"
   example:
-    company_name: EXAMPLE TRADING LTD
+    company_name: EXAMPLE COMPANY (INVENTED) LTD
     company_number: "00000000"
     company_status: active
     company_type: ltd

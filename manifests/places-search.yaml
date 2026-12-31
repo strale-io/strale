@@ -36,24 +36,24 @@ output_schema:
   example:
     places:
       - name: Example Pharmacy
-        brand: null
         category: pharmacy_and_drug_store
         taxonomy: pharmacy
-        latitude: 10.5
-        longitude: 20.5
-        distance_m: 120
+        brand: null
         address:
           freeform: 1 Example Street
           locality: Exampleton
-          region: null
           postcode: "00000"
+          region: null
           country: XX
+        latitude: 10.501
+        longitude: 20.5
+        distance_m: 111
+        confidence: 0.9
+        operating_status: open
         phones:
           - +44 20 7946 0123
         websites:
           - https://example.com
-        operating_status: open
-        confidence: 0.9
         overture_id: 00000000-0000-0000-0000-000000000000
         sources:
           - dataset: Overture

@@ -3,7 +3,6 @@
   "apps/api/src/db/audit-onboarding.ts": 31,
   "apps/api/src/db/audit-tests.ts": 5,
   "apps/api/src/db/backfill-maintenance-class.ts": 24,
-  "apps/api/src/db/backfill-output-examples.ts": 8,
   "apps/api/src/db/backfill-schedule-tiers.ts": 5,
   "apps/api/src/db/backfill-solution-prices.ts": 22,
   "apps/api/src/db/backfill-synthetic-examples.ts": 6,

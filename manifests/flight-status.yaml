@@ -31,9 +31,9 @@ output_schema:
     departure:
       airport: Exampleton International
       iata: XXA
-      scheduled: "2026-01-01T09:00:00+00:00"
-      estimated: "2026-01-01T09:10:00+00:00"
-      actual: "2026-01-01T09:12:00+00:00"
+      scheduled: "2026-01-01T08:00:00+00:00"
+      estimated: "2026-01-01T08:10:00+00:00"
+      actual: "2026-01-01T08:12:00+00:00"
       terminal: "1"
       gate: A1
       delay_minutes: 12

@@ -20,21 +20,19 @@ output_schema:
   type: object
   example:
     status: registered
-    website: http://www.cornerstonechurchbristol.com
-    description: >-
-      To propagate the Christian faith by preaching, teaching and helping to meet community needs at home and overseas.
-      By provision of financial and human resources for welfare and education in a Christian context.
-    charity_name: Cornerstone Church Bristol
-    latest_income: 98543
+    website: https://example.com
+    description: To teach reading to adults.
+    charity_name: Example Reading Trust (invented)
+    latest_income: 100000
     trustee_count: 3
-    charity_number: "1038963"
+    charity_number: "0000000"
     company_number: null
     date_of_removal: null
-    latest_spending: 100550
+    latest_spending: 90000
     latest_employees: null
-    latest_volunteers: 30
-    date_of_registration: "1994-07-01"
-    latest_financial_year_end: "2024-12-31"
+    latest_volunteers: 10
+    date_of_registration: "2020-01-01"
+    latest_financial_year_end: "2025-12-31"
   properties:
     latest_income:
       type: number

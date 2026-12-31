@@ -9,6 +9,7 @@ import yaml from "js-yaml";
 import { beforeAll, describe, expect, it } from "vitest";
 import { registerDataAccess, type DataAccess } from "./data-access.js";
 import { mayPublishExampleOutput, registerPersonalDataLabel } from "./example-output-policy.js";
+import { EXAMPLE_CALLS } from "../test-helpers/example-calls.js";
 import { exampleFailure } from "./x402-discovery-metadata.js";
 
 type Fields = Record<string, unknown>;
@@ -26,17 +27,9 @@ const manifests = readdirSync(DIR).filter((f) => f.endsWith(".yaml"))
 /** Older examples whose values are not what the schema says. Fix the manifest and take the name out; never add one. */
 const KNOWN_MISMATCH = ["danish-company-data"];
 
-/** Written by hand on 2026-12-31, with invented values. These match their schema to the letter. */
-const WRITTEN_BY_HAND = [
-  "address-geocode", "address-validate", "age-verify", "aml-risk-score", "beneficial-ownership-lookup", "company-news",
-  "credit-score-band", "cz-bank-account-validate", "cz-birth-number-validate", "cz-company-data",
-  "cz-datova-schranka-id-validate", "cz-unreliable-vat-payer", "document-ocr", "domain-age-check",
-  "domain-contact-extract", "ecb-interest-rates", "email-finder", "email-pattern-discover", "email-reputation-score",
-  "entity-resolve", "eurostat-data", "flight-status", "german-company-data", "greek-company-data", "iban-to-bank",
-  "id-number-validate", "insolvency-check", "invoice-counterparty-check", "ip-risk-score", "japanese-company-data",
-  "nordic-statistics", "officer-search", "package-docs", "package-security-audit", "phone-type-detect",
-  "phone-validate", "places-search", "postal-code-lookup", "sec-filing-events", "slovak-company-data",
-  "tax-id-validate", "uk-filing-events", "website-to-company", "youtube-summarize",
+/** Compliance texts written, not yet approved: the pull request that adds them empties this list. */
+const WAITING_FOR_APPROVAL = [
+  "aml-risk-score", "beneficial-ownership-lookup", "cz-unreliable-vat-payer", "insolvency-check", "invoice-counterparty-check",
 ];
 
 /** Against the schema, with a null read as "not there": many older schemas do not say that a field can be null. */
@@ -59,7 +52,7 @@ describe("the example in the manifest of a tool that may not show a stored answe
   it("is there", () => {
     expect(closed.length).toBeGreaterThan(200);
     const missing = closed.filter((m) => !m.output_schema?.example || Object.keys(m.output_schema.example).length === 0);
-    expect(missing.map((m) => m.slug), "write output_schema.example by hand, with invented values").toEqual([]);
+    expect(missing.map((m) => m.slug), "write output_schema.example by hand, with invented values").toEqual(WAITING_FOR_APPROVAL);
   });
 
   it("has values of the types the schema names", () => {
@@ -67,7 +60,8 @@ describe("the example in the manifest of a tool that may not show a stored answe
     expect(wrong).toEqual(KNOWN_MISMATCH);
   });
 
-  it.each(WRITTEN_BY_HAND)("%s: matches its schema to the letter, with every field a call always returns", (slug) => {
+  // Their values are compared with the real tool's answer in manifest-examples.run.test.ts.
+  it.each(Object.keys(EXAMPLE_CALLS))("%s: matches its schema to the letter, with every field a call always returns", (slug) => {
     const { output_schema: schema, output_field_reliability: reliability = {} } = manifests.find((m) => m.slug === slug)!;
     const example = schema!.example!;
     expect(exampleFailure(schema, example)).toBeUndefined();

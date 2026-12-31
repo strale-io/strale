@@ -51,11 +51,10 @@ output_schema:
       - support@example.com
     personal_addresses_withheld: 1
     phones:
-      - +44 20 7946 0123
-    social_links:
-      linkedin: https://www.linkedin.com/company/example
+      - "+442079460123"
+    social_links: {}
     contact_page_url: https://example.com/contact
-    postal_address: 1 Example Street, 00000 Exampleton
+    postal_address: 1 Example Street, Exampleton, 00000
     has_contact_page: true
   properties:
     domain:

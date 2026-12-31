@@ -12,8 +12,7 @@ import {
 import type { MigrationExecutor } from "../startup-migrations/types.js";
 import { BLOCKS } from "./startup-migrations.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
-import { isReportOnly, readTextManifests, textPayload } from "./manifest-text-sync.js";
-import { EXAMPLE_OUTPUTS_0215 } from "../startup-migrations/data/example-outputs-0215.js";
+import { readTextManifests, textPayload } from "./manifest-text-sync.js";
 
 const dialect = new PgDialect();
 const flat = (s: string) => s.replace(/\s+/g, " ");
@@ -36,28 +35,14 @@ const none: Counts = { schema_updated: 0, deleted: 0, inserted: 0, reordered: 0 
 async function syncPayload(slug: string) {
   const source = (await readTextManifests()).find((s) => s.slug === slug);
   if (!source) throw new Error(`no manifest for ${slug}`);
-  const manifest = await source.load();
-  // Only these rows need a block; the sync writes every other one itself.
-  expect(isReportOnly(manifest)).toBe(true);
-  return textPayload(manifest);
-}
-
-/**
- * The example the manifest got after block 0155 froze its copy (2026-12-31).
- * Block 0215 publishes it, so it must be that block's text and nothing else.
- */
-function withoutLaterExample(slug: string, schema: unknown): unknown {
-  if (slug !== "cz-unreliable-vat-payer") return schema;
-  const { example, ...rest } = schema as Record<string, unknown>;
-  expect(example).toEqual(EXAMPLE_OUTPUTS_0215[slug]);
-  return rest;
+  return textPayload(await source.load());
 }
 
 describe("block 0155: publish the cz-unreliable-vat-payer and domain-reputation text", () => {
   for (const p of PUBLICATIONS_0155) {
     it(`${p.slug}: publishes exactly what the manifest text sync would write`, async () => {
       const payload = await syncPayload(p.slug);
-      expect(p.outputSchema).toEqual(withoutLaterExample(p.slug, payload.patch.outputSchema));
+      expect(p.outputSchema).toEqual(payload.patch.outputSchema);
       expect(p.limitations).toEqual(payload.limitations);
     });
   }

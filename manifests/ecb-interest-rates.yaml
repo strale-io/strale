@@ -14,10 +14,10 @@ input_schema:
 output_schema:
   type: object
   example:
-    main_refinancing_rate: 2.15
-    deposit_facility_rate: 2
-    marginal_lending_rate: 2.4
-    effective_date: "2025-06-11"
+    main_refinancing_rate: 1
+    deposit_facility_rate: 0.5
+    marginal_lending_rate: 1.5
+    effective_date: "2026-01-01"
     currency: EUR
     source_url: https://fred.stlouisfed.org
   properties:

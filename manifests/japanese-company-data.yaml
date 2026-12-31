@@ -39,7 +39,7 @@ output_schema:
   example:
     status: active
     registration_number: "0000000000000"
-    company_name: 見本商事株式会社
+    company_name: 見本株式会社（実在しません）
     business_type: 株式会社
     address: 東京都千代田区見本町１番地
     registration_date: null
@@ -47,8 +47,8 @@ output_schema:
     directors: null
     assignment_date: "2020-01-01"
     last_updated: "2025-01-01"
-    english_name: Example Trading Co., Ltd.
-    furigana: ミホンショウジ
+    english_name: Example Company (invented) Co., Ltd.
+    furigana: ミホン
     postal_code: "0000000"
     process_code: "01"
     process_description: 新規

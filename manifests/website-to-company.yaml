@@ -18,36 +18,33 @@ output_schema:
   type: object
   example:
     domain: example.com
-    company_name_extracted: Example Trading Ltd
-    country_detected: GB
-    company:
-      company_name: EXAMPLE TRADING LTD
-      company_number: "00000000"
-      status: active
-    resolution_method: name_search
-    registry_used: uk-company-data
-    confidence: medium
+    company_name_extracted: Example Company (invented)
+    country_detected: null
+    company: null
+    resolution_method: whois_only
+    registry_used: null
+    confidence: low
     whois:
       registrar: Example Registrar
-      created: "1995-08-14"
-      expires: "2026-08-13"
+      created: "1995-08-14T04:00:00Z"
+      expires: "2026-08-13T04:00:00Z"
   properties:
     domain:
       type: string
     company_name_extracted:
       type: string
     country_detected:
-      type: string
+      type: [string, "null"]
     company:
-      type: object
+      type: [object, "null"]
     resolution_method:
       type: string
     registry_used:
-      type: string
+      type: [string, "null"]
     confidence:
       type: string
     whois:
-      type: object
+      type: [object, "null"]
 data_source: Website metadata + national company registries
 data_source_type: computed
 transparency_tag: ai_generated

@@ -35,7 +35,7 @@ input_schema:
 output_schema:
   type: object
   example:
-    company_name: Example Trading
+    company_name: Example Company (invented)
     timespan: 7d
     articles_found: 1
     sentiment_summary:
@@ -43,16 +43,15 @@ output_schema:
       label: positive
       articles_analyzed: 1
     articles:
-      - title: Example Trading opens a second warehouse
-        url: https://news.example.com/example-trading-second-warehouse
+      - title: Example Company (invented) opens a second warehouse
+        url: https://news.example.com/second-warehouse
         source: news.example.com
-        date: "2026-01-01T09:00:00Z"
         language: English
         country: United Kingdom
+        date: "2026-01-01T09:00:00Z"
         tone:
           score: 2.5
-          positive: 3.5
-          negative: 1
+          label: positive
         image: null
   properties:
     company_name:

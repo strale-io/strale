@@ -34,10 +34,8 @@ output_schema:
       east: 20.51
     place_type: house
     importance_score: 0.5
-    confidence: 1
-    attribution: >-
-      Powered by Geoapify (https://www.geoapify.com/); © OpenStreetMap contributors
-      (https://www.openstreetmap.org/copyright)
+    confidence: 0.95
+    attribution: Powered by Geoapify (https://www.geoapify.com/); © OpenStreetMap contributors (https://www.openstreetmap.org/copyright)
   properties:
     latitude:
       type: number

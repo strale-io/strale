@@ -28,15 +28,15 @@ output_schema:
   type: object
   example:
     ico: "00000000"
-    legal_name: Example Trading s. r. o.
-    company_name: Example Trading s. r. o.
+    legal_name: Example Company (invented) s. r. o.
+    company_name: Example Company (invented) s. r. o.
     status: active
     status_reason: null
     legal_situation: null
     legal_situation_code: null
     legal_situation_since: null
-    address: Example Street 1, 000 00 Exampleton, Slovenská republika
-    registered_address: Example Street 1, 000 00 Exampleton, Slovenská republika
+    address: Example Street 1, 00000 Exampleton, Slovenská republika
+    registered_address: Example Street 1, 00000 Exampleton, Slovenská republika
     legal_form: Spoločnosť s ručením obmedzeným
     legal_form_code: "112"
     registration_date: "2020-01-01"
@@ -50,9 +50,9 @@ output_schema:
     directors:
       - Jane Example
     legal_representatives:
-      - name: Jane Example
+      - type: person
+        name: Jane Example
         role: Konateľ
-        type: person
         role_code: "3"
         role_group: statutory_body
         start_date: "2020-01-01"
@@ -61,9 +61,7 @@ output_schema:
     tier_2_available: true
     tier_2_available_reason: Legal representatives (role, start date) extracted from the Slovak Register of Legal Persons (RPO).
     ubo_availability: unavailable_no_registry
-    ubo_availability_reason: >-
-      RPVS (Register partnerov verejného sektora) not accessible for foreign users at v1; verification pending
-      public-source confirmation
+    ubo_availability_reason: RPVS (Register partnerov verejného sektora) not accessible for foreign users at v1; verification pending public-source confirmation
     last_updated: "2025-01-01"
     jurisdiction: SK
   properties:
