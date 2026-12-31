@@ -2,6 +2,16 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+# Status 31 December 10:20
+
+- **The question about the daily AI limit is still open** (see 08:35 below); the limit has not been changed.
+- **Waiting only for the merge call, in this order:** #1487 (translate reads plain text, 6f9ea174; after the deploy make one real €0.05 call and tell Petter), #1486 (samples for the two US tools, 02f94957; live before 4 January 14:41), #1484, #1477, #1481, #1482, then #1483 after #1481. All have GO, green checks and receipt 0.
+- **#1488** (says honestly whether a failed call can work later, e786f805, on top of #1484): review round 2 is running. After GO: record it, check the receipt, merge after #1484.
+- **#1485** (bundles look for the name the register gave, a3a660e3): GO. With #1368 and #1370 it merges only after Petter's yes to the changed texts, and the list of texts is being corrected before they see it.
+- **Being built from main:** `claude/public-examples-closed` (published example answers closed by default for tools that return fetched content; errors no longer name our settings) and `claude/storable-inputs` (a broken character in a buyer's text must not leave a paid sale unrecorded). The second is a money path: fresh review.
+- **#1314 (1 January price)** still needs main merged in and a short review of the difference before midnight; the reminder is at 20:35.
+- **Health check 10:10:** production is main (0d533574), 291 tools. Two more failed calls (09:06 and 09:28) from the account already being looked into; #1484 will show the tool and the cause.
+
 # Status 31 December 08:35
 
 - **Open question to Petter, before all others:** may the daily AI spending limit (Railway variable `AI_DAILY_SPEND_CAP_CENTS` on the `strale` service, default 500) go to 2500 until 01:00 on 1 January? The alerts at 50% and 80% came this morning. At the limit every AI tool refuses calls until 01:00, uncharged. DEC-20261221-A says the number is Petter's. On yes: set it, check that `translate` answers, set it back just after 01:00, then propose a lasting limit.
