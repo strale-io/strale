@@ -3,6 +3,8 @@ import { eq, and, sql, inArray } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { capabilities, solutions, solutionSteps } from "../db/schema.js";
 import { apiError } from "../lib/errors.js";
+import { shownInput } from "../lib/route-hints.js";
+import { closestSlugs, didYouMeanFix } from "../lib/slug-suggest.js";
 import { authMiddleware } from "../lib/middleware.js";
 import { getAllHealth } from "../lib/circuit-breaker.js";
 import { internalAccountEmailExclusionSql } from "../lib/internal-accounts.js";
@@ -67,6 +69,41 @@ async function capabilityList(): Promise<CapabilityList> {
   return keptList.list;
 }
 
+// What the public catalogue shows: the list, one tool's page, and the names
+// offered for a slug that names nothing all use this one condition.
+function listedCapability() {
+  return and(
+    eq(capabilities.isActive, true),
+    eq(capabilities.visible, true),
+    // strale.dev surfacing per DEC-20260503-A — internal callers
+    // (do.ts, products, routing, lifecycle) bypass this filter.
+    eq(capabilities.marketplaceEligible, true),
+    inArray(capabilities.lifecycleState, ["active", "degraded"]),
+  );
+}
+
+// The names a near miss is picked from: the kept list's while it may still be
+// served, so that a wrong slug does not cost a second query over every tool.
+async function listedSlugs(): Promise<string[]> {
+  if (keptList && Date.now() - keptList.asOf < LIST_MAX_AGE_MS) return keptList.list.map((r) => r.slug);
+  const rows = await getDb().select({ slug: capabilities.slug }).from(capabilities).where(listedCapability());
+  return rows.map((r) => r.slug);
+}
+
+// No slug is longer than this, and none holds a control character (Postgres
+// refuses a NUL), so neither is worth a query.
+const MAX_SLUG_CHARS = 100;
+const couldBeSlug = (slug: string) => slug.length <= MAX_SLUG_CHARS && !/[\u0000-\u001f\u007f]/.test(slug);
+
+function unknownSlugBody(slug: string, didYouMean: string[]) {
+  const shown = shownInput(slug, MAX_SLUG_CHARS);
+  return apiError("not_found", `Capability '${shown}' not found.`, {
+    capability_slug: shown,
+    did_you_mean: didYouMean,
+    fix: didYouMeanFix(didYouMean, "choose a 'capability_slug' from GET /v1/capabilities."),
+  });
+}
+
 async function loadCapabilityList() {
   const db = getDb();
   const rows = await db
@@ -94,16 +131,7 @@ async function loadCapabilityList() {
       cost_class: capabilities.costClass,
     })
     .from(capabilities)
-    .where(
-      and(
-        eq(capabilities.isActive, true),
-        eq(capabilities.visible, true),
-        // strale.dev surfacing per DEC-20260503-A — internal callers
-        // (do.ts, products, routing, lifecycle) bypass this filter.
-        eq(capabilities.marketplaceEligible, true),
-        inArray(capabilities.lifecycleState, ["active", "degraded"]),
-      ),
-    );
+    .where(listedCapability());
 
   const lccByCapId = await lastCustomerCalls();
 
@@ -203,6 +231,7 @@ capabilitiesRoute.get("/health", authMiddleware, async (c) => {
 // GET /v1/capabilities/:slug — Get capability details
 capabilitiesRoute.get("/:slug", async (c) => {
   const slug = c.req.param("slug");
+  if (!couldBeSlug(slug)) return c.json(unknownSlugBody(slug, []), 404);
   const db = getDb();
 
   // Phase A0c.1 (DEC-20260512-A): expose cost_class so the frontend can
@@ -225,31 +254,17 @@ capabilitiesRoute.get("/:slug", async (c) => {
       cost_class: capabilities.costClass,
     })
     .from(capabilities)
-    .where(
-      and(
-        eq(capabilities.slug, slug),
-        eq(capabilities.isActive, true),
-        // strale.dev surfacing per DEC-20260503-A.
-        eq(capabilities.marketplaceEligible, true),
-        // Matches the list endpoint above, which has always filtered this.
-        // Without it the detail view outlived the listing: a quarantined
-        // capability vanished from GET /v1/capabilities and still answered
-        // GET /v1/capabilities/:slug with 200 and its full payload — name,
-        // price, input and output schemas. Verified against production on
-        // 2026-09-03 for `page-speed-test` and `danish-company-data`, both
-        // quarantined (visible = false, lifecycle_state = 'active'). They now
-        // 404, which is what the list already implied.
-        eq(capabilities.visible, true),
-        inArray(capabilities.lifecycleState, ["active", "degraded"]),
-      ),
-    )
+    // The same condition as the list endpoint above. Without it the detail view
+    // outlived the listing: a quarantined capability vanished from
+    // GET /v1/capabilities and still answered GET /v1/capabilities/:slug with
+    // 200 and its full payload (verified against production on 2026-09-03).
+    .where(and(eq(capabilities.slug, slug), listedCapability()))
     .limit(1);
 
   if (!cap) {
-    return c.json(
-      apiError("not_found", `Capability '${slug}' not found.`),
-      404,
-    );
+    // Only listed tools are offered, so a withdrawn or hidden one is answered
+    // exactly as a slug that never existed.
+    return c.json(unknownSlugBody(slug, closestSlugs(slug, await listedSlugs())), 404);
   }
 
   // Phase A0c.1: last_customer_call_at via the daily-digest filter

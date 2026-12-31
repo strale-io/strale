@@ -204,7 +204,7 @@ describe("GET /v1/capabilities/:slug", () => {
     // test is the predicate it sent, not the status.
     expect(res.status).toBe(404);
     expect(captured.length).toBeGreaterThan(0);
-    const predicate = rendered(captured[captured.length - 1]);
+    const predicate = rendered(captured[0]);
     expect(predicate).toContain("slug");
     expect(predicate).toContain("is_active");
     expect(predicate).toContain("visible");
@@ -215,14 +215,17 @@ describe("GET /v1/capabilities/:slug", () => {
     // correct on its own terms. Whatever the list refuses, the detail refuses.
     vi.doMock("../db/index.js", () => ({ getDb: () => makeDbStub([]) }));
     const { capabilitiesRoute } = await import("./capabilities.js");
-    await capabilitiesRoute.request("/");
+    // The unknown slug first: once the list is kept, its names are used instead.
     await capabilitiesRoute.request("/some-slug");
-    expect(captured.length).toBe(2);
+    await capabilitiesRoute.request("/");
+    // The detail, the names offered for the unknown slug, then the list.
+    expect(captured.length).toBe(3);
 
-    const [list, detail] = captured.map(rendered);
+    const [detail, suggested, list] = captured.map(rendered);
     for (const column of ["is_active", "visible", "marketplace_eligible", "lifecycle_state"]) {
       expect(list, `list must filter ${column}`).toContain(column);
       expect(detail, `detail must filter ${column}`).toContain(column);
+      expect(suggested, `suggestions must filter ${column}`).toContain(column);
     }
   });
 });

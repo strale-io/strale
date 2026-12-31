@@ -254,6 +254,10 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
     value: { package: "requests" },
     reason: "The name of a public software package. The label is there because the answer can carry its author's name and email.",
   },
+  "us-drug-label-lookup": {
+    value: { ndc: "0003-0894", limit: 1 },
+    reason: "A public product code (Eliquis), already quoted in the input schema description. The tool is labelled for personal data because a few manufacturers are named after a person; the code names no one.",
+  },
 };
 
 const PLACEHOLDER_VALUE = /^\s*(?:test|string|example|foo|xxx|value|placeholder)\s*$/i;

@@ -8,6 +8,7 @@
  * in the OpenAPI document, the sitemap or llms.txt. Rate limited after the
  * token check (see below).
  */
+import { noRouteBody } from "../lib/route-hints.js";
 import { Hono, type Context } from "hono";
 import { sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
@@ -24,10 +25,7 @@ import { rateLimitByIp } from "../lib/rate-limit.js";
 
 /** Identical to app.notFound, so an unauthenticated caller learns nothing. */
 function notFound(c: Context) {
-  return c.json(
-    { error_code: "not_found" as const, message: `No route matches ${c.req.method} ${c.req.path}` },
-    404,
-  );
+  return c.json(noRouteBody(c.req.method, c.req.path), 404);
 }
 
 // Bounded: a check that runs long is a bug, not a reason to hold a pool slot.
