@@ -12,6 +12,17 @@ const fixture = JSON.parse(readFileSync(new URL("./__fixtures__/replayed-call.js
 const db = { select: () => ({ from: () => ({ where: () => ({ limit: async () => [{ balanceCents: 100 }] }) }) }) };
 
 describe("the answer to a repeated idempotency key", () => {
+  it("does not say which of our settings made the second source answer", async () => {
+    const app = new Hono<AppEnv>();
+    const recorded = {
+      id: "t-1", status: "completed", solutionSlug: null, deletedAt: null, idempotencyFingerprint: "f-1", priceCents: 5, latencyMs: 5,
+      output: { ok: true }, provenance: { source: "b", fallback_reason: "ZEFIX_USERNAME is required." }, auditTrail: null,
+    };
+    app.post("/", async (c) => (await replaySyncRequest(c, db, recorded, "f-1", "swiss-company-data", "u-1"))!);
+    const body = (await (await app.request("/", { method: "POST" })).json()) as Record<string, unknown>;
+    expect(body.provenance).toEqual({ source: "b", fallback_reason: "The source before this one wasn't available." });
+  });
+
   for (const status of ["completed", "failed"]) {
     const body = fixture[status];
     it(`is flat, not nested in "result", for a ${status} call`, async () => {

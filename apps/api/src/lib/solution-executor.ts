@@ -26,7 +26,7 @@ import {
   BudgetExhaustedError,
 } from "../capabilities/guarded-executor.js";
 import { sanitizeFailureReason } from "./sanitize.js";
-import { namesOurSetting, withoutSettingNames } from "./settings-error-text.js";
+import { namesOurSetting, quoteCallerNames, withoutSettingNames } from "./settings-error-text.js";
 import { sliceStorable } from "./storable-json.js";
 import { stepFailure, type StepFailure } from "./solution-step-failure.js";
 import {
@@ -865,7 +865,7 @@ export async function executeSolution(
         stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
         provenanceOf.set(output, result.provenance);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
+        const msg = quoteCallerNames(err instanceof Error ? err.message : String(err), inputs);
         await recordPaidInvocation({
           capabilitySlug: step.capabilitySlug,
           rail: "solution_step",
@@ -890,7 +890,7 @@ export async function executeSolution(
           stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
           return;
         }
-        stepFailures.push(stepFailure(step.capabilitySlug, err));
+        stepFailures.push(stepFailure(step.capabilitySlug, err, { input: inputs }));
         stepResults[step.capabilitySlug] = { error: sanitizeFailureReason(msg) };
         // F-B-016: on error, still mark the slot with an error marker so
         // downstream $steps[N] references see "completed with error" (the
