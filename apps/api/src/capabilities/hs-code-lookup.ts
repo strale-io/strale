@@ -46,6 +46,11 @@ Return ONLY valid JSON:
 
   return {
     output,
-    provenance: { source: "llm-classification", fetched_at: new Date().toISOString() },
+    provenance: {
+      source: "llm-classification",
+      fetched_at: new Date().toISOString(),
+      source_note:
+        "AI-generated classification, not taken from an official tariff database. It can be wrong: check the code against the official tariff schedule before use.",
+    },
   };
 });

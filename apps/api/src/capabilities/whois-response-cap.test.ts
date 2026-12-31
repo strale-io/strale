@@ -107,9 +107,10 @@ async function measure<T>(call: () => Promise<T>): Promise<{ result: T | null; f
 const BOUND = TOTAL / 4;
 
 describe("WHOIS replies are read up to a cap, then the socket is closed", () => {
+  // .org: whois-lookup never sends .com to WHOIS (2026-12-24).
   it("whois-lookup stops reading and still returns the registry's header fields", async () => {
     const { result, flushedBytes } = await measure(() =>
-      getExecutor("whois-lookup")!({ domain: "example.com" }),
+      getExecutor("whois-lookup")!({ domain: "example.org" }),
     );
     expect(flushedBytes, `took ${(flushedBytes / 1048576).toFixed(0)} MiB of a ${TOTAL / 1048576} MiB reply`).toBeLessThan(BOUND);
     const out = (result as { output: Record<string, unknown> }).output;

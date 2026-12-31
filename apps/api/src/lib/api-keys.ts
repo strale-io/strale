@@ -49,6 +49,24 @@ export async function authenticateApiKey(key: string): Promise<{
 }
 
 /**
+ * What one additional key (`k`, an api_keys row in the enclosing query) has
+ * spent: its purchases net of refunds, and its open holds.
+ */
+export const KEY_SPEND_ROWS = sql`
+      SELECT d.created_at, GREATEST(0, -d.amount_cents - COALESCE((
+        SELECT SUM(r.amount_cents) FROM wallet_transactions r
+        WHERE r.wallet_id = d.wallet_id AND r.reference_id = d.reference_id AND r.type = 'refund'
+      ), 0)) AS net_cents
+      FROM wallet_transactions d
+      JOIN wallets w ON w.id = d.wallet_id AND w.user_id = k.user_id
+      WHERE d.api_key_id = k.id AND d.type = 'purchase' AND d.amount_cents < 0
+      UNION ALL
+      SELECT r.created_at, r.amount_cents AS net_cents
+      FROM wallet_reservations r
+      WHERE r.user_id = k.user_id AND r.api_key_id = k.id
+        AND r.mode = 'hold' AND r.state IN ('reserved', 'executing')`;
+
+/**
  * Count ledger purchases (including open async reservations), less refunds
  * linked to each original purchase. Hourly usage follows the purchase's time,
  * so a late refund cannot cancel unrelated new spending. No shadow counters.
@@ -62,20 +80,7 @@ export async function keySpending(tx: WalletTx, userId: string, keyId: string | 
       COALESCE(SUM(p.net_cents) FILTER (WHERE p.created_at >= now() - interval '1 hour'), 0)::text AS spent_hour_cents,
       COALESCE(SUM(p.net_cents), 0)::text AS spent_total_cents
     FROM api_keys k
-    LEFT JOIN LATERAL (
-      SELECT d.created_at, GREATEST(0, -d.amount_cents - COALESCE((
-        SELECT SUM(r.amount_cents) FROM wallet_transactions r
-        WHERE r.wallet_id = d.wallet_id AND r.reference_id = d.reference_id AND r.type = 'refund'
-      ), 0)) AS net_cents
-      FROM wallet_transactions d
-      JOIN wallets w ON w.id = d.wallet_id AND w.user_id = k.user_id
-      WHERE d.api_key_id = k.id AND d.type = 'purchase' AND d.amount_cents < 0
-      UNION ALL
-      SELECT r.created_at, r.amount_cents AS net_cents
-      FROM wallet_reservations r
-      WHERE r.user_id = k.user_id AND r.api_key_id = k.id
-        AND r.mode = 'hold' AND r.state IN ('reserved', 'executing')
-    ) p ON true
+    LEFT JOIN LATERAL (${KEY_SPEND_ROWS}) p ON true
     WHERE k.user_id = ${userId} ${keyId ? sql`AND k.id = ${keyId}` : sql``}
       ${activeOnly ? sql`AND k.revoked_at IS NULL` : sql``}
     GROUP BY k.id
@@ -93,9 +98,11 @@ export async function keyCapError(
   const [key] = await tx.select().from(apiKeys).where(and(eq(apiKeys.id, keyId), eq(apiKeys.userId, userId)));
   if (!key || key.revokedAt) return apiError("unauthorized", "Invalid API key.");
   const [usage] = await keySpending(tx, userId, keyId);
+  // Lifetime first: when both block, waiting for the hour would only lead to
+  // the lifetime refusal.
   for (const [period, limit, spent] of [
-    ["hourly", key.maxSpendPerHourCents, usage.spent_hour_cents],
     ["total", key.maxSpendTotalCents, usage.spent_total_cents],
+    ["hourly", key.maxSpendPerHourCents, usage.spent_hour_cents],
   ] as const) {
     if (limit !== null && spent + requestedCents > limit) {
       return apiError(period === "hourly" ? "key_hourly_cap_exceeded" : "key_total_cap_exceeded",

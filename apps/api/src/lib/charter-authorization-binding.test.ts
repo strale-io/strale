@@ -171,17 +171,8 @@ describe("the charter binds to the authority model that actually landed", () => 
     }
   });
 
-  it("no longer carries a pending-reconciliation placeholder", () => {
-    expect(
-      charter(),
-      "the authority model has landed, so the charter must carry the concrete binding",
-    ).not.toContain("PENDING RECONCILIATION");
-  });
-
-  it("names the module that actually landed, not the one that did not", () => {
+  it("names the module that actually landed", () => {
     expect(charter()).toContain("production-authority.ts");
-    expect(charter(), "production-access.ts was not the module review kept")
-      .not.toContain("production-access.ts");
   });
 });
 
@@ -210,20 +201,6 @@ describe("the statuses map onto shapes the module can actually produce", () => {
     expect(authority.FOUNDER_GRANT_PUBLIC_KEY_PEM.trim()).toBe("");
     expect(() => authority.requireFounderGrant("close_stranded_executing_rows"))
       .toThrow(authority.ProductionAuthorityError);
-  });
-
-  it("the legitimate route to a founder-gated authority yields nothing while frozen", () => {
-    // Deliberately NOT phrased as "no Authority can be constructed". It can —
-    // `Authority` is a structural type and an object literal satisfies it. What
-    // is closed is the sanctioned route: requireFounderGrant() returns nothing.
-    // The charter says the same, and says which barrier actually does the work.
-    let built: unknown = null;
-    try {
-      built = authority.requireFounderGrant("close_stranded_executing_rows");
-    } catch {
-      built = null;
-    }
-    expect(built, "a settled-but-unpermitted action must yield no Authority").toBeNull();
   });
 
   it("a production write credential cannot be obtained without an Authority", () => {

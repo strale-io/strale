@@ -1,0 +1,91 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "5b7d692883e091431b301308d967fd44f9526d0f"
+  },
+  "at": "2026-12-23T20:23:26.604Z",
+  "inputs": {
+    "source": "named test files run with the fixes on claude/client-charge-safety-2"
+  },
+  "summary": {
+    "numTotalTests": 507,
+    "numPassedTests": 489,
+    "numFailedTests": 0,
+    "numPendingTests": 18,
+    "note": "The same tests with the fixes, and the other test files of the changed clients. The skipped ones make a real call and need an API key. The database test solution-idempotency.integration.test.ts runs in CI only."
+  },
+  "topic": "client-charge-safety-2-key-line-and-bundle-after",
+  "raw": {
+    "numTotalTests": 507,
+    "numPassedTests": 489,
+    "numFailedTests": 0,
+    "numPendingTests": 18,
+    "note": "The same tests with the fixes, and the other test files of the changed clients. The skipped ones make a real call and need an API key. The database test solution-idempotency.integration.test.ts runs in CI only.",
+    "packages": {
+      "packages/langchain": {
+        "numTotalTests": 40,
+        "numPassedTests": 40,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/cli": {
+        "numTotalTests": 45,
+        "numPassedTests": 45,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/n8n-nodes-strale": {
+        "numTotalTests": 62,
+        "numPassedTests": 62,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/zapier-strale": {
+        "numTotalTests": 81,
+        "numPassedTests": 81,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/ai-sdk-strale": {
+        "numTotalTests": 34,
+        "numPassedTests": 34,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/langchain-strale (langchain-core 1.0.0, requests 2.28.0, urllib3 1.26.0)": {
+        "numTotalTests": 91,
+        "numPassedTests": 82,
+        "numFailedTests": 0,
+        "numPendingTests": 9,
+        "failed": []
+      },
+      "packages/langchain-strale (newest langchain-core 1.x, requests 2.34.2, urllib3 2.8.1)": {
+        "numTotalTests": 91,
+        "numPassedTests": 82,
+        "numFailedTests": 0,
+        "numPendingTests": 9,
+        "failed": []
+      },
+      "packages/mcp-server (charge-safety.test.mjs)": {
+        "numTotalTests": 53,
+        "numPassedTests": 53,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "apps/api (solution-replay.test.ts, idempotency.test.ts)": {
+        "numTotalTests": 10,
+        "numPassedTests": 10,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      }
+    }
+  }
+}

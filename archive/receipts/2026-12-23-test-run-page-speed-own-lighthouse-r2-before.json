@@ -1,0 +1,890 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2efe3c7975651dc7f0914a644c2b7bc1e7ccf0b5"
+  },
+  "at": "2026-12-23T19:51:28.642Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/page-speed/out/r2-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 18,
+    "numPassedTestSuites": 9,
+    "numFailedTestSuites": 9,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 65,
+    "numPassedTests": 51,
+    "numFailedTests": 14,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798055364244,
+    "success": false
+  },
+  "topic": "page-speed-own-lighthouse-r2-before",
+  "raw": {
+    "numTotalTestSuites": 18,
+    "numPassedTestSuites": 9,
+    "numFailedTestSuites": 9,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 65,
+    "numPassedTests": 51,
+    "numFailedTests": 14,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798055364244,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a normal page"
+            ],
+            "fullName": "a normal page returns the fields it always had, and says how they were measured",
+            "status": "passed",
+            "title": "returns the fields it always had, and says how they were measured",
+            "duration": 5.161188000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a normal page"
+            ],
+            "fullName": "a normal page measures the caller's strategy as an openly named bot, over the shared browser service",
+            "status": "passed",
+            "title": "measures the caller's strategy as an openly named bot, over the shared browser service",
+            "duration": 2.045010999999704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a score that was not measured is null with a reason, never filled in"
+            ],
+            "fullName": "a score that was not measured is null with a reason, never filled in names the metric Lighthouse could not measure and keeps the ones it could",
+            "status": "passed",
+            "title": "names the metric Lighthouse could not measure and keeps the ones it could",
+            "duration": 0.7686250000001564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a score that was not measured is null with a reason, never filled in"
+            ],
+            "fullName": "a score that was not measured is null with a reason, never filled in a score of 0 stays 0",
+            "status": "passed",
+            "title": "a score of 0 stays 0",
+            "duration": 0.44784400000025926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a score that was not measured is null with a reason, never filled in"
+            ],
+            "fullName": "a score that was not measured is null with a reason, never filled in nothing measured is an unbilled failure that counts against us",
+            "status": "passed",
+            "title": "nothing measured is an unbilled failure that counts against us",
+            "duration": 1.0169470000000729,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a score that was not measured is null with a reason, never filled in"
+            ],
+            "fullName": "a score that was not measured is null with a reason, never filled in Lighthouse's own fault is an unbilled failure that counts against us",
+            "status": "passed",
+            "title": "Lighthouse's own fault is an unbilled failure that counts against us",
+            "duration": 0.46384600000010323,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page FAILED_DOCUMENT_REQUEST",
+            "status": "passed",
+            "title": "FAILED_DOCUMENT_REQUEST",
+            "duration": 2.8005999999995765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page ERRORED_DOCUMENT_REQUEST",
+            "status": "passed",
+            "title": "ERRORED_DOCUMENT_REQUEST",
+            "duration": 1.902563999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page DNS_FAILURE",
+            "status": "passed",
+            "title": "DNS_FAILURE",
+            "duration": 0.6945290000003297,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page NO_FCP",
+            "status": "passed",
+            "title": "NO_FCP",
+            "duration": 0.415903999999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page that cannot be loaded is the caller's page"
+            ],
+            "fullName": "a page that cannot be loaded is the caller's page NOT_HTML",
+            "status": "passed",
+            "title": "NOT_HTML",
+            "duration": 0.5127139999999599,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a call without a url",
+            "status": "passed",
+            "title": "a call without a url",
+            "duration": 0.398576999999932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for an unknown strategy",
+            "status": "passed",
+            "title": "an unknown strategy",
+            "duration": 0.26703600000018923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a blocklisted site",
+            "status": "passed",
+            "title": "a blocklisted site",
+            "duration": 0.2513819999999214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a private address",
+            "status": "passed",
+            "title": "a private address",
+            "duration": 0.28098599999975704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a page robots.txt disallows",
+            "status": "passed",
+            "title": "a page robots.txt disallows",
+            "duration": 0.14506699999992634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a site that blocks a plain visit",
+            "status": "passed",
+            "title": "a site that blocks a plain visit",
+            "duration": 4.316225999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a first look answered with HTTP 404 text/html",
+            "status": "failed",
+            "title": "a first look answered with HTTP 404 text/html",
+            "duration": 5.48964500000011,
+            "failureMessages": [
+              "Error: expected a failure\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:67:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:180:13\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20",
+              "AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times\n\nReceived:\n\n  1st vi.fn() call:\n\n    Array [\n      Object {\n        \"browserWSEndpoint\": \"ws://browser.test:3000/?token=test-token&timeout=48500&launch=eyJhcmdzIjpbIi0tbm8tc2FuZGJveCIsIi0tZGlzYWJsZS1kZXYtc2htLXVzYWdlIiwiLS1kaXNhYmxlLWdwdSIsIi0tZGlzYWJsZS1zZXR1aWQtc2FuZGJveCIsIi0taG9zdC1yZXNvbHZlci1ydWxlcz1NQVAgKi5pbnRlcm5hbCB%2BTk9URk9VTkQgLCBNQVAgbG9jYWxob3N0IH5OT1RGT1VORCJdfQ%3D%3D&--no-sandbox&--disable-dev-shm-usage&--disable-gpu&--disable-setuid-sandbox&--host-resolver-rules=MAP%20*.internal%20~NOTFOUND%20%2C%20MAP%20localhost%20~NOTFOUND\",\n        \"checkDocument\": [Function checkDocument],\n        \"checkRequest\": [Function checkRequest],\n        \"deadline\": 1798055415031,\n        \"strategy\": \"mobile\",\n        \"url\": \"https://example.com\",\n        \"userAgent\": \"Mozilla/5.0 (compatible; StraleBot/1.0; +https://strale.io) Mobile\",\n      },\n    ]\n\n\nNumber of calls: 1\n\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/expect/dist/index.js:1467:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:161:50\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2883:36\n    at run (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1150:20)\n    at limiterFn (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1162:59)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a first look answered with HTTP 410 text/html; charset=utf-8",
+            "status": "failed",
+            "title": "a first look answered with HTTP 410 text/html; charset=utf-8",
+            "duration": 0.9708959999998115,
+            "failureMessages": [
+              "Error: expected a failure\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:67:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:180:13\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20",
+              "AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times\n\nReceived:\n\n  1st vi.fn() call:\n\n    Array [\n      Object {\n        \"browserWSEndpoint\": \"ws://browser.test:3000/?token=test-token&timeout=48500&launch=eyJhcmdzIjpbIi0tbm8tc2FuZGJveCIsIi0tZGlzYWJsZS1kZXYtc2htLXVzYWdlIiwiLS1kaXNhYmxlLWdwdSIsIi0tZGlzYWJsZS1zZXR1aWQtc2FuZGJveCIsIi0taG9zdC1yZXNvbHZlci1ydWxlcz1NQVAgKi5pbnRlcm5hbCB%2BTk9URk9VTkQgLCBNQVAgbG9jYWxob3N0IH5OT1RGT1VORCJdfQ%3D%3D&--no-sandbox&--disable-dev-shm-usage&--disable-gpu&--disable-setuid-sandbox&--host-resolver-rules=MAP%20*.internal%20~NOTFOUND%20%2C%20MAP%20localhost%20~NOTFOUND\",\n        \"checkDocument\": [Function checkDocument],\n        \"checkRequest\": [Function checkRequest],\n        \"deadline\": 1798055415037,\n        \"strategy\": \"mobile\",\n        \"url\": \"https://example.com\",\n        \"userAgent\": \"Mozilla/5.0 (compatible; StraleBot/1.0; +https://strale.io) Mobile\",\n      },\n    ]\n\n\nNumber of calls: 1\n\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/expect/dist/index.js:1467:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:161:50\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2883:36\n    at run (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1150:20)\n    at limiterFn (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1162:59)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a first look answered with HTTP 200 application/pdf",
+            "status": "failed",
+            "title": "a first look answered with HTTP 200 application/pdf",
+            "duration": 0.8453240000003461,
+            "failureMessages": [
+              "Error: expected a failure\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:67:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:180:13\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20",
+              "AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times\n\nReceived:\n\n  1st vi.fn() call:\n\n    Array [\n      Object {\n        \"browserWSEndpoint\": \"ws://browser.test:3000/?token=test-token&timeout=48500&launch=eyJhcmdzIjpbIi0tbm8tc2FuZGJveCIsIi0tZGlzYWJsZS1kZXYtc2htLXVzYWdlIiwiLS1kaXNhYmxlLWdwdSIsIi0tZGlzYWJsZS1zZXR1aWQtc2FuZGJveCIsIi0taG9zdC1yZXNvbHZlci1ydWxlcz1NQVAgKi5pbnRlcm5hbCB%2BTk9URk9VTkQgLCBNQVAgbG9jYWxob3N0IH5OT1RGT1VORCJdfQ%3D%3D&--no-sandbox&--disable-dev-shm-usage&--disable-gpu&--disable-setuid-sandbox&--host-resolver-rules=MAP%20*.internal%20~NOTFOUND%20%2C%20MAP%20localhost%20~NOTFOUND\",\n        \"checkDocument\": [Function checkDocument],\n        \"checkRequest\": [Function checkRequest],\n        \"deadline\": 1798055415038,\n        \"strategy\": \"mobile\",\n        \"url\": \"https://example.com\",\n        \"userAgent\": \"Mozilla/5.0 (compatible; StraleBot/1.0; +https://strale.io) Mobile\",\n      },\n    ]\n\n\nNumber of calls: 1\n\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/expect/dist/index.js:1467:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:161:50\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2883:36\n    at run (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1150:20)\n    at limiterFn (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1162:59)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a first look answered with HTTP 206 application/json",
+            "status": "failed",
+            "title": "a first look answered with HTTP 206 application/json",
+            "duration": 0.6683649999999943,
+            "failureMessages": [
+              "Error: expected a failure\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:67:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:180:13\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20",
+              "AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times\n\nReceived:\n\n  1st vi.fn() call:\n\n    Array [\n      Object {\n        \"browserWSEndpoint\": \"ws://browser.test:3000/?token=test-token&timeout=48500&launch=eyJhcmdzIjpbIi0tbm8tc2FuZGJveCIsIi0tZGlzYWJsZS1kZXYtc2htLXVzYWdlIiwiLS1kaXNhYmxlLWdwdSIsIi0tZGlzYWJsZS1zZXR1aWQtc2FuZGJveCIsIi0taG9zdC1yZXNvbHZlci1ydWxlcz1NQVAgKi5pbnRlcm5hbCB%2BTk9URk9VTkQgLCBNQVAgbG9jYWxob3N0IH5OT1RGT1VORCJdfQ%3D%3D&--no-sandbox&--disable-dev-shm-usage&--disable-gpu&--disable-setuid-sandbox&--host-resolver-rules=MAP%20*.internal%20~NOTFOUND%20%2C%20MAP%20localhost%20~NOTFOUND\",\n        \"checkDocument\": [Function checkDocument],\n        \"checkRequest\": [Function checkRequest],\n        \"deadline\": 1798055415039,\n        \"strategy\": \"mobile\",\n        \"url\": \"https://example.com\",\n        \"userAgent\": \"Mozilla/5.0 (compatible; StraleBot/1.0; +https://strale.io) Mobile\",\n      },\n    ]\n\n\nNumber of calls: 1\n\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/expect/dist/index.js:1467:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:161:50\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2883:36\n    at run (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1150:20)\n    at limiterFn (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1162:59)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a missing browser service",
+            "status": "passed",
+            "title": "a missing browser service",
+            "duration": 0.4312969999996312,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no browser is opened for"
+            ],
+            "fullName": "no browser is opened for a call with too little time, naming the setting to change",
+            "status": "failed",
+            "title": "a call with too little time, naming the setting to change",
+            "duration": 2.031199000000015,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: Lighthouse meas…' to match /needs at least 40 seconds/\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:188:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a first look answered with HTTP 206 text/html is measured",
+            "status": "passed",
+            "title": "a first look answered with HTTP 206 text/html is measured",
+            "duration": 0.4428680000000895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a first look answered with HTTP 200 application/xhtml+xml is measured",
+            "status": "passed",
+            "title": "a first look answered with HTTP 200 application/xhtml+xml is measured",
+            "duration": 0.26625000000012733,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a first look answered with HTTP 200  is measured",
+            "status": "passed",
+            "title": "a first look answered with HTTP 200  is measured",
+            "duration": 0.21414800000002288,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a first look answered with HTTP 416 text/plain is measured",
+            "status": "passed",
+            "title": "a first look answered with HTTP 416 text/plain is measured",
+            "duration": 0.18671600000016042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a first look answered with HTTP 503 text/plain is measured",
+            "status": "passed",
+            "title": "a first look answered with HTTP 503 text/plain is measured",
+            "duration": 0.28644500000018525,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take fits the 50 seconds that POST /v1/do and x402 give it, with room to answer",
+            "status": "passed",
+            "title": "fits the 50 seconds that POST /v1/do and x402 give it, with room to answer",
+            "duration": 0.3864699999999175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take timeout_seconds 60, which the timeout message advises, does give a slow page longer",
+            "status": "passed",
+            "title": "timeout_seconds 60, which the timeout message advises, does give a slow page longer",
+            "duration": 0.7357339999998658,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take a shorter budget from the caller shortens the measurement",
+            "status": "passed",
+            "title": "a shorter budget from the caller shortens the measurement",
+            "duration": 0.3965240000002268,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take the least time it accepts is enough for a whole run",
+            "status": "passed",
+            "title": "the least time it accepts is enough for a whole run",
+            "duration": 0.4182959999998275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take a page still loading when the load wait ends gets no score and no charge",
+            "status": "failed",
+            "title": "a page still loading when the load wait ends gets no score and no charge",
+            "duration": 0.46374699999978475,
+            "failureMessages": [
+              "Error: expected a failure\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:67:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts:228:19\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the time it may take"
+            ],
+            "fullName": "the time it may take running out of time and an unreachable browser are unbilled and count against us",
+            "status": "passed",
+            "title": "running out of time and an unreachable browser are unbilled and count against us",
+            "duration": 0.6183679999999185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the page does while it is measured"
+            ],
+            "fullName": "what the page does while it is measured every address goes through the private-address check; a redirect also through the blocklist and robots.txt",
+            "status": "passed",
+            "title": "every address goes through the private-address check; a redirect also through the blocklist and robots.txt",
+            "duration": 2.0444139999999607,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the page does while it is measured"
+            ],
+            "fullName": "what the page does while it is measured a block status or a challenge page is the site's refusal, not a slow page",
+            "status": "passed",
+            "title": "a block status or a challenge page is the site's refusal, not a slow page",
+            "duration": 1.2035000000000764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798055366509,
+        "endTime": 1798055366549.2036,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/page-speed-test.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "BROWSERLESS_LAUNCH_ARGS"
+            ],
+            "fullName": "BROWSERLESS_LAUNCH_ARGS contains the four flags required for Railway-hosted chromium to launch",
+            "status": "passed",
+            "title": "contains the four flags required for Railway-hosted chromium to launch",
+            "duration": 7.553588000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "LAUNCH_QUERY_PARAM"
+            ],
+            "fullName": "LAUNCH_QUERY_PARAM is a base64-encoded JSON object with an `args` array equal to BROWSERLESS_LAUNCH_ARGS",
+            "status": "passed",
+            "title": "is a base64-encoded JSON object with an `args` array equal to BROWSERLESS_LAUNCH_ARGS",
+            "duration": 0.44927599999999757,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "LAUNCH_QUERY_PARAM"
+            ],
+            "fullName": "LAUNCH_QUERY_PARAM does not contain raw special characters that would need URL-encoding (the whole point of base64)",
+            "status": "passed",
+            "title": "does not contain raw special characters that would need URL-encoding (the whole point of base64)",
+            "duration": 0.2542169999999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBrowserlessRequestUrl"
+            ],
+            "fullName": "buildBrowserlessRequestUrl composes baseUrl + path + token + launch query in the canonical order",
+            "status": "passed",
+            "title": "composes baseUrl + path + token + launch query in the canonical order",
+            "duration": 0.17278100000001473,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBrowserlessRequestUrl"
+            ],
+            "fullName": "buildBrowserlessRequestUrl URL-encodes tokens with reserved characters",
+            "status": "passed",
+            "title": "URL-encodes tokens with reserved characters",
+            "duration": 0.24647600000000125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBrowserlessRequestUrl"
+            ],
+            "fullName": "buildBrowserlessRequestUrl works against the public hosted Browserless URL shape (regression for the post-flip rollback path)",
+            "status": "passed",
+            "title": "works against the public hosted Browserless URL shape (regression for the post-flip rollback path)",
+            "duration": 0.09902300000001674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stripToken"
+            ],
+            "fullName": "stripToken redacts ?token=<value> when token is the first query param",
+            "status": "passed",
+            "title": "redacts ?token=<value> when token is the first query param",
+            "duration": 0.24278300000000286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stripToken"
+            ],
+            "fullName": "stripToken redacts &token=<value> when token is not the first query param",
+            "status": "passed",
+            "title": "redacts &token=<value> when token is not the first query param",
+            "duration": 0.11116400000000226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stripToken"
+            ],
+            "fullName": "stripToken redacts URL-encoded tokens too (the encodeURIComponent path in buildBrowserlessRequestUrl)",
+            "status": "passed",
+            "title": "redacts URL-encoded tokens too (the encodeURIComponent path in buildBrowserlessRequestUrl)",
+            "duration": 2.3601079999999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stripToken"
+            ],
+            "fullName": "stripToken is a no-op on URLs with no token query param",
+            "status": "passed",
+            "title": "is a no-op on URLs with no token query param",
+            "duration": 0.1834530000000143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stripToken"
+            ],
+            "fullName": "stripToken redacts capitalised forms (Token=, TOKEN=) — exported helper must not silently miss case variants from upstream callers",
+            "status": "passed",
+            "title": "redacts capitalised forms (Token=, TOKEN=) — exported helper must not silently miss case variants from upstream callers",
+            "duration": 0.1479840000000081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stripToken"
+            ],
+            "fullName": "stripToken preserves the launch payload so the base64 still decodes to the canonical Chrome flags (Phase 2 diagnostic contract)",
+            "status": "passed",
+            "title": "preserves the launch payload so the base64 still decodes to the canonical Chrome flags (Phase 2 diagnostic contract)",
+            "duration": 0.27606199999999603,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBrowserlessSocketUrl"
+            ],
+            "fullName": "buildBrowserlessSocketUrl is one session with its own time limit, the same launch flags, and no private names",
+            "status": "passed",
+            "title": "is one session with its own time limit, the same launch flags, and no private names",
+            "duration": 0.6038059999999916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBrowserlessSocketUrl"
+            ],
+            "fullName": "buildBrowserlessSocketUrl keeps the browser from private addresses, and only from those",
+            "status": "failed",
+            "title": "keeps the browser from private addresses, and only from those",
+            "duration": 6.044567000000001,
+            "failureMessages": [
+              "AssertionError: 0.0.0.0: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/lib/browserless-launch.test.ts:162:33\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBrowserlessSocketUrl"
+            ],
+            "fullName": "buildBrowserlessSocketUrl goes over ws:// on the private network, and stripToken hides its token",
+            "status": "passed",
+            "title": "goes over ws:// on the private network, and stripToken hides its token",
+            "duration": 0.23548900000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798055366733,
+        "endTime": 1798055366752.2356,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/lib/browserless-launch.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "one measurement"
+            ],
+            "fullName": "one measurement returns the worker's report; the child gets a capped heap and nothing of our settings",
+            "status": "passed",
+            "title": "returns the worker's report; the child gets a capped heap and nothing of our settings",
+            "duration": 97.67452800000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one measurement"
+            ],
+            "fullName": "one measurement a run past its deadline is killed and fails as a timeout, not retried",
+            "status": "passed",
+            "title": "a run past its deadline is killed and fails as a timeout, not retried",
+            "duration": 99.44709000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one measurement"
+            ],
+            "fullName": "one measurement is not started without the time for a whole run, about 35 seconds",
+            "status": "failed",
+            "title": "is not started without the time for a whole run, about 35 seconds",
+            "duration": 82.22501899999997,
+            "failureMessages": [
+              "Error: expected a failure\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/engine.test.ts:34:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/engine.test.ts:73:12\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one measurement"
+            ],
+            "fullName": "one measurement a worker that dies or loses the browser fails plainly",
+            "status": "passed",
+            "title": "a worker that dies or loses the browser fails plainly",
+            "duration": 227.83545500000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one measurement"
+            ],
+            "fullName": "one measurement a browser that cannot be reached is retryable, and its token stays out of the error and the log",
+            "status": "passed",
+            "title": "a browser that cannot be reached is retryable, and its token stays out of the error and the log",
+            "duration": 155.63766599999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "addresses the page asks for"
+            ],
+            "fullName": "addresses the page asks for a refused redirect ends the measurement with that refusal",
+            "status": "passed",
+            "title": "a refused redirect ends the measurement with that refusal",
+            "duration": 92.0682069999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "addresses the page asks for"
+            ],
+            "fullName": "addresses the page asks for a refused part of the page is only left out",
+            "status": "passed",
+            "title": "a refused part of the page is only left out",
+            "duration": 177.43334099999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "addresses the page asks for"
+            ],
+            "fullName": "addresses the page asks for a site block ends the measurement",
+            "status": "passed",
+            "title": "a site block ends the measurement",
+            "duration": 47.23533700000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the queue"
+            ],
+            "fullName": "the queue three calls at once from one customer all run at once",
+            "status": "failed",
+            "title": "three calls at once from one customer all run at once",
+            "duration": 6284.5986330000005,
+            "failureMessages": [
+              "AssertionError: one of them waited: expected 6282 to be less than 5900\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/engine.test.ts:119:56\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the queue"
+            ],
+            "fullName": "the queue a large batch from one customer leaves a place for another",
+            "status": "failed",
+            "title": "a large batch from one customer leaves a place for another",
+            "duration": 12.750753000000259,
+            "failureMessages": [
+              "Error: promise rejected \"UpstreamUnavailableError: Upstream unavai… { …(5) }\" instead of resolving\n    at _Assertion.__VITEST_RESOLVES__ (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/expect/dist/index.js:1710:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/engine.test.ts:126:52\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the queue"
+            ],
+            "fullName": "the queue a call that can no longer have a whole run is refused straight away, unbilled, and never run late",
+            "status": "failed",
+            "title": "a call that can no longer have a whole run is refused straight away, unbilled, and never run late",
+            "duration": 25.154727000001003,
+            "failureMessages": [
+              "AssertionError: expected [ 'busy', 'busy' ] to deeply equal [ 'ok', 'ok' ]\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/engine.test.ts:144:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the queue"
+            ],
+            "fullName": "the queue a page gets the same load wait whether its call waited or not",
+            "status": "failed",
+            "title": "a page gets the same load wait whether its call waited or not",
+            "duration": 0.5100509999992937,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: Lighthouse measurement: all measuring slots are busy. You were not charged; try again in a minute.\n    at busy (/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/engine.ts:62:10)\n    at takeSlot (/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/engine.ts:88:42)\n    at Module.measureWithLighthouse (/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/engine.ts:210:9)\n    at measure (/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/engine.test.ts:21:3)\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/engine.test.ts:149:35\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798055366044,
+        "endTime": 1798055373347.51,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/engine.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "measures a page as ourselves and keeps it to the addresses it may reach",
+            "status": "failed",
+            "title": "measures a page as ourselves and keeps it to the addresses it may reach",
+            "duration": 67769.61844800001,
+            "failureMessages": [
+              "AssertionError: expected undefined to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/worker.test.ts:90:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "says so when the page was still loading as its wait ended",
+            "status": "failed",
+            "title": "says so when the page was still loading as its wait ended",
+            "duration": 14961.903454,
+            "failureMessages": [
+              "AssertionError: expected undefined to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/worker.test.ts:101:51\n    at file:///home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798055365383,
+        "endTime": 1798055448110.9036,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4647c67ff3b346ac/apps/api/src/capabilities/lib/lighthouse/worker.test.ts"
+      }
+    ]
+  }
+}

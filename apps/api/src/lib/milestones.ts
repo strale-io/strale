@@ -4,7 +4,9 @@
  * Resets at midnight UTC.
  */
 
-import { sendWebhook } from "./webhook.js";
+import { sql } from "drizzle-orm";
+import type { getDb } from "../db/index.js";
+import { isWebhookConfigured, sendWebhook } from "./webhook.js";
 import { fireAndForget } from "./fire-and-forget.js";
 
 const MILESTONES = [10, 50, 100, 500, 1000];
@@ -17,10 +19,28 @@ function todayUTC(): string {
 }
 
 /**
- * Call after every successful transaction.
+ * Call after every successful transaction (fire-and-forget).
+ * The day's count only feeds the webhook, so without one it is not queried.
+ */
+export function recordMilestone(db: ReturnType<typeof getDb>): void {
+  if (!isWebhookConfigured()) return;
+
+  fireAndForget(
+    async () => {
+      const res: any = await db.execute(
+        sql`SELECT COUNT(*)::text AS count FROM transactions WHERE status = 'completed' AND created_at >= DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC')`,
+      );
+      const rows = Array.isArray(res) ? res : res?.rows ?? [];
+      checkMilestone(Number(rows[0]?.count ?? 0));
+    },
+    { label: "milestone-check" },
+  );
+}
+
+/**
  * Checks if a milestone was crossed and fires a webhook if so.
  */
-export function checkMilestone(todayTransactionCount: number): void {
+function checkMilestone(todayTransactionCount: number): void {
   // Reset at midnight UTC
   const today = todayUTC();
   if (today !== currentDateStr) {

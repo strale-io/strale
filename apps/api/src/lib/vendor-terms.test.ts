@@ -284,11 +284,17 @@ describe("recorded vendor terms (DEC-20261023-A: resale terms verified and recor
     seen.add(from.path);
     return (importCache.get(from.path) ?? (from.slug ? sharedImports(from) : [])).some(f => reaches(f, target, seen));
   }
-  const callsVendor = (file: (typeof files)[number], record: (typeof VENDOR_TERMS_RECORDS)[number]) =>
-    files.some(target => directlyCallsVendor(target.code, record) && reaches(file, target));
+  // Which files call a vendor does not depend on who is asking, so a lookup finds
+  // them once and tests only reachability per executor. Never keep the list from
+  // one lookup to the next: the fixtures below add to `files`.
+  const vendorTargets = (record: (typeof VENDOR_TERMS_RECORDS)[number]) =>
+    files.filter(target => directlyCallsVendor(target.code, record));
+  const callsVendor = (file: (typeof files)[number], record: (typeof VENDOR_TERMS_RECORDS)[number], targets = vendorTargets(record)) =>
+    targets.some(target => reaches(file, target));
 
   function exactCallers(record: (typeof VENDOR_TERMS_RECORDS)[number], candidates = files) {
-    const executors = candidates.filter(f => f.slug && callsVendor(f, record)).map(f => f.slug as string);
+    const targets = vendorTargets(record);
+    const executors = candidates.filter(f => f.slug && callsVendor(f, record, targets)).map(f => f.slug as string);
     const chains = candidates.filter(f => !f.slug && f.chainSlug && directlyCallsVendor(f.code, record)).map(f => f.chainSlug as string);
     return [...new Set([...executors, ...chains])].sort();
   }

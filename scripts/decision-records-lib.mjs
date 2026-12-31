@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { readBlobs } from "./git-blobs.mjs";
 import {
   existsSync,
   lstatSync,
@@ -351,27 +352,31 @@ function resolutionEvidencePath(root, evidenceRef) {
   return path;
 }
 
-function isTrackedResolutionEvidence(root, evidenceRef) {
+/** The files under archive/sessions/ that git tracks, read in one call. */
+function trackedResolutionEvidence(root) {
   try {
-    execFileSync("git", ["ls-files", "--error-unmatch", "--", evidenceRef], {
+    const listed = execFileSync("git", ["ls-files", "-z", "--", "archive/sessions"], {
       cwd: root,
-      stdio: "ignore",
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "ignore"],
     });
-    return true;
+    return new Set(listed.split("\0"));
   } catch {
-    return false;
+    return new Set();
   }
 }
 
 export function readDecisionCollisionResolutionEvidence(root, collisionRegistry) {
   const reports = new Map();
+  const trackedEvidence = trackedResolutionEvidence(root);
   for (const collision of collisionRegistry.collisions ?? []) {
     if (collision.resolution_status !== "resolved") continue;
     const path = resolutionEvidencePath(root, collision.resolution_evidence);
     if (
       !path ||
       !existsSync(path) ||
-      !isTrackedResolutionEvidence(root, collision.resolution_evidence)
+      !trackedEvidence.has(collision.resolution_evidence)
     ) {
       throw new Error(
         `resolved collision evidence is missing or invalid: ${collision.id}`,
@@ -395,6 +400,7 @@ export function validateDecisionCollisionResolutionEvidence(
 ) {
   const findings = [];
   const recordsByKey = new Map(records.map((record) => [recordKey(record), record]));
+  const trackedEvidence = trackedResolutionEvidence(root);
   for (const collision of collisionRegistry.collisions ?? []) {
     if (collision.resolution_status !== "resolved") continue;
     const file = "docs/decisions/id-collisions.yaml";
@@ -411,7 +417,7 @@ export function validateDecisionCollisionResolutionEvidence(
     }
     if (
       !existsSync(path) ||
-      !isTrackedResolutionEvidence(root, collision.resolution_evidence)
+      !trackedEvidence.has(collision.resolution_evidence)
     ) {
       findings.push(
         finding(
@@ -1073,6 +1079,26 @@ export function validateDecisionCollisionImmutability(
   const currentById = new Map(
     (currentRegistry.collisions ?? []).map((collision) => [collision.id, collision]),
   );
+  // Session files that differ from the merge base, read in one call when the
+  // first resolved collision needs it; null when git cannot answer.
+  let changedSessions;
+  const changedEvidence = () => {
+    if (changedSessions === undefined) {
+      try {
+        changedSessions = new Set(
+          execFileSync("git", ["diff", "--name-only", "--no-renames", "-z", mergeBase, "--", "archive/sessions"], {
+            cwd: root,
+            encoding: "utf8",
+            maxBuffer: 64 * 1024 * 1024,
+            stdio: ["ignore", "pipe", "ignore"],
+          }).split("\0"),
+        );
+      } catch {
+        changedSessions = null;
+      }
+    }
+    return changedSessions;
+  };
   for (const previousCollision of previousRegistry.collisions ?? []) {
     const currentCollision = currentById.get(previousCollision.id);
     if (!currentCollision) {
@@ -1213,24 +1239,13 @@ export function validateDecisionCollisionImmutability(
       previousCollision.resolution_status === "resolved" &&
       previousCollision.resolution_evidence === currentCollision.resolution_evidence
     ) {
-      try {
-        execFileSync(
-          "git",
-          [
-            "diff",
-            "--quiet",
-            mergeBase,
-            "--",
-            previousCollision.resolution_evidence,
-          ],
-          { cwd: root, stdio: "ignore" },
-        );
-      } catch (error) {
+      const changed = changedEvidence();
+      if (changed === null || changed.has(previousCollision.resolution_evidence)) {
         findings.push(
           finding(
-            error.status === 1
-              ? "DECISION_COLLISION_RESOLUTION_EVIDENCE_CONTENT_CHANGED"
-              : "DECISION_COLLISION_RESOLUTION_EVIDENCE_BASE_UNAVAILABLE",
+            changed === null
+              ? "DECISION_COLLISION_RESOLUTION_EVIDENCE_BASE_UNAVAILABLE"
+              : "DECISION_COLLISION_RESOLUTION_EVIDENCE_CONTENT_CHANGED",
             previousCollision.resolution_evidence,
             previousCollision.id,
           ),
@@ -1250,10 +1265,12 @@ export function validateActiveDecisionImmutability(root, records, baseRef = "ori
     return [finding("DECISION_MERGE_BASE_UNAVAILABLE", ".", error.message)];
   }
   let baseFiles = [];
+  let baseContents;
   try {
     baseFiles = git(root, "ls-tree", "-r", "--name-only", mergeBase, "--", "docs/decisions/records")
       .split("\n")
       .filter((file) => /^docs\/decisions\/records\/DEC-.*\.md$/.test(file));
+    baseContents = readBlobs(root, baseFiles.map((file) => `${mergeBase}:${file}`));
   } catch (error) {
     return [finding("DECISION_BASE_RECORDS_UNAVAILABLE", ".", error.message)];
   }
@@ -1261,7 +1278,7 @@ export function validateActiveDecisionImmutability(root, records, baseRef = "ori
   for (const file of baseFiles) {
     let previous;
     try {
-      previous = parseDecisionRecord(file, git(root, "show", `${mergeBase}:${file}`));
+      previous = parseDecisionRecord(file, baseContents.get(`${mergeBase}:${file}`).trim());
     } catch (error) {
       findings.push(finding("DECISION_BASE_RECORD_INVALID", file, error.message));
       continue;

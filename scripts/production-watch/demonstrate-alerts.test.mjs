@@ -13,10 +13,10 @@ test('a stale job is quiet on the first run and opens one issue on the second', 
   assert.equal(d.fired, true);
   assert.deepEqual(d.runs.map((r) => r.red), [false, true]);
 });
-test('a published MCP trust mismatch opens one package-contract issue', async () => {
+test('a published MCP trust failure opens one package-contract issue', async () => {
   const d = await mcpContractMismatch();
   assert.equal(d.fired, true);
-  assert.match(d.alerts[0].body, /cap trust=0/);
+  assert.match(d.alerts[0].body, /trust profile failed for capability a-tool/);
   assert.equal(d.control.alerts, 0);
 });
 test('live reads report what they could not read instead of throwing', async () => {

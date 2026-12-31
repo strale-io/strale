@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {existsSync,readFileSync} from 'node:fs';
+import ts from 'typescript';
 import {executeBatch,executeCapability,registerStraleTools,straleGet} from '../dist/tools.js';
 import {registerEntryPointTools,ENTRY_POINTS} from '../dist/entry-points.js';
 
@@ -315,6 +316,17 @@ test('an error page that repeats the request headers is quoted without the key',
   }
 });
 
+test('an API error that repeats the request headers is shown without the key',async t=>{
+  const {opts}=await api(t,(req,res)=>{
+    const sent=`Bad header ${req.headers.authorization}`;
+    json(res,401,{error_code:'unauthorized',message:sent,details:{fix:sent,seen:[sent]}});
+  });
+  for(const res of [await execute(opts),await batch(opts)]){
+    assert.match(res.content[0].text,/Bad header Bearer \[API key\]/);
+    assert.ok(!JSON.stringify(res).includes(KEY),res.content[0].text);
+  }
+});
+
 test('strale_web3_assurance reports a cut-off answer as an error',async t=>{
   const {opts}=await api(t,broken['a 200 cut off inside its JSON']);
   const res=await broadTools({...opts,web3Assurance:true}).strale_web3_assurance.call({target:'aave'});
@@ -335,9 +347,28 @@ test('every tool that runs a capability takes an idempotency_key, and it never r
 
 test('every package keeps the same charge-safety file',()=>{
   const own=readFileSync(new URL('../src/charge-safety.ts',import.meta.url),'utf8');
-  for(const name of ['sdk-typescript']){
+  for(const name of ['sdk-typescript','cli','ai-sdk-strale']){
     const copy=new URL(`../../${name}/src/charge-safety.ts`,import.meta.url);
     assert.ok(existsSync(copy),name);
     assert.equal(readFileSync(copy,'utf8'),own,name);
   }
+});
+
+test('the n8n and Zapier copies are made from the same charge-safety file',()=>{
+  const own=readFileSync(new URL('../src/charge-safety.ts',import.meta.url),'utf8');
+  // n8n's rules for community nodes do not allow the name globalThis, and Node 18 has no global crypto.
+  const n8n=readFileSync(new URL('../../n8n-nodes-strale/nodes/Strale/chargeSafety.ts',import.meta.url),'utf8');
+  assert.equal(n8n,own.replace('globalThis.crypto?.',"(typeof crypto === 'undefined' ? undefined : crypto)?."));
+  // The Zapier app is plain CommonJS without a build step.
+  const zapier=readFileSync(new URL('../../zapier-strale/lib/charge-safety.js',import.meta.url),'utf8');
+  const {outputText}=ts.transpileModule(own,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
+  assert.equal(zapier,outputText);
+});
+
+test('a bundle that was stopped says so when it is collected by key',async t=>{
+  const {bundle_stopped}=JSON.parse(readFileSync(new URL('../../../apps/api/src/lib/do/__fixtures__/replayed-call.json',import.meta.url),'utf8'));
+  const {opts}=await api(t,(_q,res)=>json(res,200,bundle_stopped));
+  const answer=(await broadTools(opts,[bundle]).strale_execute.call({slug:'kyb-bundle',inputs:{n:1},idempotency_key:'k-1'})).content[0].text;
+  assert.match(answer,/"gated":\s*\{[^}]*"charged":\s*false/);
+  assert.match(answer,/"price_cents":\s*0/);
 });

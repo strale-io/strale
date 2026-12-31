@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 import {
   fetchRenderedHtml,
   htmlToText,
@@ -8,15 +9,14 @@ import {
 
 // Australia — ABN Lookup (abr.business.gov.au)
 // ABN: 11 digits; ACN: 9 digits
-const ABN_RE = /^\d{11}$/;
-const ACN_RE = /^\d{9}$/;
 
 function findAbn(input: string): string | null {
-  const cleaned = input.replace(/[\s.-]/g, "");
-  if (ABN_RE.test(cleaned)) return cleaned;
-  if (ACN_RE.test(cleaned)) return cleaned; // Will search by ACN
-  const match = input.match(/\d{11}/);
-  return match ? match[0] : null;
+  return registerNumberFrom(
+    input,
+    { lengths: [9, 11], names: ["ABN", "ACN"], labels: ["AU"], same: (d) => d.slice(-9), groups: ["2-3-3-3", "3-3-3"], valid: REGISTER_CHECKS.australian },
+    "abn",
+    "an Australian ABN (11 digits) or ACN (9 digits)",
+  );
 }
 
 async function lookupCompany(query: string, isNumber: boolean): Promise<Record<string, unknown>> {

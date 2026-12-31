@@ -1,0 +1,125 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "527f805d83e8923406e5a2d2121c85556db1b704"
+  },
+  "at": "2026-12-26T08:36:43.119Z",
+  "inputs": {
+    "source": "stdin"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 5,
+    "numPassedTests": 5,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798274196969,
+    "success": true
+  },
+  "topic": "receipt-retry-ran-steps-after",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 5,
+    "numPassedTests": 5,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798274196969,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the receipt retry records the steps that ran"
+            ],
+            "fullName": "the receipt retry records the steps that ran a wallet bundle, as the first try does",
+            "status": "passed",
+            "title": "a wallet bundle, as the first try does",
+            "duration": 3078.787976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the receipt retry records the steps that ran"
+            ],
+            "fullName": "the receipt retry records the steps that ran an x402 bundle, as the first try does",
+            "status": "passed",
+            "title": "an x402 bundle, as the first try does",
+            "duration": 338.02568299999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the receipt retry records the steps that ran"
+            ],
+            "fullName": "the receipt retry records the steps that ran a failed wallet bundle with an answer, as the first try does",
+            "status": "passed",
+            "title": "a failed wallet bundle with an answer, as the first try does",
+            "duration": 347.98313099999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the receipt retry records the steps that ran"
+            ],
+            "fullName": "the receipt retry records the steps that ran a v1_do bundle with no stored answer is unresolved, not skipped",
+            "status": "passed",
+            "title": "a v1_do bundle with no stored answer is unresolved, not skipped",
+            "duration": 292.0839820000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the receipt retry records the steps that ran"
+            ],
+            "fullName": "the receipt retry records the steps that ran a x402 bundle with no stored answer is unresolved, not skipped",
+            "status": "passed",
+            "title": "a x402 bundle with no stored answer is unresolved, not skipped",
+            "duration": 341.0454089999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798274198248,
+        "endTime": 1798274202647.0454,
+        "status": "passed",
+        "message": "",
+        "name": "apps/api/src/lib/receipt/sweeper-bundle-steps.pglite.test.ts"
+      }
+    ]
+  }
+}

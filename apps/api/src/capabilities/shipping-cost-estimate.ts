@@ -1,4 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { resolveCountryAlpha2 } from "./lib/iso-3166.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
 
 // Shipping cost estimate — algorithmic based on published rate guides
 // Zone-based pricing for PostNord (Nordics), DHL, UPS
@@ -10,6 +12,8 @@ interface ShippingEstimate {
   currency: string;
   delivery_days: string;
 }
+
+const SERVICES = ["economy", "standard", "express"];
 
 type Zone = "domestic" | "nordic" | "eu" | "worldwide";
 
@@ -129,7 +133,11 @@ function normalizeCountryCode(input: string): string {
     JAPAN: "JP", CHINA: "CN", INDIA: "IN", BRAZIL: "BR",
   };
   const upper = input.trim().toUpperCase();
-  return map[upper] ?? upper.slice(0, 2);
+  if (map[upper]) return map[upper];
+  if (/^[A-Z]{2}$/.test(upper)) return upper;
+  // A name is looked up whole before its first two letters are tried: "Singapore" is not SI.
+  // An unlisted name still falls back to them; refusing it needs the stored health inputs ("test_value") changed first.
+  return resolveCountryAlpha2(upper.replace(/^THE\s+/, "")) ?? upper.slice(0, 2);
 }
 
 registerCapability("shipping-cost-estimate", async (input: CapabilityInput) => {
@@ -138,11 +146,19 @@ registerCapability("shipping-cost-estimate", async (input: CapabilityInput) => {
   const destRaw =
     ((input.destination_country as string) ?? (input.to as string) ?? "").trim();
   const weightRaw = (input.weight_kg as number) ?? (input.weight as number) ?? 1;
-  const serviceFilter = ((input.service as string) ?? "").trim().toLowerCase();
+  const serviceFilter = String(input.service ?? "").trim().toLowerCase();
 
   if (!originRaw || !destRaw) {
     throw new Error(
       "'origin_country'/'from' and 'destination_country'/'to' are required. Provide country codes or names.",
+    );
+  }
+
+  if (serviceFilter && !SERVICES.includes(serviceFilter)) {
+    throw inputRefusal(
+      "'service' must be economy, standard or express.",
+      "service",
+      "Send economy, standard or express, or leave 'service' out to get all three.",
     );
   }
 
@@ -153,9 +169,7 @@ registerCapability("shipping-cost-estimate", async (input: CapabilityInput) => {
   const zone = getZone(origin, destination);
   const carriers = getApplicableCarriers(origin, destination);
 
-  const services = serviceFilter
-    ? [serviceFilter]
-    : ["economy", "standard", "express"];
+  const services = serviceFilter ? [serviceFilter] : SERVICES;
 
   const estimates: ShippingEstimate[] = [];
 

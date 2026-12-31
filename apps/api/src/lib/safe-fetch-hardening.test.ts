@@ -137,3 +137,14 @@ it("H6 the robots deadline includes stalled DNS and never fetches after late res
     expect(fetch).not.toHaveBeenCalled();
   } finally { timeout.mockRestore(); }
 });
+
+it("a header the customer sends replaces ours, whatever its spelling, instead of being added to it", async () => {
+  const fetch = vi.fn(async () => page()); vi.stubGlobal("fetch", fetch);
+  await safeFetch("https://site.test/", {
+    acquisitionMethod: "direct_api",
+    headers: { "User-Agent": "ours", "Content-Type": "application/json" },
+    callerHeaders: { "user-agent": "theirs", "CONTENT-TYPE": "text/plain" },
+  });
+  const [, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+  expect(Object.fromEntries(new Headers(init.headers))).toEqual({ "user-agent": "theirs", "content-type": "text/plain" });
+});

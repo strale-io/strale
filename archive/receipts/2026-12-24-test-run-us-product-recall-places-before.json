@@ -1,0 +1,2425 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "8d0a2e432c37c5bc9953d3f85ee079e2557b6a99"
+  },
+  "at": "2026-12-24T08:53:36.073Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/claude-us-product-recall-name-fix/v5/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 192,
+    "numPassedTests": 164,
+    "numFailedTests": 28,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798102312594,
+    "success": false
+  },
+  "topic": "us-product-recall-places-before",
+  "raw": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 192,
+    "numPassedTests": 164,
+    "numFailedTests": 28,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798102312594,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register finds, for every company as listed, the recall that lists it",
+            "status": "passed",
+            "title": "finds, for every company as listed, the recall that lists it",
+            "duration": 9467.829196,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register finds every owner that an entry names",
+            "status": "passed",
+            "title": "finds every owner that an entry names",
+            "duration": 445.13803499999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register finds every name in brackets",
+            "status": "failed",
+            "title": "finds every name in brackets",
+            "duration": 362.50112100000115,
+            "failureMessages": [
+              "AssertionError: expected [ '1985 - May 2009', 'America', …(36) ] to deeply equal [ '1985 - May 2009', 'America', …(37) ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:109:52\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] PROCTER AND GAMBLE COMPANY: 5 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] PROCTER AND GAMBLE COMPANY: 5 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 200.0777420000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] JOHNSON AND JOHNSON: 3 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] JOHNSON AND JOHNSON: 3 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 92.88862399999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] MELISSA AND DOUG, LLC: 1 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] MELISSA AND DOUG, LLC: 1 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 179.73707400000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] H and M: 12 as the company, 0 similar, 1 title, 1 sales",
+            "status": "passed",
+            "title": "[success] H and M: 12 as the company, 0 similar, 1 title, 1 sales",
+            "duration": 77.57945499999914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] H&M: 12 as the company, 0 similar, 1 title, 1 sales",
+            "status": "passed",
+            "title": "[success] H&M: 12 as the company, 0 similar, 1 title, 1 sales",
+            "duration": 56.825464000001375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] J and H International: 1 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] J and H International: 1 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 125.04707100000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Sams Club: 12 as the company, 1 similar, 1 title, 65 sales",
+            "status": "passed",
+            "title": "[success] Sams Club: 12 as the company, 1 similar, 1 title, 65 sales",
+            "duration": 101.47009500000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] BJs: 1 as the company, 10 similar, 1 title, 27 sales",
+            "status": "passed",
+            "title": "[success] BJs: 1 as the company, 10 similar, 1 title, 27 sales",
+            "duration": 33.98245699999825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Twos Company: 1 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Twos Company: 1 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 51.76234299999851,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] JCPENNEY: 56 as the company, 1 similar, 1 title, 43 sales",
+            "status": "passed",
+            "title": "[success] JCPENNEY: 56 as the company, 1 similar, 1 title, 43 sales",
+            "duration": 48.95607100000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] J.C. Penney Company, Inc.: 56 as the company, 1 similar, 1 title, 43 sales",
+            "status": "passed",
+            "title": "[success] J.C. Penney Company, Inc.: 56 as the company, 1 similar, 1 title, 43 sales",
+            "duration": 49.491957999998704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] TJMAXX: 10 as the company, 0 similar, 4 title, 53 sales",
+            "status": "passed",
+            "title": "[success] TJMAXX: 10 as the company, 0 similar, 4 title, 53 sales",
+            "duration": 74.14667400000326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] T.J. Maxx: 10 as the company, 0 similar, 4 title, 53 sales",
+            "status": "passed",
+            "title": "[success] T.J. Maxx: 10 as the company, 0 similar, 4 title, 53 sales",
+            "duration": 60.43463999999949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] EZGO: 6 as the company, 1 similar, 2 title, 4 sales",
+            "status": "passed",
+            "title": "[success] EZGO: 6 as the company, 1 similar, 2 title, 4 sales",
+            "duration": 74.16687300000194,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] E-Z-GO: 6 as the company, 1 similar, 2 title, 4 sales",
+            "status": "passed",
+            "title": "[success] E-Z-GO: 6 as the company, 1 similar, 2 title, 4 sales",
+            "duration": 69.12697000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] FISHERPRICE: 57 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] FISHERPRICE: 57 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 52.48317799999859,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Fisher-Price, Inc.: 57 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Fisher-Price, Inc.: 57 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 29.460094000001845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] A&S: 1 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] A&S: 1 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 59.770855999999185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] AB Electrolux: 7 as the company, 15 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] AB Electrolux: 7 as the company, 15 similar, 0 title, 0 sales",
+            "duration": 106.36224399999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Koninklijke Philips N.V.: 5 as the company, 13 similar, 1 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Koninklijke Philips N.V.: 5 as the company, 13 similar, 1 title, 0 sales",
+            "duration": 74.43910999999935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] ANDREAS STIHL AG & Co. KG: 1 as the company, 22 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] ANDREAS STIHL AG & Co. KG: 1 as the company, 22 similar, 0 title, 0 sales",
+            "duration": 156.16878499999802,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Kawasaki Motors Corp., U.S.A.: 47 as the company, 13 similar, 1 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Kawasaki Motors Corp., U.S.A.: 47 as the company, 13 similar, 1 title, 0 sales",
+            "duration": 112.07377200000337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Robert Bosch: 0 as the company, 13 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Robert Bosch: 0 as the company, 13 similar, 0 title, 0 sales",
+            "duration": 81.93003599999793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Robert Bosch GmbH Power Tools: 0 as the company, 13 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Robert Bosch GmbH Power Tools: 0 as the company, 13 similar, 0 title, 0 sales",
+            "duration": 151.63394699999844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Robert Bosch Holdings: 0 as the company, 13 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Robert Bosch Holdings: 0 as the company, 13 similar, 0 title, 0 sales",
+            "duration": 196.1077989999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Andreas Bosch Holdings: 0 as the company, 2 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Andreas Bosch Holdings: 0 as the company, 2 similar, 0 title, 0 sales",
+            "duration": 188.462399,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Whirlpool Corporation Kitchen Care: 18 as the company, 0 similar, 5 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Whirlpool Corporation Kitchen Care: 18 as the company, 0 similar, 5 title, 0 sales",
+            "duration": 68.16576099999656,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] General Electric USA: 0 as the company, 23 similar, 3 title, 0 sales",
+            "status": "passed",
+            "title": "[success] General Electric USA: 0 as the company, 23 similar, 3 title, 0 sales",
+            "duration": 79.29588299999887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] American Standard Holdings: 0 as the company, 7 similar, 3 title, 3 sales",
+            "status": "passed",
+            "title": "[success] American Standard Holdings: 0 as the company, 7 similar, 3 title, 3 sales",
+            "duration": 115.86203699999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] IKEA North America Services, LLC: 20 as the company, 39 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] IKEA North America Services, LLC: 20 as the company, 39 similar, 0 title, 0 sales",
+            "duration": 173.58053500000096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] LG Electronics USA, Inc.: 4 as the company, 37 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] LG Electronics USA, Inc.: 4 as the company, 37 similar, 0 title, 0 sales",
+            "duration": 205.01720800000112,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Husqvarna Group: 0 as the company, 25 similar, 5 title, 7 sales",
+            "status": "passed",
+            "title": "[success] Husqvarna Group: 0 as the company, 25 similar, 5 title, 7 sales",
+            "duration": 133.22654299999704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Polaris Industries Inc.: 120 as the company, 15 similar, 2 title, 1 sales",
+            "status": "passed",
+            "title": "[success] Polaris Industries Inc.: 120 as the company, 15 similar, 2 title, 1 sales",
+            "duration": 104.26960399999734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Yitahome: 1 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Yitahome: 1 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 36.929878000002645,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Yita LLC dba Yitahome: 1 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Yita LLC dba Yitahome: 1 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 98.67770599999858,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Peloton Interactive, Inc., a Delaware corporation: 5 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Peloton Interactive, Inc., a Delaware corporation: 5 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 91.205410999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Peloton Interactive, Inc., 441 Ninth Avenue, New York, NY 10001: 5 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Peloton Interactive, Inc., 441 Ninth Avenue, New York, NY 10001: 5 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 82.52317400000175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Recreational Equipment Inc. (REI): 13 as the company, 0 similar, 0 title, 70 sales",
+            "status": "passed",
+            "title": "[success] Recreational Equipment Inc. (REI): 13 as the company, 0 similar, 0 title, 70 sales",
+            "duration": 195.19896599999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Black and Decker (U.S.) Inc.: 35 as the company, 2 similar, 11 title, 3 sales",
+            "status": "passed",
+            "title": "[success] Black and Decker (U.S.) Inc.: 35 as the company, 2 similar, 11 title, 3 sales",
+            "duration": 96.84099799999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Sloan Valve Company: 0 as the company, 4 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Sloan Valve Company: 0 as the company, 4 similar, 0 title, 0 sales",
+            "duration": 62.34759000000122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] VF Outdoor, LLC: 0 as the company, 1 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] VF Outdoor, LLC: 0 as the company, 1 similar, 0 title, 0 sales",
+            "duration": 56.765761999999086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Xylem Inc.: 0 as the company, 1 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Xylem Inc.: 0 as the company, 1 similar, 0 title, 0 sales",
+            "duration": 63.31822099999772,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Xylem Water Solutions: 0 as the company, 1 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Xylem Water Solutions: 0 as the company, 1 similar, 0 title, 0 sales",
+            "duration": 483.72351999999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Sloan Valve Holdings: 0 as the company, 4 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Sloan Valve Holdings: 0 as the company, 4 similar, 0 title, 0 sales",
+            "duration": 278.923487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Select Comfort Corporation: 2 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Select Comfort Corporation: 2 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 102.34855299999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Hillenbrand Industries: 0 as the company, 1 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Hillenbrand Industries: 0 as the company, 1 similar, 0 title, 0 sales",
+            "duration": 254.23771000000124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Hospital Corporation of America: 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Hospital Corporation of America: 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 205.69180700000288,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Toy Corporation of America: 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Toy Corporation of America: 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 250.70667599999797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Whirlpool Corporation of America: 0 as the company, 18 similar, 5 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Whirlpool Corporation of America: 0 as the company, 18 similar, 5 title, 0 sales",
+            "duration": 168.21052300000156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Honda Motor Company of America: 0 as the company, 51 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Honda Motor Company of America: 0 as the company, 51 similar, 0 title, 0 sales",
+            "duration": 153.04092300000048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Kroger Co., The: 6 as the company, 0 similar, 0 title, 22 sales",
+            "status": "passed",
+            "title": "[success] Kroger Co., The: 6 as the company, 0 similar, 0 title, 22 sales",
+            "duration": 44.86143399999855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] KROGER CO/THE: 6 as the company, 0 similar, 0 title, 22 sales",
+            "status": "failed",
+            "title": "[success] KROGER CO/THE: 6 as the company, 0 similar, 0 title, 22 sales",
+            "duration": 78.90585400000055,
+            "failureMessages": [
+              "AssertionError: expected [ +0, +0, +0, +0 ] to deeply equal [ 6, +0, +0, 22 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Kroger Co The: 6 as the company, 0 similar, 0 title, 22 sales",
+            "status": "failed",
+            "title": "[success] Kroger Co The: 6 as the company, 0 similar, 0 title, 22 sales",
+            "duration": 130.90046699999948,
+            "failureMessages": [
+              "AssertionError: expected [ +0, 6, +0, 22 ] to deeply equal [ 6, +0, +0, 22 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Home Depot Inc/The: 51 as the company, 9 similar, 9 title, 310 sales",
+            "status": "failed",
+            "title": "[success] Home Depot Inc/The: 51 as the company, 9 similar, 9 title, 310 sales",
+            "duration": 77.95349100000021,
+            "failureMessages": [
+              "AssertionError: expected [ +0, +0, +0, +0 ] to deeply equal [ 51, 9, 9, 310 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Procter & Gamble Co/The: 5 as the company, 0 similar, 0 title, 0 sales",
+            "status": "failed",
+            "title": "[success] Procter & Gamble Co/The: 5 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 90.780447000001,
+            "failureMessages": [
+              "AssertionError: expected [ +0, +0, +0, +0 ] to deeply equal [ 5, +0, +0, +0 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] TORO CO/THE: 28 as the company, 0 similar, 0 title, 2 sales",
+            "status": "failed",
+            "title": "[success] TORO CO/THE: 28 as the company, 0 similar, 0 title, 2 sales",
+            "duration": 135.23473300000114,
+            "failureMessages": [
+              "AssertionError: expected [ +0, +0, +0, +0 ] to deeply equal [ 28, +0, +0, 2 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] GAP INC/THE: 4 as the company, 1 similar, 0 title, 2 sales",
+            "status": "failed",
+            "title": "[success] GAP INC/THE: 4 as the company, 1 similar, 0 title, 2 sales",
+            "duration": 111.97147699999914,
+            "failureMessages": [
+              "AssertionError: expected [ +0, +0, +0, +0 ] to deeply equal [ 4, 1, +0, 2 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] CLOROX CO/THE: 2 as the company, 1 similar, 0 title, 0 sales",
+            "status": "failed",
+            "title": "[success] CLOROX CO/THE: 2 as the company, 1 similar, 0 title, 0 sales",
+            "duration": 112.80730500000209,
+            "failureMessages": [
+              "AssertionError: expected [ +0, +0, +0, +0 ] to deeply equal [ 2, 1, +0, +0 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Chick-fil-A: 1 as the company, 0 similar, 0 title, 0 sales",
+            "status": "failed",
+            "title": "[success] Chick-fil-A: 1 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 77.9015670000008,
+            "failureMessages": [
+              "AssertionError: expected [ +0, +0, 1, +0 ] to deeply equal [ 1, +0, +0, +0 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] CHICK-FIL-A INC: 1 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] CHICK-FIL-A INC: 1 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 69.23339199999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Black & Decker - Division of Stanley: 35 as the company, 2 similar, 11 title, 3 sales",
+            "status": "passed",
+            "title": "[success] Black & Decker - Division of Stanley: 35 as the company, 2 similar, 11 title, 3 sales",
+            "duration": 61.48661500000162,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Qwzx LLC d/b/a Qwzy, Franklin, TN: 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "failed",
+            "title": "[success] Qwzx LLC d/b/a Qwzy, Franklin, TN: 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 195.77132300000085,
+            "failureMessages": [
+              "AssertionError: expected [ 1, 11, 1, 8 ] to deeply equal [ +0, +0, +0, +0 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Qwzx LLC dba Qwzy, Towson, Md.: 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "failed",
+            "title": "[success] Qwzx LLC dba Qwzy, Towson, Md.: 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 224.32915199999843,
+            "failureMessages": [
+              "AssertionError: expected [ 1, 1, +0, 8 ] to deeply equal [ +0, +0, +0, +0 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Qwzx LLC dba Qwzy, Lakewood, NJ: 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "failed",
+            "title": "[success] Qwzx LLC dba Qwzy, Lakewood, NJ: 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 198.35520200000246,
+            "failureMessages": [
+              "AssertionError: expected [ 5, 3, +0, 8 ] to deeply equal [ +0, +0, +0, +0 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Qwzx LLC dba Qwzy, Lakewood, N.J. 08701, USA: 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "failed",
+            "title": "[success] Qwzx LLC dba Qwzy, Lakewood, N.J. 08701, USA: 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 237.90000399999917,
+            "failureMessages": [
+              "AssertionError: expected [ 4, 444, 27, 60 ] to deeply equal [ +0, +0, +0, +0 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Qwzx LLC dba Qwzy, Franklin, Ontario, Canada: 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "failed",
+            "title": "[success] Qwzx LLC dba Qwzy, Franklin, Ontario, Canada: 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 184.1532679999982,
+            "failureMessages": [
+              "AssertionError: expected [ 1, 38, 2, 93 ] to deeply equal [ +0, +0, +0, +0 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Qwzx LLC, formerly of Franklin, TN: 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "failed",
+            "title": "[success] Qwzx LLC, formerly of Franklin, TN: 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 118.01058800000101,
+            "failureMessages": [
+              "AssertionError: expected [ +0, 1, +0, 2 ] to deeply equal [ +0, +0, +0, +0 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Qwzx Inc. (MD): 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "failed",
+            "title": "[success] Qwzx Inc. (MD): 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 41.81703500000003,
+            "failureMessages": [
+              "AssertionError: expected [ 1, 1, +0, 8 ] to deeply equal [ +0, +0, +0, +0 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Qwzx Inc. (SC): 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "failed",
+            "title": "[success] Qwzx Inc. (SC): 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 37.23009599999932,
+            "failureMessages": [
+              "AssertionError: expected [ 1, 8, +0, 4 ] to deeply equal [ +0, +0, +0, +0 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Qwzx (PA) LLC: 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "failed",
+            "title": "[success] Qwzx (PA) LLC: 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 32.87201600000117,
+            "failureMessages": [
+              "AssertionError: expected [ 1, 5, 3, 11 ] to deeply equal [ +0, +0, +0, +0 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Qwzx Holdings (DE), Inc.: 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "failed",
+            "title": "[success] Qwzx Holdings (DE), Inc.: 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 49.6389820000004,
+            "failureMessages": [
+              "AssertionError: expected [ +0, 21, 5, 3 ] to deeply equal [ +0, +0, +0, +0 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Franklin: 1 as the company, 11 similar, 1 title, 6 sales",
+            "status": "passed",
+            "title": "[success] Franklin: 1 as the company, 11 similar, 1 title, 6 sales",
+            "duration": 19.531592999999702,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Franklin Corporation: 1 as the company, 11 similar, 1 title, 6 sales",
+            "status": "passed",
+            "title": "[success] Franklin Corporation: 1 as the company, 11 similar, 1 title, 6 sales",
+            "duration": 21.50075900000229,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Qwzx LLC dba Franklin: 1 as the company, 11 similar, 1 title, 6 sales",
+            "status": "passed",
+            "title": "[success] Qwzx LLC dba Franklin: 1 as the company, 11 similar, 1 title, 6 sales",
+            "duration": 33.250349000001734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Madison: 1 as the company, 2 similar, 0 title, 3 sales",
+            "status": "passed",
+            "title": "[success] Madison: 1 as the company, 2 similar, 0 title, 3 sales",
+            "duration": 20.903556000001117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Phoenix: 1 as the company, 2 similar, 3 title, 1 sales",
+            "status": "passed",
+            "title": "[success] Phoenix: 1 as the company, 2 similar, 3 title, 1 sales",
+            "duration": 16.436761000000843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Utah: 0 as the company, 2 similar, 0 title, 25 sales",
+            "status": "failed",
+            "title": "[success] Utah: 0 as the company, 2 similar, 0 title, 25 sales",
+            "duration": 19.545453999999154,
+            "failureMessages": [
+              "AssertionError: expected [ 1, 2, +0, 25 ] to deeply equal [ +0, 2, +0, 25 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Texas Instruments: 2 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Texas Instruments: 2 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 21.065499000000273,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Black & Decker, Division of Stanley: 35 as the company, 2 similar, 11 title, 3 sales",
+            "status": "passed",
+            "title": "[success] Black & Decker, Division of Stanley: 35 as the company, 2 similar, 11 title, 3 sales",
+            "duration": 16.624909999998636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Flushmate, a unit of Sloan Valve Company: 4 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Flushmate, a unit of Sloan Valve Company: 4 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 27.447124999998778,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Toy Division of Hasbro, Inc.: 0 as the company, 18 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Toy Division of Hasbro, Inc.: 0 as the company, 18 similar, 0 title, 0 sales",
+            "duration": 80.8858020000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] GE: 15 as the company, 24 similar, 6 title, 0 sales",
+            "status": "passed",
+            "title": "[success] GE: 15 as the company, 24 similar, 6 title, 0 sales",
+            "duration": 26.00058100000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] GE (General Electric): 15 as the company, 34 similar, 6 title, 0 sales",
+            "status": "passed",
+            "title": "[success] GE (General Electric): 15 as the company, 34 similar, 6 title, 0 sales",
+            "duration": 44.97616299999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] ge (general electric): 15 as the company, 34 similar, 6 title, 0 sales",
+            "status": "failed",
+            "title": "[success] ge (general electric): 15 as the company, 34 similar, 6 title, 0 sales",
+            "duration": 19.926822000001266,
+            "failureMessages": [
+              "AssertionError: expected [ 15, 24, 6, +0 ] to deeply equal [ 15, 34, 6, +0 ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:250:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Qwzx (carrier): 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Qwzx (carrier): 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 18.053023000000394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Bosch (China): 2 as the company, 19 similar, 1 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Bosch (China): 2 as the company, 19 similar, 1 title, 0 sales",
+            "duration": 23.496173999999883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Qwzx Alpha dba Qwzx Beta dba Qwzx Gamma dba Qwzx Whirlpool: 0 as the company, 18 similar, 5 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Qwzx Alpha dba Qwzx Beta dba Qwzx Gamma dba Qwzx Whirlpool: 0 as the company, 18 similar, 5 title, 0 sales",
+            "duration": 170.91728100000182,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Bugaboo Americas, Inc.: 4 as the company, 3 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Bugaboo Americas, Inc.: 4 as the company, 3 similar, 0 title, 0 sales",
+            "duration": 38.164920999999595,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Peloton Americas, Inc.: 0 as the company, 5 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Peloton Americas, Inc.: 0 as the company, 5 similar, 0 title, 0 sales",
+            "duration": 51.85669499999858,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Carrier Corporation: 11 as the company, 5 similar, 57 title, 4 sales",
+            "status": "passed",
+            "title": "[success] Carrier Corporation: 11 as the company, 5 similar, 57 title, 4 sales",
+            "duration": 17.106439999999566,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Block, Inc.: 0 as the company, 0 similar, 21 title, 3 sales",
+            "status": "passed",
+            "title": "[success] Block, Inc.: 0 as the company, 0 similar, 21 title, 3 sales",
+            "duration": 19.620638000000326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Ring: 1 as the company, 0 similar, 34 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Ring: 1 as the company, 0 similar, 34 title, 0 sales",
+            "duration": 19.167177999999694,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Black: 0 as the company, 60 similar, 20 title, 8 sales",
+            "status": "passed",
+            "title": "[success] Black: 0 as the company, 60 similar, 20 title, 8 sales",
+            "duration": 19.41210200000205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Best: 1 as the company, 24 similar, 2 title, 128 sales",
+            "status": "passed",
+            "title": "[success] Best: 1 as the company, 24 similar, 2 title, 128 sales",
+            "duration": 15.961060999998153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] REI: 12 as the company, 0 similar, 0 title, 71 sales",
+            "status": "passed",
+            "title": "[success] REI: 12 as the company, 0 similar, 0 title, 71 sales",
+            "duration": 19.993560000002617,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Tractor Supply: 6 as the company, 0 similar, 0 title, 22 sales",
+            "status": "passed",
+            "title": "[success] Tractor Supply: 6 as the company, 0 similar, 0 title, 22 sales",
+            "duration": 30.84882600000128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] York International: 3 as the company, 3 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] York International: 3 as the company, 3 similar, 0 title, 0 sales",
+            "duration": 24.13558700000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Walmart Inc.: 104 as the company, 23 similar, 31 title, 563 sales",
+            "status": "passed",
+            "title": "[success] Walmart Inc.: 104 as the company, 23 similar, 31 title, 563 sales",
+            "duration": 22.79817600000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Medina: 0 as the company, 0 similar, 0 title, 1 sales",
+            "status": "passed",
+            "title": "[success] Medina: 0 as the company, 0 similar, 0 title, 1 sales",
+            "duration": 29.582392000000254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Lakewood: 4 as the company, 1 similar, 0 title, 1 sales",
+            "status": "passed",
+            "title": "[success] Lakewood: 4 as the company, 1 similar, 0 title, 1 sales",
+            "duration": 29.042913000001136,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Freeport Company: 0 as the company, 0 similar, 0 title, 2 sales",
+            "status": "passed",
+            "title": "[success] Freeport Company: 0 as the company, 0 similar, 0 title, 2 sales",
+            "duration": 23.17179000000033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Hasbro, Inc.: 13 as the company, 4 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Hasbro, Inc.: 13 as the company, 4 similar, 0 title, 0 sales",
+            "duration": 21.59506600000168,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] General Motors LLC: 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] General Motors LLC: 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 50.13319499999852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] National Products Inc.: 0 as the company, 1 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] National Products Inc.: 0 as the company, 1 similar, 0 title, 0 sales",
+            "duration": 49.23273699999845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Universal Industries: 0 as the company, 2 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Universal Industries: 0 as the company, 2 similar, 0 title, 0 sales",
+            "duration": 37.13756300000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] Qwzx Nonesuch Ltd: 0 as the company, 0 similar, 0 title, 0 sales",
+            "status": "passed",
+            "title": "[success] Qwzx Nonesuch Ltd: 0 as the company, 0 similar, 0 title, 0 sales",
+            "duration": 34.52039499999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register takes no town or state in an entry for a company, and keeps the brands beside it",
+            "status": "failed",
+            "title": "takes no town or state in an entry for a company, and keeps the brands beside it",
+            "duration": 11.563547000001563,
+            "failureMessages": [
+              "AssertionError: expected [ …(20) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:257:20\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register names what it searched for as names, without the comma behind them",
+            "status": "failed",
+            "title": "names what it searched for as names, without the comma behind them",
+            "duration": 135.91300400000182,
+            "failureMessages": [
+              "AssertionError: expected [ 'Sears, Roebuck', 'Sears,', …(1) ] to deeply equal [ Array(3) ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:269:72\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register says where an owner is named, and does not call it the company",
+            "status": "passed",
+            "title": "says where an owner is named, and does not call it the company",
+            "duration": 45.985852000001614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register refuses a text of many group words, uncharged, and leaves no name out unsaid",
+            "status": "passed",
+            "title": "refuses a text of many group words, uncharged, and leaves no name out unsaid",
+            "duration": 8.329694000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register refuses a text of many places, uncharged, and leaves no name out unsaid",
+            "status": "passed",
+            "title": "refuses a text of many places, uncharged, and leaves no name out unsaid",
+            "duration": 3.399137000000337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register refuses a text of many companies, uncharged, and leaves no name out unsaid",
+            "status": "passed",
+            "title": "refuses a text of many companies, uncharged, and leaves no name out unsaid",
+            "duration": 3.312160000001313,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register refuses a text of many brands, uncharged, and leaves no name out unsaid",
+            "status": "passed",
+            "title": "refuses a text of many brands, uncharged, and leaves no name out unsaid",
+            "duration": 1.753407000000152,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register refuses a text of an unknown name that is only too much with its second look, uncharged, and leaves no name out unsaid",
+            "status": "passed",
+            "title": "refuses a text of an unknown name that is only too much with its second look, uncharged, and leaves no name out unsaid",
+            "duration": 249.21740299999874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register weighs few names for a name of ordinary length",
+            "status": "passed",
+            "title": "weighs few names for a name of ordinary length",
+            "duration": 77.88650899999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register lists the company's own recalls first and never mixes in baby carriers",
+            "status": "passed",
+            "title": "lists the company's own recalls first and never mixes in baby carriers",
+            "duration": 22.214600999999675,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register puts the nearer of two similar names first",
+            "status": "passed",
+            "title": "puts the nearer of two similar names first",
+            "duration": 99.23389799999859,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register reads a company in the title, as a shop in the title, and among the sellers",
+            "status": "passed",
+            "title": "reads a company in the title, as a shop in the title, and among the sellers",
+            "duration": 117.88628800000151,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register applies the company, the title phrase and the dates together",
+            "status": "passed",
+            "title": "applies the company, the title phrase and the dates together",
+            "duration": 201.45767499999783,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [success] a title phrase ignores accents, apostrophes and '&' or 'and', and still finds part of a word",
+            "status": "passed",
+            "title": "[success] a title phrase ignores accents, apostrophes and '&' or 'and', and still finds part of a word",
+            "duration": 157.04775300000256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register finds everything the source's own title search finds",
+            "status": "passed",
+            "title": "finds everything the source's own title search finds",
+            "duration": 208.479421,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [not-found] says what was searched and in which copy, and never that there are no recalls",
+            "status": "passed",
+            "title": "[not-found] says what was searched and in which copy, and never that there are no recalls",
+            "duration": 64.45924400000149,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register [not-found] tells a caller who sent a company as 'query' which field to use",
+            "status": "passed",
+            "title": "[not-found] tells a caller who sent a company as 'query' which field to use",
+            "duration": 14.634307000000263,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "searching the real register"
+            ],
+            "fullName": "searching the real register the manifest example is what the tool returns",
+            "status": "passed",
+            "title": "the manifest example is what the tool returns",
+            "duration": 81.168995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name Example Trading Co. (Qwzx Technology Co., Ltd), searched for Qwzx Technology Co., Ltd: similar_name",
+            "status": "passed",
+            "title": "Example Trading Co. (Qwzx Technology Co., Ltd), searched for Qwzx Technology Co., Ltd: similar_name",
+            "duration": 0.846704999999929,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name Example Trading Co. (Qwzx Technology Co., Ltd), searched for Example Trading: company",
+            "status": "passed",
+            "title": "Example Trading Co. (Qwzx Technology Co., Ltd), searched for Example Trading: company",
+            "duration": 0.8261549999988347,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name Example E-Commerce Co., Ltd., dba QWZX-AC, of China, searched for Example E-Commerce Co., Ltd., dba QWZX-AC, of China: company",
+            "status": "passed",
+            "title": "Example E-Commerce Co., Ltd., dba QWZX-AC, of China, searched for Example E-Commerce Co., Ltd., dba QWZX-AC, of China: company",
+            "duration": 0.6560820000013337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name Example E-Commerce Co., Ltd., dba QWZX-AC, of China, searched for Qwzx-AC: company",
+            "status": "passed",
+            "title": "Example E-Commerce Co., Ltd., dba QWZX-AC, of China, searched for Qwzx-AC: company",
+            "duration": 5.581135000000359,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name Example LLC, dba Qwzx, Qwzy and Qwzz, of Ohio, searched for Qwzy: company",
+            "status": "passed",
+            "title": "Example LLC, dba Qwzx, Qwzy and Qwzz, of Ohio, searched for Qwzy: company",
+            "duration": 0.4616860000023735,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name Example LLC, dba Qwzx, Franklin, Tenn., searched for Franklin: undefined",
+            "status": "failed",
+            "title": "Example LLC, dba Qwzx, Franklin, Tenn., searched for Franklin: undefined",
+            "duration": 1.001681000001554,
+            "failureMessages": [
+              "AssertionError: expected 'company' to be undefined // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:402:71\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name Example LLC, dba Qwzx, Franklin, Tenn., searched for Qwzx: company",
+            "status": "passed",
+            "title": "Example LLC, dba Qwzx, Franklin, Tenn., searched for Qwzx: company",
+            "duration": 0.5016680000007909,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name Example LLC, dba Qwzx, Qwzy, Co., searched for Qwzy: company",
+            "status": "passed",
+            "title": "Example LLC, dba Qwzx, Qwzy, Co., searched for Qwzy: company",
+            "duration": 0.8354830000025686,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name Utah Inc., of Ohio, searched for Utah: company",
+            "status": "passed",
+            "title": "Utah Inc., of Ohio, searched for Utah: company",
+            "duration": 0.41432500000155414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name Example LLC, dba Utah, searched for Utah: company",
+            "status": "passed",
+            "title": "Example LLC, dba Utah, searched for Utah: company",
+            "duration": 0.32624500000019907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads IKEA of Sweden AB as [\"IKEA of Sweden\"] or [\"IKEA\"]",
+            "status": "passed",
+            "title": "reads IKEA of Sweden AB as [\"IKEA of Sweden\"] or [\"IKEA\"]",
+            "duration": 0.37906999999904656,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads Yamaha Motor Corporation, U.S.A. as [\"Yamaha Motor Corporation, U.S.A.\",\"Yamaha Motor\"] or [\"Yamaha\"]",
+            "status": "passed",
+            "title": "reads Yamaha Motor Corporation, U.S.A. as [\"Yamaha Motor Corporation, U.S.A.\",\"Yamaha Motor\"] or [\"Yamaha\"]",
+            "duration": 0.30983199999900535,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads IKEA North America Services, LLC as [\"IKEA North America Services\"] or [\"IKEA North America\",\"IKEA\"]",
+            "status": "passed",
+            "title": "reads IKEA North America Services, LLC as [\"IKEA North America Services\"] or [\"IKEA North America\",\"IKEA\"]",
+            "duration": 0.20568599999751314,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads Miele & Cie. KG as [\"Miele\"] or []",
+            "status": "passed",
+            "title": "reads Miele & Cie. KG as [\"Miele\"] or []",
+            "duration": 0.24431299999923795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads Chick-fil-A Inc., of Atlanta, Ga. as [\"Chick-fil-A\"] or []",
+            "status": "failed",
+            "title": "reads Chick-fil-A Inc., of Atlanta, Ga. as [\"Chick-fil-A\"] or []",
+            "duration": 1.2581219999992754,
+            "failureMessages": [
+              "AssertionError: expected { full: [ 'Chick-fil' ], shorter: [] } to deeply equal { Object (full, shorter) }\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:421:74\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads Beko A.Ş. as [\"Beko\"] or []",
+            "status": "passed",
+            "title": "reads Beko A.Ş. as [\"Beko\"] or []",
+            "duration": 0.35543200000029174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads Pirelli S.p.A. as [\"Pirelli\"] or []",
+            "status": "passed",
+            "title": "reads Pirelli S.p.A. as [\"Pirelli\"] or []",
+            "duration": 4.511844999997265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads Ocean Spa as [\"Ocean Spa\"] or [\"Ocean\"]",
+            "status": "passed",
+            "title": "reads Ocean Spa as [\"Ocean Spa\"] or [\"Ocean\"]",
+            "duration": 0.24831599999743048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads PIRELLI SPA as [\"PIRELLI SPA\"] or [\"PIRELLI\"]",
+            "status": "passed",
+            "title": "reads PIRELLI SPA as [\"PIRELLI SPA\"] or [\"PIRELLI\"]",
+            "duration": 0.16839299999992363,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads Robert Bosch GmbH Power Tools as [\"Robert Bosch GmbH Power Tools\",\"Robert Bosch\"] or [\"Robert Bosch GmbH Power\"]",
+            "status": "passed",
+            "title": "reads Robert Bosch GmbH Power Tools as [\"Robert Bosch GmbH Power Tools\",\"Robert Bosch\"] or [\"Robert Bosch GmbH Power\"]",
+            "duration": 0.21943300000202726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads The Step2 Company, LLC as [\"Step2\"] or []",
+            "status": "passed",
+            "title": "reads The Step2 Company, LLC as [\"Step2\"] or []",
+            "duration": 0.2081240000006801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads Airwell of France; Danby of Ontario, Canada as [\"Airwell of France\",\"Danby\"] or [\"Airwell\"]",
+            "status": "passed",
+            "title": "reads Airwell of France; Danby of Ontario, Canada as [\"Airwell of France\",\"Danby\"] or [\"Airwell\"]",
+            "duration": 0.2443940000011935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads the companies in the title IKEA Recalls MALM Dressers Due to Tip-Over Hazard",
+            "status": "passed",
+            "title": "reads the companies in the title IKEA Recalls MALM Dressers Due to Tip-Over Hazard",
+            "duration": 0.1824190000006638,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads the companies in the title CPSC, York International Announce Recall of Gas Furnaces",
+            "status": "passed",
+            "title": "reads the companies in the title CPSC, York International Announce Recall of Gas Furnaces",
+            "duration": 0.09306599999763421,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reading a name"
+            ],
+            "fullName": "reading a name reads the companies in the title Fans Recalled by Vornado Due to Fire Hazard; Sold Exclusively at Costco",
+            "status": "passed",
+            "title": "reads the companies in the title Fans Recalled by Vornado Due to Fire Hazard; Sold Exclusively at Costco",
+            "duration": 0.10213999999905354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register asks for date ranges that leave no day out, under our own name",
+            "status": "passed",
+            "title": "asks for date ranges that leave no day out, under our own name",
+            "duration": 1174.0361589999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register is read once for calls that arrive together, and not again for 12 hours",
+            "status": "passed",
+            "title": "is read once for calls that arrive together, and not again for 12 hours",
+            "duration": 2122.0943450000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] lets a caller go after 11 seconds, uncharged, and reads on for the next",
+            "status": "passed",
+            "title": "[upstream-failure] lets a caller go after 11 seconds, uncharged, and reads on for the next",
+            "duration": 2976.109515999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] logs a first reading that fails after its caller has gone, once",
+            "status": "passed",
+            "title": "[upstream-failure] logs a first reading that fails after its caller has gone, once",
+            "duration": 2.7927869999984978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register leaves a recall without a date out of every date range, and says when its copy was read",
+            "status": "passed",
+            "title": "leaves a recall without a date out of every date range, and says when its copy was read",
+            "duration": 2367.7612330000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register is refreshed after 12 hours without making the caller wait",
+            "status": "passed",
+            "title": "is refreshed after 12 hours without making the caller wait",
+            "duration": 5988.9940170000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] stays in use when a refresh fails, which is logged, and is refused after 48 hours",
+            "status": "passed",
+            "title": "[upstream-failure] stays in use when a refresh fails, which is logged, and is refused after 48 hours",
+            "duration": 2166.470147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] is not replaced by one that lost recalls",
+            "status": "passed",
+            "title": "[upstream-failure] is not replaced by one that lost recalls",
+            "duration": 3100.448031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register takes a shorter register over when the source has sent it for a day, and logs that",
+            "status": "failed",
+            "title": "takes a shorter register over when the source has sent it for a day, and logs that",
+            "duration": 4318.906199000005,
+            "failureMessages": [
+              "AssertionError: expected 10200 to be 10080 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:577:41\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] begins that day again when the register was whole in between, or loses still more",
+            "status": "failed",
+            "title": "[upstream-failure] begins that day again when the register was whole in between, or loses still more",
+            "duration": 13553.478557000002,
+            "failureMessages": [
+              "AssertionError: expected 10200 to be 10100 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts:592:39\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] never takes over one below the least size, however long it is sent",
+            "status": "passed",
+            "title": "[upstream-failure] never takes over one below the least size, however long it is sent",
+            "duration": 5924.488641000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register forgets a reading that was under way when it was reset",
+            "status": "failed",
+            "title": "forgets a reading that was under way when it was reset",
+            "duration": 1354.271901,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: CPSC Recalls API: only 10000 recalls came, fewer than the register holds\n    at bad (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/lib/cpsc-register.ts:71:50)\n    at checkRegister (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/lib/cpsc-register.ts:146:63)\n    at load (/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/lib/cpsc-register.ts:172:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] is asked for again by the next call after a failure",
+            "status": "passed",
+            "title": "[upstream-failure] is asked for again by the next call after a failure",
+            "duration": 581.2374249999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] its error record alone is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] its error record alone is never searched",
+            "duration": 53.08808999999019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] its error record among good ones is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] its error record among good ones is never searched",
+            "duration": 1180.0033399999957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] a record without a title is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] a record without a title is never searched",
+            "duration": 1428.528013999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] an object instead of a list is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] an object instead of a list is never searched",
+            "duration": 151.30715799999598,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] a web page is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] a web page is never searched",
+            "duration": 178.43351699999766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] HTTP 503 for one part of four is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] HTTP 503 for one part of four is never searched",
+            "duration": 161.0295380000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] an empty part is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] an empty part is never searched",
+            "duration": 2910.303681999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] the same recalls twice is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] the same recalls twice is never searched",
+            "duration": 2258.0937619999895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] a register that stopped months ago is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] a register that stopped months ago is never searched",
+            "duration": 1109.530138999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] no publication dates is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] no publication dates is never searched",
+            "duration": 1287.1379610000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] the companies under another name is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] the companies under another name is never searched",
+            "duration": 685.7305059999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] the shops under another name is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] the shops under another name is never searched",
+            "duration": 1326.5106930000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] titles without a company is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] titles without a company is never searched",
+            "duration": 829.5685249999951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] recalls without a date is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] recalls without a date is never searched",
+            "duration": 1334.8039290000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] a lost connection is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] a lost connection is never searched",
+            "duration": 3.6237289999990026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the copy of the register"
+            ],
+            "fullName": "the copy of the register [upstream-failure] no answer in time is never searched",
+            "status": "passed",
+            "title": "[upstream-failure] no answer in time is never searched",
+            "duration": 0.675600000002305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusals"
+            ],
+            "fullName": "refusals refuses {} before the register is read",
+            "status": "passed",
+            "title": "refuses {} before the register is read",
+            "duration": 2.7374909999925876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusals"
+            ],
+            "fullName": "refusals refuses {\"manufacturer\":12} before the register is read",
+            "status": "passed",
+            "title": "refuses {\"manufacturer\":12} before the register is read",
+            "duration": 0.33113500000035856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusals"
+            ],
+            "fullName": "refusals refuses {\"manufacturer\":\"&\"} before the register is read",
+            "status": "passed",
+            "title": "refuses {\"manufacturer\":\"&\"} before the register is read",
+            "duration": 0.211022999996203,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusals"
+            ],
+            "fullName": "refusals refuses {\"manufacturer\":\"株式会社\"} before the register is read",
+            "status": "passed",
+            "title": "refuses {\"manufacturer\":\"株式会社\"} before the register is read",
+            "duration": 0.20971100000315346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusals"
+            ],
+            "fullName": "refusals refuses {\"manufacturer\":\"Acme 株式会社\"} before the register is read",
+            "status": "passed",
+            "title": "refuses {\"manufacturer\":\"Acme 株式会社\"} before the register is read",
+            "duration": 0.1764240000047721,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusals"
+            ],
+            "fullName": "refusals refuses {\"manufacturer\":\"Inc.\"} before the register is read",
+            "status": "passed",
+            "title": "refuses {\"manufacturer\":\"Inc.\"} before the register is read",
+            "duration": 0.21443100000033155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusals"
+            ],
+            "fullName": "refusals refuses {\"manufacturer\":\"LLC\"} before the register is read",
+            "status": "passed",
+            "title": "refuses {\"manufacturer\":\"LLC\"} before the register is read",
+            "duration": 8.44948700000532,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusals"
+            ],
+            "fullName": "refusals refuses {\"manufacturer\":\"The Company, Inc.\",\"query\":\"crib\"} before the register is read",
+            "status": "passed",
+            "title": "refuses {\"manufacturer\":\"The Company, Inc.\",\"query\":\"crib\"} before the register is read",
+            "duration": 0.34675300000526477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusals"
+            ],
+            "fullName": "refusals refuses {\"query\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"} before the register is read",
+            "status": "passed",
+            "title": "refuses {\"query\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"} before the register is read",
+            "duration": 0.30875599999853875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusals"
+            ],
+            "fullName": "refusals refuses {\"query\":\"tent\",\"date_from\":\"2026-02-31\"} before the register is read",
+            "status": "passed",
+            "title": "refuses {\"query\":\"tent\",\"date_from\":\"2026-02-31\"} before the register is read",
+            "duration": 0.2567130000097677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusals"
+            ],
+            "fullName": "refusals refuses {\"query\":\"tent\",\"date_from\":\"2026-02-01\",\"date_to\":\"2026-01-01\"} before the register is read",
+            "status": "passed",
+            "title": "refuses {\"query\":\"tent\",\"date_from\":\"2026-02-01\",\"date_to\":\"2026-01-01\"} before the register is read",
+            "duration": 0.18483399999968242,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798102321069,
+        "endTime": 1798102402938.1848,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts"
+      }
+    ]
+  }
+}

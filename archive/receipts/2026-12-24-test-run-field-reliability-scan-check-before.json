@@ -1,0 +1,263 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "e27760ab3183a570a19eba4852bf6e2d2b20f160"
+  },
+  "at": "2026-12-24T11:12:14.401Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-fb.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 16,
+    "numPassedTests": 13,
+    "numFailedTests": 3,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798110605819,
+    "success": false
+  },
+  "topic": "field-reliability-scan-check-before",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 16,
+    "numPassedTests": 13,
+    "numFailedTests": 3,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798110605819,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns french-company-data, 51 directors",
+            "status": "passed",
+            "title": "french-company-data, 51 directors",
+            "duration": 32.84984700000041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns french-company-data, no directors",
+            "status": "passed",
+            "title": "french-company-data, no directors",
+            "duration": 15.085621000000174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns uk-company-data, one officer",
+            "status": "passed",
+            "title": "uk-company-data, one officer",
+            "duration": 16.01231900000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns uk-company-data, no officers",
+            "status": "passed",
+            "title": "uk-company-data, no officers",
+            "duration": 2.047961999999643,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns norwegian-company-data, a numbered company",
+            "status": "passed",
+            "title": "norwegian-company-data, a numbered company",
+            "duration": 6.982192999999825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns norwegian-company-data, no number in the record",
+            "status": "passed",
+            "title": "norwegian-company-data, no number in the record",
+            "duration": 10.955443999999261,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns polish-company-data, a tax number",
+            "status": "passed",
+            "title": "polish-company-data, a tax number",
+            "duration": 43.14287299999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns polish-company-data, no tax number",
+            "status": "failed",
+            "title": "polish-company-data, no tax number",
+            "duration": 30.27631199999996,
+            "failureMessages": [
+              "AssertionError: nip: expected null not to be null\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/output-field-reliability.test.ts:109:68\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns cookie-scan, an analysed page",
+            "status": "passed",
+            "title": "cookie-scan, an analysed page",
+            "duration": 9.088498000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns cookie-scan, a page the analysis failed on",
+            "status": "passed",
+            "title": "cookie-scan, a page the analysis failed on",
+            "duration": 10.306023000000096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns github-repo-analyze, a listed team",
+            "status": "passed",
+            "title": "github-repo-analyze, a listed team",
+            "duration": 42.16195500000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns github-repo-analyze, contributors GitHub does not list",
+            "status": "passed",
+            "title": "github-repo-analyze, contributors GitHub does not list",
+            "duration": 21.651173999999628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published level holds for what the tool returns"
+            ],
+            "fullName": "the published level holds for what the tool returns a field that was null in one of the answers is not promised in every answer",
+            "status": "failed",
+            "title": "a field that was null in one of the answers is not promised in every answer",
+            "duration": 32.97067799999968,
+            "failureMessages": [
+              "AssertionError: polish-company-data.nip: expected 'guaranteed' to be 'common' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/output-field-reliability.test.ts:119:43\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scheduled test of cookie-scan"
+            ],
+            "fullName": "the scheduled test of cookie-scan passes when the page analysis says banner: true",
+            "status": "passed",
+            "title": "passes when the page analysis says banner: true",
+            "duration": 5.8410200000007535,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scheduled test of cookie-scan"
+            ],
+            "fullName": "the scheduled test of cookie-scan passes when the page analysis says banner: false",
+            "status": "passed",
+            "title": "passes when the page analysis says banner: false",
+            "duration": 1.020542000000205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the scheduled test of cookie-scan"
+            ],
+            "fullName": "the scheduled test of cookie-scan fails when the page analysis is dead",
+            "status": "failed",
+            "title": "fails when the page analysis is dead",
+            "duration": 26.328819000000294,
+            "failureMessages": [
+              "AssertionError: expected { passed: true, failureReason: null } to match object { passed: false, …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/output-field-reliability.test.ts:140:54\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798110610873,
+        "endTime": 1798110611181.3289,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/output-field-reliability.test.ts"
+      }
+    ]
+  }
+}

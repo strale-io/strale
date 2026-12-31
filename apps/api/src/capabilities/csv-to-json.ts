@@ -1,68 +1,32 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { withinOneCall } from "../lib/time-limit.js";
+import { detectDelimiter, parseCsv } from "../lib/csv.js";
 
-registerCapability("csv-to-json", async (input: CapabilityInput) => {
-  const csvString = ((input.csv_string as string) ?? (input.csv as string) ?? (input.task as string) ?? "").trim();
-  if (!csvString) throw inputRefusal("'csv_string' is required.", "csv_string", "Send 'csv_string' as a non-empty CSV string.");
+registerCapability("csv-to-json", async (input: CapabilityInput) => withinOneCall(
+  () => convert(input),
+  () => inputRefusal("'csv_string' must be a table that can be converted in one call.", "csv_string", "Send 'csv_string' in smaller parts, or with shorter column names."),
+));
+
+function convert(input: CapabilityInput) {
+  const csvString = (input.csv_string as string) ?? (input.csv as string) ?? (input.task as string) ?? "";
+  if (!csvString.trim()) throw inputRefusal("'csv_string' is required.", "csv_string", "Send 'csv_string' as a non-empty CSV string.");
 
   const hasHeader = (input.has_header as boolean) ?? true;
-  const explicitDelimiter = (input.delimiter as string) ?? null;
+  const delimiter = (input.delimiter as string) || (detectDelimiter(csvString) ?? ",");
 
-  // Auto-detect delimiter
-  const firstLine = csvString.split("\n")[0];
-  let delimiter = explicitDelimiter;
-  if (!delimiter) {
-    const tabCount = (firstLine.match(/\t/g) ?? []).length;
-    const semiCount = (firstLine.match(/;/g) ?? []).length;
-    const commaCount = (firstLine.match(/,/g) ?? []).length;
-    const pipeCount = (firstLine.match(/\|/g) ?? []).length;
-    const counts: [string, number][] = [["\t", tabCount], [";", semiCount], [",", commaCount], ["|", pipeCount]];
-    counts.sort((a, b) => b[1] - a[1]);
-    delimiter = counts[0][1] > 0 ? counts[0][0] : ",";
+  const { rows, blank, badQuoteLine } = parseCsv(csvString, delimiter);
+  if (badQuoteLine !== null) {
+    throw inputRefusal(`'csv_string' must be CSV with every quoted field closed: the quote opened on line ${badQuoteLine} is not.`, "csv_string", "Send 'csv_string' with every quoted field closed, and a quote inside a field written as two quotes.");
   }
-
-  const lines = csvString.split("\n").map((l) => l.trim()).filter(Boolean);
+  const lines = rows.filter((_, i) => !blank[i]).map((r) => r.map((v) => v.trim()));
   if (lines.length === 0) throw inputRefusal("CSV is empty.", "csv_string", "Send 'csv_string' with at least one non-empty row.");
 
-  const parseLine = (line: string): string[] => {
-    const result: string[] = [];
-    let current = "";
-    let inQuotes = false;
-    for (const char of line) {
-      if (char === '"') { inQuotes = !inQuotes; continue; }
-      if (char === delimiter && !inQuotes) { result.push(current.trim()); current = ""; continue; }
-      current += char;
-    }
-    result.push(current.trim());
-    return result;
-  };
-
-  let columns: string[];
-  let dataLines: string[];
-
-  if (hasHeader) {
-    columns = parseLine(lines[0]);
-    dataLines = lines.slice(1);
-  } else {
-    const firstParsed = parseLine(lines[0]);
-    columns = firstParsed.map((_, i) => `column_${i}`);
-    dataLines = lines;
-  }
-
-  const data = dataLines.map((line) => {
-    const values = parseLine(line);
-    const row: Record<string, unknown> = {};
-    columns.forEach((col, i) => {
-      const val = values[i] ?? "";
-      // Auto-type: numbers and booleans
-      if (/^-?\d+$/.test(val)) row[col] = parseInt(val, 10);
-      else if (/^-?\d+\.\d+$/.test(val)) row[col] = parseFloat(val);
-      else if (val.toLowerCase() === "true") row[col] = true;
-      else if (val.toLowerCase() === "false") row[col] = false;
-      else row[col] = val;
-    });
-    return row;
-  });
+  const columns = hasHeader ? uniqueNames(lines[0]!) : lines[0]!.map((_, i) => `column_${i}`);
+  const data = (hasHeader ? lines.slice(1) : lines).map((values) =>
+    // fromEntries, so a column called __proto__ is a column like any other.
+    Object.fromEntries(columns.map((col, i) => [col, typed(values[i] ?? "")])),
+  );
 
   return {
     output: {
@@ -73,4 +37,30 @@ registerCapability("csv-to-json", async (input: CapabilityInput) => {
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };
-});
+}
+
+/** A second column of the same name becomes `name_2`, so neither loses its data. */
+function uniqueNames(names: string[]): string[] {
+  const taken = new Set(names);
+  const seen = new Set<string>();
+  const next = new Map<string, number>();
+  return names.map((name) => {
+    if (!seen.has(name)) {
+      seen.add(name);
+      return name;
+    }
+    let n = next.get(name) ?? 2;
+    while (taken.has(`${name}_${n}`)) n++;
+    next.set(name, n + 1);
+    taken.add(`${name}_${n}`);
+    return `${name}_${n}`;
+  });
+}
+
+/** Numbers and booleans, but text for leading zeros and for whole parts too long to hold exactly. */
+function typed(val: string): unknown {
+  if (/^-?\d+(\.\d+)?$/.test(val)) return /^-?0\d/.test(val) || !Number.isSafeInteger(Math.trunc(Number(val))) ? val : Number(val);
+  if (val.toLowerCase() === "true") return true;
+  if (val.toLowerCase() === "false") return false;
+  return val;
+}

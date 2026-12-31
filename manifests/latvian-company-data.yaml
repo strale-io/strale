@@ -28,6 +28,15 @@ output_schema:
     company_type_code: AS
     register_type: Komercreģistrs
     status: Reģistrēts
+    status_reason: null
+    registration_status: Reģistrēts
+    legal_situation: null
+    legal_situation_since: null
+    register_entries: []
+    insolvency_register_unavailable: false
+    liquidation_register_unavailable: false
+    suspension_register_unavailable: false
+    insolvency_unconfirmed_reason: null
     address: Mārupes nov., Mārupes pag., Lidosta "Rīga", Tehnikas iela 3
     postal_index: "1053"
     registration_date: "1995-02-08"
@@ -52,6 +61,58 @@ output_schema:
       type: string
     status:
       type: string
+      description: >-
+        Reģistrēts (registered, and not in the register's lists of open insolvency proceedings,
+        current liquidations and current suspensions), bankrupt, liquidation, restructuring, suspended
+        (still registered but barred from operating, mostly by the tax authority), Likvidēts or Slēgts
+        (removed), or unknown when one of the lists could not be settled, or when the officers point to
+        an insolvency or winding-up that no list shows (see status_reason)
+    status_reason:
+      type:
+        - string
+        - "null"
+      description: Why status is unknown, for example that the liquidation register was not reached; null otherwise
+    registration_status:
+      type: string
+      description: "Whether the company is on the register, without regard to insolvency, liquidation or suspension: Reģistrēts, Likvidēts or Slēgts"
+    legal_situation:
+      type:
+        - string
+        - "null"
+      description: >-
+        The register's own code for the entry that decides the status. Insolvency: INSOLVENCY,
+        LEGAL_PROTECTION, OUT_OF_COURT_LEGAL_PROTECTION. Liquidation: LIQUIDATION, ACTIVITY_TERMINATED,
+        ACTIVITY_TERMINATED_BY_COURT, NON_REREGISTRATION, REFORM_OF_POLITICAL_PARTIES,
+        REFORM_OF_ASSOCIATIONS. Suspension: ECONOMIC_ACTIVITY_SUSPENDED, ACTIVITY_SUSPENDED,
+        PROHIBITION_ON_PUBLIC_ACTIVITY. null when no current entry was found
+    legal_situation_since:
+      type:
+        - string
+        - "null"
+      description: Start date of that entry
+    register_entries:
+      type: array
+      description: >-
+        Every current entry in the three lists, the deciding one first: register (insolvency,
+        liquidation or suspension), type (the code) and since (start date)
+    insolvency_register_unavailable:
+      type: boolean
+      description: true when the insolvency register gave no usable answer on this call, so open proceedings are not settled
+    liquidation_register_unavailable:
+      type: boolean
+      description: true when the liquidation register gave no usable answer on this call, so a current liquidation is not ruled out
+    suspension_register_unavailable:
+      type: boolean
+      description: true when the suspension register gave no usable answer on this call, so a current suspension is not ruled out
+    insolvency_unconfirmed_reason:
+      type:
+        - string
+        - "null"
+      description: >-
+        Why a missing insolvency entry does not settle the question for a registered company: the register
+        names an administrator or liquidator that the lists do not explain, a joint-stock company has no
+        management board, an insolvency ended with the company's assets distributed or without any and no
+        management board is listed, or the officers were not reached. null otherwise
     address:
       type: string
     postal_index:
@@ -175,6 +236,16 @@ output_field_reliability:
   company_type_code: guaranteed
   register_type: guaranteed
   status: guaranteed
+  status_reason: rare
+  registration_status: guaranteed
+  # Null or empty unless the company has a current insolvency, liquidation or suspension entry.
+  legal_situation: rare
+  legal_situation_since: rare
+  register_entries: rare
+  insolvency_register_unavailable: common
+  liquidation_register_unavailable: common
+  suspension_register_unavailable: common
+  insolvency_unconfirmed_reason: rare
   address: common
   postal_index: common
   registration_date: guaranteed
@@ -199,6 +270,25 @@ output_field_reliability:
   registered_address: guaranteed
   date_incorporated: guaranteed
 limitations:
+  - title: Insolvency, liquidation and suspension come from separate daily files
+    text: >-
+      Open insolvency proceedings, current liquidations and current suspensions come from three daily datasets of the
+      Enterprise Register. An entry registered today can be missing until the next update. When one of them does not
+      answer and the others show nothing, `status` is `unknown` with a reason. Ended liquidations and suspensions are
+      not published, so they are not shown. Other encumbrances, such as pledges, are not read.
+    category: coverage
+    severity: warning
+  - title: Bank insolvencies can be missing from the register's lists
+    text: >-
+      The register's lists of insolvencies and liquidations do not show every failed bank or company. When a registered
+      company has an administrator or liquidator that no list explains, a joint-stock company has no management board,
+      or an insolvency ended with nothing left to run and no management board is listed, `status` is `unknown` with a
+      reason. The open data does not mark which companies are banks, so a failed bank without these signs can still read
+      `Reģistrēts`. So does a limited company (SIA) that lists no officers at all, without another sign: 1,095
+      registered ones on 2026-12-23.
+    category: coverage
+    severity: warning
+    workaround: For a bank, also check the notices of the Latvian supervisor (Latvijas Banka).
   - title: Only current officers are listed; no birth dates
     text: >-
       Lists persons currently entitled to represent the entity, including board members and chairs,
@@ -231,3 +321,4 @@ limitations:
 data_access:
   lane: preferred
   acquisition_method: direct_api
+  upstream_vendor: Latvian Enterprise Register (Uzņēmumu reģistrs) open data

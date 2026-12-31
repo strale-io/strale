@@ -54,10 +54,6 @@ function hangingVerify(): (answer: unknown) => void {
 }
 
 describe("x402 verification on POST /v1/do is bounded (N2)", () => {
-  it("the bound is 10 s", async () => {
-    const { X402_VERIFY_TIMEOUT_MS } = await import("./do/timeout.js");
-    expect(X402_VERIFY_TIMEOUT_MS).toBe(10_000);
-  });
 
   it("a facilitator that does not answer in 10 s is a failed verification, and nothing is settled", async () => {
     const release = hangingVerify();

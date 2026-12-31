@@ -13,12 +13,13 @@ input_schema:
   properties:
     domain:
       type: string
-      description: Domain name to check (e.g., google.com)
+      description: "Domain name to check, for example google.com. A host such as shop.example.com is reduced to example.com."
 output_schema:
   type: object
   properties:
     domain:
       type: string
+      description: The registrable domain checked; a host below it (shop.example.com) is reduced to it
     created_date:
       type: string
     age_days:
@@ -88,5 +89,12 @@ limitations:
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
-  lane: preferred
-  acquisition_method: primary_source
+  lane: allowed_with_checks
+  acquisition_method: direct_api
+  upstream_vendor: the domain's own registry
+  checks: pending
+  checks_note: >-
+    Pending DQ-56: one query per call to the domain's own registry, over the RDAP service IANA lists for the ending, or
+    its WHOIS server. It follows IANA's live list, so it also asks registries whose terms have not been read. The
+    published terms of the .uk, .no, .fr, .br and .biz registries and the .com and .net WHOIS notice bar commercial use
+    or reproduction (lib/vendor-terms.data.json).
