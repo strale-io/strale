@@ -129,6 +129,52 @@ test("the redirect targets are the ones SITE-STRUCTURE.md names", () => {
   for (const p of ["/.well-known/agent.json", "/.well-known/mcp.json", "/llms.txt"]) assert.ok(!resolveRedirect(rules, p), p);
 });
 
+// Addresses agents and people guess, with the page each one is answered by.
+const GUESSED: Record<string, string> = {
+  "/docs/quickstart": "/docs#first-call",
+  "/quickstart": "/docs#first-call",
+  "/docs/getting-started": "/docs#first-call",
+  "/docs/authentication": "/docs/api#auth",
+  "/docs/errors": "/docs#errors",
+  "/docs/pricing": "/pricing",
+  "/docs/python": "/docs/sdks",
+  "/docs/cli": "https://github.com/strale-io/strale/tree/main/packages/cli",
+  "/connect": "/docs",
+  "/agents": "/docs",
+  "/mcp": "/docs/mcp",
+  "/x402": "/docs/x402",
+  "/api": "/docs/api",
+  "/faq": "/pricing#faq-title",
+  "/kyb": "/company-data",
+  "/login": "/topup",
+  "/dashboard": "/topup",
+  "/skill": "https://api.strale.io/SKILL.md",
+  "/skill.md": "https://api.strale.io/SKILL.md",
+  "/SKILL.md": "https://api.strale.io/SKILL.md",
+  "/llms-full.txt": "https://api.strale.io/llms-full.txt",
+  "/docs/llms.txt": "/llms.txt",
+  "/.well-known/llms.txt": "/llms.txt",
+};
+
+test("a guessed address reaches its page in one hop", () => {
+  for (const [from, to] of Object.entries(GUESSED)) {
+    assert.deepEqual(resolveRedirect(rules, from), { status: 301, to }, from);
+    if (to.startsWith("https://")) continue;
+    const path = to.split("#")[0];
+    assert.equal(resolveRedirect(rules, path), null, `${from} takes a second hop from ${path}`);
+    assert.ok(path === "/llms.txt" ? existsSync(resolve(web, "src/pages/llms.txt.ts")) : hasPage(path), `${from} points at ${path}, which is not a page`);
+  }
+});
+
+test("an address the site has no answer for is left to the 404 page", () => {
+  for (const p of ["/status", "/blog", "/changelog"]) assert.ok(!resolveRedirect(rules, p) && !hasPage(p), p);
+});
+
+test("the guessed addresses are static rules, ahead of every splat", () => {
+  const firstDynamic = rules.findIndex((r) => /\*|:[A-Za-z]/.test(r.from));
+  for (const from of Object.keys(GUESSED)) assert.ok(rules.findIndex((r) => r.from === from) < firstDynamic, from);
+});
+
 test("redirects are permanent and /audit/* is a rewrite that keeps the address", () => {
   for (const r of rules) assert.ok(r.status === 301 || (r.status === 200 && r.from === "/audit/*"), `${r.from} has status ${r.status}`);
   assert.deepEqual(resolveRedirect(rules, "/audit/abc"), { status: 200, to: "/audit" });
