@@ -33,6 +33,27 @@ input_schema:
 
 output_schema:
   type: "object"
+  example:
+    company_name: EXAMPLE TRADING LTD
+    company_number: "00000000"
+    company_status: active
+    company_type: ltd
+    incorporated: "2020-01-01"
+    sic_codes:
+      - "62012"
+    registered_address: 1 Example Street, Exampleton, ZZ99 9ZZ
+    total_filings: 1
+    events_returned: 1
+    filings:
+      - date: "2026-01-01"
+        type: CS01
+        category: confirmation-statement
+        category_description: Confirmation statement
+        description: confirmation-statement-with-no-updates
+        description_values:
+          made_up_date: "2026-01-01"
+        paper_filed: false
+        filing_url: null
   properties:
     company_name:
       type: "string"

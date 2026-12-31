@@ -33,6 +33,40 @@ input_schema:
       default: 20000
 output_schema:
   type: object
+  example:
+    ecosystem: npm
+    name: example-package
+    version: 1.2.0
+    latest_version: 1.2.0
+    summary: An example package.
+    readme: |-
+      # example-package
+
+      Install with `npm install example-package`.
+    readme_format: markdown
+    readme_truncated: false
+    readme_chars_total: 62
+    readme_version_note: null
+    docs_url: null
+    homepage: https://example.com/example-package
+    repository_raw: git+https://github.com/example/example-package.git
+    repository_url: https://github.com/example/example-package
+    changelog_url: null
+    versions:
+      - version: 1.2.0
+        released_at: "2026-01-01T09:00:00.000Z"
+      - version: 1.1.0
+        released_at: "2025-06-01T09:00:00.000Z"
+    yanked: null
+    yanked_reason: null
+    deprecated: null
+    license: MIT
+    attribution:
+      registry_url: https://www.npmjs.com/package/example-package/v/1.2.0
+      license: MIT
+      author: Example Maintainers
+      maintainer:
+        - example-maintainer
   required:
     - ecosystem
     - name

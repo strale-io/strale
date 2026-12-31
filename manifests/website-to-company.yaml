@@ -16,6 +16,21 @@ input_schema:
       description: Website URL or domain name (e.g. spotify.com or https://bmw.de)
 output_schema:
   type: object
+  example:
+    domain: example.com
+    company_name_extracted: Example Trading Ltd
+    country_detected: GB
+    company:
+      company_name: EXAMPLE TRADING LTD
+      company_number: "00000000"
+      status: active
+    resolution_method: name_search
+    registry_used: uk-company-data
+    confidence: medium
+    whois:
+      registrar: Example Registrar
+      created: "1995-08-14"
+      expires: "2026-08-13"
   properties:
     domain:
       type: string

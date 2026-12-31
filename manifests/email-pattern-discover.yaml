@@ -26,6 +26,31 @@ input_schema:
       description: URL to extract the domain from (alternative to `domain`)
 output_schema:
   type: object
+  example:
+    domain: example.com
+    accepts_email: true
+    email_provider: Google Workspace
+    mx_records:
+      - mx1.example.com
+      - mx2.example.com
+    inferred_pattern: "{first}.{last}"
+    patterns:
+      - pattern: "{first}.{last}"
+        example: john.doe@example.com
+        likelihood: most_common
+      - pattern: "{f}{last}"
+        example: jdoe@example.com
+        likelihood: common
+    public_emails_found:
+      - info@example.com
+    website_checked: true
+    website_note: null
+    common_pattern_addresses:
+      - info@example.com
+      - hello@example.com
+    recommendation: >-
+      example.com uses Google Workspace. Most common pattern is first.last@example.com. Verify individual addresses with
+      email-validate before sending.
   properties:
     domain:
       type: string

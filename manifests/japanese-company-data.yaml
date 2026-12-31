@@ -36,6 +36,30 @@ input_schema:
         natural-language requests are not resolved.
 output_schema:
   type: object
+  example:
+    status: active
+    registration_number: "0000000000000"
+    company_name: 見本商事株式会社
+    business_type: 株式会社
+    address: 東京都千代田区見本町１番地
+    registration_date: null
+    industry: null
+    directors: null
+    assignment_date: "2020-01-01"
+    last_updated: "2025-01-01"
+    english_name: Example Trading Co., Ltd.
+    furigana: ミホンショウジ
+    postal_code: "0000000"
+    process_code: "01"
+    process_description: 新規
+    close_date: null
+    close_reason_code: null
+    close_reason: null
+    successor_corporate_number: null
+    search_excluded: false
+    attribution: |-
+      このサービスは、国税庁法人番号システムWeb-API 機能を利用して取得した情報をもとに作成しているが、サービスの内容は国税庁によって保証されたものではない
+      国税庁法人番号公表サイト（国税庁）（https://www.houjin-bangou.nta.go.jp/）をもとにStraleが加工して作成。
   properties:
     status:
       type: string

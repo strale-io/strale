@@ -41,6 +41,22 @@ input_schema:
       description: Alias for domain
 output_schema:
   type: object
+  example:
+    domain: example.com
+    fetched_urls:
+      - https://example.com/
+      - https://example.com/contact
+    role_emails:
+      - info@example.com
+      - support@example.com
+    personal_addresses_withheld: 1
+    phones:
+      - +44 20 7946 0123
+    social_links:
+      linkedin: https://www.linkedin.com/company/example
+    contact_page_url: https://example.com/contact
+    postal_address: 1 Example Street, 00000 Exampleton
+    has_contact_page: true
   properties:
     domain:
       type: string

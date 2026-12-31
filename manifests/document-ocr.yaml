@@ -48,6 +48,31 @@ input_schema:
     - required: [image_urls]
 output_schema:
   type: object
+  example:
+    pages:
+      - page_number: 1
+        status: ok
+        text: |-
+          EXAMPLE INVOICE
+
+          Invoice number 0001
+          Total 100.00 EUR
+        mean_confidence: 95.5
+        word_count: 8
+    total_pages: 2
+    first_page: 1
+    last_page: 1
+    pages_processed: 1
+    pages_failed: 0
+    next_first_page: 2
+    complete: false
+    mean_confidence: 95.5
+    low_confidence_pages: []
+    word_count: 8
+    languages:
+      - eng
+    engine: tesseract 5.3.0
+    output_files: []
   properties:
     pages:
       type: array

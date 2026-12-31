@@ -18,6 +18,20 @@ input_schema:
       description: Greek tax ID (AFM, 9 digits) — used as fallback when GEMI number is not known
 output_schema:
   type: object
+  example:
+    company_name: EXAMPLE TRADING S.A.
+    org_number: "000000000000"
+    vat_number: EL000000000
+    afm: "000000000"
+    business_type: ΑΕ
+    address: EXAMPLE STREET 1, 00000 EXAMPLETON
+    registration_date: "2020-01-01"
+    industry_code: "62.01"
+    industry_description: Computer programming activities
+    status: active
+    directors:
+      - Jane Example
+    is_branch: false
   properties:
     company_name:
       type: string

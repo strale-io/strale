@@ -21,6 +21,12 @@ input_schema:
       description: 7-character Czech data box ID (letters A-Z excluding I/O, digits 2-9)
 output_schema:
   type: object
+  example:
+    input: abc2def
+    normalized: ABC2DEF
+    is_valid: true
+    reason: Data box ID matches the 7-character format (letters A-Z excluding I/O, digits 2-9).
+    format_spec: 7 chars, [A-HJ-NP-Z2-9]
   properties:
     input:
       type: string

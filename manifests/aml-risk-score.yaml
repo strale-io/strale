@@ -32,6 +32,23 @@ input_schema:
       description: Whether adverse media was found
 output_schema:
   type: object
+  example:
+    entity_name: Example Trading Ltd
+    entity_type: company
+    country_code: GB
+    risk_score: 30
+    risk_level: medium
+    risk_factors:
+      - factor: pep_match
+        points: 30
+        description: Entity is a Politically Exposed Person or close associate
+    jurisdiction_risk: standard
+    recommendation: Standard Due Diligence (SDD) with enhanced monitoring. Review annually.
+    inputs_received:
+      sanctions_match: false
+      pep_match: true
+      adverse_media_match: false
+    scored_at: "2026-01-01T09:00:00.000Z"
   properties:
     entity_name:
       type: string

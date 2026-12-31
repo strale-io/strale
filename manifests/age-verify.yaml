@@ -22,6 +22,15 @@ input_schema:
       description: Date to check against (default today)
 output_schema:
   type: object
+  example:
+    date_of_birth_valid: true
+    age_years: 26
+    age_months: 0
+    age_days: 0
+    meets_minimum: true
+    minimum_age_checked: 18
+    days_until_minimum: null
+    reference_date: "2026-01-01"
   properties:
     error:
       type: string

@@ -51,6 +51,39 @@ input_schema:
       description: ISO2 country code, required for registry identifiers.
 output_schema:
   type: object
+  example:
+    resolved: true
+    match_method: lei_direct
+    confidence: exact
+    entity:
+      legal_name: EXAMPLE TRADING PLC
+      lei: "00000000000000000000"
+      lei_status: ISSUED
+      jurisdiction: GB
+      legal_form: B6ES
+      registration_authority_id: RA000585
+      registry_number: "00000000"
+      entity_status: ACTIVE
+      headquarters_country: GB
+      legal_address:
+        language: en
+        addressLines:
+          - 1 EXAMPLE STREET
+        addressNumber: null
+        addressNumberWithinBuilding: null
+        mailRouting: null
+        city: EXAMPLETON
+        region: GB-LND
+        country: GB
+        postalCode: ZZ99 9ZZ
+    identifiers:
+      lei: "00000000000000000000"
+      bic:
+        - EXAMGB2LXXX
+      bic_count: 1
+      isin_count: 1
+      registry_number: "00000000"
+    as_of: "2026-01-01T00:00:00Z"
   required: [resolved, as_of]
   properties:
     resolved:

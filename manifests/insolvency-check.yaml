@@ -28,6 +28,20 @@ input_schema:
       description: Company registration number if known (optional)
 output_schema:
   type: object
+  example:
+    query: Example Trading Ltd
+    company_number: "00000000"
+    supported_country: true
+    has_insolvency_proceedings: true
+    proceedings:
+      - type: creditors-voluntary-liquidation
+        date_started: "2025-01-01"
+        status: unknown
+        practitioners:
+          - name: Jane Example
+            role: practitioner
+            appointed_on: "2025-01-01"
+    data_source: companies-house-uk
   properties:
     has_insolvency_proceedings:
       type:

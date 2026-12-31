@@ -34,6 +34,27 @@ input_schema:
   required: []
 output_schema:
   type: object
+  example:
+    company_name: Example Holdings Inc.
+    cik: "0000000000"
+    ticker: XMPL
+    exchange: Nasdaq
+    sic: "7372"
+    sic_description: Services-Prepackaged Software
+    state: DE
+    total_filings_available: 1
+    events_returned: 1
+    events:
+      - form: 8-K
+        filing_date: "2026-01-01"
+        accession_number: 0000000000-26-000001
+        items:
+          - code: "2.02"
+            description: Results of operations and financial condition
+        event_categories:
+          - financial_results
+        filing_url: https://www.sec.gov/Archives/edgar/data/0000000000/000000000026000001/example.htm
+        edgar_url: https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000000000&type=8-K&dateb=&owner=include&count=10
   properties:
     company_name:
       type: string

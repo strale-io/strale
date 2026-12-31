@@ -46,6 +46,36 @@ input_schema:
       description: Alias for domain — full URL, hostname is extracted
 output_schema:
   type: object
+  example:
+    domain: example.com
+    accepts_email: true
+    email_provider: Google Workspace
+    first_name: Jane
+    last_name: Example
+    best_candidate:
+      email: jane.example@example.com
+      pattern: "{first}.{last}"
+      confidence: medium
+      basis: Matches the dot-separated (first.last) format of 1 address published on example.com.
+    candidates:
+      - email: jane.example@example.com
+        pattern: "{first}.{last}"
+        confidence: medium
+        basis: Matches the dot-separated (first.last) format of 1 address published on example.com.
+      - email: jexample@example.com
+        pattern: "{f}{last}"
+        confidence: low
+        basis: Generic "{f}{last}" convention guess — no domain-specific evidence found on example.com for this pattern.
+    evidence:
+      published_addresses_found:
+        - test.person@example.com
+      inferred_pattern: "{first}.{last}"
+      corroborating_count: 1
+    disclaimer: >-
+      All addresses returned are inferred from public domain conventions and/or publicly published addresses. None have
+      been verified for mailbox existence or deliverability — email-finder never performs SMTP callback/VRFY/RCPT-TO
+      probing. The caller is responsible for establishing a lawful basis for processing this personal data under
+      applicable data-protection law before using it (e.g. GDPR Art. 6).
   properties:
     domain:
       type: string

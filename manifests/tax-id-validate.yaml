@@ -19,6 +19,13 @@ input_schema:
       description: ISO 2-letter country code (auto-detected from prefix if omitted)
 output_schema:
   type: object
+  example:
+    valid: true
+    tax_id: SE123456789001
+    country_code: SE
+    format_name: Momsregistreringsnummer
+    checksum_valid: null
+    normalized: SE123456789001
   properties:
     valid:
       type: boolean

@@ -59,6 +59,47 @@ input_schema:
       description: Inclusive upper bound, YYYY, YYYY-Q1, YYYY-S1 or YYYY-MM.
 output_schema:
   type: object
+  example:
+    dataset: example_table
+    label: "Example table: population by country and year"
+    updated: "2026-01-01T00:00:00.000Z"
+    unit: NR
+    dimensions:
+      - id: unit
+        label: Unit of measure
+        categories:
+          - code: NR
+            label: Number
+      - id: geo
+        label: Geopolitical entity (reporting)
+        categories:
+          - code: SE
+            label: Sweden
+    observations:
+      - period: "2023"
+        value: 1000
+        unit: NR
+        geo: SE
+        time: "2023"
+      - period: "2024"
+        value: 1100
+        unit: NR
+        geo: SE
+        time: "2024"
+    observation_count: 2
+    dropped_observation_count: 0
+    dropped_observation_count_by_dimension: {}
+    source: Eurostat
+    licence_note: >-
+      Reused under Commission Decision 2011/833/EU; source: Eurostat. Strale reshapes the JSON-stat response into a flat
+      list; Eurostat is not responsible for this rendering.
+    metadata_limitations: >-
+      Source declarations checked in the returned JSON-stat metadata; separately linked ESMS documents and catalogue
+      rights notices are not inspected.
+    source_url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/example_table?lang=EN&geo=SE
+    dataset_doi: 10.2908/EXAMPLE_TABLE
+    accessed_at: "2026-01-01"
+    as_of: "2026-01-01T09:00:00.000Z"
   properties:
     dataset: {type: string}
     label: {type: string}
