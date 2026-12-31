@@ -1,0 +1,134 @@
+{
+  "slug": "search-and-read",
+  "recorded_at": "2026-12-24T01:46:44.096Z",
+  "input": {
+    "query": "IANA example domains RFC 2606",
+    "pages": 2
+  },
+  "redactions": [
+    "the search reply is written by hand, not recorded",
+    "2 e-mail address(es) replaced"
+  ],
+  "exchanges": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://google.serper.dev/search",
+        "body": "{\"q\":\"IANA example domains RFC 2606\",\"num\":10}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"searchParameters\":{\"q\":\"IANA example domains RFC 2606\"},\"organic\":[{\"title\":\"Example Domains\",\"link\":\"https://www.iana.org/help/example-domains\",\"snippet\":\"Written by hand for this test.\",\"position\":1},{\"title\":\"RFC 2606: Reserved Top Level DNS Names\",\"link\":\"https://www.rfc-editor.org/rfc/rfc2606.html\",\"snippet\":\"Written by hand for this test.\",\"position\":2},{\"title\":\"Example Domain\",\"link\":\"https://example.com/\",\"snippet\":\"Written by hand for this test.\",\"position\":3}]}",
+        "body_encoding": "utf8"
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.iana.org/robots.txt"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "age": "2997",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cache-control": "public, max-age=3600",
+          "cf-cache-status": "HIT",
+          "cf-ray": "a6ebef1a8de945d7-ORD",
+          "content-security-policy": "upgrade-insecure-requests; default-src 'self' https://*.iana.org; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://cse.google.com https://clients1.google.com; style-src 'self' 'unsafe-inline' https://www.google.com; child-src 'self' https://www.youtube.com https://clients1.google.com https://cse.google.com https://www.google.com/; img-src 'self' https://data.iana.org https://www.iana.org https://www.google.com https://www.googleapis.com https://clients1.google.com https://*.gstatic.com;",
+          "content-type": "text/plain; charset=UTF-8",
+          "cross-origin-opener-policy": "same-origin",
+          "date": "Thu, 24 Dec 2026 01:46:44 GMT",
+          "expires": "Thu, 24 Dec 2026 01:25:11 GMT",
+          "last-modified": "Tue, 21 Jul 2026 21:03:46 GMT",
+          "referrer-policy": "same-origin",
+          "server": "cloudflare",
+          "strict-transport-security": "max-age=48211200; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff, nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "User-agent: *\nDisallow:\n",
+        "body_encoding": "utf8"
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.rfc-editor.org/robots.txt"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cf-r2-served": "1",
+          "cf-ray": "a6ebef1aaa3b34ab-ORD",
+          "content-type": "text/plain;charset=utf-8",
+          "date": "Thu, 24 Dec 2026 01:46:44 GMT",
+          "etag": "\"b6f9795a5c7fe8ad892ea465a92dcbf6\"",
+          "server": "cloudflare",
+          "set-cookie": "__cf_bm=redacted; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=rfc-editor.org; Expires=Thu, 24 Dec 2026 02:16:44 GMT"
+        },
+        "body": "User-agent: *\nDisallow: /rfc/authors/\nDisallow: /rfc/rerendered/\nDisallow: /rfc/v3test/\nSitemap: https://www.rfc-editor.org/sitemap.xml",
+        "body_encoding": "utf8"
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.iana.org/help/example-domains"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "age": "2704",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cache-control": "public, max-age=3600",
+          "cf-cache-status": "HIT",
+          "cf-ray": "a6ebef1b4c05e417-ORD",
+          "content-security-policy": "upgrade-insecure-requests; default-src 'self' https://*.iana.org; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://cse.google.com https://clients1.google.com; style-src 'self' 'unsafe-inline' https://www.google.com; child-src 'self' https://www.youtube.com https://clients1.google.com https://cse.google.com https://www.google.com/; img-src 'self' https://data.iana.org https://www.iana.org https://www.google.com https://www.googleapis.com https://clients1.google.com https://*.gstatic.com;",
+          "content-type": "text/html; charset=utf-8",
+          "cross-origin-opener-policy": "same-origin",
+          "date": "Thu, 24 Dec 2026 01:46:44 GMT",
+          "expires": "Thu, 24 Dec 2026 01:48:45 GMT",
+          "last-modified": "Thu, 24 Dec 2026 01:01:39 GMT",
+          "referrer-policy": "same-origin",
+          "server": "cloudflare",
+          "strict-transport-security": "max-age=48211200; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff, nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "<!doctype html><html><head><title>Example Domains</title><meta charset=\"utf-8\"><meta content=\"text/html; charset=utf-8\" http-equiv=\"Content-type\"><meta content=\"width=device-width,initial-scale=1\" name=\"viewport\"><link href=\"/static/css/iana_website.1f6ad823fdc5.css\" rel=\"stylesheet\"><link rel=\"shortcut icon\" href=\"/static/img/bookmark_icon.e14a2530b3e9.ico\" type=\"image/ico\"><script src=\"/static/js/jquery.a8e7cabd4d49.js\"></script><script defer src=\"/static/js/dtable.46ee921d4414.js\"></script><script defer src=\"/static/js/relative-time.afe302b05f0d.js\"></script></head><body><header><div id=\"header\"><div id=\"logo\"><a href=\"/\"><img alt=\"Homepage\" src=\"/static/img/iana-logo-header.426b3ac01d35.svg\"></a></div><div class=\"navigation\"><ul><li><a href=\"/domains\">Domains</a></li><li><a href=\"/protocols\">Protocols</a></li><li><a href=\"/numbers\">Numbers</a></li><li><a href=\"/about\">About</a></li></ul></div></div></header><div id=\"body\"><article class=\"hemmed sidenav\"><main><ol class=\"breadcrumb\"><li><a href=\"/help\">Instructions and Guides</a></li></ol><h1 id=\"example-domains\">Example Domains</h1><div class=\"help-article-flow\"><div class=\"help-article\"><p>A number of domains such as <code>example.com</code> and <code>example.org</code> are maintained for documentation purposes. These domains may be used as illustrative examples in documents without prior coordination with us. They are not available for registration or transfer.</p><p>We provide a web service on the example domain hosts to provide basic information on the purpose of the domain. These web services are provided as best effort, but are not designed to support production applications. We strongly recommend you do not design applications that require the example domains to have operating HTTP service.</p><h2 id=\"further-reading\">Further Reading</h2><ul><li><a href=\"/domains/reserved\">IANA-managed Reserved Domains</a></li><li><a href=\"/go/rfc6761\">Special-Use Domain Names</a> (RFC 6761)</li><li><a href=\"/go/rfc2606\">Reserved Top Level DNS Names</a> (RFC 2606)</li></ul><div class=\"last-updated\">Last revised <time class=\"relative-time\" datetime=\"2026-09-27\">2026-09-27</time>.</div></div></div></main><nav id=\"sidenav\"></nav></article></div><footer><div id=\"footer\"><table class=\"navigation\"><tr><td class=\"section\"><a href=\"/domains\">Domain Names</a></td><td class=\"subsection\"><ul><li><a href=\"/domains/root\">Root Zone Registry</a></li><li><a href=\"/domains/int\">.INT Registry</a></li><li><a href=\"/domains/arpa\">.ARPA Registry</a></li><li><a href=\"/domains/idn-tables\">IDN Repository</a></li></ul></td></tr><tr><td class=\"section\"><a href=\"/numbers\">Number Resources</a></td><td class=\"subsection\"><ul><li><a href=\"/numbers/registries\">Number Registries</a></li><li><a href=\"/numbers/allocations/\">RIR Allocation Data</a></li><li><a href=\"/help/abuse\">Abuse Information</a></li></ul></td></tr><tr><td class=\"section\"><a href=\"/protocols\">Protocols</a></td><td class=\"subsection\"><ul><li><a href=\"/protocols\">Protocol Registries</a></li><li><a href=\"/time-zones\">Time Zone Database</a></li></ul></td></tr><tr><td class=\"section\"><a href=\"/about\">About Us</a></td><td class=\"subsection\"><ul><li><a href=\"/news\">News</a></li><li><a href=\"/performance\">Performance</a></li><li><a href=\"/about/organization\">The Organization</a></li><li><a href=\"/archive\">Archive</a></li><li><a href=\"/contact\">Contact Us</a></li></ul></td></tr></table><div id=\"custodian\"><p>The IANA functions coordinate the Internet’s globally unique identifiers, and are provided by <a href=\"https://pti.icann.org\">Public Technical Identifiers</a>, an affiliate of <a href=\"https://www.icann.org/\">ICANN</a>.</p></div><div id=\"legalnotice\"><ul><li><a href=\"https://www.icann.org/privacy/policy\">Privacy Policy</a></li><li><a href=\"https://www.icann.org/privacy/tos\">Terms of Service</a></li></ul></div></div></footer><script>// Highlight the table-of-contents entry for the section currently at the\n// top of the viewport, following the page as it scrolls. Purely additive:\n// without JS the rail still works as a list of jump links.\n(function(){var toc=document.querySelector(`.article-toc`);if(!toc)return;var sections=Array.prototype.map.call(toc.querySelectorAll(`a[href^=\"#\"]`),function(a){var id=decodeURIComponent(a.getAttribute(`href`)).slice(1);return{link:a,target:document.getElementById(id)}}).filter(function(s){return s.target});if(!sections.length)return;var current=null;function update(){for(var line=120,active=sections[0],i=0;i<sections.length;i++)sections[i].target.getBoundingClientRect().top-line<=0&&(active=sections[i]);active&&active.link!==current&&(current&&(current.classList.remove(`is-current`),current.removeAttribute(`aria-current`)),active.link.classList.add(`is-current`),active.link.setAttribute(`aria-current`,`location`),current=active.link)}var ticking=!1;function onScroll(){ticking||(ticking=!0,window.requestAnimationFrame(function(){update(),ticking=!1}))}window.addEventListener(`scroll`,onScroll,{passive:!0}),window.addEventListener(`resize`,onScroll),update()})();</script></body></html>",
+        "body_encoding": "utf8"
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.rfc-editor.org/rfc/rfc2606.html"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cf-r2-served": "1",
+          "cf-ray": "a6ebef1b5c5d34ab-ORD",
+          "content-type": "text/html",
+          "date": "Thu, 24 Dec 2026 01:46:44 GMT",
+          "etag": "\"05351c069d22dd2b8eabfb580235255d\"",
+          "link": "<https://www.rfc-editor.org/info/rfc2606/>; rel=\"canonical\"",
+          "server": "cloudflare",
+          "set-cookie": "__cf_bm=redacted; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=rfc-editor.org; Expires=Thu, 24 Dec 2026 02:16:44 GMT"
+        },
+        "body": "<pre>Network Working Group                                     D. Eastlake\nRequest for Comments: 2606                                  A. Panitz\nBCP: 32                                                     June 1999\nCategory: Best Current Practice\n\n\n                      <span class=\"h1\">Reserved Top Level DNS Names</span>\n\nStatus of this Memo\n\n   This document specifies an Internet Best Current Practices for the\n   Internet Community, and requests discussion and suggestions for\n   improvements.  Distribution of this memo is unlimited.\n\nCopyright Notice\n\n   Copyright (C) The Internet Society (1999).  All Rights Reserved.\n\nAbstract\n\n   To reduce the likelihood of conflict and confusion, a few top level\n   domain names are reserved for use in private testing, as examples in\n   documentation, and the like.  In addition, a few second level domain\n   names reserved for use as examples are documented.\n\nTable of Contents\n\n   <a href=\"#section-1\">1</a>. Introduction............................................<a href=\"#page-1\">1</a>\n   <a href=\"#section-2\">2</a>. TLDs for Testing, &amp; Documentation Examples..............<a href=\"#page-2\">2</a>\n   <a href=\"#section-3\">3</a>. Reserved Example Second Level Domain Names..............<a href=\"#page-2\">2</a>\n   <a href=\"#section-4\">4</a>. IANA Considerations.....................................<a href=\"#page-3\">3</a>\n   <a href=\"#section-5\">5</a>. Security Considerations.................................<a href=\"#page-3\">3</a>\n   References.................................................<a href=\"#page-3\">3</a>\n   Authors' Addresses.........................................<a href=\"#page-4\">4</a>\n   Full Copyright Statement...................................<a href=\"#page-5\">5</a>\n\n<span class=\"h2\"><a class=\"selflink\" id=\"section-1\" href=\"#section-1\">1</a>. Introduction</span>\n\n   The global Internet Domain Name System is documented in [RFC 1034,\n   1035, 1591] and numerous additional Requests for Comment.  It defines\n   a tree of names starting with root, \".\", immediately below which are\n   top level domain names such as \".com\" and \".us\". Below top level\n   domain names there are normally additional levels of names.\n\n\n\n\n\n\n\n\n<span class=\"grey\">Eastlake &amp; Panitz        Best Current Practice                  [Page 1]</span></pre>\n<hr class='noprint'/><!--NewPage--><pre class='newpage'><span id=\"page-2\" ></span>\n<span class=\"grey\"><a href=\"./rfc2606\">RFC 2606</a>              Reserved Top Level DNS Names             June 1999</span>\n\n\n<span class=\"h2\"><a class=\"selflink\" id=\"section-2\" href=\"#section-2\">2</a>. TLDs for Testing, &amp; Documentation Examples</span>\n\n   There is a need for top level domain (TLD) names that can be used for\n   creating names which, without fear of conflicts with current or\n   future actual TLD names in the global DNS, can be used for private\n   testing of existing DNS related code, examples in documentation, DNS\n   related experimentation, invalid DNS names, or other similar uses.\n\n   For example, without guidance, a site might set up some local\n   additional unused top level domains for testing of its local DNS code\n   and configuration. Later, these TLDs might come into actual use on\n   the global Internet.  As a result, local attempts to reference the\n   real data in these zones could be thwarted by the local test\n   versions.  Or test or example code might be written that accesses a\n   TLD that is in use with the thought that the test code would only be\n   run in a restricted testbed net or the example never actually run.\n   Later, the test code could escape from the testbed or the example be\n   actually coded and run on the Internet. Depending on the nature of\n   the test or example, it might be best for it to be referencing a TLD\n   permanently reserved for such purposes.\n\n   To safely satisfy these needs, four domain names are reserved as\n   listed and described below.\n\n                   .test\n                .example\n                .invalid\n              .localhost\n\n      \".test\" is recommended for use in testing of current or new DNS\n      related code.\n\n      \".example\" is recommended for use in documentation or as examples.\n\n      \".invalid\" is intended for use in online construction of domain\n      names that are sure to be invalid and which it is obvious at a\n      glance are invalid.\n\n      The \".localhost\" TLD has traditionally been statically defined in\n      host DNS implementations as having an A record pointing to the\n      loop back IP address and is reserved for such use.  Any other use\n      would conflict with widely deployed code which assumes this use.\n\n<span class=\"h2\"><a class=\"selflink\" id=\"section-3\" href=\"#section-3\">3</a>. Reserved Example Second Level Domain Names</span>\n\n   The Internet Assigned Numbers Authority (IANA) also currently has the\n   following second level domain names reserved which can be used as\n   examples.\n\n\n\n<span class=\"grey\">Eastlake &amp; Panitz        Best Current Practice                  [Page 2]</span></pre>\n<hr class='noprint'/><!--NewPage--><pre class='newpage'><span id=\"page-3\" ></span>\n<span class=\"grey\"><a href=\"./rfc2606\">RFC 2606</a>              Reserved Top Level DNS Names             June 1999</span>\n\n\n        example.com\n        example.net\n        example.org\n\n<span class=\"h2\"><a class=\"selflink\" id=\"section-4\" href=\"#section-4\">4</a>. IANA Considerations</span>\n\n   IANA has agreed to the four top level domain name reservations\n   specified in this document and will reserve them for the uses\n   indicated.\n\n<span class=\"h2\"><a class=\"selflink\" id=\"section-5\" href=\"#section-5\">5</a>. Security Considerations</span>\n\n   Confusion and conflict can be caused by the use of a current or\n   future top level domain name in experimentation or testing, as an\n   example in documentation, to indicate invalid names, or as a synonym\n   for the loop back address.  Test and experimental software can escape\n   and end up being run against the global operational DNS.  Even\n   examples used \"only\" in documentation can end up being coded and\n   released or cause conflicts due to later real use and the possible\n   acquisition of intellectual property rights in such \"example\" names.\n\n   The reservation of several top level domain names for these purposes\n   will minimize such confusion and conflict.\n\nReferences\n\n   [<a id=\"ref-RFC 1034\">RFC 1034</a>] Mockapetris, P., \"Domain names - concepts and facilities\",\n              STD 13, <a href=\"./rfc1034\">RFC 1034</a>, November 1987.\n\n   [<a id=\"ref-RFC 1035\">RFC 1035</a>] Mockapetris, P., \"Domain names - implementation and\n              specification\", STD 13, <a href=\"./rfc1035\">RFC 1035</a>, November 1987.\n\n   [<a id=\"ref-RFC 1591\">RFC 1591</a>] Postel, J., \"Domain Name System Structure and Delegation\",\n              <a href=\"./rfc1591\">RFC 1591</a>, March 1994.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n<span class=\"grey\">Eastlake &amp; Panitz        Best Current Practice                  [Page 3]</span></pre>\n<hr class='noprint'/><!--NewPage--><pre class='newpage'><span id=\"page-4\" ></span>\n<span class=\"grey\"><a href=\"./rfc2606\">RFC 2606</a>              Reserved Top Level DNS Names             June 1999</span>\n\n\nAuthors' Addresses\n\n   Donald E. Eastlake 3rd\n   IBM\n   65 Shindegan Hill Road, RR #1\n   Carmel, NY 10512\n\n   Phone: +1 914-276-1668(h)\n          +1 914-784-7913(w)\n   FAX:   +1 914-784-3833(3)\n   EMail: redacted@example.invalid\n\n\n   Aliza R. Panitz\n   500 Stamford Dr. No. 310\n   Newark, DE 19711 USA\n\n   Phone: +1 302-738-1554\n   EMail: redacted@example.invalid\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n<span class=\"grey\">Eastlake &amp; Panitz        Best Current Practice                  [Page 4]</span></pre>\n<hr class='noprint'/><!--NewPage--><pre class='newpage'><span id=\"page-5\" ></span>\n<span class=\"grey\"><a href=\"./rfc2606\">RFC 2606</a>              Reserved Top Level DNS Names             June 1999</span>\n\n\nFull Copyright Statement\n\n   Copyright (C) The Internet Society (1999).  All Rights Reserved.\n\n   This document and translations of it may be copied and furnished to\n   others, and derivative works that comment on or otherwise explain it\n   or assist in its implementation may be prepared, copied, published\n   and distributed, in whole or in part, without restriction of any\n   kind, provided that the above copyright notice and this paragraph are\n   included on all such copies and derivative works.  However, this\n   document itself may not be modified in any way, such as by removing\n   the copyright notice or references to the Internet Society or other\n   Internet organizations, except as needed for the purpose of\n   developing Internet standards in which case the procedures for\n   copyrights defined in the Internet Standards process must be\n   followed, or as required to translate it into languages other than\n   English.\n\n   The limited permissions granted above are perpetual and will not be\n   revoked by the Internet Society or its successors or assigns.\n\n   This document and the information contained herein is provided on an\n   \"AS IS\" basis and THE INTERNET SOCIETY AND THE INTERNET ENGINEERING\n   TASK FORCE DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING\n   BUT NOT LIMITED TO ANY WARRANTY THAT THE USE OF THE INFORMATION\n   HEREIN WILL NOT INFRINGE ANY RIGHTS OR ANY IMPLIED WARRANTIES OF\n   MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.\n\nAcknowledgement\n\n   Funding for the RFC Editor function is currently provided by the\n   Internet Society.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nEastlake &amp; Panitz        Best Current Practice                  [Page 5]\n</pre>\n",
+        "body_encoding": "utf8"
+      }
+    }
+  ]
+}

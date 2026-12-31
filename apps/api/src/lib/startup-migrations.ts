@@ -181,6 +181,7 @@ import { runMigration0195_recallSearchReadsACopy } from "../startup-migrations/b
 import { runMigration0197_pauseSwedishBundles } from "../startup-migrations/blocks/0197-pause-swedish-bundles.js";
 import { runMigration0201_pauseShippingCostEstimate } from "../startup-migrations/blocks/0201-pause-shipping-cost-estimate.js";
 import { runMigration0205_hrScreenNameGate } from "../startup-migrations/blocks/0205-hr-screen-name-gate.js";
+import { runMigration0209_fdaSafetySearchPersonalData } from "../startup-migrations/blocks/0209-fda-safety-search-personal-data.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -319,6 +320,7 @@ export * from "../startup-migrations/blocks/0195-recall-search-reads-a-copy.js";
 export * from "../startup-migrations/blocks/0197-pause-swedish-bundles.js";
 export * from "../startup-migrations/blocks/0201-pause-shipping-cost-estimate.js";
 export * from "../startup-migrations/blocks/0205-hr-screen-name-gate.js";
+export * from "../startup-migrations/blocks/0209-fda-safety-search-personal-data.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -460,6 +462,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0197_pauseSwedishBundles,
   runMigration0201_pauseShippingCostEstimate,
   runMigration0205_hrScreenNameGate,
+  runMigration0209_fdaSafetySearchPersonalData,
 ];
 
 /**

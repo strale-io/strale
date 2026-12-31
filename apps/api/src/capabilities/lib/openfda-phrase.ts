@@ -88,7 +88,7 @@ export function cleanPhrase(raw: unknown, field: string): string {
  * its full stops and matched after accents are folded away ("S.à r.l.",
  * "A.Ş."). Forms joined together ("AG & Co. KGaA") come off one by one.
  */
-const LEGAL_FORMS = [
+export const LEGAL_FORMS = [
   "incorporated", "inc", "corporation", "corp", "company", "co", "cie",
   String.raw`(?:\(?(?:private|public|proprietary|pvt|pte|pty)\b[.) ]*)?(?:limited|ltd)`, "pvt", "pte", "pty",
   "limited liability (?:company|partnership)", "limited partnership", "public (?:limited )?company(?: limited)?",
@@ -113,6 +113,8 @@ const LEGAL_FORM = new RegExp(String.raw`[\s,.(&+]+(?:${LEGAL_FORMS.join("|")})[
 const DANGLING = /(?:[\s,.(&+-]|\s(?:and|und|et))+$/i;
 /** A place or plant after the legal form: "Carl Zeiss Meditec AG (Jena)". */
 const BRACKETED = /\s*\([^()]*\)[\s.,]*$/;
+/** Whether the text ends in one of the legal forms, with a name before it. */
+export const endsInLegalForm = (text: string): boolean => LEGAL_FORM.test(flat(text).join(""));
 /** Words for a parent company. The FDA's records are often under the name without them. */
 const GROUP_WORD = /[\s,(]+(?:holdings?|group|groupe|gruppe|gruppo|grupo)[\s.,)]*$/i;
 
@@ -189,6 +191,24 @@ export function companyPhrases(company: string): string[] {
   // "Diagnostic Products Corp" has 321 clearances, "... Corporation" 3.
   const swapped = LEGAL_FORM.test(` ${flat(full).join("")}`) ? otherLength(full) : full;
   return unique([full, swapped, root]);
+}
+
+/** Whether the text is a legal form and nothing else ("Inc.", "GmbH & Co. KG"): it names no company. */
+export function onlyLegalForm(text: string): boolean {
+  let rest = ` ${flat(text).join("")}`;
+  for (let i = 0; i < 8 && LEGAL_FORM.test(rest); i++) rest = rest.replace(LEGAL_FORM, "").replace(DANGLING, "");
+  return rest.trim() === "";
+}
+
+/**
+ * Whether a shortened name still tells one firm from others: not only everyday words, and as one word not a
+ * common part of names ("Limited", "United"). Two everyday words do with their legal form ("Diagnostic Products Corp"), one does not ("Medical Inc.").
+ */
+export function tellsAFirm(name: string, everyday: ReadonlySet<string>): boolean {
+  const all = wordsOf(name).map((w) => fold(w).toLowerCase());
+  const words = all.filter((w) => !LEGAL_FORM.test(` ${w}`));
+  const common = (w: string) => generic(w) || everyday.has(w) || (words.length === 1 && NOT_TELLING.has(w));
+  return stillAName(name) && (!words.every(common) || (words.length > 1 && words.length < all.length));
 }
 
 /** Short and long ways of writing the same ending. */

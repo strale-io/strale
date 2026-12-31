@@ -167,7 +167,8 @@ export const VENDOR_TERMS_RECORDS: readonly VendorTermsRecord[] = records as rea
  *     says resale is permitted;
  *   - "not_permitted": a record that names it says prohibited or unverified;
  *   - "caller_page": it reads the page the caller names, so no vendor has terms
- *     to record, and the founder approved its launch by name;
+ *     to record, and the founder approved its launch by name. A record that
+ *     names the tool is asked first;
  *   - "unrecorded": no record names it. An unknown lane counts as a source.
  * It knows only what is recorded: a tool with two sources and a record for one
  * reads as permitted.
@@ -179,9 +180,14 @@ export type SourceTerms = "no_source" | "permitted" | "caller_page" | "not_permi
  * approved, with the date. DEC-20261223-A leaves each of them to the founder,
  * so a tool is added here only after a yes to that tool. Without one it stays
  * "unrecorded" and is not listed.
+ *
+ * `search-and-read` is the one tool here whose pages the caller does not name:
+ * they are the results of the caller's search. DEC-20261230-A allows that for
+ * this tool alone. Its search still rests on the record of its search vendor.
  */
 export const APPROVED_CALLER_PAGE_TOOLS: Readonly<Record<string, string>> = {
   "broken-link-check": "2026-12-30",
+  "search-and-read": "2026-12-30",
 };
 
 export function sourceTermsFor(
