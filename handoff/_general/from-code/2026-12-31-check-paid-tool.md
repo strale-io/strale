@@ -7,6 +7,7 @@ Our tests never spend money, so a tool with `cost_class: paid_prepaid` has no te
 - Results: `test_results`, one `test_run_log` row (tier `paid_check`) and one `health_monitor_events` row (type `paid_tool_check`) that names the results. A listing block can read that event.
 - No wallet, no transaction, no schedule, no listing, no change to a known answer.
 - A tool with more than 3 known answers, or one that costs more than 5 cents a call, cannot be checked this way yet.
+- Before a check, onboard with discover off: mode onboard when there is no row, else backfill with fix on. Discovery replaces the reviewed answer with checks that a field is present. The check compares with the manifest's reviewed answers and refuses when others are stored.
 - How to use it: `docs/operations/run-onboarding.md`, "Check a hidden paid tool".
 
 After the deploy: run mode check for a tool that is on sale. It must answer "The tool is on sale already", which costs nothing.

@@ -231,7 +231,7 @@ async function planCheck(db: Database, manifest: Manifest): Promise<Plan> {
     return at >= 0;
   });
   if (!allReviewed || unmatched.length > 0) {
-    throw new Refusal("answers_differ", "The stored known answers are not the ones in the deployed manifest. Run backfill with discover and fix off, then check again.");
+    throw new Refusal("answers_differ", "The stored known answers are not the ones in the deployed manifest. Run backfill with discover off and fix on, then check again.");
   }
   if (suites.some((s) => s.testStatus === "quarantined")) {
     throw new Refusal("answer_quarantined", "One of the known answers is quarantined. Find out why before you pay to run it.");

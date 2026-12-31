@@ -30,6 +30,7 @@ import { normalizeManifestToRow } from "./capability-manifest.js";
 import { getKnownAnswerFixtures, type Manifest } from "./capability-manifest-types.js";
 import { expectedFieldsToChecks } from "./known-answer-checks.js";
 import { reasonWithoutAnswer, runPaidToolCheck } from "./paid-tool-check.js";
+import { runOnboarding } from "./onboarding-pipeline.js";
 import { createOnboardingRunRoute } from "../routes/internal-onboarding.js";
 // @ts-expect-error plain Node workflow script
 import { runWorkflow } from "../../../../.github/scripts/onboard-capability.mjs";
@@ -164,6 +165,21 @@ describe("one-off check of a hidden paid tool", { timeout: 60_000 }, () => {
     }
     expect(fetched).toHaveBeenCalledTimes(1);
     expect(await rows("test_results")).toHaveLength(1);
+  });
+
+  it("refuses the checks that discovery leaves, until backfill has put the reviewed answer back", async () => {
+    await onboard();
+    const present = JSON.stringify({ checks: [{ field: "results", operator: "not_null" }] });
+    await update(`UPDATE test_suites SET validation_rules = '${present}'`);
+    const refused = await check();
+    expect(refused).toMatchObject({ status: "refused", errors: [{ code: "answers_differ", message: expect.stringContaining("backfill with discover off and fix on") }] });
+
+    const backfill = await runOnboarding(db, { manifestYaml, mode: "backfill", discover: false, fix: true, force: true });
+    expect(backfill).toMatchObject({ status: "success", errors: [] });
+    // Backfill itself bought nothing: the paid-call guard refuses its own run of the tool.
+    expect(fetched).not.toHaveBeenCalled();
+    expect((await check()).status).toBe("passed");
+    expect(fetched).toHaveBeenCalledTimes(1);
   });
 
   it("reports a wrong answer as failed, with the reason, and keeps the expected answer", async () => {

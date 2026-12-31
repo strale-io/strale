@@ -45,7 +45,8 @@ already happened.
    a few cents, see "Check a hidden paid tool" below.
    Choosing backfill acknowledges the existing CLI's manifest-drift warning;
    the manifest and column-authority checks still run.
-6. Leave **discover** checked for a new capability. In **limitations** and
+6. Leave **discover** checked for a new capability, except one with
+   `cost_class: paid_prepaid`: see "Check a hidden paid tool". In **limitations** and
    **check** mode, **discover** and **fix** are ignored, so either checkbox setting is safe.
    Discovery in onboard/backfill executes the capability using
    its manifest fixtures and returns suggested fixtures and reliability values.
@@ -96,8 +97,18 @@ Our own tests never spend money, so a tool whose source charges us per call
 (`cost_class: paid_prepaid`) has no test results. Before such a tool is listed,
 someone can run its reviewed known answers for real, from production's network.
 
-Choose mode **check** and enter one slug. The tool must be onboarded, complete
-and hidden. The run:
+First put the reviewed known answers in the database, with **discover** unchecked:
+
+- the tool has no row yet: mode **onboard**;
+- it has one: mode **backfill** with **fix** checked.
+
+Discovery would replace a reviewed answer with checks that a field is present.
+The check compares with the reviewed answers in the deployed manifest, and refuses
+to run when other ones are stored. Backfill does not replace stored answers for a
+tool with a list of them; ask the maintainer.
+
+Then choose mode **check** and enter one slug. The tool must be complete and hidden.
+The run:
 
 - calls the tool once for each known answer in the deployed manifest, inside the
   API server, with the same executor a customer's call uses;
@@ -136,7 +147,8 @@ the calls it counted.
   readiness passes. Ask the maintainer to inspect the JSON result.
 - **Refused in check mode:** nothing was run and nothing was spent. The reason
   says what is missing: the tool is on sale already, is not complete, has other
-  known answers stored than the manifest (run backfill first), or today's budget
+  known answers stored than the manifest (run backfill with **discover** unchecked
+  and **fix** checked), or today's budget
   is used up (it starts again at midnight UTC).
 - **Needs attention:** the job fails. Follow the summary's explanation, then
   ask the maintainer if needed. A failed hook or readiness check can follow
