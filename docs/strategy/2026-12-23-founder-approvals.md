@@ -73,4 +73,6 @@ location lines in `docs/dpia/sanctions-and-pep-check.md`.
 
 The section 4 sentence he saw also said Dilisense "names the source of each match". Review found
 that this does not hold for PEP matches, so the sentence was cut to the place of processing and
-shown to him again. PENDING: his answer to the shorter sentence.
+shown to him again: "Dilisense, a Swiss company, processes the data in the EU, in Frankfurt,
+Germany." He replied the same night: **"Use the new sentence"**, to the question whether to use
+it in both documents and put all the privacy corrections live.

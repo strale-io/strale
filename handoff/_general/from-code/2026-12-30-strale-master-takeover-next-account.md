@@ -133,7 +133,7 @@ Silence is not a yes. Don't repeat these in full.
   - a backup source for sanctions checks, built but switched off
   - keep SpamCop in the email check
   - news tools: headlines, short snippets and links, never article text
-  - **question 5, privacy documents (#1471).** Where the screening supplier processes data, on the Privacy page and in two assessments under `docs/dpia/`. Answered 31 December: "Correct all of them". Review then found "names the source of each match" untrue for PEP matches, so section 4 of both assessments now reads: "Dilisense, a Swiss company, processes the data in the EU, in Frankfurt, Germany." That sentence is asked again, not answered yet. On yes: put his words in `docs/strategy/2026-12-23-founder-approvals.md` (marked PENDING), merge #1471, read the live Privacy page, tell him. Style he asked for: nothing that sounds internal.
+  - **question 5, privacy documents (#1471).** Where the screening supplier processes data, on the Privacy page and in two assessments under `docs/dpia/`. Answered 31 December: "Correct all of them". Review then found "names the source of each match" untrue for PEP matches, so section 4 of both assessments now reads: "Dilisense, a Swiss company, processes the data in the EU, in Frankfurt, Germany." Answered the same night: "Use the new sentence". Left: merge #1471, read the live Privacy page, tell him. Style he asked for: nothing that sounds internal.
   - then, as its own question: a limitation on `aml-risk-score` saying the offshore factor uses the EU list and 13 centres Strale chose itself (exact wording in the description of #1269)
   - one real test of the US company lookup, about $2
 - **D.** Later, each with old and new wording shown: #1368 with #1370, #1365 with #1367, #1371, #1324.
