@@ -23,51 +23,30 @@ output_schema:
     og:
       url: null
       type: website
-      image: >-
-        https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/40c97463-fb0c-4144-aa8c-9db65573a574/id-preview-5c2a5484--51ddd28d-009f-48ba-9c99-c76ee3e05d53.lovable.app-1772307174433.png
-      title: Strale — Ship AI agents faster
+      image: https://example.com/image.png
+      title: Example page
       site_name: null
-      description: >-
-        Your agent calls strale.do() and gets company data, compliance checks, financial validation — structured JSON
-        with audit trails. 233+ capabilities, one API key.
-    url: https://strale.dev
+      description: An invented page that shows what the answer looks like.
+    url: https://example.com
     feeds: []
-    title: Strale — Ship AI agents faster
+    title: Example page
     robots: null
-    favicon: https://strale.dev/favicon.ico
+    favicon: https://example.com/favicon.ico
     json_ld:
-      - url: https://strale.dev
-        name: Strale
-        "@type": SoftwareApplication
-        author:
-          url: https://strale.dev
-          name: Strale
-          "@type": Organization
-        offers:
-          "@type": Offer
-          price: "0"
-          description: Free trial with €2.00 in credits
-          priceCurrency: EUR
+      - url: https://example.com
+        name: Example page
+        "@type": LocalBusiness
         "@context": https://schema.org
-        description: >-
-          Your agent calls strale.do() and gets company data, compliance checks, financial validation — structured JSON
-          with audit trails. 233+ capabilities, one API key.
-        operatingSystem: Any
-        applicationCategory: DeveloperApplication
+        description: An invented page that shows what the answer looks like.
     twitter:
       card: summary_large_image
       site: null
-      image: >-
-        https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/40c97463-fb0c-4144-aa8c-9db65573a574/id-preview-5c2a5484--51ddd28d-009f-48ba-9c99-c76ee3e05d53.lovable.app-1772307174433.png
-      title: Strale — Ship AI agents faster
+      image: https://example.com/image.png
+      title: Example page
       creator: null
-      description: >-
-        Your agent calls strale.do() and gets company data, compliance checks, financial validation — structured JSON
-        with audit trails. 233+ capabilities, one API key.
+      description: An invented page that shows what the answer looks like.
     language: en
-    description: >-
-      Your agent calls strale.do() and gets company data, compliance checks, financial validation — structured JSON with
-      audit trails. 233+ capabilities, one API key.
+    description: An invented page that shows what the answer looks like.
     canonical_url: null
     hreflang:
       count: 2
@@ -85,9 +64,7 @@ output_schema:
       self_reference:
         found: true
         matches: page_address
-      not_checked: >-
-        Only link tags in the page's HTML are read. The HTTP Link header and the sitemap can state alternates too, and
-        those are not read. The alternates are not fetched, so whether each one links back is not checked.
+      not_checked: Only link tags in the page's HTML are read. The HTTP Link header and the sitemap can state alternates too, and those are not read. The alternates are not fetched, so whether each one links back is not checked.
     structured_data:
       block_count: 2
       parsed_count: 1
@@ -121,9 +98,7 @@ output_schema:
               missing:
                 - address
       google_lists_read_on: "2026-12-24"
-      not_checked: >-
-        Values are not checked, only whether a property is there. A complete item says nothing about whether Google will
-        show a rich result.
+      not_checked: Values are not checked, only whether a property is there. A complete item says nothing about whether Google will show a rich result.
     limits_reached: []
   properties:
     og:

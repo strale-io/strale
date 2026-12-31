@@ -20,6 +20,16 @@ input_schema:
       description: ISO 2-letter country code (SE, FI, NO, DK, GB, US, DE)
 output_schema:
   type: object
+  example:
+    valid: true
+    format_correct: true
+    checksum_valid: true
+    id_type: personnummer
+    country_code: SE
+    normalized: 121212-1212
+    extracted_info:
+      birth_date_part: "121212"
+      gender: male
   properties:
     valid:
       type: boolean

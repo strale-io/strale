@@ -34,13 +34,27 @@ input_schema:
   required: []
 output_schema:
   type: object
+  example:
+    company_name: Example Company (invented)
+    timespan: 7d
+    articles_found: 1
+    sentiment_summary: null
+    articles:
+      - title: Example Company (invented) opens a second warehouse
+        url: https://news.example.com/second-warehouse
+        source: news.example.com
+        language: English
+        country: United Kingdom
+        date: "2026-01-01T09:00:00Z"
+        tone: null
+        image: null
   properties:
     company_name:
       type: string
     articles_found:
       type: number
     sentiment_summary:
-      type: object
+      type: [object, "null"]
     articles:
       type: array
 # SA.2b: per-capability PII classification (F-A-003, F-A-009)

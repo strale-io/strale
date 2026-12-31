@@ -40,6 +40,7 @@ import { getUnconfiguredCapabilities } from "./credential-health.js";
 // findUnhealthyUpstream(), not anything from chromium-health.ts. See
 // chromium-health.ts's header comment for the full account of why that
 // module's test-runner-facing exports were removed instead of wired in.
+import { mayPublishExampleOutput } from "./example-output-policy.js";
 import { findUnhealthyUpstream } from "./upstream-health-gate.js";
 // Lifecycle automatic evaluation removed (DEC-20260503-B).
 import { logHealthEvent } from "./health-monitor.js";
@@ -2029,10 +2030,16 @@ async function recordTestQuality(
 
 // ─── Auto-capture example outputs ────────────────────────────────────────
 
-async function captureExampleOutput(
+/**
+ * Store a passing answer as `output_schema.example` when there is none. That
+ * field is public, so only a tool that may show a stored answer gets one; every
+ * other tool has a hand-written example in its manifest (manifest-examples.test.ts).
+ */
+export async function captureExampleOutput(
   capabilitySlug: string,
   output: Record<string, unknown>,
 ): Promise<void> {
+  if (!mayPublishExampleOutput(capabilitySlug)) return;
   const db = getDb();
 
   const [cap] = await db

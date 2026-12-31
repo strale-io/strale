@@ -27,79 +27,16 @@ output_schema:
   type: object
   example:
     jobs:
-      - url: https://arbetsformedlingen.se/platsbanken/annonser/30648768
-        title: Bibliotekarie 10%
+      - url: https://arbetsformedlingen.se/platsbanken/annonser/00000000
+        title: Backendutvecklare
         source: arbetsformedlingen.se
-        company: Barnens Montessoriakademi Östermalm AB
-        location: Solna
-        posted_date: "2026-02-23T12:48:35"
-        salary_range: Fast månads- vecko- eller timlön
-      - url: https://arbetsformedlingen.se/platsbanken/annonser/30568778
-        title: Skolkurator 10-15%
-        source: arbetsformedlingen.se
-        company: Dalbackens Friskola Ekonomisk Fören
-        location: Piteå
-        posted_date: "2026-02-05T10:21:20"
-        salary_range: Fast månads- vecko- eller timlön
-      - url: https://arbetsformedlingen.se/platsbanken/annonser/30631336
-        title: Finsktalande teknisk kundtjänstmedarbetare - Work From Home
-        source: arbetsformedlingen.se
-        company: Foundever Sweden AB
-        location: ""
-        posted_date: "2026-02-18T16:24:55"
-        salary_range: Fast månads- vecko- eller timlön
-      - url: https://arbetsformedlingen.se/platsbanken/annonser/30581104
-        title: Underläkare till medicinkliniken from sept 2026
-        source: arbetsformedlingen.se
-        company: REGION SÖRMLAND
-        location: Nyköping
-        posted_date: "2026-02-09T00:01:04"
-        salary_range: Fast månads- vecko- eller timlön
-      - url: https://arbetsformedlingen.se/platsbanken/annonser/30687820
-        title: Solution architect  SAP FI
-        source: arbetsformedlingen.se
-        company: Randstad AB
-        location: Göteborg
-        posted_date: "2026-03-03T12:00:11"
-        salary_range: Hourly
-      - url: https://arbetsformedlingen.se/platsbanken/annonser/30428071
-        title: Senior Active Directory Specialist
-        source: arbetsformedlingen.se
-        company: Eccera Professionals AB
+        company: Exempelbolaget (finns inte) AB
         location: Stockholm
-        posted_date: "2025-12-30T11:34:44"
+        posted_date: "2026-01-01T09:00:00"
         salary_range: Fast månads- vecko- eller timlön
-      - url: https://arbetsformedlingen.se/platsbanken/annonser/30686968
-        title: Stödassistent till Lektorpsvägen 10
-        source: arbetsformedlingen.se
-        company: Örebro kommun
-        location: Örebro
-        posted_date: "2026-03-03T10:48:41"
-        salary_range: Individuell lönesättning
-      - url: https://arbetsformedlingen.se/platsbanken/annonser/30683642
-        title: Butikssäljare 10% – Trademax Borlänge
-        source: arbetsformedlingen.se
-        company: Home Furnishing Nordic AB
-        location: Borlänge
-        posted_date: "2026-03-02T15:40:57"
-        salary_range: Fast månads- vecko- eller timlön
-      - url: https://arbetsformedlingen.se/platsbanken/annonser/30341319
-        title: Application Support Analyst
-        source: arbetsformedlingen.se
-        company: Hitachi Energy Sweden AB
-        location: Ludvika
-        posted_date: "2025-12-05T08:43:30"
-        salary_range: Fast månads- vecko- eller timlön
-      - url: https://arbetsformedlingen.se/platsbanken/annonser/30628656
-        title: Software Engineer, iOS
-        source: arbetsformedlingen.se
-        company: True Software Scandinavia AB
-        location: Stockholm
-        posted_date: "2026-02-18T11:27:25"
-        salary_range: Fast månads- vecko- eller timlön
-    query: SELECT * FROM users WHERE active = true LIMIT 10
+    query: backend developer
     location: null
-    total_results: 5302
+    total_results: 1
     sources_queried:
       - arbetsformedlingen.se
   properties:

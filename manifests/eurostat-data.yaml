@@ -59,6 +59,71 @@ input_schema:
       description: Inclusive upper bound, YYYY, YYYY-Q1, YYYY-S1 or YYYY-MM.
 output_schema:
   type: object
+  example:
+    dataset: demo_pjan
+    label: Population on 1 January by age and sex (invented figures)
+    updated: "2026-01-01T00:00:00.000Z"
+    unit: NR
+    dimensions:
+      - id: freq
+        label: Time frequency
+        categories:
+          - code: A
+            label: Annual
+      - id: unit
+        label: Unit of measure
+        categories:
+          - code: NR
+            label: Number
+      - id: age
+        label: Age class
+        categories:
+          - code: TOTAL
+            label: Total
+      - id: sex
+        label: Sex
+        categories:
+          - code: T
+            label: Total
+      - id: geo
+        label: Geopolitical entity (reporting)
+        categories:
+          - code: SE
+            label: Sweden
+      - id: time
+        label: Time
+        categories:
+          - code: "2023"
+            label: "2023"
+          - code: "2024"
+            label: "2024"
+    observations:
+      - time: "2023"
+        geo: SE
+        sex: T
+        age: TOTAL
+        unit: NR
+        freq: A
+        period: "2023"
+        value: 1000
+      - time: "2024"
+        geo: SE
+        sex: T
+        age: TOTAL
+        unit: NR
+        freq: A
+        period: "2024"
+        value: 1100
+    observation_count: 2
+    dropped_observation_count: 0
+    dropped_observation_count_by_dimension: {}
+    source: Eurostat
+    licence_note: "Reused under Commission Decision 2011/833/EU; source: Eurostat. Strale reshapes the JSON-stat response into a flat list; Eurostat is not responsible for this rendering."
+    metadata_limitations: Source declarations checked in the returned JSON-stat metadata; separately linked ESMS documents and catalogue rights notices are not inspected.
+    source_url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=EN&geo=SE&age=TOTAL&sex=T&sinceTimePeriod=2023&untilTimePeriod=2024
+    dataset_doi: 10.2908/DEMO_PJAN
+    accessed_at: "2026-01-01"
+    as_of: "2026-01-01T09:00:00.000Z"
   properties:
     dataset: {type: string}
     label: {type: string}

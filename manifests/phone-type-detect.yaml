@@ -19,6 +19,16 @@ input_schema:
       description: ISO 2-letter country code hint (optional)
 output_schema:
   type: object
+  example:
+    input: +44 20 7946 0123
+    phone_type: fixed_line
+    is_mobile: false
+    is_landline: true
+    is_voip: false
+    sms_capable: false
+    is_toll_free: false
+    is_premium: false
+    country_code: GB
   properties:
     phone_type:
       type: string

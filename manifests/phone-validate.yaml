@@ -19,6 +19,17 @@ input_schema:
       description: ISO 2-letter country code hint (optional)
 output_schema:
   type: object
+  example:
+    valid: true
+    input: +44 20 7946 0123
+    e164: "+442079460123"
+    national_format: 020 7946 0123
+    international_format: +44 20 7946 0123
+    country_code: GB
+    country_name: United Kingdom
+    phone_type: FIXED_LINE
+    carrier: null
+    is_possible: true
   properties:
     valid:
       type: boolean

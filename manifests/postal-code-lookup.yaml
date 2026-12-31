@@ -19,6 +19,17 @@ input_schema:
       description: ISO 2-letter country code (default US)
 output_schema:
   type: object
+  example:
+    postal_code: "00000"
+    country_code: US
+    country_name: United States
+    valid: true
+    places:
+      - name: Exampleton
+        state: Example State
+        state_abbreviation: EX
+        latitude: 10.5
+        longitude: 20.5
   properties:
     postal_code:
       type: string

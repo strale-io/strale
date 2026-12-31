@@ -31,6 +31,34 @@ input_schema:
       description: Czech IČO (8 digits) or company name for fuzzy lookup
 output_schema:
   type: object
+  example:
+    ico: "00000000"
+    company_name: Example Company (invented) s.r.o.
+    address: Example Street 1, 00000 Exampleton
+    legal_form_code: "112"
+    vat_number: CZ00000000
+    nace_codes:
+      - "62010"
+    registration_date: "2020-01-01"
+    last_updated: "2025-01-01"
+    status: active
+    primary_source: ros
+    jurisdiction: CZ
+    legal_representatives:
+      - type: person
+        name: Jane Example
+        role: jednatel
+        role_code: STATUTARNI_ORGAN_CLEN
+        role_group: Statutární orgán
+        date_of_birth: null
+        nationality: CZ
+        start_date: "2020-01-01"
+    total_legal_representatives: 1
+    signing_authority: Společnost zastupuje jednatel samostatně.
+    tier_2_available: true
+    tier_2_available_reason: Legal representatives extracted from ARES Veřejný rejstřík (statutární orgán + prokura); excludes supervisory boards (dozorčí rada) which do not legally represent the company.
+    ubo_availability: restricted
+    ubo_availability_reason: UBO evidence register access restricted to AML-obliged entities post-CJEU 2022
   properties:
     ubo_availability:
       type: string

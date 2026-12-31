@@ -33,6 +33,48 @@ input_schema:
       description: Maximum results, 1 to 50. Default 20.
 output_schema:
   type: object
+  example:
+    places:
+      - name: Example Pharmacy
+        category: pharmacy_and_drug_store
+        taxonomy: pharmacy
+        brand: null
+        address:
+          freeform: 1 Example Street
+          locality: Exampleton
+          postcode: "00000"
+          region: null
+          country: XX
+        latitude: 10.501
+        longitude: 20.5
+        distance_m: 111
+        confidence: 0.9
+        operating_status: open
+        phones:
+          - +44 20 7946 0123
+        websites:
+          - https://example.com
+        overture_id: 00000000-0000-0000-0000-000000000000
+        sources:
+          - dataset: Overture
+            license: CDLA-Permissive-2.0
+        licenses:
+          - CDLA-Permissive-2.0
+    result_count: 1
+    withheld_unknown_license: 0
+    search:
+      latitude: 10.5
+      longitude: 20.5
+      radius_m: 500
+      query: pharmacy
+      category: null
+      limit: 5
+    overture_release: 2026-01-01.0
+    attribution:
+      - Data from Overture. Available under CDLA Permissive 2.0.
+    licenses:
+      - id: CDLA-Permissive-2.0
+        text_url: https://cdla.dev/permissive-2-0/
   properties:
     places:
       type: array

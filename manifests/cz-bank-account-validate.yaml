@@ -21,6 +21,16 @@ input_schema:
       description: Czech bank account in format '[prefix-]account/bank_code' (e.g. '19-2000145399/0800' or '123456/0100')
 output_schema:
   type: object
+  example:
+    input: 19-2000145399/0800
+    is_valid: true
+    prefix: "19"
+    account: "2000145399"
+    bank_code: "0800"
+    prefix_checksum_ok: true
+    account_checksum_ok: true
+    checksum_algorithm: mod-11 weighted (prefix [10,5,8,4,2,1], account [6,3,7,9,10,5,8,4,2,1])
+    reason: Account passes domestic BBAN mod-11 checksum.
   properties:
     input:
       type: string
