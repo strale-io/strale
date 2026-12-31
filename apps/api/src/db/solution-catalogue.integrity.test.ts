@@ -355,7 +355,7 @@ describe("bundle catalogue integrity", () => {
     expect(uk, "UK VAT validation now answers: UK_VAT_TEXT in kyb-solution-builders.ts is out of date").toContain("not yet enabled");
     for (const slug of ["kyb-essentials-uk", "kyb-complete-uk"]) {
       const text = (live.find((s) => s.slug === slug)!.inputSchema as any).properties.vat_number.description;
-      expect(text, slug).toContain("UK VAT numbers cannot be checked at present");
+      expect(text, slug).toContain("UK VAT numbers (GB) cannot be checked at present");
     }
   });
 
