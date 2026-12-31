@@ -18,7 +18,8 @@ import { persistCallCost } from "../lib/persist-call-cost.js";
  * Part of DEC-20260405-A fix plan, phase 1.4.
  */
 
-import { refusalDetails } from "../lib/capability-refusal.js";
+import { failedCallDetails, finalAdvice } from "../lib/failure-advice.js";
+import { logFailedExecution } from "../lib/failed-execution-log.js";
 import { runAsCaller } from "../lib/caller-scope.js";
 import { clearCostDeadline } from "../lib/call-cost.js";
 import { setCreditsHeaders } from "../lib/do/dispatch.js";
@@ -468,6 +469,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
         { label: "solutions-execute-error", solution_slug: slug, err: err instanceof Error ? { message: err.message, stack: err.stack } : err },
         "solutions-execute-error",
       );
+      logFailedExecution({ rail: "solution_execute", slug: sol.slug, reason: errorMessage, httpStatus: 500, durationMs: latencyMs, charged: false });
 
       // F-B-022: Update transaction to failed. AWAIT so the row reaches a
       // terminal state before we respond — a fire-and-forget UPDATE on a DB
@@ -480,7 +482,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
             error: sanitizeFailureReason(errorMessage),
             latencyMs,
             completedAt: new Date(),
-            auditTrail: buildInlineAudit(slug, [], 0, 0, latencyMs, true, c),
+            auditTrail: { ...buildInlineAudit(slug, [], 0, 0, latencyMs, true, c), ...finalAdvice(err) },
             // CCO P0 #6: flip 'deferred' → 'pending' atomically with the
             // final write so the retry worker hashes the final state.
             complianceHashState: "pending",
@@ -508,8 +510,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
         apiError("execution_failed", "Solution execution failed. You were not charged.", {
           transaction_id: transactionId,
           solution_slug: slug,
-          error: sanitizeFailureReason(errorMessage),
-          ...refusalDetails(err),
+          ...failedCallDetails(err, sanitizeFailureReason(errorMessage)),
           wallet_balance_cents: walletBalanceBefore,
         }),
         500,
@@ -518,6 +519,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
 
     if (!execResult) {
       const latencyMs = Date.now() - startTime;
+      logFailedExecution({ rail: "solution_execute", slug: sol.slug, reason: "Solution has no steps configured", httpStatus: 503, durationMs: latencyMs, charged: false });
 
       // F-B-022: await the UPDATE so the row isn't wedged at 'executing'
       // if the DB briefly flakes. Refund runs regardless.
@@ -587,7 +589,17 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     const txStatus = allFailed ? "failed" : "completed";
     const chargedPrice = refundRequired ? 0 : sol.priceCents;
 
+    // A gate that answered did its job. Only one that failed itself is a failure.
+    const stoppedByGate = outcome.failure_class === "gate_tripped" && gated?.failed === undefined;
+
     if (refundRequired) {
+      // As on the x402 rail: the first failed step says why, the bundle's own message only that none answered.
+      const firstFailure = execResult.failures[0]?.details.error;
+      if (!stoppedByGate) logFailedExecution({
+        rail: "solution_execute", slug: sol.slug, failedSteps: execResult.failures.map((f) => f.capability_slug),
+        reason: typeof firstFailure === "string" ? firstFailure : outcome.error_message,
+        httpStatus: viaDo && allFailed ? 500 : 200, durationMs: latencyMs, charged: false,
+      });
       await refundWallet(
         db, walletId, sol.priceCents, sol.slug,
         gated
@@ -714,6 +726,10 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
         },
         "solutions-tx-update-failed",
       );
+      // A run that gave nothing already has its line.
+      if (!refundRequired || stoppedByGate) {
+        logFailedExecution({ rail: "solution_execute", slug: sol.slug, reason: e instanceof Error ? e.message : String(e), httpStatus: 500, durationMs: latencyMs, charged: false });
+      }
 
       // Anything on the refundRequired path already refunded above. Guarding
       // on `allFailed` alone was correct until gates existed: a gated run has

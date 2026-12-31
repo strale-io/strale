@@ -21,9 +21,11 @@ vi.mock("../lib/url-validator.js", async (original) => {
 import { getDirectExecutor } from "./index.js";
 import { withAcquisitionMethod } from "../lib/data-access.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
+import { FINAL_FAILURE_NEXT_STEP, failedCallDetails } from "../lib/failure-advice.js";
 import { __resetRobotsCacheForTests } from "../lib/robots-txt.js";
 import "./api-health-check.js";
 import "./uptime-check.js";
+import "./url-health-check.js";
 
 const run = (slug: string, url: string) => withAcquisitionMethod("customer_directed_fetch", () => getDirectExecutor(slug)!({ url }));
 
@@ -66,11 +68,12 @@ describe("a site that is slow to accept, with an IPv6 address that cannot be rea
 });
 
 describe("a site with only IPv6 addresses", () => {
-  it.each(["uptime-check", "api-health-check"])("cannot be checked, says %s, and trying again will not help", async (slug) => {
+  it.each(["uptime-check", "api-health-check", "url-health-check"])("cannot be checked, says %s, and trying again will not help", async (slug) => {
     names.addresses = [{ address: IPV6, family: 6 }];
     const err = await run(slug, "http://six.test:8080/").then(() => null, (e: Error) => e);
     expect(err?.message).toContain("only IPv6 addresses");
     expect(err?.message).not.toContain("retry");
     expect(outcomeFromError(err, { inputSchema: { type: "object" }, inputs: {} })).toMatchObject({ billable: false, retryable: false, counts_against_capability: false });
+    expect(failedCallDetails(err, err!.message)).toMatchObject({ retryable: false, next_step: FINAL_FAILURE_NEXT_STEP });
   });
 });

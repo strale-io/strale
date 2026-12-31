@@ -162,7 +162,7 @@ function unsupportedBrowser(url: string): UpstreamUnavailableError {
   return new UpstreamUnavailableError(
     new URL(url).hostname,
     "URL did not answer with the page: the site sent our browser to a page for browsers it does not support, so there was nothing to score. You were not charged.",
-    { code: "browser_not_supported", retryable: false, targetFault: true },
+    { code: "browser_not_supported", final: true, targetFault: true },
   );
 }
 

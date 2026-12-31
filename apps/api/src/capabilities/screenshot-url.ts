@@ -230,7 +230,7 @@ registerCapability("screenshot-url", async (input: CapabilityInput) => {
     if (/net::ERR_(?:NAME_NOT_RESOLVED|CONNECTION_REFUSED|CONNECTION_TIMED_OUT|CONNECTION_RESET|ADDRESS_UNREACHABLE|CERT_[A-Z_]+|SSL_[A-Z_]+)/.test(err)) {
       throw new UpstreamUnavailableError(`website ${new URL(fullUrl).hostname}`, "the page could not be loaded: the site did not answer the rendering service.", {
         code: "navigation",
-        retryable: false,
+        retryable: false, final: /NAME_NOT_RESOLVED/.test(err),
         targetFault: true,
       });
     }

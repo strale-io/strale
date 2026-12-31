@@ -18,8 +18,7 @@ import { openBreaker, recordFailedCall, recordServedAnswer } from "../lib/answer
  * Route: /x402/catalog  — discover all available x402 capabilities
  */
 
-import { refusalDetails } from "../lib/capability-refusal.js";
-import { sourceBlockDetails } from "../lib/site-access.js";
+import { failedCallDetails } from "../lib/failure-advice.js";
 import { callerKeyForRequest, runAsCaller } from "../lib/caller-scope.js";
 
 import { Hono } from "hono";
@@ -1451,12 +1450,20 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
   executionStarted = true;
   const solutionPayer = verified ? extractPayerAddress(verified) : null;
   const solutionIp = clientIpOrNull(c);
+  const solutionStartMs = Date.now();
   const result = await runAsCaller(callerKeyForRequest(solutionIp, solutionPayer), () => executeSolution(sol.id, inputs, {
     // x402 callers have no account — payment IS the auth. Null here is the
     // honest value, and it matches how x402 transaction rows already record
     // the payer (2,592 paid rows in a 30-day window carry a NULL user_id).
     userId: null,
-  }));
+  })).catch((err: unknown) => {
+    // The bundle itself broke, not one of its steps. The app answers 500.
+    logFailedExecution({
+      rail: "x402_solution", slug: sol.slug, reason: err instanceof Error ? err.message : String(err),
+      httpStatus: 500, durationMs: Date.now() - solutionStartMs, charged: false,
+    });
+    throw err;
+  });
 
   if (!result) {
     executionStarted = false; // No configured step reached an executor.
@@ -1966,6 +1973,7 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     const message = err instanceof Error ? err.message : String(err);
     const latencyMs = Date.now() - startMs;
     const sanitized = sanitizeFailureReason(message, { input: inputs, inputSchema: cap.inputSchema });
+    logFailedExecution({ rail: "x402_gateway", slug: cap.slug, reason: message, httpStatus: 400, durationMs: latencyMs, charged: false });
     if (!factRecorded) {
       await recordPaidInvocation({
         capabilitySlug: cap.slug,
@@ -2017,7 +2025,6 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     // has one, else the time a wallet call gets by default.
     const limitMs = x402CallBudgetMs(cap.slug) ?? defaultTimeoutSeconds(cap.slug) * 1000;
     if (latencyMs < limitMs) recordFailedCall(cap.slug, err, { inputSchema: cap.inputSchema, inputs });
-    logFailedExecution({ rail: "x402_gateway", slug: cap.slug, reason: message, httpStatus: 400, durationMs: latencyMs, charged: false });
     // Attach input_schema/example even on an executor-thrown error — an
     // agent that got a validation-shaped message from inside the executor
     // (e.g. "Provide 'url' or 'domain'") should still learn the schema
@@ -2025,7 +2032,9 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     // the agent this may be an upstream failure, not necessarily bad input
     // — so it can back off instead of mutating a valid request and paying
     // to retry it.
-    return schemaBadRequest(c, sanitized, cap.inputSchema, "execution_failed", refusalDetails(err) ?? sourceBlockDetails(err), { kind: "capability", slug: cap.slug });
+    // The text is at the top of this answer, so not a second time in `details`.
+    const { error: _text, ...advice } = failedCallDetails(err, sanitized);
+    return schemaBadRequest(c, sanitized, cap.inputSchema, "execution_failed", advice, { kind: "capability", slug: cap.slug });
   }
 
   const latencyMs = Date.now() - startMs;

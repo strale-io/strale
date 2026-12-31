@@ -14,11 +14,8 @@
  * catches it, and the bundle is retryable only when at least one failed step
  * is.
  */
-import { recoveryDetails } from "./errors.js";
-import { refusalDetails } from "./capability-refusal.js";
+import { FINAL_FAILURE_NEXT_STEP, failedCallDetails } from "./failure-advice.js";
 import { sanitizeFailureReason } from "./sanitize.js";
-import { sourceBlockDetails } from "./site-access.js";
-import { UpstreamUnavailableError } from "./upstream-result.js";
 import { sliceStorable } from "./storable-json.js";
 
 export interface StepFailure {
@@ -27,7 +24,6 @@ export interface StepFailure {
   details: Record<string, unknown>;
 }
 
-const RETRY_NEXT_STEP = "Retry with exponential backoff; contact support with the transaction_id if the failure continues.";
 const NO_RETRY_NEXT_STEP = "A retry with the same input gets the same answer for this step; check the step's input or choose another tool.";
 
 /**
@@ -39,18 +35,12 @@ const NO_RETRY_NEXT_STEP = "A retry with the same input gets the same answer for
 export function stepFailure(capabilitySlug: string, err: unknown, opts: { final?: boolean } = {}): StepFailure {
   const message = err instanceof Error ? err.message : String(err);
   const error = sanitizeFailureReason(sliceStorable(message, 200));
-  const refusal = refusalDetails(err);
-  // Read from the object, not the truncated message: a long hostname can cut
-  // the marker a source block is recognised by (follow-up 51).
-  const block = refusal ? undefined : sourceBlockDetails(err);
-  let details: Record<string, unknown>;
-  if (opts.final) details = { retryable: false, next_step: NO_RETRY_NEXT_STEP, error };
-  else if (refusal) details = { ...refusal, error };
-  else if (block) details = { ...block, error };
-  else if (err instanceof UpstreamUnavailableError)
-    details = { retryable: err.retryable, next_step: err.retryable ? RETRY_NEXT_STEP : NO_RETRY_NEXT_STEP, error };
-  else details = recoveryDetails("execution_failed", "", { error });
-  return { capability_slug: capabilitySlug, details };
+  // Read from the object and the whole message, not the truncated one: a long
+  // hostname can cut the marker a source block is recognised by (follow-up 51).
+  if (opts.final) return { capability_slug: capabilitySlug, details: { retryable: false, next_step: NO_RETRY_NEXT_STEP, error } };
+  const details = failedCallDetails(err, sanitizeFailureReason(message));
+  if (details.next_step === FINAL_FAILURE_NEXT_STEP) details.next_step = NO_RETRY_NEXT_STEP;
+  return { capability_slug: capabilitySlug, details: { ...details, error } };
 }
 
 /** True when a retry could change at least one failed step. */

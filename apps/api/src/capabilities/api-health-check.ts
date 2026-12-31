@@ -131,7 +131,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
     if (refusal) throw refusal;
     const unasked = couldNotAsk(err);
     if (unasked) {
-      throw new UpstreamUnavailableError("the requested site", unasked.detail, { code: unasked.code, targetFault: !unasked.ours, retryable: unasked.retryable });
+      throw new UpstreamUnavailableError("the requested site", unasked.detail, { code: unasked.code, targetFault: !unasked.ours, final: unasked.final });
     }
     const responseTimeMs = networkMs + (bodyStart === undefined ? 0 : Date.now() - bodyStart);
     return {

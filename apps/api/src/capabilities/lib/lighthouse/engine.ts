@@ -99,7 +99,7 @@ export function tooHeavy(url: string, code: "timeout" | "out_of_memory"): Upstre
     code === "timeout"
       ? "URL did not answer completely: the measurement timed out, because the page was too slow for the time this call had. You were not charged. Try again later, or on POST /v1/do send timeout_seconds 60."
       : "URL did not answer completely: the page did too much to be measured. You were not charged. Try a lighter page of the site.",
-    { code, retryable: false, targetFault: true },
+    { code, retryable: false, final: code === "out_of_memory", targetFault: true },
   );
 }
 

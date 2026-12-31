@@ -243,7 +243,7 @@ function httpFailure(upstream: string, status: number): Error {
     return new UpstreamUnavailableError(upstream, `HTTP ${status}; retry shortly.`, { code: `HTTP ${status}` });
   }
   if (status === 404 || status === 410) {
-    return new UpstreamUnavailableError(upstream, `HTTP ${status}; the endpoint is gone.`, { code: `HTTP ${status}`, retryable: false });
+    return new UpstreamUnavailableError(upstream, `HTTP ${status}; the endpoint is gone.`, { code: `HTTP ${status}`, final: true });
   }
   return new Error(`${upstream} returned HTTP ${status}`);
 }

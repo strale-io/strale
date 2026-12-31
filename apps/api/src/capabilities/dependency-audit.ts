@@ -114,7 +114,7 @@ async function batchCveCheck(
         throw new UpstreamUnavailableError(OSV, `HTTP ${resp.status}; retry shortly.`, { code: `HTTP ${resp.status}` });
       }
       if (resp.status === 404 || resp.status === 410) {
-        throw new UpstreamUnavailableError(OSV, `HTTP ${resp.status}; the endpoint is gone.`, { code: `HTTP ${resp.status}`, retryable: false });
+        throw new UpstreamUnavailableError(OSV, `HTTP ${resp.status}; the endpoint is gone.`, { code: `HTTP ${resp.status}`, final: true });
       }
       throw new Error(`${OSV} returned HTTP ${resp.status}`);
     }

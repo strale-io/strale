@@ -2,7 +2,7 @@ import { logWarn } from "./log.js";
 import { classifyTransactionFailure } from "./transaction-failure-taxonomy.js";
 
 /** The call path a failed execution came in on. */
-export type ExecutionRail = "do_free_tier" | "do_x402" | "do_free_account" | "do_wallet" | "do_async" | "do_batch" | "x402_gateway" | "x402_solution";
+export type ExecutionRail = "do_free_tier" | "do_x402" | "do_free_account" | "do_wallet" | "do_async" | "do_batch" | "x402_gateway" | "x402_solution" | "solution_execute";
 
 /**
  * One log line per failed tool execution, so a 500, 502 or 503 in the request

@@ -49,6 +49,8 @@ const mocks = vi.hoisted(() => ({
   captureWins: true,
   releaseWins: true,
   receiptSettles: [] as string[],
+  failReceipt: false,
+  failSettleTx: false,
 }));
 
 vi.mock("../db/index.js", () => {
@@ -71,6 +73,7 @@ vi.mock("../db/index.js", () => {
       transaction: async (cb: (tx: unknown) => unknown) => {
         const record = { updates: [] as Array<{ table: unknown; vals: unknown; cond: unknown }> };
         mocks.txCalls.push(record);
+        if (mocks.failSettleTx && mocks.txCalls.length > 1) throw new Error("connection to the database was lost");
         return cb(makeTx(record));
       },
     }),
@@ -112,6 +115,7 @@ vi.mock("../lib/receipt/settle.js", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   settleExecutionReceipt: vi.fn(async (_db: unknown, args: { transactionId: string }) => {
     mocks.receiptSettles.push(args.transactionId);
+    if (mocks.failReceipt) throw new Error("receipt store timed out");
   }),
 }));
 
@@ -303,6 +307,8 @@ beforeEach(() => {
   mocks.receiptSettles = [];
   mocks.captureWins = true;
   mocks.releaseWins = true;
+  mocks.failReceipt = false;
+  mocks.failSettleTx = false;
   mockMatchCapability.mockReset();
   mockGetExecutor.mockReset();
 });
@@ -432,6 +438,39 @@ describe("failed background execution", () => {
       const lines = warn.mock.calls.filter(([line]) => (line as { label?: string }).label === "execution-failed");
       expect(lines).toEqual([[{ label: "execution-failed", rail: "do_async", slug: "slow-capability", category: "timeout", http_status: null, duration_ms: expect.any(Number), charged: false }, "a tool execution failed"]]);
     } finally { warn.mockRestore(); }
+  });
+
+  it("is logged also when the database does not take the failure", async () => {
+    const { log } = await import("../lib/log.js");
+    const warn = vi.spyOn(log, "warn");
+    mocks.failSettleTx = true;
+    try {
+      await callAsyncCapability(boom);
+      expect(warn.mock.calls.filter(([line]) => (line as { label?: string }).label === "execution-failed")).toHaveLength(1);
+    } finally { warn.mockRestore(); }
+  });
+
+  it("a delivered job whose receipt cannot be stored is no failed call: logged as charged, nothing counts against the tool", async () => {
+    const { log } = await import("../lib/log.js");
+    const { recordFailure } = await import("../lib/circuit-breaker.js");
+    const warn = vi.spyOn(log, "warn");
+    const error = vi.spyOn(log, "error");
+    mocks.failReceipt = true;
+    try {
+      await callAsyncCapability(async () => ({ output: { ok: true }, provenance: {} }));
+      expect(mocks.reservationCalls.filter((r) => r.op === "capture")).toHaveLength(1);
+      expect(warn.mock.calls.filter(([line]) => (line as { label?: string }).label === "execution-failed")).toEqual([]);
+      expect(error.mock.calls.map(([line]) => line)).toContainEqual(expect.objectContaining({ label: "async-job-bookkeeping-failed", slug: "slow-capability", charged: true }));
+      expect(recordFailure).not.toHaveBeenCalled();
+    } finally { warn.mockRestore(); error.mockRestore(); }
+  });
+
+  it.each([[true, false], [false, undefined]])("the stored failure says that a new attempt fails too only when it does (final %s)", async (final, retryable) => {
+    const { UpstreamUnavailableError } = await import("../lib/upstream-result.js");
+    await callAsyncCapability(async () => { throw new UpstreamUnavailableError("the register", "no such list", { retryable: false, final }); });
+    const { auditTrail } = updatesTo(1, transactions).at(-1)!.vals as any;
+    expect(auditTrail.retryable).toBe(retryable);
+    expect(auditTrail.next_step).toEqual(final ? expect.stringMatching(/not caused by your input/) : undefined);
   });
 
   it("writes the failure and the release in ONE transaction", async () => {

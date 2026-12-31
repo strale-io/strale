@@ -18,6 +18,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { STRALE_USER_AGENT } from "../lib/site-access.js";
 import { assertBillableOutput } from "../lib/execution-outcome.js";
+import { finalAdvice } from "../lib/failure-advice.js";
 import { categorizeFailureReason } from "../lib/trust-helpers.js";
 import type { CapabilityExecutor } from "./index.js";
 
@@ -356,7 +357,8 @@ describe("when ESMA moves or loses the files", () => {
     const exec = await verify();
     const err = await expectUnavailable(exec({ entity_name: "Coinbase" }));
     expect(err.retryable).toBe(false);
-    expect(err.message).toMatch(/^Upstream unavailable: ESMA MiCA CASP register/);
+    expect(err.message).toMatch(/^Upstream unavailable: ESMA MiCA CASP register.*retry later/);
+    expect(finalAdvice(err)).toBeUndefined();
   });
 
   it("throws, retryable, on a server error, without reading the page for a new link", async () => {

@@ -58,7 +58,7 @@ vi.mock("../lib/url-validator.js", async (importOriginal) => {
   };
 });
 
-import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { isCapabilityRefusal, refusalDetails } from "../lib/capability-refusal.js";
 import { __resetRobotsCacheForTests, assertRobotsAllowed } from "../lib/robots-txt.js";
 import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
 import { STRALE_USER_AGENT } from "../lib/user-agent.js";
@@ -635,10 +635,13 @@ describe("a call that gives nothing is not charged", () => {
     on("site.test/empty", html("<p>Nothing here</p>"));
     on("site.test/data", answer(200, { "content-type": "application/json" }, "{}"));
     on("site.test/walled", html(`<a href="https://www.linkedin.com/x">x</a>`));
-    for (const [path, words] of [["empty", "none were found"], ["data", "HTML page"], ["walled", "1 site_not_allowed"]] as const) {
+    on("site.test/down", html(`<a href="${u("down.test/x")}">x</a>`)); on("down.test/x", answer(503));
+    for (const [path, words] of [["empty", "none were found"], ["data", "HTML page"], ["walled", "1 site_not_allowed"], ["down", "1 server_error"]] as const) {
       const err = await failure({ url: u(`site.test/${path}`) });
       expect(err.message).toContain(words);
       expect(classifyTransactionFailure(err.message)).toBe("caller_input");
+      // The advice says to try again later for a link whose server failed, so the answer may not say it is no use.
+      if (path === "walled" || path === "down") expect(refusalDetails(err)).toMatchObject({ retryable: path === "down" });
     }
   });
 });

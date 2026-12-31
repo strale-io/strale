@@ -398,18 +398,6 @@
       "line": 49
     },
     {
-      "file": "apps/api/src/capabilities/linkedin-url-validate.ts",
-      "fingerprint": "26c696a4b7f854b97868df8649c4c3dc39a5de38fbf5bc3948f4bd2f530fea4d",
-      "count": 1,
-      "line": 101
-    },
-    {
-      "file": "apps/api/src/capabilities/linkedin-url-validate.ts",
-      "fingerprint": "5fcfa9d9f262baca14174bd984300fdf447ecb0af974a485638ea3dd7629ae84",
-      "count": 1,
-      "line": 117
-    },
-    {
       "file": "apps/api/src/capabilities/llm-output-validate.ts",
       "fingerprint": "9720fa5561b6a7c9b4e171af5f9d071829e1ac2b215bfc0ab1adc5d4fd9dc660",
       "count": 1,

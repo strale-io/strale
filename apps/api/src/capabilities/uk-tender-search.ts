@@ -792,7 +792,7 @@ function readList(): Promise<OpenList> {
 function toFailure(err: unknown): Error {
   const e = fetchUnavailable(LABEL, err);
   if (!(e instanceof UpstreamUnavailableError)) return e;
-  return new UpstreamUnavailableError(LABEL, e.message.replace(`Upstream unavailable: ${LABEL}: `, ""), { code: e.code, retryable: false, cause: e });
+  return new UpstreamUnavailableError(LABEL, e.message.replace(`Upstream unavailable: ${LABEL}: `, ""), { code: e.code, retryable: false, final: e.final, cause: e });
 }
 
 /**

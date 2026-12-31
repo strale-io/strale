@@ -15,6 +15,7 @@ import postgres from "postgres";
 import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
 import {
   apiKeys,
@@ -61,6 +62,7 @@ describeMaybe("POST /v1/do/batch — reserve once, capture per succeeded item", 
     registerCapability(slug, async (input: Record<string, unknown>) => {
       if (input.probe === 7) throw new TypeError("Cannot read properties of undefined (reading 'rows')");
       if (input.probe === "fail") throw new Error("upstream said no");
+      if (input.probe === "final") throw new UpstreamUnavailableError("the register", "HTTP 401.", { final: true });
       if (input.probe === "slow") await slowGate;
       if (input.probe === "files") {
         return {
@@ -479,5 +481,15 @@ describeMaybe("POST /v1/do/batch — reserve once, capture per succeeded item", 
     expect(holds.every((h) => h.state === "released")).toBe(true);
     expect(await balanceOf(walletId)).toBe(1000);
     expect(await ledgerOf(walletId)).toHaveLength(0);
+  }, 60_000);
+
+  // Last: two more failures in a row would open the test tool's circuit breaker for the tests after it.
+  it("says for each failed item whether it can work later, and says the same on a replay", async () => {
+    const { apiKey } = await seed(1000);
+    const key = randomUUID();
+    const body = { inputs: [{ probe: "fail" }, { probe: "final" }], max_total_price_cents: 50 };
+    const advice = async () => (await (await batch(apiKey, body, key)).json()).results.map((r: any) => r.error.retryable);
+    expect(await advice()).toEqual([true, false]);
+    expect(await advice()).toEqual([true, false]);
   }, 60_000);
 });

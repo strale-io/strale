@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withCallCost, setCostDeadline } from "../lib/call-cost.js";
 import { isCapabilityRefusal, refusalDetails } from "../lib/capability-refusal.js";
+import { finalAdvice } from "../lib/failure-advice.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { metadataFromManifest, publishedInputExample } from "../lib/x402-discovery-metadata.js";
@@ -467,6 +468,7 @@ describe("hong-kong-company-data and time", () => {
     const { result, reads, start } = await call({ business_registration_number: "21318567" }, limitMs);
     expect(result).toBeInstanceOf(UpstreamUnavailableError);
     expect(result).toMatchObject({ code: "timeout", retryable: false });
+    expect(finalAdvice(result), "it says to send the call again").toBeUndefined();
     expect((result as Error).message).toMatch(/sometimes slow for a while; the same call can be sent again/);
     expect(reads).toBe(1);
     expect(ended).toEqual([start + 25_000]);

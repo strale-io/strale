@@ -7,7 +7,7 @@ import { freeCalls, freeCallsBeforeStart, type FreeCallsBeforeStart, reclaimInte
 import { keyCapError } from "../api-keys.js";
 import { getShareableUrl } from "../audit-token.js";
 import { noteUnknownCost, setCostDeadline } from "../call-cost.js";
-import { refusalDetails } from "../capability-refusal.js";
+import { failedCallDetails, finalAdvice } from "../failure-advice.js";
 import { callerKeyForRequest, runAsCaller } from "../caller-scope.js";
 import { clientIpOrNull } from "../client-ip.js";
 import { recordServedAnswer } from "../answer-health.js";
@@ -581,10 +581,12 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
       }
       const latencyMs = Date.now() - startTime;
       const errorMessage = err instanceof Error ? err.message : String(err);
+      // Before the writes below: they can fail too, and the line must not be lost with them.
+      logFailedExecution({ rail: x402Verified ? "do_x402" : "do_free_tier", slug: capability.slug, reason: errorMessage, httpStatus: 500, durationMs: latencyMs, charged: paymentTaken });
 
       const failAudit = buildFailureAudit({
         transactionId: txnRecord.id, startTime, capability, executionInput,
-        errorMessage, executionMode: "sync",
+        errorMessage, executionMode: "sync", finalAdvice: finalAdvice(err),
         requestContext: c.get("requestContext"),
       });
       const failProvenance = buildFailureProvenance(
@@ -619,13 +621,12 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
         outputSchema,
         error: errorMessage,
       });
-      logFailedExecution({ rail: x402Verified ? "do_x402" : "do_free_tier", slug: capability.slug, reason: errorMessage, httpStatus: 500, durationMs: latencyMs, charged: paymentTaken });
 
       return c.json({
         ...apiError(
           "execution_failed",
           "The capability failed to execute.",
-          { error: sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema }), ...refusalDetails(err) },
+          failedCallDetails(err, sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema })),
         ),
         free_tier: true,
         upgrade: buildUpgradeBlock(capability.slug, executionInput, undefined, await getUpgradePrices()),
@@ -817,10 +818,11 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
   } catch (err) {
     const latencyMs = Date.now() - startTime;
     const errorMessage = err instanceof Error ? err.message : String(err);
+    logFailedExecution({ rail: "do_free_account", slug: capability.slug, reason: errorMessage, httpStatus: 500, durationMs: latencyMs, charged: false });
 
     const failAudit = buildFailureAudit({
       transactionId: txnRecord.id, startTime, capability, executionInput,
-      errorMessage, executionMode: "sync",
+      errorMessage, executionMode: "sync", finalAdvice: finalAdvice(err),
     });
     const failProvenance = buildFailureProvenance(
       capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error",
@@ -861,7 +863,6 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
       outputSchema,
       error: errorMessage,
     });
-    logFailedExecution({ rail: "do_free_account", slug: capability.slug, reason: errorMessage, httpStatus: 500, durationMs: latencyMs, charged: false });
 
     const [wallet] = await db
       .select({ balanceCents: wallets.balanceCents })
@@ -875,8 +876,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
         "The capability failed to execute. You were not charged.",
         {
           transaction_id: txnRecord.id,
-          error: sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema }),
-          ...refusalDetails(err),
+          ...failedCallDetails(err, sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema })),
           wallet_balance_cents: wallet?.balanceCents ?? 0,
           ...(slot ? { free_calls: freeCalls(usedNow ?? slot.used, slot.month) } : beforeStart ? { free_calls: beforeStart } : {}),
         },
@@ -946,7 +946,8 @@ export async function executeSync({ c, db, user, capability, executor, execution
          * and a refusal is indistinguishable from a fault once flattened.
          */
         countsAgainstCapability: boolean;
-        refusal?: Record<string, unknown>;
+        /** What the caller reads under `details`, the error text included. */
+        details: Record<string, unknown>;
         timedOut?: boolean;
         latencyMs: number;
       };
@@ -1124,10 +1125,15 @@ export async function executeSync({ c, db, user, capability, executor, execution
               ? String((err as { message: unknown }).message)
               : String(err);
 
+        logFailedExecution({
+          rail: "do_wallet", slug: capability.slug, reason: errorMessage,
+          httpStatus: err instanceof ExecutionTimeoutError ? 503 : 500, durationMs: latencyMs, charged: false,
+        });
+
         // Mark transaction failed — no charge (wallet not debited)
         const failAudit = buildFailureAudit({
           transactionId: txnRecord.id, startTime, capability, executionInput,
-          errorMessage, executionMode: "sync",
+          errorMessage, executionMode: "sync", finalAdvice: finalAdvice(err),
         });
         const failProvenance = buildFailureProvenance(
           capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error",
@@ -1164,7 +1170,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
           // that records the breaker failure sees only the message string, and a
           // refusal is indistinguishable from a real fault once flattened to text.
           countsAgainstCapability: !(err instanceof ExecutionTimeoutError) && shouldCountAgainstCapability(err, { inputSchema: capability.inputSchema, inputs: executionInput }),
-          refusal: refusalDetails(err),
+          details: failedCallDetails(err, sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema })),
         };
       }
     }
@@ -1255,21 +1261,18 @@ export async function executeSync({ c, db, user, capability, executor, execution
   }
 
   if (!result.ok && result.errorCode === "execution_failed") {
-    const httpStatus = result.timedOut ? 503 : 500;
-    logFailedExecution({ rail: "do_wallet", slug: capability.slug, reason: result.error, httpStatus, durationMs: result.latencyMs, charged: false });
     return c.json(
       apiError(
         result.timedOut ? "timeout_exceeded" : "execution_failed",
         result.timedOut ? "The capability exceeded timeout_seconds. You were not charged." : "The capability failed to execute. You were not charged.",
         {
           transaction_id: result.transactionId,
-          error: sanitizeFailureReason(result.error, { input: executionInput, inputSchema: capability.inputSchema }),
-          ...result.refusal,
+          ...result.details,
           ...(result.timedOut ? { retryable: true, fix: "Retry with a new Idempotency-Key and a larger timeout_seconds (up to 60), or retry later." } : {}),
           wallet_balance_cents: result.balanceAfter,
         },
       ),
-      httpStatus,
+      result.timedOut ? 503 : 500,
     );
   }
 
@@ -1623,6 +1626,7 @@ type ExecuteInBackgroundOptions = {
 
 async function executeInBackground({ db, actor, executor, executionInput, transactionId, walletId, capability, startTime, outputSchema, reservationId, ownerUserId, hasCallback }: ExecuteInBackgroundOptions) {
   let paymentTaken = false;
+  let delivered = false;
   try {
     // WP3: record that work actually began. Advisory only — the reconciler
     // releases 'reserved' and 'executing' alike — but it is the difference
@@ -1731,6 +1735,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
       }
       return captured;
     });
+    delivered = true;
 
     await settleReceiptFor(transactionId);
     if (hasCallback) await jobCallbacks.deliverNow(db, transactionId);
@@ -1755,6 +1760,10 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
         : typeof err === "object" && err !== null && "message" in err
           ? String((err as { message: unknown }).message)
           : String(err);
+    // Once the result is stored the tool has done its work: what broke after
+    // that is bookkeeping of ours, not a failed call.
+    if (delivered) logError("async-job-bookkeeping-failed", err, { transaction_id: transactionId, slug: capability.slug, charged: paymentTaken });
+    else logFailedExecution({ rail: "do_async", slug: capability.slug, reason: errorMessage, httpStatus: null, durationMs: latencyMs, charged: false });
 
     // Failure: refund wallet + update transaction in a single tx
     await db.transaction(async (tx) => {
@@ -1780,7 +1789,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
       // Mark transaction failed with audit trail
       const failAudit = buildFailureAudit({
         transactionId, startTime, capability, executionInput,
-        errorMessage, executionMode: "async",
+        errorMessage, executionMode: "async", finalAdvice: finalAdvice(err),
       });
       const failProvenance = buildFailureProvenance(
         capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error",
@@ -1816,6 +1825,8 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
     await settleReceiptFor(transactionId);
     if (hasCallback) await jobCallbacks.deliverNow(db, transactionId);
 
+    if (delivered) return;
+
     // CCO P0 #6: row was 'deferred' until the UPDATE above flipped it
     // to 'pending'. Retry worker picks it up on its next tick.
     // Record failure for circuit breaker + quality
@@ -1833,7 +1844,6 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
       outputSchema,
       error: errorMessage,
     });
-    logFailedExecution({ rail: "do_async", slug: capability.slug, reason: errorMessage, httpStatus: null, durationMs: latencyMs, charged: paymentTaken });
   }
 }
 

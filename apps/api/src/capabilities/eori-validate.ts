@@ -96,7 +96,7 @@ function httpFailure(status: number): Error {
     return new UpstreamUnavailableError(EORI_SERVICE, `HTTP ${status}; retry shortly.`, { code: `HTTP ${status}` });
   }
   if (status === 404 || status === 410) {
-    return new UpstreamUnavailableError(EORI_SERVICE, `HTTP ${status}; the endpoint is gone.`, { code: `HTTP ${status}`, retryable: false });
+    return new UpstreamUnavailableError(EORI_SERVICE, `HTTP ${status}; the endpoint is gone.`, { code: `HTTP ${status}`, final: true });
   }
   return new Error(`${EORI_SERVICE} returned HTTP ${status}`);
 }

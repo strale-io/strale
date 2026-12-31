@@ -12,7 +12,7 @@ vi.hoisted(() => {
   vi.stubEnv("API_BASE_URL", "https://api.strale.io");
 });
 afterAll(() => vi.unstubAllEnvs());
-const state = vi.hoisted(() => ({ rows: [] as any[], events: [] as string[], executor: vi.fn(), settle: vi.fn(), logError: vi.fn(), logWarn: vi.fn(), failRecord: false, intents: [] as any[], capabilityType: "deterministic", failBegin: false, solution: vi.fn(), schema: undefined as unknown, failIntent: false, failMark: false, failRecorded: false, failOrphan: false, orphanRows: [] as any[] }));
+const state = vi.hoisted(() => ({ rows: [] as any[], events: [] as string[], executor: vi.fn(), settle: vi.fn(), logError: vi.fn(), logWarn: vi.fn(), failRecord: false, intents: [] as any[], capabilityType: "deterministic", failBegin: false, solution: vi.fn(), schema: undefined as unknown, failIntent: false, failMark: false, failRecorded: false, failOrphan: false, failFailedWrite: false, orphanRows: [] as any[] }));
 vi.mock("../db/index.js", async () => {
   const { capabilities, solutions, transactions, x402OrphanSettlements, x402SettlementIntents } = await import("../db/schema.js");
   const compile = (q: any) => {
@@ -78,6 +78,7 @@ vi.mock("../db/index.js", async () => {
     update: (table: unknown) => ({ set: (values: any) => ({ where: (q: any) => {
       const run = async () => {
         if (state.failBegin && values.x402ExecutionAttempts?.count > 0) throw new Error("claim counter unavailable");
+        if (state.failFailedWrite && values.status === "failed") throw new Error("record unavailable");
         if (state.failRecord && values.status === "completed") throw new Error("record unavailable");
         if (table === x402SettlementIntents && state.failMark && values.state === "settled") throw new Error("mark unavailable");
         if (table === x402SettlementIntents && state.failRecorded && values.state === "recorded") throw new Error("recorded unavailable");
@@ -122,9 +123,9 @@ vi.mock("../lib/invocation-facts.js", () => ({ recordPaidInvocation: vi.fn(), re
 vi.mock("../lib/log.js", () => ({ logError: state.logError, logWarn: state.logWarn, log: { debug: vi.fn() } }));
 import { x402GatewayV2, __resetX402CacheForTests } from "./x402-gateway-v2.js";
 import { doRoute } from "./do.js";
-import { recordAnonymousInvocation } from "../lib/invocation-facts.js";
+import { recordAnonymousInvocation, recordPaidInvocation } from "../lib/invocation-facts.js";
 import { stepFailure, type StepFailure } from "../lib/solution-step-failure.js";
-import { targetUnavailable } from "../lib/upstream-result.js";
+import { targetUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 vi.mock("../lib/matching.js", () => ({ matchCapability: async () => ({ capability: {
   id: "22222222-2222-2222-2222-222222222222", slug: "test-capability", name: "Test", priceCents: 5,
   isFreeTier: false, capabilityType: state.capabilityType, transparencyTag: "algorithmic", processesPersonalData: false,
@@ -143,7 +144,7 @@ const call = (inputs: any = { value: "test" }) => new Hono().route("/x402", x402
 const output = { output: { answer: "done" }, provenance: { source: "test" } };
 beforeEach(() => {
   vi.useFakeTimers(); vi.setSystemTime(new Date("2026-10-28T12:00:00.000Z"));
-  state.failIntent = false; state.failMark = false; state.failRecorded = false; state.failOrphan = false; state.orphanRows = [];
+  state.failIntent = false; state.failMark = false; state.failRecorded = false; state.failOrphan = false; state.failFailedWrite = false; state.orphanRows = [];
   state.schema = undefined;
   vi.clearAllMocks(); state.rows = []; state.events = []; state.intents = []; state.failRecord = false; state.failBegin = false; state.capabilityType = "deterministic"; __resetX402CacheForTests();
   state.solution.mockImplementation(async () => { state.events.push("execute"); return { steps: { "test-capability": output.output }, errors: [], failures: [], step_count: 1, basis: {}, latency_ms: 7 }; });
@@ -264,6 +265,41 @@ describe.each(routes)("H7b %s settlement characterization", route => {
     expect(state.logWarn.mock.calls.filter(([label]) => label === "execution-failed")).toEqual([["execution-failed", "a tool execution failed",
       { rail, slug, category: "timeout", http_status: status, duration_ms: expect.any(Number), charged: false, ...(route === "solution" ? { failed_steps: ["test-capability"] } : {}) }]]);
   });
+});
+
+const failedLines = () => state.logWarn.mock.calls.filter(([label]) => label === "execution-failed").map(([, , fields]) => fields);
+
+it.each(["do", "capability"] as const)("%s: a failed call is logged also when it cannot be written to the database", async (route) => {
+  state.executor.mockRejectedValue(new Error("The register timed out."));
+  state.failFailedWrite = true;
+  if (route === "capability") vi.mocked(recordPaidInvocation).mockRejectedValueOnce(new Error("record unavailable"));
+  expect((await request(route)).status).toBeGreaterThanOrEqual(400);
+  expect(failedLines()).toHaveLength(1);
+});
+
+it("a bundle that breaks, not one of its steps, is one line and still answers 500", async () => {
+  state.solution.mockRejectedValue(new Error("The register timed out."));
+  expect((await request("solution")).status).toBe(500);
+  expect(state.settle).not.toHaveBeenCalled();
+  expect(failedLines()).toEqual([{ rail: "x402_solution", slug: "test-solution", category: "timeout", http_status: 500, duration_ms: expect.any(Number), charged: false }]);
+});
+
+it.each([["do", false], ["do", true], ["capability", false], ["capability", true]] as const)("%s: the answer says whether a new attempt can work (final %s)", async (route, final) => {
+  state.executor.mockRejectedValue(new UpstreamUnavailableError("the register", "HTTP 503", { retryable: false, final }));
+  const body = await (await request(route)).json();
+  expect(body.details).toMatchObject({ retryable: !final, next_step: expect.any(String) });
+});
+
+it.each([
+  ["do", "URL returned HTTP 400, a client error status, so there was no page to read.", false],
+  ["capability", "URL returned HTTP 400, a client error status, so there was no page to read.", false],
+  ["do", "the domain's own nameservers gave no answer (ETIMEOUT); retry later.", true],
+  ["capability", "the domain's own nameservers gave no answer (ETIMEOUT); retry later.", true],
+] as const)("%s: a failure at the caller's own site that is not marked final: %s", async (route, detail, retryable) => {
+  state.executor.mockRejectedValue(new UpstreamUnavailableError("website example.com", detail, { retryable, targetFault: true }));
+  const { details } = await (await request(route)).json();
+  expect(details).toMatchObject(retryable ? { retryable, next_step: expect.stringMatching(/^Retry/) } : { retryable, fix: expect.stringMatching(/^Correct the input/) });
+  expect(details[retryable ? "fix" : "next_step"]).toBeUndefined();
 });
 
 it("a call that fails after its payment settled is logged as charged", async () => {
