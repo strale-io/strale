@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { DATABASE_ONLY_BUNDLES, PAGES_DYNAMIC_LIMIT, knownBundles, knownTools, offSaleRules, pagesRuleCounts, renderRedirects } from "../src/lib/off-sale.ts";
+import { DATABASE_ONLY_BUNDLES, PAGES_DYNAMIC_LIMIT, PAGES_STATIC_LIMIT, knownBundles, knownTools, offSaleRules, pagesRuleCounts, renderRedirects } from "../src/lib/off-sale.ts";
 import { parseRedirects, resolveRedirect } from "../src/lib/redirects.ts";
 
 const repo = resolve(import.meta.dirname, "../../..");
@@ -19,6 +19,13 @@ test("a tool or bundle that is not on sale goes to its listing with a 302, and n
     { from: "/solutions/b-paused", to: "/tools#bundled", status: 302 },
   ]);
   assert.match(readFileSync(resolve(repo, "apps/web/src/pages/tools/index.astro"), "utf8"), /id="bundled"/);
+});
+
+test("the Markdown version of a page that is off sale goes to the Markdown version of its listing", () => {
+  const rules = offSaleRules(site([], []), { tools: ["a-paused"], bundles: ["b-paused"] }, []);
+  const merged = parseRedirects(renderRedirects("", rules));
+  assert.deepEqual(resolveRedirect(merged, "/tools/a-paused.md"), { status: 302, to: "/tools.md" });
+  assert.deepEqual(resolveRedirect(merged, "/solutions/b-paused.md"), { status: 302, to: "/tools.md" });
 });
 
 test("a guide or use case left out because of a paused tool goes to its listing with a 302", () => {
@@ -49,11 +56,11 @@ test("the known slugs come from the repository: every manifest, and the bundles 
 test("with the whole catalogue off sale, the file still fits what Cloudflare Pages reads and the hand-written rules still answer", () => {
   const rules = offSaleRules(site([], []), { tools: knownTools(repo), bundles: knownBundles() }, existing);
   const merged = parseRedirects(renderRedirects(handWritten, rules));
-  assert.equal(merged.length, rules.length + existing.length);
+  assert.equal(merged.length, 2 * rules.length + existing.length, "each rule comes with one for the page's Markdown version");
   const counts = pagesRuleCounts(merged);
   // Exact rules placed after "/audit/*" would count as dynamic, and Pages drops what is past 100.
   assert.equal(counts.dynamic, existing.length);
-  assert.ok(counts.dynamic <= PAGES_DYNAMIC_LIMIT && counts.static < 1000, JSON.stringify(counts));
+  assert.ok(counts.dynamic <= PAGES_DYNAMIC_LIMIT && counts.static <= PAGES_STATIC_LIMIT, JSON.stringify(counts));
   assert.equal(new Set(merged.map((r) => r.from)).size, merged.length, "Pages ignores a second rule for the same path");
   for (const r of existing) {
     const path = r.from.replace("*", "abc").replace(/:\w+/g, "abc");
