@@ -3,6 +3,9 @@
  * what the source answers. All of it is invented or reserved for documentation.
  * manifest-examples.run.test.ts gives this to the real tool and compares its
  * answer with the manifest's example, field by field and at every depth.
+ * Two such tools are left out: flight-status and ip-risk-score are switched off
+ * (DEACTIVATED), so nobody can call them or see their example. Add them here
+ * when they come back.
  */
 export interface ExampleCall {
   input: Record<string, unknown>;
@@ -182,19 +185,6 @@ export const EXAMPLE_CALLS: Record<string, ExampleCall> = {
       },
     },
   },
-  "flight-status": {
-    input: { flight: "XX000" },
-    web: {
-      "http://api.aviationstack.com/v1/flights": {
-        data: [{
-          flight_date: "2026-01-01", flight_status: "active", airline: { name: "Example Airways", iata: "XX", icao: "XXX" },
-          departure: { airport: "Exampleton International", iata: "XXA", scheduled: "2026-01-01T08:00:00+00:00", estimated: "2026-01-01T08:10:00+00:00", actual: "2026-01-01T08:12:00+00:00", terminal: "1", gate: "A1", delay: 12 },
-          arrival: { airport: "Sampleville Airport", iata: "XXB", scheduled: "2026-01-01T11:00:00+00:00", estimated: "2026-01-01T11:05:00+00:00", actual: null, terminal: "2", gate: null, delay: null },
-          aircraft: null, live: { latitude: 10.5, longitude: 20.5, altitude: 10000, speed_horizontal: 800 },
-        }],
-      },
-    },
-  },
   "german-company-data": {
     input: { company_id: "DE-HRB-X0000-000000" },
     web: {
@@ -221,10 +211,6 @@ export const EXAMPLE_CALLS: Record<string, ExampleCall> = {
   },
   "iban-to-bank": { input: { iban: "DE89370400440532013000" } },
   "id-number-validate": { input: { id_number: "121212-1212", country_code: "SE" } },
-  "ip-risk-score": {
-    input: { ip: "203.0.113.10" },
-    web: { "http://ip-api.com/json/203.0.113.10": { status: "success", countryCode: "GB", city: "Exampleton", isp: "Example Hosting", org: "Example Hosting", as: "AS64496 Example Hosting", proxy: false, hosting: true, mobile: false } },
-  },
   "japanese-company-data": {
     input: { company_name: "見本株式会社（実在しません）" },
     web: {

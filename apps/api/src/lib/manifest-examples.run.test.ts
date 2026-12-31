@@ -2,8 +2,7 @@
  * Every example written by hand is what the real tool answers: each tool runs
  * here with the invented call in test-helpers/example-calls.ts, and its answer
  * is compared with `output_schema.example` in the manifest at every depth.
- * A type check alone let through an ASN with "AS" in front and a made-up field
- * inside `tone`.
+ * A type check alone let through a made-up field inside `tone`.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -45,7 +44,7 @@ vi.mock("../capabilities/lib/ocr/engine.js", async (original) => ({
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-01-01T09:00:00Z") });
   vi.stubGlobal("fetch", web);
-  for (const key of ["GEOAPIFY_API_KEY", "AVIATIONSTACK_API_KEY", "OPENREGISTER_API_KEY", "GEMI_API_KEY", "NTA_HOUJIN_APP_ID", "COMPANIES_HOUSE_API_KEY", "ANTHROPIC_API_KEY"]) vi.stubEnv(key, "invented");
+  for (const key of ["GEOAPIFY_API_KEY", "OPENREGISTER_API_KEY", "GEMI_API_KEY", "NTA_HOUJIN_APP_ID", "COMPANIES_HOUSE_API_KEY", "ANTHROPIC_API_KEY"]) vi.stubEnv(key, "invented");
 });
 afterEach(() => {
   vi.useRealTimers();

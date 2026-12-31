@@ -60,8 +60,8 @@ describe("the example in the manifest of a tool that may not show a stored answe
     expect(wrong).toEqual(KNOWN_MISMATCH);
   });
 
-  // Their values are compared with the real tool's answer in manifest-examples.run.test.ts.
-  it.each(Object.keys(EXAMPLE_CALLS))("%s: matches its schema to the letter, with every field a call always returns", (slug) => {
+  // Their values are compared with the real tool's answer in manifest-examples.run.test.ts, except for the two that are switched off.
+  it.each([...Object.keys(EXAMPLE_CALLS), "flight-status", "ip-risk-score"])("%s: matches its schema to the letter, with every field a call always returns", (slug) => {
     const { output_schema: schema, output_field_reliability: reliability = {} } = manifests.find((m) => m.slug === slug)!;
     const example = schema!.example!;
     expect(exampleFailure(schema, example)).toBeUndefined();
