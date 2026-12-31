@@ -251,6 +251,10 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
     value: { ndc: "0003-0894", limit: 1 },
     reason: "A public product code (Eliquis), already quoted in the input schema description. The tool is labelled for personal data because a few manufacturers are named after a person; the code names no one.",
   },
+  "search-and-read": {
+    value: { query: "IANA example domains RFC 2606", pages: 1 },
+    reason: "A search for a public internet standard and the organisation that keeps it. It names no person. The tool is labelled for personal data because a caller can search for a name and a page can hold one.",
+  },
 };
 
 const PLACEHOLDER_VALUE = /^\s*(?:test|string|example|foo|xxx|value|placeholder)\s*$/i;

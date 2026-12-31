@@ -143,6 +143,12 @@ describe("the reviewed-example exception stays narrow", () => {
       expect(row.reason.length, slug).toBeGreaterThan(20);
     }
   });
+  it("search-and-read publishes its reviewed search, which names no person, and no output", () => {
+    const example = { query: "IANA example domains RFC 2606", pages: 1 };
+    expect(publishedInputExample({ kind: "capability", slug: "search-and-read" }, manifest("search-and-read").input_schema)).toEqual(example);
+    expect(getDiscoveryMetadata("capability", "search-and-read")?.inputExample).toEqual(example);
+    expect(getDiscoveryMetadata("capability", "search-and-read")?.outputExample).toBeUndefined();
+  });
   it("an edited manifest input is withheld again until the reviewed row is updated", () => {
     const edited = { ...manifest("ens-resolve"), test_fixtures: { health_check_input: { name: "someone-private.eth" } } };
     expect(metadataFromManifest(edited).inputExample).toBeUndefined();

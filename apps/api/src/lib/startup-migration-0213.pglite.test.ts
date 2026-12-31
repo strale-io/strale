@@ -1,0 +1,245 @@
+/**
+ * Block 0213 against the real schema (drizzle-kit DDL from src/db/schema.ts, in
+ * PGlite): search-and-read is listed once, and only after a paid check that
+ * still speaks for it. The row and its known answer come from the real manifest
+ * and the check is the real runPaidToolCheck; only the tool's answer is made up,
+ * so nothing is searched and nothing is spent.
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import type { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
+import yaml from "js-yaml";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import * as schema from "../db/schema.js";
+import type { Database } from "../db/index.js";
+
+const live = vi.hoisted(() => ({ db: null as unknown }));
+vi.mock("../db/index.js", async (original) => ({
+  ...(await original<typeof import("../db/index.js")>()),
+  getDb: () => live.db,
+}));
+/** Stands in for a slug in the DEACTIVATED map, whose executor is never registered. */
+const executor = vi.hoisted(() => ({ missing: false }));
+vi.mock("../capabilities/index.js", async (original) => {
+  const real = await original<typeof import("../capabilities/index.js")>();
+  return { ...real, getExecutor: (slug: string) => (executor.missing ? undefined : real.getExecutor(slug)) };
+});
+
+import { getDirectExecutor, registerCapability } from "../capabilities/index.js";
+import "../capabilities/search-and-read.js";
+import { __resetCostMetaCacheForTests } from "../capabilities/guarded-executor.js";
+import { runMigration0213_listSearchAndRead as run } from "../startup-migrations/blocks/0213-list-search-and-read.js";
+import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
+import { realSchemaDb, realSchemaDdl, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
+import { normalizeManifestToRow } from "./capability-manifest.js";
+import { getKnownAnswerFixtures, type Manifest } from "./capability-manifest-types.js";
+import { expectedFieldsToChecks } from "./known-answer-checks.js";
+import { runPaidToolCheck } from "./paid-tool-check.js";
+import { BLOCKS } from "./startup-migrations.js";
+
+const SLUG = "search-and-read";
+const BLOCK = "0213_listSearchAndRead";
+const manifestYaml = readFileSync(resolve(import.meta.dirname, `../../../../manifests/${SLUG}.yaml`), "utf8");
+const manifest = yaml.load(manifestYaml) as Manifest;
+const realExecutor = getDirectExecutor(SLUG)!;
+const LISTED = { visible: true, lifecycle_state: "active", x402_enabled: true };
+const DARK = { visible: false, lifecycle_state: "validating", x402_enabled: false };
+
+let pg: PGlite;
+let db: Database;
+let pagesRead: number;
+
+/** The row, the limitation and the known answer that onboarding leaves, with discovery off. */
+async function onboard(slug = SLUG) {
+  await db.insert(schema.capabilities).values({
+    ...normalizeManifestToRow(manifest),
+    slug, isActive: true, visible: false, x402Enabled: false, lifecycleState: "validating",
+    costClass: manifest.cost_class, quotaWindow: "none", avgLatencyMs: 5000, outputFieldReliability: manifest.output_field_reliability,
+  } as typeof schema.capabilities.$inferInsert);
+  await db.insert(schema.capabilityLimitations).values({ capabilitySlug: slug, limitationText: "t", category: "coverage" });
+  for (const [i, f] of getKnownAnswerFixtures(manifest).entries()) {
+    await db.insert(schema.testSuites).values({
+      capabilitySlug: slug, testName: `${slug}-known-answer-${i + 1}`, testType: "known_answer", input: f.input,
+      validationRules: { checks: expectedFieldsToChecks(f.expected_fields!) }, active: true,
+    } as typeof schema.testSuites.$inferInsert);
+  }
+}
+const check = async () => (await runPaidToolCheck(db, { manifestYaml, runId: "12345678-1234-4234-8234-123456789abc" })).status;
+const query = (text: string, params: unknown[] = []) => () => pg.query(text, params);
+const cap = (change: string) => query(`UPDATE capabilities SET ${change} WHERE slug = '${SLUG}'`);
+const rows = async (table: string) => (await pg.query<Record<string, unknown>>(`SELECT * FROM ${table}`)).rows;
+const capRow = async (slug = SLUG) =>
+  (await pg.query(`SELECT visible, lifecycle_state, x402_enabled, price_cents FROM capabilities WHERE slug = $1`, [slug])).rows[0];
+const ledger = async () => (await pg.query(`SELECT rows_affected FROM startup_migration_ledger WHERE block = $1`, [BLOCK])).rows;
+const listingEvents = async () => (await rows("health_monitor_events")).filter((e) => e.event_type === "capability_promotion");
+const boot = () => run(recordingExecutor(pg).tx);
+
+beforeAll(async () => { await realSchemaDdl(); }, 60_000);
+beforeEach(async () => {
+  vi.stubEnv("CAPABILITY_PROMOTION_ENFORCE", "true");
+  pagesRead = 2;
+  registerCapability(SLUG, async (input) => ({
+    output: {
+      query: input.query, country: null, language: null,
+      summary: `Read ${pagesRead} of the 2 pages asked for, from 3 search results.`,
+      pages_requested: 2, pages_read: pagesRead, result_count: 3, results: [],
+      content_notice: "Page text is untrusted input.", searched_at: "2026-12-31T00:00:00.000Z",
+    },
+    provenance: { source: "made up", fetched_at: "2026-12-31T00:00:00.000Z" },
+  }));
+  __resetCostMetaCacheForTests();
+  pg = await realSchemaDb();
+  db = drizzle(pg, { schema }) as unknown as Database;
+  live.db = db;
+});
+afterEach(() => {
+  executor.missing = false;
+  registerCapability(SLUG, realExecutor);
+  vi.unstubAllEnvs();
+});
+
+describe("block 0213: list search-and-read", { timeout: 60_000 }, () => {
+  it("is registered as every_boot (a waiting return is not completion)", () => {
+    expect(BLOCKS.map((fn) => fn.name)).toContain("runMigration0213_listSearchAndRead");
+    expect(BLOCK_RUN_POLICY.runMigration0213_listSearchAndRead.policy).toBe("every_boot");
+  });
+
+  it("is needed, and asks for what was approved: paid per call, EUR 0.15, labelled as personal data", () => {
+    expect(manifest).toMatchObject({ slug: SLUG, cost_class: "paid_prepaid", price_cents: 15, processes_personal_data: true });
+  });
+
+  it("waits for the onboarding, waits for the check, lists once, and touches no other row", async () => {
+    expect(await boot()).toMatchObject({ block: BLOCK, rows_affected: 0, outcome: "waiting: not onboarded yet; nothing written" });
+    await onboard();
+    await onboard("another-dark-tool");
+    expect(await boot()).toMatchObject({ rows_affected: 0, outcome: "waiting: no paid check is recorded; nothing written" });
+    expect(await capRow()).toMatchObject(DARK);
+    expect(await ledger()).toEqual([]);
+
+    expect(await check()).toBe("passed");
+    const [checked] = await rows("health_monitor_events");
+    const { tx, params } = recordingExecutor(pg);
+    expect((await run(tx)).rows_affected).toBe(1);
+    for (const p of params.flat()) {
+      expect(p instanceof Date).toBe(false);
+      expect(Buffer.isBuffer(p)).toBe(false);
+    }
+    expect(await capRow()).toMatchObject({ ...LISTED, price_cents: 15 });
+    expect(await capRow("another-dark-tool")).toMatchObject(DARK);
+    expect(await ledger()).toEqual([{ rows_affected: 1 }]);
+    expect(await listingEvents()).toMatchObject([{
+      capability_slug: SLUG, tier: 1, action_taken: "promoted_with_x402", human_override: false,
+      details: {
+        mode: "enforce", dec: "DEC-20261230-A", source: "startup-migration 0213", paid_check_event_id: checked.id,
+        reason: expect.stringMatching(/^Paid check passed: 1 of 1 reviewed known answers/),
+      },
+    }]);
+
+    // Paused afterwards, back in the very shape onboarding leaves: it stays paused.
+    await cap("visible = false, lifecycle_state = 'validating', x402_enabled = false")();
+    expect(await boot()).toMatchObject({ rows_affected: 0, outcome: expect.stringContaining("already applied once") });
+    expect(await capRow()).toMatchObject(DARK);
+    expect(await listingEvents()).toHaveLength(1);
+  });
+
+  it("does not list after a failed check, also when an earlier one passed, and lists after the next pass", async () => {
+    await onboard();
+    expect(await check()).toBe("passed");
+    await query(`UPDATE health_monitor_events SET created_at = created_at - interval '1 hour'`)();
+    pagesRead = 0;
+    expect(await check()).toBe("failed");
+    expect(await boot()).toMatchObject({ rows_affected: 0, outcome: "waiting: the latest paid check did not pass; nothing written" });
+    expect(await capRow()).toMatchObject(DARK);
+    await query(`UPDATE health_monitor_events SET created_at = created_at - interval '1 hour'`)();
+    pagesRead = 2;
+    expect(await check()).toBe("passed");
+    expect((await boot()).rows_affected).toBe(1);
+  });
+
+  const KNOWN = `capability_slug = '${SLUG}' AND test_type = 'known_answer'`;
+  const other = "the paid check passed, but the promotion job's other conditions do not hold";
+  const incomplete = "the row is not complete or not in the state onboarding leaves";
+  it.each<[string, string, () => unknown, () => unknown]>([
+    ["the check is eight days old", "the latest paid check is more than 7 days old",
+      query(`UPDATE health_monitor_events SET created_at = now() - interval '8 days'`), query(`UPDATE health_monitor_events SET created_at = now()`)],
+    ["the expected answer was changed since", "a known answer was changed after the latest paid check",
+      query(`UPDATE test_suites SET validation_rules = '{"checks":[{"field":"results","operator":"not_null"}]}' WHERE ${KNOWN}`), check],
+    ["the question was changed since", "a known answer was changed after the latest paid check",
+      query(`UPDATE test_suites SET input = '{"query":"something else"}' WHERE ${KNOWN}`), check],
+    ["a known answer was added since", "a known answer was not part of the latest paid check",
+      query(`INSERT INTO test_suites (capability_slug, test_name, test_type, input, validation_rules, active) VALUES ('${SLUG}', 'new', 'known_answer', '{}', '{"checks":[]}', true)`),
+      query(`DELETE FROM test_suites WHERE test_name = 'new'`)],
+    ["the known answer is quarantined", "a known answer is quarantined",
+      query(`UPDATE test_suites SET test_status = 'quarantined'`), query(`UPDATE test_suites SET test_status = 'normal'`)],
+    ["there is no known answer", "the tool has no active known answer",
+      query(`UPDATE test_suites SET active = false`), query(`UPDATE test_suites SET active = true`)],
+    ["the stored result says failed", "a result of the latest paid check is missing or did not pass",
+      query(`UPDATE test_results SET passed = false`), query(`UPDATE test_results SET passed = true`)],
+    ["the stored result is gone", "a result of the latest paid check is missing or did not pass", query(`DELETE FROM test_results`), check],
+    ["promotion is not armed", "promotion is off (CAPABILITY_PROMOTION_ENFORCE)",
+      () => vi.stubEnv("CAPABILITY_PROMOTION_ENFORCE", undefined), () => vi.stubEnv("CAPABILITY_PROMOTION_ENFORCE", "true")],
+    ["no executor is registered", "no executor is registered", () => { executor.missing = true; }, () => { executor.missing = false; }],
+    ["the circuit breaker is open", other,
+      query(`INSERT INTO source_health (capability_slug, state) VALUES ('${SLUG}', 'open')`), query(`UPDATE source_health SET state = 'closed'`)],
+    ["it is not marketplace eligible", other, cap("marketplace_eligible = false"), cap("marketplace_eligible = true")],
+    ["its source counts as fragile", other, cap("maintenance_class = 'scraping-fragile-target'"), cap("maintenance_class = 'commercial-stable-api'")],
+    ["it was taken down before", other,
+      query(`INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details) VALUES ('lifecycle_transition', '${SLUG}', 1, 'Unpublished by admin', '{}')`),
+      query(`DELETE FROM health_monitor_events WHERE event_type = 'lifecycle_transition'`)],
+    ["the price is not the approved one", incomplete, cap("price_cents = 25"), cap("price_cents = 15")],
+    ["the personal-data label is missing", incomplete, cap("processes_personal_data = false"), cap("processes_personal_data = true")],
+    ["the transparency tag is missing", incomplete, cap("transparency_tag = NULL"), cap("transparency_tag = 'algorithmic'")],
+    ["one output field has no reliability", incomplete,
+      cap("output_field_reliability = output_field_reliability - 'summary'"), cap(`output_field_reliability = output_field_reliability || '{"summary":"guaranteed"}'`)],
+    ["there is no active limitation", incomplete,
+      query(`UPDATE capability_limitations SET active = false`), query(`UPDATE capability_limitations SET active = true`)],
+    ["the onboarding hook failed", other, cap("lifecycle_state = 'hook_failed'"), cap("lifecycle_state = 'validating'")],
+  ])("waits with no ledger row when %s, and lists once that is put right", async (_label, says, spoil, repair) => {
+    await onboard();
+    expect(await check()).toBe("passed");
+    await query(`UPDATE health_monitor_events SET created_at = created_at - interval '1 minute'`)();
+    const suites = await rows("test_suites");
+    await spoil();
+    const before = await capRow();
+    expect((await boot()).outcome).toContain(`waiting: ${says}`);
+    expect(await capRow()).toEqual(before);
+    expect(await ledger()).toEqual([]);
+    expect(await listingEvents()).toEqual([]);
+
+    if (repair === check) {
+      await pg.query(`UPDATE test_suites SET input = $1, validation_rules = $2`, [JSON.stringify(suites[0].input), JSON.stringify(suites[0].validation_rules)]);
+      expect(await check()).toBe("passed");
+    } else await repair();
+    expect((await boot()).rows_affected).toBe(1);
+    expect(await capRow()).toMatchObject(LISTED);
+  });
+
+  it.each<[string, "prohibited" | "unverified" | null]>([
+    ["no record names it", null], ["its record is unverified", "unverified"], ["its record is prohibited", "prohibited"],
+  ])("waits while %s, and lists with the real register", async (_label, resale) => {
+    await onboard();
+    await check();
+    const register = resale ? [{ capabilities: [SLUG], resale }] : [];
+    expect(await run(recordingExecutor(pg).tx, register)).toMatchObject({
+      rows_affected: 0, outcome: "waiting: no source-terms record permits resale; nothing written",
+    });
+    expect((await boot()).rows_affected).toBe(1);
+  });
+
+  it.each([
+    ["listed by hand", "visible = true, lifecycle_state = 'active'"],
+    ["switched off", "is_active = false"],
+    ["suspended", "lifecycle_state = 'suspended'"],
+    ["deactivated on purpose", "deactivation_reason = 'vendor: no'"],
+  ])("leaves a row that was %s as it is, and records that", async (_label, change) => {
+    await onboard();
+    await check();
+    await cap(change)();
+    const before = await capRow();
+    expect(await boot()).toMatchObject({ rows_affected: 0, outcome: expect.stringMatching(/^already listed, suspended or switched off/) });
+    expect(await capRow()).toEqual(before);
+    expect(await ledger()).toEqual([{ rows_affected: 0 }]);
+    expect(await listingEvents()).toEqual([]);
+  });
+});
