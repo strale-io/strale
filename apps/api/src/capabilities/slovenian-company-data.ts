@@ -144,7 +144,7 @@ registerCapability("slovenian-company-data", async (input: CapabilityInput) => {
 
   const output = {
     company_name: clean(record["Popolno ime"]),
-    reg_number: registerIdentifier(record["Matična številka"], "The Slovenian business register"),
+    reg_number: registerIdentifier(record["Matična številka"], "The Slovenian business register", record["Popolno ime"]),
     hseid: clean(record.HSEID),
     legal_form: clean(record["Pravnoorganizacijska oblika"]),
     registration_office: clean(record["Registrski organ"]),

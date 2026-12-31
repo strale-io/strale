@@ -181,7 +181,7 @@ registerCapability("irish-company-data", async (input: CapabilityInput) => {
 
   const output: Record<string, unknown> = {
     company_name: clean(record.company_name) ?? record.company_name,
-    cro_number: registerIdentifier(record.company_num, "The Irish company register (CRO)"),
+    cro_number: registerIdentifier(record.company_num, "The Irish company register (CRO)", record.company_name),
     company_type: clean(record.company_type),
     status: clean(record.company_status),
     address: formatAddress(record),

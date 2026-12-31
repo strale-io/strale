@@ -1,7 +1,7 @@
 /**
  * A register that answers HTTP 200 without a record (`{}`, `[]`, a maintenance
  * message) has not found a company. Every register tool must fail then, so that
- * nothing is charged, and never answer with "", "Unknown", "active" or the
+ * nothing is charged. No tool may answer with "", "Unknown", "active" or the
  * number the buyer typed in place of what the register did not send.
  *
  * All fetches are stubbed; no network and no real keys.
@@ -133,29 +133,51 @@ describe("a record with little more than its number", () => {
   });
 });
 
-describe("a record without any number", () => {
+describe("a record with a name and no number", () => {
   it.each([
-    ["canadian-company-data", [{ corporationNames: [{ CorporationName: { name: "Example Inc." } }], status: "Active" }]],
-    ["dutch-company-data", { success: true, data: [{ companyName: "Example B.V.", companyNumber: "" }] }],
-    ["italian-company-data", { success: true, data: [{ companyName: "Example S.p.A." }] }],
-    ["portuguese-company-data", { success: true, data: [{ companyName: "Example, S.A.", taxCode: " " }] }],
-  ])("%s does not fall back to the number the buyer typed", async (slug, answer) => {
+    ["au-company-data", "abn", "<response><businessEntity201408><mainName><organisationName>Example</organisationName></mainName></businessEntity201408></response>"],
+    ["canadian-company-data", "registration_number", [{ corporationNames: [{ CorporationName: { name: "Example", current: true } }], status: "Active" }]],
+    ["croatian-company-data", "mbs", { tvrtka: { ime: "Example" } }],
+    ["cz-company-data", "ico", { obchodniJmeno: "Example" }],
+    ["danish-company-data", "cvr_number", { name: "Example" }],
+    ["dutch-company-data", "registration_number", { success: true, data: [{ companyName: "Example", companyNumber: "" }] }],
+    ["estonian-company-data", "registry_code", { status: "OK", data: [{ name: "Example" }] }],
+    ["finnish-company-data", "business_id", { companies: [{ names: [{ type: "1", name: "Example" }] }] }],
+    ["french-company-data", "siren", { results: [{ nom_complet: "Example" }] }],
+    ["italian-company-data", "registration_number", { success: true, data: [{ companyName: "Example" }] }],
+    ["norwegian-company-data", "org_number", { navn: "Example" }],
+    ["polish-company-data", "krs_number", { odpis: { dane: { dzial1: { danePodmiotu: { nazwa: "Example" } } } } }],
+    ["portuguese-company-data", "registration_number", { success: true, data: [{ companyName: "Example", taxCode: " " }] }],
+    ["uk-company-data", "company_number", { company_name: "Example" }],
+    ["us-company-data", "cik", { name: "Example" }],
+  ])("%s is given, with null and not the number the buyer typed", async (slug, field, answer) => {
     const { output, error } = await lookUp(slug, answer);
+    expect(error).toBeUndefined();
+    expect(output).toMatchObject({ company_name: "Example", [field]: null });
+  });
+
+  it("is refused in Latvia, where the insolvency entries are looked up by that number", async () => {
+    const { output, error } = await lookUp("latvian-company-data", { success: true, result: { records: [{ name: "Example" }] } });
     expect(output).toBeUndefined();
-    expect(error).toContain("answered without a company record");
+    expect(error).toContain("gave no registration number for this company");
+    expect(isUserInputError(error!)).toBe(false);
   });
 });
 
 describe("registerIdentifier", () => {
   it("gives what the register sent, as text", () => {
-    expect(registerIdentifier(" 12 ", "The register")).toBe("12");
-    expect(registerIdentifier(12, "The register")).toBe("12");
+    expect(registerIdentifier(" 12 ", "The register", null)).toBe("12");
+    expect(registerIdentifier(12, "The register", "Example")).toBe("12");
+  });
+
+  it("is null when the register names the company but gives no number", () => {
+    expect(registerIdentifier(" ", "The register", "Example")).toBeNull();
   });
 
   it.each([[undefined], [null], [""], [" \n"], [{}], [[]], [false]])("fails on %j, as the register's failure and not the buyer's", (value) => {
     let message = "";
     try {
-      registerIdentifier(value, "The register");
+      registerIdentifier(value, "The register", value);
     } catch (error) {
       message = (error as Error).message;
     }

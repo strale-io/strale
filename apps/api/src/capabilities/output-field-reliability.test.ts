@@ -61,7 +61,7 @@ const norwegian = (record: Record<string, unknown>) => {
   return run("norwegian-company-data", { org_number: "923609016" });
 };
 const polish = (dzial1: unknown) => {
-  sources({ "/OdpisPelny/": { odpis: { naglowekP: { wpis: [] }, dane: { dzial1 } } } });
+  sources({ "/OdpisPelny/": { odpis: { naglowekP: { numerKRS: "0009999999", wpis: [] }, dane: { dzial1 } } } });
   return run("polish-company-data", { krs_number: "0009999999" });
 };
 const cookies = (reply: string) => {

@@ -257,7 +257,7 @@ registerCapability("cz-company-data", async (input: CapabilityInput) => {
   }
 
   const [data, { vr, error: vrError }] = await Promise.all([fetchByIco(ico), fetchVrByIco(ico)]);
-  const registeredIco = registerIdentifier(data.ico, "The Czech business register (ARES)");
+  const registeredIco = registerIdentifier(data.ico, "The Czech business register (ARES)", data.obchodniJmeno);
   const { representatives, signing_authority } = shapeRepresentatives(vr);
 
   return {
@@ -266,7 +266,7 @@ registerCapability("cz-company-data", async (input: CapabilityInput) => {
       company_name: data.obchodniJmeno ?? null,
       address: data.sidlo?.textovaAdresa ?? "",
       legal_form_code: data.pravniForma ?? null,
-      vat_number: data.dic ?? deriveVatCZ(registeredIco),
+      vat_number: data.dic ?? (registeredIco ? deriveVatCZ(registeredIco) : null),
       nace_codes: data.czNace2008 ?? [],
       registration_date: data.datumVzniku ?? null,
       last_updated: data.datumAktualizace ?? null,
@@ -275,7 +275,7 @@ registerCapability("cz-company-data", async (input: CapabilityInput) => {
       jurisdiction: "CZ",
       // Evidence Tier 1 canonical aliases (DEC-20260518-A)
       legal_name: data.obchodniJmeno ?? null,
-      primary_registration_id: data.ico,
+      primary_registration_id: registeredIco,
       legal_form: data.pravniForma ?? null,
       registered_address: data.sidlo?.textovaAdresa ?? "",
       date_incorporated: data.datumVzniku ?? null,

@@ -209,7 +209,7 @@ const NO_NUMBER =
   "No `company_number` was sent, so the company record was not looked up in the UK company register. The other checks used the company name you sent.";
 /** The same words in both, but for the one that takes companies of any country and asks only the UK register. */
 const UK_ONLY =
-  "This check looks up company numbers in the UK company register only. It gave us no company record, so the other checks were not run. You were not charged.";
+  "This check looks up company numbers in the UK company register only. It gave us no complete company record, so the other checks were not run. You were not charged.";
 const reasonOf = (b: Bundle) => (b === dueDiligence ? UK_ONLY : NO_COMPANY_RECORD);
 /** A register that failed gives its own reason; the ones above are for a register that answered without a record. */
 const gaveNoResult = (slug: string, why = "The register is not answering") =>

@@ -230,7 +230,7 @@ async function fetchCompany(cik: string): Promise<Record<string, unknown>> {
 
   return {
     company_name: data.name || null,
-    cik: registerIdentifier(data.cik, "SEC EDGAR"),
+    cik: registerIdentifier(data.cik, "SEC EDGAR", data.name),
     entity_type: data.entityType || null,
     sic: data.sic || null,
     sic_description: data.sicDescription || null,

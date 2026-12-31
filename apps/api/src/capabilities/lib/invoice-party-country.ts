@@ -142,9 +142,9 @@ const EU_VAT_PREFIXES: ReadonlyMap<string, string> = new Map([
 /**
  * The country a VAT number names, also when the number has the wrong length.
  * After the prefix comes a digit; Austria, Spain and France may have a letter
- * or two first. A Mexican tax number also starts with letters, so one of that
- * shape counts only when it is a complete VAT number, and "No. 123456789" is
- * not Norwegian.
+ * or two first. A Mexican tax number also starts with letters, with a date after
+ * them, so one of that shape counts only when it is a complete VAT number, and
+ * "No. 123456789" is not Norwegian.
  */
 function countryOfVatNumber(vat: string, hasOwnForm: (vat: string) => boolean): string | null {
   if (/^NO\d{9}MVA$/.test(vat)) return "NO";
@@ -153,7 +153,7 @@ function countryOfVatNumber(vat: string, hasOwnForm: (vat: string) => boolean): 
   const eu = EU_VAT_PREFIXES.get(vat.slice(0, 2));
   if (!eu) return null;
   if (hasOwnForm(vat)) return eu;
-  const mexican = /^[A-Z]{3,4}\d{6}[A-Z0-9]{3}$/.test(vat);
+  const mexican = /^[A-Z]{3,4}\d\d(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[A-Z0-9]{3}$/.test(vat);
   return !mexican && /^(ATU|ES[A-Z]|FR[A-Z0-9]{2}|[A-Z]{2})\d/.test(vat) ? eu : null;
 }
 

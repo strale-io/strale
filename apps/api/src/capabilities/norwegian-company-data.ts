@@ -89,7 +89,7 @@ function shapeBrregOutput(data: Record<string, unknown>): Record<string, unknown
 
   const orgForm = data.organisasjonsform as { beskrivelse?: string } | undefined;
   const naeringskode = data.naeringskode1 as { kode?: string; beskrivelse?: string } | undefined;
-  const orgNo = registerIdentifier(data.organisasjonsnummer, "The Norwegian business register (Brreg)");
+  const orgNo = registerIdentifier(data.organisasjonsnummer, "The Norwegian business register (Brreg)", data.navn);
 
   return {
     company_name: (data.navn as string) || null,
@@ -106,7 +106,7 @@ function shapeBrregOutput(data: Record<string, unknown>): Record<string, unknown
       : data.konkurs ? "bankrupt"
       : data.underTvangsavviklingEllerTvangsopplosning ? "compulsory_dissolution"
       : data.underAvvikling ? "dissolving" : "active",
-    vat_number: deriveVatNO(orgNo),
+    vat_number: orgNo ? deriveVatNO(orgNo) : null,
   };
 }
 

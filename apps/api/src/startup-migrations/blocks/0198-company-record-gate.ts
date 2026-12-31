@@ -71,12 +71,12 @@ export const BUNDLES_0198: readonly string[] = [
 ];
 
 export const REASON_0198 =
-  "The company register gave us no company record, so the other checks were not run. You were not charged.";
+  "The company register gave us no complete company record, so the other checks were not run. You were not charged.";
 
 /** Bundles that take companies of any country but ask one register: the reason names it. */
 export const OWN_REASON_0198: Readonly<Record<string, string>> = {
   "enhanced-due-diligence":
-    "This check looks up company numbers in the UK company register only. It gave us no company record, so the other checks were not run. You were not charged.",
+    "This check looks up company numbers in the UK company register only. It gave us no complete company record, so the other checks were not run. You were not charged.",
 };
 
 /** Bundles whose register input may be left out: what the answer then says. */

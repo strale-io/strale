@@ -86,7 +86,7 @@ function mapDetail(d: Record<string, unknown>): Record<string, unknown> {
     | undefined;
   const oibNum = d.oib;
   const oib = oibNum != null ? String(oibNum).padStart(11, "0") : null;
-  const mbs = registerIdentifier(d.mbs, "The Croatian Court Register (Sudreg)");
+  const mbs = registerIdentifier(d.mbs, "The Croatian Court Register (Sudreg)", tvrtka?.ime);
   const mb = d.mb != null ? String(d.mb) : null;
   const potpuniMbs = d.potpuni_mbs != null ? String(d.potpuni_mbs) : null;
 
