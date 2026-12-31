@@ -23,12 +23,16 @@ tools:
     needs: [strale-capabilities]
   - slug: eurostat-data
     needs: [strale-capabilities]
+  # The founder approved its launch on 2026-12-30.
   - slug: fda-safety-search
     needs: [strale-capabilities]
   # Not on sale until the founder answers on its personal data and on selling headlines and snippets.
   - slug: google-news-search
     needs: [strale-capabilities]
   - slug: official-economic-indicators
+    needs: [strale-capabilities]
+  # The founder approved its launch on 2026-12-30.
+  - slug: search-and-read
     needs: [strale-capabilities]
   # Not a new tool: its description and output changed on 2026-12-24.
   - slug: meta-extract
