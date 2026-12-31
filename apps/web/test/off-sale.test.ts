@@ -51,8 +51,9 @@ test("with the whole catalogue off sale, the file still fits what Cloudflare Pag
   const merged = parseRedirects(renderRedirects(handWritten, rules));
   assert.equal(merged.length, rules.length + existing.length);
   const counts = pagesRuleCounts(merged);
-  // Exact rules placed after "/audit/*" would count as dynamic, and Pages drops what is past 100.
-  assert.equal(counts.dynamic, existing.length);
+  // The generated rules add nothing to the dynamic count: an exact rule placed after "/audit/*"
+  // would count as dynamic, and Pages drops what is past 100.
+  assert.equal(counts.dynamic, pagesRuleCounts(existing).dynamic);
   assert.ok(counts.dynamic <= PAGES_DYNAMIC_LIMIT && counts.static < 1000, JSON.stringify(counts));
   assert.equal(new Set(merged.map((r) => r.from)).size, merged.length, "Pages ignores a second rule for the same path");
   for (const r of existing) {

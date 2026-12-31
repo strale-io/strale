@@ -3,6 +3,36 @@
 # Every path of today's site (strale-frontend src/App.tsx, public/sitemap.xml) is checked against
 # this file in test/redirects.test.ts. Changing it means updating that test's old-path table.
 
+# Addresses that people and agents guess. Each goes in one hop to the page that answers it; an
+# address the site has no answer for (/status, /blog, /changelog) is left to the 404 page. Only the
+# exact, lower-case path matches, and a query string is carried over. Keep these above the first
+# rule with * or :name, or Pages counts them against its limit of 100 dynamic rules.
+/docs/quickstart  /docs#first-call  301
+/quickstart  /docs#first-call  301
+/docs/getting-started  /docs#first-call  301
+/docs/authentication  /docs/api#auth  301
+/docs/errors  /docs#errors  301
+/docs/pricing  /pricing  301
+/docs/python  /docs/sdks  301
+/docs/cli  https://github.com/strale-io/strale/tree/main/packages/cli  301
+/connect  /docs  301
+/agents  /docs  301
+/mcp  /docs/mcp  301
+/x402  /docs/x402  301
+/api  /docs/api  301
+/faq  /pricing#faq-title  301
+/kyb  /company-data  301
+# There is no login: the wallet page takes an API key and shows the balance and recent calls.
+/login  /topup  301
+/dashboard  /topup  301
+# The files for agents. The skill and the long llms.txt are served by the API host.
+/skill  https://api.strale.io/SKILL.md  301
+/skill.md  https://api.strale.io/SKILL.md  301
+/SKILL.md  https://api.strale.io/SKILL.md  301
+/llms-full.txt  https://api.strale.io/llms-full.txt  301
+/docs/llms.txt  /llms.txt  301
+/.well-known/llms.txt  /llms.txt  301
+
 # Execution records: one static page serves every id. A rewrite (200), not a redirect, so the
 # address and the ?token=&expires_at= query the API issues stay as they are.
 /audit/*  /audit  200
