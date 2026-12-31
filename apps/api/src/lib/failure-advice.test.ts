@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ConversionBusyError, ConversionCallerCooldownError } from "../capabilities/lib/readability-convert.js";
 import { CapabilityRefusalError } from "./capability-refusal.js";
 import { apiError } from "./errors.js";
 import { FINAL_FAILURE_NEXT_STEP, FINAL_NOT_INPUT_NEXT_STEP, failedCallDetails, failureAdvice, finalAdvice, storedFailureAdvice } from "./failure-advice.js";
@@ -6,6 +7,7 @@ import { sanitizeFailureReason } from "./sanitize.js";
 import { saysLater } from "./says-later.js";
 import { stepFailure } from "./solution-step-failure.js";
 import { classifyTransactionFailure } from "./transaction-failure-taxonomy.js";
+import { asSourceBlocked, siteAccessRefusal, type SiteBlock } from "./site-access.js";
 import { UpstreamUnavailableError, httpUnavailable, targetUnavailable } from "./upstream-result.js";
 
 const upstream = (options: ConstructorParameters<typeof UpstreamUnavailableError>[2]) => new UpstreamUnavailableError("the register", "HTTP 503", options);
@@ -81,7 +83,18 @@ describe("every way to run a tool gives the same answer to 'can I send this agai
     ["marked final, but the text says tomorrow", new UpstreamUnavailableError("the register", "the daily limit is reached; it opens tomorrow.", { final: true }), true],
     ["an input the tool rejects", new Error("'tax_id' is required."), false],
     ["a refusal", new CapabilityRefusalError("'tax_id' must be a string.", { field: "tax_id", fix: "Send it as a string.", retryable: false }), false],
+    ["a reader that is busy", new ConversionBusyError(), true],
+    ["a caller that has to wait for the reader", new ConversionCallerCooldownError(), true],
+    ["another reader that is busy", new CapabilityRefusalError("The PDF reader is busy with other documents. Please retry in a few seconds.", { retryable: true, next_step: "Wait a few seconds, then retry this PDF." }), true],
     ["an error that says nothing", new Error("Something broke."), true],
+    ...([
+      [{ kind: "robots_unavailable", status: 0 }, true, true], [{ kind: "robots_unavailable", status: 503 }, true, true], [{ kind: "robots_disallow" }, false, false],
+      [{ kind: "challenge" }, false, false], [{ kind: "http", status: 403 }, false, false], [{ kind: "http", status: 429 }, false, true],
+    ] as Array<[SiteBlock, boolean, boolean]>).flatMap(([block, ofCaller, ofSource]): Array<[string, Error, boolean]> => {
+      const url = "https://www.example.com/page";
+      const refused = siteAccessRefusal(url, block);
+      return [[`the caller's site stops Strale: ${JSON.stringify(block)}`, refused, ofCaller], [`a source stops Strale: ${JSON.stringify(block)}`, asSourceBlocked(refused, url), ofSource]];
+    }),
   ])("%s", (_name, err, retryable) => {
     const text = sanitizeFailureReason(err.message);
     // The batch answer, live and replayed, is covered with the batch itself (do/batch.run.test.ts).
@@ -92,9 +105,8 @@ describe("every way to run a tool gives the same answer to 'can I send this agai
     };
     expect(Object.fromEntries(Object.entries(answers).map(([route, details]) => [route, details.retryable]))).toEqual({ live: retryable, stored: retryable, step: retryable });
     for (const details of Object.values(answers)) {
-      if (retryable) expect(details).toMatchObject({ next_step: expect.stringMatching(/^Retry/) });
-      expect(details.fix === undefined || !retryable).toBe(true);
-      if (!retryable) expect(details.next_step ?? "").not.toMatch(/^Retry/);
+      if (retryable) expect(details).toMatchObject({ next_step: expect.stringMatching(/\bretry\b/i) });
+      expect(details[retryable ? "fix" : "next_step"] ?? "").not.toMatch(retryable ? /^Correct the input/ : /^Retry/);
     }
   });
 

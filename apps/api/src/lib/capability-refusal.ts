@@ -245,7 +245,8 @@ export function refusalDetails(error: unknown): Record<string, unknown> | undefi
     const seconds = "retryAfterSeconds" in error && typeof error.retryAfterSeconds === "number" ? error.retryAfterSeconds : undefined;
     return { retryable: true, retry_after_seconds: seconds, next_step: `Wait ${seconds} seconds, then retry this page.` };
   }
-  if (isAccessPolicyRefusal(message) && message.includes("'s robots.txt could not be read (")) return { ...ROBOTS_UNAVAILABLE_DETAILS };
+  // Read back from a row, "robots.txt" is masked like a host name; the RFC number is not.
+  if (isAccessPolicyRefusal(message) && /'s \S+ could not be read \(.*\(RFC 9309\)/.test(message)) return { ...ROBOTS_UNAVAILABLE_DETAILS };
   if (isAccessPolicyRefusal(message)) return { retryable: false, fix: "Choose a different URL or source; this site does not permit automated access." };
   const field = /^'([a-z][a-z0-9_]{0,39})' must be /i.exec(message)?.[1];
   // Do not copy arbitrary executor text into advice: it may contain source
