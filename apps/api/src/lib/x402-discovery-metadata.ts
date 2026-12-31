@@ -254,6 +254,10 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
     value: { package: "requests" },
     reason: "The name of a public software package. The label is there because the answer can carry its author's name and email.",
   },
+  "hong-kong-company-data": {
+    value: { business_registration_number: "21318567" },
+    reason: "The public business registration number of CLP Holdings Limited, a company listed in Hong Kong. It names no private person.",
+  },
   "fda-safety-search": {
     value: { query: "aspirin", domain: "drug", limit: 1 },
     reason: "The name of a common medicine. The tool is labelled for personal data because a few recalling firms are named after a person; the sample names no firm and no person.",

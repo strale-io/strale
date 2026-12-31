@@ -167,8 +167,8 @@ limitations:
       Covers Austria (AT), Australia (AU), Czechia (CZ), Estonia (EE), Finland (FI), France (FR),
       United Kingdom (GB), Croatia (HR), Ireland (IE), Latvia (LV), Norway (NO), Poland (PL), Sweden
       (SE) and Singapore (SG). Excludes Belgium, Brazil, Canada, Switzerland, Germany, Spain, Greece,
-      Japan, United States, Slovakia and Slovenia; unsupported inputs return an error listing
-      supported countries.
+      Hong Kong, Japan, United States, Slovakia and Slovenia; unsupported inputs return an error
+      listing supported countries.
     category: coverage
     severity: warning
     workaround: Check the official company registry directly for a country outside this list.

@@ -11,8 +11,9 @@ import { COUNTRY_ROUTES, EXCLUDED_COUNTRIES, SUPPORTED_COUNTRIES, canonicalCount
 // read 2026-10-26 11:45 Europe/Stockholm. A snapshot on purpose: this test must
 // not use the network. When the live list changes, a country is either routed
 // or excluded with a reason; the test below fails until it is.
+// HK is added ahead of the launch of hong-kong-company-data (approved 2026-12-30).
 const PRODUCTION_COMPANY_DATA_ISO = [
-  "AT", "AU", "BE", "BR", "CA", "CH", "CZ", "DE", "EE", "ES", "FI", "FR", "GB", "GR", "HR", "IE", "JP", "LV",
+  "AT", "AU", "BE", "BR", "CA", "CH", "CZ", "DE", "EE", "ES", "FI", "FR", "GB", "GR", "HK", "HR", "IE", "JP", "LV",
   "NO", "PL", "SE", "SG", "SI", "SK", "US",
 ];
 
@@ -125,7 +126,8 @@ describe("manifest wording", () => {
   it("the limitation that lists countries names every routed and every excluded country", () => {
     const text = (own.limitations as Array<{ title: string; text: string }>).find((l) => l.title === "Countries covered")!.text;
     for (const iso of [...SUPPORTED_COUNTRIES, ...Object.keys(EXCLUDED_COUNTRIES)]) {
-      expect(text, iso).toContain(names.of(iso)!);
+      // The standard name of HK is "Hong Kong SAR China"; the text says "Hong Kong".
+      expect(text, iso).toContain(iso === "HK" ? "Hong Kong" : names.of(iso)!);
     }
   });
 });

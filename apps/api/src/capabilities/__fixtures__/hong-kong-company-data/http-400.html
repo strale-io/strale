@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" id="html">
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+        <link rel="icon" href="http://localhost:3004/logo.ico" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#000000" />
+        <meta name="description" content="Maintenance Page For CR Portal" />
+        <link
+            href="/maintenance_page/chunk/style.css"
+            rel="stylesheet"
+            type="text/css"
+            media="all"
+        />
+        <link
+            href="/maintenance_page/chunk/style_antd.css"
+            rel="stylesheet"
+            type="text/css"
+            media="all"
+        />
+        <title>
+            Companies Registry - Registered Office Address of Live Local
+            Companies
+        </title>
+    </head>
+    <body>
+        <noscript>You need to enable JavaScript to run this app.</noscript>
+        <div id="root">
+            <div class="App">
+                <section class="ant-layout mainContainerLayout">
+                    <section class="ant-layout site-layout">
+                        <main
+                            class="ant-layout-content mainContainer"
+                            role="main"
+                            style="margin: 0px"
+                        >
+                            <div
+                                class="height_100 seachResultTable apiBuilderContainer"
+                            >
+                                <div
+                                    data-show="true"
+                                    class="ant-alert ant-alert-error ant-alert-no-icon"
+                                    role="alert"
+                                    style="margin-top: 15px; display: none"
+                                >
+                                    <div class="ant-alert-content">
+                                        <div class="ant-alert-message"></div>
+                                        <div
+                                            class="ant-alert-description"
+                                        ></div>
+                                    </div>
+                                    <div class="ant-alert-action">
+                                        <button
+                                            type="button"
+                                            class="ant-btn ant-btn-danger"
+                                        >
+                                            <span>Skip to main content</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div
+                                    class="ant-row ant-row-space-between ant-row-middle"
+                                    style="row-gap: 0px"
+                                >
+                                    <div class="ant-col">
+                                        <a
+                                            href="https://www.cr.gov.hk/"
+                                            target="_blank"
+                                            ><img
+                                                src="/maintenance_page/chunk/logo_en.svg"
+                                                style="
+                                                    height: 40px;
+                                                    margin: 15px;
+                                                    max-width: calc(
+                                                        100% - 30px
+                                                    );
+                                                "
+                                        /></a>
+                                    </div>
+                                    <div
+                                        align="right"
+                                        class="ant-col"
+                                        style="padding: 15px"
+                                    >
+                                        <!-- <div
+                                            class="ant-radio-group ant-radio-group-outline ant-radio-group-small"
+                                        >
+                                            <label
+                                                class="ant-radio-button-wrapper"
+                                                id="maintenance_cn"
+                                                ><span class="ant-radio-button"
+                                                    ><input
+                                                        type="radio"
+                                                        class="ant-radio-button-input"
+                                                        value="sc" /><span
+                                                        class="ant-radio-button-inner"
+                                                    ></span></span
+                                                ><span>简体版</span></label
+                                            >
+                                            <label
+                                                class="ant-radio-button-wrapper"
+                                                id="maintenance_zh"
+                                                ><span class="ant-radio-button"
+                                                    ><input
+                                                        type="radio"
+                                                        class="ant-radio-button-input"
+                                                        value="tc" /><span
+                                                        class="ant-radio-button-inner"
+                                                    ></span></span
+                                                ><span>繁體版</span></label
+                                            >
+                                        </div> -->
+                                    </div>
+                                </div>
+                                <div
+                                    class="ant-card ant-card-small"
+                                    style="height: calc(100% - 80px)"
+                                >
+                                    <div class="ant-card-head">
+                                        <div class="ant-card-head-wrapper">
+                                            <div class="ant-card-head-title">
+                                                <h1>
+                                                    Registered Office Address and Principal Place of Business API
+                                                </h1>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="ant-card-body">
+                                        <h1>400 Error</h1>
+                                        <p>
+                                            Invalid Request
+                                            <br />We apologise for any
+                                            inconvenience caused.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </main>
+                    </section>
+                </section>
+            </div>
+        </div>
+        <script type="text/javascript">
+            document.getElementById("maintenance_cn").onclick = function () {
+                location.href = "./400_CN.html";
+            };
+            document.getElementById("maintenance_zh").onclick = function () {
+                location.href = "./400_ZH.html";
+            };
+        </script>
+        <!-- <script src="./maintenance_page/chunk/bundle.js.download"></script> -->
+        <!-- <script src="./maintenance_page/chunk/0.chunk.js.download"></script> -->
+        <!-- <script src="./maintenance_page/chunk/main.chunk.js.download"></script> -->
+    </body>
+</html>
