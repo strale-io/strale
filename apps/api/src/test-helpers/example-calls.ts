@@ -74,6 +74,19 @@ export const EXAMPLE_CALLS: Record<string, ExampleCall> = {
   "address-geocode": { input: { address: "1 Example Street, Exampleton" }, web: GEOAPIFY },
   "address-validate": { input: { address: "1 Example Street, Exampleton" }, web: GEOAPIFY },
   "age-verify": { input: { date_of_birth: "2000-01-01", minimum_age: 18 } },
+  "aml-risk-score": { input: { entity_name: COMPANY, entity_type: "company", country_code: "GB", adverse_media_match: true } },
+  "beneficial-ownership-lookup": {
+    input: { company_number: "00000000" },
+    web: {
+      [COMPANIES_HOUSE]: { company_name: "EXAMPLE COMPANY (INVENTED) LTD", company_status: "active" },
+      [`${COMPANIES_HOUSE}/persons-with-significant-control`]: {
+        items: [{
+          name: "Jane Example", kind: "individual-person-with-significant-control", nationality: "British", country_of_residence: "United Kingdom",
+          date_of_birth: { month: 1, year: 1970 }, natures_of_control: ["ownership-of-shares-75-to-100-percent"], notified_on: "2020-01-01",
+        }],
+      },
+    },
+  },
   "company-news": {
     input: { company_name: COMPANY },
     web: {
@@ -116,6 +129,16 @@ export const EXAMPLE_CALLS: Record<string, ExampleCall> = {
   },
   // I and O are never used, so nobody can have this ID.
   "cz-datova-schranka-id-validate": { input: { id: "abcdio2" } },
+  "cz-unreliable-vat-payer": {
+    input: { dic: "CZ00000000" },
+    web: {
+      "https://adisrws.mfcr.cz/dpr/axis2/services/rozhraniCRPDPH.rozhraniCRPDPHSOAP": `<StatusNespolehlivyPlatceRozsirenyResponse>
+        <status odpovedGenerovana="2026-01-01" statusCode="0" statusText="OK"/>
+        <statusPlatceDPH dic="00000000" nespolehlivyPlatce="NE" cisloFu="000"><zverejneneUcty>
+        <ucet datumZverejneni="2020-01-01"><standardniUcet cislo="0000000000" kodBanky="0000"/></ucet>
+        </zverejneneUcty></statusPlatceDPH></StatusNespolehlivyPlatceRozsirenyResponse>`,
+    },
+  },
   "document-ocr": {
     input: { url: "https://example.com/invoice.png", max_pages: 1 },
     web: { "https://example.com/invoice.png": "image" },
@@ -211,6 +234,29 @@ export const EXAMPLE_CALLS: Record<string, ExampleCall> = {
   },
   "iban-to-bank": { input: { iban: "DE89370400440532013000" } },
   "id-number-validate": { input: { id_number: "121212-1212", country_code: "SE" } },
+  "insolvency-check": {
+    input: { company_number: "00000000", country_code: "GB" },
+    web: {
+      [`${COMPANIES_HOUSE}/insolvency`]: {
+        cases: [{
+          type: "creditors-voluntary-liquidation", dates: [{ type: "wound-up-on", date: "2025-01-01" }],
+          practitioners: [{ name: "Jane Example", role: "practitioner", appointed_on: "2025-01-01" }],
+        }],
+      },
+    },
+  },
+  "invoice-counterparty-check": {
+    input: { tax_id: "FI00000000", company_name: "Example Company (invented) Oy" },
+    uses: ["vat-validate", "company-status-check", "finnish-company-data", "sanctions-check"],
+    web: {
+      "https://ec.europa.eu/taxation_customs/vies/services/checkVatService":
+        "<checkVatResponse><valid>true</valid><name>Example Company (invented) Oy</name><address>Example Street 1, 00000 Exampleton</address></checkVatResponse>",
+      "https://avoindata.prh.fi/opendata-ytj-api/v3/companies": {
+        companies: [{ businessId: { value: "0000000-0" }, names: [{ type: "1", name: "Example Company (invented) Oy" }], status: "2", registrationDate: "2020-01-01" }],
+      },
+      "https://api.dilisense.com/v1/checkEntity": { found_records: [] },
+    },
+  },
   "japanese-company-data": {
     input: { company_name: "見本株式会社（実在しません）" },
     web: {
