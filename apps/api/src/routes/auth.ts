@@ -8,6 +8,14 @@ import { generateApiKey, hashApiKey, getKeyPrefix } from "../lib/auth.js";
 import { apiError } from "../lib/errors.js";
 import { requirePrimaryKey, authMiddleware, getClientIp, hashIp } from "../lib/middleware.js";
 import { rateLimitByIpDb } from "../lib/db-rate-limit.js";
+import {
+  DailySignupUsedError,
+  dailySignupRefusal,
+  reportDailySignupTaken,
+  SignupLimitUnavailableError,
+  signupUnavailable,
+  takeDailySignup,
+} from "../lib/signup-limit.js";
 import { sendWebhook } from "../lib/webhook.js";
 import { sendWelcomeEmail, sendRecoveryEmail } from "../lib/welcome-email.js";
 import { getFreeTierSlugs } from "../lib/free-tier.js";
@@ -453,7 +461,7 @@ authRoute.post("/api-key", authMiddleware, requirePrimaryKey, async (c) => {
 
 // ── Agent self-signup (DEC-20260410-A) ────────────────────────────────────────
 // POST /v1/signup — autonomous agent signup. Returns API key + €2 instantly.
-// Mounted at /v1/signup in app.ts (not under /v1/auth).
+// Mounted at /v1/signup in app.ts (not under /v1/auth), behind limitSignupAttempts.
 
 export async function agentSignupHandler(c: Context) {
   const body = await c.req.json().catch(() => null);
@@ -585,8 +593,12 @@ export async function agentSignupHandler(c: Context) {
       channel: "agent_signup",
       tosVersion: CURRENT_TOS_VERSION,
       signupSrc: resolveSignupSource(c.req, body),
+      // One account per IP address per day, saved with the account or not at all.
+      reserve: (tx) => takeDailySignup(tx, ipHash),
     });
   } catch (err) {
+    if (err instanceof DailySignupUsedError) return dailySignupRefusal(c);
+    if (err instanceof SignupLimitUnavailableError) return signupUnavailable(c, err);
     if (err instanceof EmailAlreadyRegisteredError) {
       return c.json(
         apiError("invalid_request", "An account with this email already exists. Use POST /v1/auth/recover to get a new API key.", { fix: "Request a new API key for this email with POST /v1/auth/recover." }),
@@ -596,6 +608,7 @@ export async function agentSignupHandler(c: Context) {
     throw err;
   }
 
+  reportDailySignupTaken(c);
   const apiKey = account.apiKey;
   const user = { id: account.userId, email: account.email };
 

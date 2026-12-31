@@ -9,7 +9,7 @@ import { clientIpOrNull, isLoopbackPeer } from "./client-ip.js";
 // ⚠ EXPLICITLY A CHEAP HEDGE, NOT A SAFETY CONTROL (F-0-002).
 // This module is only suitable for SHORT-WINDOW, LOW-RISK limits where a
 // Railway restart resetting the window is acceptable. Day-scale or
-// abuse-class limits (signup, auth) MUST use lib/db-rate-limit.ts instead.
+// abuse-class limits (signup, auth) MUST use lib/db-rate-limit.ts or lib/signup-limit.ts instead.
 //
 // Legitimate current users (sub-minute, burst-level):
 //   - POST /v1/do                        60/min per IP (anonymous or invalid key)

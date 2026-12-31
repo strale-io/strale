@@ -532,8 +532,8 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
     const { hashEmail } = await import("../lib/trial-eligibility.js");
     const { hashIp } = await import("../lib/middleware.js");
     const email = emailFor("agent-spent");
-    // /v1/signup is limited to 1 per DAY per IP, so a repeated address is a
-    // 429 tomorrow as well as today. Drawn from the run-unique namespace.
+    // /v1/signup creates 1 account per DAY per IP, so a repeated address is a
+    // 429 for the rest of the day. Drawn from the run-unique namespace.
     const ip = freshIp();
 
     await db.insert(trialGrants).values({
