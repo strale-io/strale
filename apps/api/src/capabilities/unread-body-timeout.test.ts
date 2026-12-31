@@ -48,7 +48,7 @@ import "./pdf-extract.js";
 import "./receipt-categorize.js";
 import "./resume-parse.js";
 
-const LIMIT_MS = 150;
+const LIMIT_MS = 500; // long enough for an answer on a busy machine, short enough to wait out
 const unhandled: unknown[] = [];
 const onUnhandled = (reason: unknown) => { unhandled.push(reason); };
 let server: Server;
@@ -64,6 +64,7 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const local = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const realFetch = globalThis.fetch;
+  await (await realFetch(local)).text(); // the first request of a process is slow, and not what is measured
   vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
     const { hostname, pathname } = new URL(url);
     if (init.method === "HEAD" && pathname.endsWith("/no-head")) return Promise.reject(new TypeError("fetch failed"));

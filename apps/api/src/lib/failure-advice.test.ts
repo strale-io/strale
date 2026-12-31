@@ -1,5 +1,4 @@
-import { execSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CapabilityRefusalError } from "./capability-refusal.js";
 import { apiError } from "./errors.js";
@@ -24,8 +23,10 @@ describe("the answer of a failed call says whether the same call can work later"
   });
 
   it("a refusal keeps its own advice", () => {
-    const err = new CapabilityRefusalError("INVALID_INPUT", "'tax_id' must be a string.");
-    expect(failureAdvice(err)?.next_step).not.toBe(FINAL_FAILURE_NEXT_STEP);
+    const fix = "Send 'tax_id' as a string.";
+    const advice = failureAdvice(new CapabilityRefusalError("'tax_id' must be a string.", { field: "tax_id", fix, retryable: false }));
+    expect(advice).toMatchObject({ field: "tax_id", fix, retryable: false });
+    expect(advice?.next_step).not.toBe(FINAL_FAILURE_NEXT_STEP);
   });
 
   it("a stored failure says the same, and one that is the caller's to fix keeps its fix", () => {
@@ -39,8 +40,10 @@ describe("the answer of a failed call says whether the same call can work later"
 it("a tool that tells the caller to come back later does not also say that it is no use", () => {
   const contradictions: string[] = [];
   const src = new URL("../", import.meta.url).pathname;
-  for (const file of execSync('git grep -l "UpstreamUnavailableError(" -- capabilities lib', { cwd: src, encoding: "utf8" }).trim().split("\n")) {
-    if (file.endsWith(".test.ts")) continue;
+  const files = ["capabilities", "lib"].flatMap((dir) => readdirSync(src + dir, { recursive: true, encoding: "utf8" }).map((name) => `${dir}/${name}`));
+  let calls = 0;
+  for (const file of files) {
+    if (!file.endsWith(".ts") || file.endsWith(".test.ts")) continue;
     const text = readFileSync(src + file, "utf8");
     for (const match of text.matchAll(/new UpstreamUnavailableError\(/g)) {
       let depth = 0, end = match.index + match[0].length - 1;
@@ -49,8 +52,10 @@ it("a tool that tells the caller to come back later does not also say that it is
         if (text[end] === ")" && --depth === 0) break;
       }
       const call = text.slice(match.index, end + 1);
+      calls++;
       if (/retryable: false/.test(call) && !/laterMayWork/.test(call) && /try again|retry (in|shortly|later|the)/i.test(call)) contradictions.push(`${file}:${text.slice(0, match.index).split("\n").length}`);
     }
   }
+  expect(calls).toBeGreaterThan(100); // the scan found the tools
   expect(contradictions).toEqual([]);
 });
