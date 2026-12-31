@@ -44,5 +44,8 @@ tools:
     needs: [strale-capabilities]
   - slug: security-identifier-lookup
     needs: [strale-capabilities]
+  # The founder approved its launch on 2026-12-30.
+  - slug: us-drug-label-lookup
+    needs: [strale-capabilities]
   - slug: us-medical-device-check
     needs: [strale-capabilities]
