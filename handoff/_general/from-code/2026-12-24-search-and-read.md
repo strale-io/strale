@@ -1,4 +1,4 @@
-Intent: build `search-and-read` (€0.15): one Google search, returned with the clean text of the top pages that may be read, up to 5. Not on sale: it needs review, a merge, an onboarding run and the founder's approval to launch.
+Intent: build `search-and-read` (€0.15): one Google search, returned with the clean text of the top pages that may be read, up to 5. The founder approved selling it on 2026-12-30 (DEC-20261230-A). Not on sale yet: it needs review, a merge, an onboarding run and a listing step.
 
 ## What is here
 
@@ -6,7 +6,7 @@ Intent: build `search-and-read` (€0.15): one Google search, returned with the 
 - `apps/api/src/capabilities/lib/search-page-rules.ts`: results that are not opened, judged by address.
 - `apps/api/src/capabilities/lib/page-text.ts`: a page's text, and what the page says about itself.
 - `apps/api/src/capabilities/lib/block-page.ts`: short pages sent with HTTP 200 that are a CAPTCHA, a refusal, "page not found" or a request for JavaScript.
-- `apps/api/src/capabilities/lib/page-charset.ts` (the page's character set) and `link-host.ts` (used here to refuse a redirect to a host name longer than any that exists). The same two files, byte for byte, are in the broken-link-check pull request (#1329).
+- `apps/api/src/capabilities/lib/page-charset.ts` (the page's character set) and `link-host.ts` (used here to refuse a redirect to a host name longer than any that exists). Both are the files `broken-link-check` brought to `main`.
 - Manifest, Serper provider list, a new finding on Serper's terms record, release list row. The category `web-scraping` puts it under the website's web tools.
 - No startup migration, no new configuration, no scheduled job. It uses the Serper key the API already has. A merged new tool starts as `validating`, so it is not visible or on sale.
 
@@ -27,7 +27,7 @@ Every result stays in the list with `read: false` and a reason.
 
 ## Text extraction
 
-It keeps `url-to-text`'s idea of text, read in one pass, so the time grows in step with the page's size. A page over 100,000 characters is not read on once a mark has ruled it out, and only character references go through the parser. Measured on 2 MiB pages: ordinary text 0.7 to 1.0 s before and 0.15 to 0.3 s after, the slowest made-up page 2.3 s before and about 0.6 s after. It does not use the Markdown converter: #1318 shows that its worker can crash the process, and search results should not be able to load it. Invisible characters that can carry hidden instructions are removed. `page-text.ts` here and `page-links.ts` in the broken-link-check pull request each have a tag reader; once both are merged they can share one.
+It keeps `url-to-text`'s idea of text, read in one pass, so the time grows in step with the page's size. A page over 100,000 characters is not read on once a mark has ruled it out, and only character references go through the parser. Measured on 2 MiB pages: ordinary text 0.7 to 1.0 s before and 0.15 to 0.3 s after, the slowest made-up page 2.3 s before and about 0.6 s after. It does not use the Markdown converter: #1318 shows that its worker can crash the process, and search results should not be able to load it. Invisible characters that can carry hidden instructions are removed. `page-charset.ts` uses the tag list in `lib/html-tags.ts` that came with `broken-link-check`. `page-text.ts` keeps its own reader: that list has only the opening tags, and this tool needs the text between them.
 
 ## Charging
 
@@ -47,14 +47,33 @@ Redirects are followed by the tool itself, one request at a time, so each addres
 
 The Google search: there is no Serper key in the build session. Its reply is mocked in the shape `google-search` already parses. Page reads were run live on 2026-12-24 on neutral pages with a hand-written result list.
 
-Receipts: `archive/receipts/2026-12-24-test-run-search-and-read.json`, and `archive/receipts/2026-12-24-test-run-search-and-read-review-fixes.json` (724 tests, 11 files) after the review of 68d6fd1a, and `archive/receipts/2026-12-24-test-run-search-and-read-review-2.json` after the review of 0bee1f27.
+Receipts: `archive/receipts/2026-12-24-test-run-search-and-read.json`, and `archive/receipts/2026-12-24-test-run-search-and-read-review-fixes.json` (724 tests, 11 files) after the review of 68d6fd1a, and `archive/receipts/2026-12-24-test-run-search-and-read-review-2.json` after the review of 0bee1f27. After the approval and the merge of `main`: `archive/receipts/2026-12-31-test-run-search-and-read-approved.json` (1374 tests, 29 files).
+
+## Approved on 2026-12-30
+
+- "Sell search-and-read": €0.15 per call, reading public pages that a search picked, and the personal-data label. Recorded as DEC-20261230-A, a limited exception to DEC-20261023-A for this tool alone, with the limits above. Full text: `docs/strategy/2026-12-30-search-and-read-decision.md`.
+- The manifest's terms check is `recorded` and points at it. `APPROVED_CALLER_PAGE_TOOLS` has the tool. The test in `data-access-manifests.test.ts` that wants every tool there to read the caller's own page names this one as the only exception, and requires the search vendor's own record beside it.
+- [BACKFILL] Notion: a Decisions entry for DEC-20261230-A, linked from DEC-20261023-A, and a Journal entry.
+
+## The API server's own Response
+
+@hono/node-server replaces the global `Response` and `Request`, and `broken-link-check` failed on that in production. This tool has no such test in its code or in the code it calls. Its tests now run with the server's classes, and the known answer was run in a process that has them: real pages, a hand-written result list, 8 of 8 checks. A fault planted on the search reply (`instanceof Response`) failed 113 of 137 tests.
+
+## Listing it
+
+It is `paid_prepaid`, so its hidden tests never run by themselves:
+
+- Onboarding leaves its suites out of the schedule (`lib/onboard-scheduling.ts`), and `capabilities/guarded-executor.ts` refuses this class for internal tests, health probes and CI. So 0 results and €0 a day.
+- Customers cannot call it while it is hidden, so no results come from real calls either.
+- The daily listing job needs a green week of test results (DEC-20260812-A): 40 results in 7 days, on at least 5 of them. It gets none, so it will never list this tool.
+
+It needs a startup block after onboarding. 0177 is the nearest precedent: it listed `keyword-rank-batch` without a green week, because its ranking code already served customers through `keyword-rank-check`. That holds for the search half here, not for the page reading. 0191 kept the green week and lowered its number for a tool that can be tested for free, so it does not fit. The block is not written.
 
 ## Open
 
-- **Founder, before launch:**
-  - The data-access lane. The rule has a lane for a page the customer names and one for a source whose terms Strale checked. A page picked by the customer's search is neither, so the manifest has the checks as `pending`; and page text that is not news can still be an article, such as a blog post.
-  - Personal data. Proposed `processes_personal_data: true`, because page text can name people and hold contact details. A caller can also search for a person's name.
-  - Launch and price.
+- A listing block, and what stands in for the green week. Suggested: onboarding complete, and the known answer passed at least once from production's network with a real search, about one cent a run. No existing command can do that run: `scripts/smoke-test.ts` and the internal test route are refused for this class too. The other way is to list on the founder's yes and buy the first call, €0.15, right after.
+- The search itself has not been run live.
 - After launch, the recording can move to `__fixtures__/upstream/` with `scripts/record-upstream.ts`.
 - A sign-in page that asks only for an email address is still read as text.
-- Possible follow-ups: `url-to-text` could use this text reader and `block-page.ts`. Once #1329 is merged, `redirectTarget` can use its `redirectLocation`.
+- Tools with the personal-data label publish no example request on x402, unless it is added to `REVIEWED_PUBLIC_INPUT_EXAMPLES`.
+- Possible follow-up: `url-to-text` could use this text reader and `block-page.ts`.

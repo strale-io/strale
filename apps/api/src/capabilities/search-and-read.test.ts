@@ -5,10 +5,15 @@
  * name is this machine) and the private-address guard are replaced; the
  * guard's refusal is played back for private.test, and an unforeseen error for
  * odd.test.
+ *
+ * It runs with the global `Response` and `Request` that the API server has:
+ * @hono/node-server puts its own classes there, and what fetch() returns is no
+ * instance of them.
  */
 import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import { getRequestListener } from "@hono/node-server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("node:dns", async (importOriginal) => {
@@ -56,6 +61,8 @@ let serper: (url: string, init: RequestInit) => Response | Promise<Response>;
 let searches: Array<{ url: string; body: Record<string, unknown> }>;
 const realFetch = globalThis.fetch;
 const originalKey = process.env.SERPER_API_KEY;
+const NativeResponse = Response;
+const NativeRequest = Request;
 
 const PROSE = "This page explains how the example works, step by step, with enough words to count as the text of a real page. ";
 const answer = (status: number, headers: Record<string, string> = {}, body: string | Buffer = ""): Handler => (_req, res) => { res.writeHead(status, headers); res.end(body); };
@@ -64,13 +71,14 @@ const page = (words = PROSE) => html(`<p>${words}</p>`);
 const u = (address: string) => `http://${address.replace(/^([^/]+)/, `$1:${port}`)}`;
 const on = (address: string, handler: Handler) => routes.set(address, handler);
 const asked = (host: string) => log.filter(r => r.host === host && r.path !== "/robots.txt").map(r => r.path);
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+const json = (body: unknown, status = 200) => new NativeResponse(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 /** Google answers with these addresses, in this order. */
 const found = (...links: string[]) => {
   serper = () => json({ searchParameters: { q: "x" }, organic: links.map((link, i) => ({ title: `Title ${i + 1}`, link: /^https?:/.test(link) ? link : u(link), snippet: `Excerpt ${i + 1}`, position: i + 1 })) });
 };
 
 beforeAll(async () => {
+  getRequestListener(() => new Response()); // what serve() calls; it replaces the two globals
   server = createServer((req, res) => {
     const host = String(req.headers.host).split(":")[0]!;
     const path = req.url ?? "/";
@@ -79,6 +87,10 @@ beforeAll(async () => {
   });
   await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
   port = (server.address() as AddressInfo).port;
+});
+afterAll(() => {
+  Object.defineProperty(globalThis, "Response", { value: NativeResponse });
+  Object.defineProperty(globalThis, "Request", { value: NativeRequest });
 });
 afterAll(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
 beforeEach(() => {
@@ -130,6 +142,14 @@ async function outcome(link: string, handler?: Handler): Promise<Row> {
 }
 
 describe("[success] searches once and reads the top pages", () => {
+  it("runs with the API server's own Response, of which no fetched page is an instance", async () => {
+    on("a.test/", page());
+    const fetched = await realFetch(u("a.test/").replace("a.test", "127.0.0.1"), { headers: { host: "a.test" } });
+    await fetched.arrayBuffer();
+    expect(fetched instanceof Response).toBe(false);
+    expect(fetched instanceof NativeResponse).toBe(true);
+  });
+
   it("returns every result, with the text of the pages asked for", async () => {
     for (const host of ["a.test", "b.test", "c.test"]) on(`${host}/`, html(`<nav>Menu</nav><h1>About ${host}</h1><p>${PROSE}</p><script>track()</script>`));
     found("a.test/", "b.test/", "c.test/");

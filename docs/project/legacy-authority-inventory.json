@@ -381,7 +381,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "5288aa3de6dd151da4cce9a7bb82da0dc03c0e503c4995c94b618fc2f98668be",
+      "sha256": "a7e31c695fb30f6abeeab34f9cb0a66cc540838c53af6b9d1507914803e03898",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
@@ -628,6 +628,7 @@
         "docs/strategy/2026-11-01-codex-builder-lanes-decision.md",
         "docs/strategy/2026-11-06-revenue-plan.md",
         "docs/strategy/2026-12-22-paid-monitors-design.md",
+        "docs/strategy/2026-12-30-search-and-read-decision.md",
         "package.json",
         "packages/zapier-strale/README.md",
         "packages/zapier-strale/test/fixtures/README.md",
