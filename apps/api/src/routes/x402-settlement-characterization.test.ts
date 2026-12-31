@@ -290,6 +290,18 @@ it.each([["do", false], ["do", true], ["capability", false], ["capability", true
   expect(body.details).toMatchObject({ retryable: !final, next_step: expect.any(String) });
 });
 
+it.each([
+  ["do", "URL returned HTTP 400, a client error status, so there was no page to read.", false],
+  ["capability", "URL returned HTTP 400, a client error status, so there was no page to read.", false],
+  ["do", "the domain's own nameservers gave no answer (ETIMEOUT); retry later.", true],
+  ["capability", "the domain's own nameservers gave no answer (ETIMEOUT); retry later.", true],
+] as const)("%s: a failure at the caller's own site that is not marked final: %s", async (route, detail, retryable) => {
+  state.executor.mockRejectedValue(new UpstreamUnavailableError("website example.com", detail, { retryable, targetFault: true }));
+  const { details } = await (await request(route)).json();
+  expect(details).toMatchObject(retryable ? { retryable, next_step: expect.stringMatching(/^Retry/) } : { retryable, fix: expect.stringMatching(/^Correct the input/) });
+  expect(details[retryable ? "fix" : "next_step"]).toBeUndefined();
+});
+
 it("a call that fails after its payment settled is logged as charged", async () => {
   // Not serialisable, so the answer cannot be sent although the payment was taken.
   state.executor.mockResolvedValue({ output: { answer: 1n }, provenance: { source: "test" } });

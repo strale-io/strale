@@ -1,5 +1,6 @@
 import { refusalDetails } from "./capability-refusal.js";
 import { recoveryDetails } from "./errors.js";
+import { saysLater } from "./says-later.js";
 import { sourceBlockDetails } from "./site-access.js";
 import { UpstreamUnavailableError } from "./upstream-result.js";
 
@@ -7,9 +8,6 @@ import { UpstreamUnavailableError } from "./upstream-result.js";
 export const FINAL_FAILURE_NEXT_STEP = "The same call is not expected to work if you send it again now. Check the input, or choose another tool.";
 /** Our key, our allowance or a source that is gone: nothing the caller sends can change it. */
 export const FINAL_NOT_INPUT_NEXT_STEP = "The same call is not expected to work right now. This is not caused by your input. Choose another tool.";
-
-/** Text that tells the caller to come back. */
-const SAYS_LATER = /\b(?:again|later|shortly|retry|right now|for now|temporar\w*)\b/i;
 
 /**
  * What to say when the same call is known to fail again, else undefined.
@@ -19,7 +17,7 @@ const SAYS_LATER = /\b(?:again|later|shortly|retry|right now|for now|temporar\w*
  * sentence and `retryable: false` never go out together.
  */
 export function finalAdvice(err: unknown): { retryable: false; next_step: string } | undefined {
-  if (!(err instanceof UpstreamUnavailableError) || !err.final || SAYS_LATER.test(err.message)) return undefined;
+  if (!(err instanceof UpstreamUnavailableError) || !err.final || saysLater(err.message)) return undefined;
   return { retryable: false, next_step: err.targetFault ? FINAL_FAILURE_NEXT_STEP : FINAL_NOT_INPUT_NEXT_STEP };
 }
 
@@ -31,6 +29,17 @@ export function finalAdvice(err: unknown): { retryable: false; next_step: string
  */
 export function failureAdvice(err: unknown): Record<string, unknown> | undefined {
   return refusalDetails(err) ?? sourceBlockDetails(err) ?? finalAdvice(err);
+}
+
+/**
+ * The details of a failed call: may the caller send it again, and what to do
+ * next. Every route gets it here while the error is in reach (single call,
+ * x402, batch item, bundle, bundle step), and `storedFailureAdvice` gives the
+ * same answer from the row, so no two of them can differ. `error` is the text
+ * as the caller may see it.
+ */
+export function failedCallDetails(err: unknown, error: string): Record<string, unknown> {
+  return recoveryDetails("execution_failed", "", { error, ...failureAdvice(err) });
 }
 
 /**

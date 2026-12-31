@@ -27,8 +27,8 @@ vi.mock("../quality-capture.js", () => ({ recordQuality: () => {} }));
 
 import { MAX_PER_CALLER } from "../../capabilities/lib/lighthouse/engine.js";
 import { log } from "../log.js";
-import { UpstreamUnavailableError } from "../upstream-result.js";
-import { BATCH_CONCURRENCY, BATCH_MAX_ITEMS, BATCH_TIME_BUDGET_MS, batchLimits, runBatch } from "./batch.js";
+import { UpstreamUnavailableError, targetUnavailable } from "../upstream-result.js";
+import { BATCH_CONCURRENCY, BATCH_MAX_ITEMS, BATCH_TIME_BUDGET_MS, batchLimits, loadBatchResults, runBatch } from "./batch.js";
 
 const chain: any = { set: () => chain, values: () => chain, where: () => chain, then: (resolve: any) => Promise.resolve([]).then(resolve) };
 const tx = { execute: async () => [], insert: () => chain, update: () => chain };
@@ -107,6 +107,20 @@ it.each([
   ["the register timed out", new UpstreamUnavailableError("the register", "timeout; retry shortly."), { retryable: true }],
   ["our key is refused", new UpstreamUnavailableError("the register", "HTTP 401.", { final: true }), { retryable: false, next_step: expect.stringMatching(/not caused by your input/) }],
   ["the input is wrong", new Error("'iban' is required."), { retryable: false }],
-])("an item says whether it can work later: %s", async (_name, failure, error) => {
-  expect((await run("vat-validate", 1, { failure }))[0]).toMatchObject({ status: "failed", price_cents: 0, error });
+  ["the caller's page answers 400", targetUnavailable("website example.com", 400), { retryable: false }],
+  ["the caller's nameservers are silent", new UpstreamUnavailableError("DNS lookup", "the domain's own nameservers gave no answer (ETIMEOUT). This says nothing about which records the domain has; retry later.", { targetFault: true }), { retryable: true }],
+])("an item says whether it can work later, and so does the same batch asked for again: %s", async (_name, failure, error) => {
+  const writes: any[] = [];
+  const keeping = { ...tx, update: () => ({ set: (values: unknown) => { writes.push(values); return chain; } }) };
+  const database = { ...keeping, transaction: (go: (t: typeof tx) => unknown) => go(keeping) };
+  const [item] = await run("vat-validate", 1, { failure, database });
+  expect(item).toMatchObject({ status: "failed", price_cents: 0, error });
+
+  // The row as it was written, read back the way a replay does.
+  const row = { ...writes.find((w) => w.status === "failed"), id: "t", input: {}, inputSchema: null };
+  const hold = { id: "r0", state: "released", transactionId: "t", terminalReason: "batch item execution failed" };
+  const answers = [[hold], [row]];
+  const from: any = { leftJoin: () => from, where: async () => answers.shift() };
+  const replayed = await loadBatchResults({ select: () => ({ from: () => from }) } as never, { itemReservationIds: ["r0"], unitPriceCents: 5 } as never);
+  expect(replayed![0]!.error!.retryable).toBe(error.retryable);
 });

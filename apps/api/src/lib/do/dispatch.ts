@@ -7,7 +7,7 @@ import { freeCalls, freeCallsBeforeStart, type FreeCallsBeforeStart, reclaimInte
 import { keyCapError } from "../api-keys.js";
 import { getShareableUrl } from "../audit-token.js";
 import { noteUnknownCost, setCostDeadline } from "../call-cost.js";
-import { failureAdvice, finalAdvice } from "../failure-advice.js";
+import { failedCallDetails, finalAdvice } from "../failure-advice.js";
 import { callerKeyForRequest, runAsCaller } from "../caller-scope.js";
 import { clientIpOrNull } from "../client-ip.js";
 import { recordServedAnswer } from "../answer-health.js";
@@ -626,7 +626,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
         ...apiError(
           "execution_failed",
           "The capability failed to execute.",
-          { error: sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema }), ...failureAdvice(err) },
+          failedCallDetails(err, sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema })),
         ),
         free_tier: true,
         upgrade: buildUpgradeBlock(capability.slug, executionInput, undefined, await getUpgradePrices()),
@@ -876,8 +876,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
         "The capability failed to execute. You were not charged.",
         {
           transaction_id: txnRecord.id,
-          error: sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema }),
-          ...failureAdvice(err),
+          ...failedCallDetails(err, sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema })),
           wallet_balance_cents: wallet?.balanceCents ?? 0,
           ...(slot ? { free_calls: freeCalls(usedNow ?? slot.used, slot.month) } : beforeStart ? { free_calls: beforeStart } : {}),
         },
@@ -947,7 +946,8 @@ export async function executeSync({ c, db, user, capability, executor, execution
          * and a refusal is indistinguishable from a fault once flattened.
          */
         countsAgainstCapability: boolean;
-        advice?: Record<string, unknown>;
+        /** What the caller reads under `details`, the error text included. */
+        details: Record<string, unknown>;
         timedOut?: boolean;
         latencyMs: number;
       };
@@ -1170,7 +1170,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
           // that records the breaker failure sees only the message string, and a
           // refusal is indistinguishable from a real fault once flattened to text.
           countsAgainstCapability: !(err instanceof ExecutionTimeoutError) && shouldCountAgainstCapability(err, { inputSchema: capability.inputSchema, inputs: executionInput }),
-          advice: failureAdvice(err),
+          details: failedCallDetails(err, sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema })),
         };
       }
     }
@@ -1267,8 +1267,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
         result.timedOut ? "The capability exceeded timeout_seconds. You were not charged." : "The capability failed to execute. You were not charged.",
         {
           transaction_id: result.transactionId,
-          error: sanitizeFailureReason(result.error, { input: executionInput, inputSchema: capability.inputSchema }),
-          ...result.advice,
+          ...result.details,
           ...(result.timedOut ? { retryable: true, fix: "Retry with a new Idempotency-Key and a larger timeout_seconds (up to 60), or retry later." } : {}),
           wallet_balance_cents: result.balanceAfter,
         },

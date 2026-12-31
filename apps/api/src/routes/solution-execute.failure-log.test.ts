@@ -71,6 +71,13 @@ it("a run in which no step answered names the failed steps", async () => {
   expect(lines()).toEqual([line({ category: "timeout", http_status: status, failed_steps: ["vat-validate"] })]);
 });
 
+it("a run in which no step answered and that could not be stored is one line, not two", async () => {
+  state.failUpdate = true;
+  state.execute.mockResolvedValue({ steps: { "vat-validate": { error: reason } }, errors: [`vat-validate: ${reason}`], failures: [stepFailure("vat-validate", new Error(reason))], step_count: 1, stepTimings: [], basis: {} });
+  expect((await run()).body.error_code).toBe("transaction_finalization_failed");
+  expect(lines()).toEqual([line({ category: "timeout", http_status: expect.any(Number), failed_steps: ["vat-validate"] })]);
+});
+
 it("a bundle without steps is a failed run", async () => {
   state.execute.mockResolvedValue(null);
   expect((await run()).status).toBe(503);

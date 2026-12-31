@@ -113,6 +113,7 @@ const mocks = vi.hoisted(() => ({
   snapshotRows: [] as Array<{ balance: number; held: number }>,
   recordedSelects: [] as Array<{ table: unknown; cond: unknown }>,
   outerInserts: [] as Array<{ table: unknown; vals: unknown }>,
+  outerUpdates: [] as Array<{ table: unknown; vals: unknown }>,
   dbTransactionCalls: 0,
   activeTransactions: 0,
   txTail: Promise.resolve() as Promise<unknown>,
@@ -143,7 +144,8 @@ vi.mock("../db/index.js", () => {
           return result;
         },
       }),
-      update: () => ({ set: () => ({ where: () => {
+      update: (table: unknown) => ({ set: (vals: unknown) => ({ where: () => {
+        mocks.outerUpdates.push({ table, vals });
         const result = Promise.resolve([]) as any;
         result.returning = async () => [{ id: "44444444-4444-4444-4444-444444444444" }];
         return result;
@@ -515,6 +517,7 @@ beforeEach(() => {
   mocks.snapshotRows = [];
   mocks.recordedSelects = [];
   mocks.outerInserts = [];
+  mocks.outerUpdates = [];
   mocks.dbTransactionCalls = 0;
   mocks.activeTransactions = 0;
   mocks.txTail = Promise.resolve();
@@ -1486,6 +1489,7 @@ describe("POST /v1/do: inputs that do not match the tool's schema say nothing ab
   });
 
   let lastAnswer: unknown;
+  let storedFailures: Array<Record<string, unknown>> = [];
   async function callOn(rail: string, taxId: unknown) {
     const anonymous = rail === "free, no key";
     resetFreeTierCache();
@@ -1504,6 +1508,8 @@ describe("POST /v1/do: inputs that do not match the tool's schema say nothing ab
       body: JSON.stringify({ capability_slug: "tax-id-validate", inputs: { tax_id: taxId }, ...(anonymous ? {} : { max_price_cents: 100 }) }),
     });
     lastAnswer = await res.clone().json();
+    storedFailures = [...mocks.outerUpdates, ...(anonymous ? [] : (mocks.txRef.current as ReturnType<typeof buildMockTx>).__updateCalls)]
+      .filter((w) => w.table === transactions).map((w) => w.vals as Record<string, unknown>).filter((v) => v.status === "failed");
     await flushMicrotasks();
     const { recordFailure } = await import("../lib/circuit-breaker.js");
     const { triggerOnFailure } = await import("../lib/event-triggers.js");
@@ -1559,6 +1565,21 @@ describe("POST /v1/do: inputs that do not match the tool's schema say nothing ab
       mockGetExecutor.mockReturnValue(async () => { throw new UpstreamUnavailableError("the register", "HTTP 503", { retryable: false, final }); });
       expect((await callOn(rail, "SE556703748501")).status).toBe(500);
       expect(lastAnswer).toMatchObject({ error_code: "execution_failed", details: { retryable, next_step: expect.any(String) } });
+      // The row keeps the no, so a call read back later says the same.
+      expect(storedFailures).toHaveLength(1);
+      const kept = storedFailures[0]!.auditTrail as { retryable?: boolean; next_step?: string };
+      const { next_step } = (lastAnswer as { details: { next_step: string } }).details;
+      expect([kept.retryable, kept.next_step]).toEqual(final ? [false, next_step] : [undefined, undefined]);
+    });
+
+    it.each([
+      ["a page that answers 400", "website example.com", "URL returned HTTP 400, a client error status, so there was no page to read.", false],
+      ["silent nameservers", "DNS lookup", "the domain's own nameservers gave no answer (ETIMEOUT). This says nothing about which records the domain has; retry later.", true],
+    ])("the caller's own site, with no word on whether it is final: %s", async (_name, source, detail, retryable) => {
+      const { UpstreamUnavailableError } = await import("../lib/upstream-result.js");
+      mockGetExecutor.mockReturnValue(async () => { throw new UpstreamUnavailableError(source, detail, { retryable, targetFault: true }); });
+      expect((await callOn(rail, "SE556703748501")).status).toBe(500);
+      expect(lastAnswer).toMatchObject({ details: { retryable } });
     });
   });
 });

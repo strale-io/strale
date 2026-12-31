@@ -327,7 +327,8 @@ curl -X POST https://api.strale.io/v1/do/batch \
 - The rate limit counts items: 300 per minute per key.
 - Retrying with the same Idempotency-Key returns the recorded results without
   charging again; while the first batch is still running, the retry gets 409
-  `request_in_progress`.
+  `request_in_progress`. To run a failed item again, send it in a new batch with
+  a new Idempotency-Key.
 - `dry_run: true` validates and quotes without reserving anything.
 - Free tools and tools that run asynchronously cannot be batched; call them
   with `POST /v1/do`.

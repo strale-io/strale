@@ -18,7 +18,7 @@ import { openBreaker, recordFailedCall, recordServedAnswer } from "../lib/answer
  * Route: /x402/catalog  — discover all available x402 capabilities
  */
 
-import { failureAdvice } from "../lib/failure-advice.js";
+import { failedCallDetails } from "../lib/failure-advice.js";
 import { callerKeyForRequest, runAsCaller } from "../lib/caller-scope.js";
 
 import { Hono } from "hono";
@@ -2032,7 +2032,9 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     // the agent this may be an upstream failure, not necessarily bad input
     // — so it can back off instead of mutating a valid request and paying
     // to retry it.
-    return schemaBadRequest(c, sanitized, cap.inputSchema, "execution_failed", failureAdvice(err), { kind: "capability", slug: cap.slug });
+    // The text is at the top of this answer, so not a second time in `details`.
+    const { error: _text, ...advice } = failedCallDetails(err, sanitized);
+    return schemaBadRequest(c, sanitized, cap.inputSchema, "execution_failed", advice, { kind: "capability", slug: cap.slug });
   }
 
   const latencyMs = Date.now() - startMs;

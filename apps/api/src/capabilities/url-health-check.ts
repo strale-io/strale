@@ -22,7 +22,7 @@ function notReached(url: string, err: unknown): Error {
   const site = `website ${new URL(url).hostname}`;
   const unasked = couldNotAsk(err);
   if (unasked) {
-    return new UpstreamUnavailableError(site, unasked.detail, { code: unasked.code, targetFault: !unasked.ours, retryable: unasked.retryable, cause: err });
+    return new UpstreamUnavailableError(site, unasked.detail, { code: unasked.code, targetFault: !unasked.ours, final: unasked.final, cause: err });
   }
   const known = targetUnavailable(site, err);
   if (!(known instanceof UpstreamUnavailableError) || known === err) return known;

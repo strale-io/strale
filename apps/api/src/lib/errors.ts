@@ -1,6 +1,7 @@
 import { classifyTransactionFailure } from "./transaction-failure-taxonomy.js";
 import { refusalDetails } from "./capability-refusal.js";
 import { sourceBlockDetails } from "./site-access.js";
+import { isUnavailableText, saysLater } from "./says-later.js";
 
 // Stable error codes per DEC-19
 export type ErrorCode =
@@ -134,10 +135,18 @@ export function recoveryDetails(
     case "capability_unavailable":
     case "capability_degraded":
       advice = { retryable: true, next_step: details.next_retry_at ? `Retry after ${details.next_retry_at}.` : "Retry with exponential backoff or choose another tool from GET /v1/capabilities." }; break;
-    case "execution_failed":
-      advice = refusalDetails(details.error) ?? sourceBlockDetails(details.error) ?? (classifyTransactionFailure(typeof details.error === "string" ? details.error : message) === "caller_input"
+    case "execution_failed": {
+      const text = typeof details.error === "string" ? details.error : message;
+      // A site of the caller's that gave no answer is filed as the caller's, for the tool's health.
+      // When the text says to come back, so does the advice.
+      const callersToFix = classifyTransactionFailure(text) === "caller_input" && !(isUnavailableText(text) && saysLater(text));
+      advice = refusalDetails(details.error) ?? sourceBlockDetails(details.error) ?? (callersToFix
         ? { retryable: false, fix: "Correct the input per the tool's input_schema at GET /v1/capabilities/:slug and resend." }
-        : { retryable: true, next_step: "Retry with exponential backoff; contact support with the transaction_id if the failure continues." }); break;
+        : { retryable: true, next_step: "Retry with exponential backoff; contact support with the transaction_id if the failure continues." });
+      // Advice that came with the details replaces the opposite one, its next step included.
+      if (typeof details.retryable === "boolean" && details.retryable !== advice.retryable && (details.fix ?? details.next_step) !== undefined) advice = {};
+      break;
+    }
     case "timeout_exceeded":
     case "transaction_finalization_failed":
       advice = { retryable: true, next_step: "Retry with exponential backoff; contact support with the transaction_id if the failure continues." }; break;

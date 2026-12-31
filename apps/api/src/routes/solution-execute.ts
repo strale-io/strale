@@ -18,7 +18,7 @@ import { persistCallCost } from "../lib/persist-call-cost.js";
  * Part of DEC-20260405-A fix plan, phase 1.4.
  */
 
-import { failureAdvice, finalAdvice } from "../lib/failure-advice.js";
+import { failedCallDetails, finalAdvice } from "../lib/failure-advice.js";
 import { logFailedExecution } from "../lib/failed-execution-log.js";
 import { runAsCaller } from "../lib/caller-scope.js";
 import { clearCostDeadline } from "../lib/call-cost.js";
@@ -510,8 +510,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
         apiError("execution_failed", "Solution execution failed. You were not charged.", {
           transaction_id: transactionId,
           solution_slug: slug,
-          error: sanitizeFailureReason(errorMessage),
-          ...failureAdvice(err),
+          ...failedCallDetails(err, sanitizeFailureReason(errorMessage)),
           wallet_balance_cents: walletBalanceBefore,
         }),
         500,

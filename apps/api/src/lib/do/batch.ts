@@ -33,7 +33,7 @@ import { batchOrders, capabilities, transactions, walletReservations } from "../
 import { keyCapError } from "../api-keys.js";
 import { setCostDeadline, noteUnknownCost, withCallCost } from "../call-cost.js";
 import { sortKeysDeep } from "../canonical/jcs.js";
-import { failureAdvice, finalAdvice, storedFailureAdvice } from "../failure-advice.js";
+import { failedCallDetails, failureAdvice, finalAdvice, storedFailureAdvice } from "../failure-advice.js";
 import { recordFailedCall, recordServedAnswer } from "../answer-health.js";
 import { checkCircuitBreaker } from "../circuit-breaker.js";
 import { EUR_USD_RATE } from "../currency.js";
@@ -448,7 +448,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
       error: {
         error_code: timedOut ? "timeout_exceeded" : "execution_failed",
         message: timedOut ? "The item exceeded its time budget. You were not charged for it." : "The item failed to execute. You were not charged for it.",
-        retryable: timedOut || storedFailureAdvice(detail, null).retryable !== false,
+        retryable: timedOut || failedCallDetails(err, detail).retryable !== false,
         detail,
         ...failureAdvice(err),
       },

@@ -157,7 +157,13 @@ function failures(err: unknown): Array<{ code: string; address: string }> {
 }
 const failureCodes = (err: unknown) => failures(err).map(({ code }) => code);
 
-export interface CouldNotAsk { detail: string; code: string; ours: boolean; retryable: boolean }
+export interface CouldNotAsk {
+  detail: string;
+  code: string;
+  ours: boolean;
+  /** The same call fails again until the site changes; the caller is told so. */
+  final: boolean;
+}
 
 /**
  * What to throw when the failure happened before the site was asked, or null.
@@ -181,19 +187,19 @@ export function couldNotAsk(err: unknown): CouldNotAsk | null {
   const codes = tried.map(({ code }) => code);
   if (codes.length === 0 || !codes.every(NOT_THE_SITE)) return null;
   const own = codes.find((code) => OWN_MACHINE_CODES.has(code));
-  if (own) return { code: own, ours: true, retryable: true, detail: `Strale could not open a connection for now (${own}), so the site was not asked; retry shortly.` };
+  if (own) return { code: own, ours: true, final: false, detail: `Strale could not open a connection for now (${own}), so the site was not asked; retry shortly.` };
   const code = codes[0]!;
-  if (LOOKUP_CODES.has(code)) return { code, ours: false, retryable: true, detail: "URL did not answer: its host name could not be looked up for now; retry shortly." };
+  if (LOOKUP_CODES.has(code)) return { code, ours: false, final: false, detail: "URL did not answer: its host name could not be looked up for now; retry shortly." };
   // Every address the connection was given is IPv6 and none has a route: trying again changes nothing.
   if (tried.every(({ address }) => address.includes(":"))) {
     return {
       code,
       ours: false,
-      retryable: false,
+      final: true,
       detail: `URL did not answer: its host has only IPv6 addresses, which Strale's network cannot reach (${code}), so the site was not asked. A site without an IPv4 address cannot be checked.`,
     };
   }
-  return { code, ours: false, retryable: true, detail: `URL did not answer: Strale's network has no route to its address (${code}), so the site was not asked; retry shortly.` };
+  return { code, ours: false, final: false, detail: `URL did not answer: Strale's network has no route to its address (${code}), so the site was not asked; retry shortly.` };
 }
 
 /**

@@ -175,11 +175,11 @@ describe("refusalFor and couldNotAsk", () => {
   it("says that a site with only IPv6 addresses cannot be checked, and only of such a site", () => {
     const all = (...errors: Error[]) => couldNotAsk(new TypeError("fetch failed", { cause: errors.length > 1 ? new AggregateError(errors) : errors[0] }))!;
     for (const unasked of [all(noRoute("2001:db8::1")), all(noRoute("2001:db8::1"), noRoute("2001:db8::2"))]) {
-      expect(unasked).toMatchObject({ code: "ENETUNREACH", ours: false, retryable: false, detail: expect.stringContaining("only IPv6 addresses") });
+      expect(unasked).toMatchObject({ code: "ENETUNREACH", ours: false, final: true, detail: expect.stringContaining("only IPv6 addresses") });
       expect(isUserInputError(`Upstream unavailable: the requested site: ${unasked.detail}`)).toBe(true);
     }
     for (const unasked of [all(noRoute("192.0.2.1")), all(noRoute("2001:db8::1"), noRoute("192.0.2.1")), all(Object.assign(new Error("connect"), { code: "ENETUNREACH" }))]) {
-      expect(unasked).toMatchObject({ retryable: true, detail: expect.stringMatching(/no route to its address.*retry shortly/) });
+      expect(unasked).toMatchObject({ final: false, detail: expect.stringMatching(/no route to its address.*retry shortly/) });
     }
   });
   it("leaves the time limit as the answer about the site", () => {
