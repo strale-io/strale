@@ -99,7 +99,7 @@ output_schema:
         - string
         - "null"
       description: >-
-        ISO 3166-1 alpha-2 code of the seller's country, read from vendor_country, the end of the address or the VAT
+        Two-letter code of the seller's country (such as DE), read from vendor_country, the end of the address or the VAT
         number's prefix. Null when we could not tell.
     skipped_rules:
       type: array
@@ -210,8 +210,8 @@ limitations:
   - title: EU invoice rules are applied only to sellers in the EU
     text: >-
       For a seller outside the EU, or one whose country we could not tell from the invoice, only the basic fields and the
-      arithmetic are checked. The EU rules that were left out are listed in skipped_rules, eu_compliant is null, and
-      valid does not mean that the invoice meets the seller's own national rules.
+      arithmetic are checked. The answer lists the EU rules that were left out and does not say whether the invoice
+      meets them. An invoice that is reported as valid can still break the rules of the seller's own country.
     category: coverage
     severity: warning
     workaround: Send vendor_country for a seller in the EU; check other invoices against the rules of the seller's country
