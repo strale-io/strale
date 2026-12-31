@@ -204,7 +204,7 @@ describe("GET /v1/capabilities/:slug", () => {
     // test is the predicate it sent, not the status.
     expect(res.status).toBe(404);
     expect(captured.length).toBeGreaterThan(0);
-    const predicate = rendered(captured[captured.length - 1]);
+    const predicate = rendered(captured[0]);
     expect(predicate).toContain("slug");
     expect(predicate).toContain("is_active");
     expect(predicate).toContain("visible");
@@ -217,12 +217,14 @@ describe("GET /v1/capabilities/:slug", () => {
     const { capabilitiesRoute } = await import("./capabilities.js");
     await capabilitiesRoute.request("/");
     await capabilitiesRoute.request("/some-slug");
-    expect(captured.length).toBe(2);
+    // The list, the detail, then the names offered for the unknown slug.
+    expect(captured.length).toBe(3);
 
-    const [list, detail] = captured.map(rendered);
+    const [list, detail, suggested] = captured.map(rendered);
     for (const column of ["is_active", "visible", "marketplace_eligible", "lifecycle_state"]) {
       expect(list, `list must filter ${column}`).toContain(column);
       expect(detail, `detail must filter ${column}`).toContain(column);
+      expect(suggested, `suggestions must filter ${column}`).toContain(column);
     }
   });
 });
