@@ -2,6 +2,7 @@
 // at build time from the live API (src/lib/site-data.ts). No adapter, no server.
 import { defineConfig } from "astro/config";
 import { fileURLToPath } from "node:url";
+import { writeTextVersions } from "./src/lib/text-version.mjs";
 
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -15,6 +16,16 @@ export default defineConfig({
     {
       name: "strale-redirects",
       hooks: { "astro:config:setup": ({ injectRoute }) => injectRoute({ pattern: "/_redirects", entrypoint: fileURLToPath(new URL("./src/endpoints/redirects.ts", import.meta.url)), prerender: true }) },
+    },
+    {
+      name: "strale-text-versions",
+      hooks: {
+        "astro:build:done": ({ dir, logger }) => {
+          const started = performance.now();
+          const written = writeTextVersions(fileURLToPath(dir));
+          logger.info(`${written} pages as Markdown in ${((performance.now() - started) / 1000).toFixed(1)} s`);
+        },
+      },
     },
   ],
   vite: {
