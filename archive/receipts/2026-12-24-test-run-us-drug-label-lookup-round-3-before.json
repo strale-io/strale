@@ -1,0 +1,1731 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "f602388a16c5292bb46ba32b161cd63afe638ded"
+  },
+  "at": "2026-12-24T11:11:26.558Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/lookup-pdf/r3-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 128,
+    "numPassedTests": 63,
+    "numFailedTests": 65,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798110663260,
+    "success": false
+  },
+  "topic": "us-drug-label-lookup-round-3-before",
+  "raw": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 128,
+    "numPassedTests": 63,
+    "numFailedTests": 65,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798110663260,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [success] returns every matching label, the original packager's first, and picks none",
+            "status": "passed",
+            "title": "[success] returns every matching label, the original packager's first, and picks none",
+            "duration": 141.91966999999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [success] the manifest's known answer holds on the recorded reply",
+            "status": "passed",
+            "title": "[success] the manifest's known answer holds on the recorded reply",
+            "duration": 69.90815299999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [success] the manifest's example is what the tool returns for the recorded reply",
+            "status": "failed",
+            "title": "[success] the manifest's example is what the tool returns for the recorded reply",
+            "duration": 66.57880799999975,
+            "failureMessages": [
+              "AssertionError: expected { query: { …(5) }, …(9) } to deeply equal { query: { …(5) }, …(9) }\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:85:44\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [success] shortens long sections and says so, but not the boxed warning",
+            "status": "passed",
+            "title": "[success] shortens long sections and says so, but not the boxed warning",
+            "duration": 17.755938000000242,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [success] reads an over-the-counter label: no boxed warning, interactions under their own heading",
+            "status": "passed",
+            "title": "[success] reads an over-the-counter label: no boxed warning, interactions under their own heading",
+            "duration": 3.5479309999996076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [success] says when a label was found only by its own text",
+            "status": "passed",
+            "title": "[success] says when a label was found only by its own text",
+            "duration": 14.146913999999924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [not-found] openFDA's NOT_FOUND reply is an answer: no label with these words",
+            "status": "passed",
+            "title": "[not-found] openFDA's NOT_FOUND reply is an answer: no label with these words",
+            "duration": 0.7575390000001789,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [success] says when a label has more active ingredients than the generic name given",
+            "status": "passed",
+            "title": "[success] says when a label has more active ingredients than the generic name given",
+            "duration": 11.488053000000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] HTTP 503 on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] HTTP 503 on either request fails the call, uncharged, and never reads as no label",
+            "duration": 8.244762999999693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a timeout on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] a timeout on either request fails the call, uncharged, and never reads as no label",
+            "duration": 1.3398010000000795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a refused connection on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] a refused connection on either request fails the call, uncharged, and never reads as no label",
+            "duration": 5.324529999999868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a 404 that is not NOT_FOUND on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] a 404 that is not NOT_FOUND on either request fails the call, uncharged, and never reads as no label",
+            "duration": 1.1342539999996006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a JSON 404 with another error code on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] a JSON 404 with another error code on either request fails the call, uncharged, and never reads as no label",
+            "duration": 1.1632100000001628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a count above 0 with an empty list on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] a count above 0 with an empty list on either request fails the call, uncharged, and never reads as no label",
+            "duration": 5.245203999999831,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a reply over the size limit on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] a reply over the size limit on either request fails the call, uncharged, and never reads as no label",
+            "duration": 1.741461000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a 200 without a result list on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] a 200 without a result list on either request fails the call, uncharged, and never reads as no label",
+            "duration": 1.0688840000002529,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] the used-up shared allowance (429) on either request fails the call, uncharged, and never reads as no label",
+            "status": "passed",
+            "title": "[upstream-failure] the used-up shared allowance (429) on either request fails the call, uncharged, and never reads as no label",
+            "duration": 1.3427160000001095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a used-up allowance with a wait of hours",
+            "status": "passed",
+            "title": "[upstream-failure] a used-up allowance with a wait of hours",
+            "duration": 2.257592999999815,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a used-up allowance with a short wait",
+            "status": "passed",
+            "title": "[upstream-failure] a used-up allowance with a short wait",
+            "duration": 4.283944000000247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-drug-label-lookup"
+            ],
+            "fullName": "us-drug-label-lookup [upstream-failure] a used-up allowance with no wait given",
+            "status": "passed",
+            "title": "[upstream-failure] a used-up allowance with no wait given",
+            "duration": 5.001655000000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two searches"
+            ],
+            "fullName": "the two searches go to the fixed host, newest first, with the caller's words inside quoted phrases",
+            "status": "passed",
+            "title": "go to the fixed host, newest first, with the caller's words inside quoted phrases",
+            "duration": 2.693659999999909,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two searches"
+            ],
+            "fullName": "the two searches also ask for labels without the FDA's name data, by their own text",
+            "status": "passed",
+            "title": "also ask for labels without the FDA's name data, by their own text",
+            "duration": 0.26290500000004613,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two searches"
+            ],
+            "fullName": "the two searches join name and code with AND, and drop the apostrophe as the FDA does",
+            "status": "passed",
+            "title": "join name and code with AND, and drop the apostrophe as the FDA does",
+            "duration": 0.8051000000000386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "salts written in short and in full"
+            ],
+            "fullName": "salts written in short and in full sertraline HCl is searched both ways, in every field",
+            "status": "failed",
+            "title": "sertraline HCl is searched both ways, in every field",
+            "duration": 2.8723939999999857,
+            "failureMessages": [
+              "AssertionError: expected '(openfda.generic_name:\"sertraline HCl…' to be '(openfda.generic_name:\"sertraline HCl…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:211:24\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "salts written in short and in full"
+            ],
+            "fullName": "salts written in short and in full Sertraline Hydrochloride is searched both ways, in every field",
+            "status": "failed",
+            "title": "Sertraline Hydrochloride is searched both ways, in every field",
+            "duration": 21.535142000000178,
+            "failureMessages": [
+              "AssertionError: expected '(openfda.generic_name:\"Sertraline Hyd…' to be '(openfda.generic_name:\"Sertraline Hyd…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:211:24\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "salts written in short and in full"
+            ],
+            "fullName": "salts written in short and in full dextromethorphan HBr is searched both ways, in every field",
+            "status": "failed",
+            "title": "dextromethorphan HBr is searched both ways, in every field",
+            "duration": 1.5869239999997262,
+            "failureMessages": [
+              "AssertionError: expected '(openfda.generic_name:\"dextromethorph…' to be '(openfda.generic_name:\"dextromethorph…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:211:24\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "salts written in short and in full"
+            ],
+            "fullName": "salts written in short and in full dextromethorphan hydrobromide is searched both ways, in every field",
+            "status": "failed",
+            "title": "dextromethorphan hydrobromide is searched both ways, in every field",
+            "duration": 26.2233769999998,
+            "failureMessages": [
+              "AssertionError: expected '(openfda.generic_name:\"dextromethorph…' to be '(openfda.generic_name:\"dextromethorph…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:211:24\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "salts written in short and in full"
+            ],
+            "fullName": "salts written in short and in full both ways in each part of a combination, and in a brand name",
+            "status": "failed",
+            "title": "both ways in each part of a combination, and in a brand name",
+            "duration": 27.476591999999982,
+            "failureMessages": [
+              "AssertionError: expected '((openfda.generic_name:\"phenylephrine…' to contain 'openfda.substance_name:\"phenylephrine…'\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:219:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "salts written in short and in full"
+            ],
+            "fullName": "salts written in short and in full only as whole words",
+            "status": "passed",
+            "title": "only as whole words",
+            "duration": 2.7586639999999534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given trastuzumab: TRASTUZUMAB EMTANSINE is shown as longer",
+            "status": "failed",
+            "title": "trastuzumab: TRASTUZUMAB EMTANSINE is shown as longer",
+            "duration": 5.078209000000243,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:247:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given trastuzumab: TRASTUZUMAB DERUXTECAN is shown as longer",
+            "status": "failed",
+            "title": "trastuzumab: TRASTUZUMAB DERUXTECAN is shown as longer",
+            "duration": 0.6420870000001742,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:247:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given insulin: INSULIN GLARGINE is shown as longer",
+            "status": "failed",
+            "title": "insulin: INSULIN GLARGINE is shown as longer",
+            "duration": 0.3760429999997541,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:247:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given insulin: INSULIN HUMAN is shown as longer",
+            "status": "failed",
+            "title": "insulin: INSULIN HUMAN is shown as longer",
+            "duration": 0.4005519999996068,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:247:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given estradiol: ETHINYL ESTRADIOL is shown as longer",
+            "status": "failed",
+            "title": "estradiol: ETHINYL ESTRADIOL is shown as longer",
+            "duration": 0.42063099999995757,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:247:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given estrogens: ESTROGENS, CONJUGATED is shown as longer",
+            "status": "failed",
+            "title": "estrogens: ESTROGENS, CONJUGATED is shown as longer",
+            "duration": 0.3331029999999373,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:247:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given tenofovir: TENOFOVIR ALAFENAMIDE FUMARATE is shown as longer",
+            "status": "failed",
+            "title": "tenofovir: TENOFOVIR ALAFENAMIDE FUMARATE is shown as longer",
+            "duration": 0.2836040000001958,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:247:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given penicillin G: PENICILLIN G BENZATHINE is shown as longer",
+            "status": "failed",
+            "title": "penicillin G: PENICILLIN G BENZATHINE is shown as longer",
+            "duration": 0.3680640000002313,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:247:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given vitamin: VITAMIN D is shown as longer",
+            "status": "failed",
+            "title": "vitamin: VITAMIN D is shown as longer",
+            "duration": 5.322799000000032,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:247:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given zinc: ZINC SULFATE is shown as longer",
+            "status": "failed",
+            "title": "zinc: ZINC SULFATE is shown as longer",
+            "duration": 0.7346670000001723,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:247:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given zinc: ZINC OXIDE is shown as longer",
+            "status": "failed",
+            "title": "zinc: ZINC OXIDE is shown as longer",
+            "duration": 0.6785169999998288,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:247:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given metoprolol: METOPROLOL TARTRATE is not",
+            "status": "failed",
+            "title": "metoprolol: METOPROLOL TARTRATE is not",
+            "duration": 0.6614610000001448,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given metoprolol: METOPROLOL SUCCINATE is not",
+            "status": "failed",
+            "title": "metoprolol: METOPROLOL SUCCINATE is not",
+            "duration": 0.3445360000000619,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given metoprolol succinate: METOPROLOL SUCCINATE is not",
+            "status": "failed",
+            "title": "metoprolol succinate: METOPROLOL SUCCINATE is not",
+            "duration": 0.34740400000009686,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given sertraline: SERTRALINE HYDROCHLORIDE is not",
+            "status": "failed",
+            "title": "sertraline: SERTRALINE HYDROCHLORIDE is not",
+            "duration": 0.36064299999998184,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given sertraline HCl: SERTRALINE HYDROCHLORIDE is not",
+            "status": "failed",
+            "title": "sertraline HCl: SERTRALINE HYDROCHLORIDE is not",
+            "duration": 4.430386999999882,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given thiamine hydrochloride: THIAMINE HCL is not",
+            "status": "failed",
+            "title": "thiamine hydrochloride: THIAMINE HCL is not",
+            "duration": 0.4902480000000651,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given amlodipine: AMLODIPINE BESYLATE is not",
+            "status": "failed",
+            "title": "amlodipine: AMLODIPINE BESYLATE is not",
+            "duration": 0.34385599999995975,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given olmesartan: OLMESARTAN MEDOXOMIL is not",
+            "status": "failed",
+            "title": "olmesartan: OLMESARTAN MEDOXOMIL is not",
+            "duration": 0.25628299999971205,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given clopidogrel: CLOPIDOGREL BISULFATE is not",
+            "status": "failed",
+            "title": "clopidogrel: CLOPIDOGREL BISULFATE is not",
+            "duration": 0.32167900000013105,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given atorvastatin: ATORVASTATIN CALCIUM TRIHYDRATE is not",
+            "status": "failed",
+            "title": "atorvastatin: ATORVASTATIN CALCIUM TRIHYDRATE is not",
+            "duration": 0.2588709999999992,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given atorvastatin calcium: ATORVASTATIN CALCIUM PROPYLENE GLYCOL SOLVATE is not",
+            "status": "failed",
+            "title": "atorvastatin calcium: ATORVASTATIN CALCIUM PROPYLENE GLYCOL SOLVATE is not",
+            "duration": 0.22112000000015541,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given estradiol: ESTRADIOL VALERATE is not",
+            "status": "failed",
+            "title": "estradiol: ESTRADIOL VALERATE is not",
+            "duration": 0.2601199999999153,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given fluticasone: FLUTICASONE PROPIONATE is not",
+            "status": "failed",
+            "title": "fluticasone: FLUTICASONE PROPIONATE is not",
+            "duration": 0.22086899999976595,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given magnesium sulfate: MAGNESIUM SULFATE HEPTAHYDRATE is not",
+            "status": "failed",
+            "title": "magnesium sulfate: MAGNESIUM SULFATE HEPTAHYDRATE is not",
+            "duration": 0.2253209999998944,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given echinacea: ECHINACEA, UNSPECIFIED is not",
+            "status": "failed",
+            "title": "echinacea: ECHINACEA, UNSPECIFIED is not",
+            "duration": 0.22105899999996836,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given trastuzumab: TRASTUZUMAB-STRF is not",
+            "status": "failed",
+            "title": "trastuzumab: TRASTUZUMAB-STRF is not",
+            "duration": 0.24259699999993245,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given trastuzumab: TRASTUZUMAB-DTTB is not",
+            "status": "failed",
+            "title": "trastuzumab: TRASTUZUMAB-DTTB is not",
+            "duration": 0.21653999999989537,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given trastuzumab-dttb: TRASTUZUMAB is not",
+            "status": "failed",
+            "title": "trastuzumab-dttb: TRASTUZUMAB is not",
+            "duration": 0.23183400000016263,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given insulin glargine: INSULIN GLARGINE-YFGN is not",
+            "status": "failed",
+            "title": "insulin glargine: INSULIN GLARGINE-YFGN is not",
+            "duration": 1.2301800000000185,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:272:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given is not claimed for an ingredient that another one on the label has",
+            "status": "failed",
+            "title": "is not claimed for an ingredient that another one on the label has",
+            "duration": 0.39328100000011545,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:276:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given comes after the name itself, also when the newest labels are all longer names",
+            "status": "failed",
+            "title": "comes after the name itself, also when the newest labels are all longer names",
+            "duration": 6.722397999999885,
+            "failureMessages": [
+              "AssertionError: expected [ 'Kadcyla', 'Enhertu', 'Kadcyla 2' ] to deeply equal [ 'Herceptin', 'Example', 'Kadcyla' ]\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:309:53\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given needs every ingredient of a combination under its own name",
+            "status": "failed",
+            "title": "needs every ingredient of a combination under its own name",
+            "duration": 2.8479590000001735,
+            "failureMessages": [
+              "AssertionError: expected { set_id: 'Pill', …(23) } to match object { set_id: 'Tablet', …(2) }\n(22 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:335:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given is read from the generic name when the FDA lists no ingredients, and such labels stand between",
+            "status": "failed",
+            "title": "is read from the generic name when the FDA lists no ingredients, and such labels stand between",
+            "duration": 5.693594999999732,
+            "failureMessages": [
+              "AssertionError: expected [ 'Pill', 'Unlisted', 'Example' ] to deeply equal [ 'Example', 'Unlisted', 'Pill' ]\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:347:53\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given keeps the usual order when no label has the name itself, and says that all are longer",
+            "status": "failed",
+            "title": "keeps the usual order when no label has the name itself, and says that all are longer",
+            "duration": 7.807123000000047,
+            "failureMessages": [
+              "AssertionError: expected { set_id: 'Lantus', …(23) } to match object { set_id: 'Lantus', …(1) }\n(23 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:355:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given costs no further request when the labels shown already have the name itself",
+            "status": "passed",
+            "title": "costs no further request when the labels shown already have the name itself",
+            "duration": 0.9557850000001054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given [upstream-failure] a failure of the further request (names) fails the call, uncharged",
+            "status": "failed",
+            "title": "[upstream-failure] a failure of the further request (names) fails the call, uncharged",
+            "duration": 27.5404410000001,
+            "failureMessages": [
+              "AssertionError: expected { success: false, …(7) } to match object { billable: false, fault: 'provider' }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:376:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a longer name than the one given"
+            ],
+            "fullName": "a longer name than the one given [upstream-failure] a failure of the further request (exactOriginal) fails the call, uncharged",
+            "status": "failed",
+            "title": "[upstream-failure] a failure of the further request (exactOriginal) fails the call, uncharged",
+            "duration": 2.70526800000016,
+            "failureMessages": [
+              "AssertionError: expected { success: false, …(7) } to match object { billable: false, fault: 'provider' }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:376:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone and acetaminophen",
+            "status": "passed",
+            "title": "hydrocodone and acetaminophen",
+            "duration": 12.620824000000084,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several trimethoprim/sulfamethoxazole",
+            "status": "passed",
+            "title": "trimethoprim/sulfamethoxazole",
+            "duration": 0.1591910000001917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone-acetaminophen",
+            "status": "passed",
+            "title": "hydrocodone-acetaminophen",
+            "duration": 0.10703400000011243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several aspirin, caffeine, and codeine",
+            "status": "passed",
+            "title": "aspirin, caffeine, and codeine",
+            "duration": 0.0722129999999197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several aspirin w/ codeine",
+            "status": "passed",
+            "title": "aspirin w/ codeine",
+            "duration": 0.07585199999994074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several amlodipine & benazepril with x + y",
+            "status": "passed",
+            "title": "amlodipine & benazepril with x + y",
+            "duration": 0.07331500000009328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several amlodipine; benazepril plus x",
+            "status": "failed",
+            "title": "amlodipine; benazepril plus x",
+            "duration": 0.6943139999998493,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 'amlodipine', 'benazepril', 'x' ]\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:402:50\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several lidocaine - epinephrine",
+            "status": "failed",
+            "title": "lidocaine - epinephrine",
+            "duration": 0.726900999999998,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 'lidocaine', 'epinephrine' ]\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:402:50\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone‐acetaminophen",
+            "status": "failed",
+            "title": "hydrocodone‐acetaminophen",
+            "duration": 14.525903000000199,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 'hydrocodone', 'acetaminophen' ]\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:402:50\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone‑acetaminophen",
+            "status": "failed",
+            "title": "hydrocodone‑acetaminophen",
+            "duration": 0.46771399999988716,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 'hydrocodone', 'acetaminophen' ]\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:402:50\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone‒acetaminophen",
+            "status": "failed",
+            "title": "hydrocodone‒acetaminophen",
+            "duration": 0.4825150000001486,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 'hydrocodone', 'acetaminophen' ]\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:402:50\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone–acetaminophen",
+            "status": "failed",
+            "title": "hydrocodone–acetaminophen",
+            "duration": 0.6127270000001772,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 'hydrocodone', 'acetaminophen' ]\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:402:50\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone—acetaminophen",
+            "status": "failed",
+            "title": "hydrocodone—acetaminophen",
+            "duration": 0.6210329999998976,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 'hydrocodone', 'acetaminophen' ]\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:402:50\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone―acetaminophen",
+            "status": "failed",
+            "title": "hydrocodone―acetaminophen",
+            "duration": 0.5180880000002617,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 'hydrocodone', 'acetaminophen' ]\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:402:50\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several lidocaine – epinephrine",
+            "status": "failed",
+            "title": "lidocaine – epinephrine",
+            "duration": 12.634682000000339,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 'lidocaine', 'epinephrine' ]\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:402:50\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several insulin 70/30",
+            "status": "passed",
+            "title": "insulin 70/30",
+            "duration": 0.1780439999997725,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several co-trimoxazole",
+            "status": "passed",
+            "title": "co-trimoxazole",
+            "duration": 0.07016699999985576,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several co‑trimoxazole",
+            "status": "passed",
+            "title": "co‑trimoxazole",
+            "duration": 0.07746799999995346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several surplus example",
+            "status": "passed",
+            "title": "surplus example",
+            "duration": 0.05743299999994633,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several aspirin / aspirin",
+            "status": "passed",
+            "title": "aspirin / aspirin",
+            "duration": 0.06615200000032928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several apixaban",
+            "status": "passed",
+            "title": "apixaban",
+            "duration": 0.3147069999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several search for every part in any order, or for the whole name, by name data and by text",
+            "status": "passed",
+            "title": "search for every part in any order, or for the whole name, by name data and by text",
+            "duration": 0.5970219999999244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several keep the whole name, for one ingredient that is written with a comma or an \"and\"",
+            "status": "passed",
+            "title": "keep the whole name, for one ingredient that is written with a comma or an \"and\"",
+            "duration": 10.845256000000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several are split in a brand name too",
+            "status": "passed",
+            "title": "are split in a brand name too",
+            "duration": 0.7476310000001831,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone and acetaminophen against [\"ACETAMINOPHEN\",\"HYDROCODONE BITARTRATE\"] leaves [] not named",
+            "status": "failed",
+            "title": "hydrocodone and acetaminophen against [\"ACETAMINOPHEN\",\"HYDROCODONE BITARTRATE\"] leaves [] not named",
+            "duration": 0.5263190000000577,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:436:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several hydrocodone against [\"ACETAMINOPHEN\",\"HYDROCODONE BITARTRATE\"] leaves [\"ACETAMINOPHEN\"] not named",
+            "status": "failed",
+            "title": "hydrocodone against [\"ACETAMINOPHEN\",\"HYDROCODONE BITARTRATE\"] leaves [\"ACETAMINOPHEN\"] not named",
+            "duration": 0.33775599999989936,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:436:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several conjugated estrogens against [\"ESTROGENS, CONJUGATED\"] leaves [] not named",
+            "status": "failed",
+            "title": "conjugated estrogens against [\"ESTROGENS, CONJUGATED\"] leaves [] not named",
+            "duration": 0.340469999999641,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:436:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several estrogens, conjugated against [\"ESTROGENS, CONJUGATED\",\"MEDROXYPROGESTERONE ACETATE\"] leaves [\"MEDROXYPROGESTERONE ACETATE\"] not named",
+            "status": "failed",
+            "title": "estrogens, conjugated against [\"ESTROGENS, CONJUGATED\",\"MEDROXYPROGESTERONE ACETATE\"] leaves [\"MEDROXYPROGESTERONE ACETATE\"] not named",
+            "duration": 0.2852269999998498,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:436:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several sennosides A and B against [\"SENNOSIDES A AND B\",\"DOCUSATE SODIUM\"] leaves [\"DOCUSATE SODIUM\"] not named",
+            "status": "failed",
+            "title": "sennosides A and B against [\"SENNOSIDES A AND B\",\"DOCUSATE SODIUM\"] leaves [\"DOCUSATE SODIUM\"] not named",
+            "duration": 8.849133999999594,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:436:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several insulin human regular against [\"INSULIN HUMAN\"] leaves [] not named",
+            "status": "failed",
+            "title": "insulin human regular against [\"INSULIN HUMAN\"] leaves [] not named",
+            "duration": 0.9103290000002744,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:436:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several phenylephrine HCl against [\"PHENYLEPHRINE HYDROCHLORIDE\"] leaves [] not named",
+            "status": "failed",
+            "title": "phenylephrine HCl against [\"PHENYLEPHRINE HYDROCHLORIDE\"] leaves [] not named",
+            "duration": 0.3366259999997965,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_5__.ingredientsBeyondName) is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:436:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several brand Children’s Tylenol against [\"Childrens Tylenol\"] is same",
+            "status": "passed",
+            "title": "brand Children’s Tylenol against [\"Childrens Tylenol\"] is same",
+            "duration": 0.4641500000002452,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several brand Tylenol against [\"Tylenol PM Extra Strength\"] is longer",
+            "status": "passed",
+            "title": "brand Tylenol against [\"Tylenol PM Extra Strength\"] is longer",
+            "duration": 0.5700539999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several brand Tylenol Cold & Flu against [\"Tylenol Cold and Flu\"] is same",
+            "status": "passed",
+            "title": "brand Tylenol Cold & Flu against [\"Tylenol Cold and Flu\"] is same",
+            "duration": 18.26831799999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several brand Tylenol Cold & Flu against [\"Tylenol Cold Plus Flu Severe\"] is parts",
+            "status": "passed",
+            "title": "brand Tylenol Cold & Flu against [\"Tylenol Cold Plus Flu Severe\"] is parts",
+            "duration": 0.2671410000002652,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "names that join several"
+            ],
+            "fullName": "names that join several say on the label when the brand name is longer, and when the FDA lists no ingredients",
+            "status": "passed",
+            "title": "say on the label when the brand name is longer, and when the FDA lists no ingredients",
+            "duration": 0.4626299999999901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input NDC 0003-0894",
+            "status": "passed",
+            "title": "NDC 0003-0894",
+            "duration": 0.28407699999934266,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input NDC NDC 0003-0894-21",
+            "status": "passed",
+            "title": "NDC NDC 0003-0894-21",
+            "duration": 0.09522800000013376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input NDC 00003-0894-21",
+            "status": "passed",
+            "title": "NDC 00003-0894-21",
+            "duration": 0.07590600000003178,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input NDC 00003089421",
+            "status": "passed",
+            "title": "NDC 00003089421",
+            "duration": 0.07692400000087218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input NDC 12345-6789-01",
+            "status": "passed",
+            "title": "NDC 12345-6789-01",
+            "duration": 0.05877699999928154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input NDC 0003089421",
+            "status": "passed",
+            "title": "NDC 0003089421",
+            "duration": 0.20701400000052672,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input refuses the NDC \"123\" before any request",
+            "status": "passed",
+            "title": "refuses the NDC \"123\" before any request",
+            "duration": 0.1846319999995103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input refuses the NDC \"abc\" before any request",
+            "status": "passed",
+            "title": "refuses the NDC \"abc\" before any request",
+            "duration": 0.1978849999995873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input refuses the NDC \"0003-0894-2-1\" before any request",
+            "status": "passed",
+            "title": "refuses the NDC \"0003-0894-2-1\" before any request",
+            "duration": 0.09860800000024028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input refuses the NDC \"12345-6789-21\" before any request",
+            "status": "passed",
+            "title": "refuses the NDC \"12345-6789-21\" before any request",
+            "duration": 0.07624399999986053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input refuses the NDC \"\" before any request",
+            "status": "passed",
+            "title": "refuses the NDC \"\" before any request",
+            "duration": 0.06447699999989709,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input"
+            ],
+            "fullName": "input needs a name or a code",
+            "status": "passed",
+            "title": "needs a name or a code",
+            "duration": 0.3890979999996489,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections adds warnings that stand only in their own parts, and none twice",
+            "status": "passed",
+            "title": "adds warnings that stand only in their own parts, and none twice",
+            "duration": 0.14301699999941775,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections never cuts inside a character, and cuts at a space where it can",
+            "status": "passed",
+            "title": "never cuts inside a character, and cuts at a space where it can",
+            "duration": 0.20987000000059197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections shortened strengths and product text say that they are",
+            "status": "passed",
+            "title": "shortened strengths and product text say that they are",
+            "duration": 0.216073000000506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections a boxed warning is cut only beyond 10,000 characters, and says so",
+            "status": "passed",
+            "title": "a boxed warning is cut only beyond 10,000 characters, and says so",
+            "duration": 9.145128000000113,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections points to Precautions when a label has no interactions section",
+            "status": "passed",
+            "title": "points to Precautions when a label has no interactions section",
+            "duration": 0.5116779999998471,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections says that precautions may hold warnings when a label has no warnings section",
+            "status": "failed",
+            "title": "says that precautions may hold warnings when a label has no warnings section",
+            "duration": 1.067414999999528,
+            "failureMessages": [
+              "AssertionError: expected [ …(3) ] to include 'This label has no warnings section of…'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:519:27\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections says that general_precautions may hold warnings when a label has no warnings section",
+            "status": "failed",
+            "title": "says that general_precautions may hold warnings when a label has no warnings section",
+            "duration": 0.9485109999995984,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to include 'This label has no warnings section of…'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:519:27\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections says that contraindications may hold warnings when a label has no warnings section",
+            "status": "failed",
+            "title": "says that contraindications may hold warnings when a label has no warnings section",
+            "duration": 15.546684999999343,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to include 'This label has no warnings section of…'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:519:27\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections says that user_safety_warnings may hold warnings when a label has no warnings section",
+            "status": "failed",
+            "title": "says that user_safety_warnings may hold warnings when a label has no warnings section",
+            "duration": 13.369574999999713,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to include 'This label has no warnings section of…'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:519:27\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections says that safe_handling_warning may hold warnings when a label has no warnings section",
+            "status": "failed",
+            "title": "says that safe_handling_warning may hold warnings when a label has no warnings section",
+            "duration": 0.8191900000001624,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to include 'This label has no warnings section of…'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:519:27\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections says that spl_unclassified_section may hold warnings when a label has no warnings section",
+            "status": "failed",
+            "title": "says that spl_unclassified_section may hold warnings when a label has no warnings section",
+            "duration": 0.6690129999997225,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to include 'This label has no warnings section of…'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts:519:27\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections does not say so when the label has warnings, or has nothing that may hold them",
+            "status": "passed",
+            "title": "does not say so when the label has warnings, or has nothing that may hold them",
+            "duration": 0.5958019999998214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "label sections"
+            ],
+            "fullName": "label sections says when the label lists the product but not the package",
+            "status": "passed",
+            "title": "says when the label lists the product but not the package",
+            "duration": 0.4571410000007745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798110667092,
+        "endTime": 1798110667759.457,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/us-drug-label-lookup.test.ts"
+      }
+    ]
+  }
+}
