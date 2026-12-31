@@ -348,6 +348,36 @@ describe.each(["/x402/v2/diff-json", "/v1/do"])("diff-json over %s, which hands 
   });
 });
 
+describe.each(RAILS.filter((r) => r.noHash))("$name, of two tools", { timeout: 60_000 }, (rail) => {
+  it("one answer that cannot be recorded: nothing is charged, though the other tool answered", async () => {
+    registerCapability("probe-free", async () => ({
+      output: { more: nestedList(200) }, provenance: { source: "test", fetched_at: "2026-12-31T00:00:00.000Z" },
+    }));
+    await pg.query(
+      `INSERT INTO solution_steps (solution_id, capability_slug, step_order, can_parallel, input_map)
+       SELECT id, 'probe-free', 2, false, '{"company_name":"$input.company_name"}' FROM solutions WHERE slug = 'probe-bundle'`,
+    );
+    const res = await rail.call({ company_name: "A" });
+    expect(ran).toHaveLength(1);
+    expect(res.text).toMatch(/not charged/i);
+    expect(settle).not.toHaveBeenCalled();
+    expect(await spent()).toBe(0);
+    // By wallet the part that answered is still handed over, for nothing.
+    expect(await stored()).toMatchObject([{ status: rail.x402 ? "failed" : "completed", price_cents: 0, x402_settlement_id: null }]);
+  });
+});
+
+it("a free bundle over x402 has the same limit for its input", async () => {
+  await pg.query(`UPDATE solutions SET price_cents = 0`);
+  const levels = (n: number) => post("/x402/v2/solutions/probe-bundle", { company_name: "A", more: nestedList(n - 1) });
+  const refused = await levels(101);
+  expect(refused.http, refused.text).toBe(400);
+  expect(refused.text).toContain("nested more than 100 levels deep. Nothing was run or charged.");
+  expect(ran).toEqual([]);
+  await levels(100);
+  expect(ran).toHaveLength(1);
+});
+
 describe("a settled call whose record could not be written", () => {
   const settled = (output: unknown) => captureX402RecordingFailure(state.db as never, {
     settlementId: "0xplaceholder", capabilityId: null, solutionSlug: "probe-bundle", slug: "probe-bundle",
