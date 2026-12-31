@@ -46,8 +46,9 @@ export const OFFICER_LIST_FIELD: Record<string, string> = {
  * stops there and is not charged, whatever the other checks could have answered.
  *
  * The gate reads the one identifier each register tool puts in every record it
- * returns. Not the company name: a real record can lack it, and that run must
- * still count. Null or blank means there is no record at all. So a register
+ * returns. Not the company name: a real record can lack it. A run whose sanctions
+ * check then has no name stops too, with its own reason: see `missingNameGate` in
+ * lib/register-gap.ts. Null or blank means there is no record at all. So a register
  * tool must take the identifier from the register's answer and never fill it in
  * itself: see `registerIdentifier` in capabilities/lib/register-record.ts.
  * `company-record-gate.test.ts` holds each field against the tool's manifest.

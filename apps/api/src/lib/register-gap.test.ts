@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_PEOPLE, registerGap } from "./register-gap.js";
+import { NO_COMPANY_NAME, NO_PEOPLE, missingNameGate, registerGap } from "./register-gap.js";
 
 const NUMBER_ONLY = { properties: { org_number: {} } };
 const check = (over: Partial<Parameters<typeof registerGap>[0]> = {}) =>
@@ -12,7 +12,7 @@ const check = (over: Partial<Parameters<typeof registerGap>[0]> = {}) =>
     bundleSchema: NUMBER_ONLY,
     ...over,
   });
-const NO_NAME = "The company register gave no company name, so this check did not run. If you know the registered name, run sanctions-check with it";
+const NO_NAME = "The company register gave no company name, so this check did not run. If you know it, run sanctions-check with it";
 
 describe("registerGap", () => {
   it.each([
@@ -54,5 +54,38 @@ describe("registerGap", () => {
     ["the step does not exist", { inputMap: { name: "$steps[7].company_name" } }],
   ])("is silent when %s", (_label, over) => {
     expect(check(over)).toBeNull();
+  });
+});
+
+describe("missingNameGate", () => {
+  const REGISTER = { capabilitySlug: "swedish-company-data", inputMap: { org_number: "$input.org_number" } };
+  const SANCTIONS = { capabilitySlug: "sanctions-check", inputMap: { name: "$steps[0].company_name" } };
+  const run = (over: Partial<Parameters<typeof missingNameGate>[0]> = {}) =>
+    missingNameGate({ steps: [REGISTER, SANCTIONS], settled: [0], answerOf: () => ({ org_number: "1" }), valueOf: () => null, ...over });
+  const stop = { capabilitySlug: "swedish-company-data", field: "company_name", observed: null, reason: NO_COMPANY_NAME };
+
+  it.each([["null", null], ["an empty text", ""], ["a blank text", "  "], ["nothing", undefined]])("stops at the register when the name is %s", (_label, name) => {
+    expect(run({ answerOf: () => ({ org_number: "1", company_name: name }), valueOf: () => name })).toEqual({ ...stop, observed: name ?? null });
+  });
+
+  it("finds the register wherever it stands, and asks for the name that the sanctions check reads", () => {
+    const asked: string[] = [];
+    const steps = [{ capabilitySlug: "vat-validate", inputMap: {} }, REGISTER, { ...SANCTIONS, inputMap: { country: "$input.country", name: "$steps[1].company_name" } }];
+    expect(run({ steps, settled: [0, 1], valueOf: (ref) => { asked.push(ref); return null; } })).toEqual(stop);
+    expect(asked).toEqual(["$steps[1].company_name"]);
+  });
+
+  it.each<[string, Parameters<typeof run>[0]]>([
+    ["the check has a name, from the register or from the caller", { valueOf: () => "Example AB" }],
+    ["the register did not answer", { answerOf: () => null }],
+    ["the register step has not settled", { settled: [] }],
+    ["the sanctions check has already run", { settled: [0, 1] }],
+    ["the sanctions check takes the name from the caller", { steps: [REGISTER, { ...SANCTIONS, inputMap: { name: "$input.company_name" } }] }],
+    ["the sanctions check takes it from another step", { steps: [REGISTER, { ...SANCTIONS, inputMap: { name: "$steps[1].company_name" } }] }],
+    ["the sanctions check screens another field", { steps: [REGISTER, { ...SANCTIONS, inputMap: { name: "$steps[0].company_name_history" } }] }],
+    ["only another check needs the name", { steps: [REGISTER, { ...SANCTIONS, capabilitySlug: "adverse-media-check" }] }],
+    ["the step is not a company register", { steps: [{ ...REGISTER, capabilitySlug: "resume-parse" }, SANCTIONS] }],
+  ])("lets the run go on when %s", (_label, over) => {
+    expect(run(over)).toBeNull();
   });
 });

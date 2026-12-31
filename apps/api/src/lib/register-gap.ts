@@ -9,9 +9,13 @@ const peopleUnavailable = (register: string) => "The register's list of the peop
 const PEOPLE_FIELDS: ReadonlySet<string> = new Set(["directors", "legal_representatives"]);
 /** Fields of a register's answer that later checks run on: the value, and how to call it once the buyer has it. */
 const VALUES: Readonly<Record<string, { value: string; known: string }>> = {
-  company_name: { value: "company name", known: "the registered name" },
   vat_number: { value: "VAT number", known: "the VAT number" },
 };
+
+/** Why a run stops at its register step, uncharged: `missingNameGate`. */
+export const NO_COMPANY_NAME =
+  "The company register gave us no company name, and the sanctions check needs one, so the other checks were not run. " +
+  "If you know the name, run sanctions-check with it. You were not charged.";
 
 const STEP_FIELD = /^\$steps\[(\d+)\]\.(\w+)/;
 const isBlank = (v: unknown) =>
@@ -48,6 +52,41 @@ export function registerGap(check: {
     }
     const { value, known } = VALUES[field] ?? { value: field.replaceAll("_", " "), known: "it" };
     return { step, reason: `The company register gave no ${value}, so this check did not run. If you know ${known}, run ${check.slug} with it` };
+  }
+  return null;
+}
+
+/**
+ * The stop for a company check whose register answered without a company name:
+ * the bundle is sold on its sanctions check, and that check takes the name from
+ * the register. The run ends at the register step, as it does without a company
+ * record, and is not charged (`executeSolution`). Null when the check still has
+ * a name, which is also so when the caller sent one that its input map falls
+ * back on, and for a register step that did not answer.
+ *
+ * Not for people or a VAT number that the register left out: that run goes on,
+ * and `registerGap` lists the check.
+ */
+export function missingNameGate(run: {
+  /** The bundle's steps in order. */
+  steps: Array<{ capabilitySlug: string; inputMap: Record<string, string> }>;
+  /** The steps, by index, that have just settled. */
+  settled: number[];
+  /** What a step answered; null when it failed or did not run. */
+  answerOf: (step: number) => Record<string, unknown> | null;
+  /** The value that an input of a later step would get now. */
+  valueOf: (ref: string) => unknown;
+}): { capabilitySlug: string; field: string; observed: unknown; reason: string } | null {
+  for (const index of run.settled) {
+    const register = run.steps[index]!.capabilitySlug;
+    const answer = Object.hasOwn(COMPANY_RECORD_FIELD, register) ? run.answerOf(index) : null;
+    if (!answer) continue;
+    const ref = `$steps[${index}].company_name`;
+    const needsName = run.steps.some(({ capabilitySlug, inputMap }, i) =>
+      capabilitySlug === "sanctions-check" && !run.settled.includes(i) && Object.values(inputMap).includes(ref));
+    if (needsName && isBlank(run.valueOf(ref))) {
+      return { capabilitySlug: register, field: "company_name", observed: answer.company_name ?? null, reason: NO_COMPANY_NAME };
+    }
   }
   return null;
 }

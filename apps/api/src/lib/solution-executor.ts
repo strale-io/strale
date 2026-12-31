@@ -34,7 +34,7 @@ import {
   outcomeFromPlatformFault,
   type StepBasis,
 } from "./execution-outcome.js";
-import { registerGap } from "./register-gap.js";
+import { missingNameGate, registerGap } from "./register-gap.js";
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
 import { bundleStepOutput } from "./bundle-step-fields.js";
@@ -697,6 +697,9 @@ export async function executeSolution(
   const inputMaps = steps.map((step) => (step.inputMap ?? {}) as Record<string, string>);
   const hasSubject = takesSubject(inputMaps);
   warnUnsortedInputs(solutionId, inputMaps);
+  /** What a step answered; null when it failed or did not run. */
+  const answered = (n: number, results: typeof completedSteps) =>
+    basisOfSteps[n] !== undefined && isSuccessfulStepOutput(results[n]) ? results[n]! : null;
   /** By step index: why a step was skipped, and the earlier steps that gave it no value. */
   const starved: Array<{ reason: string; by: number[] } | undefined> = new Array(steps.length).fill(undefined);
 
@@ -878,7 +881,7 @@ export async function executeSolution(
           const notSent = requiredInputNotSent(fresh?.inputSchema, inputMap, stepInput);
           const gap = registerGap({
             slug: step.capabilitySlug, inputMap, stepInput, bundleSchema: bundle?.inputSchema, steps: steps.map((s) => s.capabilitySlug),
-            answerOf: (n) => (basisOfSteps[n] !== undefined && isSuccessfulStepOutput(earlierSteps[n]) ? earlierSteps[n] : null),
+            answerOf: (n) => answered(n, earlierSteps),
           });
           const blank = blankInputs(inputMap, stepInput, earlierSteps);
           const reason = notSent ? `The input '${notSent}' was not provided`
@@ -1038,7 +1041,12 @@ export async function executeSolution(
       gateCondition: step.gateCondition,
       output: (stepResults[step.capabilitySlug] ?? null) as Record<string, unknown> | null,
       hadNoInput: starved[stepIndex.get(step)!] !== undefined,
-    }))) ?? undefined;
+    }))) ?? missingNameGate({
+      steps: steps.map((step, i) => ({ capabilitySlug: step.capabilitySlug, inputMap: inputMaps[i]! })),
+      settled: groupSteps.map((step) => stepIndex.get(step)!),
+      answerOf: (n) => answered(n, completedSteps),
+      valueOf: (ref) => resolveInputRef(ref, inputs, completedSteps, stepResults),
+    }) ?? undefined;
     if (gated) {
       logWarn("solution-executor-gated", "gate condition tripped; skipping remaining steps", {
         capability_slug: gated.capabilitySlug, field: gated.field,

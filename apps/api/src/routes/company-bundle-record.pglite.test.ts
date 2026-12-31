@@ -324,15 +324,30 @@ describe("a company check with a company record", { timeout: 300_000 }, () => {
   const FULL = { company_name: "Example AB", vat_number: "SE556012579001", directors: PEOPLE, legal_representatives: PEOPLE };
   const NO_PEOPLE =
     "The register gave no names of the people who run the company, so none of them was screened. Look up who runs the company, and check each person with pep-check";
-  const noName = (slug: string) =>
-    `${slug}: The company register gave no company name, so this check did not run. If you know the registered name, run ${slug} with it`;
   const noVat = "vat-validate: The company register gave no VAT number, so this check did not run. If you know the VAT number, run vat-validate with it";
-  /** What a run has to list when the register gives only its identifier: each value that the bundle has no input for. */
+  /**
+   * The bundles that stop when the register gives no name: their sanctions check
+   * takes the name from the register, and they have no input for it. The other
+   * bundles with a register ask the buyer for the name, need one for a record at
+   * all (Spain), or have no sanctions check (prospect-profile).
+   */
+  const BY_NUMBER = ["se", "no", "dk", "fi", "uk", "fr", "nl", "be", "it", "pl", "pt", "hr", "gr", "au"];
+  const STOPS_WITHOUT_NAME = [
+    ...["kyb-essentials", "kyb-complete", "invoice-verify"].flatMap((kind) => BY_NUMBER.map((country) => `${kind}-${country}`)),
+    "kyc-sweden", "kyc-norway", "kyc-denmark", "kyc-finland", "verify-us-company", "vendor-risk-assess",
+  ];
+  const NO_COMPANY_NAME =
+    "The company register gave us no company name, and the sanctions check needs one, so the other checks were not run. " +
+    "If you know the name, run sanctions-check with it.";
+  const withoutName = (blank: unknown) => (slug: string) =>
+    ({ [COMPANY_RECORD_FIELD[slug]]: "1", company_name: blank, vat_number: blank, directors: [] });
+
+  /** What a run has to list when the register gives only its identifier and a name: each value but the name that the bundle has no input for. */
   const missingFor = (b: Bundle) =>
     b.steps.flatMap((s) => {
       const field = Object.values(s.inputMap).map((ref) => /^\$steps\[0\]\.(\w+)$/.exec(ref)?.[1]).find((f) => f && !(f in schemaOf(b).properties));
-      if (!field) return [];
-      return field === "company_name" ? [noName(s.capabilitySlug)] : field === "vat_number" ? [noVat] : [`${s.capabilitySlug}: ${NO_PEOPLE}`];
+      if (!field || field === "company_name") return [];
+      return field === "vat_number" ? [noVat] : [`${s.capabilitySlug}: ${NO_PEOPLE}`];
     });
 
   it("runs every check, costs its price and lists nothing when the record has what they need", async () => {
@@ -352,12 +367,57 @@ describe("a company check with a company record", { timeout: 300_000 }, () => {
   it.each([
     ["nothing", null],
     ["a blank text", " "],
-  ])("lists each check that had to do without the register's value, on both rails, when it gives %s for a name", async (_label, blank) => {
-    register = (slug) => ({ company_name: blank, vat_number: blank, directors: [], [COMPANY_RECORD_FIELD[slug]]: "1" });
-    let withoutSanctions = 0;
+  ])("stops at the register, charges nothing and hands over its answer in these 48 bundles, when it gives %s for a name", async (_label, blank) => {
+    register = withoutName(blank);
+    const stopped: string[] = [];
     for (const b of BUNDLES) {
-      // Its identifier is the name itself, so it has a record only with a name.
-      if (COMPANY_RECORD_FIELD[firstStep(b).capabilitySlug] === "company_name") continue;
+      ran = [];
+      const { wallet, x402 } = await sell(b, VARIANTS[1][1](b));
+      const first = firstStep(b).capabilitySlug;
+      // Its identifier is the name itself, so without one it has no record.
+      if (COMPANY_RECORD_FIELD[first] === "company_name") {
+        expect(wallet, b.slug).toMatchObject({ spent: 0, result: { gated: { reason: NO_COMPANY_RECORD } } });
+        continue;
+      }
+      if (!wallet.result.gated) {
+        expect(ran.filter((slug) => slug === "sanctions-check"), b.slug).toHaveLength(2);
+        expect(x402, b.slug).toMatchObject({ http: 200, settled: 1 });
+        continue;
+      }
+      stopped.push(b.slug);
+      const reason = `${NO_COMPANY_NAME} You were not charged.`;
+      const steps = Object.fromEntries(b.steps.map((s) =>
+        [s.capabilitySlug, s === firstStep(b) ? withoutName(blank)(first) : { skipped: true, reason: `Not run — ${reason}` }]));
+      expect(ran, b.slug).toEqual([first, first]);
+      expect(wallet, b.slug).toMatchObject({
+        http: 200, spent: 0,
+        result: { price_cents: 0, steps, gated: { stopped_at: first, field: "company_name", observed: blank, reason, charged: false } },
+      });
+      expect(x402, b.slug).toMatchObject({
+        http: 502, settled: 0,
+        body: { error: `Solution could not run: ${NO_COMPANY_NAME} No payment was taken.`, failure_class: "gate_tripped", steps },
+      });
+    }
+    expect(stopped.sort()).toEqual([...STOPS_WITHOUT_NAME].sort());
+    expect(stopped).toHaveLength(48);
+  });
+
+  it("goes on in those 48 bundles, at full price, when the buyer sent the name that the sanctions check then uses", async () => {
+    register = withoutName(null);
+    for (const slug of STOPS_WITHOUT_NAME) {
+      const b = bundle(slug);
+      ran = [];
+      const { wallet, x402 } = await sell(b, { ...VARIANTS[1][1](b), company_name: "Example AB" });
+      expect(ran, slug).toContain("sanctions-check");
+      expect(wallet, slug).toMatchObject({ spent: b.priceCents, result: { steps: { "sanctions-check": { checked: true } } } });
+      expect(x402, slug).toMatchObject({ http: 200, settled: 1 });
+    }
+  });
+
+  it("lists each check that had to do without the register's people or VAT number, on both rails, at the full price", async () => {
+    register = (slug) => ({ company_name: "Example AB", vat_number: null, directors: [], [COMPANY_RECORD_FIELD[slug]]: "1" });
+    let withGaps = 0;
+    for (const b of BUNDLES) {
       const errors = missingFor(b);
       const { wallet, x402 } = await sell(b, VARIANTS[1][1](b));
       expect([...(wallet.result.errors ?? [])].sort(), b.slug).toEqual([...errors].sort());
@@ -371,9 +431,9 @@ describe("a company check with a company record", { timeout: 300_000 }, () => {
       expect(wallet, b.slug).toMatchObject({ spent: b.priceCents, result: { status: errors.length ? "partial" : "completed" } });
       expect(wallet.result, b.slug).not.toHaveProperty("gated");
       expect(x402, b.slug).toMatchObject({ http: 200, settled: 1 });
-      if (errors.includes(noName("sanctions-check"))) withoutSanctions++;
+      if (errors.length) withGaps++;
     }
-    expect(withoutSanctions).toBe(48);
+    expect(withGaps).toBeGreaterThan(10);
   });
 
   it("says that the Spanish list of people was unavailable when the register's own answer says so", async () => {
