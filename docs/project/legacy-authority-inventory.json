@@ -353,6 +353,7 @@
         "docs/strategy/2026-12-19-growth-decisions.md",
         "docs/strategy/2026-12-21-founder-approvals.md",
         "docs/strategy/2026-12-23-new-tools-standing-approval.md",
+        "docs/strategy/2026-12-30-shipping-cost-estimate-approval.md",
         "packages/zapier-strale/test/app.test.js",
         "scripts/agent-instructions.test.mjs",
         "scripts/check-claims.mjs",
@@ -381,7 +382,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "e710ec6c0a101d4a931dc737154ab19e5c713cb6f13cbebd712835f7231c203a",
+      "sha256": "822ed0993ff1c283c7fcc303721bbb115950646c94a773b46cae1f9a93829ee3",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
@@ -407,6 +408,7 @@
         "apps/api/src/startup-migrations/blocks/0181-pause-vendor-terms-tools.ts",
         "apps/api/src/startup-migrations/blocks/0182-relist-holiday-tools.ts",
         "apps/api/src/startup-migrations/blocks/0189-pause-crypto-data-tools.ts",
+        "apps/api/src/startup-migrations/blocks/0201-pause-shipping-cost-estimate.ts",
         "config/env-manifest.yaml",
         "config/vendors.schema.json",
         "config/vendors.yaml",

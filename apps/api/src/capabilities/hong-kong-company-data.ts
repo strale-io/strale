@@ -328,12 +328,26 @@ registerCapability("hong-kong-company-data", async (input: CapabilityInput) => {
   const name = number === null ? readAskedName(input.company_name) : "";
   const search = openRegister();
   const answer = number !== null ? await byNumber(search, number) : await byName(search, name);
+  const { company } = answer;
 
   const retrievedAt = new Date().toISOString();
   return {
     output: {
       business_registration_number: answer.number,
-      ...answer.company,
+      company_name: company.company_name,
+      english_name: company.english_name,
+      chinese_name: company.chinese_name,
+      other_corporate_name: company.other_corporate_name,
+      approved_name_in_hong_kong: company.approved_name_in_hong_kong,
+      approved_other_name_in_hong_kong: company.approved_other_name_in_hong_kong,
+      register_list: company.register_list,
+      company_type: company.company_type,
+      registered_office_address: company.registered_office_address,
+      principal_place_of_business: company.principal_place_of_business,
+      place_of_incorporation: company.place_of_incorporation,
+      date_of_incorporation: company.date_of_incorporation,
+      re_domiciliation_date: company.re_domiciliation_date,
+      date_of_registration: company.date_of_registration,
       jurisdiction: "HK",
       matched_by: number !== null ? "business_registration_number" : "company_name",
       retrieved_at: retrievedAt,
