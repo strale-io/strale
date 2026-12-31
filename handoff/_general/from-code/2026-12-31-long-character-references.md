@@ -12,4 +12,3 @@ Follow-up, after the review of #1479:
 - `lib/html-parse-bound.ts` shortens after the bound, because a tag that the bound drops can join `&#x` to the digits behind it.
 - `lib/company-enrich/structured-metadata.ts` shortens only meta tags, the title and icons. JSON-LD is plain text and stays as written.
 - `character-reference.ts` says how much it may be given: one run of about 6 MiB of digits overflows its pattern. Every caller passes 2 MiB or less (`CONVERSION_LIMITS.maxInputChars` for Markdown).
-- #1334 holds the first version of `character-reference.ts`. Merge #1334 first, or take this version when the two meet.
