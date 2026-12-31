@@ -1,5 +1,6 @@
 import { JSDOM } from "jsdom";
 import { getDomain } from "tldts";
+import { shortReferences } from "../../capabilities/lib/character-reference.js";
 
 export interface CompanyAddress {
   street: string | null;
@@ -536,7 +537,7 @@ export function extractStructuredCompanyMetadata(
   pageUrl: string,
   createDom: (boundedHtml: string) => JSDOM = (boundedHtml) => new JSDOM(boundedHtml),
 ): StructuredCompanyMetadata {
-  const dom = createDom(buildBoundedMetadataHtml(html));
+  const dom = createDom(shortReferences(buildBoundedMetadataHtml(html)));
   try {
     const document = dom.window.document;
   const pageHost = new URL(pageUrl).hostname.toLowerCase().replace(/^www\./, "");

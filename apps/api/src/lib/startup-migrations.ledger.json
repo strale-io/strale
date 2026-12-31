@@ -1849,6 +1849,17 @@
       "sha256": "c64fbd8f99476859431b5a089b1589a41494dbda50bdff1b834d80818a55e172"
     },
     {
+      "id": "M146",
+      "function": "runMigration0209_fdaSafetySearchPersonalData",
+      "title": "Fda Safety Search Personal Data",
+      "added": "2026-12-31",
+      "columns_written": [
+        "capabilities.personal_data_categories",
+        "capabilities.processes_personal_data"
+      ],
+      "sha256": "3df531bbd5051416ede0d071203078ca6127a46f4c8a1fc63ff2a471212429f6"
+    },
+    {
       "id": "M150",
       "function": "runMigration0210_personalDataLabels",
       "title": "Personal Data Labels",
@@ -2933,6 +2944,22 @@
         "M135"
       ],
       "note": "Added 2026-12-25. The two write different rows. M122 (block 0182) writes it only for the three holiday tools it relists, once per tool through that tool's own ledger row. M135 (block 0195, once) writes it only for us-product-recall-search, guarded on the old class."
+    },
+    {
+      "column": "capabilities.personal_data_categories",
+      "blocks": [
+        "M146",
+        "M150"
+      ],
+      "note": "Added 2026-12-31. The two write different rows. M146 (block 0209, once) writes it only for fda-safety-search; M150 (block 0210, once) writes it only for company-news, lei-lookup, npm-package-info and pypi-package-info. Each writes a row only while it still says it handles no personal data."
+    },
+    {
+      "column": "capabilities.processes_personal_data",
+      "blocks": [
+        "M146",
+        "M150"
+      ],
+      "note": "Added 2026-12-31. The two write different rows. M146 (block 0209, once) writes it only for fda-safety-search; M150 (block 0210, once) writes it only for company-news, lei-lookup, npm-package-info and pypi-package-info. Each writes a row only while it still says it handles no personal data."
     }
   ]
 }

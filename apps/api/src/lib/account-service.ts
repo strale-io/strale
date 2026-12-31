@@ -99,6 +99,11 @@ export async function createAccount(
     channel: TrialChannel;
     tosVersion: string;
     now?: Date;
+    /**
+     * Runs first in the transaction. Throwing refuses the account, and
+     * whatever it wrote is kept only if the account is.
+     */
+    reserve?: (tx: any) => Promise<void>;
   },
 ): Promise<CreatedAccount> {
   const email = normaliseEmail(params.email);
@@ -109,6 +114,8 @@ export async function createAccount(
 
   try {
     return await db.transaction(async (tx: any) => {
+      await params.reserve?.(tx);
+
       const [user] = await tx
         .insert(users)
         .values({

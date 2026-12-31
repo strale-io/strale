@@ -1612,6 +1612,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0197_pauseSwedishBundles",
       "runMigration0201_pauseShippingCostEstimate",
       "runMigration0205_hrScreenNameGate",
+      "runMigration0209_fdaSafetySearchPersonalData",
       "runMigration0210_personalDataLabels",
     ]);
   });

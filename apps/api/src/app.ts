@@ -11,7 +11,7 @@ import { versionMiddleware } from "./lib/versioning.js";
 import { apiError } from "./lib/errors.js";
 import { rateLimitByIp, rateLimitX402Rail } from "./lib/rate-limit.js";
 import { clientIpOrNull } from "./lib/client-ip.js";
-import { rateLimitByIpDb } from "./lib/db-rate-limit.js";
+import { limitSignupAttempts } from "./lib/signup-limit.js";
 import { adminOnly } from "./lib/admin-auth.js";
 import { fireAndForget } from "./lib/fire-and-forget.js";
 import { requestContext } from "./middleware/request-context.js";
@@ -586,14 +586,10 @@ app.route("/v1", monitorsRoute);
 app.route("/v1/auth", authRoute);
 app.route("/v1/api-keys", apiKeysRoute);
 app.route("/v1/account", accountRoute);
-// F-0-002: DB-backed 1/day limit (survives Railway restarts; in-memory
-// would reset on every redeploy, letting an attacker re-signup by timing
-// their burst around a deploy).
-app.post(
-  "/v1/signup",
-  rateLimitByIpDb({ windowSeconds: 86_400, max: 1, scope: "signup" }),
-  agentSignupHandler,
-);
+// Attempts are counted here; the one account a day is taken in the handler, in
+// the transaction that creates it. Both in lib/signup-limit.ts, in the database
+// (F-0-002: an in-memory count would start again on every deploy).
+app.post("/v1/signup", limitSignupAttempts, agentSignupHandler);
 app.route("/v1/demand-signals", demandSignalsRoute);
 app.route("/v1/admin", adminRoute);
 app.route("/v1/ops-read", opsReadRoute);
