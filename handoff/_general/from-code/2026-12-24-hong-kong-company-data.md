@@ -17,6 +17,6 @@ The database may have a row for this slug from an early seed (deactivated, 80 ce
 
 `apps/api/src/jobs/fix-lifecycle-anomalies.ts`, a script from April that is run by hand, would have switched the tool off again. It no longer names it.
 
-Tests: `archive/receipts/2026-12-24-test-run-hong-kong-company-data.json`, after the first review `archive/receipts/2026-12-24-test-run-hong-kong-review-round-1.json`, and after the second `archive/receipts/2026-12-24-test-run-hong-kong-review-round-2.json`.
+Tests: `archive/receipts/2026-12-24-test-run-hong-kong-company-data.json`, after the first review `archive/receipts/2026-12-24-test-run-hong-kong-review-round-1.json`, and after the second `archive/receipts/2026-12-24-test-run-hong-kong-review-round-2.json`. After `main` of 31 December was merged in: `archive/receipts/2026-12-31-test-run-hong-kong-after-main.json`. That day the known answer was also run, on the saved real answers and without a call to the register, in a process where `@hono/node-server` has replaced the global `Request` and `Response`: it passed.
 
 `risk-narrative-generate` says in its summary that this register gives no company status, on the model route and on the fallback: `archive/receipts/2026-12-24-test-run-hong-kong-narrative-status.json`. The Slovenian register has no status either and gets no such sentence yet.
