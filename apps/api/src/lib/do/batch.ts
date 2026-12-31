@@ -46,7 +46,7 @@ import { inputForFingerprint, inputForPersistence } from "../never-persist-input
 import { buildFailureProvenance, getProcessingJurisdictions } from "../provenance-builder.js";
 import { recordQuality } from "../quality-capture.js";
 import { deployCommitOrNull } from "../receipt/deploy-identity.js";
-import { sanitizeFailureReason } from "../sanitize.js";
+import { redactAuditTrail, sanitizeFailureReason } from "../sanitize.js";
 import * as reservations from "../wallet-reservations.js";
 import * as walletService from "../wallet-service.js";
 import { validateX402Input } from "../x402-input-validation.js";
@@ -574,7 +574,7 @@ export async function loadBatchResults(db: ReturnType<typeof getDb>, order: Batc
       error: {
         error_code: timedOut ? "timeout_exceeded" : "execution_failed",
         message: timedOut ? "The item exceeded its time budget. You were not charged for it." : "The item failed to execute. You were not charged for it.",
-        retryable: timedOut || storedFailureAdvice(detail, row.auditTrail).retryable !== false,
+        retryable: timedOut || storedFailureAdvice(detail, redactAuditTrail(row.auditTrail)).retryable !== false,
         detail,
       },
     };
