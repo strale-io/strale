@@ -2,6 +2,28 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+## Status 1 January 20:45
+
+Newest first: where this section and an older one differ, this one is right.
+
+- **Rules:** Petter said yes to all nine standing permissions (DEC-20270101-A, `docs/strategy/2027-01-01-standing-permissions.md`).
+  Nothing we build may depend on one Claude account (DEC-20270101-B). Daily mail check on our own server, at most €10 a
+  month, drafts only (C). Public posts on open networks may be sold per call (D, #1537).
+- **Live today, besides the list in the older sections:** #1516, #1517, #1518, #1519, #1520, #1522, #1523, #1525, #1526,
+  #1527, #1530, #1532, #1533, #1535 (connector: no €2.00 maximum of its own any more), #1539 (listing texts).
+- **In the merge queue:** #1537, then #1534 (exceptions list for platforms and the Terms paragraph). Both have GO. After the
+  deploy: open /platforms and /terms, then tell Petter the address and the real count (50 tools, 79 of 90 bundles).
+- **Railway:** `railway.json` is not read any more since 1 January. The same settings now sit in the service itself:
+  Dockerfile, /health/ready, 300 seconds. Seen working on two deploys.
+- **Open questions to Petter, each asked once; don't repeat them:** speech to text on sale at €0.05 per call; may setup runs
+  for new tools (`onboard-capability.yml`) go ahead without their tap. Until the second is answered, start no such run:
+  GitHub does not stop to ask.
+- **Next questions, not asked yet:** DQ-61 and DQ-60 together (the tool for public posts, and what Hacker News' owner allows),
+  after the second review of #1541. Then upload a list, monthly plans and website monitoring, tools waiting.
+- **Being fixed or reviewed:** #1515 (page speed), #1528 (upload a list), #1531 (speech to text), #1538 (mail check, second
+  security review), #1540 and #1541 (public posts), and a branch `claude/permissions-in-code` with loose ends after #1532.
+- **Hidden, in their first tests:** four EU statistics tools and `website-popularity`; on sale 5 or 6 January at the earliest.
+
 ## Status 1 January 13:25
 
 - **LIVE:** #1480, #1477, #1486, #1496, #1484 (main and production 4a0d0598). Since #1484 every failed call writes an
