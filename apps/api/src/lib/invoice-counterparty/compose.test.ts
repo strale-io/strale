@@ -3,9 +3,11 @@ import type { CapabilityInput, CapabilityResult } from "../../capabilities/index
 import type { ComposeDeps } from "../company-status/compose.js";
 import { runInvoiceCounterpartyCheck } from "./compose.js";
 import { InvoiceCheckError, parseInvoiceInput, registryIdFromTaxId } from "./input.js";
-import { compareCompanyNames, normaliseCompanyName, decodeViesText } from "./name.js";
+import { compareCompanyNames, normaliseCompanyName } from "./name.js";
 import { CapabilityRefusalError } from "../capability-refusal.js";
 import { logWarn } from "../log.js";
+import { getExecutor as realExecutor } from "../../capabilities/index.js";
+import "../../capabilities/vat-validate.js";
 vi.mock("../log.js", () => ({ logWarn: vi.fn() }));
 import { DILISENSE_SANCTIONS_LISTS_QUERIED } from "../../capabilities/lib/dilisense-sources.js";
 
@@ -203,14 +205,23 @@ describe("invoice counterparty evidence and charging", () => {
     expect(r.output.sanctions).toMatchObject({ screened_name: expected, name_source: source });
   });
 
-  it("decodes the actual VIES XML encoding before screening and comparing names", async () => {
-    const h = harness();
-    h.table["company-status-check"].mockRejectedValue(new Error("registry down"));
-    h.table["vat-validate"].mockResolvedValue(ok({ valid: true, company_name: "H &amp; M Hennes &amp; Mauritz AB", company_address: "A &amp; B" }));
-    const r = await h.run({ tax_id: "SE556042722001", company_name: "H & M Hennes & Mauritz AB" });
-    expect(r.output.name_match).toMatchObject({ match: "exact", registered_name: "H & M Hennes & Mauritz AB" });
-    expect(r.output.tax_id).toMatchObject({ registered_address: "A & B" });
-    expect(h.table["sanctions-check"]).toHaveBeenCalledWith(expect.objectContaining({ name: "H & M Hennes & Mauritz AB" }));
+  // The real vat-validate on a register's XML. It reads the XML escapes, so nothing after it may read them again.
+  it.each([
+    ["SE556042722001", "H &amp; M Hennes &amp; Mauritz AB", "H & M Hennes & Mauritz AB"],
+    ["DK24256790", "A &amp;lt; B", "A &lt; B"],
+  ])("reads the VIES XML encoding once before screening and comparing names: %s", async (taxId, sent, read) => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(`<valid>true</valid><name>${sent}</name><address>${sent}</address>`)));
+    try {
+      const h = harness();
+      h.table["company-status-check"].mockRejectedValue(new Error("registry down"));
+      h.table["vat-validate"].mockImplementation(realExecutor("vat-validate")!);
+      const r = await h.run({ tax_id: taxId, company_name: read });
+      expect(r.output.name_match).toMatchObject({ match: "exact", registered_name: read });
+      expect(r.output.tax_id).toMatchObject({ registered_name: read, registered_address: read });
+      expect(h.table["sanctions-check"]).toHaveBeenCalledWith(expect.objectContaining({ name: read }));
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("missing all usable names refuses sanctions without paying for a call", async () => {
@@ -284,9 +295,6 @@ describe("documented VAT mappings, real company numbers", () => {
 });
 
 describe("deterministic name comparison", () => {
-  it("decodes XML named/numeric entities without recursive HTML interpretation", () => {
-    expect(decodeViesText("A &amp; B &quot;C&quot; &apos;D&apos; &#214; &#xD6; &lt;E&gt; &amp;amp; &#x110000;")).toBe('A & B "C" \'D\' Ö Ö <E> &amp; &#x110000;');
-  });
   it.each([
     ["Nokia Oyj", "Nokia Oyj", "exact"], ["NÓKIA OYJ", "Nokia Oy", "equivalent"], ["Acme AB", "ACME GmbH", "equivalent"],
     ["Acme Ltd.", "Acme SA", "equivalent"], ["Acme B.V.", "Acme BV", "equivalent"], ["Acme A/S", "Acme ApS", "equivalent"],
@@ -464,7 +472,7 @@ describe("Round 2 counterparty regressions", () => {
   it("item 5: decodes XML entities in registry and sanctions names", async () => {
     const h = harness();
     h.table["company-status-check"].mockResolvedValue(ok({ ...registry().output, company_name: "A &amp; B Oy" }));
-    h.table["vat-validate"].mockResolvedValue(ok({ valid: true, company_name: "A &amp; B Oy" }));
+    h.table["vat-validate"].mockResolvedValue(ok({ valid: true, company_name: "A & B Oy" }));
     h.table["sanctions-check"].mockResolvedValue(ok({ ...sanctions().output, match_count: 1, matches: [{ name: "A &amp; B &#214;y", datasets: ["eu_fsf"] }] }));
     const r = await h.run({ ...input, company_name: "A & B Oy" });
     expect(r.output.name_match).toMatchObject({ match: "exact", registered_name: "A & B Oy" });
