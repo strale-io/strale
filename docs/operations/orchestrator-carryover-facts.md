@@ -372,15 +372,13 @@ starts `79b3a0`, `CDP_API_KEY_ID`) belongs to CDP entity `28dcd11b-8752-5835-a76
 (re-confirmed 2026-08-18). Billing page `portal.cdp.coinbase.com/entity_28dcd11b-8752-5835-a764-42f94af91614/billing`. If settlement fails again, first verify the card is on
 THIS entity. `reportSettlementFailure` in `apps/api/src/lib/x402-gateway.ts` pages with the remedy.
 
-**When x402 revenue stops, resolve the payer from the last settlement and read its USDC balance on Base before suspecting Strale.** 2026-09-04: the dominant payer (hash
-`e9e672ef719ee934`, UA `Deno/2.7.4`, ~150-300 paid calls/day, $6-17/day) simply ran dry (wallet `0x9d3d9410be95fa1d230734b961997427fc61d837`, funded with ~$245 around
-2026-08-23, drained to $0.001 on 2026-09-03 21:59 UTC). Recipe: `transactions.x402_settlement_id` is a Base tx hash -> `eth_getTransactionReceipt` -> USDC Transfer log (USDC
+**When x402 revenue stops, resolve the payer from the last settlement and read its USDC balance on Base before suspecting Strale.** Once, a stop that looked like our fault
+was only a buyer's wallet that had run dry. Recipe: `transactions.x402_settlement_id` is a Base tx hash -> `eth_getTransactionReceipt` -> USDC Transfer log (USDC
 `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`), `topics[1]` is the payer -> `eth_call balanceOf`. Use `https://mainnet.base.org` for single calls; `eth_getLogs` is
 capped/refused (see section 12). Customer vs Strale-fault: a bare 402 challenge is <= 10 ms, a facilitator verify attempt > 200 ms in `request-complete` `duration_ms`. The
-`revenue-heartbeat` alarm worked (fired at 6.1 h). Normal-looking noise: 429 bursts on `/x402/*` from scanners exhausting their own 60/min bucket, ~120 `x402_not_on_rail`
+`revenue-heartbeat` alarm worked. Normal-looking noise: 429 bursts on `/x402/*` from scanners exhausting their own 60/min bucket, ~120 `x402_not_on_rail`
 rows/day from crawlers, harness ~47% "failed" (negative tests), `x402_bad_input` rows from `vet402-observatory` (it pays then sends empty input on purpose). Charter forbids
-outreach derived from this; profile: a retail-funded individual developer (Robinhood-funded wallet, 387 distinct sellers paid, 83% of kadec0's revenue) running a multi-tenant
-agent. Do not try harder to identify them.
+outreach derived from this. Do not try to identify a payer, and never write a payer's wallet, hash, balance or habits into the repository.
 
 **Reconciliation shape, 2026-10-30:** 731 x402 transactions in 24 h vs 743 on x402scan, 0 orphan settlements, intents terminal state is `recorded` (no row holds
 `settled`/`completed`/`captured`, so a filter on those returns a vacuous 0). Receipt: `archive/receipts/2026-10-30-audit-x402-settlement-reconciliation.json`.

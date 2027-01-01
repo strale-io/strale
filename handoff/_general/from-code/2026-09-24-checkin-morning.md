@@ -14,8 +14,7 @@ Proactivity level 5. Everything below is second-sourced or marked
 ## Headline
 
 1. **Week of 09-14 closed at €62.31, up from €51.97.** Two-week fall over.
-   Largest buyer 83.4% (93.5% the week before); €8.91 of the other €10.32 is
-   the account buyer.
+   Largest buyer 83.4% (93.5% the week before).
 2. **The account (card) buyer came back four days running** (09-21 to 09-24)
    — first consecutive-day pattern. A fourth survey on 09-21 (81 capabilities),
    then 6, 4 and 3 small calls on different capabilities. Narrowing
@@ -43,30 +42,19 @@ batch worktree at `origin/main` tip `2a65ffd6` (copied the trunk's two ignored
 2026-08-17     €66.31   1000 calls
 ```
 
-`growth()` rising; 11 payers; top share 83.4% (€51.99 vs €10.32); 2 bought on
+`growth()` rising; 11 payers; top share 83.4%; 2 bought on
 >1 day; 7 paying days; new/returning `unavailable`. Week in progress: 6
-payers, largest 71.8% (€17.94 vs €7.04). Dashboard: revenue €50.43 rolling 7d,
+payers, largest 71.8%. Dashboard: revenue €50.43 rolling 7d,
 buyers 37 (lower bound), identity 100%, spend €1.84. Quiet list: 9 (was 6 on
-09-19), largest €6.64 at 18 d.
+09-19).
 
-**Second source — `payerFacts`**, window 2026-09-19T06:25Z → now: 9 payers,
-€0 unattributed; largest `x402:v1:e9e672ef…` €24.67/367 calls/6 days; account
-buyer `user:v1:e3c68534…` €6.75/87/4 days. Week-in-progress window (from
-09-21): largest €17.94, account buyer €6.75 — match the pack's €17.94 and
-€7.04 (€6.75 + €0.20 + 5 + 2 + 2 cents).
+**Second source — `payerFacts`**, window 2026-09-19T06:25Z → now: 9 payers, €0
+unattributed. The week-in-progress window matches the pack.
 
-**The account buyer, by day** (read-only rows for that one account,
-qualitative): 09-21 81 rows / 81 slugs / 79 completed; 09-22 6/5; 09-23 4/2
-(`seo-audit`, `serp-analyze`, €0.75); 09-24 3/3 (`company-enrich`,
-`company-tech-stack`, `fear-greed-index`). Reconciliation against
-`payerFacts`: 87 completed paid rows = 675 cents exactly; +5 completed
-free-tier rows (0 c) and 2 failed rows (22 c, not charged). The two failures:
-`job-board-search` "United States (federal jobs) is not available yet" and
-`work-permit-requirements` "'purpose' must be 'work', 'study', or 'visit'" —
-both correct refusals.
+**The account buyer** is active again this week. Their completed paid rows reconcile
+with `payerFacts` exactly. Two calls failed, both correct refusals and not charged.
 
-**New account** `user:v1:6c8475b4…` registered 2026-09-24T09:47Z, 4 ×
-`domain-reputation` (all completed, €0.20). Too early to read. No outreach
+**One new account** registered and bought a few calls. Too early to read. No outreach
 (CHARTER customer-data boundary).
 
 ## B. Overnight health

@@ -13,10 +13,10 @@
  *     anything.
  *
  * Production shows the gap being used, not merely being possible: eight
- * accounts share signup IP hash d5ab85828d59fa6f, created between 2026-05-25
- * and 2026-05-27, each granted 200 cents, all through the register path
+ * accounts shared one signup IP hash, created within two days, each granted
+ * 200 cents, all through the register path
  * (their ledger rows read "Welcome trial credits", not the agent variant).
- * Neither abhoward.site nor kiacc.ink is on the 5,361-domain disposable list,
+ * Neither of their two domains is on the 5,361-domain disposable list,
  * so the disposable gate would not have stopped it either.
  *
  * **What actually closes it is the UNIQUE index on `trial_grants.email_hash`:

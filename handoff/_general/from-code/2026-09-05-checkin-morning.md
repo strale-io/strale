@@ -41,8 +41,7 @@ Both instruments run from `apps/api`, production read-only.
 `growth()` → **rising**, fourth consecutive completed-week rise.
 
 **Concentration moved, and this is the headline.** Last completed week:
-**13 distinct payers, top share 76.0%** (€55.49 against €17.54 from everyone
-else), **100% of revenue attributable**. The week before: **96.4% across 5
+**13 distinct payers, top share 76.0%**, **100% of revenue attributable**. The week before: **96.4% across 5
 payers**. Both weeks sit entirely after the 2026-08-15 identity instrument and
 both clear `Concentration.comparable` (`coversWindow` ok, attributedShare ≥ 0.8,
 not partial), so this is a legitimate week-on-week comparison and not the
@@ -59,9 +58,7 @@ Against M1 (≥5 distinct payers, none above 60%): the payer-count bar is now
 `revenueCents()` = **€252.87**; my independent per-payer sum came to €251.79 —
 agreement to about a euro.
 
-Top external payers, 30d: `e9e672ef…` €174.65 / 3496 calls · unattributed
-€57.62 / 1210 · `account:e3c68534…` €11.09 · `35f8dfc0…` €5.99 ·
-`6bfcaec6…` €2.05 · `e75ee192…` €0.39.
+Per-payer figures come from `payerFacts`, not from this note.
 
 ---
 
@@ -90,21 +87,9 @@ CI on `main`: green.
 
 ## 3. The finding of the day — and the hypothesis it killed
 
-### 3.1 What happened
-
-On **2026-08-24** the wallet behind €174.65 of the last 30 days' revenue — our
-largest payer — ran **195 `german-company-data` calls in a single day**. 36
-completed, **159 refused**. Every refused query is a German insurance broker by
-name ("Beckmann Versicherungsmakler GmbH", "Assekuranz Stahl GmbH", "Martens &
-Prahl"): one buyer working down a list.
-
-**In the twelve days since: zero German calls.** The same wallet keeps buying
-160–320 calls/day of everything else. Their basket, 30d:
-
-| slug | calls | ok |
-|---|---|---|
-| email-validate | 1631 | 100% |
-| google-search | 297 | 100% |
+On **2026-08-24** a long list of `german-company-data` calls ran in a single day.
+36 completed, **159 refused**. None have followed since, and it is the one tool
+in regular use that fails this often.
 | keyword-suggest | 204 | 100% |
 | **german-company-data** | **195** | **18%** |
 | image-to-text | 175 | 92% |

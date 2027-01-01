@@ -1,17 +1,4 @@
-Intent: answer three founder questions about the largest x402 buyer — how much it topped up, whether yesterday's eight capabilities can be activated now, and how the buyer learns they exist — then ship the activation.
-
-## What the buyer did
-
-Topped up **$229.998874 USDC** on Base at 2026-09-05T01:57:47Z (tx
-`0xf6018dfbc8949b4e05e0eed1f1b49203839abaf9d17018b20341b22d90cad972`), from
-`0x1887fa9e…c3cdd` — the Robinhood hot wallet it has always funded from, its
-sixth top-up. It had drained to $0.001 on 09-03 and stopped calling; it resumed
-three minutes after the money landed. Balance at 08:35Z was $227.00.
-
-**Not a full recovery yet.** 18 calls / €0.61 in the first seven hours, against a
-prior baseline of 150–314 calls and €6–16 per day. Too early to call a trend, but
-worth watching: at its historical ~$15/day burn across all its suppliers, $230 is
-roughly 15 days of runway.
+Intent: answer three founder questions about the largest x402 buyer — whether it is active again, whether yesterday's eight capabilities can be activated now, and how the buyer learns they exist — then ship the activation.
 
 ## Why the eight could not activate themselves
 
@@ -33,7 +20,7 @@ production, that was unreachable for two independent reasons:
    so ~10 days, not a week. Two failures at 40 results is exactly 95.0%, on the
    boundary, so one transient blip restarts the wait.
 
-Earliest natural listing was ~09-14 — the end of the buyer's funding window.
+Earliest natural listing was ~09-14.
 
 ## What shipped
 
@@ -65,8 +52,7 @@ Recorded as **CX-32** on the Codex re-review backlog.
 
 ## How the buyer finds out
 
-There is no one to tell — an anonymous wallet running a Deno agent, and the
-charter forbids outreach derived from transaction evidence regardless. The only
+There is no one to tell — an anonymous wallet, and the charter forbids outreach derived from transaction evidence regardless. The only
 channel is machine discovery, already wired: once `x402_enabled`, each
 capability appears in `/x402/catalog` and `/.well-known/x402.json` and emits an
 `extensions.bazaar` block on every 402 challenge. Settlement routes through the
@@ -76,14 +62,9 @@ traffic. **Activating them is the notification.**
 ## Pricing — open, deliberately
 
 The eight are at 2–3¢. The platform's modal price for free-upstream
-capabilities is 5¢ (85 of them); this buyer's realised average over 3,245 calls
-in 30 days is **5.39¢**, and it buys 30¢ and 50¢ items readily. So they are
-priced at roughly 40% of what the same buyer already pays for comparable
-lookups, on zero marginal cost.
+capabilities is 5¢ (85 of them). So they are priced well below comparable lookups, on zero marginal cost.
 
-Held low on purpose: cheapest-on-the-rail is a discovery advantage while
-displacing an incumbent this wallet already pays for exactly HN and scholarly
-lookups ($136 to kadec0). The gap is worth under €1.50/day, underpricing is
+Held low on purpose: cheapest-on-the-rail is a discovery advantage while displacing incumbents. The gap is small, underpricing is
 reversible and losing the trial is not. **Next session: after ~two weeks of real
 traffic, move the ones showing demand to 5¢** (inside the €0.02–€1.00 band, so
 platform-acts-alone) and rationalise the arbitrary 2¢/3¢ split within the set.

@@ -19,7 +19,7 @@ name: CI
 # receipts, migrations, context, handoff, and the
 # check-shape-contracts.mjs drift check, plus the content scanners that
 # read docs/ and handoff/ or manifest data: check-no-committed-secrets,
-# check-pii, check-manifest-guaranteed-consistency,
+# check-pii, check-note-identifiers, check-manifest-guaranteed-consistency,
 # guard-production-write-access) runs
 # unconditionally on every PR,
 # in the same order as before this change, because those scripts read
@@ -707,6 +707,13 @@ jobs:
       # this fast path. That tradeoff is named explicitly in the PR body
       # rather than silently accepted; see "anything left open" there.
       - run: node apps/api/scripts/check-pii.mjs --strict
+      # Notes are public too: no email or IP address, wallet, payment,
+      # payer key or account id in docs/, handoff/, archive/, design/,
+      # apps/api/docs/ or the root files unless it is on the reviewed list
+      # (scripts/note-identifiers-allowlist.txt). Always runs, since a
+      # docs-only PR is exactly what can add one.
+      - run: npm run notes:check
+      - run: npm run notes:test
       # Tier-coverage gate (STRICT since 2026-08-17 — zero unallowlisted findings). For each manifest with a
       # captured response fixture at apps/api/test/fixtures/tier-coverage/
       # <slug>.json, compares empirical wire-shape against manifest
@@ -850,7 +857,8 @@ jobs:
       # tests only here (parser, 14-day split, handoff window, comparison,
       # workflow reachability) -- the shadow comparison itself runs daily
       # in .github/workflows/m3-digest-shadow.yml, report only, and is not
-      # part of this PR gate.
+      # part of this PR gate. Also covers what the weekly vendor drift
+      # report prints.
       - run: npm run digest:shadow:test
       # Inactive project-document candidates (T6 M3 batch 4,
       # docs/project/candidates/end-session.md): the /end-session
