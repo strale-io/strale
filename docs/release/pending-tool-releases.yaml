@@ -59,3 +59,5 @@ tools:
   # The founder approved its launch on 2026-12-30.
   - slug: uk-tender-search
     needs: [strale-capabilities]
+  - slug: website-popularity
+    needs: [strale-capabilities]

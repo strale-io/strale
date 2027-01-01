@@ -31,7 +31,7 @@ import { Agent as UndiciAgent } from "undici";
 import { Agent as HttpsAgent } from "node:https";
 import { Agent as HttpAgent } from "node:http";
 import { lookup as dnsLookup, type LookupOptions } from "node:dns";
-import { isBlockedIp, validateUrl } from "./url-validator.js";
+import { isBlockedIp, UrlValidationError, validateUrl } from "./url-validator.js";
 import { assertTargetAllowed, findProhibitedTarget } from "./tos-blocklist.js";
 import { logWarn } from "./log.js";
 
@@ -168,6 +168,8 @@ export interface SafeFetchOptions extends Omit<RequestInit, "redirect"> {
   callerHeaders?: Record<string, string>;
   /** Per-hop network time, including failures, measured after robots policy checks. */
   onRequestTiming?: (durationMs: number, asked: HopRequest) => void;
+  /** Refuse an http address, the first one and every redirect. */
+  httpsOnly?: boolean;
   /** Maximum number of redirects to follow. Default: 3. Set to 0 to refuse. */
   maxRedirects?: number;
   /**
@@ -261,7 +263,7 @@ export async function safeFetch(
   url: string | URL,
   opts: SafeFetchOptions = {},
 ): Promise<Response> {
-  const { maxRedirects = DEFAULT_MAX_REDIRECTS, timeoutMs, siteTimeoutMs, returnOnRedirectCap, purpose, acquisitionMethod = currentAcquisitionMethod(), onRequestTiming, callerHeaders, ...init } = opts;
+  const { maxRedirects = DEFAULT_MAX_REDIRECTS, timeoutMs, siteTimeoutMs, returnOnRedirectCap, purpose, acquisitionMethod = currentAcquisitionMethod(), onRequestTiming, callerHeaders, httpsOnly, ...init } = opts;
 
   // Per-source ToS policy is enforced at the fetch layer, not only in the
   // capabilities that remember to call it (P2, 2026-08-12 — three separate
@@ -297,6 +299,7 @@ export async function safeFetch(
     init,
     maxRedirects,
     async (target) => {
+      if (httpsOnly && URL.canParse(target) && new URL(target).protocol !== "https:") throw new UrlValidationError("Only https URLs are supported here.");
       await validateBeforeFetch(target, init.signal);
       if (pageRead && purpose !== "availability_probe") {
         // Lazy import keeps robots.txt's own safeFetch dependency acyclic at load time.

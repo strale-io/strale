@@ -10,20 +10,25 @@ import InputsTable from "../../components/tool/InputsTable.astro";
 import OutputsTable from "../../components/tool/OutputsTable.astro";
 import Limitations from "../../components/tool/Limitations.astro";
 import { getSiteData, tools as allTools, solutionsFor, API_BASE, type Tool } from "../../lib/site-data.ts";
-import { formatEur, formatUsd, formatDate, json, metaDescription } from "../../lib/format.ts";
+import { formatEur, formatUsd, formatDate, json } from "../../lib/format.ts";
 import { FREE_CALLS_START, FREE_TIER_MONTHLY_LIMIT } from "../../lib/code-facts.ts";
 import { toolSnippets } from "../../lib/snippets.ts";
 import { TRANSPARENCY } from "../../lib/describe.ts";
 import { toolPages } from "../../content/tool-pages.ts";
 import { toolSignupHref } from "../../lib/signup-continuation.ts";
 import { JOB_GROUPS } from "../../content/jobs.ts";
+import { breadcrumbLd, productLd, toolSearchText } from "../../lib/search-text.ts";
+import { relatedTools } from "../../lib/related.ts";
+import { plainText, publishedGuides } from "../../lib/guides.ts";
 
 export async function getStaticPaths() {
   const data = await getSiteData();
-  return allTools(data).map((tool) => ({ params: { slug: tool.slug }, props: { slug: tool.slug } }));
+  const tools = allTools(data);
+  const related = relatedTools(tools);
+  return tools.map((tool) => ({ params: { slug: tool.slug }, props: { slug: tool.slug, related: related.get(tool.slug)! } }));
 }
 
-const { slug } = Astro.props as { slug: string };
+const { slug, related } = Astro.props as { slug: string; related: Tool[] };
 const data = await getSiteData();
 const tools = allTools(data);
 const tool = tools.find((t) => t.slug === slug) as Tool;
@@ -36,7 +41,8 @@ const reliability = extras?.output_field_reliability ?? {};
 const limitations = (data.limitations.get(slug) ?? []).map((item) => ({ ...item, ...page?.limitationOverrides?.[item.title ?? ""] }));
 const trust = data.trust.get(slug);
 const bundles = solutionsFor(data, slug);
-const related = tools.filter((t) => t.job === tool.job && t.slug !== slug && (t.category === tool.category || t.country !== null && tool.country !== null)).slice(0, 6);
+// Guides that use this tool: every one about it (it is the first tool listed), then others up to six.
+const guides = publishedGuides(data).filter((g) => g.tools.includes(slug)).sort((a, b) => a.tools.indexOf(slug) - b.tools.indexOf(slug)).filter((g, i) => i < 6 || g.tools[0] === slug);
 const snippets = toolSnippets({ slug, inputs, priceCents: tool.price_cents, free: tool.free, x402: tool.x402 });
 const transparency = tool.transparency_tag ? TRANSPARENCY[tool.transparency_tag] : undefined;
 // The published example input and example answer are recorded separately. Show them side by side
@@ -46,14 +52,21 @@ const flat = (v: unknown) => String(v).toLowerCase().replace(/[^a-z0-9]/g, "");
 const outText = output ? flat(JSON.stringify(output)) : "";
 const inputValues = Object.values(inputs).filter((v) => typeof v === "string" || typeof v === "number");
 const paired = !!output && inputValues.length > 0 && inputValues.every((v) => outText.includes(flat(v)));
+const search = toolSearchText(tool);
+const lead = page?.intro ?? tool.description;
+const jobHref = `/tools?job=${job.id}`;
+const jsonLd = [
+  breadcrumbLd([{ name: "Tools", path: "/tools" }, { name: job.label, path: jobHref }, { name: tool.name, path: `/tools/${slug}` }], Astro.site!),
+  productLd({ heading: search.heading, description: lead, slug, path: `/tools/${slug}`, priceCents: tool.price_cents, unit: "call", free: tool.free ? `Up to ${FREE_TIER_MONTHLY_LIMIT} calls a month across all free tools` : undefined }, Astro.site!),
+];
 ---
-<Base title={page?.title ?? tool.name} current="tools" signupTool={tool.slug} description={page?.description ?? metaDescription(tool.description)}>
+<Base title={search.title} current="tools" signupTool={tool.slug} description={search.description} jsonLd={jsonLd}>
   <article>
     <header class="tool-head">
       <div class="container stack">
-        <nav aria-label="Breadcrumb" class="small"><a class="link" href="/tools">Tools</a> <span aria-hidden="true">/</span> <a class="link" href={`/tools?job=${job.id}`}>{job.label}</a></nav>
-        <h1 class="t-campaign">{tool.name}</h1>
-        <p class="t-lead">{page?.intro ?? tool.description}</p>
+        <nav aria-label="Breadcrumb" class="small"><a class="link" href="/tools">Tools</a> <span aria-hidden="true">/</span> <a class="link" href={jobHref}>{job.label}</a> <span aria-hidden="true">/</span> <span aria-current="page">{tool.name}</span></nav>
+        <h1 class="t-campaign">{search.heading}</h1>
+        <p class="t-lead">{lead}</p>
         <div class="row">
           <a class="btn btn-primary" href={tool.free ? "#try-tool" : toolSignupHref(slug)}>{tool.free ? "Try it without a key" : "Get an API key"}</a>
           <a class="btn btn-secondary" href="#call-title">{tool.free ? "See the API call" : "Already have a key? Copy the call"}</a>
@@ -178,7 +191,7 @@ const paired = !!output && inputValues.length > 0 && inputValues.every((v) => ou
       </aside>
     </div>
 
-    {(bundles.length > 0 || related.length > 0) && (
+    {(bundles.length > 0 || related.length > 0 || guides.length > 0) && (
       <section class="section section-sunken" aria-label="Related">
         <div class="container grid-2">
           {bundles.length > 0 && (
@@ -191,6 +204,12 @@ const paired = !!output && inputValues.length > 0 && inputValues.every((v) => ou
             <div class="stack">
               <h2 class="t-subhead">Related tools</h2>
               <ul class="plain-list stack-tight">{related.map((r) => <li><a class="link" href={`/tools/${r.slug}`}>{r.name}</a> <span class="muted num">{r.free ? "Free" : formatEur(r.price_cents)}</span></li>)}</ul>
+            </div>
+          )}
+          {guides.length > 0 && (
+            <div class="stack">
+              <h2 class="t-subhead">Guides that use it</h2>
+              <ul class="plain-list stack-tight">{guides.map((g) => <li><a class="link" href={`/guides/${g.slug}`}>{plainText(g.title)}</a></li>)}</ul>
             </div>
           )}
         </div>

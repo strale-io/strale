@@ -1,6 +1,6 @@
 ---
 slug: ssl-certificate-check-agent
-title: "How do I check SSL certificates automatically in an AI agent?"
+title: "SSL certificate check in Python: read expiry and issuer"
 description: "Read a domain's TLS certificate, its expiry and its issuer from a Pydantic AI agent with the Strale SSL check tool. Code included."
 group: web
 framework: "Pydantic AI"

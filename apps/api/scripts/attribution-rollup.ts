@@ -14,6 +14,10 @@
  * migration 0083) added below the original three sections — see each
  * section's header comment for what it can and can't answer.
  *
+ * Paying buyers and revenue by source come from the weekly table in the
+ * business summary email (src/lib/metrics/payer-sources.ts), which leaves out
+ * our own accounts. This script does not.
+ *
  * Run: npx tsx scripts/attribution-rollup.ts [--days 7]
  */
 import { config } from "dotenv";

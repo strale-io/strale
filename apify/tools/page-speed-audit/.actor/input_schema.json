@@ -1,0 +1,41 @@
+{
+  "title": "Page Speed Audit",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Web addresses",
+      "type": "array",
+      "description": "The pages to measure, one per line. They are measured one after the other, so that no page slows down another.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "placeholderValue": "https://example.com",
+      "prefill": [
+        "https://example.com",
+        "https://www.iana.org/help/example-domains"
+      ],
+      "minItems": 1,
+      "maxItems": 200
+    },
+    "device": {
+      "title": "Device",
+      "type": "string",
+      "description": "The kind of visitor to imitate. Phone means a mid-range phone on a slow 4G connection; desktop means a computer on a fast one.",
+      "editor": "select",
+      "default": "mobile",
+      "enum": [
+        "mobile",
+        "desktop"
+      ],
+      "enumTitles": [
+        "Phone",
+        "Desktop"
+      ]
+    }
+  },
+  "required": [
+    "urls"
+  ]
+}

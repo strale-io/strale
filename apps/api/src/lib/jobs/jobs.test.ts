@@ -114,6 +114,7 @@ describe("callbacks", () => {
     expect(await checkCallbackUrl("not a url")).toMatch(/valid URL/);
     expect(await checkCallbackUrl("https://www.linkedin.com/hook")).toMatch(/does not send requests/);
     expect(await checkCallbackUrl(42)).toMatch(/string/);
+    expect(await checkCallbackUrl("https://hooks.example.com/\u0000")).toMatch(/cannot be stored/);
     expect(await checkCallbackUrl(`https://a.example/${"x".repeat(2100)}`)).toMatch(/at most/);
   });
 

@@ -3085,3 +3085,63 @@ vendors:
         note: "Nothing found that allows or forbids passing the published jobs on. The founder's question is DQ-57."
     authorization:
       status: unknown
+  - id: chrome-ux-report
+    name: "Chrome UX Report (Google)"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2027-01-01
+        decision: unknown
+        reason: "Free monthly ranking for website-popularity, read from a public copy on GitHub without a key. The tool is not onboarded; this becomes active once it is."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2027-01-01
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: "CC BY 4.0. Google gives the ranking out only through BigQuery with a billing account, so the file is a copy kept by someone else."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2027-01-01
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: "Allowed with credit, a link to the licence and a note of what was changed."
+    authorization:
+      status: unknown
+  - id: majestic-million
+    name: "Majestic Million"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2027-01-01
+        decision: unknown
+        reason: "Free daily file for website-popularity, read about once a week without a key. The tool is not onboarded; this becomes active once it is."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2027-01-01
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: "CC BY 3.0. This file only, no other Majestic product."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2027-01-01
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: "Allowed with credit, a link to the licence and a note of what was changed."
+    authorization:
+      status: unknown

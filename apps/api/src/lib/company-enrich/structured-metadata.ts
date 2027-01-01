@@ -296,7 +296,7 @@ const ICON_CANDIDATE_LIMIT = 64;
  * double quote is the only character that needs escaping.
  */
 function escapeAttribute(value: string): string {
-  return value.replace(/"/g, "&quot;");
+  return shortReferences(value).replace(/"/g, "&quot;");
 }
 
 /**
@@ -389,6 +389,8 @@ export function tagAttributes(tag: string): Map<string, string> {
  *  - up to 32 <meta> tags whose key the extractor reads, values quoted;
  *  - one <title> with "<" escaped;
  *  - up to 8 icon <link> tags, rebuilt from rel and href;
+ *  - in those three, very long character references written short, because
+ *    the parser throws on them. In a script "&#…" is plain text and stays;
  *  - JSON-LD blocks in a fixed opening tag, each cut at its first "</script"
  *    so nothing inside can end it early, trimmed first when the budget runs out.
  */
@@ -458,7 +460,7 @@ export function buildBoundedMetadataHtml(
     const titleClose = titleOpenEnd < 0 ? -1 : headLower.indexOf("</title", titleOpenEnd + 1);
     if (titleClose >= 0) {
       const text = head.slice(titleOpenEnd + 1, Math.min(titleClose, titleOpenEnd + 1 + TITLE_LIMIT));
-      title = `<title>${text.replace(/</g, "&lt;")}</title>`;
+      title = `<title>${shortReferences(text).replace(/</g, "&lt;")}</title>`;
     }
   }
 
@@ -537,7 +539,7 @@ export function extractStructuredCompanyMetadata(
   pageUrl: string,
   createDom: (boundedHtml: string) => JSDOM = (boundedHtml) => new JSDOM(boundedHtml),
 ): StructuredCompanyMetadata {
-  const dom = createDom(shortReferences(buildBoundedMetadataHtml(html)));
+  const dom = createDom(buildBoundedMetadataHtml(html));
   try {
     const document = dom.window.document;
   const pageHost = new URL(pageUrl).hostname.toLowerCase().replace(/^www\./, "");

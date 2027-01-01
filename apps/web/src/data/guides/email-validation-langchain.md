@@ -1,6 +1,6 @@
 ---
 slug: email-validation-langchain
-title: "How do I validate email addresses in a LangChain agent?"
+title: "Email validation in Python: syntax, MX, disposable domains"
 description: "Check an email address for syntax, MX records and disposable or role-address signals from a LangChain agent. Code included."
 group: web
 framework: "LangChain"
