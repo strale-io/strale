@@ -31,7 +31,8 @@ import { replaceTags } from "./lib/strip-tags.js";
  * Bluesky's word search refuses callers without an account (HTTP 403 on
  * 2027-01-01), so it is not used.
  */
-const MASTODON = "Mastodon (mastodon.social)";
+// Error messages name no web address: sanitizeFailureReason would replace it with "[service]".
+const MASTODON = "Mastodon";
 const BLUESKY = "Bluesky";
 const MASTODON_TAG = "https://mastodon.social/api/v1/timelines/tag/";
 const BLUESKY_FEED = "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed";
@@ -115,13 +116,13 @@ export async function organisationHandle(raw: string): Promise<string> {
   const refuse = (message: string) => inputRefusal(message, "account", ACCOUNT_FIX);
   const handle = raw.trim().replace(/^(?:https?:\/\/)?bsky\.app\/profile\//i, "").replace(/^@/, "").replace(/\/$/, "").toLowerCase();
   const domain = handle.length <= 253 && /^(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*$/.test(handle) ? getDomain(handle) : null;
-  if (!domain) throw refuse("'account' must be a Bluesky handle that is a website address, such as 'nytimes.com'.");
-  if (domain === "bsky.social") throw refuse("'account' must be an organisation's own website address. Anyone can get a handle that ends in bsky.social, so it does not show who is behind it.");
-  if (domain !== handle) throw refuse(`'account' must be the organisation's main address. '${handle}' is a name under ${domain}, which is often one person's account.`);
+  if (!domain) throw refuse("'account' must be a Bluesky handle that is a website address.");
+  if (domain === "bsky.social") throw refuse("'account' must be an organisation's own website address. Anyone can get a handle under Bluesky's own address, so it does not show who is behind it.");
+  if (domain !== handle) throw refuse("'account' must be the organisation's main address. A name under a website's address is often one person's account.");
   const ending = getPublicSuffix(handle) ?? "";
   if (PUBLIC_BODY_ENDING.test(ending)) return handle;
   if (PERSONAL_ENDING.test(ending) || !(await isKnownWebsite(handle))) {
-    throw refuse(`'account' must be an organisation's, and that could not be shown for '${handle}'. Its website is not in either of the two lists of a million known websites that Strale checks, or has an ending meant for people.`);
+    throw refuse("'account' must be an organisation's, and that could not be shown for this one. Its website is not in either of the two lists of a million known websites that Strale checks, or has an ending meant for people.");
   }
   return handle;
 }
@@ -180,7 +181,7 @@ async function request(source: typeof MASTODON | typeof BLUESKY, url: string, st
   });
   if (isBlockStatus(response.status) && response.status !== 429) {
     await discardBody(response, "public-posts-search: refused");
-    throw new SourceBlockedError(`${source} is unavailable to Strale: it refused the request (HTTP ${response.status}), and Strale does not try another way in.`, { kind: "http", status: response.status });
+    throw new SourceBlockedError(`Source unavailable to Strale: ${source} refused the request (HTTP ${response.status}), and Strale does not try another way in.`, { kind: "http", status: response.status });
   }
   return response;
 }
@@ -287,7 +288,7 @@ async function blueskyPosts(handle: string, started: number): Promise<unknown[]>
   if (response.status === 400) {
     const reply = object(await readJson(BLUESKY, response));
     if (/not found|deactivated|taken ?down|suspended/i.test(`${text(reply.error)} ${text(reply.message)}`)) {
-      throw inputRefusal(`'account' must be an active public Bluesky account; there is none named '${handle}'.`, "account", ACCOUNT_FIX);
+      throw inputRefusal("'account' must be an active public Bluesky account; there is none with this handle.", "account", ACCOUNT_FIX);
     }
     throw httpUnavailable(BLUESKY, 400);
   }
@@ -299,7 +300,7 @@ async function blueskyPosts(handle: string, started: number): Promise<unknown[]>
   if (!Array.isArray(feed)) throw unreadable(BLUESKY);
   const name = feed.map(entry => object(object(object(entry).post).author)).find(author => text(author.handle).toLowerCase() === handle)?.displayName;
   if (looksLikePersonName(text(name))) {
-    throw inputRefusal(`'account' must be an organisation's, and the name shown on '${handle}' reads as a person's.`, "account", ACCOUNT_FIX);
+    throw inputRefusal("'account' must be an organisation's, and the name shown on this one reads as a person's.", "account", ACCOUNT_FIX);
   }
   return feed;
 }
@@ -337,10 +338,11 @@ registerCapability("public-posts-search", async (input: CapabilityInput) => {
   const what = tag !== null ? `the hashtag #${tag} on mastodon.social` : `the Bluesky account ${handle}`;
   if (kept.length === 0) {
     const field = tag !== null ? "topic" : "account";
+    const asked = tag !== null ? `the hashtag #${tag} on Mastodon` : "this Bluesky account";
     throw new CapabilityRefusalError(
       judged.length === 0
-        ? `'${field}' must be one with recent posts; there are none for ${what}.`
-        : `'${field}' must be one with recent posts that may be returned. For ${what}, ${judged.length} were read and left out: ${left.not_allowed_by_author} from authors who do not allow it, ${left.marked_sensitive} marked as sensitive and ${left.not_public_or_unusable} not public or not usable.`,
+        ? `'${field}' must be one with recent posts; there are none for ${asked}.`
+        : `'${field}' must be one with recent posts that may be returned. For ${asked}, none of the ${judged.length} that were read may be: ${left.not_allowed_by_author} from authors who do not allow it, ${left.marked_sensitive} marked as sensitive, ${left.not_public_or_unusable} not public or not usable.`,
       { field, fix: tag !== null ? "Send 'topic' as a more common hashtag, or one word of it." : ACCOUNT_FIX },
     );
   }

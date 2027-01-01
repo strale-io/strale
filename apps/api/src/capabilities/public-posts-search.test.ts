@@ -4,6 +4,8 @@ import "./public-posts-search.js";
 import { CONTENT_NOTICE, resetPaceForTests } from "./public-posts-search.js";
 import { popularityLists } from "./lib/popularity-lists.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { sanitizeFailureReason } from "../lib/sanitize.js";
+import { sourceBlockDetails } from "../lib/site-access.js";
 
 /**
  * Every name, handle and post here is invented. The shapes follow the
@@ -50,6 +52,8 @@ const run = async (input: Record<string, unknown>) => (await getExecutor("public
 const failure = async (input: Record<string, unknown>) => {
   const err = await run(input).then(() => null, (e: unknown) => e);
   expect(err).toBeInstanceOf(Error);
+  // The caller gets the cleaned text, which has "[service]" where an address was.
+  expect(sanitizeFailureReason((err as Error).message)).not.toContain("[");
   return err as Error & Record<string, any>;
 };
 const refusal = async (input: Record<string, unknown>) => {
@@ -121,7 +125,7 @@ describe("public-posts-search", () => {
     });
 
     it.each([
-      ["someone.bsky.social", "ends in bsky.social"], ["anna.example-news.com", "often one person's account"], ["unknown-site.com", "could not be shown"],
+      ["someone.bsky.social", "Bluesky's own address"], ["anna.example-news.com", "often one person's account"], ["unknown-site.com", "could not be shown"],
       ["anna.me", "could not be shown"], ["did:plc:invented", "website address"], ["example news", "website address"],
     ])("refuses the account '%s' before any request", async (account, words) => {
       const err = await refusal({ account });
@@ -195,7 +199,7 @@ describe("public-posts-search", () => {
     reply = json({ feed: [] });
     await refusal({ account: HANDLE });
     reply = json({ error: "InvalidRequest", message: "Profile not found" }, 400);
-    expect((await refusal({ account: HANDLE })).message).toContain("there is none named");
+    expect((await refusal({ account: HANDLE })).message).toContain("there is none with this handle");
   });
 
   it("[upstream-failure] calls a failed or malformed reply a failure, not an empty answer", async () => {
@@ -219,7 +223,9 @@ describe("public-posts-search", () => {
 
   it.each([401, 403])("[upstream-failure] stops when a network answers HTTP %i, and tries nothing else", async (status) => {
     reply = json({}, status);
-    expect((await failure({ topic: "testco" })).name).toBe("SourceBlockedError");
+    const err = await failure({ topic: "testco" });
+    expect(err.name).toBe("SourceBlockedError");
+    for (const seen of [err, sanitizeFailureReason(err.message)]) expect(sourceBlockDetails(seen)).toMatchObject({ retryable: false });
     expect(calls).toHaveLength(1);
   });
 
