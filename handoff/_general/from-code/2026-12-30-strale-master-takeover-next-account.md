@@ -2,6 +2,20 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+## Update 2 January 01:05 (newest; where it differs from the lists below, this wins)
+
+- **1483 search-and-read:** merged 00:47 and live (2f91f478). Setup run 53219406767 started 00:56 (mode backfill, discover
+  off, fix on, because the row already existed). Then: same workflow, mode **check** (one real search; if it fails, read
+  the reason in the named test row first); a restart or deploy within 7 days lists it (log block 0213 says "listed");
+  rebuild the website; one call as a customer; tell the founder.
+- **1547 Privacy page:** GO at c67ee4ce, checks green, record complete. Merge it when the setup run above has ended. Then
+  rebuild the website, read the page, send the founder the phone steps for the mail check.
+- **1548 "not charged" wording:** finished at 6f732f69, checks green. Independent review started 00:57 (payment path).
+- **Found while building 1548, not fixed:** if a database connection breaks between two statements of a transaction, the
+  `postgres` package (3.4.8) throws where nothing can catch it and the API process stops. Needs its own small task: check
+  whether a newer version fixes it.
+- **1541 public posts:** waits for its short read, started when one of the running reviews has ended.
+
 ## Update 2 January 00:55 (read together with the list below)
 
 - **1547 Privacy page:** now efb92323, with the founder's three corrections. Confirmation read started 00:52. After GO:
