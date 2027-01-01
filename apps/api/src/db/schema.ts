@@ -2092,3 +2092,104 @@ export const planInvoices = pgTable(
     index("plan_invoices_payment_intent_idx").on(table.stripePaymentIntentId),
   ],
 );
+
+// ─── Looking after websites (off by default, STRALE_PLANS_ENABLED) ──────────
+//
+// A check updates the site's one row; a finished day becomes one care_days row
+// (lib/site-care/checks.ts). Created by startup-migration block 0221.
+
+export const careSites = pgTable(
+  "care_sites",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id").notNull().references(() => users.id),
+    url: text("url").notNull(),
+    name: varchar("name", { length: 120 }),
+    /** What the customer chose; the plan's shortest interval applies on top. */
+    checkMinutes: integer("check_minutes").notNull(),
+    alerts: boolean("alerts").notNull().default(true),
+    /** new | up | down. "down" only after a second failed check. */
+    status: varchar("status", { length: 8 }).notNull().default("new"),
+    statusSince: timestamp("status_since", { withTimezone: true }),
+    /** The first failed check of the current run of failures. */
+    failingSince: timestamp("failing_since", { withTimezone: true }),
+    nextCheckAt: timestamp("next_check_at", { withTimezone: true }).notNull().defaultNow(),
+    lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),
+    lastStatusCode: integer("last_status_code"),
+    lastResponseMs: integer("last_response_ms"),
+    lastReason: text("last_reason"),
+    /** Why the site could not be checked at all, when the customer can do something about it. */
+    problem: text("problem"),
+    /** The owner has been told it is down and not yet that it is up. */
+    toldDown: boolean("told_down").notNull().default(false),
+    downToldAt: timestamp("down_told_at", { withTimezone: true }),
+    /** The running UTC day; its counters move to care_days when it is over. */
+    day: date("day").notNull().default(sql`(now() AT TIME ZONE 'UTC')::date`),
+    dayChecks: integer("day_checks").notNull().default(0),
+    dayWatchedSeconds: integer("day_watched_seconds").notNull().default(0),
+    dayDownSeconds: integer("day_down_seconds").notNull().default(0),
+    nextCertificateAt: timestamp("next_certificate_at", { withTimezone: true }).notNull().defaultNow(),
+    certificateCheckedAt: timestamp("certificate_checked_at", { withTimezone: true }),
+    certificateValidTo: timestamp("certificate_valid_to", { withTimezone: true }),
+    /** The certificate (by its end) the owner was last told about, and at how many days left. */
+    certificateToldTo: timestamp("certificate_told_to", { withTimezone: true }),
+    certificateToldStage: integer("certificate_told_stage"),
+    nextHealthAt: timestamp("next_health_at", { withTimezone: true }).notNull().defaultNow(),
+    /** The last weekly check (WeeklyCheck in lib/site-care/checks.ts). */
+    health: jsonb("health"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("care_sites_user_url_unique").on(table.userId, table.url)],
+);
+
+export const careDays = pgTable(
+  "care_days",
+  {
+    siteId: uuid("site_id").notNull().references(() => careSites.id, { onDelete: "cascade" }),
+    day: date("day").notNull(),
+    checks: integer("checks").notNull(),
+    watchedSeconds: integer("watched_seconds").notNull(),
+    downSeconds: integer("down_seconds").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.siteId, table.day] })],
+);
+
+/** Who gets the alerts (lib/site-care/confirm-email.ts). On the account, so it outlives any one website. */
+export const careAccounts = pgTable("care_accounts", {
+  userId: uuid("user_id").primaryKey().references(() => users.id),
+  /** Null until the owner has sent back a code from that address. No alert is queued or sent before. */
+  emailConfirmedAt: timestamp("email_confirmed_at", { withTimezone: true }),
+  /** SHA-256 hex of the last code sent. */
+  codeHash: varchar("code_hash", { length: 64 }),
+  codeExpiresAt: timestamp("code_expires_at", { withTimezone: true }),
+  codeDay: date("code_day"),
+  codesToday: integer("codes_today").notNull().default(0),
+  /** Alert mails on `mail_day` (UTC), for the limit per account. */
+  mailDay: date("mail_day"),
+  mailsToday: integer("mails_today").notNull().default(0),
+});
+
+export const careAlerts = pgTable(
+  "care_alerts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    siteId: uuid("site_id").notNull().references(() => careSites.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull().references(() => users.id),
+    /** down | up | certificate */
+    kind: varchar("kind", { length: 16 }).notNull(),
+    detail: jsonb("detail").notNull(),
+    /** pending | sent | expired */
+    state: varchar("state", { length: 16 }).notNull().default("pending"),
+    /** The email it goes out in, shared with the account's other alerts of that moment. */
+    batchId: uuid("batch_id"),
+    attempts: integer("attempts").notNull().default(0),
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("care_alerts_site_idx").on(table.siteId, table.createdAt),
+    index("care_alerts_due_idx").on(table.nextAttemptAt).where(sql`state = 'pending'`),
+  ],
+);

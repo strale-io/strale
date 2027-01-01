@@ -7,6 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const registered = vi.hoisted(() => ({ jobs: [] as Array<{ name: string; intervalMs: number; leaseMs: number }> }));
 vi.mock("../lib/job-coordinator.js", () => ({ registerJobSync: (def: never) => { registered.jobs.push(def); } }));
+const parts = vi.hoisted(() => ({ sites: async (): Promise<unknown> => undefined, monitors: async (): Promise<unknown> => undefined }));
+vi.mock("../lib/site-care/checks.js", () => ({ runSiteCareTick: () => parts.sites() }));
+vi.mock("../lib/monitors/runner.js", () => ({ runMonitorTick: () => parts.monitors() }));
+vi.mock("../lib/monitors/trial.js", () => ({ endTrialIfDue: async () => {}, logTrialSummaryDaily: async () => {} }));
 vi.mock("../db/index.js", () => ({ getDb: () => { throw new Error("no db in unit tests"); } }));
 
 const watch = new URL("../../../../scripts/production-watch/watch.mjs", import.meta.url).href;
@@ -35,7 +39,7 @@ async function boot(value: string | undefined) {
 }
 
 beforeEach(() => { registered.jobs.length = 0; });
-afterEach(() => { delete process.env.STRALE_MONITORS_ENABLED; });
+afterEach(() => { delete process.env.STRALE_MONITORS_ENABLED; delete process.env.STRALE_PLANS_ENABLED; });
 
 describe("paid-monitors heartbeat", () => {
   it.each([undefined, "false", "internal", "internal:not-an-id"])("raises nothing and starts nothing while the switch is %s", async (value) => {
@@ -55,5 +59,54 @@ describe("paid-monitors heartbeat", () => {
     expect(alarms((leaseMs + 2 * intervalMs) / 1000)).toEqual([]);
     expect(alarms(16 * 60)).toEqual([ID]);
     expect(alarms(null)).toEqual([ID]);
+  });
+
+  it.each(["internal:00000000-0000-4000-8000-00000000000a", "true"])("starts it for monthly plans alone when only their switch is %s", async (value) => {
+    process.env.STRALE_PLANS_ENABLED = value;
+    const { started } = await boot(undefined);
+    expect(started).toBe(true);
+    expect(registered.jobs.map((j) => j.name)).toEqual([ID]);
+    // The coordinator looks once a minute and counts from the end of a run, and a
+    // tick can take most of that minute: a longer interval skips the next look.
+    expect(registered.jobs[0]!.intervalMs).toBeLessThanOrEqual(5_000);
+  });
+
+  it("starts nothing for a plans switch that does not parse", async () => {
+    process.env.STRALE_PLANS_ENABLED = "internal:someone";
+    const { started } = await boot(undefined);
+    expect(started).toBe(false);
+  });
+});
+
+describe("one tick", () => {
+  const never = () => new Promise<never>(() => {});
+  const tick = async () => {
+    process.env.STRALE_MONITORS_ENABLED = "true";
+    return (await import("./paid-monitors.js")).paidMonitorsTick();
+  };
+  afterEach(() => { vi.useRealTimers(); parts.sites = parts.monitors = async () => undefined; });
+
+  it("is over before the coordinator stops waiting for it, whatever hangs", async () => {
+    await boot("true");
+    const { watchdogFor } = await vi.importActual<typeof import("../lib/job-coordinator.js")>("../lib/job-coordinator.js");
+    vi.useFakeTimers();
+    parts.sites = parts.monitors = never;
+    let over = false;
+    void tick().catch(() => { over = true; });
+    await vi.advanceTimersByTimeAsync(watchdogFor(registered.jobs[0]!.leaseMs) - 10_000);
+    expect(over).toBe(true);
+  });
+
+  it("runs each part beside the other, and fails when one of them fails", async () => {
+    let sitesRan = false;
+    parts.monitors = async () => { while (!sitesRan) await new Promise((r) => setTimeout(r, 1)); };
+    parts.sites = async () => { await new Promise((r) => setTimeout(r, 5)); sitesRan = true; };
+    await tick();
+    sitesRan = false;
+    parts.sites = async () => { throw new Error("sites broke"); };
+    let monitorsRan = false;
+    parts.monitors = async () => { monitorsRan = true; };
+    await expect(tick()).rejects.toThrow("sites broke");
+    expect(monitorsRan).toBe(true);
   });
 });

@@ -2022,6 +2022,14 @@
       "added": "2027-01-01",
       "columns_written": [],
       "sha256": "9b0ebff6016025f50d811c3664407f8b56db21caf2e7db86da0c2b82e7aacaef"
+    },
+    {
+      "id": "M160",
+      "function": "runMigration0221_siteCare",
+      "title": "looking after websites",
+      "added": "2027-01-01",
+      "columns_written": [],
+      "sha256": "c04aba93a84adf82706f010898c49d5a20ec0d6ae4172587960edb3ded411454"
     }
   ],
   "known_overlaps": [
