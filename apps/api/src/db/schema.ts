@@ -1795,6 +1795,83 @@ export const jobCallbacks = pgTable(
   ],
 );
 
+// ─── Check a list ───────────────────────────────────────────────────────────
+//
+// A file a buyer uploaded and one row per distinct value in its chosen column.
+// Each row is an ordinary wallet call through POST /v1/do (lib/lists/runner.ts),
+// billed under the key `list:<list>:<position>`, so it can be charged once.
+//
+// `content`, `column_name`, `value`, `cells` and `error` are the customer's
+// own data. They are cleared seven days after upload, or as soon as the buyer
+// deletes the list, and so are the values on the calls' transactions
+// (lib/lists/purge.ts). Nothing is written here while CHECK_A_LIST_LIVE is 0.
+export const checkLists = pgTable(
+  "check_lists",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id").notNull().references(() => users.id),
+    /** The key that uploaded it; null for the primary key. Its checks bill under it. */
+    apiKeyId: uuid("api_key_id"),
+    capabilitySlug: varchar("capability_slug", { length: 128 }).notNull(),
+    /** quoted | running | stopped | done */
+    status: varchar("status", { length: 16 }).notNull().default("quoted"),
+    stopReason: varchar("stop_reason", { length: 48 }),
+    /** Why a running list is paused until `not_before`. */
+    waitReason: varchar("wait_reason", { length: 48 }),
+    notBefore: timestamp("not_before", { withTimezone: true }),
+    /** The file as text; null once cleared. */
+    content: text("content"),
+    columnName: varchar("column_name", { length: 120 }),
+    delimiter: varchar("delimiter", { length: 1 }).notNull(),
+    hasHeader: boolean("has_header").notNull(),
+    columnIndex: integer("column_index").notNull(),
+    rowCount: integer("row_count").notNull(),
+    valueRows: integer("value_rows").notNull(),
+    /** Distinct values: the number of calls, and of rows in check_list_items. */
+    checkCount: integer("check_count").notNull(),
+    /** The tool's price when the file was priced; a check never pays more. */
+    priceCents: integer("price_cents").notNull(),
+    idempotencyKey: varchar("idempotency_key", { length: 255 }),
+    requestHash: varchar("request_hash", { length: 64 }),
+    lastClaimedAt: timestamp("last_claimed_at", { withTimezone: true }),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("check_lists_user_idx").on(table.userId, table.createdAt),
+    index("check_lists_expiry_idx").on(table.expiresAt),
+    uniqueIndex("check_lists_one_running_unique").on(table.userId).where(sql`status = 'running'`),
+    uniqueIndex("check_lists_idempotency_unique").on(table.userId, table.idempotencyKey).where(sql`idempotency_key IS NOT NULL`),
+  ],
+);
+
+export const checkListItems = pgTable(
+  "check_list_items",
+  {
+    listId: uuid("list_id").notNull().references(() => checkLists.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    value: text("value"),
+    /** queued | running | done | failed */
+    state: varchar("state", { length: 16 }).notNull().default("queued"),
+    outcome: varchar("outcome", { length: 48 }),
+    /** The added cells of the download. */
+    cells: jsonb("cells").$type<string[] | null>(),
+    error: text("error"),
+    /** What the wallet was charged: the price on success, 0 for a free call or a failure. */
+    billedCents: integer("billed_cents").notNull().default(0),
+    transactionId: uuid("transaction_id"),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (table) => [
+    primaryKey({ name: "check_list_items_pkey", columns: [table.listId, table.position] }),
+    index("check_list_items_running_idx").on(table.claimedAt).where(sql`state = 'running'`),
+  ],
+);
+
 // ─── Paid recurring monitors (DEC-20261220-B layer 2) ───────────────────────
 //
 // A monitor is an existing tool, a fixed input and an interval. Each run is an

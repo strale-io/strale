@@ -1,0 +1,111 @@
+// Pure logic behind /check-a-list: what the page says about a list, from the answers of
+// /v1/lists (apps/api/src/routes/lists.ts). Browser script: src/scripts/check-a-list.ts.
+import { centsToEur } from "./wallet.ts";
+
+export type Check = "email" | "iban" | "website";
+
+export interface List {
+  id: string;
+  check: Check | null;
+  status: "quoted" | "running" | "stopped" | "done";
+  stop_reason: string | null;
+  waiting: { reason: string; until: string } | null;
+  column: { name: string | null; number: number };
+  rows: number;
+  rows_to_check: number;
+  /** Different values: what is checked and charged. */
+  checks: number;
+  price_cents: number;
+  max_total_price_cents: number;
+  checked: number;
+  failed: number;
+  left: number;
+  charged_cents: number;
+  created_at: string;
+  deleted_after: string;
+  file_url: string | null;
+  // Only in the answer to an upload:
+  columns?: string[];
+  unlikely?: number;
+  free_checks?: number;
+  expected_max_price_cents?: number;
+}
+
+export const NOUNS: Record<Check, { one: string; many: string }> = {
+  email: { one: "email address", many: "email addresses" },
+  iban: { one: "IBAN", many: "IBANs" },
+  website: { one: "website", many: "websites" },
+};
+
+const n = (x: number) => x.toLocaleString("en-GB");
+const things = (check: Check | null, count: number) => {
+  const noun = check ? NOUNS[check] : { one: "value", many: "values" };
+  return `${n(count)} ${count === 1 ? noun.one : noun.many}`;
+};
+
+/** "500 email addresses × €0.03 = €15.00 at most" */
+export function quoteLine(l: List): string {
+  return `${things(l.check, l.checks)} × ${centsToEur(l.price_cents)} = ${centsToEur(l.max_total_price_cents)} at most`;
+}
+
+/** What else a buyer should know before starting, one sentence each. */
+export function quoteNotes(l: List): string[] {
+  const notes: string[] = [];
+  const empty = l.rows - l.rows_to_check;
+  if (empty > 0) notes.push(`${n(empty)} ${empty === 1 ? "row has" : "rows have"} an empty cell in this column and will not be checked or charged.`);
+  if (l.rows_to_check > l.checks) notes.push("Some values appear more than once. Each is checked and charged once, and every row gets its answer.");
+  if (l.unlikely) notes.push(`${things(l.check, l.unlikely).replace(/^(\S+) .*/, "$1")} of them ${l.unlikely === 1 ? "does" : "do"} not look like ${l.check === "iban" ? "an IBAN" : l.check === "website" ? "a website" : "an email address"}. They are checked and charged like the rest.`);
+  if (l.free_checks && l.expected_max_price_cents !== undefined) {
+    notes.push(l.expected_max_price_cents === 0
+      ? "Your free calls this month cover the whole list."
+      : `Your free calls this month cover ${n(l.free_checks)} of them, so you should pay at most ${centsToEur(l.expected_max_price_cents)}.`);
+  }
+  return notes;
+}
+
+const STOPPED: Record<string, string> = {
+  stopped_by_you: "You stopped this list.",
+  insufficient_balance: "Your balance ran out. Top up, then continue.",
+  price_changed: "The price went up while the list was running, so it stopped. Upload the rest as a new list to see the new price.",
+  key_revoked: "The API key that started this list no longer works. Upload the file again with your new key.",
+  key_total_cap_reached: "The API key that started this list has reached its total spending limit.",
+  tool_unavailable: "This check is not available right now. Try again later.",
+  account_closed: "The account is closed.",
+  took_too_long: "The list took more than a day, so it stopped. You can continue it.",
+};
+/** Stops that the same button cannot undo. */
+const FINAL = new Set(["price_changed", "key_revoked", "key_total_cap_reached", "account_closed"]);
+
+export const canContinue = (l: List): boolean => l.status === "stopped" && l.left > 0 && !FINAL.has(l.stop_reason ?? "");
+
+export interface Words { title: string; body: string }
+
+export function statusWords(l: List): Words {
+  const done = l.checked + l.failed;
+  const charged = `Charged${l.status === "running" ? " so far" : ""}: ${centsToEur(l.charged_cents)}.`;
+  const failed = l.failed ? ` ${n(l.failed)} could not be checked and ${l.failed === 1 ? "was" : "were"} not charged.` : "";
+  const progress = `${n(done)} of ${n(l.checks)} done.${failed} ${charged}`;
+  if (l.status === "done") return { title: "Your file is ready", body: progress };
+  if (l.status === "stopped") return { title: "Stopped", body: `${STOPPED[l.stop_reason ?? ""] ?? "This list stopped."} ${progress}` };
+  if (l.waiting?.reason === "hourly_limit") return { title: "Paused", body: `Your spending limit for this hour is reached. The list continues by itself. ${progress}` };
+  if (l.waiting?.reason === "tool_busy") return { title: "Paused", body: `The check is not answering right now. The list tries again by itself. ${progress}` };
+  return { title: "Checking your list", body: progress };
+}
+
+const LABEL: Record<List["status"], string> = { quoted: "Not started", running: "Running", stopped: "Stopped", done: "Ready" };
+
+/** One row under "Your lists". */
+export function rowWords(l: List): { title: string; meta: string } {
+  const day = new Date(l.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return { title: things(l.check, l.checks), meta: `${LABEL[l.status]} · uploaded ${day} · ${centsToEur(l.charged_cents)} charged` };
+}
+
+export function deletedOn(l: List): string {
+  return new Date(l.deleted_after).toLocaleDateString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+}
+
+/** The name of the downloaded file: the uploaded one's, when this page still knows it. */
+export function downloadName(l: List, uploadedAs?: string): string {
+  const base = uploadedAs?.replace(/\.[^.]*$/, "").trim();
+  return base ? `${base}-checked.csv` : `strale-${l.check ?? "checked"}-list-${l.created_at.slice(0, 10)}.csv`;
+}

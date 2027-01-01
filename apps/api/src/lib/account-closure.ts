@@ -299,6 +299,20 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
       "`user_id` is NOT NULL on this table, so it cannot be cleared; the row is what the retained ledger debits of a batch trace back to.",
   },
   {
+    table: "check_lists",
+    columns: ["rows", "user_id"],
+    disposition: "deleted",
+    reason:
+      "Files you uploaded to have a list checked, the chosen column and the progress of each. Deleted by this request, so a running list stops. " +
+      "What each check was charged stays on its transaction, which is handled as described above.",
+  },
+  {
+    table: "check_list_items",
+    columns: ["rows"],
+    disposition: "deleted",
+    reason: "The values taken from those files and the answers found for them. Deleted with the list they belong to.",
+  },
+  {
     table: "monitors",
     columns: ["inputs", "name", "webhook_url", "last_snapshot"],
     disposition: "anonymized",
@@ -502,6 +516,10 @@ export async function applyClosurePlan(
   // Auto top-up: no further charges, and no pointer to the saved card. The
   // card itself is detached at Stripe after commit (lib/close-account.ts).
   await tx.execute(sql`DELETE FROM auto_topup_settings WHERE user_id = ${params.userId}::uuid`);
+  // Checked lists: the uploaded files, the values in them and the answers go;
+  // the items go with their list (ON DELETE CASCADE). A check already on its
+  // way settles on its own transaction and finds no row to write to.
+  await tx.execute(sql`DELETE FROM check_lists WHERE user_id = ${params.userId}::uuid`);
   // Paid monitors: stop every one, so none is claimed or billed again (the
   // scheduler only claims `active` rows), and clear what it watched. The rows
   // stay because their runs are the billing record for the debits they made;

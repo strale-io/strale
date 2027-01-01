@@ -75,3 +75,14 @@ export const TOPUP_BONUS_TIERS = [
 /** Auto top-up limits (apps/api/src/lib/auto-topup.ts). */
 export const AUTO_TOPUP_MAX_CHARGES_PER_DAY = constant("apps/api/src/lib/auto-topup.ts", "AUTO_TOPUP_MAX_CHARGES_PER_DAY");
 export const AUTO_TOPUP_MAX_AMOUNT_CENTS = constant("apps/api/src/lib/auto-topup.ts", "AUTO_TOPUP_MAX_AMOUNT_CENTS");
+
+/**
+ * Check a list (apps/api/src/lib/lists/config.ts). CHECK_A_LIST_LIVE is the launch switch: 0 until
+ * Petter approves the page, and while 0 the page is not built and its routes answer 404.
+ */
+const LISTS = "apps/api/src/lib/lists/config.ts";
+export const CHECK_A_LIST_LIVE = constant(LISTS, "CHECK_A_LIST_LIVE") === 1;
+export const LIST_MAX_ROWS = constant(LISTS, "LIST_MAX_ROWS");
+export const LIST_MAX_FILE_BYTES = constant(LISTS, "LIST_MAX_FILE_BYTES");
+export const LIST_KEEP_DAYS = constant(LISTS, "LIST_KEEP_DAYS");
+export const LIST_QUOTE_KEEP_HOURS = constant(LISTS, "LIST_QUOTE_KEEP_HOURS");
