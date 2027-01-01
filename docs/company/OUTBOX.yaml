@@ -562,5 +562,5 @@ threads:
     sent: 2027-01-01
     sent_by: petter
     follow_up_by: null
-    status: awaiting_reply
-    note: Drafted and sent by Petter on 2027-01-01 (DEC-20261221-A).
+    status: closed
+    note: Drafted and sent by Petter on 2027-01-01 (DEC-20261221-A). They declined both offers the same day; the door stays open.
