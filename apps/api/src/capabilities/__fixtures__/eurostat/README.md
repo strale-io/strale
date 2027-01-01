@@ -72,6 +72,19 @@ depend on categories, and the runtime post-fetch `geo` drop still applies.
 tables and env_air_gge (rule 1), sdg_17_10 (rules 1 and 2), and the tourism
 tables by residence of guest, tour_occ_nim and tour_occ_ninat (rule 2).
 
+`dataset-audit-additions.json` holds the tables audited since, one row each, by
+the same request and the same four rules; the tests read both files. Added:
+lc_lci_lev on 2027-01-01 (used by a tool on the shared engine and open to
+eurostat-data too). Its metadata gives the unit only as "Euro". That a figure is
+per hour worked stands in the table's explanatory page, saved unchanged as
+`lc_lci_lev_esms.htm` the same day: "total average hourly labour costs",
+"defined as (total) labour costs divided by the corresponding number of hours
+worked".
+
+`tour_occ_esms.htm` is the explanatory page of tour_occ_mnor, saved unchanged on
+2027-01-01. It says what "net" means in the occupancy rate of bedrooms: rooms
+used, divided by rooms available.
+
 Failed HTTP candidates (404, not included): demo_r_frate, lfsi_act_a, lfsi_act_q, sdg_01_30, sdg_03_10, sdg_03_40, sdg_04_30, sdg_04_50, sdg_05_10, sdg_09_20, sdg_10_40, sdg_11_10, sdg_11_50, sdg_12_20, sdg_12_30, sdg_12_40, sdg_12_50, sdg_13_20, sdg_13_30, sdg_15_10, sdg_15_30, sdg_17_30, tour_occ_mnor2, tour_occ_nights.
 See per-dataset verdicts below for every successful metadata request.
 

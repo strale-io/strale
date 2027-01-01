@@ -4,7 +4,7 @@ description: "Find a domain in the top Google results for a keyword, scanning 10
 category: data-extraction
 cost_class: paid_prepaid
 quota_window: none
-price_cents: 15
+price_cents: 5
 is_free_tier: false
 input_schema:
   type: object

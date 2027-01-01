@@ -6,6 +6,7 @@ import { getExecutor, registerCapability } from "../capabilities/index.js";
 import { registerDataAccess } from "./data-access.js";
 import { recordVendorCost, snapshotCallCost, withCallCost } from "./call-cost.js";
 import { FREE_UPSTREAMS } from "./free-upstreams.js";
+import { FAMILIES_DIR, familyNames, loadSource } from "../families/registry.js";
 
 const repo = fileURLToPath(new URL("../../../../", import.meta.url));
 const capDir = fileURLToPath(new URL("../capabilities/", import.meta.url));
@@ -56,6 +57,14 @@ describe("FREE_UPSTREAMS", () => {
   it("lists no slug whose executor reaches a paid, unmetered upstream", () => {
     const problems = slugs.flatMap((slug) => paidUpstreamFindings(slug).map((f) => `${slug}: ${f}`));
     expect(problems).toEqual([]);
+  });
+
+  it("holds family tools, whose cost is declared once per source, to the same guard", () => {
+    const shared = readFileSync(`${FAMILIES_DIR}/source-fetch.ts`, "utf8");
+    for (const family of familyNames()) {
+      if (loadSource(family).manifest.external_cost_cents !== 0) continue;
+      expect(sourceFindings(`${shared}\n${readFileSync(`${FAMILIES_DIR}/${family}/engine.ts`, "utf8")}`), family).toEqual([]);
+    }
   });
 
   it("the guard catches known paid upstreams (so the check above is not hollow)", () => {

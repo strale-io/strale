@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T18:21:10.316Z",
+  "generated_at": "2027-01-01T18:48:46.450Z",
   "total_count": 290,
   "categories": [
     "agent-tooling",
@@ -45,33 +45,6 @@
           "country_code": {
             "type": "string",
             "description": "ISO 2-letter country code (default US)"
-          }
-        }
-      }
-    },
-    {
-      "slug": "deduplicate",
-      "name": "Deduplication",
-      "description": "Remove near-duplicate records from a JSON array with fuzzy matching on the fields you choose, at the threshold you set.",
-      "category": "data-processing",
-      "price_cents": 2,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "properties": {
-          "data": {
-            "type": "array",
-            "description": "Array of objects to deduplicate"
-          },
-          "threshold": {
-            "type": "number",
-            "description": "Match threshold 0-1 (default 0.8)"
-          },
-          "match_fields": {
-            "type": "array",
-            "description": "Fields to compare"
           }
         }
       }
@@ -133,6 +106,38 @@
           "company_name": {
             "type": "string",
             "description": "French company name to search for (alternative to SIREN)"
+          }
+        }
+      }
+    },
+    {
+      "slug": "austrian-company-data",
+      "name": "Austrian Company Data",
+      "description": "Look up an Austrian company in the official Firmenbuch by register number or name: core company data, current officers and registered facts.",
+      "category": "company-data",
+      "price_cents": 5,
+      "input_schema": {
+        "type": "object",
+        "anyOf": [
+          {
+            "required": [
+              "registration_number"
+            ]
+          },
+          {
+            "required": [
+              "company_name"
+            ]
+          }
+        ],
+        "properties": {
+          "company_name": {
+            "type": "string",
+            "description": "Company name for a registry search. Must resolve to exactly one Firmenbuch entry; ambiguous names return a candidate list and require a follow-up call with registration_number."
+          },
+          "registration_number": {
+            "type": "string",
+            "description": "Austrian Firmenbuchnummer, up to 6 digits plus a check letter (e.g. \"FN 93363 z\" or \"93363z\")."
           }
         }
       }
@@ -201,6 +206,33 @@
       }
     },
     {
+      "slug": "work-permit-requirements",
+      "name": "Work Permit Requirements",
+      "description": "Check work permit rules by nationality and destination, covering EU free movement, Schengen and Nordic rules.",
+      "category": "data-extraction",
+      "price_cents": 2,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "nationality",
+          "destination"
+        ],
+        "properties": {
+          "purpose": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string",
+            "description": "Country code"
+          },
+          "nationality": {
+            "type": "string",
+            "description": "Country code"
+          }
+        }
+      }
+    },
+    {
       "slug": "sanctions-check",
       "name": "Sanctions Check",
       "description": "Screen a person or company against published sanctions lists, returning potential name matches with their source lists and countries.",
@@ -233,52 +265,6 @@
             ],
             "type": "string",
             "description": "Screen the name as a person or a company only, or both (optional). Without it, a name that ends in a written legal form such as Ltd, Inc or GmbH is screened as a company and any other name is screened both ways. A short form that can also be a surname, such as AB, SA or ASA, counts only after at least two other words, and a name written all in capitals is always screened both ways."
-          }
-        }
-      }
-    },
-    {
-      "slug": "google-search",
-      "name": "Google Search",
-      "description": "Search the web with Google: up to 20 results with title, link, snippet and date, plus related questions. Filter by country, language, site or time.",
-      "category": "web-scraping",
-      "price_cents": 10,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "query"
-        ],
-        "properties": {
-          "site": {
-            "type": "string",
-            "description": "One website only, such as example.com"
-          },
-          "query": {
-            "type": "string",
-            "description": "Search query"
-          },
-          "country": {
-            "type": "string",
-            "description": "ISO 3166-1 code (MX, MEX or 484) or exact country name"
-          },
-          "language": {
-            "type": "string",
-            "description": "Such as en or pt-BR"
-          },
-          "time_range": {
-            "enum": [
-              "hour",
-              "day",
-              "week",
-              "month",
-              "year"
-            ],
-            "type": "string",
-            "description": "How recent results must be"
-          },
-          "num_results": {
-            "type": "integer",
-            "description": "Default 10, max 20. max_results, limit, num and count work too."
           }
         }
       }
@@ -370,46 +356,42 @@
       }
     },
     {
-      "slug": "canadian-company-data",
-      "name": "Canadian Company Data",
-      "description": "Look up a Canadian federal corporation at Corporations Canada by corporation number or name.",
-      "category": "data-extraction",
-      "price_cents": 80,
+      "slug": "data-quality-check",
+      "name": "Data Quality Check",
+      "description": "Check a dataset against your rules (email format, ranges, patterns) or let it find problems itself. Returns a quality score and a report per field.",
+      "category": "data-processing",
+      "price_cents": 2,
       "input_schema": {
         "type": "object",
-        "anyOf": [
-          {
-            "required": [
-              "corporation_number"
-            ]
-          },
-          {
-            "required": [
-              "company_name"
-            ]
-          },
-          {
-            "required": [
-              "task"
-            ]
-          }
+        "required": [
+          "data"
         ],
-        "required": [],
         "properties": {
-          "task": {
-            "type": "string",
-            "maxLength": 1000,
-            "description": "Free-text alias — corporation number or company name"
+          "data": {
+            "type": "array",
+            "description": "JSON array of objects"
           },
-          "company_name": {
-            "type": "string",
-            "maxLength": 1000,
-            "description": "Company name (resolved via the Corporations Canada site search)"
-          },
-          "corporation_number": {
-            "type": "string",
-            "maxLength": 1000,
-            "description": "Federal corporation number (older corporations have fewer than 7 digits) or 9-digit business number"
+          "rules": {
+            "type": "array",
+            "description": "Optional validation rules"
+          }
+        }
+      }
+    },
+    {
+      "slug": "log-parse",
+      "name": "Log Parser",
+      "description": "Parse log files in JSON, syslog, ISO, logfmt or Laravel format into timestamps, levels and messages, with a summary of errors and warnings.",
+      "category": "developer-tools",
+      "price_cents": 5,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "logs"
+        ],
+        "properties": {
+          "logs": {
+            "type": "string"
           }
         }
       }
@@ -434,29 +416,6 @@
           },
           "timeout_ms": {
             "type": "integer"
-          }
-        }
-      }
-    },
-    {
-      "slug": "data-quality-check",
-      "name": "Data Quality Check",
-      "description": "Check a dataset against your rules (email format, ranges, patterns) or let it find problems itself. Returns a quality score and a report per field.",
-      "category": "data-processing",
-      "price_cents": 2,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "properties": {
-          "data": {
-            "type": "array",
-            "description": "JSON array of objects"
-          },
-          "rules": {
-            "type": "array",
-            "description": "Optional validation rules"
           }
         }
       }
@@ -626,29 +585,6 @@
       }
     },
     {
-      "slug": "vasp-non-compliant-check",
-      "name": "VASP Non-Compliant Check",
-      "description": "Check whether a crypto-asset service provider is on ESMA's list of non-compliant entities under MiCA.",
-      "category": "web3",
-      "price_cents": 2,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "entity_name"
-        ],
-        "properties": {
-          "website": {
-            "type": "string",
-            "description": "Entity website (optional)"
-          },
-          "entity_name": {
-            "type": "string",
-            "description": "Company or entity name to check"
-          }
-        }
-      }
-    },
-    {
       "slug": "weather-lookup",
       "name": "Weather Lookup",
       "description": "Get the weather now, an hourly forecast for up to 48 hours and a 7-day daily forecast for a city or coordinates, worldwide, from MET Norway.",
@@ -679,22 +615,54 @@
       }
     },
     {
-      "slug": "lei-lookup",
-      "name": "LEI Lookup",
-      "description": "Look up a Legal Entity Identifier in the GLEIF database by LEI or company name. Returns name, jurisdiction, addresses and registration status.",
-      "category": "validation",
-      "price_cents": 5,
+      "slug": "vasp-non-compliant-check",
+      "name": "VASP Non-Compliant Check",
+      "description": "Check whether a crypto-asset service provider is on ESMA's list of non-compliant entities under MiCA.",
+      "category": "web3",
+      "price_cents": 2,
       "input_schema": {
         "type": "object",
-        "required": [],
+        "required": [
+          "entity_name"
+        ],
         "properties": {
-          "lei": {
+          "website": {
             "type": "string",
-            "description": "20-character LEI code (e.g. 549300MLUDYVRQOOXS22)"
+            "description": "Entity website (optional)"
           },
-          "company_name": {
+          "entity_name": {
             "type": "string",
-            "description": "Company name to search for in GLEIF (alternative to LEI code)"
+            "description": "Company or entity name to check"
+          }
+        }
+      }
+    },
+    {
+      "slug": "country-economic-indicators",
+      "name": "Country Economic Indicators",
+      "description": "Get a country's GDP, growth, CPI inflation, unemployment rate and population from the World Bank, for judging a counterparty's jurisdiction.",
+      "category": "finance",
+      "price_cents": 8,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "country_code"
+        ],
+        "properties": {
+          "year": {
+            "type": "string",
+            "description": "Optional specific 4-digit year (default is most recent available)"
+          },
+          "indicators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional list of indicator keys to fetch instead of the default set. Valid keys: gdp_usd, gdp_growth_percent, gdp_per_capita_usd, inflation_percent, unemployment_percent, population, gni_per_capita_usd, exports_percent_gdp, imports_percent_gdp, fdi_inflow_percent_gdp"
+          },
+          "country_code": {
+            "type": "string",
+            "description": "ISO 2-letter or 3-letter country code (e.g. SE, US, DE, SWE)"
           }
         }
       }
@@ -758,6 +726,54 @@
       }
     },
     {
+      "slug": "lei-lookup",
+      "name": "LEI Lookup",
+      "description": "Look up a Legal Entity Identifier in the GLEIF database by LEI or company name. Returns name, jurisdiction, addresses and registration status.",
+      "category": "validation",
+      "price_cents": 5,
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "lei": {
+            "type": "string",
+            "description": "20-character LEI code (e.g. 549300MLUDYVRQOOXS22)"
+          },
+          "company_name": {
+            "type": "string",
+            "description": "Company name to search for in GLEIF (alternative to LEI code)"
+          }
+        }
+      }
+    },
+    {
+      "slug": "deduplicate",
+      "name": "Deduplication",
+      "description": "Remove near-duplicate records from a JSON array with fuzzy matching on the fields you choose, at the threshold you set.",
+      "category": "data-processing",
+      "price_cents": 2,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "Array of objects to deduplicate"
+          },
+          "threshold": {
+            "type": "number",
+            "description": "Match threshold 0-1 (default 0.8)"
+          },
+          "match_fields": {
+            "type": "array",
+            "description": "Fields to compare"
+          }
+        }
+      }
+    },
+    {
       "slug": "sitemap-parse",
       "name": "Sitemap Parser",
       "description": "Fetch and read a site's XML sitemap: URL count, top sections, last-modified dates and sample URLs.",
@@ -771,25 +787,6 @@
         "properties": {
           "url": {
             "type": "string"
-          }
-        }
-      }
-    },
-    {
-      "slug": "dogecoin-address-validate",
-      "name": "Dogecoin Address Validation",
-      "description": "Check a Dogecoin address: Base58Check encoding, the Dogecoin version bytes and the checksum that catches typos. No on-chain lookup.",
-      "category": "validation",
-      "price_cents": 5,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "address"
-        ],
-        "properties": {
-          "address": {
-            "type": "string",
-            "description": "Dogecoin address (e.g. DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L)"
           }
         }
       }
@@ -837,6 +834,26 @@
           "substance": {
             "type": "string",
             "description": "Substance name or UN number (e.g. UN1203, Gasoline)"
+          }
+        }
+      }
+    },
+    {
+      "slug": "nl-woz-value",
+      "name": "Dutch WOZ Property Values",
+      "description": "Get average WOZ property values by Dutch municipality, with year-on-year trends, from CBS.",
+      "category": "data-extraction",
+      "price_cents": 3,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "Dutch municipality name (e.g. 'Amsterdam')"
+          },
+          "gm_code": {
+            "type": "string",
+            "description": "CBS municipality code (e.g. 'GM0363')"
           }
         }
       }
@@ -940,6 +957,26 @@
       }
     },
     {
+      "slug": "nl-housing-price-index",
+      "name": "Dutch Housing Price Index",
+      "description": "Get the Dutch national house price index (2020 = 100) and average sale prices from CBS and Kadaster, monthly, with year-on-year change and homes sold.",
+      "category": "data-extraction",
+      "price_cents": 3,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "number",
+            "description": "Filter by specific year (optional)"
+          },
+          "months": {
+            "type": "number",
+            "description": "Number of months to return (1-60, default 12)"
+          }
+        }
+      }
+    },
+    {
       "slug": "pubmed-search",
       "name": "PubMed Search",
       "description": "Search PubMed biomedical literature: title, authors, journal, date, DOI, PMC id and link. Supports PubMed field syntax and date ranges.",
@@ -986,6 +1023,52 @@
           "chain_id": {
             "type": "string",
             "description": "Chain ID: 1 (Ethereum), 137 (Polygon PoS) or 56 (BNB Smart Chain). Rollups are refused. Default: 1"
+          }
+        }
+      }
+    },
+    {
+      "slug": "google-search",
+      "name": "Google Search",
+      "description": "Search the web with Google: up to 20 results with title, link, snippet and date, plus related questions. Filter by country, language, site or time.",
+      "category": "web-scraping",
+      "price_cents": 3,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "site": {
+            "type": "string",
+            "description": "One website only, such as example.com"
+          },
+          "query": {
+            "type": "string",
+            "description": "Search query"
+          },
+          "country": {
+            "type": "string",
+            "description": "ISO 3166-1 code (MX, MEX or 484) or exact country name"
+          },
+          "language": {
+            "type": "string",
+            "description": "Such as en or pt-BR"
+          },
+          "time_range": {
+            "enum": [
+              "hour",
+              "day",
+              "week",
+              "month",
+              "year"
+            ],
+            "type": "string",
+            "description": "How recent results must be"
+          },
+          "num_results": {
+            "type": "integer",
+            "description": "Default 10, max 20. max_results, limit, num and count work too."
           }
         }
       }
@@ -1052,11 +1135,46 @@
       }
     },
     {
+      "slug": "screenshot-url",
+      "name": "Web Page Screenshot",
+      "description": "Take a full-page or visible-area screenshot of a URL. Handles cookie banners, lazy loading and single-page apps. Returns a base64 PNG.",
+      "category": "web-scraping",
+      "price_cents": 2,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL to screenshot"
+          },
+          "wait_for": {
+            "type": "string",
+            "description": "CSS selector or seconds to wait"
+          },
+          "full_page": {
+            "type": "boolean",
+            "description": "Full page vs viewport (default: true)"
+          },
+          "viewport_width": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "viewport_height": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    {
       "slug": "whois-lookup",
       "name": "WHOIS Lookup",
       "description": "Look up a domain's WHOIS record: registrar, creation and expiry dates, name servers, status and the raw record.",
       "category": "web-intelligence",
-      "price_cents": 5,
+      "price_cents": 2,
       "input_schema": {
         "type": "object",
         "required": [
@@ -1071,20 +1189,20 @@
       }
     },
     {
-      "slug": "name-parse",
-      "name": "Name Parser",
-      "description": "Split a full name into title, first, middle and last names, suffix and nickname. Returns the parsed name components.",
-      "category": "data-processing",
-      "price_cents": 3,
+      "slug": "iban-validate",
+      "name": "IBAN Validation",
+      "description": "Check an IBAN's format, length and checksum, and split out the country, bank code and branch code.",
+      "category": "validation",
+      "price_cents": 5,
       "input_schema": {
         "type": "object",
         "required": [
-          "full_name"
+          "iban"
         ],
         "properties": {
-          "full_name": {
+          "iban": {
             "type": "string",
-            "description": "Full name to parse"
+            "description": "IBAN to validate (e.g. SE3550000000054910000003)"
           }
         }
       }
@@ -1130,20 +1248,20 @@
       }
     },
     {
-      "slug": "iban-validate",
-      "name": "IBAN Validation",
-      "description": "Check an IBAN's format, length and checksum, and split out the country, bank code and branch code.",
-      "category": "validation",
-      "price_cents": 5,
+      "slug": "name-parse",
+      "name": "Name Parser",
+      "description": "Split a full name into title, first, middle and last names, suffix and nickname. Returns the parsed name components.",
+      "category": "data-processing",
+      "price_cents": 3,
       "input_schema": {
         "type": "object",
         "required": [
-          "iban"
+          "full_name"
         ],
         "properties": {
-          "iban": {
+          "full_name": {
             "type": "string",
-            "description": "IBAN to validate (e.g. SE3550000000054910000003)"
+            "description": "Full name to parse"
           }
         }
       }
@@ -1167,6 +1285,51 @@
           "markdown": {
             "type": "string",
             "description": "Markdown text to convert"
+          }
+        }
+      }
+    },
+    {
+      "slug": "canadian-company-data",
+      "name": "Canadian Company Data",
+      "description": "Look up a Canadian federal corporation at Corporations Canada by corporation number or name.",
+      "category": "data-extraction",
+      "price_cents": 10,
+      "input_schema": {
+        "type": "object",
+        "anyOf": [
+          {
+            "required": [
+              "corporation_number"
+            ]
+          },
+          {
+            "required": [
+              "company_name"
+            ]
+          },
+          {
+            "required": [
+              "task"
+            ]
+          }
+        ],
+        "required": [],
+        "properties": {
+          "task": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Free-text alias — corporation number or company name"
+          },
+          "company_name": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Company name (resolved via the Corporations Canada site search)"
+          },
+          "corporation_number": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Federal corporation number (older corporations have fewer than 7 digits) or 9-digit business number"
           }
         }
       }
@@ -1215,6 +1378,25 @@
       }
     },
     {
+      "slug": "terms-of-service-extract",
+      "name": "Terms of Service Extraction",
+      "description": "Pull the key clauses out of a company's terms of service: governing law, arbitration, termination and limits of liability.",
+      "category": "data-extraction",
+      "price_cents": 30,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Company website URL"
+          }
+        }
+      }
+    },
+    {
       "slug": "api-health-check",
       "name": "API Health Check",
       "description": "Call an API endpoint and check the response status and schema.",
@@ -1251,45 +1433,6 @@
           },
           "expected_status": {
             "type": "integer"
-          }
-        }
-      }
-    },
-    {
-      "slug": "nl-woz-value",
-      "name": "Dutch WOZ Property Values",
-      "description": "Get average WOZ property values by Dutch municipality, with year-on-year trends, from CBS.",
-      "category": "data-extraction",
-      "price_cents": 3,
-      "input_schema": {
-        "type": "object",
-        "properties": {
-          "city": {
-            "type": "string",
-            "description": "Dutch municipality name (e.g. 'Amsterdam')"
-          },
-          "gm_code": {
-            "type": "string",
-            "description": "CBS municipality code (e.g. 'GM0363')"
-          }
-        }
-      }
-    },
-    {
-      "slug": "terms-of-service-extract",
-      "name": "Terms of Service Extraction",
-      "description": "Pull the key clauses out of a company's terms of service: governing law, arbitration, termination and limits of liability.",
-      "category": "data-extraction",
-      "price_cents": 30,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "url"
-        ],
-        "properties": {
-          "url": {
-            "type": "string",
-            "description": "Company website URL"
           }
         }
       }
@@ -1428,31 +1571,20 @@
       }
     },
     {
-      "slug": "country-economic-indicators",
-      "name": "Country Economic Indicators",
-      "description": "Get a country's GDP, growth, CPI inflation, unemployment rate and population from the World Bank, for judging a counterparty's jurisdiction.",
-      "category": "finance",
-      "price_cents": 8,
+      "slug": "dns-lookup",
+      "name": "DNS Lookup",
+      "description": "Look up a domain's DNS records (A, AAAA, MX, NS, TXT and CNAME), with SPF and DMARC picked out.",
+      "category": "web-intelligence",
+      "price_cents": 3,
       "input_schema": {
         "type": "object",
         "required": [
-          "country_code"
+          "domain"
         ],
         "properties": {
-          "year": {
+          "domain": {
             "type": "string",
-            "description": "Optional specific 4-digit year (default is most recent available)"
-          },
-          "indicators": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Optional list of indicator keys to fetch instead of the default set. Valid keys: gdp_usd, gdp_growth_percent, gdp_per_capita_usd, inflation_percent, unemployment_percent, population, gni_per_capita_usd, exports_percent_gdp, imports_percent_gdp, fdi_inflow_percent_gdp"
-          },
-          "country_code": {
-            "type": "string",
-            "description": "ISO 2-letter or 3-letter country code (e.g. SE, US, DE, SWE)"
+            "description": "Domain name (e.g. example.com)"
           }
         }
       }
@@ -1472,25 +1604,6 @@
           "csv": {
             "type": "string",
             "description": "Messy CSV string to clean"
-          }
-        }
-      }
-    },
-    {
-      "slug": "dns-lookup",
-      "name": "DNS Lookup",
-      "description": "Look up a domain's DNS records (A, AAAA, MX, NS, TXT and CNAME), with SPF and DMARC picked out.",
-      "category": "web-intelligence",
-      "price_cents": 3,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "domain"
-        ],
-        "properties": {
-          "domain": {
-            "type": "string",
-            "description": "Domain name (e.g. example.com)"
           }
         }
       }
@@ -1523,7 +1636,7 @@
       "name": "EU Tender Search",
       "description": "Search EU public tenders on TED by keyword, country and CPV code: title, contracting authority, value, deadline and link.",
       "category": "data-extraction",
-      "price_cents": 50,
+      "price_cents": 10,
       "input_schema": {
         "type": "object",
         "required": [
@@ -1574,25 +1687,6 @@
       }
     },
     {
-      "slug": "eu-ai-act-classify",
-      "name": "EU AI Act Classification",
-      "description": "Classify an AI system's risk level under the EU AI Act, by rules drawn from Article 5, 6 and 50 and Annex III.",
-      "category": "validation",
-      "price_cents": 20,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "description"
-        ],
-        "properties": {
-          "description": {
-            "type": "string",
-            "description": "Description of the AI system"
-          }
-        }
-      }
-    },
-    {
       "slug": "cz-company-data",
       "name": "Czech Company Data",
       "description": "Look up a Czech company in ARES, the Ministry of Finance register, by IČO or company name.",
@@ -1627,6 +1721,93 @@
           "doi": {
             "type": "string",
             "description": "A bare DOI (10.1038/nature12373), a doi: prefixed string, or any doi.org URL"
+          }
+        }
+      }
+    },
+    {
+      "slug": "spanish-company-data",
+      "name": "Spanish Company Data",
+      "description": "Look up a Spanish company by CIF, NIF or name in BORME-derived records, returning identity, status, current officers and recent publication acts.",
+      "category": "company-data",
+      "price_cents": 5,
+      "input_schema": {
+        "type": "object",
+        "anyOf": [
+          {
+            "required": [
+              "nif"
+            ]
+          },
+          {
+            "required": [
+              "cif"
+            ]
+          },
+          {
+            "required": [
+              "vat_number"
+            ]
+          },
+          {
+            "required": [
+              "identifier"
+            ]
+          },
+          {
+            "required": [
+              "company_name"
+            ]
+          },
+          {
+            "required": [
+              "name"
+            ]
+          },
+          {
+            "required": [
+              "query"
+            ]
+          },
+          {
+            "required": [
+              "task"
+            ]
+          }
+        ],
+        "required": [],
+        "properties": {
+          "cif": {
+            "type": "string",
+            "description": "Alias for nif"
+          },
+          "nif": {
+            "type": "string",
+            "description": "Spanish CIF/NIF (letter + 7 digits + check char, e.g. A28015865); ES-prefixed VAT accepted"
+          },
+          "name": {
+            "type": "string",
+            "description": "Alias for company_name"
+          },
+          "task": {
+            "type": "string",
+            "description": "Free-text alias — CIF/NIF or company name"
+          },
+          "query": {
+            "type": "string",
+            "description": "Free-text alias — CIF/NIF or company name"
+          },
+          "identifier": {
+            "type": "string",
+            "description": "Alias for nif"
+          },
+          "vat_number": {
+            "type": "string",
+            "description": "Alias for nif — ES-prefix VAT format accepted (ESA28015865)"
+          },
+          "company_name": {
+            "type": "string",
+            "description": "Spanish company name (scored match — ambiguous names are refused, never guessed)"
           }
         }
       }
@@ -1706,6 +1887,27 @@
       }
     },
     {
+      "slug": "redirect-trace",
+      "name": "Redirect Trace",
+      "description": "Follow a URL's redirects and show every hop with its status code, location, server and latency.",
+      "category": "monitoring",
+      "price_cents": 5,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "max_redirects": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
       "slug": "wallet-age-check",
       "name": "Wallet Age Check",
       "description": "Find when a wallet first became active on Ethereum mainnet and its age in days. A new wallet moving large sums is a warning sign.",
@@ -1753,6 +1955,25 @@
           },
           "paper_size": {
             "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "slug": "dogecoin-address-validate",
+      "name": "Dogecoin Address Validation",
+      "description": "Check a Dogecoin address: Base58Check encoding, the Dogecoin version bytes and the checksum that catches typos. No on-chain lookup.",
+      "category": "validation",
+      "price_cents": 5,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "address"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Dogecoin address (e.g. DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L)"
           }
         }
       }
@@ -1823,6 +2044,24 @@
           "country_code": {
             "type": "string",
             "description": "ISO 2-letter country code (auto-detected from prefix if omitted)"
+          }
+        }
+      }
+    },
+    {
+      "slug": "password-strength",
+      "name": "Password Strength",
+      "description": "Estimate password strength from entropy and common patterns. Returns a score, estimated crack time, issues and suggestions.",
+      "category": "security",
+      "price_cents": 2,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "properties": {
+          "password": {
+            "type": "string"
           }
         }
       }
@@ -1904,6 +2143,25 @@
           },
           "root_name": {
             "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "slug": "eu-ai-act-classify",
+      "name": "EU AI Act Classification",
+      "description": "Classify an AI system's risk level under the EU AI Act, by rules drawn from Article 5, 6 and 50 and Annex III.",
+      "category": "validation",
+      "price_cents": 20,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "description"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Description of the AI system"
           }
         }
       }
@@ -2069,6 +2327,30 @@
       }
     },
     {
+      "slug": "id-number-validate",
+      "name": "ID Number Validation",
+      "description": "Check national ID formats and available checksums for seven supported countries. Returns validation details without confirming identity.",
+      "category": "validation",
+      "price_cents": 2,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "id_number",
+          "country_code"
+        ],
+        "properties": {
+          "id_number": {
+            "type": "string",
+            "description": "National identification number"
+          },
+          "country_code": {
+            "type": "string",
+            "description": "ISO 2-letter country code (SE, FI, NO, DK, GB, US, DE)"
+          }
+        }
+      }
+    },
+    {
       "slug": "pep-check",
       "name": "PEP Check",
       "description": "Screen a person for potential politically exposed person matches, returning positions, countries and record sources where available.",
@@ -2097,30 +2379,6 @@
             "type": "string",
             "format": "date",
             "description": "ISO date of birth (YYYY-MM-DD) for disambiguation, reduces false positives on common names (optional). Any other format is refused."
-          }
-        }
-      }
-    },
-    {
-      "slug": "id-number-validate",
-      "name": "ID Number Validation",
-      "description": "Check national ID formats and available checksums for seven supported countries. Returns validation details without confirming identity.",
-      "category": "validation",
-      "price_cents": 2,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "id_number",
-          "country_code"
-        ],
-        "properties": {
-          "id_number": {
-            "type": "string",
-            "description": "National identification number"
-          },
-          "country_code": {
-            "type": "string",
-            "description": "ISO 2-letter country code (SE, FI, NO, DK, GB, US, DE)"
           }
         }
       }
@@ -2177,6 +2435,24 @@
       }
     },
     {
+      "slug": "job-posting-analyze",
+      "name": "Job Posting Analysis",
+      "description": "Read a job posting from a URL or text: title, skills, salary range, remote policy, benefits, culture signals and red flags.",
+      "category": "developer-tools",
+      "price_cents": 20,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
       "slug": "tron-address-validate",
       "name": "Tron Address Validation",
       "description": "Check a Tron address: Base58Check encoding, the mainnet T prefix and the checksum that catches typos. No on-chain lookup.",
@@ -2191,24 +2467,6 @@
           "address": {
             "type": "string",
             "description": "Tron mainnet address (e.g. TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t)"
-          }
-        }
-      }
-    },
-    {
-      "slug": "job-posting-analyze",
-      "name": "Job Posting Analysis",
-      "description": "Read a job posting from a URL or text: title, skills, salary range, remote policy, benefits, culture signals and red flags.",
-      "category": "developer-tools",
-      "price_cents": 20,
-      "input_schema": {
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string"
-          },
-          "text": {
-            "type": "string"
           }
         }
       }
@@ -2269,21 +2527,20 @@
       }
     },
     {
-      "slug": "nl-housing-price-index",
-      "name": "Dutch Housing Price Index",
-      "description": "Get the Dutch national house price index (2020 = 100) and average sale prices from CBS and Kadaster, monthly, with year-on-year change and homes sold.",
+      "slug": "domain-age-check",
+      "name": "Domain Age Check",
+      "description": "Find when a domain was registered: creation date, age in days, registrar and expiry. A newly registered domain is a common fraud signal.",
       "category": "data-extraction",
       "price_cents": 3,
       "input_schema": {
         "type": "object",
+        "required": [
+          "domain"
+        ],
         "properties": {
-          "year": {
-            "type": "number",
-            "description": "Filter by specific year (optional)"
-          },
-          "months": {
-            "type": "number",
-            "description": "Number of months to return (1-60, default 12)"
+          "domain": {
+            "type": "string",
+            "description": "Domain name to check, for example google.com. A host such as shop.example.com is reduced to example.com."
           }
         }
       }
@@ -2333,79 +2590,6 @@
           },
           "target_height": {
             "type": "integer"
-          }
-        }
-      }
-    },
-    {
-      "slug": "domain-age-check",
-      "name": "Domain Age Check",
-      "description": "Find when a domain was registered: creation date, age in days, registrar and expiry. A newly registered domain is a common fraud signal.",
-      "category": "data-extraction",
-      "price_cents": 3,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "domain"
-        ],
-        "properties": {
-          "domain": {
-            "type": "string",
-            "description": "Domain name to check, for example google.com. A host such as shop.example.com is reduced to example.com."
-          }
-        }
-      }
-    },
-    {
-      "slug": "screenshot-url",
-      "name": "Web Page Screenshot",
-      "description": "Take a full-page or visible-area screenshot of a URL. Handles cookie banners, lazy loading and single-page apps. Returns a base64 PNG.",
-      "category": "web-scraping",
-      "price_cents": 5,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "url"
-        ],
-        "properties": {
-          "url": {
-            "type": "string",
-            "description": "URL to screenshot"
-          },
-          "wait_for": {
-            "type": "string",
-            "description": "CSS selector or seconds to wait"
-          },
-          "full_page": {
-            "type": "boolean",
-            "description": "Full page vs viewport (default: true)"
-          },
-          "viewport_width": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "viewport_height": {
-            "type": "integer",
-            "minimum": 0
-          }
-        }
-      }
-    },
-    {
-      "slug": "paper-details",
-      "name": "Paper Details",
-      "description": "Look up one scholarly work by DOI or OpenAlex id: authors and institutions, venue, open-access status and PDF, citations, topics and abstract.",
-      "category": "data-extraction",
-      "price_cents": 2,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "doi"
-        ],
-        "properties": {
-          "doi": {
-            "type": "string",
-            "description": "A DOI (10.1038/s41586-020-2649-2 or https://doi.org/...), or an OpenAlex work id such as W3035965352"
           }
         }
       }
@@ -2464,20 +2648,20 @@
       }
     },
     {
-      "slug": "github-repo-analyze",
-      "name": "GitHub Repo Analysis",
-      "description": "Analyse a public GitHub repository: tech stack, documentation, activity, bus factor and a maintenance health score.",
-      "category": "developer-tools",
-      "price_cents": 5,
+      "slug": "paper-details",
+      "name": "Paper Details",
+      "description": "Look up one scholarly work by DOI or OpenAlex id: authors and institutions, venue, open-access status and PDF, citations, topics and abstract.",
+      "category": "data-extraction",
+      "price_cents": 2,
       "input_schema": {
         "type": "object",
         "required": [
-          "url"
+          "doi"
         ],
         "properties": {
-          "url": {
+          "doi": {
             "type": "string",
-            "description": "GitHub repo URL (e.g. https://github.com/owner/repo)"
+            "description": "A DOI (10.1038/s41586-020-2649-2 or https://doi.org/...), or an OpenAlex work id such as W3035965352"
           }
         }
       }
@@ -2518,6 +2702,25 @@
           "longitude": {
             "type": "number",
             "description": "Centre longitude in decimal degrees (-180 to 180)."
+          }
+        }
+      }
+    },
+    {
+      "slug": "github-repo-analyze",
+      "name": "GitHub Repo Analysis",
+      "description": "Analyse a public GitHub repository: tech stack, documentation, activity, bus factor and a maintenance health score.",
+      "category": "developer-tools",
+      "price_cents": 5,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "GitHub repo URL (e.g. https://github.com/owner/repo)"
           }
         }
       }
@@ -2635,6 +2838,29 @@
       }
     },
     {
+      "slug": "phone-validate",
+      "name": "Phone Validation",
+      "description": "Check a phone number's format and numbering-plan rules. Returns its E.164 form, country and available line type without confirming activity.",
+      "category": "validation",
+      "price_cents": 2,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "phone_number"
+        ],
+        "properties": {
+          "country_code": {
+            "type": "string",
+            "description": "ISO 2-letter country code hint (optional)"
+          },
+          "phone_number": {
+            "type": "string",
+            "description": "Phone number in any format"
+          }
+        }
+      }
+    },
+    {
       "slug": "llm-output-validate",
       "name": "LLM Output Validation",
       "description": "Parse AI output as JSON, repair common syntax mistakes and check supported schema rules. Returns parsed output and validation errors.",
@@ -2678,29 +2904,6 @@
           "expected_schema": {
             "type": "object",
             "description": "JSON Schema to validate against"
-          }
-        }
-      }
-    },
-    {
-      "slug": "phone-validate",
-      "name": "Phone Validation",
-      "description": "Check a phone number's format and numbering-plan rules. Returns its E.164 form, country and available line type without confirming activity.",
-      "category": "validation",
-      "price_cents": 2,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "phone_number"
-        ],
-        "properties": {
-          "country_code": {
-            "type": "string",
-            "description": "ISO 2-letter country code hint (optional)"
-          },
-          "phone_number": {
-            "type": "string",
-            "description": "Phone number in any format"
           }
         }
       }
@@ -2873,25 +3076,6 @@
       }
     },
     {
-      "slug": "social-profile-check",
-      "name": "Developer Registry Name Check",
-      "description": "Check whether a name is taken as an npm package, a PyPI project or a GitHub organisation, via each registry's official API.",
-      "category": "data-extraction",
-      "price_cents": 5,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "username"
-        ],
-        "properties": {
-          "username": {
-            "type": "string",
-            "description": "Package, project or organisation name to check (e.g. 'react', 'strale'). Company names are normalised: accents stripped, '&' becomes 'and', other punctuation and spaces become '-'. The same name is checked on every registry."
-          }
-        }
-      }
-    },
-    {
       "slug": "country-trade-data",
       "name": "Country Trade Data",
       "description": "Get a country's total exports and imports of goods and services from the World Bank, plus rough 2023 estimates of its main traded goods.",
@@ -2908,6 +3092,25 @@
           },
           "country_code": {
             "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "slug": "social-profile-check",
+      "name": "Developer Registry Name Check",
+      "description": "Check whether a name is taken as an npm package, a PyPI project or a GitHub organisation, via each registry's official API.",
+      "category": "data-extraction",
+      "price_cents": 5,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "username"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "Package, project or organisation name to check (e.g. 'react', 'strale'). Company names are normalised: accents stripped, '&' becomes 'and', other punctuation and spaces become '-'. The same name is checked on every registry."
           }
         }
       }
@@ -3056,93 +3259,6 @@
         "properties": {
           "url": {
             "type": "string"
-          }
-        }
-      }
-    },
-    {
-      "slug": "spanish-company-data",
-      "name": "Spanish Company Data",
-      "description": "Look up a Spanish company by CIF, NIF or name in BORME-derived records, returning identity, status, current officers and recent publication acts.",
-      "category": "company-data",
-      "price_cents": 5,
-      "input_schema": {
-        "type": "object",
-        "anyOf": [
-          {
-            "required": [
-              "nif"
-            ]
-          },
-          {
-            "required": [
-              "cif"
-            ]
-          },
-          {
-            "required": [
-              "vat_number"
-            ]
-          },
-          {
-            "required": [
-              "identifier"
-            ]
-          },
-          {
-            "required": [
-              "company_name"
-            ]
-          },
-          {
-            "required": [
-              "name"
-            ]
-          },
-          {
-            "required": [
-              "query"
-            ]
-          },
-          {
-            "required": [
-              "task"
-            ]
-          }
-        ],
-        "required": [],
-        "properties": {
-          "cif": {
-            "type": "string",
-            "description": "Alias for nif"
-          },
-          "nif": {
-            "type": "string",
-            "description": "Spanish CIF/NIF (letter + 7 digits + check char, e.g. A28015865); ES-prefixed VAT accepted"
-          },
-          "name": {
-            "type": "string",
-            "description": "Alias for company_name"
-          },
-          "task": {
-            "type": "string",
-            "description": "Free-text alias — CIF/NIF or company name"
-          },
-          "query": {
-            "type": "string",
-            "description": "Free-text alias — CIF/NIF or company name"
-          },
-          "identifier": {
-            "type": "string",
-            "description": "Alias for nif"
-          },
-          "vat_number": {
-            "type": "string",
-            "description": "Alias for nif — ES-prefix VAT format accepted (ESA28015865)"
-          },
-          "company_name": {
-            "type": "string",
-            "description": "Spanish company name (scored match — ambiguous names are refused, never guessed)"
           }
         }
       }
@@ -3817,49 +3933,11 @@
       }
     },
     {
-      "slug": "ssl-check",
-      "name": "SSL Certificate Check",
-      "description": "Check a domain's SSL/TLS certificate: issuer, validity dates, days to expiry, protocol, cipher and the names it covers.",
-      "category": "web-intelligence",
-      "price_cents": 3,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "domain"
-        ],
-        "properties": {
-          "domain": {
-            "type": "string",
-            "description": "Domain name (e.g. example.com)"
-          }
-        }
-      }
-    },
-    {
-      "slug": "seo-audit",
-      "name": "SEO Audit",
-      "description": "Audit a page for SEO: title, meta description, headings, image alt text, canonical, robots.txt, sitemap, Open Graph, schema.org and links.",
-      "category": "competitive-intelligence",
-      "price_cents": 30,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "url"
-        ],
-        "properties": {
-          "url": {
-            "type": "string",
-            "description": "URL to audit"
-          }
-        }
-      }
-    },
-    {
       "slug": "keyword-rank-check",
       "name": "Keyword Rank Check",
       "description": "Find a domain in the top Google results for a keyword, scanning 10 results by default and up to 100. Lower-ranked domains can be missed.",
       "category": "data-extraction",
-      "price_cents": 15,
+      "price_cents": 5,
       "input_schema": {
         "type": "object",
         "required": [
@@ -3891,20 +3969,39 @@
       }
     },
     {
-      "slug": "ens-reverse-lookup",
-      "name": "ENS Reverse Lookup",
-      "description": "Find the primary ENS name for a wallet address, and confirm the name points back to it. Returns nothing when no name is set.",
-      "category": "web3",
-      "price_cents": 2,
+      "slug": "seo-audit",
+      "name": "SEO Audit",
+      "description": "Audit a page for SEO: title, meta description, headings, image alt text, canonical, robots.txt, sitemap, Open Graph, schema.org and links.",
+      "category": "competitive-intelligence",
+      "price_cents": 30,
       "input_schema": {
         "type": "object",
         "required": [
-          "address"
+          "url"
         ],
         "properties": {
-          "address": {
+          "url": {
             "type": "string",
-            "description": "Ethereum wallet address (0x...)"
+            "description": "URL to audit"
+          }
+        }
+      }
+    },
+    {
+      "slug": "ssl-check",
+      "name": "SSL Certificate Check",
+      "description": "Check a domain's SSL/TLS certificate: issuer, validity dates, days to expiry, protocol, cipher and the names it covers.",
+      "category": "web-intelligence",
+      "price_cents": 3,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "domain"
+        ],
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Domain name (e.g. example.com)"
           }
         }
       }
@@ -3929,6 +4026,25 @@
           "name_b": {
             "type": "string",
             "description": "Second company name to compare"
+          }
+        }
+      }
+    },
+    {
+      "slug": "ens-reverse-lookup",
+      "name": "ENS Reverse Lookup",
+      "description": "Find the primary ENS name for a wallet address, and confirm the name points back to it. Returns nothing when no name is set.",
+      "category": "web3",
+      "price_cents": 2,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "address"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Ethereum wallet address (0x...)"
           }
         }
       }
@@ -3980,11 +4096,38 @@
       }
     },
     {
+      "slug": "slovenian-company-data",
+      "name": "Slovenian Company Data",
+      "description": "Look up a Slovenian company in the Slovenian Business Register (PRS). Returns registration number, full name, legal form, registering authority and address.",
+      "category": "company-data",
+      "price_cents": 5,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "reg_number"
+        ],
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "Free-text input — first matching matična številka or company name is used"
+          },
+          "reg_number": {
+            "type": "string",
+            "description": "Slovenian matična številka (7-digit base or 10-digit including 3-digit branch suffix; main entity is suffix 000)"
+          },
+          "company_name": {
+            "type": "string",
+            "description": "Slovenian company name (fuzzy keyword match; first hit returned)"
+          }
+        }
+      }
+    },
+    {
       "slug": "japanese-company-data",
       "name": "Japanese Company Data",
       "description": "Look up a Japanese company in the National Tax Agency's corporate number system by its 13-digit number or name.",
       "category": "data-extraction",
-      "price_cents": 80,
+      "price_cents": 10,
       "input_schema": {
         "type": "object",
         "anyOf": [
@@ -4025,38 +4168,11 @@
       }
     },
     {
-      "slug": "slovenian-company-data",
-      "name": "Slovenian Company Data",
-      "description": "Look up a Slovenian company in the Slovenian Business Register (PRS). Returns registration number, full name, legal form, registering authority and address.",
-      "category": "company-data",
-      "price_cents": 5,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "reg_number"
-        ],
-        "properties": {
-          "task": {
-            "type": "string",
-            "description": "Free-text input — first matching matična številka or company name is used"
-          },
-          "reg_number": {
-            "type": "string",
-            "description": "Slovenian matična številka (7-digit base or 10-digit including 3-digit branch suffix; main entity is suffix 000)"
-          },
-          "company_name": {
-            "type": "string",
-            "description": "Slovenian company name (fuzzy keyword match; first hit returned)"
-          }
-        }
-      }
-    },
-    {
       "slug": "backlink-check",
       "name": "Backlink Check",
       "description": "Find possible backlinks to a domain from Google search results. Returns linking pages and available link details.",
       "category": "data-extraction",
-      "price_cents": 15,
+      "price_cents": 5,
       "input_schema": {
         "type": "object",
         "required": [
@@ -4169,25 +4285,6 @@
       }
     },
     {
-      "slug": "sentiment-analyze",
-      "name": "Sentiment Analysis",
-      "description": "Read the sentiment of a text (positive, negative, neutral or mixed) with confidence scores and the sentiment towards each aspect.",
-      "category": "text-processing",
-      "price_cents": 5,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "text"
-        ],
-        "properties": {
-          "text": {
-            "type": "string",
-            "description": "Text to analyze"
-          }
-        }
-      }
-    },
-    {
       "slug": "cz-bank-account-validate",
       "name": "Czech Bank Account Validation",
       "description": "Check a Czech domestic bank account number ([prefix-]account/bank code) with the mod-11 checksums on its prefix and account parts.",
@@ -4202,6 +4299,25 @@
           "account": {
             "type": "string",
             "description": "Czech bank account in format '[prefix-]account/bank_code' (e.g. '19-2000145399/0800' or '123456/0100')"
+          }
+        }
+      }
+    },
+    {
+      "slug": "sentiment-analyze",
+      "name": "Sentiment Analysis",
+      "description": "Read the sentiment of a text (positive, negative, neutral or mixed) with confidence scores and the sentiment towards each aspect.",
+      "category": "text-processing",
+      "price_cents": 5,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Text to analyze"
           }
         }
       }
@@ -4258,25 +4374,6 @@
       }
     },
     {
-      "slug": "email-reputation-score",
-      "name": "Email Reputation Score",
-      "description": "Score an email address from 0 to 100, where higher is safer, from mail server setup, disposable domains, the provider and the form of the address.",
-      "category": "validation",
-      "price_cents": 3,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "email"
-        ],
-        "properties": {
-          "email": {
-            "type": "string",
-            "description": "Email address to score"
-          }
-        }
-      }
-    },
-    {
       "slug": "workflow-security-audit",
       "name": "Workflow Security Audit",
       "description": "Check a GitHub Actions workflow for potential supply-chain risks. Returns findings, severity counts and a risk level.",
@@ -4296,18 +4393,37 @@
       }
     },
     {
-      "slug": "password-strength",
-      "name": "Password Strength",
-      "description": "Estimate password strength from entropy and common patterns. Returns a score, estimated crack time, issues and suggestions.",
-      "category": "security",
-      "price_cents": 2,
+      "slug": "email-reputation-score",
+      "name": "Email Reputation Score",
+      "description": "Score an email address from 0 to 100, where higher is safer, from mail server setup, disposable domains, the provider and the form of the address.",
+      "category": "validation",
+      "price_cents": 3,
       "input_schema": {
         "type": "object",
         "required": [
-          "password"
+          "email"
         ],
         "properties": {
-          "password": {
+          "email": {
+            "type": "string",
+            "description": "Email address to score"
+          }
+        }
+      }
+    },
+    {
+      "slug": "xml-to-json",
+      "name": "XML to JSON",
+      "description": "Turn XML into JSON, keeping attributes (as @attr), handling CDATA and typing values.",
+      "category": "data-processing",
+      "price_cents": 3,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "xml_string"
+        ],
+        "properties": {
+          "xml_string": {
             "type": "string"
           }
         }
@@ -4331,24 +4447,6 @@
           "target_language": {
             "type": "string",
             "maxLength": 200
-          }
-        }
-      }
-    },
-    {
-      "slug": "xml-to-json",
-      "name": "XML to JSON",
-      "description": "Turn XML into JSON, keeping attributes (as @attr), handling CDATA and typing values.",
-      "category": "data-processing",
-      "price_cents": 3,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "xml_string"
-        ],
-        "properties": {
-          "xml_string": {
-            "type": "string"
           }
         }
       }
@@ -4571,38 +4669,6 @@
       }
     },
     {
-      "slug": "austrian-company-data",
-      "name": "Austrian Company Data",
-      "description": "Look up an Austrian company in the official Firmenbuch by register number or name: core company data, current officers and registered facts.",
-      "category": "company-data",
-      "price_cents": 5,
-      "input_schema": {
-        "type": "object",
-        "anyOf": [
-          {
-            "required": [
-              "registration_number"
-            ]
-          },
-          {
-            "required": [
-              "company_name"
-            ]
-          }
-        ],
-        "properties": {
-          "company_name": {
-            "type": "string",
-            "description": "Company name for a registry search. Must resolve to exactly one Firmenbuch entry; ambiguous names return a candidate list and require a follow-up call with registration_number."
-          },
-          "registration_number": {
-            "type": "string",
-            "description": "Austrian Firmenbuchnummer, up to 6 digits plus a check letter (e.g. \"FN 93363 z\" or \"93363z\")."
-          }
-        }
-      }
-    },
-    {
       "slug": "address-geocode",
       "name": "Address Geocoding",
       "description": "Turn an address into latitude and longitude, with its components and bounding box, from OpenStreetMap.",
@@ -4648,24 +4714,6 @@
       }
     },
     {
-      "slug": "mx-lookup",
-      "name": "Mail Server Lookup",
-      "description": "Look up a domain's MX, A, AAAA, NS, TXT and SOA records, identify its email provider, and show its SPF and DMARC records.",
-      "category": "monitoring",
-      "price_cents": 2,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "domain"
-        ],
-        "properties": {
-          "domain": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    {
       "slug": "clinical-trials-search",
       "name": "Clinical Trials Search",
       "description": "Search registered trials on ClinicalTrials.gov: phase, recruitment status, conditions, interventions, enrolment, sponsor and dates.",
@@ -4693,11 +4741,29 @@
       }
     },
     {
+      "slug": "mx-lookup",
+      "name": "Mail Server Lookup",
+      "description": "Look up a domain's MX, A, AAAA, NS, TXT and SOA records, identify its email provider, and show its SPF and DMARC records.",
+      "category": "monitoring",
+      "price_cents": 2,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "domain"
+        ],
+        "properties": {
+          "domain": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
       "slug": "company-enrich",
       "name": "Company Enrichment",
       "description": "Build a company profile from a domain, email or name, read from its website: industry, size estimate, headquarters, description, social links and tech stack.",
       "category": "data-extraction",
-      "price_cents": 50,
+      "price_cents": 15,
       "input_schema": {
         "type": "object",
         "required": [
@@ -4752,6 +4818,24 @@
       }
     },
     {
+      "slug": "gdpr-website-check",
+      "name": "GDPR Website Check",
+      "description": "Scan a website for signs of GDPR compliance (cookie consent, privacy policy, tracking scripts and security headers) and grade it from A to F.",
+      "category": "compliance",
+      "price_cents": 10,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
       "slug": "gitignore-generate",
       "name": "Gitignore Generator",
       "description": "Generate a .gitignore for your languages, frameworks and editors, from TypeScript, Python, Go and Rust to Next.js, Django, VS Code and IntelliJ.",
@@ -4768,24 +4852,6 @@
           },
           "frameworks": {
             "type": "array"
-          }
-        }
-      }
-    },
-    {
-      "slug": "gdpr-website-check",
-      "name": "GDPR Website Check",
-      "description": "Scan a website for signs of GDPR compliance (cookie consent, privacy policy, tracking scripts and security headers) and grade it from A to F.",
-      "category": "compliance",
-      "price_cents": 10,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "url"
-        ],
-        "properties": {
-          "url": {
-            "type": "string"
           }
         }
       }
@@ -4877,27 +4943,6 @@
       }
     },
     {
-      "slug": "redirect-trace",
-      "name": "Redirect Trace",
-      "description": "Follow a URL's redirects and show every hop with its status code, location, server and latency.",
-      "category": "monitoring",
-      "price_cents": 5,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "url"
-        ],
-        "properties": {
-          "url": {
-            "type": "string"
-          },
-          "max_redirects": {
-            "type": "integer"
-          }
-        }
-      }
-    },
-    {
       "slug": "product-reviews-extract",
       "name": "Product Reviews Extraction",
       "description": "Read visible reviews from a supported public product or review page, including ratings, themes and sentiment.",
@@ -4979,44 +5024,6 @@
       }
     },
     {
-      "slug": "invoice-validate",
-      "name": "Invoice Validation",
-      "description": "Check an invoice's data: VAT number format, line item arithmetic, tax calculations and EU invoice requirements.",
-      "category": "validation",
-      "price_cents": 2,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "invoice"
-        ],
-        "properties": {
-          "invoice": {
-            "type": "object",
-            "description": "Invoice JSON with vendor_vat, buyer_vat, amounts, line_items"
-          }
-        }
-      }
-    },
-    {
-      "slug": "bitcoin-address-validate",
-      "name": "Bitcoin Address Validation",
-      "description": "Check a Bitcoin address: its type (P2PKH, P2SH, P2WPKH, P2WSH, P2TR), network, and the Base58Check or bech32 checksum that catches typos. No on-chain lookup.",
-      "category": "validation",
-      "price_cents": 5,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "address"
-        ],
-        "properties": {
-          "address": {
-            "type": "string",
-            "description": "Bitcoin address (e.g. 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa, bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq, or bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9)"
-          }
-        }
-      }
-    },
-    {
       "slug": "gleif-l2-children-lookup",
       "name": "LEI Subsidiaries Lookup",
       "description": "List reported direct and ultimate child entities for an LEI in GLEIF, returning names, LEIs and available relationship details.",
@@ -5045,6 +5052,44 @@
           "jurisdiction": {
             "type": "string",
             "description": "Optional ISO country code (e.g. \"LU\") to disambiguate name search."
+          }
+        }
+      }
+    },
+    {
+      "slug": "bitcoin-address-validate",
+      "name": "Bitcoin Address Validation",
+      "description": "Check a Bitcoin address: its type (P2PKH, P2SH, P2WPKH, P2WSH, P2TR), network, and the Base58Check or bech32 checksum that catches typos. No on-chain lookup.",
+      "category": "validation",
+      "price_cents": 5,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "address"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Bitcoin address (e.g. 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa, bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq, or bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9)"
+          }
+        }
+      }
+    },
+    {
+      "slug": "invoice-validate",
+      "name": "Invoice Validation",
+      "description": "Check an invoice's data: VAT number format, line item arithmetic, tax calculations and EU invoice requirements.",
+      "category": "validation",
+      "price_cents": 2,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "invoice"
+        ],
+        "properties": {
+          "invoice": {
+            "type": "object",
+            "description": "Invoice JSON with vendor_vat, buyer_vat, amounts, line_items"
           }
         }
       }
@@ -5328,6 +5373,25 @@
       }
     },
     {
+      "slug": "eori-validate",
+      "name": "EORI Validation",
+      "description": "Check an EORI customs number against the EU validation service. Returns the trader's name and address when it is valid.",
+      "category": "validation",
+      "price_cents": 5,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "eori"
+        ],
+        "properties": {
+          "eori": {
+            "type": "string",
+            "description": "EORI number (e.g. DE123456789012345)"
+          }
+        }
+      }
+    },
+    {
       "slug": "estonian-company-data",
       "name": "Estonian Company Data",
       "description": "Look up an Estonian company in the e-Business Register by its 8-digit registry code or name. Returns company details and legal representatives.",
@@ -5393,58 +5457,6 @@
       }
     },
     {
-      "slug": "eori-validate",
-      "name": "EORI Validation",
-      "description": "Check an EORI customs number against the EU validation service. Returns the trader's name and address when it is valid.",
-      "category": "validation",
-      "price_cents": 5,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "eori"
-        ],
-        "properties": {
-          "eori": {
-            "type": "string",
-            "description": "EORI number (e.g. DE123456789012345)"
-          }
-        }
-      }
-    },
-    {
-      "slug": "tech-stack-detect",
-      "name": "Tech Stack Detection",
-      "description": "Detect the technology a website runs on (CMS, frameworks, analytics, CDN, payments and marketing tools) from its headers and HTML.",
-      "category": "web-intelligence",
-      "price_cents": 3,
-      "input_schema": {
-        "type": "object",
-        "anyOf": [
-          {
-            "required": [
-              "url"
-            ]
-          },
-          {
-            "required": [
-              "domain"
-            ]
-          }
-        ],
-        "required": [],
-        "properties": {
-          "url": {
-            "type": "string",
-            "description": "Website URL (e.g. https://example.com)"
-          },
-          "domain": {
-            "type": "string",
-            "description": "Domain name (e.g. example.com) — use this or url"
-          }
-        }
-      }
-    },
-    {
       "slug": "jwt-decode",
       "name": "JWT Decoder",
       "description": "Decode a JWT without verifying it: header, payload, claims, and whether and when it expires.",
@@ -5504,28 +5516,34 @@
       }
     },
     {
-      "slug": "work-permit-requirements",
-      "name": "Work Permit Requirements",
-      "description": "Check work permit rules by nationality and destination, covering EU free movement, Schengen and Nordic rules.",
-      "category": "data-extraction",
-      "price_cents": 2,
+      "slug": "tech-stack-detect",
+      "name": "Tech Stack Detection",
+      "description": "Detect the technology a website runs on (CMS, frameworks, analytics, CDN, payments and marketing tools) from its headers and HTML.",
+      "category": "web-intelligence",
+      "price_cents": 3,
       "input_schema": {
         "type": "object",
-        "required": [
-          "nationality",
-          "destination"
+        "anyOf": [
+          {
+            "required": [
+              "url"
+            ]
+          },
+          {
+            "required": [
+              "domain"
+            ]
+          }
         ],
+        "required": [],
         "properties": {
-          "purpose": {
-            "type": "string"
-          },
-          "destination": {
+          "url": {
             "type": "string",
-            "description": "Country code"
+            "description": "Website URL (e.g. https://example.com)"
           },
-          "nationality": {
+          "domain": {
             "type": "string",
-            "description": "Country code"
+            "description": "Domain name (e.g. example.com) — use this or url"
           }
         }
       }
@@ -5784,25 +5802,6 @@
       }
     },
     {
-      "slug": "country-tax-rates",
-      "name": "Country Tax Rates",
-      "description": "Look up reference tax rates for a supported country, including corporate, VAT and personal income tax, with available notes.",
-      "category": "data-extraction",
-      "price_cents": 2,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "country_code"
-        ],
-        "properties": {
-          "country_code": {
-            "type": "string",
-            "description": "ISO 2-letter country code"
-          }
-        }
-      }
-    },
-    {
       "slug": "employment-cost-estimate",
       "name": "Employment Cost Estimate",
       "description": "Estimate the total employer cost and the net salary for a role in 20+ countries, including social contributions, pension and income tax.",
@@ -5828,23 +5827,20 @@
       }
     },
     {
-      "slug": "company-industry-classify",
-      "name": "Company Industry Classification",
-      "description": "Classify a company's industry from its name, description or website. Returns SIC, NAICS and NACE codes with confidence levels.",
-      "category": "data-processing",
-      "price_cents": 5,
+      "slug": "country-tax-rates",
+      "name": "Country Tax Rates",
+      "description": "Look up reference tax rates for a supported country, including corporate, VAT and personal income tax, with available notes.",
+      "category": "data-extraction",
+      "price_cents": 2,
       "input_schema": {
         "type": "object",
+        "required": [
+          "country_code"
+        ],
         "properties": {
-          "description": {
+          "country_code": {
             "type": "string",
-            "maxLength": 8000,
-            "description": "Company description or business activity. Up to 8,000 characters."
-          },
-          "company_name": {
-            "type": "string",
-            "maxLength": 300,
-            "description": "Company name. Up to 300 characters."
+            "description": "ISO 2-letter country code"
           }
         }
       }
@@ -5864,6 +5860,28 @@
           "bic": {
             "type": "string",
             "description": "BIC/SWIFT code (8 or 11 chars)"
+          }
+        }
+      }
+    },
+    {
+      "slug": "company-industry-classify",
+      "name": "Company Industry Classification",
+      "description": "Classify a company's industry from its name, description or website. Returns SIC, NAICS and NACE codes with confidence levels.",
+      "category": "data-processing",
+      "price_cents": 5,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 8000,
+            "description": "Company description or business activity. Up to 8,000 characters."
+          },
+          "company_name": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Company name. Up to 300 characters."
           }
         }
       }
@@ -5914,24 +5932,6 @@
           "manufacturer": {
             "type": "string",
             "description": "Company name, with or without its legal form. Looked for in the title and as manufacturer, importer, distributor or seller. With query, both must match"
-          }
-        }
-      }
-    },
-    {
-      "slug": "log-parse",
-      "name": "Log Parser",
-      "description": "Parse log files in JSON, syslog, ISO, logfmt or Laravel format into timestamps, levels and messages, with a summary of errors and warnings.",
-      "category": "developer-tools",
-      "price_cents": 5,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "logs"
-        ],
-        "properties": {
-          "logs": {
-            "type": "string"
           }
         }
       }
@@ -6809,25 +6809,6 @@
       }
     },
     {
-      "slug": "meeting-notes-extract",
-      "name": "Meeting Notes Extraction",
-      "description": "Turn a meeting transcript into notes: summary, decisions, action items with owners, key points and follow-ups.",
-      "category": "document-extraction",
-      "price_cents": 20,
-      "input_schema": {
-        "type": "object",
-        "required": [
-          "transcript"
-        ],
-        "properties": {
-          "transcript": {
-            "type": "string",
-            "description": "Meeting transcript text"
-          }
-        }
-      }
-    },
-    {
       "slug": "company-news",
       "name": "Company News",
       "description": "Search news about a company. Returns matching articles with headlines, sources, dates and sentiment estimates.",
@@ -6852,6 +6833,25 @@
           "max_articles": {
             "type": "number",
             "description": "Maximum articles to return (default 10, max 25)"
+          }
+        }
+      }
+    },
+    {
+      "slug": "meeting-notes-extract",
+      "name": "Meeting Notes Extraction",
+      "description": "Turn a meeting transcript into notes: summary, decisions, action items with owners, key points and follow-ups.",
+      "category": "document-extraction",
+      "price_cents": 20,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "transcript"
+        ],
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "description": "Meeting transcript text"
           }
         }
       }
