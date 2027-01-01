@@ -140,7 +140,10 @@ export function rateLimitByKey(maxRequests: number, windowMs: number, scope: "ke
       return next();
     }
 
-    const key = `${scope}:${scope === "account" ? user.id : c.get("apiKeyId") ?? user.id}`;
+    // Set only by an in-process caller that paces itself (lib/monitors/dispatch.ts);
+    // nothing in a request can set it.
+    const own = c.get("ownRateBucket") as string | undefined;
+    const key = own ? `own:${own}` : `${scope}:${scope === "account" ? user.id : c.get("apiKeyId") ?? user.id}`;
     const result = checkRate(key, maxRequests, windowMs);
     setRateLimitHeaders(c, result);
 

@@ -6,8 +6,6 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import {
-  dnsOrEmpty,
-  dnsOrNull,
   dnsUnavailable,
   fetchUnavailable,
   httpUnavailable,
@@ -19,6 +17,7 @@ import {
   targetUnavailable,
   UpstreamUnavailableError,
 } from "./upstream-result.js";
+import { dnsOrEmpty, dnsOrNull } from "../capabilities/lib/bounded-dns.js";
 import { foldTrafficRows, type FloorTrafficRow } from "../jobs/quality-floor.js";
 
 import { outcomeFromError } from "./execution-outcome.js";

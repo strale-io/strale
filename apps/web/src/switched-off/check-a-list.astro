@@ -1,0 +1,168 @@
+---
+// Check a list: upload a CSV of email addresses, IBANs or websites, see the most it can cost, pay
+// from the Strale balance, download the same file with the answers added.
+//
+// Switched off: astro.config.mjs builds this page only while CHECK_A_LIST_LIVE
+// (apps/api/src/lib/lists/config.ts) is 1. It is noindex, and in no menu or sitemap. The key is kept as on
+// /topup: sessionStorage, this tab only. Words about a list: src/lib/check-a-list.ts; browser
+// script: src/scripts/check-a-list.ts; prices: the live catalogue; limits: code-facts.
+import Base from "../layouts/Base.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import { getSiteData, API_BASE } from "../lib/site-data";
+import { LIST_GROUP_SIZE, LIST_KEEP_DAYS, LIST_MAX_FILE_BYTES, LIST_MAX_ROWS, LIST_QUOTE_KEEP_HOURS } from "../lib/code-facts";
+import { centsToEur } from "../lib/wallet";
+
+const data = await getSiteData();
+const price = (slug: string) => {
+  const tool = data.capabilities.find((c) => c.slug === slug);
+  if (!tool) throw new Error(`/check-a-list needs ${slug} on sale`);
+  return centsToEur(tool.price_cents);
+};
+const checks = [
+  { value: "email", slug: "email-validate", group: "email-validate-bulk", name: "Email addresses", tells: "Is it written correctly, does its domain accept email, and is it a temporary or shared address? We ask the domain, not the mailbox, so we cannot say that a mailbox exists." },
+  { value: "iban", slug: "iban-validate", name: "IBANs", tells: "Are the country, length and check digits right, and what is the bank code? This does not say that the account is open or whose it is." },
+  { value: "website", slug: "url-health-check", name: "Websites or domains", tells: "Does the site answer, with which status, and where does the address lead?" },
+];
+const rows = LIST_MAX_ROWS.toLocaleString("en-GB");
+const mb = LIST_MAX_FILE_BYTES / 1_048_576;
+const curl = `curl "${API_BASE}/v1/lists?check=email&max_total_price_cents=150" \\
+  -H "Authorization: Bearer $STRALE_API_KEY" \\
+  -H "Content-Type: text/csv" \\
+  --data-binary @list.csv`;
+const fetchFile = `curl "${API_BASE}/v1/lists/LIST_ID" -H "Authorization: Bearer $STRALE_API_KEY"
+curl "${API_BASE}/v1/lists/LIST_ID/file" -H "Authorization: Bearer $STRALE_API_KEY" -o checked.csv`;
+---
+<Base title="Check a list" description="Upload a CSV file of email addresses, IBANs or websites and download it with the answers added." noindex>
+  <section class="page-head">
+    <div class="container narrow stack">
+      <h1 class="t-campaign">Check a list</h1>
+      <p class="t-lead">Upload a CSV file of email addresses, IBANs or websites. See the most it can cost before anything runs, then download the same file with the answers added.</p>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-label="Check a list">
+    <div class="container narrow stack" data-lists data-api={API_BASE} data-max-bytes={LIST_MAX_FILE_BYTES}>
+      <noscript><p class="notice notice-warning t-compact">This page needs JavaScript to upload your file.</p></noscript>
+      <p class="visually-hidden" role="status" data-announce></p>
+
+      <div class="card panel stack" data-key-card>
+        <h2 class="t-subhead">1. Your API key</h2>
+        <div class="stack" data-key-entry>
+          <p class="t-compact">Paste your Strale API key (starts with <code>sk_live_</code>). The list is paid from its balance.</p>
+          <form class="key-form" data-key-form>
+            <label class="visually-hidden" for="list-key">Strale API key</label>
+            <input class="input mono" id="list-key" type="password" placeholder="sk_live_..." spellcheck="false" autocomplete="off" required aria-describedby="list-key-error" />
+            <button class="btn btn-primary" type="submit"><span class="spinner" aria-hidden="true" hidden data-spinner></span><span data-label>Continue</span></button>
+          </form>
+          <p class="field-message is-error" role="alert" id="list-key-error" data-key-error hidden><svg class="icon icon-sm" aria-hidden="true"><use href="#i-error" /></svg><span></span></p>
+          <p class="t-small muted">Your key stays in this browser tab until you close it. Don’t have a key? <a class="link" href="/signup">Get one free</a>.</p>
+        </div>
+        <div class="between" data-key-active hidden>
+          <p class="t-compact">Balance: <strong class="num" data-balance></strong>. <a class="link" href="/topup">Top up</a></p>
+          <button class="btn btn-tertiary btn-sm" type="button" data-clear-key>Use a different key</button>
+        </div>
+      </div>
+
+      <form class="card panel stack" data-upload hidden novalidate>
+        <h2 class="t-subhead" tabindex="-1" data-upload-title>2. Your file</h2>
+        <fieldset class="choice-group">
+          <legend class="field-label">What should we check?</legend>
+          {checks.map((c, i) => (
+            <label class="choice">
+              <input type="radio" name="check" value={c.value} checked={i === 0} />
+              <span><strong>{c.name}</strong>, {price(c.slug)} each{c.group && `, or ${price(c.group)} per group of up to ${LIST_GROUP_SIZE} when that costs less`} <span class="t-small muted tells">{c.tells}</span></span>
+            </label>
+          ))}
+        </fieldset>
+        <div class="field">
+          <label class="field-label" for="list-file">CSV file</label>
+          <input class="input file" id="list-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" aria-describedby="list-file-help list-file-error" />
+          <p class="field-help" id="list-file-help">Up to {rows} rows, blank ones included, and {mb} MB. In Excel or Google Sheets, save or download the sheet as CSV first.</p>
+        </div>
+        <div class="field" data-column-field hidden>
+          <label class="field-label" for="list-column">Column to check</label>
+          <div class="input-wrap"><select class="select" id="list-column"></select><svg class="icon trail-icon" aria-hidden="true"><use href="#i-chevron" /></svg></div>
+        </div>
+        <p class="field-message is-error" role="alert" id="list-file-error" data-upload-error hidden><svg class="icon icon-sm" aria-hidden="true"><use href="#i-error" /></svg><span></span></p>
+        <div><button class="btn btn-primary" type="submit"><span class="spinner" aria-hidden="true" hidden data-spinner></span><span data-label>See the price</span></button></div>
+        <p class="t-small muted">We delete your file and its answers {LIST_KEEP_DAYS} days after you upload it, or as soon as you ask. A file you do not start is deleted after {LIST_QUOTE_KEEP_HOURS} hours.</p>
+      </form>
+
+      <div class="card panel stack" data-current hidden>
+        <div class="stack-tight">
+          <h2 class="t-subhead" tabindex="-1" data-current-title></h2>
+          <p class="t-compact num" data-current-body></p>
+        </div>
+        <progress class="progress" data-progress max="1" value="0" aria-label="Progress" hidden></progress>
+
+        <div class="stack" data-quote hidden>
+          <p class="t-compact">Column: <strong data-quote-column></strong></p>
+          <ul class="t-compact notes" data-quote-notes></ul>
+          <p class="t-compact" data-quote-paid></p>
+        </div>
+
+        <p class="t-compact" data-running-note hidden>You can close this page. The list keeps running, and you find it here again with the same key.</p>
+        <p class="field-message is-error" role="alert" data-current-error hidden><svg class="icon icon-sm" aria-hidden="true"><use href="#i-error" /></svg><span></span></p>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" data-start hidden><span class="spinner" aria-hidden="true" hidden data-spinner></span><span data-label></span></button>
+          <button class="btn btn-primary" type="button" data-download hidden><span class="spinner" aria-hidden="true" hidden data-spinner></span><span data-label>Download</span></button>
+          <a class="btn btn-secondary" href="/topup" data-topup hidden>Top up</a>
+          <button class="btn btn-secondary" type="button" data-stop hidden><span class="spinner" aria-hidden="true" hidden data-spinner></span><span data-label>Stop</span></button>
+          <button class="btn btn-tertiary" type="button" data-delete hidden><span class="spinner" aria-hidden="true" hidden data-spinner></span><span data-label>Delete</span></button>
+          <button class="btn btn-tertiary" type="button" data-another hidden>Check another file</button>
+        </div>
+        <p class="t-small muted" data-deleted-on hidden></p>
+      </div>
+
+      <div class="card panel stack" data-history hidden>
+        <h2 class="t-subhead">Your lists</h2>
+        <ul class="plain-list" role="list" data-history-rows></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="list-api">
+    <div class="container narrow stack">
+      <h2 class="t-section" id="list-api">From your own code</h2>
+      <p>Send the file with the most you accept to pay, in euro cents. If the list can cost more, nothing runs and nothing is charged. Without a maximum you get the price, and nothing runs.</p>
+      <CodeBlock id="list-curl" title="Upload and start" panels={[{ label: "curl", lang: "shell", code: curl }]} />
+      <p>The answer holds the list’s <code>id</code>. Ask for its progress, then download the file.</p>
+      <CodeBlock id="list-curl-file" title="Progress and file" panels={[{ label: "curl", lang: "shell", code: fetchFile }]} />
+    </div>
+  </section>
+</Base>
+
+<template id="list-row">
+  <li class="list-row between">
+    <div>
+      <p class="t-compact" data-title></p>
+      <p class="t-small muted num" data-meta></p>
+    </div>
+    <button class="btn btn-tertiary btn-sm" type="button">Open</button>
+  </li>
+</template>
+
+<script>import "../scripts/check-a-list.ts";</script>
+
+<style>
+  .page-head { padding-block: var(--_page-head-top) var(--space-32); }
+  .page-head .t-lead { max-width: var(--measure-body); }
+  .section-tight { padding-block: var(--space-16) var(--_page-section-space); }
+  /* The script shows and hides parts with `hidden`; a class's display must not undo it. */
+  [hidden] { display: none !important; }
+  .narrow { max-width: calc(var(--container-prose) + 2 * var(--gutter)); }
+  .panel { padding: var(--space-24); }
+  @media (min-width: 640px) { .panel { padding: var(--space-32); } }
+  .mono { font-family: var(--type-code-family); }
+  .key-form { display: grid; gap: var(--space-8); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 640px) { .key-form { grid-template-columns: minmax(0, 1fr) auto; } }
+  .between { display: flex; gap: var(--space-8) var(--space-16); align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+  .notes { display: grid; gap: var(--space-8); padding-left: var(--space-24); margin: 0; }
+  .file { height: auto; }
+  .tells { display: block; }
+  .progress { width: 100%; height: var(--space-8); accent-color: var(--indicator); }
+  .list-row { padding-block: var(--space-12); border-bottom: var(--border-width) solid var(--border); }
+  .list-row:last-child { border-bottom: 0; }
+  :focus[tabindex="-1"] { outline: none; }
+</style>
