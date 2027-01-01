@@ -13,6 +13,7 @@ vi.mock("./vendor-control-tower.js", () => ({
 }));
 vi.mock("./log.js", () => ({ logWarn: vi.fn() }));
 
+import { buildBrowserlessRequestUrl } from "./browserless-launch.js";
 import { browserlessFetch, meteredVendorFetch, vendorReachabilityFetch } from "./metered-vendor-fetch.js";
 
 describe("meteredVendorFetch", () => {
@@ -79,7 +80,7 @@ describe("meteredVendorFetch", () => {
     const response = new Response("<html>Access denied</html>", { status: 403 });
     const network = vi.fn().mockResolvedValue(response);
 
-    await expect(browserlessFetch("http://chromium.railway.internal:8080/content?token=t", {}, 1, network))
+    await expect(browserlessFetch(buildBrowserlessRequestUrl("http://chromium.railway.internal:8080", "/content", "t"), {}, 1, network))
       .resolves.toBe(response);
     expect(assertVendorAvailable).toHaveBeenCalledWith("browserless");
     expect(recordVendorHttpFailure).not.toHaveBeenCalled();
@@ -90,7 +91,7 @@ describe("meteredVendorFetch", () => {
     const response = new Response("<html></html>", { status: 200 });
     const network = vi.fn().mockResolvedValue(response);
 
-    await expect(browserlessFetch("http://chromium.railway.internal:8080/content?token=t", {}, 1, network))
+    await expect(browserlessFetch(buildBrowserlessRequestUrl("http://chromium.railway.internal:8080", "/content", "t"), {}, 1, network))
       .resolves.toBe(response);
     expect(recordVendorUsage).toHaveBeenCalledWith("browserless", 1);
   });
