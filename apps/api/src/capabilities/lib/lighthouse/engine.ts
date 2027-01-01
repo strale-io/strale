@@ -14,7 +14,8 @@
  *    wait for a place while they still have that; the rest are refused as
  *    busy, unbilled. Waiting never shortens the page's load wait;
  *  - one deadline per measurement. At it, or at a refusal, the child ends the
- *    browser and then itself, and is killed if it has not within STOP_MS;
+ *    browser and then itself, and is killed if it has not within STOP_MS. A
+ *    report is only sent once the browser has ended;
  *  - the child's heap is capped at WORKER_HEAP_MB, apart from the API's own;
  *  - the child gets a fixed minimal environment (none of the API's secrets)
  *    and, when the API runs as root, the unprivileged user document-ocr uses;
@@ -55,8 +56,11 @@ const START_UP_MS = 8_000;
 const AFTER_LOAD_MS = 19_000;
 /** A failure this close to the deadline is the deadline. */
 const DEADLINE_RACE_MS = 1_000;
-/** How long the child has to end the browser once a run is over without a report. */
-export const STOP_MS = 2_000;
+/**
+ * How long the child has to end the browser once a run is over without a
+ * report. It may be working through a recording, and hears nothing until then.
+ */
+export const STOP_MS = 10_000;
 /** A run is not started with less than this left. */
 export const MIN_RUN_MS = START_UP_MS + LOAD_WAIT_MS + AFTER_LOAD_MS;
 export interface MeasureOptions {

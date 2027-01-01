@@ -334,10 +334,11 @@ async function measure(browser: Browser, control: CDPSession, job: RunRequest): 
   };
 }
 
+/** How long ending the browser may hold up a report. It takes a fraction of a second. */
+const END_MS = 3_000;
 /**
- * Ends the browser of a run that is over without a report. A browser that is
- * closed, or loses its connection, first sends the requests that were waiting
- * for an answer; one that crashes sends nothing more.
+ * Ends the browser of a run that is over. A browser that is closed, or loses
+ * its connection, goes on with the page for a moment; one that crashes does not.
  */
 let endBrowser = async (): Promise<void> => {};
 
@@ -355,19 +356,20 @@ async function run(job: RunRequest): Promise<void> {
     return;
   }
   const close = () => browser.close().catch(() => {
-    // degraded-ok: the answer has been sent; the browser service ends the session when the connection drops anyway.
+    // degraded-ok: nothing more is asked of this browser; the browser service ends the session when the connection drops anyway.
   });
   try {
     const control = await browser.target().createCDPSession();
-    endBrowser = async () => {
+    const end = async () => {
       await control.send("Browser.crash").catch(() => {
         // degraded-ok: a crash drops the connection, so this is how it succeeds; a browser still there is closed below.
       });
       if (browser.connected) await close();
     };
+    endBrowser = () => Promise.race([end(), new Promise<void>((resolve) => { setTimeout(resolve, END_MS); })]);
     const report = await measure(browser, control, job);
+    await endBrowser(); // first: the engine stops this process as soon as it has the report
     await send({ type: "report", report });
-    await close();
   } catch (err) {
     // degraded-ok: nothing is swallowed; the engine logs this message and throws.
     await send({ type: "failed", stage: "run", message: (err as Error).message });

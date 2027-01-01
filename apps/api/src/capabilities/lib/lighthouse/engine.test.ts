@@ -3,8 +3,8 @@
  * process: the deadline, the queue, what the child is given, and what a
  * refused address or a site block does. No browser and no network.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -178,7 +178,9 @@ describe("addresses the page asks for", () => {
   });
 
   it("a run that ends without a report asks the worker to end the browser, and keeps its own error", async () => {
-    const note = join(mkdtempSync(join(tmpdir(), "stop-")), "note");
+    const dir = mkdtempSync(join(tmpdir(), "stop-"));
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
+    const note = join(dir, "note");
     const checkRequest = async (url: string) => { if (url.includes("10.0.0.1")) throw refusal; };
     // This worker reports a failure of its own when it is asked to stop, as the real one can once its browser is gone.
     expect(await failure(measure(`/stop?note=${note}`, { checkRequest }))).toBe(refusal);

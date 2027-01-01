@@ -7,9 +7,14 @@ Intent: page-speed-test also checks the address each part of a measured page was
   `apps/api/src/lib/url-validator.ts`) and a refusal ends the run, not charged.
 - Nothing more is requested for the page until that answer is in. Limits, load wait and scoring
   are unchanged, and the browser connects the way it did.
-- A run that ends without a report (a refusal, or out of time) now ends the browser itself before
-  the measuring process goes, so nothing that was still waiting for an answer is sent. Requests
-  still waiting when the load wait ends are called off. The caller always gets the first error.
+- Every run now ends the browser itself before the measuring process goes, and a report is sent
+  only after that, so the page asks for nothing more once a run is over. Requests still waiting
+  when the load wait ends are called off. The caller always gets the first error.
+- The browser is ended with `Browser.crash`. Closing it let the page go on for a few
+  milliseconds. Where core files are switched on, a crash writes one (about 45 MB on disk in a
+  local test). Check `ulimit -c` in the browser service: it should be 0. If not, set it to 0 there.
+- The measuring process gets 10 seconds to do this when a run ends without a report. One that is
+  busy with a recording for longer is stopped as before, and the browser then ends by itself.
 - Pages cannot start a service worker while they are measured. WebSocket connections follow the
   browser's own rules only, as before.
 - `assertAllowedAddress` takes the address as Chrome writes it, so other browser tools can use it.
