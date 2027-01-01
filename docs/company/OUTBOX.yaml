@@ -563,7 +563,7 @@ threads:
       creators want first.
     unblocks: Keeps the promise in the first reply, where the list was called short
     sent: 2027-01-01
-    sent_by: Petter
+    sent_by: petter
     follow_up_by: null
     status: awaiting_reply
     note: Drafted 2027-01-01 21:00 CET in petter@strale.io's Outlook, in the same conversation. Petter confirmed about 23:50 CET that it was sent. Look for a reply in the inbox and the junk folder.
