@@ -215,9 +215,13 @@ npm run vendor-terms:check && npm run new-tools:check
   check only sees a tool in the pull request that adds it, so a later one can
   remove its price, tests or terms record. The onboarding workflow repeats the
   check before it touches the database, and skips tools older than the check.
-- Dark launch (DEC-20260812-A): the capability stays invisible and off x402
-  until its first green week. Do not flip `visible` or `x402_enabled` in the
-  same PR.
+- Same-day launch (DEC-20270102-B): onboarding leaves the capability invisible
+  and off x402. `jobs/same-day-launch.ts` puts it on sale by itself, usually
+  within hours, once every scheduled test has passed three times in a row and one
+  real call has succeeded with the current code, manifest and price. It takes the
+  capability off again when the same test fails twice in a row. Do not flip
+  `visible` or `x402_enabled` by hand or in the same PR. A tool without scheduled
+  tests (`paid_prepaid`) and a manual-review maintenance class never launch this way.
 - Check whether the frontend `llms.txt` needs a change. A new category does;
   a new slug in an existing category does not.
 - After launch, once the site has rebuilt (daily, 03:17 UTC), run

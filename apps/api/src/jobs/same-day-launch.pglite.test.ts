@@ -136,9 +136,12 @@ describe("same-day launch", { timeout: 60_000 }, () => {
     await pg.query(`DELETE FROM health_monitor_events WHERE event_type = 'launch_call'`);
     await pg.query(`INSERT INTO health_monitor_events (event_type, tier, action_taken, details)
                     SELECT 'capability_promotion', 1, 'promoted', '{"mode":"enforce","rule":"DEC-20270102-B"}' FROM generate_series(1, 5)`);
-    for (const slug of ["a-later-tool"]) { await add(slug, `created_at = '2027-01-05'`); await green(slug); }
+    const sixteenth = "japanese-company-data";
+    await add(sixteenth, `created_at = '2027-01-05'`); await green(sixteenth);
     expect((await run()).launched).toEqual([]);
     expect(calls).toHaveLength(15);
+    await later(25 * 60); await green(sixteenth);
+    expect((await run()).launched).toEqual([sixteenth]);
   });
 
   it.each<[string, string, [string, string] | null]>([
@@ -180,6 +183,21 @@ describe("same-day launch", { timeout: 60_000 }, () => {
     await tested(A, 5, false); await tested(A, 65, false);
     expect((await run()).takenOff).toEqual([]);
     expect(await state(A)).toMatchObject({ visible: true });
+  });
+
+  it.each([
+    ["suspends it", () => pg.query(`UPDATE capabilities SET lifecycle_state = 'suspended'`)],
+    ["gives a reason to keep it off", () => pg.query(`UPDATE capabilities SET deactivation_reason = 'terms'`)],
+    ["takes it off the marketplace", () => pg.query(`UPDATE capabilities SET marketplace_eligible = false`)],
+    ["switches it off", () => pg.query(`UPDATE capabilities SET is_active = false`)],
+    ["lists it", () => pg.query(`UPDATE capabilities SET visible = true`)],
+    ["changes its price", () => pg.query(`UPDATE capabilities SET price_cents = 20`)],
+    ["records a takedown", () => event(A, "lifecycle_transition", "Unpublished by admin", {}, 0)],
+  ])("leaves the tool as it is when someone %s during the real call", async (_what, act) => {
+    await add(A); await green(A);
+    const out = await runSameDayLaunchOnce({ version: () => "v1", call: async () => { await act(); return { passed: true, reason: null, transactionId: null }; } });
+    expect(out.launched).toEqual([]);
+    expect((await pg.query(`SELECT 1 FROM health_monitor_events WHERE action_taken LIKE 'promoted%'`)).rows).toEqual([]);
   });
 
   it("does nothing while another instance runs, and writes one launch when two run at once", async () => {

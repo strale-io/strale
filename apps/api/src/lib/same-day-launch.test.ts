@@ -75,6 +75,7 @@ describe("which hidden tools it may touch", () => {
     ["a new tool the quality floor took off", { lifecycleState: "active", lastListingEvent: "quarantined" }],
     ["a new tool hidden while its newest record is a launch", { lifecycleState: "active", lastListingEvent: "promoted" }],
     ["a new tool whose takedown record has expired", { lifecycleState: "active" }],
+    ["a tool this rule took off and someone suspended since", { lifecycleState: "suspended", lastListingEvent: TAKEN_OFF }],
     ["a suspended new tool", { lifecycleState: "suspended" }],
     ["a tool on sale", { visible: true }],
   ])("ignores %s", (_why, t) => expect(step(t)).toBe("ignore"));

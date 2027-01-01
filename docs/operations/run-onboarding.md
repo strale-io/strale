@@ -157,6 +157,29 @@ A passed check is a test result like any other for a solution that is switched o
 and waits for each of its tools to have a recent pass. It can be the last thing such
 a solution waited for.
 
+## How a new tool goes on sale
+
+`apps/api/src/jobs/same-day-launch.ts` looks at the hidden new tools every 15 minutes
+(DEC-20270102-B). Nobody has to start anything.
+
+- **On sale** when every scheduled test has passed three times in a row, at least 30
+  minutes apart, and one real call has succeeded, all since the tool's code, manifest or
+  price last changed. The tests run about once an hour while it waits, so this takes two
+  to four hours. A tool on a free daily quota can need until the next UTC day.
+- **The real call** runs the code a customer's call runs, as our own system account at
+  price 0, with the tool's first known answer as input. It is recorded and never counted
+  as customer use. A failed one is tried again after an hour, at most four times a day.
+- **Off sale** when the same test fails twice in a row. One alert says which test. It
+  comes back by itself on new evidence. A stop in our own test machinery does not count.
+- **Not covered:** tools created before 2 January 2027 (except the 15 that were waiting
+  then), tools taken off or held for any other reason, tools without scheduled tests
+  (`paid_prepaid`) and manual-review maintenance classes. Those keep the older job or
+  need a person.
+- At most 20 tools go on sale in 24 hours. The website follows within about an hour and a
+  half (`.github/workflows/web-catalogue-refresh.yml`).
+
+To see why a tool waits, read the `same-day-launch-tick` log line: `held` names the reason.
+
 ## Read the result
 
 - **Completed:** limitations synced or already matched; in onboard/backfill,
@@ -164,8 +187,8 @@ a solution waited for.
   a new capability publicly visible. Creation still sets `visible=false` and
   `lifecycle_state=validating`; x402 remains off by its existing database
   default. The existing hook generates/checks tests and warns about visibility;
-  it does not publish the capability. The first green week remains the gate
-  for later promotion under DEC-20260812-A. Backfill preserves existing
+  it does not publish the capability. The same-day launch job does that, usually
+  within hours (DEC-20270102-B, see "How a new tool goes on sale"). Backfill preserves existing
   visibility, x402, activity and lifecycle settings, including when its hook fails.
 - **Known-answer not verified or failed:** the existing CLI permits some
   execution refusals, transient errors and mismatches without strict mode.

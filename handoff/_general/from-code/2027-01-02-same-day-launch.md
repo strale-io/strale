@@ -2,7 +2,7 @@ Intent: put new tools on sale the same day (DEC-20270102-B), without letting any
 
 # Same-day launch of new tools
 
-Branch `claude/same-day-launch`, from `origin/main` at beba5f12. Status: decision recorded, code not written yet.
+Branch `claude/same-day-launch`, from `origin/main` at beba5f12. Status: built and tested here, in a draft pull request; not reviewed, not merged.
 
 ## Petter's words (2027-01-02, about 00:03 Stockholm time)
 
@@ -28,22 +28,25 @@ eu-business-electricity-price, eu-hotel-occupancy, eu-hourly-labour-cost, eu-reg
 
 About 21 hidden tools are evaluated each day. The others must be listed in the PR, and must not come back if they were taken off, paused or held.
 
-## Design (a proposal from reading the code; nothing is tested)
+## How it is built
 
-- Today's gate: `apps/api/src/lib/capability-promotion.ts` (pure) and `apps/api/src/jobs/capability-promotion.ts` (SQL, conditional update, advisory lock, event in the same transaction). Keep the hard filters there: deactivation_reason, latest listing event, marketplace_eligible, source terms, lifecycle, breaker, manualReviewClasses. Blocks 0191 and 0212 import the config and the SQL, so leave their behaviour intact; old blocks are never edited.
-- Biggest risk: listing events are deleted after about 30 days, so an old takedown can look like "never listed". Use a positive condition (the state onboarding leaves, or this rule's own takedown as the latest listing event), not the absence of an event.
-- Mark a launch under this rule in its promotion event, so the two-failures takedown touches only those tools and only its own takedown is reversed by itself.
-- Version: `capabilities.updated_at` is rewritten by every test run, so it cannot be used. Idea: a fingerprint of the executor file, the manifest and the price, with its first-seen time in a health event. Changes in shared code would not show.
-- Count neither as pass nor failure: rows caused by our own budget, a refused or unclassified invocation, a missing executor or a stale fixture.
-- Cadence: `minRetestIntervalHours()` in `jobs/test-scheduler.ts` and the same expression twice in SQL. Waiting `free_quota` tools have a 24 h or 72 h floor today, so they need a shorter spacing (about an hour) inside the 5% test budget, and the normal one after launch.
-- Real call (chosen): `/v1/do` refuses hidden tools in `matchCapability`, so leave that route alone. A server job builds a small in-process Hono app around `executeFreeTierAuthenticated` (`lib/do/dispatch.ts`), the code an account's call to a free tool runs, as the system account `system@strale.internal`, price 0, metered false, marked in `clientMeta`. Before it, the same checks as `/v1/do`: `validateDispatchInput`, missing credential, `assertGuardedAllow`, circuit breaker. This leaves out the wallet debit; say so in the PR. Input: the first known answer. Success means a completed call. Retry a few times a day at most. `paid_prepaid` tools have no scheduled tests: hold them, never pass them on an empty list.
-- Which tools the rule covers (chosen): hidden tools created on or after a fixed cut-off date (older ones keep today's rule), never listed before, or whose latest listing event is this rule's own takedown. Keep listing events out of the 30-day clean-up in data retention, so a takedown is never forgotten. The old daily job must skip the covered tools, or it would list them after a green week without a real call.
-- Website (chosen): a GitHub Actions schedule about every 30 minutes compares the live catalogue with the site and calls the existing `CF_PAGES_DEPLOY_HOOK` secret only on a difference. The server holds no Cloudflare hook today (`config/env-manifest.yaml`).
-- No schema change planned. Next free startup block is 0228/M167 if one is needed.
+- **Rule:** `apps/api/src/lib/same-day-launch.ts` (no database). **Job:** `apps/api/src/jobs/same-day-launch.ts`, every 15 minutes, armed by the existing `CAPABILITY_PROMOTION_ENFORCE=true`.
+- **Which tools:** the 15 above, and tools created from midnight Stockholm time on 2 January 2027. Hidden, and either never listed and still `validating` or `probation`, or taken off by this same rule. A positive list on purpose: listing events are deleted after 180 days, so "no record of a takedown" proves nothing. Every other hidden tool keeps the older daily job, unchanged.
+- **Spacing:** passes less than 30 minutes apart count as one. Tests of a waiting tool run about once an hour; one on a free daily quota at most four times in 24 hours per test. A failed real call is tried again after an hour, at most four a day. At most 20 launches in 24 hours.
+- **Real call:** `apps/api/src/lib/launch-call.ts` runs the code an account's call runs, as `system@strale.internal`, price 0, input the first known answer. It leaves out the wallet.
+- **Version:** `apps/api/src/lib/tool-version.ts`, a fingerprint of the tool's code, manifest and price. A change in shared code under `lib/` or in an npm package does not show.
+- **Taken off:** only tools this rule put on sale. Event `taken_off_failed_tests`, one alert per takedown.
+- **Website:** `.github/workflows/web-catalogue-refresh.yml` compares the live list with the site every hour and uses the existing `CF_PAGES_DEPLOY_HOOK` only when they differ.
+- No schema change, no startup block, no new setting.
+
+## Worth knowing
+
+- Startup blocks 0191 and 0212 still run and can list us-medical-device-check, us-drug-label-lookup and fda-safety-search after their own green week, without a real call. The new rule is faster, so this matters only if it holds one of them for days. A tool listed by a block is not under the two-failures rule.
+- Tools with cost class `paid_prepaid` have no scheduled tests, so they never launch this way.
+- A failed real call starts the existing re-test of that tool (`lib/event-triggers.ts`).
 
 ## Resume
 
-- Done: reading of the promotion, scheduler, test-runner and paid-check code; decision entry; this note.
-- Left: code, tests (each rule proven by removing it), living texts (`grep -rn "green week"`, run-onboarding.md, CAPABILITIES_AND_QUALITY, standing approval, REVIEW.md, both skill copies), checks, draft PR.
-- Limits from the task: no charged calls to api.strale.io, no workflow dispatches, no production changes, no merge. Before `npm ci`, `free -m` must show 3 GB available; delete node_modules when done.
-- Next: write `apps/api/src/lib/same-day-launch.ts` (pure rule), its job, then the scheduler cadence.
+- Done: rule, job, cadence, retention, website workflow, tests (each rule removed in turn and a test went red), living texts.
+- Left: independent review (tier 2), merge, then the checks under "After merge" in the pull request.
+- Next: `gh api repos/strale-io/strale/pulls?head=strale-io:claude/same-day-launch` to find the pull request.
