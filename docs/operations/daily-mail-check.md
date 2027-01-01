@@ -60,25 +60,43 @@ the API first: its start creates the four tables.
 ## First switch-on: check these by hand
 
 No test can show these, because nothing has run against the real mailbox yet. The session goes through them
-with the founder. If one is wrong, set the switch to `false` and find out why before the next morning.
+with the founder.
 
-1. **Return address:** the registration page accepts `https://api.strale.io/mail-check/signed-in`.
-2. **Consent screen:** it asks to read and write mail and says nothing about sending mail. The box
+**Before the switch is set to `true`**
+
+1. **DMARC, SPF and DKIM for our own domain.** They let Outlook tell our own mail from a forged one. Look up:
+   - DMARC, TXT record `_dmarc.strale.io`: `p=quarantine` or `p=reject`.
+   - SPF, TXT record `send.strale.io`: it names the servers of our mail service, Resend.
+   - DKIM, TXT record `resend._domainkey.strale.io`: it is there, and Resend shows the domain as verified.
+
+   All three were in place on 2026-11-05. Then open the message headers of a recent mail from
+   `noreply@strale.io` and find `Authentication-Results`. It should say `spf=pass`, `dkim=pass` and `dmarc=pass`.
+   If one is missing, put that right first and leave the switch off.
+
+**At the first run.** If one of these is wrong, set the switch to `false` and find out why before the next morning.
+
+2. **Return address:** the registration page accepts `https://api.strale.io/mail-check/signed-in`.
+3. **The account may consent:** the sign-in page lets the founder tap **Accept**. If it says **Need admin
+   approval**, the account is not an administrator: stop there and tell the session.
+4. **Consent screen:** it asks to read and write mail and says nothing about sending mail. The box
    **Consent on behalf of your organization**, if there is one, is empty. If it mentions sending: tap
    **Cancel** and remove `Mail.Send` in the app registration.
-3. **First drafts:** each one is in the right thread in Outlook, goes to the person who wrote and to nobody
+5. **First drafts:** each one is in the right thread in Outlook, goes to the person who wrote and to nobody
    else, with Cc and Bcc empty. Read them all before sending any.
-4. **The summary is in the Inbox, not in Junk.** In Junk it counts as a possibly forged mail from our own
-   domain, and then there is a summary every day, also when nothing else came. If it is there: open it, choose
-   **Report** or **Junk** → **Not junk**, and add `noreply@strale.io` under **Settings** → **Mail** →
-   **Junk email** → **Safe senders**. Look again the next morning. If it is in Junk again, check item 5.
-5. **DMARC:** look up the TXT record `_dmarc.strale.io`. It should say `p=quarantine` or `p=reject`, so that
-   forged mail from our domain does not reach the Inbox. It said `p=quarantine` on 2026-11-05. In the summary's
-   message headers, `dmarc=pass` should appear. If it does not, our own mail can land in Junk: look at the
-   SPF and DKIM records of the mail service.
-6. **No second drafts:** after the next morning's run, no thread has two drafts from the job. Starting it again
+6. **The summary is in the Inbox, not in Junk.** In Junk it counts as a possibly forged mail from our own
+   domain, and then there is a summary every day, also when nothing else came. If it is there:
+   - Check first that it is ours: `dmarc=pass` in its headers. If not, leave it in Junk.
+   - Mark that one mail as not junk (the button may be called **Not junk** or **It's not junk**; menu names
+     not confirmed). If Outlook offers to trust the sender from now on, say no.
+   - Do item 1 again and repair the SPF or DKIM record that fails. Look again the next morning.
+
+   **Never add `noreply@strale.io` or `strale.io` to Safe Senders or any other allowlist.** Microsoft says
+   that mail from a safe sender skips the filters for spam, spoofing and phishing, except what it is most
+   sure is phishing, and that this gives a high risk of attackers getting through. A forged mail from our own
+   address could then land in the Inbox.
+7. **No second drafts:** after the next morning's run, no thread has two drafts from the job. Starting it again
    on the same day proves nothing: it ends at once with `not_due` when that day is done.
-7. **The bill:** after the first runs, the month's row in `mail_check_spend` (`spent_micro_eur`, a million to the
+8. **The bill:** after the first runs, the month's row in `mail_check_spend` (`spent_micro_eur`, a million to the
    euro, and `calls`) matches what the AI provider's usage page shows for that model and day, at EUR 1 = USD 1.08. Our
    figure may be a little higher, never lower.
 
@@ -109,7 +127,8 @@ with the founder. If one is wrong, set the switch to `false` and find out why be
   If more new mails fail than work, there is an alert beside the summary.
 - If Microsoft stops answering altogether, also for a plain list, that is an outage: no summary, a new try an hour
   later, and an alert after the second failed run. Nothing is lost; the next run that works picks it all up.
-- Takes no new mail after 40 minutes, because the sign-in lasts about an hour. The rest comes the next day.
+- Takes no new mail after 40 minutes, because the sign-in lasts about an hour, but always at least one. The rest
+  comes the next day.
 - Reads the Inbox list before and after the Junk list, so a mail that is moved between them meanwhile is found.
 
 Replies use the public facts (`/v1/platform/facts`) and the website's `llms.txt`, nothing else. A question
@@ -183,7 +202,7 @@ Alerts carry a code and nothing from a mail:
   `Mail.ReadWrite`, also for their own mailbox. If the sign-in page says **Need admin approval**, the account
   is not one: stop there and tell the session.
 - That Entra lets you in without an Azure subscription. Microsoft's guide lists one as needed.
-- The exact button names on a phone.
+- The exact button names on a phone, and Outlook's menu names for marking a mail as not junk.
 - How good the drafts are. It was tested with stand-ins only, never with the real mailbox or the real AI.
 - That Outlook shows the earlier mails under a draft. They stay in the thread in any case.
 - Whether Railway charges for building the second service. The watch paths keep builds rare.
@@ -198,4 +217,6 @@ Alerts carry a code and nothing from a mail:
 - <https://learn.microsoft.com/entra/identity-platform/application-consent-experience>: the organisation box is off unless ticked
 - <https://learn.microsoft.com/entra/identity-platform/howto-remove-app>, and Microsoft's support page on
   editing or revoking permissions in the My Apps portal: how to stop it
+- <https://learn.microsoft.com/defender-office-365/create-safe-sender-lists-in-office-365>: what a safe sender skips
+- <https://learn.microsoft.com/defender-office-365/email-authentication-dmarc-configure>: DMARC, and reading the headers
 - <https://docs.railway.com/cron-jobs>, <https://docs.railway.com/pricing>

@@ -665,6 +665,22 @@ describe("mail that Microsoft cannot give us", () => {
     expect(await again(t, day(1))).toBe("ok");
     expect(t.graph.drafts.map((d) => d.to![0]).sort()).toEqual([ANNA, "mallory@example.net"]);
   });
+
+  it("always takes at least one mail, also when the lists alone took all the time, and the others come the next day", async () => {
+    const t = setUp();
+    t.graph.add({ id: "m1", from: "first@example.com" });
+    t.graph.add({ id: "m2", from: ANNA, at: "2027-01-10T10:00:00Z" });
+    t.graph.before = (_method, path) => {
+      if (path.startsWith("/mailFolders")) t.clock.now = new Date(Date.parse(day(0)) + MAX_READING_MS);
+      return undefined;
+    };
+    expect(await again(t, day(0))).toBe("ok");
+    expect(t.graph.drafts.map((d) => d.to)).toEqual([["first@example.com"]]);
+    expect(t.mails[0]!.text).toContain("More mail was waiting than one run reads.");
+    t.graph.before = () => undefined;
+    expect(await again(t, day(1))).toBe("ok");
+    expect(t.graph.drafts.map((d) => d.to)).toEqual([["first@example.com"], [ANNA]]);
+  });
 });
 
 describe("the EUR 10 a month", () => {

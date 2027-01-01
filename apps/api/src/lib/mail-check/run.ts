@@ -122,7 +122,8 @@ async function check(deps: RunDeps, config: MailCheckConfig, run: number): Promi
   const tryAgain: MailHeader[] = [];
 
   for (const mail of batch) {
-    if (deps.now().getTime() - startedAt.getTime() >= MAX_READING_MS) break;
+    // At least one mail each run: with none, the run would say "nothing new" and the next one would start after them all.
+    if (done.length > 0 && deps.now().getTime() - startedAt.getTime() >= MAX_READING_MS) break;
     await store.beat(run);
     done.push(mail);
     const about = {
