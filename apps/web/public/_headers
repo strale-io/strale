@@ -19,7 +19,16 @@ https://:version.:project.pages.dev/*
   Access-Control-Allow-Origin: *
   Content-Type: text/plain; charset=utf-8
 
+# The Markdown version of every page (src/lib/text-version.mjs). It is for agents: search engines keep
+# the page itself, so these addresses are not indexed.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+
+# Vary: a page's address may answer with its Markdown version when a request asks for it (README, "Markdown
+# versions"), so no cache may hand one reader the other's copy.
 /*
+  Vary: Accept
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

@@ -1608,10 +1608,12 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0190_freeRegistryScheduledTests",
       "runMigration0191_listUsMedicalDeviceCheck",
       "runMigration0193_repricePepCheck",
+      "runMigration0194_repriceOfficerPepScreen",
       "runMigration0195_recallSearchReadsACopy",
       "runMigration0197_pauseSwedishBundles",
       "runMigration0201_pauseShippingCostEstimate",
       "runMigration0205_hrScreenNameGate",
+      "runMigration0206_hongKongRowForOnboarding",
       "runMigration0209_fdaSafetySearchPersonalData",
       "runMigration0212_listUsOpenFdaTools",
     ]);

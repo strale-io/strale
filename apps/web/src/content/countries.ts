@@ -39,6 +39,7 @@ export const COUNTRY_BY_PREFIX: Record<string, Country> = {
   french: C("FR", "France", "Europe"),
   german: C("DE", "Germany", "Europe"),
   greek: C("GR", "Greece", "Europe"),
+  "hong-kong": C("HK", "Hong Kong", "Asia-Pacific"),
   hungarian: C("HU", "Hungary", "Europe"),
   irish: C("IE", "Ireland", "Europe"),
   italian: C("IT", "Italy", "Europe"),
@@ -65,5 +66,5 @@ export const REGIONS: Region[] = ["Europe", "Americas", "Asia-Pacific"];
 
 /** The slug prefix of a company-registry tool, or null for any other tool. */
 export function companyDataPrefix(slug: string): string | null {
-  return slug.match(/^([a-z]+)-company-data(?:-[a-z0-9-]+)?$/)?.[1] ?? null;
+  return slug.match(/^([a-z]+(?:-[a-z]+)*)-company-data(?:-[a-z0-9-]+)?$/)?.[1] ?? null;
 }

@@ -22,7 +22,7 @@ That is 4 results a day, 5 on every third. Stepped through with the scheduler's 
 | 3 Jan | 18 | 4 | 4 |
 | **4 Jan** | **22** | **5** | **5** |
 
-The bar is 20 results on 5 days, 5 of them known answers, 95% passed. So the floor of 20 is reachable and 4 January is the earliest day. The most in any week is 31, so the promotion job, which wants 40, never lists these tools itself. One failed known answer holds the listing back until that result is seven days old.
+The bar is 20 results on 5 days, 5 of them known answers, 95% passed. So the floor of 20 is reachable and 4 January is the earliest day; the twentieth result is due that day at about 08:19 Stockholm time. The most in any week is 31, so the promotion job, which wants 40, never lists these tools itself. One failed known answer holds the listing back until that result is seven days old.
 
 ## Before this merges
 
@@ -30,16 +30,16 @@ The bar is 20 results on 5 days, 5 of them known answers, 95% passed. So the flo
 
 ## What must happen
 
-`us-drug-label-lookup`, earliest **Monday 4 January 2027 at about 14:41 Stockholm time**:
+`us-drug-label-lookup`, on **Monday 4 January 2027 at about 14:41 Stockholm time**, in the daily run. A server start between about 08:19 and then does it sooner.
 
-1. #1338 and this are merged and deployed before then. No deploy is needed on the day. If this lands later, the first boot with it, or the next daily run, does the listing.
+1. This is merged and deployed before then. No deploy is needed on the day. If it lands later, the first boot with it, or the next daily run, does the listing.
 2. The backfill run below, because its onboarding ran with discover on and stored presence checks as its known answer.
 3. All five suites have run and passed, on the five days from 31 December.
 
-`fda-safety-search`, earliest **seven days after #1338 is deployed**, at the next daily run (deployed on 31 December before 14:41 Stockholm time: 7 January; later that day: 8 January):
+`fda-safety-search`, on **Thursday 7 January 2027 at about 14:41 Stockholm time**, in the daily run. A server start that day after about 05:00 does it sooner.
 
-1. #1338 deploys. Block 0209 labels the row, and its time starts the seven days. The tool was onboarded hidden on 2026-09-06 and has been tested since, so its week is full of results of the old version. Neither the deploy nor a backfill clears them.
-2. Straight after the deploy, the backfill run below. `onboard` stops with "already exists". Until the backfill has run, the suites use the old inputs on the new code.
+1. #1338 was merged on 31 December at 03:56 UTC, and GitHub shows its deploy as done at 03:57 UTC. Block 0209 labels the row at that start, and its time starts the seven days. The tool was onboarded hidden on 2026-09-06 and has been tested since, so its week is full of results of the old version. Neither the deploy nor a backfill clears them.
+2. The backfill run below, as soon as possible. `onboard` stops with "already exists". Until the backfill has run, the suites use the old inputs on the new code.
 3. Its suites were made in September. Check that all five types are there, active and `scheduled_testing_eligible`.
 
 **The backfill run, for both tools:** an onboarding run in `backfill` mode with discover **off** and fix **on**. Discover replaces the reviewed known answer with checks that only ask whether a field is there. Fix writes the manifest's input and expected values to the known-answer suite. It can also change an expected value that does not match the live answer, so read the result afterwards: the stored known answer must be the manifest's, and "fix" must have changed no expected value.

@@ -47,6 +47,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | coinbase-cdp | Coinbase CDP | active | 2026-09-10 | unknown | unknown |
 | companies-house | UK Companies House | active | 2026-09-10 | unknown | unknown |
 | complyadvantage | ComplyAdvantage | rejected | 2026-09-11 | unknown | unknown |
+| contracts-finder | Contracts Finder (UK government) | evaluating | 2026-12-23 | unknown | conditional (verified 2026-12-23) |
 | courtlistener | CourtListener (Free Law Project) | active | 2026-09-10 | unknown | unknown |
 | cro | CRO | active | 2026-09-10 | unknown | unknown |
 | cvrapi-dk | cvrapi.dk | active | 2026-09-10 | unknown | unknown |
@@ -74,6 +75,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | groq | Groq | evaluating | 2026-10-29 | unknown | conditional (verified 2026-10-29) |
 | hmrc-uk | HMRC (UK) | active | 2026-09-10 | unknown | unknown |
 | hn-algolia | Hacker News (Algolia) | active | 2026-09-10 | unknown | unknown |
+| hong-kong-companies-registry | Hong Kong Companies Registry (DATA.GOV.HK) | active | 2026-12-24 | unknown | conditional (verified 2026-12-24) |
 | insee | INSEE | active | 2026-09-10 | unknown | unknown |
 | ipid | iPiD | rejected | 2026-09-11 | unknown | unknown |
 | jina-reader | Jina Reader | retired | 2026-10-24 | unknown | unknown |

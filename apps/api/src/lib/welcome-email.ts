@@ -4,6 +4,7 @@
  */
 
 import { Resend } from "resend";
+import { getUpgradePrices, pricedExamples } from "./do/upgrade.js";
 import { log, logError } from "./log.js";
 
 let _resend: Resend | null = null;
@@ -101,11 +102,37 @@ Founder, Strale
 }
 
 /**
+ * Paid calls the welcome email suggests. No price here: the email shows the
+ * live one and leaves out an example whose price is not known.
+ */
+const PAID_EXAMPLES = [
+  {
+    slug: "sanctions-check",
+    description: "Screen a name against sanctions lists",
+    label: "Screen against sanctions lists",
+    inputs: '{"name": "John Smith"}',
+  },
+  {
+    slug: "swedish-company-data",
+    description: "Look up a Swedish company",
+    label: "Look up a Swedish company",
+    inputs: '{"query": "Spotify"}',
+  },
+  {
+    slug: "package-security-audit",
+    description: "Audit an npm package for vulnerabilities",
+    label: "Audit an npm package",
+    inputs: '{"name": "express"}',
+  },
+];
+const PAID_HEADINGS = ["", "One more thing to try", "Two more things to try", "Three more things to try"];
+
+/**
  * WP11: `grantedCents` is passed in rather than assumed.
  *
  * The trial grant is no longer unconditional — a withheld grant produces a
- * live account with a zero balance — so a mail that says "a few cents from
- * your EUR 2.00 trial credits" would be telling those customers something the
+ * live account with a zero balance — so a mail that says "paid from your
+ * EUR 2.00 trial credits" would be telling those customers something the
  * API response beside it correctly denies, and their first paid call would
  * fail on insufficient funds with no warning they had been given.
  */
@@ -128,12 +155,24 @@ export async function sendWelcomeEmail(
   const creditsEur = (grantedCents / 100).toFixed(2);
   const creditLine =
     grantedCents > 0
-      ? ` (each uses a few cents from your €${creditsEur} trial credits)`
+      ? ` (paid from your €${creditsEur} trial credits)`
       : " (your account has no trial credits — top up first with POST /v1/wallet/topup)";
   const creditHtml =
     grantedCents > 0
-      ? `Each uses a few cents from your €${creditsEur} trial credits.`
+      ? `Paid from your €${creditsEur} trial credits.`
       : "Your account has no trial credits — top up first with POST /v1/wallet/topup.";
+
+  // Never throws: without a price list the email has no paid examples.
+  const paid = pricedExamples(PAID_EXAMPLES, await getUpgradePrices()).map((e) => ({
+    ...e,
+    curl: `curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '{"capability_slug": "${e.slug}", "inputs": ${e.inputs}, "max_price_cents": 100}'`,
+  }));
+  const paidHeading = PAID_HEADINGS[paid.length]!;
+  const paidText =
+    paid.length === 0
+      ? ""
+      : `${paidHeading.toUpperCase()}${creditLine}:\n\n` +
+        paid.map((e, i) => `${i + 1}. ${e.description} (${e.price}):\n${e.curl}\n\n`).join("");
 
   const text = `Hey,
 
@@ -152,18 +191,7 @@ curl -X POST https://api.strale.io/v1/do \\
 
 That validates a German IBAN — free, no credits used.
 
-THREE MORE THINGS TO TRY${creditLine}:
-
-1. Screen a name against sanctions lists (€0.02):
-curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '{"capability_slug": "sanctions-check", "inputs": {"name": "John Smith"}, "max_price_cents": 100}'
-
-2. Look up a Swedish company (€0.05):
-curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '{"capability_slug": "swedish-company-data", "inputs": {"query": "Spotify"}, "max_price_cents": 100}'
-
-3. Audit an npm package for vulnerabilities (€0.15):
-curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '{"capability_slug": "package-security-audit", "inputs": {"name": "express"}, "max_price_cents": 100}'
-
-Browse available capabilities: https://api.strale.io/v1/capabilities
+${paidText}Browse available capabilities: https://api.strale.io/v1/capabilities
 Docs: https://strale.io/docs
 
 HELP US GET DISCOVERED:
@@ -191,24 +219,6 @@ https://strale.io
     "  -d '{\"capability_slug\": \"iban-validate\", \"inputs\": {\"iban\": \"DE89370400440532013000\"}, \"max_price_cents\": 100}'",
   ].join("\n");
 
-  const tryCmds = [
-    {
-      label: "Screen against sanctions lists",
-      price: "€0.02",
-      curl: `curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '{"capability_slug": "sanctions-check", "inputs": {"name": "John Smith"}, "max_price_cents": 100}'`,
-    },
-    {
-      label: "Look up a Swedish company",
-      price: "€0.05",
-      curl: `curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '{"capability_slug": "swedish-company-data", "inputs": {"query": "Spotify"}, "max_price_cents": 100}'`,
-    },
-    {
-      label: "Audit an npm package",
-      price: "€0.15",
-      curl: `curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '{"capability_slug": "package-security-audit", "inputs": {"name": "express"}, "max_price_cents": 100}'`,
-    },
-  ];
-
   const html = [
     '<div style="font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', sans-serif; font-size: 15px; line-height: 1.6; color: #1a1a1a; max-width: 600px;">',
     "<p>Hey,</p>",
@@ -221,10 +231,14 @@ https://strale.io
     '<pre style="' + preStyle + '">' + curlFree + "</pre>",
     '<p style="margin-top: 4px; color: #666; font-size: 13px;">Validates a German IBAN — free, no credits used.</p>',
 
-    // ── Three more things to try ──
-    '<p style="' + sectionStyle + '">Three more things to try</p>',
-    '<p style="font-size: 14px; color: #666; margin-bottom: 12px;">' + creditHtml + "</p>",
-    ...tryCmds.map((cmd) => [
+    // ── Paid examples ──
+    ...(paid.length === 0
+      ? []
+      : [
+          '<p style="' + sectionStyle + '">' + paidHeading + "</p>",
+          '<p style="font-size: 14px; color: #666; margin-bottom: 12px;">' + creditHtml + "</p>",
+        ]),
+    ...paid.map((cmd) => [
       '<div style="' + cardStyle + '">',
       `<p style="margin: 0 0 8px 0; font-weight: 600;">${cmd.label} <span style="color: #666; font-weight: 400; font-size: 13px;">${cmd.price}</span></p>`,
       '<pre style="' + preStyle + ' margin: 0;">' + cmd.curl + "</pre>",
