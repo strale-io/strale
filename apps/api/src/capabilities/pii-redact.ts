@@ -63,9 +63,6 @@ registerCapability("pii-redact", async (input: CapabilityInput) => {
     throw new Error("'text' is required. Provide the text to redact PII from.");
   }
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required for pii-redact.");
-
   const bundled = inBundleStep();
   const whole = wholeText(text, bundled ? BUNDLE_MAX_CHARS : PII_REDACT_MAX_CHARS, "text", "the text");
   const prompt = `${REDACTION_PROMPT}\n\n--- TEXT TO REDACT ---\n${whole}\n--- END TEXT ---`;
@@ -83,6 +80,8 @@ registerCapability("pii-redact", async (input: CapabilityInput) => {
     );
   }
 
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required for pii-redact.");
   const client = createAnthropicClient({ apiKey });
   const parsed = await extractJsonWithLlm({
     client,

@@ -1,0 +1,17 @@
+Intent: an AI tool must never cost more to run than it earns, however long the input is. And repricing one tool must not change the price of a bundle.
+
+**Limits.** `apps/api/src/capabilities/lib/input-limits.ts` holds them, `registerCapability` applies them before the tool runs, and the manifests state them. `ai-input-cost.test.ts` sends every AI tool its longest accepted input and fails above 70% of the manifest price. A new tool, a new field or a lower price without a fitting limit fails there.
+
+**Two tools work differently.** `pii-redact` (8,000 characters) and `risk-narrative-generate` (12,000) also size the answer to what is left of the budget after the text, so text with more tokens per character gets less room or is refused before the call. As a step of a bundle they take as much as before (20,000 and 120,000), because the bundle has its own price (`lib/bundle-step.ts`).
+
+**Over 70%, never over the price.** `prompt-compress`, `env-template-generate`, `readme-generate` and `translate`, at the longest input in the densest script. Their answer is long too. They are named in the test.
+
+**How the cost is counted.** `lib/ai-budget.ts` estimates tokens from characters, on the high side. It is an estimate, not the supplier's own count: an unusual script can hold up to three tokens in a character.
+
+**Live text.** The boot sync writes the new input fields for every tool except `risk-narrative-generate`; block 0217 (ledger M156) writes that one.
+
+**Repricing.** `POST /v1/admin/reprice` used to recompute the price of every bundle with the tool in it from an old formula. It now leaves bundle prices alone and moves only the published sum of the parts. Send `recompute_bundles: true` for the old behaviour. The warning in `2026-12-23-officer-pep-price.md` is no longer needed.
+
+**Way back.** Revert the pull request. The sync puts the old input fields back at the next start; only the one sentence written by block 0217 stays until a new block changes it.
+
+**After deploy.** `GET /v1/capabilities/email-draft` and `/v1/capabilities/risk-narrative-generate` must show "Up to 6,000 characters" and "Up to 12,000 characters".
