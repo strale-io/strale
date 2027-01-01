@@ -44,7 +44,7 @@ Intent: orchestrator state at the account switch on 2026-11-06, about 21:10 Swed
 - **strale.dev 301 and the Search Console change of address.** The 22:40 reminder fires into this session only, so the steps are repeated below.
 - **PyPI trusted publishers** for straleio, langchain-strale, crewai-strale and composio-strale. Then add composio-strale to `release-pypi.yml`.
 - **Directory listings:** mcp.so, Context7, Smithery, Glama, and the n8n Creator Portal. See `docs/research/2026-11-06-distribution-listings-audit.md`, sections A, B, D, E and G.
-- **Datacircle note.** A draft in Outlook Drafts tells Wayne that company enrichment can be re-run. Petter sends it.
+- **Datacircle note.** A draft in Outlook Drafts tells them that company enrichment can be re-run. Petter sends it.
 
 The strale.dev 301 steps:
 1. In the Cloudflare dashboard, open the strale.dev zone, then Rules, then Redirect Rules.

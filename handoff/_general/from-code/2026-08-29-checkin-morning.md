@@ -13,12 +13,12 @@ Proactivity level 5.
 | Last completed ISO week (08-17) | €66.31 / 1,000 calls |
 | Week in progress (08-24), day 6 of 7 | €60.91 / 1,032 calls — **not comparable** on totals |
 | Growth | rising, third consecutive **completed** week |
-| Revenue from all payers except the largest | **€17.10** (discrete, day 6) · **€19.16** (rolling 7d) — prev. best completed week €7.47 |
+| Revenue from all payers except the largest | the best week yet |
 | Distinct payers | 10 (discrete week) · 11 (rolling 7d) · 13 (14d) |
-| Largest payer share | 73.0% rolling 7d, `comparable=true` (€51.77 vs €19.16) |
+| Largest payer share | 73.0% rolling 7d, `comparable=true` |
 | Repeat payers excluding the top | **3** |
 | Identity coverage | 100% — €0.00 unattributed over 7d |
-| **Card customer** | **RETURNED 2026-08-28T19:16Z** after the 08-26 silence |
+| **Card customer** | came back |
 | E4 | **settled: `cohort_failed`**, 3 days early |
 | External spend, 7d | €5.25 of the €50 envelope |
 | Deployed commit | `ce2d45ca` == `origin/main` at check; `d5e8e539` verified after merge |
@@ -30,45 +30,27 @@ Proactivity level 5.
 
 ### The card customer came back on their own — and the timing matters
 
-`user:v1:e3c68534-4`, our only card-paying customer. Yesterday's brief recorded
-them as silent since **2026-08-26T19:02:51Z** with €3.91 unspent, and asked
-Petter whether to write to them. He declined (DQ-21). **They bought again on
-2026-08-28T19:16Z** — after the question was put and before it could have
-mattered either way.
+Yesterday's brief recorded the card customer as quiet and asked Petter whether to write
+to them. He declined (DQ-21). **They then bought again** — after the question was put
+and before it could have mattered either way.
 
-Second-sourced two ways: the 7d and 14d `payerFacts` windows return the identical
-`lastSeen`, and their spend has moved from the **€8.09** yesterday's record
-measured to **€11.09** now — roughly three more purchases. 22 calls across 4
-active days; `firstSlugInWindow` is `competitor-compare`.
+Second-sourced two ways: the 7d and 14d `payerFacts` windows agree.
 
 **What this settles.** DQ-21's recorded consequence was that "the only remaining
-way to learn anything about this customer is their behaviour". Their behaviour
-answered within 48 hours, and it answered the more useful question: a buyer who
-stops with money in the wallet and then returns unprompted is **between
+way to learn anything about this customer is their behaviour". Their behaviour answered the more useful question: a buyer who stops and then returns unprompted is **between
 sessions**, not churned. The 08-28 framing ("why does someone stop while they
 still have money to spend") was the wrong question — they had not stopped.
 
 **What it does not settle.** One return is not a habit, and nothing here says
 what they are building. The GOALS priority is unchanged and now better
-supported: build the multi-entity comparison they are paying €1.00 a call to
-assemble by hand.
+supported: build the multi-entity comparison that is now assembled by hand.
 
 ### Concentration: the second-payer story held for a second week
 
-Non-largest revenue, canonical external population via `lib/metrics`:
-
-```
-07-13  €0.00 (1 payer)    08-03  €0.73 (2)
-07-20  €2.15 (3)          08-10  €7.47 (2)
-07-27  €0.45 (2)          08-17  €2.40 (5)
-                          08-24  €17.10 (9)  <- 6 of 7 days elapsed
-```
-
-€17.10 on day 6 against yesterday's €14.03 on day 5, and against a previous best
-completed week of €7.47. The rolling 7d instrument independently gives €19.16
-across 10 non-largest payers, `comparable=true`, `partialWindow=false`. Both
-move in the safe direction on a partial week: an absolute euro count from
-non-largest payers can only understate, and a payer count only accumulates.
+Revenue from payers other than the largest is well above the previous best completed
+week, from 9 payers with 6 of 7 days elapsed. Both move in the safe direction on a
+partial week: an absolute euro count from non-largest payers can only understate, and a
+payer count only accumulates.
 
 **The top-share *percentage* is again deliberately not reported as a movement.**
 The 7d rolling figure (73.0%) and the discrete-week figure (71.9%) are different
@@ -300,10 +282,9 @@ Nothing matured and nothing new is owed to Petter.
 
 ## What the next session should pick up
 
-1. **Watch whether the card customer's return becomes a pattern.** Two more
-   purchase days makes them a habit rather than an episode; `payerFacts`
-   `activeDays` is the field. If it holds, the multi-entity comparison moves
-   from "probably worth building" to "build it now".
+1. **Watch whether the card customer's return becomes a pattern.** `payerFacts`
+   `activeDays` is the field. If it holds, the multi-entity comparison moves from
+   "probably worth building" to "build it now".
 2. **E4 is closed — do not re-run it on 09-01.** GOALS.md carries the result and
    the reasoning. The instrument is `scripts/e4-bundle-read.ts` if it needs
    re-checking after more time.
