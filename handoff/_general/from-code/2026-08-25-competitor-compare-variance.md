@@ -8,11 +8,10 @@ Not a malfunction. No LLM call on the platform set a temperature, so every AI
 capability sampled at the API default (1.0). Decomposed 2026-08-25:
 
 - scrape leg: two renders of the same page → byte-identical text; the
-  customer's own four outputs corroborate (names/taglines constant, only
+  customer's own outputs corroborate (names/taglines constant, only
   free-prose fields wobbled);
 - sampling leg: three calls on IDENTICAL input at the prod default → three
-  different outputs, trust-signal counts 4/3/4, positioning 106/85/107 chars —
-  exactly the customer's pattern (theirs: 11/13/10/9 and 180–294 chars);
+  different outputs, the same pattern the customer saw;
 - temperature 0, three calls → byte-identical.
 
 ## Shipped
@@ -40,6 +39,5 @@ forever" — a model update can still change the answer.
 
 ## For whoever reads this next
 
-The customer spent €4.00 of €5.09 on those four sampled variants. If they run
-the same comparison again after this deploy, they get the same answer twice —
-that, plus follow-up 1, is the customer-visible repair.
+If the customer runs the same comparison again after this deploy, they get the same
+answer twice — that, plus follow-up 1, is the customer-visible repair.

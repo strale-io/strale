@@ -17,8 +17,8 @@ Session session_01RFNL6VeMfzxCZgZP5BxXkc, evening of 2026-11-24 Swedish time.
 ## Not done here (needs a key-holding or private-workspace session)
 
 - Exercise #1100 in production ("TUCOWS INC", "BANK OF AMERICA CORP" as free text).
-- Watch buyer `fa6a0cd5` for a third bulk day.
+- Watch the second buyer for a third bulk day.
 - Overdue weekly rows `weekly-review`, `weekly-free-callers`, `weekly-listings`.
-- Inbox: two overdue follow-ups and DataCircle's credit request remain Petter's.
+- Inbox: two overdue follow-ups and DataCircle's request remain Petter's.
 
 Next authorised action: after #1105 and this PR deploy, confirm both limitation texts on the public limitations route | Owner: Strale master | Blocker: none

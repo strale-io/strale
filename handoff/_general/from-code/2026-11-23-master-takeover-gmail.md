@@ -17,7 +17,7 @@ Session session_01Ms71Zm2azuCd9zTyGYEtHZ, started about 08:00 Swedish time.
 3. Platform guard for characters the database cannot store, in any tool's output (settle path).
 4. `url-to-text` manifest PDF limitation, after #1103 merges.
 5. Exercise #1100 in production with a key-holding session.
-6. Inbox routine: two overdue follow-ups, DataCircle's credit request, the RIK draft.
+6. Inbox routine: two overdue follow-ups, DataCircle's request, the RIK draft.
 7. Overdue weekly rows: `weekly-review`, `weekly-free-callers`, `weekly-listings`.
 
 ## Done in this session

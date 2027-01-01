@@ -27,6 +27,11 @@
  * "Batch 4 rescoped"). If config/vendors.yaml cannot be loaded or parsed,
  * that is printed as a line in the section and the script carries on.
  *
+ * The report goes to a public workflow log and issue, so it holds counts, page
+ * ids and keys: no vendor name, decision title or Notion error text. Open a
+ * page with https://www.notion.so/<page id>; titleKey() in
+ * scripts/public-log.mjs turns a vendor name into its key.
+ *
  * Run modes
  * ─────────
  *
@@ -69,6 +74,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { describeError, pageId, titleKey } from "../../../scripts/public-log.mjs";
 // scripts/vendors-lib.mjs (and typescript, yaml, ajv behind it) is loaded
 // lazily inside printShadowComparison, never at the top: a failure to load it
 // must degrade only the shadow section, never the existing Notion drift check
@@ -225,11 +231,12 @@ async function printShadowComparison(rosterRows: RosterRow[]): Promise<void> {
       return;
     }
     console.log(`  ${disagreements.length} disagreement(s) (${rosterRows.length} roster row(s) compared):\n`);
-    for (const d of disagreements) {
-      console.log(`  - [${d.kind}] ${d.vendor}: ${d.detail}`);
+    for (const kind of new Set(disagreements.map((d) => d.kind))) {
+      const keys = disagreements.filter((d) => d.kind === kind).map((d) => titleKey(d.vendor));
+      console.log(`  - [${kind}] ${keys.length}: ${keys.join(", ")}`);
     }
   } catch (err) {
-    console.log(`  shadow comparison unavailable: ${err instanceof Error ? err.message : String(err)}`);
+    console.log(`  shadow comparison unavailable: ${describeError(err)}`);
   }
 }
 
@@ -248,7 +255,7 @@ async function runRosterFixtureMode(fixturePath: string): Promise<number> {
     if (!Array.isArray(raw)) throw new Error("fixture file must contain a JSON array");
     rosterRows = raw;
   } catch (err) {
-    console.error(`Error reading --roster-fixture ${fixturePath}: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`Error reading --roster-fixture ${fixturePath}: ${describeError(err)}`);
     return 2;
   }
   console.log(`--roster-fixture mode: ${rosterRows.length} row(s) read from ${fixturePath}, no Notion call made.`);
@@ -295,14 +302,7 @@ async function runCheck(): Promise<number> {
     url: row.url,
   }));
 
-  const findings: Array<{
-    vendor: unknown;
-    decision: string;
-    decDate: unknown;
-    rowLastEval: unknown;
-    rowUrl: string;
-    decUrl: string;
-  }> = [];
+  const findings: Array<{ rowUrl: string; decUrl: string }> = [];
 
   for (const dec of decisions.results ?? []) {
     const decTitle = (getProp(dec.properties, "Decision") as string | null) ?? "";
@@ -314,14 +314,7 @@ async function runCheck(): Promise<number> {
       if (decTitle.toLowerCase().includes(vendorName)) {
         const rowLastEval = getProp(row.properties, "Last evaluated") as string | null;
         if (!rowLastEval || rowLastEval < decDate) {
-          findings.push({
-            vendor: getProp(row.properties, "Vendor"),
-            decision: decTitle,
-            decDate,
-            rowLastEval: rowLastEval ?? "(never)",
-            rowUrl: row.url,
-            decUrl: dec.url,
-          });
+          findings.push({ rowUrl: row.url, decUrl: dec.url });
         }
       }
     }
@@ -334,13 +327,9 @@ async function runCheck(): Promise<number> {
   } else {
     console.log(`⚠ ${findings.length} potential drift case(s) found:\n`);
     for (const f of findings) {
-      console.log(`  - ${f.vendor}: row Last evaluated ${f.rowLastEval} < decision date ${f.decDate}`);
-      console.log(`    Decision: ${f.decision}`);
-      console.log(`    Row: ${f.rowUrl}`);
-      console.log(`    Decision: ${f.decUrl}`);
-      console.log("");
+      console.log(`  - vendor row ${pageId(f.rowUrl)} was last evaluated before decision ${pageId(f.decUrl)}`);
     }
-    console.log(`Recommended action: open each row, verify Status / Reason / Primary DEC reflect the Decision; update Last evaluated to today.`);
+    console.log(`\nRecommended action: open each row, verify Status / Reason / Primary DEC reflect the Decision; update Last evaluated to today.`);
     exitCode = wantStrict ? 1 : 0;
   }
 
@@ -361,7 +350,7 @@ if (wantDoc) {
   runCheck().then(
     (code) => process.exit(code),
     (err: unknown) => {
-      console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
+      console.error(`Error: ${describeError(err)}`);
       process.exit(2);
     },
   );

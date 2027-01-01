@@ -41,12 +41,12 @@ Note: Feb 26 and Mar 30 are mostly authenticated test traffic (Petter + test acc
 
 ### Top signup days (external only)
 
-| Day | External signups | Emails |
-|-----|-----------------|--------|
-| **Mar 31** | **3** | raul.valdes@retailpivot.com, astoncermott8177@outlook.com, akunmyid@gmail.com |
-| Mar 30 | 1 | seronwind@gmail.com |
-| Mar 20 | 1 | mkamranawan891@gmail.com |
-| Apr 6 | 1 | sanket@activepieces.com |
+| Day | External signups |
+|-----|-----------------|
+| **Mar 31** | **3** |
+| Mar 30 | 1 |
+| Mar 20 | 1 |
+| Apr 6 | 1 |
 
 ### April 3-4 spike shape
 
@@ -58,7 +58,7 @@ Note: Feb 26 and Mar 30 are mostly authenticated test traffic (Petter + test acc
 | **Apr 4** | **247** | **40** | Peak |
 | Apr 5 | 79 | 24 | Decay (CORS broken since Apr 1) |
 | Apr 6 | 76 | 9 | Flat (CORS still broken) |
-| Apr 7 | 69 | 17 | Post-CORS-fix, partly NovaFi burst |
+| Apr 7 | 69 | 17 | Post-CORS-fix, partly one burst |
 
 The spike is a 2-day cluster (Apr 3-4) with a 1-day leading edge (Apr 2). The decay coincides with the CORS bug that blocked all browser users from ~Apr 1 onwards. **The CORS bug may have truncated the spike early.**
 
@@ -228,7 +228,7 @@ Supporting events: awesome-x402 PR merged on Apr 3, coinbase/x402 PR opened on A
 
 On March 30, Strale executed its largest single-day distribution sprint: 8 new PRs submitted (3 merged same day: A2A partners, awesome-agents, awesome-fintech), composio-strale built, an X thread posted (Web3 compliance layer, 5 posts), and a dev.to article published. On March 31, the r/mcp post went live (784 views, 1 comment), awesome-fintech was confirmed merged, composio-strale was published to PyPI, and n8n-nodes-strale was published.
 
-Three external users signed up: seronwind@gmail.com (Mar 30), raul.valdes@retailpivot.com (Mar 31), and astoncermott8177@outlook.com (Mar 31). All three have zero API calls ever.
+Three external users signed up. All three have zero API calls ever.
 
 Traffic was minimal: Mar 30 had only 1 anonymous IP, Mar 31 had 4 IPs. The sprint produced signups but not traffic — the opposite of the Apr 3-4 pattern. This suggests **PR merges and ecosystem listings drive signups** (developers find Strale in a list → click through → sign up) while **Reddit comments in high-traffic threads drive API usage** (developers find a relevant comment → follow the profile → install MCP → try it).
 
