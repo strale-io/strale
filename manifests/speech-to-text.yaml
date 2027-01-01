@@ -65,7 +65,7 @@ output_schema:
       description: How much of the part read holds speech.
     total_seconds:
       type: number
-      description: Length of the sound in the file. If the file is cut off, this is the part that is left and a note says so.
+      description: Length of the sound in the file, from where it begins to where it ends. What is missing before or after that is in notes.
     next_start_seconds:
       type: number
       description: Where the next call should start, or null when the file is finished.
@@ -74,7 +74,7 @@ output_schema:
       description: True when nothing in the file is left to read after this part. Whether the file itself lacks sound is in notes.
     notes:
       type: array
-      description: Anything to know about the file or the text, such as that sound is missing from the file, where it is completely silent, or that it may be in another language than the one you named.
+      description: Anything to know about the file or the text, such as how many seconds of it have no sound and where, or that it may be in another language than the one you named.
 data_source: Parakeet TDT 0.6B v3 by NVIDIA (CC BY 4.0) and KB-Whisper by the National Library of Sweden (Apache-2.0), run by Strale
 data_source_type: computed
 transparency_tag: ai_generated
@@ -142,7 +142,7 @@ limitations:
     severity: info
     workaround: Send start_seconds 0, then next_start_seconds from each answer until complete is true.
   - title: Formats and damaged files
-    text: "Only MP3, M4A, MP4, MOV, WAV, FLAC, OGG (Opus or Vorbis), WebM and MKV files are read, because in these we can check that the sound is all there. Other formats, most damaged files and most recordings joined into one file are refused and not charged. Joined MP3 files are read as one if their sampling rate is the same. A file that is cut off is refused, or read as far as it goes with a note that says so. A note also names places with no sound at all. Some damage leaves no trace: less than about a second lost, sound replaced by other sound, or a piece cut out before the file was saved."
+    text: "Only MP3, M4A, MP4, MOV, WAV, FLAC, OGG (Opus or Vorbis), WebM and MKV files are read, because in these we can check that the sound is all there. Other formats, most damaged files and most recordings joined into one file are refused and not charged. Joined MP3 files are read as one if their sampling rate is the same. When about a second or more of a file has no sound, counted over its start, middle and end together, a note says how many seconds and where. It cannot say why: the sound may be lost, muted or never recorded. A file that stops in the middle of a part, or does not say how long it should be, gets a note too. Some damage leaves no trace: less than about a second lost, or a piece cut out before the file was saved. WAV files have nothing to check the sound against, so sound in them that was overwritten or shifted can cost several seconds without a note."
     category: accuracy
     severity: info
     workaround: Save the file as one new MP3, check that it plays to the end, and send that.

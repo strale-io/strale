@@ -28,6 +28,7 @@ result returns.
 | `adverse-media-check` | Art. 9 special-category data + Art. 10 criminal data | [adverse-media-check.md](adverse-media-check.md) |
 | `risk-narrative-generate` | Art. 22 automated decision support | [risk-narrative-generate.md](risk-narrative-generate.md) |
 | `company-enrich` | Web-scraped data may include personal data of officers/contacts | [company-enrich.md](company-enrich.md) |
+| `speech-to-text` (hidden, not on sale; draft) | Recordings can hold special-category data and people who do not know they are processed | [speech-to-text.md](speech-to-text.md) |
 
 The combined sanctions + pep DPIA exists as a single document because
 the two capabilities share substantively-identical processing

@@ -20,17 +20,28 @@ Only these. A file of another kind is refused (`format`), a byte without a place
 | Kind | Proof |
 |---|---|
 | MP3 | Each frame says how long it is, so the next begins exactly there; only tags and zeros may stand between or after them. The number of frames is compared with the count in the file, for each recording when several are joined (of one sampling rate). |
-| MP4, M4A, MOV (AAC, ALAC) | The boxes fill the file, its tables give a place to every packet, and the packets fill the data. ffmpeg must list as many packets. |
+| MP4, M4A, MOV (AAC, ALAC) | The boxes fill the file, its tables give a place to every packet, and the packets fill the data. ffmpeg must list as many packets. In a file made of pieces, every piece that the list at its end names must be there, and pieces without a time of their own must be numbered without a gap. |
 | WAV (PCM, float, A-law, µ-law) | The parts fill the file, and the sound is as long as its head says. Sound has no checksum here, so data that does not look like sound is searched for. |
 | Ogg (Opus, Vorbis) | Checksum and number of every page, and one recording from first page to last. |
 | WebM, MKV (Opus, Vorbis, AAC, MP3) | Every element ends where the one around it ends, one recording, as many packets as ffmpeg lists, and a length that fits. |
 | FLAC | The MD5 sum in its head, over all the decoded sound. |
 
-What is then decoded must be as long as the packets say. A file that is cut off, silent in places, or does not say where it ends is read, with a note.
-No note can be given for less than about a second lost, for sound replaced by other sound that fits, or for a piece cut out before the file was saved.
+What is then decoded must be as long as the packets say. After that one rule holds for every kind (`unheard` in `transcribe.py`): each second from 0 to the
+end the file gives must have sound. What is missing before the first sound, in every gap however short, in every silence of 0.7 seconds or more without any
+noise at all, and after the last sound is added up. Above 0.7 seconds the caller is told how many seconds and where. The reason is not known, so the note does not give one.
+A file that stops in the middle of a part, does not say how long it should be, or has a clock that does not begin at 0 (a saved live stream) gets a note of its own.
+
+What no check here can see:
+
+- Less than about a second lost, or a piece cut out before the file was saved.
+- In WAV, sound overwritten by other sound, or shifted by a byte for a while: WAV has no checksum.
+- In MP3 and WAV without a length, a piece cut out at the edge of a frame. The note says so.
+
+One file is read at a time, so a file made of millions of tiny parts could hold up the others. Finding the parts takes time in proportion to the size of the file, and is given up after
+20 processor seconds (`WALK_S`), as a refusal.
 
 To accept another kind, write a walk for it in `whole.py` and add it to `WAYS` in `test_whole.py`. That test joins, cuts, zeroes and
-overwrites files in which every second has a tone of its own, at places a seeded generator picks. CI runs a small fixed set; run more with
+overwrites files in which every second has a tone of its own, and takes whole parts out neatly (start, middle, end, every second one), at places a seeded generator picks. CI runs a small fixed set; run more with
 `CASES=40 SEED=7 python -m unittest test_whole.Damage`.
 
 ## Run and test

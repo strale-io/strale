@@ -62,7 +62,7 @@ each file is read in a process that ends.
   another language for 35 of 432 clips in 24 languages, and for 5 of 144 when three clips were taken together. It never
   recognises Maltese, which it takes for Arabic. So a language the caller names is overruled only when the check is at least 50%
   sure of one that is not read: 1 of 450 clips and none of 150 files of three would be refused wrongly, and 16 of 18 Norwegian
-  clips are refused. Below that the caller gets a note. Of the relatives tried, Welsh and Catalan are refused about half the time
+  clips are refused. Below that the caller gets a note if the check put another language first; 3 of 18 Norwegian clips named as Swedish were read without one. Of the relatives tried, Welsh and Catalan are refused about half the time
   or more; Icelandic, Afrikaans, Galician, Bosnian, Serbian, Macedonian and Belarusian mostly are not.
 - A file can hold no sound for a while (a paused recording, a video whose sound starts late). ffmpeg then hands over less sound
   than the time that passed, so silence is put in its place. In MPEG TS and PS files ffmpeg's own jump to a time was 1.4 to
