@@ -18,7 +18,7 @@ import { sql } from "drizzle-orm";
 import { ENTRY_POINTS } from "strale-mcp/entry-points";
 import { getDb } from "../../db/index.js";
 import { KNOWN_VENUES, PUBLISHED_SOURCE_TAGS, resolveDiscoverySource } from "../discovery-source.js";
-import { CALLER_ATTRIBUTABLE, classifyTransactionFailure } from "../transaction-failure-taxonomy.js";
+import { classifyTransactionFailure, countsAgainstCapability } from "../transaction-failure-taxonomy.js";
 import { ACTOR_KEY_SQL } from "./actor-identity.js";
 import { CASH_CREDIT_TYPES, cashedCallsBy, type CashedCall } from "./commercial.js";
 import { coversWindow } from "./instruments.js";
@@ -48,6 +48,7 @@ const PACKAGES: Record<string, string> = {
   "composio-strale": "Composio",
   "n8n-nodes-strale": "n8n",
   "zapier-strale": "Zapier",
+  "clay-template": "Clay template",
   "langchain-strale": "LangChain",
   "straleio-langchain": "LangChain",
   "crewai-strale": "CrewAI",
@@ -91,22 +92,26 @@ export function signupSourceName(signup: string | null | undefined): string {
   return printable(signup) ?? "not recorded";
 }
 
-/** One fixed name per paid call. The tool it came through first, then the venue, then the sign-up. */
+/**
+ * One fixed name per paid call. The tool it came through first, then the mark on the address or the site it
+ * came from, then, for an account, the sign-up.
+ */
 export function paymentSource(s: SourceSignals, rail: "x402" | "account"): string {
   const tag = printable(s.src);
   if (tag === "claude-connector") return "Claude connector";
   if (s.client === "strale-mcp") return tag ? `MCP (${tag})` : "MCP (listing not recorded)";
   const pkg = s.client && Object.hasOwn(PACKAGES, s.client) ? PACKAGES[s.client] : undefined;
   if (pkg) return pkg;
-  if (tag === "n8n") return "n8n";
-  if (tag === "zapier") return "Zapier";
+  const venue = tag ?? venueOf(s);
+  if (venue === "n8n") return "n8n";
+  if (venue === "zapier") return "Zapier";
+  if (venue === "clay-template") return "Clay template";
   if (rail === "x402") {
-    const venue = tag ?? venueOf(s);
     if (venue) return `x402 (${venue})`;
     if (s.agent && X402_CLIENTS.has(s.agent)) return `x402 (directory unknown, client ${s.agent === "mozilla" ? "browser" : s.agent})`;
     return "x402 (directory and client unknown)";
   }
-  return `Direct API (sign-up: ${signupSourceName(s.signup)})`;
+  return venue ? `Direct API (${venue})` : `Direct API (sign-up: ${signupSourceName(s.signup)})`;
 }
 
 export interface SourceRow {
@@ -220,7 +225,8 @@ export function summarizePayerWeek(input: {
     if (r.status === "completed") continue;
     const cls = classifyTransactionFailure(r.error);
     if (cls === "unclassified") unclassified += n;
-    else if (!CALLER_ATTRIBUTABLE.has(cls)) ours += n;
+    // An empty or refused account of ours is no fault of the tool, and still our side to the buyer.
+    else if (countsAgainstCapability(cls) || cls === "own_account") ours += n;
   }
   const sum = (pick: (r: SignupRow) => number) => input.signups.reduce((a, r) => a + Number(pick(r)), 0);
   const byCents = <T extends { source: string; cents: number }>(a: T, b: T) => b.cents - a.cents || a.source.localeCompare(b.source);
@@ -266,7 +272,7 @@ async function collectWeek(from: Date, endExclusive: Date, asOf: Date): Promise<
   const cashTypes = sql.raw(CASH_CREDIT_TYPES.map((t) => `'${t}'`).join(", "));
   const knowsHistory = coversWindow("x402_payer_identity", new Date(from.getTime() - NEW_PAYER_LOOKBACK_DAYS * DAY)).ok;
   const [calls, prior, signups, attempts] = await Promise.all([
-    cashedCallsBy(from, to, SIGNALS),
+    cashedCallsBy(from, endExclusive, SIGNALS, { endExclusive: true }),
     // Everyone who paid cash before the week: x402, or a wallet call after the first top-up. The first
     // top-up is worked out once per account: looking it up per call reads the whole ledger every time.
     knowsHistory ? rows<{ actor_key: string | null }>(sql`

@@ -247,7 +247,7 @@ export function renderPayerSources({ last, before }: PayerSources): string {
     line("Paid attempts that failed, cause not recognised", (w) => `${w.failed_unclassified} of ${w.attempts}${share(w.failed_unclassified, w.attempts)}`)
   }</table><h3>Buyers and revenue by source</h3>${sources ? `<table>${
     th("Source", "Buyers", "Revenue", "Buyers, week before", "Revenue, week before") + sources
-  }</table>` : "<p>No cash revenue in either week.</p>"}<p>A buyer who used two sources is counted in both rows; the revenue rows add up to the total. "Our side" includes data sources that failed or timed out. "Unknown" and "not recorded" mean the call carried nothing that says where it came from.</p><h3>Accounts by sign-up source</h3>${signups ? `<table>${
+  }</table>` : "<p>No cash revenue in either week.</p>"}<p>A buyer who used two sources is counted in both rows; the revenue rows add up to the total. "Our side" includes data sources that failed or timed out. A name after "Direct API" is the mark on the address the call used, or else where the account signed up. "Unknown" and "not recorded" mean we got nothing we recognise; "other tag" is a mark that is not one of ours.</p><h3>Accounts by sign-up source</h3>${signups ? `<table>${
     th("Sign-up source", "Sign-ups", "Buyers", "Revenue", "Sign-ups, week before", "Buyers, week before", "Revenue, week before") + signups
   }</table><p>Buyers and revenue here are accounts that paid in the week, whenever they signed up. Wallets paying over x402 have no account and are not in this table.</p>` : "<p>No sign-ups or paying accounts in either week.</p>"}`;
 }

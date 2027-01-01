@@ -17,6 +17,12 @@ describe("naming a source", () => {
     [{ client: "composio-strale", signup: "npm-readme" }, "account", "Composio"],
     [{ client: "n8n-nodes-strale" }, "account", "n8n"],
     [{ client: "strale-a2a" }, "account", "A2A"],
+    [{ client: "clay-template", src: "clay-template" }, "account", "Clay template"],
+    [{ src: "clay-template" }, "account", "Clay template"],
+    [{ src: "context7", signup: "github" }, "account", "Direct API (context7)"],
+    [{ src: "npm-readme" }, "account", "Direct API (npm-readme)"],
+    [{ referer_host: "n8n.acme.com" }, "account", "n8n"],
+    [{ referer_host: "strale.io", signup: "github" }, "account", "Direct API (sign-up: github)"],
     [{ signup: "search-engine" }, "account", "Direct API (sign-up: search-engine)"],
     [{}, "account", "Direct API (sign-up: not recorded)"],
     [{ src: "x402scan" }, "x402", "x402 (x402scan)"],
@@ -24,6 +30,7 @@ describe("naming a source", () => {
     [{ agent: "x402-axios" }, "x402", "x402 (directory unknown, client x402-axios)"],
     [{ agent: "mozilla" }, "x402", "x402 (directory unknown, client browser)"],
     [{ referer_host: "api.strale.io" }, "x402", "x402 (directory and client unknown)"],
+    [{ agent: "reqwest" }, "x402", "x402 (directory and client unknown)"],
     [{}, "x402", "x402 (directory and client unknown)"],
   ])("%j over %s is %s", (signals, rail, name) => expect(paymentSource(signals, rail)).toBe(name));
 
@@ -82,10 +89,11 @@ describe("counting a week", () => {
     const w = week({ attempts: [
       { status: "completed", error: null, n: 90 },
       { status: "failed", error: "Request timed out after 30000ms", n: 6 },
+      { status: "failed", error: "401 invalid x-api-key", n: 2 },
       { status: "failed", error: "Missing required field: iban", n: 3 },
       { status: "failed", error: "zzz something nobody has seen", n: 1 },
     ] });
-    expect(w).toMatchObject({ attempts: 100, failed_our_side: 6, failed_unclassified: 1 });
+    expect(w).toMatchObject({ attempts: 102, failed_our_side: 8, failed_unclassified: 1 });
   });
 
   it("has no largest payer in an empty week", () => {

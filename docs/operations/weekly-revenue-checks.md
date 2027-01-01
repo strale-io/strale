@@ -23,6 +23,9 @@ How to read it:
 - A repeat buyer paid in some earlier week. Before the wallet records cover 90 days the line says "Unavailable".
 - "Our side" counts failures from a missing setting, a timeout, a data source, our own accounts or a defect. Causes the error text does not show are on their own line.
 
+- A source is the tool the call came through (MCP, a package, n8n, the Clay template). Failing that, it is the mark on the address the call used or the site it came from. For an account with neither, it is where the account signed up.
+- "Unknown" and "not recorded" mean we got nothing we recognise. A wallet whose client is not on our short list is one of them.
+
 What it cannot say, and shows as unknown or not recorded:
 
 - which x402 directory sent a wallet, unless the address it called carried our tag or the directory names itself;

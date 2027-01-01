@@ -41,6 +41,8 @@ suite("payers by source on disposable Postgres", () => {
         await paid({ payer: "payer-new", cents: 200, at: "2026-12-09T10:00:00Z", meta: { ua: "python-requests/2.31", src: "private note" } });
         // 23:30 UTC on Sunday is Monday in Stockholm, and still last week here.
         await paid({ payer: "payer-edge", cents: 11, at: "2026-12-13T23:30:00Z", meta: { ua: "axios/1.7" } });
+        // Inside the week's last millisecond.
+        await paid({ payer: "payer-edge", cents: 2, at: "2026-12-13T23:59:59.999500Z", meta: { ua: "axios/1.7" } });
         await paid({ payer: "payer-edge", cents: 999, at: "2026-12-14T00:00:00Z" });
         await paid({ payer: "payer-early", cents: 13, at: "2026-12-06T23:30:00Z", meta: { referer: "https://www.x402scan.com/a?email=jane@example.test" } });
         // Failed, so never charged.
@@ -81,10 +83,10 @@ suite("payers by source on disposable Postgres", () => {
         const { last, before } = await collectPayerSources(WEEK_END, new Date("2026-12-14T08:00:00Z"));
         expect(last).toMatchObject({
           from: "2026-12-07T00:00:00.000Z", to: "2026-12-13T23:59:59.999Z",
-          cash_cents: 1061, billed_cents: 1211, cash_without_top_cents: 361, unattributed_cents: 0,
+          cash_cents: 1063, billed_cents: 1213, cash_without_top_cents: 363, unattributed_cents: 0,
           payers: 6, new_payers: 4, returning_payers: 2, returning_cents: 730,
           signups: 3, signups_judged: 2, signups_called: 1,
-          attempts: 9, failed_our_side: 1, failed_unclassified: 0,
+          attempts: 10, failed_our_side: 1, failed_unclassified: 0,
         });
         expect(last.sources).toEqual([
           { source: "x402 (x402scan)", payers: 1, new_payers: 0, cents: 700 },
@@ -92,7 +94,7 @@ suite("payers by source on disposable Postgres", () => {
           { source: "Composio", payers: 1, new_payers: 1, cents: 100 },
           { source: "Strale command line", payers: 1, new_payers: 0, cents: 30 },
           { source: "A2A", payers: 1, new_payers: 1, cents: 20 },
-          { source: "x402 (directory unknown, client axios)", payers: 1, new_payers: 1, cents: 11 },
+          { source: "x402 (directory unknown, client axios)", payers: 1, new_payers: 1, cents: 13 },
         ]);
         expect(last.signup_sources).toEqual([
           { source: "search-engine", signups: 1, payers: 1, cents: 100 },

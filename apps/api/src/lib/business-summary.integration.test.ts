@@ -49,6 +49,22 @@ suite("business summary on disposable Postgres", () => {
       throw new Rollback();
     })).rejects.toBeInstanceOf(Rollback);
   });
+  it("still sends and stores the day's email when a query of the weekly table really fails", async () => {
+    send.mockClear(); vi.stubEnv("HEALTH_DIGEST_EMAIL", "owner@example.test");
+    await expect(getDb().transaction(async (tx) => {
+      await withDatabase(tx, async () => {
+        await tx.execute(sql`DELETE FROM business_summary_deliveries`);
+        // A copy without the one column only the weekly table reads. It hides the real table in this transaction alone.
+        await tx.execute(sql`CREATE TEMP TABLE users ON COMMIT DROP AS SELECT * FROM public.users`);
+        await tx.execute(sql`ALTER TABLE pg_temp.users DROP COLUMN signup_src`);
+        expect(await sendBusinessSummary(new Date('2026-11-10T08:00:00Z'))).toEqual({outcome:'completed'});
+        expect((send.mock.calls[0]![0] as {html:string}).html).toContain('could not be made today');
+        const [row] = await tx.execute(sql`SELECT payload->>'weekly_sources' AS weekly, sent_at IS NOT NULL AS sent FROM business_summary_deliveries`);
+        expect(row).toEqual({weekly:null,sent:true});
+      });
+      throw new Rollback();
+    })).rejects.toBeInstanceOf(Rollback);
+  });
   it("rolls back acceptance if heartbeat persistence fails, then retries the same envelope without refreshing an already-sent heartbeat", async () => {
     send.mockClear(); vi.stubEnv("HEALTH_DIGEST_EMAIL", "owner@example.test");
     await expect(getDb().transaction(async (tx) => {

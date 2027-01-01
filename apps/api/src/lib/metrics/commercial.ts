@@ -185,16 +185,18 @@ export async function cashedCalls(from: Date, to: Date): Promise<CashedCall[]> {
  * The same population split further by one text expression over the
  * `transactions t` row (payer-sources.ts groups by where a call came from).
  * `cashCents` is not rounded here, so a split still adds up to `cashedCalls`.
+ * `to` is included unless `endExclusive` says otherwise.
  */
 export async function cashedCallsBy(
-  from: Date, to: Date, group: SQL | null,
+  from: Date, to: Date, group: SQL | null, opts: { endExclusive?: boolean } = {},
 ): Promise<(CashedCall & { group: string | null })[]> {
   // Empty without a group, so cashedCalls' own queries stay as they were.
   const groupCol = group ? sql`, ${group} AS grp` : sql``;
   const fromIso = iso(from);
   const toIso = iso(to);
+  const until = sql.raw(opts.endExclusive ? "<" : "<=");
   const paid = sql`t.status = 'completed' AND t.price_cents > 0
-      AND t.created_at >= ${fromIso} AND t.created_at <= ${toIso}
+      AND t.created_at >= ${fromIso} AND t.created_at ${until} ${toIso}
       AND ${externalCustomers("t")}`;
   const wallet = sql`t.user_id IS NOT NULL AND t.payment_method IS DISTINCT FROM 'x402'`;
   const wkSql = sql.raw(`to_char(date_trunc('week', t.created_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`);
@@ -234,7 +236,7 @@ export async function cashedCallsBy(
             OVER (PARTITION BY w.user_id ORDER BY wt.created_at, wt.id ROWS UNBOUNDED PRECEDING) AS seg
         FROM wallets w
         JOIN wallet_transactions wt ON wt.wallet_id = w.id
-        WHERE w.user_id IN (SELECT user_id FROM active) AND wt.created_at <= ${toIso}
+        WHERE w.user_id IN (SELECT user_id FROM active) AND wt.created_at ${until} ${toIso}
       )
       SELECT user_id::text AS user_id, kind, ${sql.raw(EPOCH_US("created_at"))}::text AS at_us, amount_cents::int AS cents, seg, 0 AS ord
       FROM ledger WHERE kind <> 'movement'

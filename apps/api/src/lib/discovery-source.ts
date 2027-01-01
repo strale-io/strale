@@ -88,13 +88,17 @@ function matchVenue(haystack: string): string | null {
 /**
  * A whole domain or a subdomain of it: `gist.github.com` is GitHub,
  * `notgithub.com` and `github.com.example` are not. A needle without a dot is
- * the domain's name, whatever its ending: `smithery` is `smithery.ai`.
+ * the domain's name, whatever its ending: `smithery` is `smithery.ai`. Tools
+ * people run on their own domain also count as any whole part of the host:
+ * `n8n.acme.com` is n8n.
  */
+const SELF_HOSTED = new Set(["n8n", "activepieces"]);
 function venueOfHost(hostname: string): string | null {
   const host = hostname.toLowerCase().replace(/\.$/, "");
-  const name = host.split(".").at(-2);
+  const labels = host.split(".");
+  const isNamed = (n: string) => (SELF_HOSTED.has(n) ? labels.includes(n) : labels.at(-2) === n);
   for (const [tag, needles] of Object.entries(VENUE_SIGNATURES)) {
-    if (needles.some((n) => (n.includes(".") ? host === n || host.endsWith(`.${n}`) : name === n))) return tag;
+    if (needles.some((n) => (n.includes(".") ? host === n || host.endsWith(`.${n}`) : isNamed(n)))) return tag;
   }
   return null;
 }
