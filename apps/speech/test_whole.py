@@ -35,7 +35,7 @@ RATE = transcribe.RATE
 WORK = pathlib.Path(tempfile.mkdtemp())
 
 COVER = ["-i", "COVER", "-map", 0, "-map", 1, "-c:v", "copy", "-disposition:v", "attached_pic"]
-PICTURE = ["-f", "lavfi", "-i", "testsrc=s=160x120:r=10", "-map", 0, "-map", 1, "-shortest"]
+PICTURE = ["-f", "lavfi", "-i", "testsrc=s=160x120:r=10", "-map", 0, "-map", 1, "-t", "LENGTH"]  # -shortest lets the picture run on by chance
 # What the file is called, and how ffmpeg is told to write it.
 WAYS = {
     "cbr.mp3": ["-b:a", "64k"],
@@ -106,7 +106,7 @@ def cover():
 def written(way, first, n):
     """The bytes of a healthy file with n seconds of tones."""
     path = WORK / f"{first}-{n}-{way}"
-    args = [cover() if a == "COVER" else a for a in {**WAYS, **PARTS}[way]]
+    args = [cover() if a == "COVER" else n if a == "LENGTH" else a for a in {**WAYS, **PARTS}[way]]
     ffmpeg("-i", tones(first, n), *args, path)
     return path.read_bytes()
 
@@ -147,13 +147,15 @@ def unsaid(lost, held, told):
     # What is left between two gaps can be too short for its tone to be found, so gaps before the first tone count with the start.
     before = [b - a for a, b in lacks["places"] if a + told["clock"] < found[0]]
     early = lacks["between"] if len(before) == len(lacks["places"]) else sum(before)
-    if not any(s in found for s in held):
+    nothing = not any(s in found for s in held)  # Not one tone is left: then start and end are the same place.
+    if nothing:
         early += lacks["end"]
+    open_end = "breaks_off" in notes or "no_end_mark" in notes
     left = []
     for named, unsure, seconds in (
-            (lacks["start"] + early, "odd_clock" in notes, [s for s in lost if s < found[0]]),
+            (lacks["start"] + early, "odd_clock" in notes or nothing and open_end, [s for s in lost if s < found[0]]),
             (lacks["between"], False, [s for s in lost if found[0] < s < found[-1]]),
-            (lacks["end"] + lacks["between"], "breaks_off" in notes or "no_end_mark" in notes, [s for s in lost if s > found[-1]])):
+            (lacks["end"] + lacks["between"], open_end, [s for s in lost if s > found[-1]])):
         if not unsure:
             # A gap that begins in the middle of a second takes that second's tone too.
             left += seconds[int(named + 1.2) if named else 0 :]
