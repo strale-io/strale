@@ -10,6 +10,7 @@
 
 import { sleep } from "../../../lib/sleep.js";
 import { UpstreamUnavailableError } from "../../../lib/upstream-result.js";
+import { decodeXmlText } from "../../../lib/xml-text.js";
 import type { ParsedVat, VatProvider, VatProviderResult } from "./types.js";
 
 const VIES_URL =
@@ -58,17 +59,6 @@ function extractTag(xml: string, tag: string): string | null {
   );
   const match = xml.match(regex);
   return match ? match[1].trim() : null;
-}
-
-const XML_CHARACTERS: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
-
-/** The text inside an XML element as it reads: XML writes "&" as "&amp;". Each mark is read once. */
-function plainText(xml: string): string {
-  return xml.replace(/&(?:#x([0-9a-fA-F]{1,6})|#(\d{1,7})|(amp|lt|gt|quot|apos));/g, (mark, hex, decimal, name) => {
-    if (name) return XML_CHARACTERS[name];
-    const code = hex ? parseInt(hex, 16) : Number(decimal);
-    return code <= 0x10ffff ? String.fromCodePoint(code) : mark;
-  });
 }
 
 async function callVies(parsed: ParsedVat): Promise<VatProviderResult> {
@@ -135,8 +125,8 @@ async function callVies(parsed: ParsedVat): Promise<VatProviderResult> {
     );
   }
   const valid = validTag === "true";
-  const name = plainText(extractTag(xml, "name") ?? "");
-  const address = plainText(extractTag(xml, "address") ?? "");
+  const name = decodeXmlText(extractTag(xml, "name") ?? "");
+  const address = decodeXmlText(extractTag(xml, "address") ?? "");
   const requestDate = extractTag(xml, "requestDate") || new Date().toISOString();
 
   return {

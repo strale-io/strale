@@ -17,7 +17,10 @@ describe("names and addresses from the EU VAT register", () => {
     ["Ex&#228;mple &#x141;odz", "Exämple Łodz"],
     // Read once: this one is the text "&lt;".
     ["A &amp;lt; B", "A &lt; B"],
-    // Not a character: left as it came.
+    ["Example &#0000038; Co", "Example & Co"],
+    // Not a character, and the database would refuse it: left as it came.
+    ["A &#0; B &#x0; C", "A &#0; B &#x0; C"],
+    ["A &#xD800; B &#57343; C", "A &#xD800; B &#57343; C"],
     ["A &#9999999; & B", "A &#9999999; & B"],
     ["Example Pumps A/S", "Example Pumps A/S"],
     ["---", ""],
