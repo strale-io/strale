@@ -2,6 +2,17 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+## Status 1 January 02:50
+
+- **Both 1 January price changes are LIVE and checked.** #1495 and #1314 are merged (7821c15f). At 02:46 the
+  directors' check cost EUR 0.60 in the API and in all seven bundles that contain it (sums no 166, uk 163, de 176,
+  fr 166, at/es/gr 161); no bundle price changed; the website followed at 02:47. Petter and the wow-core master are
+  told. Way back: branch `claude/officer-pep-price-back` (take in main first) and `STRALE_ACCOUNT_FREE_CALL_LIMIT=off`.
+- **#1496** (one claim at a time, for monitor alerts AND for customers' job callbacks, an older fault live today):
+  GO with nits, rounds 2, head 2ea11967. Waits for checks and then only for the merge call.
+- #1314 is in, so #1477, #1480, #1483, #1485 and #1493 need main merged in (migration ledger). #1477 first.
+- **#1473** (homepage) may go after Petter's answer on its two sentences.
+
 ## Status 1 January 02:30
 
 - **PR 1495** is reviewed (GO with nits, rounds 1, recorded in its description) and green at 7045e5de. Its merge
