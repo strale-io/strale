@@ -1,6 +1,6 @@
 slug: public-posts-search
 name: "Public Posts Search"
-description: "Get recent Mastodon posts tagged with a word (not every mention of it), as text with links and author credit."
+description: "Get recent Mastodon posts with a hashtag (not every post that mentions the word), as text with links and author credit."
 search_tags:
   - social media search
   - mastodon hashtag search
