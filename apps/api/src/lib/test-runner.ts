@@ -46,6 +46,7 @@ import { logHealthEvent } from "./health-monitor.js";
 import { checkNewFailures, checkInfrastructureHealth } from "./meta-monitoring.js";
 // reliability-profile, freshness-decay deleted with the SQS engine (DEC-20260503-B).
 import { withRetry } from "./retry.js";
+import { answerIsNotKept, outputForPersistence } from "./not-kept-outputs.js";
 import { sliceStorable } from "./storable-json.js";
 import { fireAndForget } from "./fire-and-forget.js";
 import { log, logError, logWarn } from "./log.js";
@@ -848,7 +849,7 @@ async function runSingleTest(
     testSuiteId: suite.id,
     capabilitySlug: suite.capabilitySlug,
     passed,
-    actualOutput: capResult?.output ?? null,
+    actualOutput: outputForPersistence(suite.capabilitySlug, capResult?.output ?? null),
     failureReason,
     responseTimeMs,
     outputHash: computeOutputHash(capResult?.output),
@@ -918,8 +919,9 @@ async function runSingleTest(
     { label: "test-quality-record", context: { slug: suite.capabilitySlug } },
   );
 
-  // Auto-capture example output + baseline from first successful test
-  if (passed && capResult?.output) {
+  // Auto-capture example output + baseline from first successful test. Not for
+  // a tool whose answers are not kept: both would hold the posts for good.
+  if (passed && capResult?.output && !answerIsNotKept(suite.capabilitySlug)) {
     fireAndForget(
       () => captureExampleOutput(suite.capabilitySlug, capResult.output),
       { label: "example-output-capture", context: { slug: suite.capabilitySlug } },
@@ -1194,7 +1196,7 @@ async function runFixtureTest(
     testSuiteId: suite.id,
     capabilitySlug: suite.capabilitySlug,
     passed,
-    actualOutput: baselineOutput,
+    actualOutput: outputForPersistence(suite.capabilitySlug, baselineOutput),
     failureReason,
     responseTimeMs: 0,
     outputHash: computeOutputHash(baselineOutput),
@@ -1391,7 +1393,7 @@ async function runRegressionTest(
     testSuiteId: suite.id,
     capabilitySlug: suite.capabilitySlug,
     passed,
-    actualOutput: currentOutput,
+    actualOutput: outputForPersistence(suite.capabilitySlug, currentOutput),
     failureReason,
     responseTimeMs,
     outputHash: computeOutputHash(currentOutput),
@@ -1585,6 +1587,7 @@ export async function captureBaseline(
   suite: typeof testSuites.$inferSelect,
   output: Record<string, unknown>,
 ): Promise<void> {
+  if (answerIsNotKept(suite.capabilitySlug)) return; // lib/not-kept-outputs.ts
   if (suite.baselineOutput && !isBaselineStale(suite)) return; // already captured and still current
   const db = getDb();
   const capturedAt = new Date();

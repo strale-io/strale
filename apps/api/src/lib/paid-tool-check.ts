@@ -53,6 +53,7 @@ import { EUR_USD_RATE } from "./currency.js";
 import { checkGuaranteedFieldsPresent } from "./guaranteed-fields-sentinel.js";
 import { expectedFieldsToChecks, isCheckEnforced, runKnownAnswerCheck, type KnownAnswerCheck } from "./known-answer-checks.js";
 import { log } from "./log.js";
+import { outputForPersistence } from "./not-kept-outputs.js";
 import { withinOnboardingBudget } from "./onboarding-budget.js";
 import { validateResult } from "./test-runner.js";
 
@@ -376,7 +377,7 @@ async function runAnswer(
       testSuiteId: suite.id,
       capabilitySlug: slug,
       passed,
-      actualOutput: answer?.output ?? null,
+      actualOutput: outputForPersistence(slug, answer?.output ?? null),
       failureReason,
       responseTimeMs,
       outputHash: answer ? createHash("sha256").update(JSON.stringify(answer.output)).digest("hex") : null,

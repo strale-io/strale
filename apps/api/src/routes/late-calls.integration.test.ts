@@ -15,7 +15,8 @@ import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { getKeyPrefix, hashApiKey } from "../lib/auth.js";
-import { batchOrders, capabilities, solutionSteps, solutions, transactionQuality, transactions, users, walletReservations, wallets, walletTransactions } from "../db/schema.js";
+import { NOT_KEPT_OUTPUTS, type NotKeptOutput } from "../lib/not-kept-outputs.js";
+import { batchOrders, capabilities, solutionSteps, solutions, sourceHealth, transactionQuality, transactions, users, walletReservations, wallets, walletTransactions } from "../db/schema.js";
 
 if (process.env.DATABASE_URL_TEST) {
   process.env.FRONTEND_URL ??= "https://strale.io";
@@ -77,6 +78,8 @@ describeMaybe("a call that ends after the reconciler closed it", () => {
     await db.delete(walletReservations).where(eq(walletReservations.userId, userId));
     await db.delete(batchOrders).where(eq(batchOrders.userId, userId));
     await db.delete(transactions).where(eq(transactions.userId, userId));
+    // The tool fails on purpose in some cases. Its breaker would then refuse the next one.
+    await db.delete(sourceHealth).where(inArray(sourceHealth.capabilitySlug, Object.values(tools)));
   });
 
   afterAll(async () => {
@@ -89,9 +92,15 @@ describeMaybe("a call that ends after the reconciler closed it", () => {
     await client.end();
   });
 
-  const post = (path: string, body: unknown) => app.request(`http://localhost/v1/${path}`, {
-    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` }, body: JSON.stringify(body),
-  });
+  const post = async (path: string, body: unknown): Promise<Response> => {
+    const res = await app.request(`http://localhost/v1/${path}`, {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` }, body: JSON.stringify(body),
+    });
+    if (res.status !== 429) return res;
+    // Ten calls a second for each key, and these cases are quicker than that.
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+    return post(path, body);
+  };
   const single = (slug: string) => (fail: boolean) => post("do", { capability_slug: slug, inputs: { fail }, max_price_cents: PRICE });
   const WAYS = {
     "a free call": single(tools.free),
@@ -111,7 +120,10 @@ describeMaybe("a call that ends after the reconciler closed it", () => {
     gate = new Promise<void>((resolve) => { finish = resolve; });
     const running = new Promise<void>((resolve) => { started = resolve; });
     const answer = call(fail);
-    await running;
+    await Promise.race([running, answer.then(async (res) => {
+      if (res.status !== 202) throw new Error(`the tool never ran: ${await res.clone().text()}`);
+      await running;
+    })]);
     // Sixteen minutes go by.
     const [{ id }] = await db.update(transactions).set({ createdAt: new Date(Date.now() - 16 * 60_000) })
       .where(sql`${transactions.userId} = ${userId} AND ${transactions.status} = 'executing'`).returning({ id: transactions.id });
@@ -207,5 +219,29 @@ describeMaybe("a call that ends after the reconciler closed it", () => {
     expect(ended).toMatchObject({ status: "failed", completedAt: expect.any(Date) });
     expect(JSON.stringify(ended)).not.toContain("late answer");
     expect(await balance()).toBe(START);
+  }, 60_000);
+
+  // The record says the call finished, but this request has no answer to give.
+  it.each([
+    ["a paid call", true, "The call finished, but its answer could not be sent.", "Read the answer with GET /v1/transactions/ID."],
+    ["a free call", true, "The call finished, but its answer could not be sent.", "Read the answer with GET /v1/transactions/ID."],
+    ["a paid call", false, "The call finished, but its answer could not be sent and was not kept. You were charged for it.",
+      "Send a new call with a new Idempotency-Key. It costs the normal price."],
+    ["a free call", false, "The call finished, but its answer could not be sent and was not kept. You were not charged.",
+      "Send a new call with a new Idempotency-Key."],
+  ] as const)("%s already on record as finished (the answer is kept: %s)", async (way, kept, message, fix) => {
+    const listed = NOT_KEPT_OUTPUTS as Map<string, NotKeptOutput>;
+    const slug = way === "a paid call" ? tools.paid : tools.free;
+    if (!kept) listed.set(slug, { items: "results", keep: [] });
+    try {
+      const { id, end } = await begin(WAYS[way], false);
+      await db.update(transactions).set({ status: "completed", output: { some: "record" }, completedAt: new Date() }).where(eq(transactions.id, id));
+      const { status, told } = await end();
+      expect(status).toBe(500);
+      expect(told).toMatchObject({ error_code: "transaction_finalization_failed", message, details: { transaction_id: id, retryable: false, fix: fix.replace("ID", id) } });
+      expect(await record(id)).toMatchObject({ status: "completed", output: { some: "record" } });
+    } finally {
+      listed.delete(slug);
+    }
   }, 60_000);
 });

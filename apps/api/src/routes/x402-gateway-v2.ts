@@ -87,6 +87,7 @@ import { recordX402Miss } from "../lib/x402-demand.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { createHash } from "node:crypto";
 import { inputForPersistence } from "../lib/never-persist-inputs.js";
+import { outputForPersistence } from "../lib/not-kept-outputs.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -1057,7 +1058,7 @@ function x402Record(args: RecordX402Args) {
     clientMeta: args.clientMeta ?? null,
     // Never the raw value of a never-persisted field (lib/never-persist-inputs.ts).
     input: inputForPersistence(args.slug, args.inputs),
-    output: args.output ?? undefined,
+    output: outputForPersistence(args.slug, args.output) ?? undefined,
     ...(args.provenance ? { provenance: args.provenance } : {}),
     error: args.error ?? null,
     priceCents: args.priceCents,
@@ -1080,7 +1081,10 @@ function x402Record(args: RecordX402Args) {
   };
 }
 
-/** What a payment is about to buy, for settleX402Execution to keep while the money moves. */
+/**
+ * What a payment is about to buy, for settleX402Execution to keep while the money
+ * moves. `output` is the answer itself: openClaimedX402Intent keeps what may be kept.
+ */
 function x402Answer(args: RecordX402Args): X402Answer {
   const { status: _s, error: _e, priceCents: _p, completedAt: _c, complianceHashState: _h, x402SettlementId: _i, x402PaymentHash: _ph, ...answer } = x402Record(args);
   return { ...answer, output: args.output };

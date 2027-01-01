@@ -4,6 +4,7 @@ import { transactions } from "../db/schema.js";
 import { deployCommitOrNull } from "./receipt/deploy-identity.js";
 import { openIntent } from "./x402-settlement-intent.js";
 import { logError } from "./log.js";
+import { outputForPersistence } from "./not-kept-outputs.js";
 import type { WalletTx } from "./wallet-service.js";
 
 const MAX_EXECUTIONS = 2;
@@ -59,7 +60,8 @@ export async function beginX402Execution(transactionId: string, paymentHash: str
 
 /**
  * What a payment is about to buy: the record as the request will write it, short
- * of saying that the call ended and was paid for.
+ * of saying that the call ended and was paid for. `output` is the whole answer;
+ * only what may be kept of it is held (not-kept-outputs.ts).
  */
 export type X402Answer = Omit<Partial<typeof transactions.$inferInsert>,
   "id" | "status" | "error" | "priceCents" | "completedAt" | "complianceHashState" | "x402SettlementId" | "x402PaymentHash"> & { output: unknown };
@@ -81,7 +83,8 @@ export async function openClaimedX402Intent(transactionId: string, params: Param
     if (answer) {
       // In a savepoint: an answer that cannot be held is no reason to refuse the
       // payment. The request still records it itself, as it normally does.
-      await tx.transaction(held => held.update(transactions).set(answer).where(eq(transactions.id, transactionId)))
+      const kept = { ...answer, output: outputForPersistence(params.slug, answer.output) };
+      await tx.transaction(held => held.update(transactions).set(kept).where(eq(transactions.id, transactionId)))
         .catch(err => logError("x402-answer-not-held", err, { transaction_id: transactionId }));
     }
     return intent;

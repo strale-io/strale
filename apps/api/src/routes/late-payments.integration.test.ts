@@ -13,6 +13,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { randomUUID } from "node:crypto";
 
+import { NOT_KEPT_OUTPUTS, type NotKeptOutput } from "../lib/not-kept-outputs.js";
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { capabilities, solutionSteps, solutions, transactions, x402OrphanSettlements, x402SettlementIntents } from "../db/schema.js";
 
@@ -25,6 +26,11 @@ if (process.env.DATABASE_URL_TEST) {
 }
 
 const chain = vi.hoisted(() => ({ settle: vi.fn(), afterSettling: async () => {} }));
+const alerts = vi.hoisted(() => [] as { subject: string; body: string }[]);
+vi.mock("../lib/alert-once.js", async (original) => ({
+  ...await original<typeof import("../lib/alert-once.js")>(),
+  alertOnce: async (_key: string, _cooldown: number, alert: { subject: string; body: string }) => { alerts.push(alert); },
+}));
 vi.mock("../lib/x402-gateway.js", async (original) => ({
   ...await original<typeof import("../lib/x402-gateway.js")>(),
   isX402Configured: () => true,
@@ -230,6 +236,26 @@ describeMaybe("an x402 payment whose request stalls after the money moved", () =
     expect(await again.text()).toContain(ANSWER);
     expect(runs).toBe(2);
   }, 60_000);
+
+  it.each(ways.flatMap(([way, call]) => [[way, "kept", call], [way, "not kept", call]] as const))(
+    "%s, answer %s: our own alert says whether a refund may be due", async (_way, kept, call) => {
+      const listed = NOT_KEPT_OUTPUTS as Map<string, NotKeptOutput>;
+      if (kept === "not kept") listed.set(tool, { items: "results", keep: [] });
+      try {
+        alerts.length = 0;
+        chain.afterSettling = async () => {
+          await sweep();
+          throw new Error("the process died here");
+        };
+        await call();
+        expect(alerts).toHaveLength(1);
+        expect(alerts[0]!.subject).toBe("x402 settlement recovered with its answer");
+        expect(alerts[0]!.body).toContain(kept === "kept" ? "sending the same payment again returns it" : "may be owed a refund");
+        expect(JSON.stringify(await record()).includes(ANSWER)).toBe(kept === "kept");
+      } finally {
+        listed.delete(tool);
+      }
+    }, 60_000);
 
   it.each(ways)("%s: a payment recorded as unanswered stays in the refund queue", async (_way, call) => {
     let closed: Awaited<ReturnType<typeof record>> = null;

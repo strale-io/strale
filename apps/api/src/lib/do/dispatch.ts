@@ -22,6 +22,7 @@ import { computeServedFree, recordAnonymousInvocation } from "../invocation-fact
 import { logError, logWarn } from "../log.js";
 import { recordMilestone } from "../milestones.js";
 import { inputForPersistence } from "../never-persist-inputs.js";
+import { outputForPersistence } from "../not-kept-outputs.js";
 import { persistCallCost } from "../persist-call-cost.js";
 import { buildFailureProvenance, getProcessingJurisdictions } from "../provenance-builder.js";
 import { recordQuality } from "../quality-capture.js";
@@ -493,7 +494,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
           .update(transactions)
           .set({
             status: "completed",
-            output: capResult.output,
+            output: outputForPersistence(capability.slug, capResult.output),
             provenance: capResult.provenance,
             auditTrail: audit,
             latencyMs,
@@ -752,7 +753,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
       .update(transactions)
       .set({
         status: "completed",
-        output: capResult.output,
+        output: outputForPersistence(capability.slug, capResult.output),
         provenance: capResult.provenance,
         auditTrail: audit,
         latencyMs,
@@ -837,7 +838,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
         .returning({ id: transactions.id });
       return ended.length > 0 && { used: slot ? await returnAccountFreeCalls(tx, user.id, slot.month) : 0 };
     });
-    if (!ending) return c.json(await recordedEnd(db, txnRecord.id), 500);
+    if (!ending) return c.json(await recordedEnd(db, txnRecord.id, capability.slug), 500);
     await settleReceiptFor(txnRecord.id);
 
     // F-0-009 Stage 2: the row lands with compliance_hash_state = 'pending'
@@ -1084,7 +1085,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
             .set({
               status: "completed",
               complianceHashState: "pending",
-              output: capResult.output,
+              output: outputForPersistence(capability.slug, capResult.output),
               provenance: capResult.provenance,
               latencyMs,
               completedAt: new Date(),
@@ -1145,7 +1146,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
           await reservations.release(tx, { reservationId, reason: err instanceof ExecutionTimeoutError ? "sync timeout" : "sync execution failed" });
           return { ended: ended.length > 0, balanceAfter: (await walletService.readBalance(tx, user.id)) ?? 0 };
         });
-        if (!ended) return c.json(await recordedEnd(db, txnRecord.id), 500);
+        if (!ended) return c.json(await recordedEnd(db, txnRecord.id, capability.slug), 500);
 
         result = {
           ok: false as const,
@@ -1682,7 +1683,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
         .update(transactions)
         .set({
           status: "completed",
-          output: capResult.output,
+          output: outputForPersistence(capability.slug, capResult.output),
           provenance,
           auditTrail: audit,
           latencyMs,

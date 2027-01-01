@@ -323,6 +323,8 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
         // may be dead or only held up; either way this is what the buyer paid
         // for, and a repeat of the payment gets it.
         const answered = claim?.output != null;
+        /** All of it, or the part from one step of a bundle (lib/not-kept-outputs.ts). */
+        const answerLeftOut = answered && JSON.stringify(claim.output).includes('"answer_not_kept":true');
         const audit = claim?.auditTrail as Record<string, unknown> | null | undefined;
         const answeredValues = {
           status: "completed",
@@ -371,7 +373,8 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
 
         // Without the answer the customer paid and did not receive output: a
         // refund conversation, not a silent fix. With it, whether the customer
-        // has seen it is not known, but the same payment sent again returns it.
+        // has seen it is not known, but the same payment sent again returns it,
+        // unless it is one that may not be kept.
         await alertOnce(
           `x402-settlement-recovered-${intent.id}`,
           ALERT_COOLDOWN_MS,
@@ -380,9 +383,13 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
                 subject: "x402 settlement recovered with its answer",
                 body:
                   `Settlement ${intent.settlementId} (slug=${intent.slug}, ${intent.priceCents} ` +
-                  `cents) moved USDC and its request did not record it within five minutes. The ` +
-                  `row now holds the answer that was paid for, and sending the same payment again ` +
-                  `returns it. No refund is due unless the customer says the answer never arrived.`,
+                  `cents) moved USDC and its request did not record it within five minutes. ` +
+                  (answerLeftOut
+                    ? `The row now says what was bought, but not the answer itself, because posts are ` +
+                      `not kept (lib/not-kept-outputs.ts). It cannot be sent again, so a customer who ` +
+                      `did not receive it may be owed a refund.`
+                    : `The row now holds the answer that was paid for, and sending the same payment again ` +
+                      `returns it. No refund is due unless the customer says the answer never arrived.`),
                 severity: "warning",
               }
             : {

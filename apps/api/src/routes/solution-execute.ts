@@ -34,6 +34,7 @@ import {
   isReplayable,
 } from "../lib/idempotency-fingerprint.js";
 import { inputForFingerprint, inputForPersistence } from "../lib/never-persist-inputs.js";
+import { outputForPersistence } from "../lib/not-kept-outputs.js";
 import { extractClientMeta } from "../lib/attribution.js";
 import { solutions, solutionSteps, walletTransactions, transactions, batchOrders } from "../db/schema.js";
 import { pgErrorCode } from "../lib/db-error.js";
@@ -671,7 +672,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
         const recorded = await tx.update(transactions)
           .set({
             status: txStatus,
-            output: execResult.steps,
+            output: outputForPersistence(slug, execResult.steps),
             provenance: execResult.provenance,
             latencyMs,
             completedAt: new Date(),

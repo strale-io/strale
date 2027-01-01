@@ -1,6 +1,6 @@
 /**
  * GET /health/ready is the path Railway's deploy healthcheck polls
- * (railway.json). It must (1) answer 200 when the database answers, (2) answer
+ * (apps/api/railway-config.md). It must (1) answer 200 when the database answers, (2) answer
  * 503 when it does not, (3) never write to the audit table, and (4) not 429 a
  * healthy boot: the platform polls from one address, and /health/deep's
  * 6-per-minute limit would reject a poll cadence of one every few seconds.
@@ -70,16 +70,21 @@ describe("GET /health/ready", () => {
     expect(statuses.every((s) => s === 200)).toBe(true);
   });
 
-  it("railway.json points the deploy healthcheck at a route the app serves", async () => {
-    const { readFileSync } = await import("node:fs");
-    const cfg = JSON.parse(
-      readFileSync(new URL("../../../../railway.json", import.meta.url), "utf8"),
-    ) as { build?: { builder?: string }; deploy: { healthcheckPath: string; healthcheckTimeout: number } };
+  it("the deploy healthcheck written down for Railway is a route the app serves", async () => {
+    // The values live in the service's settings on Railway, which no test can read. This holds the
+    // app to the list we keep of them.
+    const { existsSync, readFileSync } = await import("node:fs");
+    const root = new URL("../../../../", import.meta.url);
+    const settings = readFileSync(new URL("apps/api/railway-config.md", root), "utf8");
+    const check = /^- Health check: `GET (\/\S+)`.*?(\d+) s window\./m.exec(settings);
+    expect(check, "the Health check line in railway-config.md").not.toBeNull();
+    const [, path, seconds] = check!;
     executeImpl = () => Promise.resolve([{ "?column?": 1 }]);
     const { app } = await import("../app.js");
-    const res = await app.request(cfg.deploy.healthcheckPath);
+    const res = await app.request(path);
     expect(res.status).toBe(200); // a 404 here would fail every deploy
-    expect(cfg.deploy.healthcheckTimeout).toBeGreaterThanOrEqual(120);
-    expect(cfg.build?.builder).toBe("DOCKERFILE");
+    expect(Number(seconds)).toBeGreaterThanOrEqual(120);
+    const dockerfile = /The builder is Dockerfile, path `([^`]+)`/.exec(settings)?.[1];
+    expect(dockerfile && existsSync(new URL(dockerfile, root))).toBe(true);
   });
 });
