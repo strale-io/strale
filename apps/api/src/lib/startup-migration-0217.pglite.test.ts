@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import yaml from "js-yaml";
 import { CHECK_RESULTS_DESCRIPTION_0217, runMigration0217_riskNarrativeInputLimit as run } from "../startup-migrations/blocks/0217-risk-narrative-input-limit.js";
-import { realSchemaDb, realSchemaDdl, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
+import { realSchemaDb, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
 
 const manifest = yaml.load(readFileSync(resolve(import.meta.dirname, "../../../../manifests/risk-narrative-generate.yaml"), "utf8")) as {
   input_schema: { properties: Record<string, { description: string }> };
@@ -17,7 +17,9 @@ const manifest = yaml.load(readFileSync(resolve(import.meta.dirname, "../../../.
 const before = structuredClone(manifest.input_schema);
 before.properties.check_results.description = "Structured check results from upstream capabilities";
 
-beforeAll(async () => { await realSchemaDdl(); }, 60_000);
+// The first database of the process is the slow one: it is built statement by statement,
+// the others are copies. Built here, its time does not count against the first test.
+beforeAll(async () => { await (await realSchemaDb()).close(); }, 60_000);
 
 async function database() {
   const db = await realSchemaDb();

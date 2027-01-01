@@ -566,12 +566,13 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
     throw new Error("'context' is required and must be 'kyb' or 'invoice_fraud'.");
   }
 
-  const serialisedChecks = printJson(checkResults);
+  // Measured as the caller sent it, without the indentation added for reading.
+  const compactChecks = JSON.stringify(checkResults);
   const bundled = inBundleStep();
   const maxChars = bundled ? RISK_NARRATIVE_BUNDLE_MAX_INPUT_CHARS : RISK_NARRATIVE_MAX_INPUT_CHARS;
-  if (serialisedChecks.length > maxChars) {
+  if (compactChecks.length > maxChars) {
     throw inputRefusal(
-      `'check_results' must be ${maxChars} characters or less as JSON, and what was sent is ${serialisedChecks.length}. Send only the results you want assessed, without raw page or document text.`,
+      `'check_results' must be ${maxChars} characters or less as JSON, and what was sent is ${compactChecks.length}. Send only the results you want assessed, without raw page or document text.`,
       "check_results",
       "Send 'check_results' with only the results you want assessed, without raw page or document text.",
     );
@@ -601,13 +602,15 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
   const system = statusNote
     ? `${SYSTEM_PROMPT}\n\nREGISTER WITHOUT A STATUS:\n-${statusNote} Do not call the company active, inactive or dissolved on the strength of hong-kong-company-data.`
     : SYSTEM_PROMPT;
+  const indentedChecks = printJson(checkResults);
+  const serialisedChecks = indentedChecks.length <= maxChars ? indentedChecks : compactChecks;
   const prompt = `Context: ${context}\n\nCheck results:\n${fenceUntrusted("check results", serialisedChecks)}`;
   const maxTokens = bundled
     ? MAX_OUTPUT_TOKENS
     : Math.min(MAX_OUTPUT_TOKENS, affordableOutputTokens(system + prompt, PRICE_CENTS, "capability_reasoning"));
   if (maxTokens < MIN_OUTPUT_TOKENS) {
     throw inputRefusal(
-      `'check_results' must be shorter than the ${serialisedChecks.length} characters sent: in non-Latin scripts such as Chinese, Japanese or Korean, and in results made up mostly of numbers or symbols, a call takes less than ${RISK_NARRATIVE_MAX_INPUT_CHARS} characters. Send only the results you want assessed.`,
+      `'check_results' must be shorter than the ${compactChecks.length} characters sent: in non-Latin scripts such as Chinese, Japanese or Korean, and in results made up mostly of numbers or symbols, a call takes less than ${RISK_NARRATIVE_MAX_INPUT_CHARS} characters. Send only the results you want assessed.`,
       "check_results",
       "Send 'check_results' with only the results you want assessed, without raw page or document text.",
     );
@@ -629,6 +632,19 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
         },
       ],
     });
+
+    // A cut-off answer is unreadable. Called on its own, the tool then refuses, which
+    // is not charged. In a bundle the other steps' results stand, so the algorithmic
+    // assessment takes its place and says so.
+    if (r.stop_reason === "max_tokens") {
+      logWarn("risk-narrative-cut-off", "LLM answer did not fit its budget", { max_tokens: maxTokens, model: r.model, bundled });
+      if (bundled) return algorithmicFallback(checkResults, context, "llm_output_cut_off");
+      throw inputRefusal(
+        `'check_results' holds more findings than one answer has room for. Send fewer results in one call.`,
+        "check_results",
+        "Send 'check_results' in smaller sets, one set per call, or leave out results you do not need assessed.",
+      );
+    }
 
     let responseText: string;
     try {

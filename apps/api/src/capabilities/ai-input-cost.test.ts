@@ -2,8 +2,10 @@
  * Sends every AI tool the longest input it accepts, in every field at once, and
  * adds up what that request would cost us. It must stay under 70% of the price in
  * the manifest. The inputs a tool reads are taken from its source and its schema,
- * so a new tool or a new field without a limit fails here. No request leaves the
- * process: the AI client and every fetch are replaced.
+ * so a new tool or a new field without a limit fails here. Each is sent as text, as
+ * a list and as an object, with the long text in every key the tool could read, as
+ * thousands of short entries, and with and without the other inputs. No request
+ * leaves the process: the AI client and every fetch are replaced.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -27,6 +29,8 @@ vi.mock("./lib/browserless-extract.js", async (actual) => ({ ...(await actual<ob
 import { getDirectExecutor } from "./index.js";
 import { COST_USD_PER_EUR, estimateTokens, MAX_COST_SHARE } from "./lib/ai-budget.js";
 import { INPUT_LIMITS } from "./lib/input-limits.js";
+import { CHANGELOG_MAX_LOG_CHARS } from "./changelog-generate.js";
+import { FAKE_DATA_MAX_FIELDS_CHARS } from "./fake-data-generate.js";
 import { PII_REDACT_MAX_CHARS } from "./pii-redact.js";
 import { RISK_NARRATIVE_MAX_INPUT_CHARS } from "./risk-narrative-generate.js";
 import { runAsBundleStep } from "../lib/bundle-step.js";
@@ -56,7 +60,7 @@ const FIXED_SIZE = new Set([
 
 interface Manifest {
   price_cents: number;
-  input_schema?: { properties?: Record<string, { type?: string; description?: string; maxLength?: number }> };
+  input_schema?: { properties?: Record<string, { type?: string; items?: { properties?: Record<string, unknown> }; description?: string; maxLength?: number }> };
   test_fixtures?: { known_answer?: { input?: Record<string, unknown> }; health_check_input?: Record<string, unknown> };
 }
 const manifest = (slug: string) => yaml.load(readFileSync(manifestPath(slug), "utf8")) as Manifest;
@@ -77,10 +81,19 @@ const textOf = (r: Record<string, any>): string =>
   (typeof r.system === "string" ? r.system : "") + r.messages.map((m: { content: unknown }) =>
     typeof m.content === "string" ? m.content : (m.content as Array<{ text?: string }>).map((p) => p.text ?? "").join("")).join("");
 
+/** Most the model reads in one call, answer included. The API refuses a longer request, unbilled. */
+const CONTEXT_WINDOW_TOKENS = 200_000;
+/** The API scales every picture down to about this many tokens. */
+const IMAGE_TOKENS = 1_600;
+const blocks = (r: Record<string, any>, type: string): number =>
+  r.messages.flatMap((m: { content: unknown }) => (Array.isArray(m.content) ? m.content : [])).filter((b: { type?: string }) => b.type === type).length;
+
 function dollars(sent: Array<Record<string, any>>): number {
   return sent.reduce((sum, r) => {
     const rates = r.model === MODELS.capability_reasoning.id ? MODEL_PRICES.capability_reasoning : MODEL_PRICES.capability_default;
-    return sum + (estimateTokens(textOf(r)) * rates.input + r.max_tokens * rates.output) / 1_000_000;
+    // A PDF has as many pages as its sender likes, so it is taken to fill the window.
+    const read = blocks(r, "document") ? CONTEXT_WINDOW_TOKENS - r.max_tokens : estimateTokens(textOf(r)) + blocks(r, "image") * IMAGE_TOKENS;
+    return sum + (read * rates.input + r.max_tokens * rates.output) / 1_000_000;
   }, 0);
 }
 
@@ -88,11 +101,32 @@ function dollars(sent: Array<Record<string, any>>): number {
 const FILLERS = { symbols: "#", chinese: "漢" };
 const LONGEST = 130_000;
 
-function shapes(type: string | undefined, fill: (n: number) => string): Array<(n: number) => unknown> {
-  if (type === "array") return [(n) => [fill(n)]];
-  if (type === "object") return [(n) => ({ a: fill(n) })];
-  return [fill, (n) => `https://example.com/?q=${fill(Math.max(1, n - 23))}`];
+type Shape = (n: number) => unknown;
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** Every way to put n characters into a field: text, a link, and lists and objects with the text in each key the tool could read. */
+function shapes(type: string | undefined, example: unknown, keys: string[], fill: (n: number) => string): Shape[] {
+  const flat: Shape[] = [fill, (n) => `https://example.com/?q=${fill(Math.max(1, n - 23))}`, (n) => [fill(n)], (n) => ({ a: fill(n) })];
+  if (type !== "array" && type !== "object" && type !== undefined) return flat;
+  const item = Array.isArray(example) ? example.find(isObject) : example;
+  const sample = isObject(item) ? item : {};
+  const nested: Shape[] = [];
+  for (const key of new Set([...keys, ...Object.keys(sample)])) {
+    nested.push((n) => ({ ...sample, [key]: fill(n) }), (n) => ({ ...sample, [key]: [fill(n)] }), (n) => ({ ...sample, [key]: { a: fill(n) } }));
+  }
+  // Many short entries, whose own text or missing keys can grow in the request.
+  const size = JSON.stringify(sample).length + 1;
+  const repeated = (one: unknown, each: number): Shape => (n) => Array.from({ length: Math.ceil(n / each) }, () => one);
+  const many = [repeated(sample, size), repeated({}, 3), repeated("", 3), repeated(0, 2)];
+  const spread: Shape = (n) => Object.fromEntries(Array.from({ length: Math.ceil(n / 12) }, (_, i) => [`k${i}`, 0]));
+  return [...flat, ...nested, ...nested.map((shape): Shape => (n) => [shape(n)]), ...many, spread];
 }
+
+/** Names of the properties a source reads, and those its types give the entries of a list. */
+const keysRead = (slug: string): string[] => [...new Set([
+  ...[...source(slug).matchAll(/Array<\{([^}]*)\}>/g)].flatMap((m) => [...m[1].matchAll(/(\w+)\??:/g)].map((k) => k[1])),
+  ...[...source(slug).matchAll(/\(\b([a-z])\b[^)]*\) =>/g)].flatMap((m) => [...source(slug).matchAll(new RegExp(`\\b${m[1]}\\.(\\w+)\\b(?!\\()`, "g"))].map((k) => k[1])),
+])];
 
 function sameInput(slug: string, a: string, b: string): boolean {
   return a === b || Object.keys(INPUT_LIMITS[slug] ?? {}).some((k) => { const names = k.split("|"); return names.includes(a) && names.includes(b); });
@@ -108,25 +142,29 @@ async function worstCase(slug: string, filler: string) {
   const notes: string[] = [];
   const longest: Record<string, unknown> = { ...base };
   let cost = dollars((await attempt(slug, base)).sent);
+  const keys = keysRead(slug);
   for (const field of fields) {
     if (field === "*") continue;
-    let best: { value: unknown; cost: number; n: number } | null = null;
-    for (const shape of shapes(schema[field]?.type, (n) => filler.repeat(n))) {
-      // Without the example's value for the same input under another name.
-      const rest = Object.fromEntries(Object.entries(base).filter(([k]) => !sameInput(slug, k, field)));
-      const costAt = async (n: number) => dollars((await attempt(slug, { ...rest, [field]: shape(n) })).sent);
+    // Without the example's value for the same input under another name, and without each
+    // other input: a tool can read one input only when another is missing.
+    const rest = Object.fromEntries(Object.entries(base).filter(([k]) => !sameInput(slug, k, field)));
+    const others = [rest, ...Object.keys(rest).map((gone) => Object.fromEntries(Object.entries(rest).filter(([k]) => k !== gone)))];
+    let best: { value: unknown; cost: number; n: number; gone: string[] } | null = null;
+    for (const shape of shapes(schema[field]?.type, base[field], [...keys, ...Object.keys(schema[field]?.items?.properties ?? {})], (n) => filler.repeat(n))) for (const other of others) {
+      const costAt = async (n: number) => dollars((await attempt(slug, { ...other, [field]: shape(n) })).sent);
       let high = LONGEST, low = high, c = await costAt(low);
-      while (!c && low > 50) { high = low; low = Math.floor(low / 2); c = await costAt(low); }
-      if (!c) continue;
+      while (!c && low > 50) { high = low; low = Math.floor(low / 4); c = await costAt(low); }
+      // At most four times as long is accepted, so a shape this far behind cannot win.
+      if (!c || (best && low < high && 4 * c <= best.cost)) continue;
       while (high - low > 10) {
         const middle = Math.floor((low + high) / 2);
         const next = await costAt(middle);
         if (next) { low = middle; c = next; } else high = middle;
       }
-      if (!best || c > best.cost) best = { value: shape(low), cost: c, n: low };
+      if (!best || c > best.cost) best = { value: shape(low), cost: c, n: low, gone: Object.keys(base).filter((k) => !(k in other)) };
     }
     if (!best) continue;
-    if (best.cost > cost) notes.push(`${field} ${best.n}`);
+    if (best.cost > cost) notes.push(`${field} ${best.n}${best.gone.length ? ` without ${best.gone.join(", ")}` : ""}, ${(JSON.stringify(best.value) ?? "").slice(0, 60)}`);
     cost = Math.max(cost, best.cost);
     longest[field] = best.value;
   }
@@ -148,7 +186,7 @@ describe("the longest input an AI tool accepts", () => {
       expect(worst.cost > 0, `${slug} reached the AI`).toBe(!FIXED_SIZE.has(slug));
       expect.soft(worst.share, `${slug}, ${name}: $${worst.cost.toFixed(4)} (${worst.notes})`).toBeLessThan(HIGH_BUT_COVERED.has(slug) ? 1 : MAX_COST_SHARE);
     }
-  }, 60_000);
+  }, 120_000);
 });
 
 /** One character over each limit, with the limit as the manifest writes it. */
@@ -172,8 +210,31 @@ describe("an input over its limit", () => {
     expect((await attempt("fake-data-generate", { schema: { a: "name" }, count: "9".repeat(50_000) })).message).toContain("'count' must be 20 characters");
   });
 
-  it("does not count a second name for an input the tool does not read", async () => {
-    expect((await attempt("email-draft", { context: "Thank Ada", task: "x".repeat(9_000) })).sent).toHaveLength(1);
+  it("is refused under every name an input has, whatever the others hold", async () => {
+    for (const first of [false, 0, " ", "the total"]) {
+      const { sent, message } = await attempt("pdf-extract", { base64: Buffer.from("%PDF-1.4").toString("base64"), extract: first, task: "x".repeat(150_000) });
+      expect(sent).toHaveLength(0);
+      expect(message).toContain("'task' must be 2000 characters or less");
+    }
+  });
+
+  it("is refused inside the entries of a list, and as thousands of them", async () => {
+    const field = { name: "email", type: "string" };
+    for (const fields of [[{ ...field, constraints: "x".repeat(290_000) }], Array(4_000).fill(field), Array(3_000).fill({})]) {
+      expect(await attempt("fake-data-generate", { fields })).toMatchObject({ sent: [], message: expect.stringContaining("'fields' must be 8000 characters or less") });
+    }
+    for (const commits of [[{ message: "x".repeat(290_000) }], Array(2_500).fill({ message: "Fix the login page" })]) {
+      expect(await attempt("changelog-generate", { commits })).toMatchObject({ sent: [], message: expect.stringContaining("'commits' must be 9000 characters or less") });
+    }
+  });
+
+  it("is measured as compact JSON, as the message says", async () => {
+    const check_results = Object.fromEntries(Array.from({ length: 240 }, (_, i) => [`check-${i}`, { valid: true, note: "no match" }]));
+    const length = JSON.stringify(check_results).length;
+    expect(length).toBeGreaterThan(9_000);
+    expect(length).toBeLessThan(RISK_NARRATIVE_MAX_INPUT_CHARS);
+    expect(JSON.stringify(check_results, null, 2).length).toBeGreaterThan(RISK_NARRATIVE_MAX_INPUT_CHARS);
+    expect((await attempt("risk-narrative-generate", { context: "kyb", check_results })).sent).toHaveLength(1);
   });
 
   it("is refused when its characters cost more than Latin ones, with a smaller size to send", async () => {
@@ -196,7 +257,8 @@ describe("an input over its limit", () => {
 });
 
 describe("the published input fields", () => {
-  const limits = [...Object.entries(INPUT_LIMITS), ["pii-redact", { text: PII_REDACT_MAX_CHARS }], ["risk-narrative-generate", { check_results: RISK_NARRATIVE_MAX_INPUT_CHARS }]] as const;
+  const limits = [...Object.entries(INPUT_LIMITS), ["pii-redact", { text: PII_REDACT_MAX_CHARS }], ["risk-narrative-generate", { check_results: RISK_NARRATIVE_MAX_INPUT_CHARS }],
+    ["changelog-generate", { "commits|raw_log": CHANGELOG_MAX_LOG_CHARS }], ["fake-data-generate", { ...INPUT_LIMITS["fake-data-generate"], fields: FAKE_DATA_MAX_FIELDS_CHARS }]] as const;
   it.each(limits)("%s states the limits the tool applies", (slug, table) => {
     for (const [field, p] of Object.entries(manifest(slug).input_schema?.properties ?? {})) {
       const max = table["*"] ?? Object.entries(table).find(([names]) => names.split("|").includes(field))?.[1];
