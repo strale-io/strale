@@ -19,10 +19,12 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
 import ts from "typescript";
+import { parse as parseYaml } from "yaml";
 import { indexFile, literal, traceRequests, TRANSPORT } from "./new-tool-fetches.mjs";
 
 const CAPS = "apps/api/src/capabilities";
 const LIB = "apps/api/src/lib";
+const FAMILIES = "apps/api/src/families";
 const URLS = /(?:https?|wss?):\/\/([^/?#:\s"'`<>()[\]{},;]*)[^\s"'`<>()]*/gi;
 const HOST = /^(?:[a-z0-9_-]+\.)+[a-z]{2,}$/i;
 /** Hosts that are never an upstream: ourselves, documentation names, XML namespace ids. */
@@ -151,7 +153,20 @@ export function sourceIndex(root) {
   for (const path of sourceFiles(root)) {
     for (const slug of get(path).registers) bySlug.set(slug, [...(bySlug.get(slug) ?? []), path]);
   }
-  return { root, get, bySlug };
+  // A family tool is a settings file. Its code is the family's engine and the shared fetch, and its
+  // upstream is the address in the family's source.yaml: both are held to the terms like any executor.
+  const families = new Map();
+  for (const family of existsSync(join(root, FAMILIES)) ? readdirSync(join(root, FAMILIES)) : []) {
+    const dir = `${FAMILIES}/${family}`;
+    if (!existsSync(join(root, dir, "tools"))) continue;
+    for (const file of readdirSync(join(root, dir, "tools")).filter(f => f.endsWith(".yaml"))) {
+      const slug = file.slice(0, -".yaml".length);
+      const baseUrl = parseYaml(readFileSync(join(root, dir, "source.yaml"), "utf8")).base_url;
+      families.set(slug, { family, baseUrl, file: `${dir}/source.yaml` });
+      bySlug.set(slug, [...(bySlug.get(slug) ?? []), `${dir}/engine.ts`, `${FAMILIES}/source-fetch.ts`]);
+    }
+  }
+  return { root, get, bySlug, families };
 }
 
 /**
@@ -199,7 +214,9 @@ export function upstreamsOf(slug, index) {
   };
   const executor = index.bySlug.get(slug) ?? [];
   executor.forEach(walk);
+  const settings = index.families.get(slug);
+  if (settings) for (const { host, url } of urlsIn(settings.baseUrl)) add(host, url, settings.file);
   const traced = traceRequests(reached.map(f => (f.index ??= indexFile(f.tree))));
   for (const { host, url, tree } of traced.hosts) add(host, url, tree.fileName);
-  return { executor, hosts, metered: [...metered], paid: [...paid], unnamedVendor, imports, open: [...open, ...traced.open], unread, network };
+  return { executor, family: settings?.family, hosts, metered: [...metered], paid: [...paid], unnamedVendor, imports, open: [...open, ...traced.open], unread, network };
 }

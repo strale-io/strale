@@ -1,0 +1,27 @@
+slug: eu-hourly-labour-cost
+engine: eurostat@1
+name: EU Hourly Labour Cost
+description: "What an hour of work costs employers in a European country, in euro: wages plus employers' social contributions. Yearly Eurostat figures."
+question: What does an hour of work cost employers in this country?
+price_cents: 3
+search_tags: [labour cost per hour, hourly wage cost by country, cost of hiring in Europe, employee compensation per hour]
+config:
+  dataset: nama_10_lp_ulc
+  measure: Compensation of employees per hour worked, meaning wages and salaries plus employers' social contributions
+  unit: EUR per hour
+  place: country
+  period: year
+  fixed:
+    na_item: {D1_SAL_HW: Compensation of employees per hour worked}
+    unit: {EUR: Euro}
+known_answers:
+  - input: {country: SE, year: 2025}
+    expect: {value: 34.5, unit: EUR per hour, period: "2025"}
+    seen_at: &rows https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10_lp_ulc/A.EUR.D1_SAL_HW.SE+PL+LU+CH+EU27_2020?format=SDMX-CSV&startPeriod=2022
+  - input: {country: Poland, year: 2024}
+    expect: {value: 12.7, unit: EUR per hour, period: "2024"}
+    seen_at: *rows
+  - input: {country: CH, year: 2023}
+    expect: {value: 66.6, unit: EUR per hour, period: "2023"}
+    seen_at: *rows
+not_found: {input: {country: TR, year: 2024}}

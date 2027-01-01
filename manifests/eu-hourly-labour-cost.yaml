@@ -1,0 +1,234 @@
+# Written by npm run families:build from apps/api/src/families/eurostat/tools/eu-hourly-labour-cost.yaml.
+# Do not edit: change the settings file and build again.
+slug: eu-hourly-labour-cost
+family: eurostat
+engine: eurostat@1
+settings_fingerprint: f1bf74ee1ed2e67d
+name: EU Hourly Labour Cost
+description: >-
+  What an hour of work costs employers in a European country, in euro: wages plus employers' social contributions.
+  Yearly Eurostat figures.
+search_tags:
+  - labour cost per hour
+  - hourly wage cost by country
+  - cost of hiring in Europe
+  - employee compensation per hour
+price_cents: 3
+external_cost_cents: 0
+is_free_tier: false
+category: finance
+cost_class: free_unlimited
+quota_window: none
+avg_latency_ms: 600
+upstream_note: >-
+  Every request is one GET to Eurostat's statistics API on ec.europa.eu, built from the fixed address in
+  apps/api/src/families/eurostat/source.yaml, a table code on the curated list and encoded filters. Redirects are
+  refused. No caller-supplied text becomes part of the address except a country or region code from a fixed list and a
+  checked date.
+data_source: Eurostat dissemination statistics API (JSON-stat 2.0)
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+gdpr_art_22_classification: data_lookup
+processes_personal_data: false
+geography: europe
+data_access:
+  lane: preferred
+  acquisition_method: direct_api
+  upstream_vendor: Eurostat
+input_schema:
+  type: object
+  required:
+    - country
+  properties:
+    country:
+      type: string
+      description: >-
+        Country code or English name, such as SE or Sweden. EU and EFTA countries and official candidates; EU for the EU
+        average.
+    year:
+      type: integer
+      minimum: 1960
+      maximum: 2100
+      description: Year, such as 2024. Leave out for the latest figure.
+output_schema:
+  type: object
+  properties:
+    value:
+      type: number
+      description: >-
+        Compensation of employees per hour worked, meaning wages and salaries plus employers' social contributions, in
+        EUR per hour.
+    unit:
+      type: string
+      description: What value is measured in.
+    measure:
+      type: string
+      description: What the figure measures.
+    place:
+      type: string
+      description: Eurostat's code for the place.
+    place_name:
+      type: string
+      description: Eurostat's name for the place.
+    period:
+      type: string
+      description: The period the figure is for.
+    definition:
+      type: object
+      additionalProperties:
+        type: string
+      description: Eurostat's own name for each split behind the figure.
+    note:
+      type:
+        - string
+        - 'null'
+      description: Eurostat's remark on this figure, such as provisional; null when there is none.
+    dataset:
+      type: string
+      description: Eurostat's table code.
+    dataset_doi:
+      type: string
+      description: The table's DOI.
+    updated:
+      type:
+        - string
+        - 'null'
+      description: When Eurostat last changed the table.
+    source:
+      type: string
+      description: Who publishes the figure.
+    source_url:
+      type: string
+      description: The address the figure was read from.
+    licence_note:
+      type: string
+      description: Terms of reuse and attribution.
+    as_of:
+      type: string
+      description: When we read it.
+  example:
+    value: 34.5
+    unit: EUR per hour
+    measure: Compensation of employees per hour worked, meaning wages and salaries plus employers' social contributions
+    place: SE
+    place_name: Sweden
+    period: '2025'
+    definition:
+      na_item: Compensation of employees per hour worked
+      unit: Euro
+    note: null
+    dataset: nama_10_lp_ulc
+    dataset_doi: 10.2908/NAMA_10_LP_ULC
+    updated: 2026-12-23T11:00:00+0100
+    source: Eurostat
+    source_url: >-
+      https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_lp_ulc?lang=EN&freq=A&geo=SE&na_item=D1_SAL_HW&unit=EUR&sinceTimePeriod=2025&untilTimePeriod=2025
+    licence_note: >-
+      Reused under Commission Decision 2011/833/EU; source: Eurostat. Strale reshapes the JSON-stat response into a flat
+      list; Eurostat is not responsible for this rendering.
+    as_of: '2027-01-01T13:41:30.662Z'
+test_fixtures:
+  known_answer:
+    - input:
+        country: SE
+        year: 2025
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 31.05
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 37.95
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: EUR per hour
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: '2025'
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+    - input:
+        country: Poland
+        year: 2024
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 11.43
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 13.97
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: EUR per hour
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: '2024'
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+    - input:
+        country: CH
+        year: 2023
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 59.94
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 73.26
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: EUR per hour
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: '2023'
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+  health_check_input:
+    country: SE
+    year: 2025
+output_field_reliability:
+  value: guaranteed
+  unit: guaranteed
+  measure: guaranteed
+  place: guaranteed
+  place_name: guaranteed
+  period: guaranteed
+  definition: guaranteed
+  note: common
+  dataset: guaranteed
+  dataset_doi: guaranteed
+  updated: common
+  source: guaranteed
+  source_url: guaranteed
+  licence_note: guaranteed
+  as_of: guaranteed
+limitations:
+  - title: Figures can be revised
+    text: >-
+      Eurostat revises its statistics. `updated` is when the table last changed, `as_of` is when we read it, and `note`
+      carries Eurostat's own remark on a figure, such as provisional or estimated.
+    category: accuracy
+    severity: info
+  - title: Places covered
+    text: >-
+      EU and EFTA countries and official candidate countries, as far as the table has them. A place or date without a
+      figure is reported as not found and is not charged.
+    category: coverage
+    severity: info

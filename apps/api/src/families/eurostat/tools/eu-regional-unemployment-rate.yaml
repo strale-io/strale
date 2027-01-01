@@ -1,0 +1,30 @@
+slug: eu-regional-unemployment-rate
+engine: eurostat@1
+name: EU Regional Unemployment Rate
+description: "Yearly unemployment rate in one European region, by NUTS region code, for people aged 15 to 74. Official Eurostat figures, with Eurostat's notes."
+question: What is the unemployment rate in this European region?
+price_cents: 3
+search_tags: [regional unemployment rate, NUTS 2 unemployment, labour market by region, jobless rate region Europe]
+config:
+  dataset: lfst_r_lfu3rt
+  measure: Share of the labour force aged 15 to 74 that is unemployed, yearly average
+  unit: percent
+  place: region
+  period: year
+  fixed:
+    isced11: {TOTAL: All ISCED 2011 levels}
+    sex: {T: Total}
+    age: {Y15-74: From 15 to 74 years}
+    unit: {PC: Percentage}
+known_answers:
+  - input: {region: SE11, year: 2025}
+    expect: {value: 9.1, unit: percent, period: "2025"}
+    seen_at: &rows https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/lfst_r_lfu3rt/A.TOTAL.T.Y15-74.PC.SE11+DE30+ES61+FI20+ITC4+FRY5?format=SDMX-CSV&startPeriod=2022
+  - input: {region: ES61, year: 2024}
+    expect: {value: 16.5, unit: percent, period: "2024"}
+    seen_at: *rows
+  - input: {region: ITC4, year: 2025}
+    expect: {value: 3.0, unit: percent, period: "2025"}
+    seen_at: *rows
+# Åland: in the table, with an empty cell flagged as unreliable.
+not_found: {input: {region: FI20, year: 2025}}
