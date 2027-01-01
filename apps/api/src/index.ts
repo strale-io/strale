@@ -7,6 +7,9 @@ import { serve } from "@hono/node-server";
 import { autoRegisterCapabilities } from "./capabilities/auto-register.js";
 import { getRegisteredCount } from "./capabilities/index.js";
 
+// Only the early floor, before any database work: registration broke outright.
+// What should be loaded is compared with the database further down
+// (lib/startup-tool-check.ts). scripts/ci/boot-probe.mjs reads this constant.
 const MIN_EXPECTED_EXECUTORS = 200;
 
 async function main() {
@@ -164,9 +167,9 @@ async function main() {
   // PLATFORM CONSTRAINT: this retry loop runs BEFORE the server listens.
   //
   // Railway's healthcheck gates a NEW deployment: it polls the healthcheck
-  // path until it answers 200 or the window ends. The window is committed in
-  // railway.json at the repo root (healthcheckPath /health/ready,
-  // healthcheckTimeout 300 s; config-as-code overrides the dashboard). It was
+  // path until it answers 200 or the window ends. The window is set in
+  // the service's settings on Railway and written down in
+  // apps/api/railway-config.md (path /health/ready, 300 s). It was
   // 20 s (dashboard default, "Path: /health/deep, Retry window: 20s"), which
   // killed a good build on 2026-08-23 ("1/1 replicas never became healthy";
   // a redeploy of the identical commit went green).
@@ -219,6 +222,12 @@ async function main() {
     () => assertCostClassTaxonomy({ mode: resolveCostClassMode(process.env.COST_CLASS_MODE) }),
     { startedAt: dbRetryStartedAt },
   );
+
+  // Are the tools that are on sale loaded? After the migrations, which may
+  // switch tools off. Refuses only a new build that lost many of them: it never
+  // listens, so the healthcheck fails and the previous deployment keeps serving.
+  const { runStartupToolCheck, reportAndRecordToolCheck } = await import("./lib/startup-tool-check.js");
+  const toolCheck = await runStartupToolCheck({ startedAt: dbRetryStartedAt });
 
   // Import app after executors are registered
   const { app, warmCatalog } = await import("./app.js");
@@ -335,6 +344,11 @@ async function main() {
   const { startPaidMonitors } = await import("./jobs/paid-monitors.js");
   startPaidMonitors();
 
+  // Check a list: deletes lists whose time is up (always), and runs the checks
+  // of started lists while CHECK_A_LIST_LIVE is 1 (lib/lists/config.ts).
+  const { startCheckLists } = await import("./jobs/check-lists.js");
+  startCheckLists();
+
   // Reads the open notices for uk-tender-search ten seconds after boot and again
   // every half hour, unless the catalogue has that tool switched off.
   const { startUkTenderList } = await import("./jobs/uk-tender-list.js");
@@ -375,6 +389,11 @@ async function main() {
   const { startRevenueHeartbeat } = await import("./jobs/revenue-heartbeat.js");
   startRevenueHeartbeat();
 
+  // The daily mail check runs as its own Railway service. If it stops, it
+  // cannot say so itself; this notices. Silent while the check is off or unset.
+  const { startMailCheckWatch } = await import("./jobs/mail-check-watch.js");
+  startMailCheckWatch();
+
   // Account balances are a separate health dimension from endpoint uptime.
   // Runs immediately through the durable coordinator, then hourly; hard
   // exhaustion suspends every required dependent capability and a confirmed
@@ -387,6 +406,9 @@ async function main() {
   let sqsHeartbeat: { stop: () => Promise<void> } | undefined;
   const server = serve({ fetch: app.fetch, port }, (info) => {
     console.log(`Strale API running on http://localhost:${info.port}`);
+
+    // Alerts on missing tools and stores this start as good. Never throws.
+    void reportAndRecordToolCheck(toolCheck);
 
     // In-process, after listen. Text sync can fail without taking boot down.
     void import("./lib/manifest-text-sync.js").then(({ applyManifestText }) => applyManifestText()).catch(async () => {

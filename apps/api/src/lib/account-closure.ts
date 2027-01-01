@@ -48,10 +48,13 @@ import {
 import { anonymiseTrialGrantOnClosure } from "./trial-eligibility.js";
 import { purgeRecoveryTokensOnClosure } from "./key-recovery.js";
 import { revokeOAuthOnClosure } from "./oauth.js";
+import { checkAListLive } from "./lists/config.js";
 
 export type ClosureDisposition = "anonymized" | "deleted" | "retained";
 
 export interface ClosureRule {
+  /** The launch switch of a feature customers have not been told about yet: no public text names it while off. The rows are cleared either way. */
+  feature?: () => boolean;
   /** Physical table name, as it appears in the summary. */
   table: string;
   /** The identifying columns this rule accounts for. */
@@ -104,7 +107,7 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
   },
   {
     table: "users",
-    columns: ["email", "name", "api_key_hash", "key_prefix", "signup_ip_hash"],
+    columns: ["email", "name", "api_key_hash", "key_prefix", "signup_ip_hash", "signup_src"],
     disposition: "anonymized",
   },
   {
@@ -299,6 +302,22 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
       "`user_id` is NOT NULL on this table, so it cannot be cleared; the row is what the retained ledger debits of a batch trace back to.",
   },
   {
+    table: "check_lists",
+    feature: checkAListLive,
+    columns: ["rows", "user_id"],
+    disposition: "deleted",
+    reason:
+      "Files you uploaded to have a list checked, the chosen column and the progress of each. Deleted by this request, so a running list stops. " +
+      "What each check was charged stays on its transaction, which is handled as described above.",
+  },
+  {
+    table: "check_list_items",
+    feature: checkAListLive,
+    columns: ["rows"],
+    disposition: "deleted",
+    reason: "The values taken from those files and the answers found for them. Deleted with the list they belong to.",
+  },
+  {
     table: "monitors",
     columns: ["inputs", "name", "webhook_url", "last_snapshot"],
     disposition: "anonymized",
@@ -372,6 +391,7 @@ export function buildClosureSummary(outcome?: ClosureOutcome): ClosureSummary {
   };
 
   for (const rule of CLOSURE_PLAN) {
+    if (rule.feature && !rule.feature()) continue;
     const text = label(rule);
     // A transaction under a legal hold is not cleared, so on an account whose
     // rows are all held, listing its content as "anonymized" would hand the
@@ -439,6 +459,7 @@ export async function applyClosurePlan(
       apiKeyHash: hashApiKey(generateApiKey()),
       keyPrefix: "REDACTED",
       signupIpHash: null,
+      signupSrc: null,
       deletedAt: params.anonymisedAt,
       deletionReason: params.deletionReason,
       updatedAt: params.anonymisedAt,
@@ -501,6 +522,10 @@ export async function applyClosurePlan(
   // Auto top-up: no further charges, and no pointer to the saved card. The
   // card itself is detached at Stripe after commit (lib/close-account.ts).
   await tx.execute(sql`DELETE FROM auto_topup_settings WHERE user_id = ${params.userId}::uuid`);
+  // Checked lists: the uploaded files, the values in them and the answers go;
+  // the items go with their list (ON DELETE CASCADE). A check already on its
+  // way settles on its own transaction and finds no row to write to.
+  await tx.execute(sql`DELETE FROM check_lists WHERE user_id = ${params.userId}::uuid`);
   // Paid monitors: stop every one, so none is claimed or billed again (the
   // scheduler only claims `active` rows), and clear what it watched. The rows
   // stay because their runs are the billing record for the debits they made;

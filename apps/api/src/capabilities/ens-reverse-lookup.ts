@@ -2,6 +2,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { createPublicClient, http, type Address } from "viem";
 import { mainnet } from "viem/chains";
 import { normalize } from "viem/ens";
+import { createEnsGateway, type EnsGateway } from "../lib/ens-gateway.js";
 import { ethRpcFailure, getEthRpcEndpoints, NO_LICENSED_ETH_RPC, rpcEndpointHost } from "../lib/eth-rpc-endpoints.js";
 
 const RPC = "Ethereum RPC";
@@ -11,14 +12,15 @@ function rpcFailure(err: unknown): Error {
   return ethRpcFailure(RPC, "ENS reverse lookup failed on all RPC endpoints", err);
 }
 
-function makeClient(rpcUrl: string) {
+function makeClient(rpcUrl: string, gateway: EnsGateway) {
   return createPublicClient({
     chain: mainnet,
+    ccipRead: gateway.ccipRead,
     // No transport retry: viem would wait out a provider's Retry-After up
     // to three times, hanging a 429 for minutes. The call fails unbilled
     // instead, and the next endpoint, if any, is tried (promise-audit T1
     // wave 6; today Alchemy is the only one).
-    transport: http(rpcUrl, { retryCount: 0, timeout: 10_000 }),
+    transport: gateway.transport(http(rpcUrl, { retryCount: 0, timeout: 10_000 })),
   });
 }
 
@@ -36,14 +38,15 @@ registerCapability("ens-reverse-lookup", async (input: CapabilityInput) => {
 
   const endpoints = getEthRpcEndpoints();
   if (endpoints.length === 0) throw new Error(NO_LICENSED_ETH_RPC);
+  const gateway = createEnsGateway();
   let lastError: unknown;
   for (let i = 0; i < endpoints.length; i++) {
     const rpcUrl = endpoints[i];
     const isLast = i === endpoints.length - 1;
     try {
-      const client = makeClient(rpcUrl);
+      const client = makeClient(rpcUrl, gateway);
 
-      const ensName = await client.getEnsName({ address: address as Address });
+      const ensName = await gateway.lookup(() => client.getEnsName({ address: address as Address, strict: true }));
 
       if (!ensName) {
         return {
@@ -61,7 +64,8 @@ registerCapability("ens-reverse-lookup", async (input: CapabilityInput) => {
       // viem answers null for a name with no resolver or no address, which is
       // `verified: false`. An RPC failure is not (2026-11-06 swallowed-failures
       // audit, row 35): before, it was caught here and billed as an
-      // unverified name; now it falls to the endpoint loop and throws.
+      // unverified name; now it falls to the endpoint loop and throws. So does a
+      // failure of the name's own gateway (lib/ens-gateway.ts).
       let normalized: string | null;
       try {
         normalized = normalize(ensName);
@@ -71,7 +75,8 @@ registerCapability("ens-reverse-lookup", async (input: CapabilityInput) => {
       }
       let verified = false;
       if (normalized !== null) {
-        const resolvedAddress = await client.getEnsAddress({ name: normalized });
+        const name = normalized;
+        const resolvedAddress = await gateway.lookup(() => client.getEnsAddress({ name, strict: true }));
         verified = resolvedAddress?.toLowerCase() === address.toLowerCase();
       }
 

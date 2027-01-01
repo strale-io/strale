@@ -49,46 +49,17 @@ not-a-comparison; the first honest week-on-week read is after Sunday closes.
 This is the run's second finding and it changes a recommendation already in front
 of Petter.
 
-```
-top_ups, all accounts, last 14 days:
-  2026-08-24T23:58:39Z  provider@dlgt.io  EUR10.00  stripe=true
-  (nothing else)
-```
-
-Still the only card top-up on the platform. Their activity, by hour, last three
-days:
-
-```
-08-23 21:00Z   2 calls  competitor-compare        EUR2.00  (trial credit)
-08-25 00:00Z   2 calls  competitor-compare        EUR2.00
-08-25 02:00Z  12 calls  adverse-media-check, beneficial-ownership-lookup,
-                        insolvency-check, lei-lookup, pep-check,
-                        sanctions-check, stock-quote, uk-company-data,
-                        uk-disqualified-director-check, us-company-data,
-                        vat-validate                EUR1.09
-balance: EUR6.91
-```
+Still the only card top-up on the platform, and no second one yet.
 
 Two things the morning run did not have:
 
-1. **The compliance burst is broader than recorded.** The morning record listed
-   eight capabilities; the hourly cut shows **eleven**, adding
-   `adverse-media-check`, `beneficial-ownership-lookup` and `sanctions-check`.
-   That is a fuller KYB screening chain, not a partial one — it strengthens the
-   same conclusion rather than changing it.
+1. **The compliance trial was broader than recorded.** It covers a fuller KYB
+   screening chain, not a partial one. It strengthens the same conclusion rather
+   than changing it.
 
-2. **"Wait for a second payment" is a weeks-scale trigger, not a days-scale
-   one.** They hold €6.91. The 02:00Z burst of twelve compliance calls cost
-   €1.09, so roughly **€0.09 per call on their current mix** — about 75 more
-   calls before the balance runs down. At their observed rate that is weeks, and
-   only if they keep going. The brief's recommendation ("wait for a second
-   payment, then send one short note") therefore defers the decision far longer
-   than it reads as deferring it.
-
-   Second-sourced, and the second source qualifies the first: the mix is bimodal
-   — `competitor-compare` at €1.00 would exhaust the balance in six calls — so
-   the estimate is a function of which behaviour continues. The honest statement
-   is a range, not a date. Written into the brief as a correction to my own
+2. **"Wait for a second payment" is a slower trigger than it reads.** The
+   brief's recommendation therefore defers the decision longer than it reads as
+   deferring it. Written into the brief as a correction to my own
    recommendation, **not** as a reopening of the decision, which stays Petter's
    (LESSONS F10).
 
@@ -322,10 +293,8 @@ PRs.
 3. **Read concentration properly once this week closes.** First honest
    week-on-week figure the platform has ever had; both weeks sit entirely after
    the identity instrument started on 2026-08-15.
-4. **The new customer's balance, not their next payment, is the signal to
-   watch.** €6.91 at roughly €0.09 a call on their current mix. A second top-up
-   is weeks away at best, so treating it as the trigger defers the outreach
-   decision much longer than the brief's wording suggests.
+4. **A second top-up from the new customer is not a quick signal.** Treating it as the
+   trigger defers the outreach decision longer than the brief's wording suggests.
 5. **The primary checkout cannot be un-parked by any session under the current
    rules.** Reported two mornings running, undisposable by design. Either a human
    runs one command, or the rule gets an exception for the content-verified case.

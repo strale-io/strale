@@ -13,6 +13,7 @@ import { countryRows, returns, screeningTools, SCREENING, BUNDLE_LABEL } from ".
 import { formatEur, formatUsd, formatDate, json } from "../../lib/format.ts";
 import { toolSnippets } from "../../lib/snippets.ts";
 import { TRANSPARENCY } from "../../lib/describe.ts";
+import { breadcrumbLd, countrySearchText } from "../../lib/search-text.ts";
 import { guidesForCountry, plainText, publishedGuides } from "../../lib/guides.ts";
 
 export async function getStaticPaths() {
@@ -26,16 +27,18 @@ const country = countryRows(data).find((c) => c.iso === iso)!;
 const screening = screeningTools(data).filter((t) => SCREENING.includes(t.slug));
 // Guides about this country's register (src/data/guides/*.md, `countries:` in the front matter).
 const guides = guidesForCountry(iso, publishedGuides(data));
+const search = countrySearchText(country);
+const jsonLd = [breadcrumbLd([{ name: "Company and compliance data", path: "/company-data" }, { name: country.name, path: `/company-data/${country.path}` }], Astro.site!)];
 const testOf = (slug: string) => {
   const t = data.trust.get(slug);
   return t?.tested && t.last_tested_at ? `${formatDate(t.last_tested_at)}${t.pass_rate !== null ? `, ${t.pass_rate}% of its tests passed on their latest run` : ""}` : null;
 };
 ---
-<Base title={`Company records in ${country.inSentence}`} current="company-data" description={`How an AI agent looks up a company in ${country.inSentence}: accepted input, the fields that come back, the source, the price and how to call it.`}>
+<Base title={search.title} current="company-data" description={search.description} jsonLd={jsonLd}>
   <header class="page-head">
     <div class="container stack">
-      <nav aria-label="Breadcrumb" class="small"><a class="link" href="/company-data">Company and compliance data</a></nav>
-      <h1 class="t-campaign">Company records in {country.inSentence}</h1>
+      <nav aria-label="Breadcrumb" class="small"><a class="link" href="/company-data">Company and compliance data</a> <span aria-hidden="true">/</span> <span aria-current="page">{country.name}</span></nav>
+      <h1 class="t-campaign">{search.heading}</h1>
       <p class="t-lead">
         {country.tools.length === 1
           ? <>Your agent looks up companies in {country.inSentence} through <a class="link" href={`/tools/${country.tools[0].slug}`}>{country.tools[0].name}</a>.{country.tools[0].data_source && ` The data comes from ${country.tools[0].data_source}.`}</>

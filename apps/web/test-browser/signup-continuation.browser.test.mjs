@@ -6,8 +6,8 @@ import { chromium } from 'playwright';
 const bundle = await build({ stdin: { contents: `import './src/scripts/signup'; import {initAnalytics} from './src/scripts/analytics'; initAnalytics();`, resolveDir: process.cwd() }, bundle: true, write: false, format: 'iife' });
 const html = `<!doctype html><html><body>
 <div data-signup data-api="https://api.strale.io" data-support="support@example.invalid" data-signup-tools='[{"slug":"pdf-extract","name":"PDF Data Extraction"},{"slug":"iban-validate","name":"IBAN Validation"},{"slug":"dns-lookup","name":"DNS Lookup"},{"slug":"eori-validate","name":"EORI Validation"}]'>
-<div data-signup-form-view><p data-signup-tool-context hidden>After signup, continue with <strong data-signup-tool-name></strong>.</p><form data-signup-form><input id="signup-email" value="test@example.invalid"><input id="signup-name" value=""><button type="submit"><span data-spinner></span><span data-label>Get API key</span></button><div data-signup-error hidden><span></span></div></form></div>
-<div data-signup-done hidden tabindex="-1"><span data-signup-key></span><span data-signup-balance></span><div data-signup-withheld hidden><p></p></div><button data-signup-copy><span></span><svg><use></use></svg></button><span data-signup-copy-status></span><div data-signup-continuation hidden><a data-signup-continue href="/tools">Continue</a></div><ol data-signup-general-steps><li>Make your first API call</li></ol></div>
+<div data-signup-form-view><p data-signup-tool-context hidden>After signup, continue with <strong data-signup-tool-name></strong>.</p><form data-signup-form><input id="signup-email" value="test@example.invalid"><input id="signup-name" value=""><button type="submit"><span data-spinner></span><span data-label>Get API key</span></button><div data-signup-error hidden><span></span></div><p data-signup-recover hidden>Get a new one</p></form></div>
+<div data-signup-done hidden tabindex="-1"><span data-signup-key></span><span data-signup-balance></span><div data-signup-withheld hidden><p></p></div><button data-signup-copy><span></span><svg><use></use></svg></button><span data-signup-copy-status></span><div data-signup-continuation hidden><a data-signup-continue href="/tools" target="_blank" rel="noopener">Continue</a></div><ol data-signup-general-steps><li>Make your first API call</li></ol></div>
 </div><script>${bundle.outputFiles[0].text}</script></body></html>`;
 const launch = () => chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {});
 
@@ -30,14 +30,17 @@ test('paid and free tools continue to the same tool with tracking, without movin
       assert.equal(registration.src, source);
       assert.equal('tool' in registration, false);
       assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
-      await page.locator('[data-signup-continue]').click();
-      await page.locator('h1').waitFor();
-      const url=new URL(page.url());
+      // The key is shown once, so the tool opens beside it and the sign-up page stays.
+      const [tool] = await Promise.all([page.waitForEvent('popup'), page.locator('[data-signup-continue]').click()]);
+      await tool.locator('h1').waitFor();
+      assert.equal(await page.locator('[data-signup-key]').textContent(), 'fixture-key-not-real');
+      const url=new URL(tool.url());
       assert.equal(url.pathname, `/tools/${slug}`); assert.equal(url.hash, '#call-title');
       assert.equal(url.searchParams.get('utm_source'), source);
       assert.doesNotMatch(url.href, /token=|fixture-key|private-fixture|tool=/);
       assert.equal(outbound.some(u => u.includes('/v1/do')), false, 'continuing must not run a call');
       assert.equal(outbound.some(u => u.includes('fixture-key')), false);
+      await tool.close();
       await page.close();
     }
   } finally { await browser.close(); }
@@ -55,6 +58,12 @@ test('signup errors preserve tool context and never reveal the success action', 
     assert.equal(await page.locator('[data-signup-tool-context]').isVisible(),true);
     assert.equal(await page.locator('[data-signup-continue]').isVisible(),false);
     assert.equal(await page.locator('[data-signup-form] button').isEnabled(),true);
+    assert.equal(await page.locator('[data-signup-recover]').isVisible(),true,'a used address leads to a new key');
+    await page.unroute('https://api.strale.io/v1/auth/register');
+    await page.route('https://api.strale.io/v1/auth/register',r=>r.fulfill({status:500,json:{}}));
+    await page.locator('[data-signup-form] button').click();
+    await page.getByText('Something went wrong.').waitFor();
+    assert.equal(await page.locator('[data-signup-recover]').isVisible(),false,'another error does not');
   } finally { await browser.close(); }
 });
 

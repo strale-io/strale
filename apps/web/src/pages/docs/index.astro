@@ -7,6 +7,7 @@ import DocsNav from "../../components/DocsNav.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
 import artDocs from "../../assets/illustrations/developer-jobs.webp";
 import { getSiteData, tools as allTools, API_BASE } from "../../lib/site-data.ts";
+import { shellArg } from "../../lib/snippets.ts";
 import { formatEur, json, plural } from "../../lib/format.ts";
 import { FREE_CALLS_START, FREE_TIER_MONTHLY_LIMIT, MAX_PRICE_CAP_CENTS, MIN_TOPUP_CENTS } from "../../lib/code-facts.ts";
 import { API as API_HOST, API_PATHS } from "../../lib/machine-readable.ts";
@@ -120,7 +121,7 @@ const toc = [
         <thead><tr><th scope="col"><code>error_code</code></th><th scope="col">HTTP</th><th scope="col">What happened</th><th scope="col">What to do</th></tr></thead>
         <tbody>
           <tr><th scope="row"><code>invalid_request</code></th><td>400</td><td>The body is missing a field or a value is out of range, or the Idempotency-Key is longer than {IDEMPOTENCY_KEY_MAX} characters.</td><td>Fix the request. Do not retry it unchanged.</td></tr>
-          <tr><th scope="row"><code>unauthorized</code></th><td>401</td><td>The key is missing or wrong, or the tool needs a key and the call had none. A paid tool that accepts x402 answers a keyless call with a 402 price quote instead.</td><td>Send <code>Authorization: Bearer</code> with a valid key, or pay over <a class="link" href="/docs/x402">x402</a>.</td></tr>
+          <tr><th scope="row"><code>unauthorized</code></th><td>401</td><td>The key is missing or wrong, or the tool needs a key and the call had none. A paid tool that accepts x402 answers a keyless call with a 402 price quote instead.</td><td>Send <code>Authorization: Bearer</code> with a valid key, or pay over <a class="link" href="/docs/x402">x402</a>. Lost your key? <a class="link" href="/new-key">Get a new one</a>.</td></tr>
           <tr><th scope="row"><code>insufficient_balance</code></th><td>402</td><td>The wallet holds less than the tool costs. <code>details</code> has <code>wallet_balance_cents</code> and <code>required_cents</code>.</td><td>Top up with <code>POST /v1/wallet/topup</code> (minimum {formatEur(MIN_TOPUP_CENTS)}), then retry.</td></tr>
           <tr><th scope="row"><code>budget_exceeded</code></th><td>402</td><td>The tool costs more than <code>max_price_cents</code>. <code>details.actual_price_cents</code> has the price.</td><td>Raise <code>max_price_cents</code> if the price is acceptable.</td></tr>
           <tr><th scope="row"><code>not_found</code></th><td>404</td><td>The <code>capability_slug</code> does not exist or is not available. <code>details.did_you_mean</code> lists close slugs.</td><td>Check the slug on the <a class="link" href="/tools">tools page</a>.</td></tr>
@@ -141,12 +142,13 @@ const toc = [
     <h2 id="safety-title" class="t-section">Retry safely and cap spend</h2>
     <h3 class="t-subhead">Idempotency</h3>
     <p class="t-body">Send an <code>Idempotency-Key</code> header on <code>POST /v1/do</code> to make a retry safe. If a call times out on your side, send it again with the same key. Strale returns the first result with <code>meta.idempotency_replay: true</code> and does not run or charge the call twice. Keys work on calls made with an API key, up to {IDEMPOTENCY_KEY_MAX} characters. Use a new key for a new call, and for a deliberate second attempt after a failure.</p>
+    <p class="t-body">There is one exception. Posts written by other people, such as those <code>hacker-news-search</code> returns, are sent once and not kept. If that answer never reaches you, the same key returns a record of the call without the posts. You are not charged again, but to read the posts you need a new call.</p>
     <CodeBlock id="idem" title="Idempotent call" panels={[{ label: "curl", lang: "shell", code: [
       `curl -X POST ${API_BASE}/v1/do \\`,
       `  -H "Authorization: Bearer $STRALE_API_KEY" \\`,
       `  -H "Idempotency-Key: $(uuidgen)" \\`,
       `  -H 'Content-Type: application/json' \\`,
-      `  -d '{"capability_slug": "${tool.slug}", "inputs": ${JSON.stringify(firstCallTool(data).inputs)}, "max_price_cents": 1}'`,
+      `  -d ${shellArg(`{"capability_slug": "${tool.slug}", "inputs": ${JSON.stringify(firstCallTool(data).inputs)}, "max_price_cents": 1}`)}`,
     ].join("\n") }]} />
     <p class="t-compact muted">The SDKs take the same value as <code>idempotency_key</code>.</p>
     <h3 class="t-subhead">Spend caps</h3>
@@ -181,6 +183,7 @@ const toc = [
     <p class="t-body">The full machine-readable reference is the OpenAPI document at <a class="link" href={`${API_BASE}/openapi.json`}>{API_BASE}/openapi.json</a>. Send <code>Accept: text/markdown</code> for a readable version. It also lists the x402 endpoints.</p>
     <ul class="doc-list t-body">
       <li><code>GET {API_BASE}/v1/capabilities</code> lists every tool with its inputs, outputs and price.</li>
+      <li>In that list, <code>platform_resale</code> is <code>false</code> for a tool to leave out when you offer ours to your own customers. <a class="link" href="/platforms">For platforms</a> explains how, and what applies if you already do.</li>
       <li>Each <a class="link" href="/tools">tool page</a> shows the inputs, output fields, price and limits for one tool.</li>
       <li><code>GET {API_BASE}/v1/wallet/balance</code> returns your balance in euro cents.</li>
     </ul>

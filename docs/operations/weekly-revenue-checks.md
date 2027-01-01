@@ -12,9 +12,33 @@ IP hashes are not people: shared networks, hash rotation, bots and untagged QA l
 
 D10's baseline is two callers in 90 days; its success definition is ten comparable callers and at least two paid conversions. Preserve the 2026-12-12 review (45 days after rollout). If callers have not increased, follow the existing reviewed procedure to revert allowance and matching copy together. A weekly observation does not close the experiment or authorize a pricing change.
 
+## Paying buyers by source
+
+Nothing to run. The first daily business summary of each week that is delivered carries the table "Where paying buyers come from, by week" for the last full week and the week before (`apps/api/src/lib/metrics/payer-sources.ts`). It goes to the same private address as the rest of that email. It is not in the text posted to the agent bus. Read it before changing a distribution bet, and never copy its figures into this repository.
+
+How to read it:
+
+- Money is cash (DEC-20261220-A): x402 in full, wallet calls only for the part a top-up paid for. A failed call is not charged and not counted. A top-up paid back to the card stops counting as cash for the calls after it.
+- Weeks run Monday to Monday in UTC, like the rest of the summary. Our own accounts and health probes are excluded by the same rule.
+- A repeat buyer paid in some earlier week. Before the wallet records cover 90 days the line says "Unavailable".
+- "Our side" counts failures from a missing setting, a timeout, a data source, our own accounts or a defect. Causes the error text does not show are on their own line.
+
+- A source is the tool the call came through (MCP, a package, n8n, the Clay template). Failing that, it is the mark on the address the call used or the site it came from. For an account with neither, it is where the account signed up.
+- "Unknown" and "not recorded" mean we got nothing we recognise. A wallet whose client is not on our short list is one of them.
+
+What it cannot say, and shows as unknown or not recorded:
+
+- which x402 directory sent a wallet, unless the address it called carried our tag or the directory names itself;
+- which app an MCP client is, and whether an `npx strale-mcp` user found us on npm or elsewhere;
+- connector calls from before this table shipped;
+- where most website sign-ups came from: the site records it only for our tagged links;
+- that two wallets, or a wallet and an account, belong to one person.
+
+A tag not in `KNOWN_VENUES`, `PUBLISHED_SOURCE_TAGS` or the narrow MCP servers' list is printed as "other tag", because anyone can write one. Add a new tagged link to `PUBLISHED_SOURCE_TAGS` in `apps/api/src/lib/discovery-source.ts`. `apps/api/scripts/attribution-rollup.ts` stays for looking at discovery traffic by hand; it does not exclude our own accounts, so take buyers and revenue from the email.
+
 ## Listings
 
-Read the distribution track register and the latest listings audit. Check authoritative current package metadata and the current official MCP registry entry, then Smithery (both known records), Glama server and connector, mcp.so, Context7, 402 Index, PulseMCP and Docker. Check known external submission PRs separately. Use honest identification when fetching public pages and respect source restrictions.
+`.github/workflows/weekly-listings.yml` does the reading every Monday and keeps the issue "Listings to correct" up to date; the places are the rows in `docs/operations/distribution-registry.yaml`. What is left for somebody is to correct what the issue names, to look at the places only a person can read, and to check known external submission PRs. The rest of this section is for that work.
 
 For each, save the URL, UTC observation time, response status, version where applicable, and visible stale description/domain claims. Paginate API results and filter to the actual Strale hostname before counting; search results can include other providers. Distinguish a prepared change, an open submission, a live listing, and verified ownership. A 404 on one guessed catalogue URL does not establish that Strale is absent everywhere. Authenticated application status without a receipt remains unverified.
 

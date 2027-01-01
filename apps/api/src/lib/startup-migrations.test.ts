@@ -154,7 +154,7 @@ const NARROWED_AFTER_0124 = new Map([
   // 2026-12-24: three texts narrowed to what the tools do.
   ["marketplace-fee-calculate", "Work out US seller fees on Amazon, eBay, Etsy and Shopify. Returns total fees, net revenue and the breakdown."],
   ["website-carbon-estimate", "Estimate the CO2 of loading a page's HTML document (images and scripts not counted), with an A+ to F rating and a yearly figure."],
-  ["email-reputation-score", "Score an email address from 0 to 100 for risk, from mail server setup, disposable domains, the provider and the form of the address."],
+  ["email-reputation-score", "Score an email address from 0 to 100, where higher is safer, from mail server setup, disposable domains, the provider and the form of the address."],
   // 2026-12-24: credit-score-band gives a percentile for FICO only.
   ["credit-score-band", "Map a supplied credit score to a risk band using supported scoring systems. Returns the band, next band and interpretation, plus a percentile for FICO."],
   // 2026-12-24: shipping-track says that it recognises the carrier and does not track the parcel.
@@ -169,16 +169,20 @@ const NARROWED_AFTER_0124 = new Map([
   ["brazilian-company-data", "Currently unavailable. Look up a Brazilian company by its 14-digit CNPJ. Returns name, trade name, status, address, activity codes and partners."],
   // 2026-12-23: us-company-data-cobalt relisted; the description now says an unclear name match is charged.
   ["us-company-data-cobalt", "Look up a US company in one state's Secretary of State records by ID or name. A no-match or ambiguous answer is a completed search and is charged."],
-  // 2026-12-23: weather-lookup moved from Open-Meteo to MET Norway.
-  ["weather-lookup", "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute."],
+  // 2027-01-01: weather-lookup also gives an hourly forecast.
+  ["weather-lookup", "Get the weather now, an hourly forecast for up to 48 hours and a 7-day daily forecast for a city or coordinates, worldwide, from MET Norway."],
+  // 2027-01-01: iban-to-bank never returns a branch; the claim went, and its coverage (major EU banks) is in the text.
+  ["iban-to-bank", "Identify the bank behind an IBAN: bank name, BIC/SWIFT code and country, for major EU banks."],
   // 2026-12-23: page-speed-test runs Lighthouse itself instead of asking Google PageSpeed.
   ["page-speed-test", "Test a page's loading speed with Lighthouse on a simulated phone or desktop. Returns the performance score, lab metrics and what to fix first."],
   // 2026-12-23: email-deliverability-check dropped Spamhaus and Barracuda (source terms); only SpamCop is asked.
   ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
   // 2026-12-24: whois-lookup asks RDAP first and returns no registrant details from it.
   ["whois-lookup", "Look up a domain's WHOIS record: registrar, creation and expiry dates, name servers, status and the raw record."],
-  // 2026-12-24: url-to-text also reads the text layer of a PDF.
-  ["url-to-text", "Get the text of a web page or a PDF quickly, without rendering JavaScript. Suits most content sites. A scanned PDF is refused."],
+  // 2027-01-01: url-to-text can give the main content, as text or Markdown.
+  ["url-to-text", "Read a web page or PDF as text, or a page's main content as clean text or Markdown. Fast: no browser, so text added by JavaScript is not seen."],
+  // 2027-01-01: google-search filters by site and time, and says how many results it gives.
+  ["google-search", "Search the web with Google: up to 20 results with title, link, snippet and date, plus related questions. Filter by country, language, site or time."],
   // 2026-12-23: country-economic-indicators names the figures as people search for them; "US CPI" and "US unemployment rate" did not find it.
   ["country-economic-indicators", "Get a country's GDP, growth, CPI inflation, unemployment rate and population from the World Bank, for judging a counterparty's jurisdiction."],
 ]);
@@ -1608,13 +1612,23 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0190_freeRegistryScheduledTests",
       "runMigration0191_listUsMedicalDeviceCheck",
       "runMigration0193_repricePepCheck",
+      "runMigration0194_repriceOfficerPepScreen",
       "runMigration0195_recallSearchReadsACopy",
       "runMigration0197_pauseSwedishBundles",
       "runMigration0201_pauseShippingCostEstimate",
       "runMigration0205_hrScreenNameGate",
       "runMigration0206_hongKongRowForOnboarding",
       "runMigration0209_fdaSafetySearchPersonalData",
+      "runMigration0210_personalDataLabels",
+      "runMigration0212_listUsOpenFdaTools",
       "runMigration0213_listSearchAndRead",
+      "runMigration0216_repriceNineTools",
+      "runMigration0217_riskNarrativeInputLimit",
+      "runMigration0218_mailCheck",
+      "runMigration0219_startupToolCounts",
+      "runMigration0222_checkLists",
+      "runMigration0225_clearNotKeptAnswers",
+      "runMigration0226_usBankCheckTextNumber",
     ]);
   });
 });
@@ -2539,7 +2553,8 @@ describe("startup-migrations — block identity is unique, not just the function
     // officer-pep-screen inside an every_boot block), or block 0170's, the
     // same shape for us-company-data-cobalt, block 0177's, the same shape
     // for keyword-rank-batch, block 0178's once-only relist, or block
-    // 0182's exact key per holiday tool.
+    // 0182's exact key per holiday tool. Block 0212 has an exact listing key
+    // per openFDA tool, under 0162's name.
     const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY|KEYWORD_BATCH_LISTING_LEDGER_KEY|COBALT_RELIST_LEDGER_KEY|HOLIDAY_RELIST_LEDGER_KEY)\}/g)];
     const anyLedgerRead = [...src.matchAll(/FROM startup_migration_ledger WHERE /g)];
     expect(lookups.length).toBe(anyLedgerRead.length);
@@ -2578,7 +2593,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(213);
+    expect(Math.max(...numbers)).toBe(226);
   });
 });
 

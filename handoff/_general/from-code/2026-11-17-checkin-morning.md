@@ -6,16 +6,16 @@ Proactivity level 5. Batch worktree `strale-wt-checkin-2026-11-17` on `chore/che
 
 ## Headline
 
-1. **Week 11-16 stands at €56.59 after two days, against €62.63 for the whole of last week.** Commercial pack, 07:09Z. 3 payers so far; the largest is €54.40 of it (96.1%). Not comparable with a full week, and the pack draws no conclusion from it.
-   - Second source: CEO dashboard, trailing 7 days to about 07:20Z: €110.05, 32 buyers (free and registered callers included; different population), identity 100%. `payerFacts(windowOf(2))`: largest payer €59.72 over the last 48 hours.
+1. **Week 11-16 stands at €56.59 after two days, against €62.63 for the whole of last week.** Commercial pack, 07:09Z. 3 payers so far; the largest is 96.1% of it. Not comparable with a full week, and the pack draws no conclusion from it.
+   - Second source: CEO dashboard, trailing 7 days to about 07:20Z: €110.05, 32 buyers (free and registered callers included; different population), identity 100%.
    - Last completed week unchanged from yesterday's read: €62.63, 17 payers, third falling week (€175.27 → €92.25 → €62.63), largest payer 81.0%, 4 payers on more than one day.
 2. **The rise is two bulk jobs by the largest payer** (read-only drill-down on the metrics module's own population, aggregates only):
-   - 76 paid `pricing-page-extract` calls at €0.30 in 24 minutes on 11-16 from 23:25Z (€22.80; 38 distinct inputs, so each page was bought twice; 6 more failed and were not charged). In the 60 days before, this payer bought that tool 8 times.
+- One is a list run through `pricing-page-extract` in under half an hour, with each page bought twice; a few more failed and were not charged.
    - 332 paid `us-company-data` calls at €0.05 in three bursts (11-16 21:03Z, 11-17 04:23–05:13Z; €16.60; 101 and 125 distinct inputs on the two days). In the 60 days before: 22 calls.
    - Their day totals: 11-05 to 11-15 between €4.39 and €12.66; 11-16 €38.99; 11-17 €15.46 by 07:00Z.
    - Reading: the largest payer has moved from sampling two higher-value tools to running lists through them. Two jobs are not a pattern; whether they repeat is the thing to watch.
 3. **The US company job exposed a real defect, now fixed in PR #1091 (see "Work done").** 20 of the 352 calls were refused, uncharged; 12 of the 20 were for companies that are in SEC's own list (`ORACLE CORP`, `Oracle`, `BANK OF AMERICA CORP`, `TUCOWS INC`, `Fatpipe Inc`).
-4. **The two daily account buyers:** `user:v1:fa…` bought on each of the last three days (€2.88, 70 calls in 48 hours; 12 of the last 14 days); `user:v1:e3…` last bought 11-16 14:28Z (10 of 14 days). No quiet alarm overnight.
+4. **The two daily account buyers** are both still active. No quiet alarm overnight.
 
 ## A2 inbox (read-only; nothing sent)
 
@@ -59,7 +59,7 @@ Inbox since 2026-11-16 07:00Z (8 messages) and Junk Email newest 15.
 ## Decisions (C/E)
 
 - Decision queue: nothing matured. DQ-40 closed on 11-16 (Swiss permission accepted). Open founder items unchanged: DQ-48, DQ-41, DQ-33, DQ-27, DQ-14.
-- The customer account closure Petter approved on 11-16: the admin closure route is live (unauthenticated call answers 401, checked 07:35Z). Whether the closure itself has been run is not recorded anywhere this run can read; it is a production write and not this run's to make. Owner: Strale master. The confirmation to the customer is still Petter's. **Closed 2026-11-20:** done on 2026-11-16 at 23:47 Swedish time, and Petter told the customer at 23:51; evidence in `handoff/_general/from-code/2026-11-20-account-closure-verified.md`.
+- The customer account closure Petter approved on 11-16: the admin closure route is live (unauthenticated call answers 401, checked 07:35Z). Whether the closure itself has been run is not recorded anywhere this run can read; it is a production write and not this run's to make. Owner: Strale master. The confirmation to the customer is still Petter's. **Closed 2026-11-20:** done on 2026-11-16, and the customer has been told; evidence in `handoff/_general/from-code/2026-11-20-account-closure-verified.md`.
 - **Weekly due-list rows not run:** `weekly-review`, `weekly-free-callers` and `weekly-listings` (all last run 2026-11-10) fell due today. Each needs the private campaign workspace and a listings pass across nine directories; a thin run recorded as done would be worse than a day's delay. Left overdue for the next interactive session; `RECURRING.yaml` not touched for them.
 - GOALS.md and LESSONS.md unchanged. The SEC title miss is a recall defect in a registry matcher that refused rather than guessed, so it is not an F-family incident; the lesson (a public list has one row per security, and carries the publisher's own labels) is in the code comment and the tests.
 - Dashboard regenerated (gitignored): revenue observed €110.05, 32 buyers, identity 100%, spend estimate €3.32.
@@ -71,4 +71,4 @@ Inbox since 2026-11-16 07:00Z (8 messages) and Junk Email newest 15.
 3. Run the three overdue weekly rows.
 4. Weather lane: trailing ZIP code and "St"/"Saint".
 5. weekly-drift: settle the five unlisted robots findings so the workflow can go green.
-6. Account closure: run it (Strale master), then Petter's confirmation to the customer. **Closed 2026-11-20:** done on 2026-11-16 at 23:47 Swedish time, and Petter told the customer at 23:51; evidence in `handoff/_general/from-code/2026-11-20-account-closure-verified.md`.
+6. Account closure: run it (Strale master), then Petter's confirmation to the customer. **Closed 2026-11-20:** done on 2026-11-16, and the customer has been told; evidence in `handoff/_general/from-code/2026-11-20-account-closure-verified.md`.

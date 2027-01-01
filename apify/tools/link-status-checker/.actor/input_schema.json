@@ -1,0 +1,33 @@
+{
+  "title": "Bulk Link Checker",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Web addresses",
+      "type": "array",
+      "description": "The addresses to check, one per line.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "placeholderValue": "https://example.com",
+      "prefill": [
+        "https://example.com",
+        "https://www.iana.org/help/example-domains"
+      ],
+      "minItems": 1,
+      "maxItems": 1000
+    },
+    "check_links": {
+      "title": "Also check the links on each page",
+      "type": "boolean",
+      "description": "When on, each working page is read and the links in its HTML are tested too, up to a limit per page and per site. When off, only the address itself is checked, which is faster.",
+      "default": true,
+      "editor": "checkbox"
+    }
+  },
+  "required": [
+    "urls"
+  ]
+}

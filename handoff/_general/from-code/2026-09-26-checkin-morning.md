@@ -26,15 +26,10 @@ so the next check-in does not collide with it.
 
 ## Headline
 
-1. **Week in progress: the largest buyer is spending less** — €21.86 in five
-   days against €51.99 the whole prior week; nothing so far today. Its
-   failures are few and uncharged; the mix shifted to a smaller workload. The
+1. **Week in progress: the largest buyer is spending less.** Failures are few and uncharged. The
    week closes Sunday; no conclusion drawn yet.
-2. **The account buyer's stock quotes arrive about every 90 minutes** — five
-   evenly spaced `stock-quote` calls on 09-25. Sixth active day of six.
-3. **Unmet demand found:** on 09-18 the largest buyer asked `us-company-data`
-   for 114 US companies; 103 were correct refusals (private companies, not in
-   SEC EDGAR). It stopped calling after 09-19. Logged in IDEAS.md.
+2. **The account buyer is active every day this week.**
+3. **Unmet demand found:** most `us-company-data` calls are correct refusals (private companies, not in SEC EDGAR). Logged in IDEAS.md.
 4. **Two of the three month-old alarms fixed** by deploy-time block 0117
    (Czech `geography`, adverse-media known-answer input). The Danish one is
    not, and why is below.
@@ -57,14 +52,11 @@ so the next check-in does not collide with it.
 2026-08-24     €73.03   1295 calls
 ```
 
-Last completed week unchanged: `growth()` rising; 11 payers; largest 83.4%
-(€51.99 vs €10.32); 2 bought on >1 day; 7 paying days; new/returning
-`unavailable`. Week in progress: 7 payers, largest 71.2% (€21.86 vs €8.83).
-Dashboard: revenue €37.92 rolling 7d (€50.12 yesterday; `unverified:` the
-drop is mostly 09-18 leaving the window — €14.08 from the two main buyers
-that day — against a smaller day entering; the dashboard's window edges were
+Last completed week unchanged: `growth()` rising; 11 payers; largest 83.4%; 2 bought on >1 day; 7 paying days; new/returning
+`unavailable`. Week in progress: 7 payers, largest 71.2%.
+Dashboard: revenue €37.92 rolling 7d (€50.12 yesterday; `unverified:` the drop is mostly 09-18 leaving the window against a smaller day entering; the dashboard's window edges were
 not reconciled exactly),
-buyers 36, identity 100%, spend €1.69. Quiet list 9, largest €6.64 at 19 d
+buyers 36, identity 100%, spend €1.69. Quiet list 9
 (same membership as 09-25).
 
 **Second source — `payerFacts`** (via `lib/metrics/commercial.ts`, throwaway
@@ -72,39 +64,22 @@ script in the session scratchpad, not committed):
 - week of 09-21: 2186 + 852 + 20 + 5 + 2 + 2 + 2 = **3069 c = €30.69** —
   equals the pack; largest 2186/3069 = 71.2% — equals the pack. €0
   unattributed.
-- since 09-25T07:01Z: 3 payers — largest `x402:v1:e9e672ef…` €2.73/16 calls;
-  account buyer `user:v1:e3c68534…` €0.62/8; `user:v1:fa6a0cd5…` €0.02/1
-  (vat-validate, new this week).
-- largest buyer per UTC day, 09-14..09-20: 178, 1508, 1062, 478, 906, 755,
-  312 c; 09-21..09-25: 974, 220, 284, 413, 295 c; 09-26: none (last call
-  09-25T23:13Z).
+- since 09-25T07:01Z: 3 payers, one of them new this week.
 
-**Largest buyer's mix** (read-only rows for that one payer hash, grouped by
-week × slug × status): week 09-14 top earners serp-analyze €9.00,
-image-to-text €8.15, sanctions-check €3.20, German €3.00; 112 failed
-`us-company-data`. Week 09-21: adverse-media-check €8.00, seo-audit €3.30,
-serp-analyze €2.25; 26 failures of 334 rows (image-to-text 7, base64 6,
-German 5, job-board 3, price-compare 2, others 1 each), none charged. No
-failure pattern on our side that would explain lower spend.
+**Largest buyer's mix.** Nothing on our side explains lower spend: failures are few,
+spread over many tools, and none was charged.
 
 **`us-company-data` — the unmet-demand finding.** `who-called --slug
 us-company-data --days 14 --errors`: 0 harness, **121 x402, 8 completed, 113
-failed**; error strings are "No confident SEC EDGAR match for …" and "No US
-company found matching …" for private software firms (Sysdig, Cyara,
-Fireblocks, ActiveCampaign, Muck Rack, …). Per-day for that buyer: a
-background of ~1 success + ~1 refusal on scattered days from 08-17, then
-**09-18: 6 completed, 81 no-confident, 22 not-found, 5 "SEC EDGAR search
-returned HTTP 500"**; 09-19: 2 refusals; nothing since. Quality floor tick
+failed**; error strings are "No confident SEC EDGAR match for …" and "No US company found matching …" for private firms, plus 5 × "SEC EDGAR search returned HTTP 500". Quality floor tick
 09-25T10:40Z: `enforce`, 156 evaluated, 0 proposals — the refusals are
 correctly not counted against the capability (cf. GOALS 08-16 E3). Logged
 in `docs/company/IDEAS.md` as `inbox`. Not escalated: a source is research
 first; buying one would be spend and vendor contact, founder-gated only if it
 leaves the envelope.
 
-**The account buyer** (read-only rows since 09-25T07:01Z, reconciling with
-`payerFacts` 62 c): `stock-quote` 15:13, 16:42, 18:11, 19:35, 21:05Z (≈89–90
-min apart) and 02:54Z; `url-to-text` 15:17Z; `company-tech-stack` 02:42Z. All
-completed. Active 09-21..09-26, six of six. No outreach (DQ-21).
+**The account buyer** is active every day this week, reconciling with `payerFacts`. No
+outreach (DQ-21).
 
 ## B. Overnight health
 
@@ -270,8 +245,7 @@ No Codex-register row (DEC-20260910-A).
 
 ## E. Authorities updated
 
-- `docs/company/GOALS.md` — three entries: the account buyer's ~90-minute
-  cadence; the largest buyer's lower week-in-progress spend and mix; the
+- `docs/company/GOALS.md` — two entries: the largest buyer's lower week-in-progress spend; the
   `us-company-data` private-company demand.
 - `docs/company/IDEAS.md` — first entry: US private-company lookup.
 - DECISION-QUEUE.md, LESSONS.md unchanged. The standing-alarm pattern
@@ -282,8 +256,7 @@ No Codex-register row (DEC-20260910-A).
 
 1. **Verify block 0117 in production** (queries above) and that the two
    alerts stop; confirm `cz-*` public pages show EU.
-2. **Close the week** (Sunday): did the largest buyer's week finish below
-   €62.31, and by how much? First read of a falling week under the new
+2. **Close the week** (Sunday): did the week finish below €62.31, and by how much? First read of a falling week under the new
    identity instruments.
 3. **Weekly-drift Sunday run** (DQ-34) — record its outcome.
 4. `cz-unreliable-vat-payer`: when suites resume, pass or fail? If fail,

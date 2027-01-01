@@ -50,8 +50,7 @@ So the second half of the session built the structure care cannot provide:
 ## What we learned about the business
 
 - **€48.86/week from 5 paying actors, but ~99% is one anonymous wallet.**
-  That wallet has been steady for ten weeks and has a 0% failure rate across
-  1,306 calls. It is the business.
+  It is the business.
 - **Human signups do not convert.** 33 signups over six months produced €3.33
   and 23 of them never made a single call. The x402 rail produced €249 from one
   wallet with no signup at all. This is why we are not doing content marketing.
@@ -63,10 +62,8 @@ So the second half of the session built the structure care cannot provide:
 
 ## Privacy — the thing to read if you read nothing else
 
-An audit identified a paying customer by name from data we had retained. Their
-`translate` inputs carried an internal project label; their `image-to-text`
-inputs carried their own hostnames. Nothing leaked, nobody acted, but it was
-possible and nobody had decided whether it was allowed.
+An audit showed that data we had retained could identify a paying customer. Nothing
+leaked, nobody acted, but it was possible and nobody had decided whether it was allowed.
 
 Two fixes, both merged:
 
@@ -89,9 +86,7 @@ established — the Bazaar lists exactly what settled an x402 payment in the
 trailing 30 days, exact fit both directions — so listing is earned by sales
 and expires when they stop. There is no gap to raise and no lever to pull;
 treat the listing count as a trailing indicator of revenue. Details in
-`docs/company/coinbase-bazaar-email.md`, kept unsent. Talk to
-Talentino, Gryhat or Pave — the three accounts that registered and are therefore
-contactable under our own rule. Mexico's INEGI key when convenient. Confirm the
+`docs/company/coinbase-bazaar-email.md`, kept unsent. Talk to the accounts that registered and are therefore contactable under our own rule. Mexico's INEGI key when convenient. Confirm the
 90-day retention window if disputes need longer.
 
 **Claude:** PR #135 has an owner and a 2026-08-16 deadline. Fix `company-enrich`'s
@@ -192,7 +187,7 @@ because we had no way to know what to build.
 
 ## Still open
 
-**Petter:** Talentino, Gryhat, Pave (registered, therefore contactable).
+**Petter:** the registered accounts (therefore contactable).
 Add the Indicadores token to Railway only if we ever use it. Sunday review.
 
 **Claude:** PR #135 (Italian, owned, deadline the next check-in). The 159:1

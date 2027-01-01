@@ -504,11 +504,10 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
   });
 
   it("grants up to the per-IP cap and withholds beyond it", async () => {
-    // Production evidence for this one: eight accounts share signup IP hash
-    // d5ab85828d59fa6f, created over 44 hours in May 2026, each granted
-    // EUR 2.00 — all through the register path, which ran no gate at all.
-    // Neither domain involved is on the disposable list, so this cap is the
-    // gate that would have stopped it.
+    // Production evidence for this one: several accounts shared one signup
+    // IP hash, all through the register path, which ran no gate at all. Their
+    // domains were not on the disposable list, so this cap is the gate that
+    // would have stopped it.
     //
     // The prior grants are seeded rather than registered, because `/register`
     // is separately limited to 3/min/IP. Driving the trial cap through the
@@ -1027,6 +1026,8 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
     const { issueRecoveryToken } = await import("../lib/key-recovery.js");
     await issueRecoveryToken(db, { userId: user_id, ipHash: hashIp("203.0.113.9") });
 
+    await db.update(users).set({ signupSrc: "github" }).where(eq(users.id, user_id));
+
     const [txn] = await db
       .insert(transactions)
       .values({
@@ -1082,6 +1083,12 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
 
     const { countRemainingLinkage, countUnclearedColumns, clearedColumnsByTable } =
       await import("../lib/account-closure.js");
+
+    // The account row itself, and where its sign-up came from.
+    const [account] = await db
+      .select({ name: users.name, signupIpHash: users.signupIpHash, signupSrc: users.signupSrc })
+      .from(users).where(eq(users.id, user_id));
+    expect(account).toEqual({ name: null, signupIpHash: null, signupSrc: null });
 
     // Nothing still points at the account, in any table the plan says it
     // clears. Derived from CLOSURE_PLAN, so a rule added there is checked
@@ -1166,6 +1173,7 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
       };
     };
     expect(receipt.summary.anonymized.join(" ")).toContain("client_meta");
+    expect(receipt.summary.anonymized.join(" ")).toContain("signup_src");
     expect(receipt.summary.anonymized.join(" ")).toContain("failed_requests");
     expect(receipt.summary.anonymized.join(" ")).toContain("dispute_requests");
     expect(receipt.summary.deleted.join(" ")).toContain("api_key_recovery_tokens");

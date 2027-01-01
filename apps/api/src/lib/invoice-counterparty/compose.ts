@@ -3,7 +3,7 @@ import { classifyUpstreamMessage, weakestSignal, type ComposeDeps } from "../com
 import { getRoute } from "../company-status/routing.js";
 import { COMPANY_STATUSES } from "../company-status/normalise.js";
 import { InvoiceCheckError, parseInvoiceInput, registryIdFromTaxId } from "./input.js";
-import { compareCompanyNames, decodeViesText, legalFormDiffers, sanitiseSourceName } from "./name.js";
+import { compareCompanyNames, legalFormDiffers, sanitiseSourceName, tidySourceName } from "./name.js";
 
 import { isCapabilityRefusal } from "../capability-refusal.js";
 import { logWarn } from "../log.js";
@@ -16,8 +16,8 @@ interface Check extends Record<string, unknown> {
 }
 const record = (v: unknown): Record<string, unknown> =>
   v !== null && typeof v === "object" && !Array.isArray(v) ? v as Record<string, unknown> : {};
-const name = (v: unknown): string | undefined =>
-  typeof v === "string" && /[\p{L}\p{N}]/u.test(sanitiseSourceName(v)) ? sanitiseSourceName(v) : undefined;
+const name = (v: unknown, read = sanitiseSourceName): string | undefined =>
+  typeof v === "string" && /[\p{L}\p{N}]/u.test(read(v)) ? read(v) : undefined;
 
 /** No wallet calls, guardedExecute, breaker mutations, LLMs or name searches. */
 export async function runInvoiceCounterpartyCheck(input: CapabilityInput, deps: ComposeDeps): Promise<CapabilityResult> {
@@ -104,14 +104,14 @@ export async function runInvoiceCounterpartyCheck(input: CapabilityInput, deps: 
   }
   // Format checks never supply a registered name. A VIES invalid-number
   // response completes the check but cannot supply a registered identity.
-  const viesName = parsed.euVat && tax.valid === true && typeof tax.company_name === "string" ? name(tax.company_name) : undefined;
+  const viesName = parsed.euVat && tax.valid === true && typeof tax.company_name === "string" ? name(tax.company_name, tidySourceName) : undefined;
   checks.tax_id = {
     status: "completed", source: taxResult.provenance.source, valid: tax.valid,
     verification: parsed.euVat ? "vies" : "format_only",
     tax_id: parsed.taxId, country: parsed.country, checked_at: taxResult.provenance.fetched_at,
     ...(viesName ? { registered_name: viesName } : {}),
     ...(parsed.euVat && tax.valid === true && typeof tax.company_address === "string" && tax.company_address.trim() && tax.company_address.trim() !== "---"
-      ? { registered_address: decodeViesText(tax.company_address) } : {}),
+      ? { registered_address: tax.company_address } : {}),
   };
   if (parsed.euVat) findings.push(`VIES reports the VAT number as ${tax.valid ? "valid" : "not valid"}.`);
   else findings.push(`The tax ID ${tax.valid ? "matches" : "does not match"} the supported format; this is a format-only check, not registry confirmation.`);

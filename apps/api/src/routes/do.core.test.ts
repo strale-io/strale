@@ -1517,6 +1517,21 @@ describe("POST /v1/do: inputs that do not match the tool's schema say nothing ab
       mockGetExecutor.mockReturnValue(async () => { throw new TypeError("Cannot read properties of undefined (reading 'rows')"); });
       expect(await callOn(rail, "SE556703748501")).toEqual({ status: 500, breakerFailures: 1, testRuns: 1, facts: [true] });
     });
+
+    it("the failed call is one log line: the tool and a category, not the input or the error text", async () => {
+      const { log } = await import("../lib/log.js");
+      const warn = vi.spyOn(log, "warn");
+      try {
+        mockGetExecutor.mockReturnValue(async () => { throw new Error("The register timed out for SE556703748501."); });
+        expect((await callOn(rail, "SE556703748501")).status).toBe(500);
+        const lines = warn.mock.calls.filter(([line]) => (line as { label?: string }).label === "execution-failed");
+        expect(lines).toEqual([[{
+          label: "execution-failed", slug: "tax-id-validate", category: "timeout", http_status: 500, duration_ms: expect.any(Number), charged: false,
+          rail: { wallet: "do_wallet", "free, with a key": "do_free_account", "free, no key": "do_free_tier" }[rail],
+        }, "a tool execution failed"]]);
+        expect(JSON.stringify(lines)).not.toMatch(/SE556703748501|register/);
+      } finally { warn.mockRestore(); }
+    });
   });
 });
 
@@ -1606,6 +1621,8 @@ describe("H4 sync money path", () => {
   it("clamps timeout_seconds 0.01 to 5 seconds at the same H5 deadline and ignores late success", async () => {
     vi.useFakeTimers();
     const { withCallCost, currentCallCost } = await import("../lib/call-cost.js");
+    const { log } = await import("../lib/log.js");
+    const warn = vi.spyOn(log, "warn");
     const { tx, call } = setup();
     let finish!: (value: any) => void;
     const executor = vi.fn(() => {
@@ -1626,6 +1643,7 @@ describe("H4 sync money path", () => {
       expect(response.status).toBe(503);
       expect(await response.json()).toMatchObject({ error_code: "timeout_exceeded", details: { retryable: true, fix: expect.any(String), wallet_balance_cents: 5 } });
       expect(tx.__reservationRows[0].state).toBe("released");
+      expect(warn.mock.calls.map(([line]) => line)).toContainEqual({ label: "execution-failed", rail: "do_wallet", slug: "test-capability", category: "timeout", http_status: 503, duration_ms: 5000, charged: false });
       const { recordFailure } = await import("../lib/circuit-breaker.js");
       const { triggerOnFailure } = await import("../lib/event-triggers.js");
       expect(recordFailure).not.toHaveBeenCalled();
@@ -1637,7 +1655,7 @@ describe("H4 sync money path", () => {
       expect(tx.__transactionRows).toHaveLength(1);
       expect(tx.__transactionRows[0].status).toBe("failed");
       expect(tx.__insertCalls.filter(c => c.table === walletTransactions)).toHaveLength(0);
-    } finally { finish?.(output()); vi.useRealTimers(); }
+    } finally { finish?.(output()); vi.useRealTimers(); warn.mockRestore(); }
   });
   it("normalizes an executor rejection at the deadline before the watchdog fires, without penalizing health", async () => {
     vi.useFakeTimers();

@@ -26,15 +26,16 @@ vi.mock("../answer-health.js", () => ({ recordServedAnswer: () => {}, recordFail
 vi.mock("../quality-capture.js", () => ({ recordQuality: () => {} }));
 
 import { MAX_PER_CALLER } from "../../capabilities/lib/lighthouse/engine.js";
+import { log } from "../log.js";
 import { BATCH_CONCURRENCY, BATCH_MAX_ITEMS, BATCH_TIME_BUDGET_MS, batchLimits, runBatch } from "./batch.js";
 
-const chain: any = { set: () => chain, values: () => chain, where: () => chain, then: (resolve: any) => Promise.resolve([]).then(resolve) };
+const chain: any = { set: () => chain, values: () => chain, where: () => chain, returning: async () => [{ id: "t" }], then: (resolve: any) => Promise.resolve([]).then(resolve) };
 const tx = { execute: async () => [], insert: () => chain, update: () => chain };
 const db = { ...tx, transaction: (run: (t: typeof tx) => unknown) => run(tx) };
 
 let atOnce = 0;
 let most = 0;
-const run = (slug: string, items: number, over: { itemMs?: number; timeBudgetMs?: number } = {}) =>
+const run = (slug: string, items: number, over: { itemMs?: number; timeBudgetMs?: number; failure?: Error } = {}) =>
   runBatch({
     c: { get: () => undefined }, db, user: { id: "u" },
     capability: { id: "c", slug, name: slug, priceCents: 5, transparencyTag: "algorithmic", capabilityType: "deterministic", dataSource: null },
@@ -42,6 +43,7 @@ const run = (slug: string, items: number, over: { itemMs?: number; timeBudgetMs?
       most = Math.max(most, ++atOnce);
       await new Promise((resolve) => setTimeout(resolve, over.itemMs ?? 20));
       atOnce--;
+      if (over.failure) throw over.failure;
       return { output: { ok: true }, provenance: { source: "test", fetched_at: "" } };
     },
     outputSchema: {}, itemTimeoutMs: 50_000, batchId: "b",
@@ -77,4 +79,14 @@ it("any other tool runs as before", async () => {
   expect(batchLimits("vat-validate", 30_000)).toEqual({ concurrency: BATCH_CONCURRENCY, minStartMs: 5_000, maxItems: BATCH_MAX_ITEMS });
   await run("vat-validate", 12);
   expect(most).toBe(BATCH_CONCURRENCY);
+});
+
+it("a failed item is one log line: the tool and a category, without the error text", async () => {
+  const warn = vi.spyOn(log, "warn");
+  try {
+    const [item] = await run("vat-validate", 1, { failure: new Error("The register timed out for SE556703748501.") });
+    expect(item).toMatchObject({ status: "failed", price_cents: 0 });
+    const lines = warn.mock.calls.filter(([line]) => (line as { label?: string }).label === "execution-failed");
+    expect(lines).toEqual([[{ label: "execution-failed", rail: "do_batch", slug: "vat-validate", category: "timeout", http_status: null, duration_ms: expect.any(Number), charged: false }, "a tool execution failed"]]);
+  } finally { warn.mockRestore(); }
 });

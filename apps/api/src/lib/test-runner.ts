@@ -46,11 +46,13 @@ import { logHealthEvent } from "./health-monitor.js";
 import { checkNewFailures, checkInfrastructureHealth } from "./meta-monitoring.js";
 // reliability-profile, freshness-decay deleted with the SQS engine (DEC-20260503-B).
 import { withRetry } from "./retry.js";
+import { answerIsNotKept, outputForPersistence } from "./not-kept-outputs.js";
 import { sliceStorable } from "./storable-json.js";
 import { fireAndForget } from "./fire-and-forget.js";
 import { log, logError, logWarn } from "./log.js";
 import { createHash } from "node:crypto";
 import { calculateNullFieldRatio } from "./null-field-ratio.js";
+import { typeName } from "./json-schema-check.js";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -848,7 +850,7 @@ async function runSingleTest(
     testSuiteId: suite.id,
     capabilitySlug: suite.capabilitySlug,
     passed,
-    actualOutput: capResult?.output ?? null,
+    actualOutput: outputForPersistence(suite.capabilitySlug, capResult?.output ?? null),
     failureReason,
     responseTimeMs,
     outputHash: computeOutputHash(capResult?.output),
@@ -918,8 +920,9 @@ async function runSingleTest(
     { label: "test-quality-record", context: { slug: suite.capabilitySlug } },
   );
 
-  // Auto-capture example output + baseline from first successful test
-  if (passed && capResult?.output) {
+  // Auto-capture example output + baseline from first successful test. Not for
+  // a tool whose answers are not kept: both would hold the posts for good.
+  if (passed && capResult?.output && !answerIsNotKept(suite.capabilitySlug)) {
     fireAndForget(
       () => captureExampleOutput(suite.capabilitySlug, capResult.output),
       { label: "example-output-capture", context: { slug: suite.capabilitySlug } },
@@ -1111,36 +1114,35 @@ async function runDryRunSchemaTest(
   };
 }
 
-/** Validate test input against a JSON Schema input_schema. */
-function validateInputAgainstSchema(
+/**
+ * Check a stored test input against a tool's input_schema: required fields and
+ * types only. `type` may be one name or a list; any one of a list is enough.
+ * Exported for its test.
+ */
+export function validateInputAgainstSchema(
   input: Record<string, unknown>,
   schema: Record<string, unknown>,
 ): string[] {
   const errors: string[] = [];
-  const properties = (schema as { properties?: Record<string, any> }).properties ?? {};
+  const properties = (schema as { properties?: Record<string, { type?: string | string[] }> }).properties ?? {};
   const required = new Set((schema as { required?: string[] }).required ?? []);
+  const typesOf = (field: string) => ([] as string[]).concat(properties[field]?.type ?? []);
 
-  // Check required fields are present
+  // Check required fields are present. Null counts as absent unless the schema lists it.
   for (const field of required) {
-    if (!(field in input) || input[field] == null) {
+    if (input[field] === undefined || (input[field] === null && !typesOf(field).includes("null"))) {
       errors.push(`Missing required input field: '${field}'`);
     }
   }
 
   // Type-check provided fields against schema
   for (const [key, value] of Object.entries(input)) {
-    if (!(key in properties)) continue; // extra fields are OK
-    const prop = properties[key];
-    if (!prop?.type || value == null) continue;
+    const types = typesOf(key); // empty for extra fields, which are OK
+    if (types.length === 0 || value == null) continue;
 
-    const actualType = Array.isArray(value) ? "array" : typeof value;
-    const expectedType = prop.type;
-
-    if (expectedType === "integer" && actualType === "number") continue; // close enough
-    if (expectedType === "number" && actualType === "number") continue;
-    if (actualType !== expectedType) {
-      errors.push(`Input '${key}': expected type '${expectedType}', got '${actualType}'`);
-    }
+    const actual = typeName(value);
+    if (types.includes(actual) || (actual === "integer" && types.includes("number"))) continue;
+    errors.push(`Input '${key}': expected type '${types.join("' or '")}', got '${actual}'`);
   }
 
   return errors;
@@ -1194,7 +1196,7 @@ async function runFixtureTest(
     testSuiteId: suite.id,
     capabilitySlug: suite.capabilitySlug,
     passed,
-    actualOutput: baselineOutput,
+    actualOutput: outputForPersistence(suite.capabilitySlug, baselineOutput),
     failureReason,
     responseTimeMs: 0,
     outputHash: computeOutputHash(baselineOutput),
@@ -1391,7 +1393,7 @@ async function runRegressionTest(
     testSuiteId: suite.id,
     capabilitySlug: suite.capabilitySlug,
     passed,
-    actualOutput: currentOutput,
+    actualOutput: outputForPersistence(suite.capabilitySlug, currentOutput),
     failureReason,
     responseTimeMs,
     outputHash: computeOutputHash(currentOutput),
@@ -1585,6 +1587,7 @@ export async function captureBaseline(
   suite: typeof testSuites.$inferSelect,
   output: Record<string, unknown>,
 ): Promise<void> {
+  if (answerIsNotKept(suite.capabilitySlug)) return; // lib/not-kept-outputs.ts
   if (suite.baselineOutput && !isBaselineStale(suite)) return; // already captured and still current
   const db = getDb();
   const capturedAt = new Date();

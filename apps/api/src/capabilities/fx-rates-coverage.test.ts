@@ -5,7 +5,8 @@ vi.mock("../lib/safe-fetch.js", () => ({ safeFetch: safeFetchMock, discardBody: 
 
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
-import { __resetFxRateCachesForTests } from "../lib/fx/rates.js";
+import { __resetEcbCacheForTests } from "../lib/fx/ecb.js";
+import { __resetFrankfurterCachesForTests } from "../lib/fx/rates.js";
 import { __resetDataAccessForTests, registerDataAccess } from "../lib/data-access.js";
 import { getExecutor } from "./index.js";
 import "./exchange-rate.js";
@@ -17,7 +18,8 @@ const run = (slug: "exchange-rate" | "currency-convert", input: Record<string, u
 const manifestAccess = { lane: "allowed_with_checks" as const, acquisition_method: "vendor_api" as const, upstream_vendor: "Frankfurter", checks: "recorded" as const };
 
 beforeEach(() => {
-  __resetFxRateCachesForTests();
+  __resetEcbCacheForTests();
+  __resetFrankfurterCachesForTests();
   safeFetchMock.mockReset();
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-11-06T16:30:00Z"));

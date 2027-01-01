@@ -1,5 +1,6 @@
 /**
- * One monitor run = one ordinary POST /v1/do call, made in-process.
+ * One monitor run = one ordinary POST /v1/do call, made in-process. One row of
+ * a checked list (lib/lists/runner.ts) is sent the same way.
  *
  * The run is not a second billing path. It mounts the real `doRoute` in a
  * private Hono app, sets the monitor owner as the authenticated caller (as
@@ -35,7 +36,22 @@ export interface DispatchRequest {
   maxPriceCents: number;
   idempotencyKey: string | null;
   dryRun?: boolean;
+  /** Who is calling; a monitor when left out. */
+  caller?: DispatchCaller;
 }
+
+export interface DispatchCaller {
+  /** `source` on the request's log lines. */
+  source: string;
+  userAgent: string;
+  /**
+   * Count these calls on a per-second limit of their own, so they do not use up
+   * the account's. Only for a caller that paces itself.
+   */
+  ownRateBucket?: string;
+}
+
+const MONITOR_CALLER: DispatchCaller = { source: "monitor", userAgent: "Strale-Monitors/1" };
 
 export interface DispatchResult {
   httpStatus: number;
@@ -75,12 +91,13 @@ const LOOPBACK_ENV = { incoming: { socket: { remoteAddress: "127.0.0.1", remoteP
  *   says charged. Rethrown, the runner leaves the run `dispatching` and
  *   recovery settles it from the ledger.
  */
-export function dispatchApp(user: User, apiKeyId: string | null, route: Hono<AppEnv> = doRoute): Hono<AppEnv> {
+export function dispatchApp(user: User, apiKeyId: string | null, route: Hono<AppEnv> = doRoute, caller: DispatchCaller = MONITOR_CALLER): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
   app.use("*", async (c, next) => {
     c.set("user", user);
     c.set("apiKeyId", apiKeyId);
-    c.set("log", log.child({ user_id: user.id, source: "monitor" }));
+    c.set("log", log.child({ user_id: user.id, source: caller.source }));
+    if (caller.ownRateBucket) c.set("ownRateBucket", caller.ownRateBucket);
     await withCallCost(next, EUR_USD_RATE);
   });
   app.route("/v1", route);
@@ -91,11 +108,12 @@ export function dispatchApp(user: User, apiKeyId: string | null, route: Hono<App
 }
 
 export async function dispatchToolCall(user: User, req: DispatchRequest): Promise<DispatchResult> {
-  const app = dispatchApp(user, req.apiKeyId);
+  const caller = req.caller ?? MONITOR_CALLER;
+  const app = dispatchApp(user, req.apiKeyId, doRoute, caller);
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    "User-Agent": "Strale-Monitors/1",
+    "User-Agent": caller.userAgent,
   };
   if (req.idempotencyKey) headers["Idempotency-Key"] = req.idempotencyKey;
 
@@ -128,7 +146,7 @@ export async function readDispatchBody(res: Response): Promise<Record<string, un
   try {
     return await readJsonWithLimit<Record<string, unknown> | null>(res, MAX_FETCHED_API_RESPONSE_BYTES, "response", "a /v1/do answer that is");
   } catch (err) {
-    throw new Error(`monitor dispatch: unreadable /v1/do answer (HTTP ${res.status})`, { cause: err });
+    throw new Error(`in-process dispatch: unreadable /v1/do answer (HTTP ${res.status})`, { cause: err });
   }
 }
 

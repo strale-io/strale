@@ -6,6 +6,8 @@ import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { readArray } from "../lib/capability-input.js";
 import { wholeText } from "./lib/whole-text.js";
 
+export const CHANGELOG_MAX_LOG_CHARS = 9_000;
+
 registerCapability("changelog-generate", async (input: CapabilityInput) => {
   const commits = readArray(input.commits, "commits") as Array<{ message: string; author?: string; date?: string }>;
   const rawLog = (input.raw_log as string)?.trim() ?? (input.git_log as string)?.trim();
@@ -13,16 +15,17 @@ registerCapability("changelog-generate", async (input: CapabilityInput) => {
 
   if (commits.length === 0 && !rawLog) throw new Error("'commits' (array) or 'raw_log' (git log text) is required.");
 
+  // The limit counts the text that is sent: the messages with their authors and dates.
   let commitText = "";
   if (commits.length > 0) {
-    commitText = commits.map((c) => {
+    commitText = wholeText(commits.map((c) => {
       const parts = [c.message];
       if (c.author) parts.push(`by ${c.author}`);
       if (c.date) parts.push(`on ${c.date}`);
       return parts.join(" ");
-    }).join("\n");
+    }).join("\n"), CHANGELOG_MAX_LOG_CHARS, "commits", "the list");
   } else if (rawLog) {
-    commitText = wholeText(rawLog, 10000, "raw_log", "the git log");
+    commitText = wholeText(rawLog, CHANGELOG_MAX_LOG_CHARS, "raw_log", "the git log");
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY;

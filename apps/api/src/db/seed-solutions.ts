@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 config({ path: resolve(import.meta.dirname, "../../../../.env") });
 
 import { getDb } from "./index.js";
-import { SOLUTIONS, type SolutionDef, type SolutionStep } from "./solution-catalogue.js";
+import { PRICE_BAND_MAX_CENTS, PRICE_BAND_MIN_CENTS, SOLUTIONS, type SolutionDef, type SolutionStep } from "./solution-catalogue.js";
 
 function buildComplianceCoverage(sol: SolutionDef): ComplianceCoverageItem[] {
   const items: ComplianceCoverageItem[] = [];
@@ -146,10 +146,6 @@ export { wasDeactivatedDeliberately, buildComplianceCoverage };
 
 // ─── Seed logic ─────────────────────────────────────────────────────────────
 
-/** €0.02–€1.00 (charter § Authority). Outside it is a founder decision. */
-const PRICE_BAND_MIN_CENTS = 2;
-const PRICE_BAND_MAX_CENTS = 100;
-
 const DRY_RUN = process.argv.includes("--dry-run");
 const ALLOW_PRICE_CHANGES = process.argv.includes("--allow-price-changes");
 
@@ -221,12 +217,10 @@ async function seed() {
       continue;
     }
 
-    // The EUR0.02-1.00 band is the CAPABILITY pricing framework
-    // (DEC-20260302-A). Bundles are priced above it by design — the KYB
-    // families sell at EUR2.50 — so an out-of-band solution price is worth
-    // surfacing, not refusing. A first draft refused them outright and
-    // thereby excluded 13 live solutions from ever being updated again;
-    // caught in a dry run.
+    // Outside the band for bundles is reported, not refused: a first draft
+    // refused, and thereby excluded 13 live solutions from ever being updated
+    // again. solution-catalogue.integrity.test.ts holds the definitions to the
+    // band and keeps each price above cost.
     //
     // The protection that actually matters is below: an existing solution's
     // live price is never overwritten without --allow-price-changes.
@@ -493,7 +487,7 @@ async function seed() {
   }
   if (outOfBand.length) {
     console.log(`
---- Priced above the EUR0.02-1.00 capability band (normal for bundles, listed for visibility) ---`);
+--- Priced outside EUR0.02-49, the band for bundles (DEC-20270101-A): needs Petter's yes ---`);
     console.log(`  ${outOfBand.join(", ")}`);
   }
   if (gateFailed.length) {

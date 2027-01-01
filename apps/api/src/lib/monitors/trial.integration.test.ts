@@ -8,6 +8,11 @@
  * rule under test (slots, the 7 days, the calendar month) is read from the
  * database clock.
  *
+ * The clock itself stands still, so on the 1st every row moved back lands in the
+ * month before and no monthly cap ever fills. The app therefore runs on a
+ * calendar where today is mid-month (MID_MONTH). That the real calendar month
+ * is the one that counts is tested in monitors.integration.test.ts.
+ *
  * Runs in the integration-db CI lane (DATABASE_URL_TEST); skipped elsewhere.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,6 +38,16 @@ if (process.env.DATABASE_URL_TEST) {
 }
 
 const DATABASE_URL_TEST = useTestDatabase();
+/**
+ * Found before pg_catalog on the app's own connections: date_trunc('month', …)
+ * with every month start moved so that today is the 15th, whatever the date.
+ */
+const MID_MONTH = "trial_mid_month";
+if (DATABASE_URL_TEST) {
+  const url = new URL(DATABASE_URL_TEST);
+  url.searchParams.set("search_path", `${MID_MONTH},pg_catalog,public`);
+  process.env.DATABASE_URL = url.toString();
+}
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
 
 /** Our own API answers in-process; nothing else may be fetched. */
@@ -59,7 +74,7 @@ vi.mock("../url-validator.js", async (importOriginal) => {
 });
 
 const PRICES: Record<string, number> = {
-  "uptime-check": 2, "ssl-check": 3, "header-security-check": 5, "tech-stack-detect": 3, "whois-lookup": 5, "url-health-check": 3,
+  "uptime-check": 2, "ssl-check": 3, "header-security-check": 5, "tech-stack-detect": 3, "whois-lookup": 2, "url-health-check": 3,
 };
 const TOOLS = Object.keys(PRICES);
 const HOUR = 3_600;
@@ -98,6 +113,12 @@ describeMaybe("the monitors trial", () => {
   beforeAll(async () => {
     client = postgres(DATABASE_URL_TEST!, { max: 10 });
     db = drizzle(client);
+    await client.unsafe(`DROP SCHEMA IF EXISTS ${MID_MONTH} CASCADE; CREATE SCHEMA ${MID_MONTH}`);
+    const [{ moved }] = await client<[{ moved: string }]>`SELECT
+      (date_trunc('day', now() AT TIME ZONE 'UTC') - date_trunc('month', now() AT TIME ZONE 'UTC') - interval '14 days')::text AS moved`;
+    await client.unsafe(`CREATE FUNCTION ${MID_MONTH}.date_trunc(unit text, at timestamp) RETURNS timestamp LANGUAGE sql IMMUTABLE AS $$
+      SELECT CASE WHEN unit = 'month' THEN pg_catalog.date_trunc('month', at - interval '${moved}') + interval '${moved}'
+        ELSE pg_catalog.date_trunc(unit, at) END $$`);
     await db.delete(capabilities).where(inArray(capabilities.slug, TOOLS));
     for (const slug of TOOLS) {
       const field = ["ssl-check", "whois-lookup"].includes(slug) ? "domain" : "url";
@@ -140,7 +161,7 @@ describeMaybe("the monitors trial", () => {
     network.calls.length = 0;
     await db.update(capabilities).set({ priceCents: sql`CASE slug
       WHEN 'uptime-check' THEN 2 WHEN 'ssl-check' THEN 3 WHEN 'header-security-check' THEN 5
-      WHEN 'tech-stack-detect' THEN 3 WHEN 'whois-lookup' THEN 5 ELSE 3 END` as never }).where(inArray(capabilities.slug, TOOLS));
+      WHEN 'tech-stack-detect' THEN 3 WHEN 'whois-lookup' THEN 2 ELSE 3 END` as never }).where(inArray(capabilities.slug, TOOLS));
   });
 
   afterAll(async () => {
@@ -150,6 +171,7 @@ describeMaybe("the monitors trial", () => {
     delete process.env.ONBOARDING_RUN_SECRET;
     await clear();
     await db.delete(capabilities).where(inArray(capabilities.slug, TOOLS));
+    await client.unsafe(`DROP SCHEMA IF EXISTS ${MID_MONTH} CASCADE`);
     await client.end();
   });
 
@@ -310,6 +332,14 @@ describeMaybe("the monitors trial", () => {
     expect(await denied.text()).toBe(await (await list(other.apiKey)).text());
   }, 60_000);
 
+  it("runs on a calendar where today is mid-month", async () => {
+    const { getDb } = await import("../../db/index.js");
+    const [row] = (await getDb().execute(sql`SELECT extract(epoch FROM now() AT TIME ZONE 'UTC'
+      - date_trunc('month', now() AT TIME ZONE 'UTC')) / 86400 AS days`)) as unknown as Array<{ days: string }>;
+    // A day more when midnight passed since the schema was made.
+    expect([14, 15]).toContain(Math.floor(Number(row!.days)));
+  }, 60_000);
+
   it("a whole week: every slot once, the cap and both alerts proven, the money adds up, and it ends by itself", async () => {
     const { userId } = await seedAccount(1_000);
     await startAndWait(userId);
@@ -349,9 +379,9 @@ describeMaybe("the monitors trial", () => {
       reconciles: true,
     });
     expect(during.slots_due).toBe(during.runs);
-    // The most a week can plan: 169 hourly at 2, eight daily slots of 3 + 5 + 3 + 5, and the capped 12.
-    expect(during.billed_cents).toBe(169 * 2 + 8 * 16 + 12);
-    expect(during.billed_cents).toBe(478);
+    // The most a week can plan: 169 hourly at 2, eight daily slots of 3 + 5 + 3 + 2, and the capped 12.
+    expect(during.billed_cents).toBe(169 * 2 + 8 * 13 + 12);
+    expect(during.billed_cents).toBe(454);
     expect(during.debited_cents).toBe(during.billed_cents);
     expect(await balanceOf(userId)).toBe(1_000 - during.billed_cents);
     const flip = during.monitors.find((m) => m.tool === "url-health-check")!;

@@ -80,7 +80,7 @@ async function main(): Promise<void> {
   `)) as unknown as Row[];
 
   const mismatched = rows.filter(
-    (r) => !shouldExecuteAsync(r.avg_latency_ms) && Number(r.p95) > SYNC_TRANSACTION_WALL_MS,
+    (r) => !shouldExecuteAsync(r.avg_latency_ms, r.slug) && Number(r.p95) > SYNC_TRANSACTION_WALL_MS,
   );
 
   console.log(

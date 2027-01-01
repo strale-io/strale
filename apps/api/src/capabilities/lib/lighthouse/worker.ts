@@ -1,5 +1,5 @@
 /**
- * One Lighthouse run, in its own process (engine.ts forks it and kills it at
+ * One Lighthouse run, in its own process (engine.ts forks it, and stops it at
  * the deadline).
  *
  * Why a process of its own: Lighthouse keeps the page's whole performance
@@ -19,7 +19,7 @@ import SourceMaps from "lighthouse/core/gather/gatherers/source-maps.js";
 import TraceElements from "lighthouse/core/gather/gatherers/trace-elements.js";
 import puppeteer, { type Browser, type CDPSession, type Page } from "puppeteer-core";
 import { createRequestJudge } from "./guard.js";
-import type { AuditSummary, CheckAnswer, DocumentSeen, LighthouseReport, RunRequest, WorkerMessage } from "./shared.js";
+import type { AuditSummary, CheckAnswer, DocumentSeen, LighthouseReport, RunRequest, StopRequest, WorkerMessage } from "./shared.js";
 
 const DOCUMENT_HEAD_CHARS = 6_000;
 function send(message: WorkerMessage): Promise<void> {
@@ -32,13 +32,15 @@ function send(message: WorkerMessage): Promise<void> {
 let nextCheck = 1;
 const waiting = new Map<number, (allowed: boolean) => void>();
 
-function ask(url: string, navigation: boolean): Promise<boolean> {
+function question(message: (id: number) => WorkerMessage): Promise<boolean> {
   return new Promise((resolve) => {
     const id = nextCheck++;
     waiting.set(id, resolve);
-    void send({ type: "check", id, url, navigation });
+    void send(message(id));
   });
 }
+
+const ask = (url: string, navigation: boolean) => question((id) => ({ type: "check", id, url, navigation }));
 
 /**
  * Lighthouse downloads the source maps a page's scripts name through a browser
@@ -84,10 +86,13 @@ ProtocolSession.prototype.setNextProtocolTimeout = function (ms: number) {
  */
 class LoadWait {
   over = false;
+  private markEnded!: () => void;
+  readonly ended = new Promise<void>((resolve) => { this.markEnded = resolve; });
   constructor(private readonly cdp: CDPSession) {}
 
   end(): void {
     this.over = true;
+    this.markEnded();
     this.allowScripts(false).catch(() => {
       // degraded-ok: the page closed first; its scripts are over either way.
     });
@@ -135,16 +140,22 @@ async function documentHead(cdp: CDPSession): Promise<string> {
   return typeof head === "string" ? head : "";
 }
 
+/** Run in every document before its own scripts: registering a service worker is refused, as in a browser that stores nothing. */
+const NO_SERVICE_WORKERS = `if (typeof ServiceWorkerContainer === "function") {
+  Object.defineProperty(ServiceWorkerContainer.prototype, "register", {
+    value: function register() { return Promise.reject(new DOMException("Service workers are switched off.", "SecurityError")); },
+  });
+}`;
+
 /**
- * Closes every window and shared worker the page opens: only the page itself is
- * measured, and the request checks below see only that page. Its frames and
- * its other workers are part of how it loads, and stay.
+ * Closes every window, shared worker and service worker the page opens: only
+ * the page itself is measured, and the request checks below see only that page.
+ * Its frames and its other workers are part of how it loads, and stay.
  */
-async function closeOtherTargets(browser: Browser): Promise<void> {
-  const cdp = await browser.target().createCDPSession();
+async function closeOtherTargets(cdp: CDPSession): Promise<void> {
   let ready = false; // the targets that exist already are announced first
   cdp.on("Target.targetCreated", ({ targetInfo }) => {
-    if (!ready || !["page", "shared_worker"].includes(targetInfo.type)) return;
+    if (!ready || !["page", "shared_worker", "service_worker"].includes(targetInfo.type)) return;
     cdp.send("Target.closeTarget", { targetId: targetInfo.targetId }).catch(() => {
       // degraded-ok: it closed by itself first, or cannot be closed; private addresses stay unreachable by the browser's own rules (browserless-launch.ts).
     });
@@ -155,17 +166,31 @@ async function closeOtherTargets(browser: Browser): Promise<void> {
 
 /**
  * Every request the page makes waits for the engine's yes, and the engine sees
- * the page's own answer. Once the load wait has ended nothing more is loaded: a
- * page that keeps fetching would hold up the end of the recording, by up to
- * 15 s on a heavy page.
+ * the page's own answer and the address every part of it came from; nothing
+ * more is sent until it has said yes to that too. Once the load wait has ended
+ * nothing more is loaded, nor what still waits for its yes: a page that keeps
+ * fetching would hold up the end of the recording, by up to 15 s on a heavy page.
  */
 async function guardRequests(page: Page, loadWait: LoadWait): Promise<void> {
   const judge = createRequestJudge(ask);
+  const reached = new Set<string>();
+  let addressesAllowed = Promise.resolve(true);
+  page.on("response", (response) => {
+    const address = response.remoteAddress().ip;
+    if (!address || !/^https?:/i.test(response.url())) return; // from the browser's own cache, or not from a site
+    const key = `${new URL(response.url()).host} ${address}`;
+    if (reached.has(key)) return;
+    reached.add(key);
+    const before = addressesAllowed;
+    const answer = question((id) => ({ type: "reached", id, url: response.url(), address }));
+    addressesAllowed = before.then(async (ok) => (await answer) && ok);
+  });
   page.on("request", (request) => {
     const allowed = loadWait.over
       ? Promise.resolve(false)
-      : judge(request.url(), request.isNavigationRequest() && request.frame() === page.mainFrame());
-    allowed
+      : judge(request.url(), request.isNavigationRequest() && request.frame() === page.mainFrame())
+        .then(async (ok) => (await addressesAllowed) && ok);
+    Promise.race([loadWait.ended.then(() => false), allowed])
       .then((ok) => (ok ? request.continue() : request.abort("blockedbyclient")))
       .catch(() => {
         // degraded-ok: the request ended (navigation, page closed) before the answer; there is nothing left to continue.
@@ -259,12 +284,13 @@ function summarise(audit: any): AuditSummary {
   };
 }
 
-async function measure(browser: Browser, job: RunRequest): Promise<LighthouseReport> {
+async function measure(browser: Browser, control: CDPSession, job: RunRequest): Promise<LighthouseReport> {
   const page = await browser.newPage();
   // Set here and not through Lighthouse's emulatedUserAgent, which would also
   // send client hints naming a Google Chrome on a phone or a Mac.
   await page.setUserAgent({ userAgent: job.userAgent });
-  await closeOtherTargets(browser);
+  await page.evaluateOnNewDocument(NO_SERVICE_WORKERS);
+  await closeOtherTargets(control);
   const loadWait = new LoadWait(await page.createCDPSession());
   await guardRequests(page, loadWait);
   const loadCut = await watchLoad(page, job.loadWaitMs, loadWait);
@@ -291,6 +317,7 @@ async function measure(browser: Browser, job: RunRequest): Promise<LighthouseRep
     },
     page,
   );
+  loadWait.end(); // also when Lighthouse gave up on the page before it read anything from it
   if (!result) throw new Error("Lighthouse returned no result");
   const { lhr } = result;
   const audits: Record<string, AuditSummary> = {};
@@ -307,6 +334,37 @@ async function measure(browser: Browser, job: RunRequest): Promise<LighthouseRep
   };
 }
 
+/** How long the browser has to end. It takes a fraction of a second. */
+const END_MS = 3_000;
+/** What a busy machine may still have to tell this process once that time is up. */
+const LAST_WORD_MS = 100;
+const wait = (ms: number) => new Promise<void>((resolve) => { setTimeout(resolve, ms); });
+/** Ends the browser of a run that is over, once; true when it has ended. */
+let endBrowser = async (): Promise<boolean> => true;
+
+/**
+ * A browser that is closed, or loses its connection, goes on with the page for
+ * a moment; one that crashes does not. So one that had to be closed has not
+ * ended in time, and the API is told.
+ */
+async function end(browser: Browser, control: CDPSession): Promise<boolean> {
+  const gone = new Promise<string>((resolve) => { browser.once("disconnected", () => resolve("")); });
+  if (!browser.connected) return true;
+  // A crash drops the connection; a refusal means that the browser is still there.
+  const answered = control.send("Browser.crash").then(
+    () => gone,
+    (err: Error) => (browser.connected ? `refused: ${err.message}` : ""),
+  );
+  const late = wait(END_MS).then(() => wait(LAST_WORD_MS)).then(() => "no answer");
+  const problem = await Promise.race([gone, answered, late]);
+  if (!problem) return true;
+  await send({ type: "failed", stage: "end", message: problem });
+  await Promise.race([gone, wait(END_MS), browser.close().catch(() => {
+    // degraded-ok: nothing more is asked of this browser; the browser service ends the session when the connection drops anyway.
+  })]);
+  return false;
+}
+
 async function run(job: RunRequest): Promise<void> {
   let browser: Browser;
   try {
@@ -321,19 +379,23 @@ async function run(job: RunRequest): Promise<void> {
     return;
   }
   try {
-    const report = await measure(browser, job);
-    await send({ type: "report", report });
+    const control = await browser.target().createCDPSession();
+    let ending: Promise<boolean> | undefined;
+    endBrowser = () => (ending ??= end(browser, control));
+    const report = await measure(browser, control, job);
+    // First: the engine stops this process as soon as it has the report.
+    if (await endBrowser()) await send({ type: "report", report });
   } catch (err) {
     // degraded-ok: nothing is swallowed; the engine logs this message and throws.
     await send({ type: "failed", stage: "run", message: (err as Error).message });
-  } finally {
-    await browser.close().catch(() => {
-      // degraded-ok: the answer has been sent; the browser service ends the session when the connection drops anyway.
-    });
+    await endBrowser();
   }
 }
 
-process.on("message", (message: RunRequest | CheckAnswer) => {
+const stop = () => void endBrowser().finally(() => process.exit(0));
+
+process.on("message", (message: RunRequest | CheckAnswer | StopRequest) => {
+  if (message.type === "stop") return stop();
   if (message.type === "answer") {
     waiting.get(message.id)?.(message.allowed);
     waiting.delete(message.id);
@@ -342,4 +404,4 @@ process.on("message", (message: RunRequest | CheckAnswer) => {
   void run(message).finally(() => process.exit(0));
 });
 // The API went away: nobody is waiting for this measurement.
-process.on("disconnect", () => process.exit(0));
+process.on("disconnect", stop);

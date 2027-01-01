@@ -44,6 +44,7 @@ import {
 import { CAPABILITY_OUTPUT_CONTRACTS } from "./capability-output-contracts.js";
 import { isCapabilityRefusal } from "./capability-refusal.js";
 import { inputsMatchSchema } from "./input-validation.js";
+import { AnswerTooDeepError } from "./storable-json.js";
 import { UpstreamUnavailableError } from "./upstream-result.js";
 import {
   CALLER_ATTRIBUTABLE,
@@ -378,6 +379,9 @@ export function outcomeFromError(error: unknown, call?: AttributedCall): Executi
 }
 
 function classifiedError(error: unknown): ExecutionOutcome {
+  // The tool answered, and Strale could not keep the answer.
+  if (error instanceof AnswerTooDeepError) return outcomeFromPlatformFault(error);
+
   const base = {
     success: false as const,
     output_assessment: null,
@@ -888,7 +892,8 @@ export function shouldCountAgainstCapability(error: unknown, call?: AttributedCa
   // WP5: a settlement-intent write failure is Strale's database, not the
   // capability. Matched by name rather than by import to keep the billing
   // authority from depending on the x402 rail.
-  if ((error as Error | null)?.name === "SettlementIntentUnavailableError") {
+  // The same for a result that came after the call was closed (do/late-call.ts).
+  if (["SettlementIntentUnavailableError", "CallAlreadyClosedError", "ReservationNotOpenError"].includes((error as Error | null)?.name ?? "")) {
     return false;
   }
   if (error instanceof UnbillableOutputError) {

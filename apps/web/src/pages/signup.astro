@@ -9,15 +9,24 @@
 //   keyless allowance   FREE_TIER_MONTHLY_LIMIT (code-facts)
 import Base from "../layouts/Base.astro";
 import CodeBlock from "../components/CodeBlock.astro";
-import { getSiteData, tools, API_BASE } from "../lib/site-data";
+import { getSiteData, toolBySlug, tools, API_BASE } from "../lib/site-data";
 import { FREE_TIER_MONTHLY_LIMIT, TRIAL_CREDITS_CENTS } from "../lib/code-facts";
 import { formatEur } from "../lib/format";
+import { firstCallTool } from "../content/docs-facts";
+import { nextTools } from "../content/next-tools";
+import { FIRST_CALL_CAP_CENTS, KEY_PLACEHOLDER } from "../lib/first-call";
+import { firstCallWithKeySnippets } from "../lib/snippets";
+import { SUPPORT_EMAIL } from "../content/contact";
 
 const data = await getSiteData();
 const signupTools = tools(data).map(({ slug, name }) => ({ slug, name }));
 const free = data.facts.capability_counts.free_tier_slugs;
 const trial = formatEur(TRIAL_CREDITS_CENTS);
-const SUPPORT = "hello@strale.io";
+// The call the page runs with the new key after sign-up: a free tool from the live catalogue.
+const { tool: firstTool, inputs: firstInputs } = firstCallTool(data);
+const firstBody = { capability_slug: firstTool.slug, inputs: firstInputs, max_price_cents: FIRST_CALL_CAP_CENTS };
+const firstSnippets = firstCallWithKeySnippets({ slug: firstTool.slug, inputs: firstInputs, maxPriceCents: FIRST_CALL_CAP_CENTS, key: KEY_PLACEHOLDER });
+const next = nextTools(toolBySlug(data));
 
 const curl = [
   `curl -X POST \\`,
@@ -39,7 +48,7 @@ const response = JSON.stringify({ user_id: "…", email: "you@example.com", api_
 
   <section class="section-tight" aria-label="Create your account">
     <div class="container narrow stack-loose">
-      <div class="card panel" data-signup data-api={API_BASE} data-support={SUPPORT} data-signup-tools={JSON.stringify(signupTools)}>
+      <div class="card panel" data-signup data-api={API_BASE} data-support={SUPPORT_EMAIL} data-signup-tools={JSON.stringify(signupTools)}>
         <div data-signup-form-view class="stack">
           <h2 class="t-subhead">Create your account</h2>
           <p class="t-compact muted">Get your API key instantly. New accounts can start with {trial} in trial credit.</p>
@@ -57,6 +66,7 @@ const response = JSON.stringify({ user_id: "…", email: "you@example.com", api_
               <input class="input" id="signup-name" type="text" autocomplete="name" placeholder="Jane Smith" />
             </div>
             <p class="field-message is-error" role="alert" data-signup-error hidden><svg class="icon icon-sm" aria-hidden="true"><use href="#i-error" /></svg><span></span></p>
+            <p class="t-compact" data-signup-recover hidden>If you cannot find it, or it no longer works, <a class="link" href="/new-key">get a new key</a>.</p>
             <p class="t-compact muted" data-signup-terms>By creating an account, you agree to the <a class="link" href="/terms">Terms of Service</a> and acknowledge the <a class="link" href="/privacy">Privacy Policy</a>.</p>
             <button class="btn btn-primary btn-lg full" type="submit"><span class="spinner" aria-hidden="true" hidden data-spinner></span><span data-label>Get API key</span></button>
           </form>
@@ -78,22 +88,42 @@ const response = JSON.stringify({ user_id: "…", email: "you@example.com", api_
             <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg>
             <p>Save this key now. This page shows it only once, your welcome email also contains it, and Strale cannot show it again.</p>
           </div>
-          <div class="stack-tight">
-            <p class="label">Next steps</p>
-            <div class="stack" data-signup-continuation hidden>
-              <p class="t-compact">Save your key above, then open your tool’s call instructions. Use your key in the API request or your MCP client. Opening the instructions does not run or charge for a call.</p>
-              <p><a class="btn btn-primary" data-signup-continue href="/tools">Continue with your tool</a></p>
-              <p><a class="link" href="/docs#first-call">New to the API? Start with a free example</a></p>
+
+          <section class="stack after" data-first-call data-slug={firstTool.slug} data-body={JSON.stringify(firstBody)} aria-labelledby="first-call-title">
+            <h3 id="first-call-title" class="t-subhead">Make your first call</h3>
+            <p class="t-compact">This runs {firstTool.name} with your new key. It is free.</p>
+            <dl class="result-fields">{Object.entries(firstInputs).map(([name, value]) => <><dt>{name}</dt><dd><code>{typeof value === "string" ? value : JSON.stringify(value)}</code></dd></>)}</dl>
+            <button class="btn btn-primary btn-lg full" type="button" data-first-call-run><span class="spinner" aria-hidden="true" hidden data-spinner></span><span data-label>Run it</span></button>
+            <div role="status">
+              <div class="notice" data-first-call-status hidden><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><p></p></div>
             </div>
-            <ol class="steps plain-list" role="list" data-signup-general-steps>
-              <li><span class="num">01</span><a class="link" href="/docs#first-call">Make your first API call</a></li>
-              <li><span class="num">02</span><a class="link" href="/docs/sdks">Install the TypeScript or Python SDK</a></li>
-              <li><span class="num">03</span><a class="link" href="/tools#bundled">Browse the bundled checks</a></li>
-            </ol>
+            <div data-first-call-output hidden><CodeBlock id="first-call-answer" title="Answer" wrap panels={[{ label: "Answer", lang: "plain", code: "" }]} /></div>
+          </section>
+
+          <div class="stack after" data-signup-continuation hidden>
+            <p class="label">Next step</p>
+            <p class="t-compact">Open your tool’s call instructions. Opening them does not run or charge for a call. They open in a new tab, so your key stays here.</p>
+            <p><a class="btn btn-secondary" data-signup-continue href="/tools" target="_blank" rel="noopener">Continue with your tool</a></p>
+          </div>
+          <section class="stack after" aria-labelledby="first-call-copy-title">
+            <h3 id="first-call-copy-title" class="t-subhead">Use it in your code or agent</h3>
+            <p class="t-compact">The same call, ready to copy. It contains your key, so do not share it.</p>
+            <CodeBlock id="first-call-copy" title="The same call" panels={firstSnippets} />
+            <p class="t-compact"><a class="link" href="/docs/mcp" target="_blank" rel="noopener">Set up Claude Desktop, Cursor or another client</a></p>
+          </section>
+
+          <div class="stack after" data-signup-general-steps>
+            <h3 class="t-subhead">Try a tool next</h3>
+            <p class="t-compact">You pay from your balance, and only when a call succeeds. These links open in a new tab, so your key stays here.</p>
+            <ul class="next-tools plain-list" role="list">
+              {next.map((tool) => <li><a class="link" href={`/tools/${tool.slug}#call-title`} target="_blank" rel="noopener">{tool.name}</a> <span class="muted num">{formatEur(tool.price_cents)}</span></li>)}
+            </ul>
+            <p><a class="link-standalone" href="/tools" target="_blank" rel="noopener">See all tools <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow" /></svg></a></p>
           </div>
         </div>
       </div>
 
+      <div class="stack-loose" data-signup-before>
       <div class="card panel stack">
         <h2 class="t-subhead">Not ready to sign up?</h2>
         <p class="t-compact">
@@ -116,10 +146,11 @@ const response = JSON.stringify({ user_id: "…", email: "you@example.com", api_
 
       <div class="card panel stack">
         <h2 class="t-subhead">Or email us</h2>
-        <p class="t-compact">Email <a class="link" href={`mailto:${SUPPORT}`}>{SUPPORT}</a> for a free API key.</p>
+        <p class="t-compact">Email <a class="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> for a free API key.</p>
       </div>
 
-      <p class="t-compact">Already have a key? <a class="link" href="/docs">Read the quickstart</a>.</p>
+      <p class="t-compact">Already have a key? <a class="link" href="/docs">Read the quickstart</a>. Lost your key? <a class="link" href="/new-key">Get a new one</a>.</p>
+      </div>
     </div>
   </section>
 </Base>
@@ -137,7 +168,7 @@ const response = JSON.stringify({ user_id: "…", email: "you@example.com", api_
   .full { width: 100%; justify-content: center; }
   .key-row { display: flex; gap: var(--space-8); align-items: center; }
   .key { flex: 1; min-width: 0; padding: var(--space-12) var(--space-16); background: var(--surface-sunken); border-radius: var(--radius-control); overflow-wrap: anywhere; word-break: break-all; }
-  .steps { display: grid; gap: var(--space-8); }
-  .steps li { display: flex; gap: var(--space-12); align-items: baseline; }
-  .steps .num { color: var(--text-muted); font-size: var(--type-small-size); }
+  .after { padding-top: var(--space-24); border-top: var(--border-width) solid var(--border); }
+  .next-tools { display: grid; gap: var(--space-8); }
+  .next-tools li { display: flex; gap: var(--space-12); justify-content: space-between; align-items: baseline; }
 </style>

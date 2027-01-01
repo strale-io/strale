@@ -61,7 +61,7 @@ export function generateTestInput(
 
     // Email
     if (name.includes("email")) {
-      input[key] = alt ? "info@example.org" : "test@google.com";
+      input[key] = alt ? "hello@strale.io" : "test@google.com";
       continue;
     }
 

@@ -27,6 +27,8 @@ const SOURCE = "openFDA enforcement reports";
  */
 const MAX_REPLY_BYTES = 16 * 1024 * 1024;
 const USER_AGENT = "Strale/1.0 (support@strale.io)";
+/** A higher `limit` is lowered to this, as in our other searches; the summary says so when there are more. */
+const MAX_RETURNED = 50;
 
 // F-0-006 Bucket D: the caller's search terms are embedded in the query string
 // of a hardcoded third-party API (api.fda.gov). The one caller-controlled path
@@ -258,7 +260,7 @@ function summarise(searched: Searched, domain: string, classification: string | 
   const firmNamesOnly = searched.words.length === 0;
   const parts = [
     `${total} FDA ${domain} enforcement report${total === 1 ? "" : "s"}${classification ? ` in ${classification}` : ""} ` +
-      `${total === 1 ? "matches" : "match"}${total > returned ? ` (showing the newest ${returned})` : ""}.`,
+      `${total === 1 ? "matches" : "match"}${total > returned ? ` (showing the newest ${returned}${returned === MAX_RETURNED ? ", the most one call returns" : ""})` : ""}.`,
     "Searched for " + [
       ...(searched.words.length > 0 ? [`${quoted(searched.words)} in product descriptions, recall reasons and firm names`] : []),
       ...(searched.firm_names.length > 0 ? [`${quoted(searched.firm_names)} in firm names only`] : []),
@@ -308,7 +310,7 @@ registerCapability("fda-safety-search", async (input: CapabilityInput) => {
     classification = mapped;
   }
 
-  const limit = readBoundedInt(input.limit, "limit", { min: 1, max: 50, fallback: 10 });
+  const limit = readBoundedInt(input.limit, "limit", { min: 1, max: MAX_RETURNED, fallback: 10 });
   const url = `${API}/${domain}/enforcement.json?search=${buildSearch(searched, classification)}&sort=report_date:desc&limit=${limit}`;
 
   // The only caller-controlled path segment is `domain`, refused above unless it
@@ -358,6 +360,10 @@ registerCapability("fda-safety-search", async (input: CapabilityInput) => {
   const unreadable = (cause?: unknown) =>
     new UpstreamUnavailableError(SOURCE, "the reply held no list of recalls; retry shortly.", { code: "unparseable", cause });
   const data = await readJsonWithLimit<FdaResponse | null>(res, MAX_REPLY_BYTES).catch((cause: unknown) => {
+    // One recall that is too long on its own is not the caller's doing: no lower limit would help.
+    if (cause instanceof ResourceLimitError && limit === 1) {
+      throw new UpstreamUnavailableError(SOURCE, "the reply was larger than 16 MB and was not read.", { code: "oversized", retryable: false, cause });
+    }
     if (cause instanceof ResourceLimitError) throw new Error("'limit' must be lower for this search: these recalls carry very long lists of serial numbers.");
     throw unreadable(cause);
   });

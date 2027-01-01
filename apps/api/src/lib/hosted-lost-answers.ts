@@ -9,6 +9,8 @@
  * - A client can say that it stopped waiting in a second POST
  *   (notifications/cancelled). That is matched to the running call here. A
  *   closed connection reaches the call by itself: mcp.ts closes the transport.
+ * - An answer that holds other people's posts is not kept here either
+ *   (not-kept-outputs.ts). A repeat gets the record of the call, uncharged.
  *
  * It is kept in memory, so a deploy or restart clears it. With more than one
  * replica, a repeat could reach a replica that does not know the call.
@@ -17,6 +19,7 @@ import { createHash } from "node:crypto";
 import { createLostAnswers, type LostAnswers } from "strale-mcp/lost-answers";
 import { logError } from "./log.js";
 import { authenticateBearer } from "./middleware.js";
+import { outputForPersistence } from "./not-kept-outputs.js";
 
 const answers = createLostAnswers();
 /** Running calls by credential, endpoint and request id. Clients number their requests alike, so an id can have several. */
@@ -36,6 +39,35 @@ const idOf = (credential: string, endpoint: string, what: unknown) =>
 
 const requestIdOf = (credential: string, endpoint: string, request: string | number) => idOf(credential, endpoint, { request });
 
+type Result = Awaited<ReturnType<LostAnswers>>;
+
+/**
+ * The form of an answer that may stay in memory, like `transactions.output`.
+ * `call` is callId()'s. A tool and a bundle answer with `output`, a batch with
+ * `results`. A text that is not JSON is our own message, not an answer.
+ */
+function toKeep(call: string, result: Result): Result {
+  const slug = (JSON.parse(call) as [string, string])[1];
+  return {
+    ...result,
+    content: result.content.map((part) => {
+      let answer: { output?: unknown; results?: unknown } | null;
+      try {
+        answer = JSON.parse(part.text);
+      } catch {
+        return part;
+      }
+      if (typeof answer !== "object" || answer === null) return part;
+      const kept = { ...answer };
+      if (answer.output !== undefined) kept.output = outputForPersistence(slug, answer.output);
+      if (Array.isArray(answer.results)) {
+        kept.results = answer.results.map((item) => (item?.output === undefined ? item : { ...item, output: outputForPersistence(slug, item.output) }));
+      }
+      return { ...part, text: JSON.stringify(kept, null, 2) };
+    }),
+  };
+}
+
 /** `credential` is the call's own, not checked yet: the API checks it when the call runs. */
 export function hostedLostAnswers(credential: string, endpoint: string): LostAnswers {
   return async (call, signal, run, request) => {
@@ -48,7 +80,7 @@ export function hostedLostAnswers(credential: string, endpoint: string): LostAns
       const result = await answers(idOf(credential, endpoint, { call }), stopped, () => {
         ran = true;
         return run();
-      });
+      }, undefined, (answer) => toKeep(call, answer));
       // A revoked credential collects nothing: the API refuses it.
       return ran || (await stillAccepted(credential)) ? result : run();
     } finally {

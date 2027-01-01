@@ -99,6 +99,8 @@ const REVIEWED_NOT_DECIDING = new Set([
   // to 'validating', the hidden state onboarding starts from. It never writes
   // visible or x402_enabled, so it cannot put the row on sale.
   "startup-migrations/blocks/0206-hong-kong-row-for-onboarding.ts",
+  // 0212 WRITES the same transition as 0191, once each, for the two other openFDA tools.
+  "startup-migrations/blocks/0212-list-us-openfda-tools.ts",
   // Writes and reverses vendor-owned suspensions. It never gates a request;
   // the shared serving predicates observe the resulting capability state.
   "lib/vendor-control-tower.ts",

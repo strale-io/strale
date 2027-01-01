@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sliceStorable, toStorableJson } from "./storable-json.js";
+import { MAX_INPUT_DEPTH, MAX_STORABLE_DEPTH, nestsTooDeep, sliceStorable, toStorableJson } from "./storable-json.js";
 
 describe("toStorableJson", () => {
   it("removes U+0000 from nested strings and keys and counts what it removed", () => {
@@ -68,5 +68,35 @@ describe("sliceStorable", () => {
     expect(sliceStorable("hello", 3)).toBe("hel");
     expect(sliceStorable("hello", 10)).toBe("hello");
     expect(sliceStorable("hello", 0)).toBe("");
+  });
+});
+
+const nested = (levels: number): unknown => JSON.parse("[".repeat(levels) + '"\\u0000"' + "]".repeat(levels));
+
+describe("nestsTooDeep", () => {
+  it("takes 100 levels and nothing deeper", () => {
+    expect(MAX_INPUT_DEPTH).toBe(100);
+    expect(nestsTooDeep(nested(100))).toBe(false);
+    expect(nestsTooDeep(nested(101))).toBe(true);
+    expect(nestsTooDeep(nested(100_000))).toBe(true);
+  });
+
+  it("counts levels, not size", () => {
+    expect(nestsTooDeep(Array.from({ length: 5_000 }, () => ({ a: [1] })))).toBe(false);
+    for (const plain of ["text", 1, null, undefined, {}, []]) expect(nestsTooDeep(plain)).toBe(false);
+  });
+});
+
+describe("what toStorableJson does not reach", () => {
+  it("cleans to the bottom of what it takes, and says so when there is more", () => {
+    expect(toStorableJson(nested(MAX_STORABLE_DEPTH))).toMatchObject({ removed: 1, tooDeep: false });
+    expect(toStorableJson(nested(MAX_STORABLE_DEPTH + 1))).toMatchObject({ removed: 0, tooDeep: true });
+  });
+
+  it("puts a text in its place when it is given one", () => {
+    const { value } = toStorableJson({ keep: "a\u0000", more: nested(20_000) }, "[cut]");
+    expect(value).toMatchObject({ keep: "a" });
+    expect(JSON.stringify(value)).toContain('["[cut]"]');
+    expect(toStorableJson(value)).toMatchObject({ removed: 0, tooDeep: false });
   });
 });

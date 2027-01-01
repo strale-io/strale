@@ -57,8 +57,7 @@ customers — 42 from one user account. Two causes in
 
 Fix: key = customer + last paid call (one alert per silence, re-arms on the
 next paid call, 15-day cooldown); rhythm = 2 × the median of each day's longest
-gap between paid calls (burst-proof, unlike a percentile of all gaps — found in review), floor still 6h. Replay over the same 30 days: 78 → 11 alerts. The
-main wallet's bar is 6.9h (inside the 21h outage). No reminder: the condition the
+gap between paid calls (burst-proof, unlike a percentile of all gaps — found in review), floor still 6h. Replay over the same 30 days: 78 → 11 alerts. The bar that follows would have caught the 21h outage. No reminder: the condition the
 first email describes does not change while the silence lasts. 9 of 13 tests
 fail against the old file.
 

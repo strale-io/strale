@@ -38,8 +38,29 @@ suite("business summary on disposable Postgres", () => {
         expect(await sendBusinessSummary(new Date('2026-11-10T08:00:00Z'))).toEqual({outcome:'completed'});
         expect(await sendBusinessSummary(new Date('2026-11-10T09:00:00Z'))).toEqual({outcome:'already_sent'});
         expect(send).toHaveBeenCalledTimes(1);
+        // Tuesday's email carried the weekly table, so Wednesday's does not.
+        expect(send.mock.calls[0]![0]).toMatchObject({html: expect.stringContaining('Where paying buyers come from')});
+        expect(await sendBusinessSummary(new Date('2026-11-11T08:00:00Z'))).toEqual({outcome:'completed'});
+        expect((send.mock.calls[1]![0] as {html:string}).html).not.toContain('Where paying buyers come from');
+        await tx.execute(sql`DELETE FROM business_summary_deliveries WHERE report_day = '2026-11-11'`);
         const [row] = await tx.execute(sql`SELECT count(*)::int AS n, count(sent_at)::int AS accepted FROM business_summary_deliveries`);
         expect(row).toEqual({n:1,accepted:1});
+      });
+      throw new Rollback();
+    })).rejects.toBeInstanceOf(Rollback);
+  });
+  it("still sends and stores the day's email when a query of the weekly table really fails", async () => {
+    send.mockClear(); vi.stubEnv("HEALTH_DIGEST_EMAIL", "owner@example.test");
+    await expect(getDb().transaction(async (tx) => {
+      await withDatabase(tx, async () => {
+        await tx.execute(sql`DELETE FROM business_summary_deliveries`);
+        // A copy without the one column only the weekly table reads. It hides the real table in this transaction alone.
+        await tx.execute(sql`CREATE TEMP TABLE users ON COMMIT DROP AS SELECT * FROM public.users`);
+        await tx.execute(sql`ALTER TABLE pg_temp.users DROP COLUMN signup_src`);
+        expect(await sendBusinessSummary(new Date('2026-11-10T08:00:00Z'))).toEqual({outcome:'completed'});
+        expect((send.mock.calls[0]![0] as {html:string}).html).toContain('could not be made today');
+        const [row] = await tx.execute(sql`SELECT payload->>'weekly_sources' AS weekly, sent_at IS NOT NULL AS sent FROM business_summary_deliveries`);
+        expect(row).toEqual({weekly:null,sent:true});
       });
       throw new Rollback();
     })).rejects.toBeInstanceOf(Rollback);

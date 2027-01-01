@@ -19,7 +19,7 @@ name: CI
 # receipts, migrations, context, handoff, and the
 # check-shape-contracts.mjs drift check, plus the content scanners that
 # read docs/ and handoff/ or manifest data: check-no-committed-secrets,
-# check-pii, check-manifest-guaranteed-consistency,
+# check-pii, check-note-identifiers, check-manifest-guaranteed-consistency,
 # guard-production-write-access) runs
 # unconditionally on every PR,
 # in the same order as before this change, because those scripts read
@@ -707,6 +707,13 @@ jobs:
       # this fast path. That tradeoff is named explicitly in the PR body
       # rather than silently accepted; see "anything left open" there.
       - run: node apps/api/scripts/check-pii.mjs --strict
+      # Notes are public too: no email or IP address, wallet, payment,
+      # payer key or account id in docs/, handoff/, archive/, design/,
+      # apps/api/docs/ or the root files unless it is on the reviewed list
+      # (scripts/note-identifiers-allowlist.txt). Always runs, since a
+      # docs-only PR is exactly what can add one.
+      - run: npm run notes:check
+      - run: npm run notes:test
       # Tier-coverage gate (STRICT since 2026-08-17 — zero unallowlisted findings). For each manifest with a
       # captured response fixture at apps/api/test/fixtures/tier-coverage/
       # <slug>.json, compares empirical wire-shape against manifest
@@ -821,6 +828,14 @@ jobs:
       # (DEC-20261223-A). REGISTER: always runs. Needs the full history above.
       - run: npm run new-tools:check
       - run: npm run new-tools:test
+      # A price increase is announced 14 days ahead (DEC-20270101-A, number 6). Here as well as
+      # in the website's own tests, because a merge waits for this job and not for that one.
+      - run: npm run price-changes:check
+      # Tools that are settings on a shared engine (apps/api/src/families): the
+      # manifests follow from the settings, and every tool gives its known
+      # answers on the publisher's recorded data. REGISTER: always runs.
+      - run: npm run families:check
+      - run: npm run families:test
       - run: npm run vendors:check
       - run: npm run vendors:test
       # Claude routines (scheduled tasks as data): schema, no ids or account names.
@@ -838,6 +853,8 @@ jobs:
       # the future) the same way the other cheap-extras registers are.
       - run: npm run distribution:check
       - run: npm run distribution:test
+      # Weekly listings check (weekly-listings.yml): saved example pages only, no network.
+      - run: npm run listings:test
       # Clay HTTP template (distribution D9): recipes match the tools'
       # documented inputs and outputs, and the sample table maps.
       - run: npm run clay:test
@@ -845,7 +862,8 @@ jobs:
       # tests only here (parser, 14-day split, handoff window, comparison,
       # workflow reachability) -- the shadow comparison itself runs daily
       # in .github/workflows/m3-digest-shadow.yml, report only, and is not
-      # part of this PR gate.
+      # part of this PR gate. Also covers what the weekly vendor drift
+      # report prints.
       - run: npm run digest:shadow:test
       # Inactive project-document candidates (T6 M3 batch 4,
       # docs/project/candidates/end-session.md): the /end-session
@@ -1063,6 +1081,56 @@ jobs:
             failed=1
           done
           exit "$failed"
+
+  # ─── Apify tools (apify/) ───────────────────────────────────────────────
+  #
+  # A package of its own, with its own lockfile, bundled from files in
+  # apps/api/src. So it is also checked when one of those changes: a new import
+  # there could pull the database into a tool, and the build stops on that.
+  # Vitest and TypeScript come from the root install. Nothing is published.
+  # Like `packages` and `web`, it reports by itself and is not part of `check`:
+  # a red result here does not stop a merge.
+  apify:
+    needs: classify
+    if: needs.classify.outputs.docs_only == 'false' && needs.classify.outputs.tested_in_queue != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decide whether the tools or the code they share changed
+        id: scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          BASE=$(git merge-base "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}")
+          CHANGED=$(git diff --name-only "$BASE" "${{ github.event.pull_request.head.sha }}")
+          if grep -Eq '^(apify/|apps/api/src/(lib|capabilities)/|package-lock\.json$|\.github/workflows/ci\.yml$)' <<< "$CHANGED"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No change to the Apify tools; skipping their checks."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.scope.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apify/package-lock.json
+      - if: steps.scope.outputs.run == 'true'
+        run: npm ci
+      - if: steps.scope.outputs.run == 'true'
+        run: npm ci --ignore-scripts
+        working-directory: apify
+      - if: steps.scope.outputs.run == 'true'
+        run: npm run typecheck && npm run licences && npm run build && npm test
+        working-directory: apify
 
   # ─── Website (apps/web, DEC-20260902-A) ─────────────────────────────────
   #

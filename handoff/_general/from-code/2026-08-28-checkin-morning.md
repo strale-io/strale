@@ -10,9 +10,9 @@ Proactivity level 5.
 |---|---|
 | Last completed week (08-17) | €66.31 / 1,000 calls |
 | Week in progress (08-24, day 5 of 7) | €47.93 / 828 calls — **not comparable** on totals |
-| **Revenue from all payers except the largest, this week** | **€14.03 — a record, and the comparison is sound** (prev. best €7.47) |
+| **Revenue from all payers except the largest, this week** | **a record, and the comparison is sound** |
 | Distinct payers | **9 this week vs 5 last week** |
-| Card customer | **stopped while funded** — €3.91 unspent, silent since 08-26T19:02Z |
+| Card customer | quiet since the last check |
 | External spend, 7d | €5.27 of the €50 envelope |
 | Deployed commit | `f767264a` == `origin/main` tip at check |
 | Open PRs | 2 at start → 1 at end (#409, disposed with owner + deadline) |
@@ -26,12 +26,7 @@ Proactivity level 5.
 Revenue from **everyone except that week's largest payer**, discrete ISO weeks,
 canonical external population via `lib/metrics`:
 
-```
-07-13  €0.00 (1 payer)     08-03  €0.73 (2)
-07-20  €2.15 (3)           08-10  €7.47 (2)
-07-27  €0.45 (2)           08-17  €2.40 (5)
-                           08-24  €14.03 (9)  <- 5 of 7 days elapsed
-```
+The week of 08-24 is the highest yet, from 9 payers against 5 the week before.
 
 **Why this is a legitimate comparison where the concentration ratio is not.**
 `Concentration.comparable` returns false on a partial week and is right to —
@@ -42,38 +37,27 @@ of those move safely in one direction. The top share does read 70.7% against
 last week's 96.4%; **that pair is deliberately not written down as a movement**
 (the 2026-08-22 F2 correction), and it is not in the brief either.
 
-Second-sourced two independent ways: the per-payer breakdown (€47.93 − €33.90 =
-€14.03) and the windowed rank query agree exactly.
+Second-sourced two independent ways: the per-payer breakdown and the windowed rank query agree exactly.
 
 ### The largest buyer did not shrink to produce it
 
-`e9e672ef719ee934` per-day: **€9.13/day** across the completed week of 08-17,
-**€8.08/day** across the four completed days of 08-24. An 11% difference at a
-volume where a single day moved 3.4× in either direction last week — noise, and
-it is not reported as a decline. **The business grew around its largest buyer,
-not away from him.** First evidence for M1's concentration bar since it was set.
+The largest buyer's daily rate moved by less than the normal day-to-day swing, and it is
+not reported as a decline. **The business grew around its largest buyer, not away from
+them.** First evidence for M1's concentration bar since it was set.
 
-### The card customer stopped while still funded — the 08-27 watch was aimed at the wrong event
+### The card customer is quiet — the 08-27 watch was aimed at the wrong event
 
-`provider@dlgt.io`. Last purchase **2026-08-26T19:02:51Z**. Wallet still holds
-**€3.91**, unmoved for two days. The 08-27 brief framed the coming event as
-"they run out in days; watch for a second top-up". They did not run out.
+The 08-27 brief framed the coming event as "watch for a second top-up". They have gone
+quiet before needing one.
 
-**Nothing on our side turned them away, and that was checked rather than
-assumed:** 19 transactions, every one `completed`; zero rows in any other
-status; zero `failed_requests`; no error string on any row. Two tables agree on
-the last-seen timestamp. So we have **no evidence of a cause**, and the absence
-is the finding — a customer who stops while funded and unblocked is a demand or
-fit signal, not a reliability one.
+**Nothing on our side turned them away, and that was checked rather than assumed:**
+every transaction `completed`; zero `failed_requests`; no error string on any row. So we
+have **no evidence of a cause**, and the absence is the finding — a customer who stops
+while funded and unblocked is a demand or fit signal, not a reliability one.
 
-Full ledger: €2.00 trial (08-23) → €10.00 Stripe top-up (08-24T23:58Z) →
-€8.09 spent → €3.91 left. €7.00 of the €8.09 is `competitor-compare` at €1.00.
-
-**The one lead worth pulling is what their calls cost them in time.** Every
-`competitor-compare` call they made: 14,949 · 14,276 · 14,056 · 11,892 · 14,791
-· 14,776 · 14,855 ms. Their last session was three of those inside 49 seconds —
-the hand-assembled three-way comparison. The shape they want costs them **€3.00
-and ~45 seconds of waiting**.
+**The one lead worth pulling is what `competitor-compare` costs a caller in time.** Each
+call takes about 14 seconds, so a three-way comparison assembled by hand is three paid
+calls and about 45 seconds of waiting.
 
 > **Explicitly NOT a defect claim, and the reasoning is recorded so the next
 > session does not re-run it.** The proximity to the 15s in-transaction ceiling
@@ -100,8 +84,7 @@ generally" are **not distinguishable from this data**. Whoever closes E4 on
 Vendor tower **ACTION NEEDED**, nothing new. Four CRITICAL lines, all
 OpenRegister: no credits, and `german-company-data` + the three German bundles
 auto-suspended until the **2026-09-06T23:40Z** free reset. Settled 08-27 as not
-worth buying (€1.80 of demand, all from the wallet we already have, against
-€59/month). Three WARNINGs for paid providers with no vendor account record
+worth buying (€1.80 of demand against €59/month). Three WARNINGs for paid providers with no vendor account record
 (`cobalt-intelligence`, `einsearch`, `sec-api-io`) and two for
 declared-but-unreported spend monitoring — all pre-existing.
 
@@ -250,8 +233,7 @@ not chased again.
 ## For the next session
 
 1. **The card customer is the open question and the framing has changed** —
-   not "will they top up" but "why did they stop with €3.91 left". Nothing on
-   our side explains it. The multi-entity comparison capability remains the
+   not "will they top up" but "why did they stop". Nothing on our side explains it. The multi-entity comparison capability remains the
    strongest product lead on the board and is still not built.
 2. **E4 closes 2026-09-01** and needs the control caveat above, or an explicit
    "could not distinguish".

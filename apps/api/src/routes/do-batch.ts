@@ -6,6 +6,7 @@ import { getExecutor } from "../capabilities/index.js";
 import { getDb } from "../db/index.js";
 import { batchOrders } from "../db/schema.js";
 import { extractClientMeta } from "../lib/attribution.js";
+import { NESTS_TOO_DEEP, nestsTooDeep } from "../lib/storable-json.js";
 import { checkCircuitBreaker } from "../lib/circuit-breaker.js";
 import { pgErrorCode } from "../lib/db-error.js";
 import { hasMissingRequiredCredential } from "../lib/dependency-manifest.js";
@@ -120,6 +121,7 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
   if (!Array.isArray(inputs) || inputs.length === 0 || inputs.length > BATCH_MAX_ITEMS) {
     return c.json(apiError("invalid_request", `'inputs' must be an array of 1 to ${BATCH_MAX_ITEMS} input objects.`, { fix: `Send between 1 and ${BATCH_MAX_ITEMS} items in 'inputs'; split larger jobs into several batches.`, max_items: BATCH_MAX_ITEMS }), 400);
   }
+  if (inputs.some((input) => nestsTooDeep(input))) return c.json(apiError("invalid_request", NESTS_TOO_DEEP.message, { fix: NESTS_TOO_DEEP.fix }), 400);
   if (typeof maxTotal !== "number" || !Number.isSafeInteger(maxTotal) || maxTotal <= 0 || maxTotal > BATCH_MAX_TOTAL_CENTS) {
     return c.json(apiError("invalid_request", `'max_total_price_cents' is required and must be an integer between 1 and ${BATCH_MAX_TOTAL_CENTS}.`, { fix: "Set 'max_total_price_cents' to at least the tool's price_cents times the number of inputs.", max_allowed: BATCH_MAX_TOTAL_CENTS }), 400);
   }
@@ -154,7 +156,7 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
   if (capability.isFreeTier || capability.priceCents <= 0) {
     return c.json(apiError("invalid_request", `'${slug}' is a free tool; batches are for paid tools.`, { fix: "Call free tools one input at a time with POST /v1/do." }), 400);
   }
-  if (shouldExecuteAsync(capability.avgLatencyMs)) {
+  if (shouldExecuteAsync(capability.avgLatencyMs, capability.slug)) {
     return c.json(apiError("invalid_request", `'${slug}' runs asynchronously and cannot be batched yet.`, { fix: "Call this tool one input at a time with POST /v1/do and poll each transaction." }), 400);
   }
 

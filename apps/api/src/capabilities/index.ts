@@ -7,8 +7,9 @@ import { freeUpstreamSource } from "../lib/free-upstreams.js";
 
 import { getChain, executeWithFallback } from "../lib/data-provider.js";
 import { getDataAccess, stampDataAccess, withAcquisitionMethod } from "../lib/data-access.js";
-import { toStorableJson } from "../lib/storable-json.js";
+import { AnswerTooDeepError, toStorableJson } from "../lib/storable-json.js";
 import { logWarn } from "../lib/log.js";
+import { INPUT_LIMITS, refuseLongInputs } from "./lib/input-limits.js";
 
 export interface CapabilityInput {
   [key: string]: unknown;
@@ -44,7 +45,9 @@ export function registerCapability(
   slug: string,
   executor: CapabilityExecutor,
 ): void {
-  executors.set(slug, executor);
+  executors.set(slug, INPUT_LIMITS[slug]
+    ? async (input) => { refuseLongInputs(slug, input); return executor(input); }
+    : executor);
 }
 
 /**
@@ -138,11 +141,14 @@ function storableError(slug: string, err: unknown): unknown {
  * are removed. Without it one such character in any output fails the write
  * that records the finished call (url-to-text on PDFs, 2026-11-19). Each
  * removal is logged with the slug so the tool can be fixed at its source.
+ * An answer that nests too deep to be cleaned is an error here, while the call
+ * can still fail without being charged.
  */
 function storable(slug: string, result: CapabilityResult): CapabilityResult {
   if (!result || typeof result !== "object") return result;
   const output = toStorableJson(result.output);
   const provenance = toStorableJson(result.provenance);
+  if (output.tooDeep || provenance.tooDeep) throw new AnswerTooDeepError();
   const removed = output.removed + provenance.removed;
   if (removed === 0) return result;
   logWarn("capability-output-unstorable-chars-removed", "removed characters the database cannot store from a tool result", { slug, removed });
@@ -158,6 +164,11 @@ function storable(slug: string, result: CapabilityResult): CapabilityResult {
  */
 export function getDirectExecutor(slug: string): CapabilityExecutor | undefined {
   return executors.get(slug);
+}
+
+/** Can this tool run here, through its own executor or a fallback chain? */
+export function hasExecutor(slug: string): boolean {
+  return executors.has(slug) || getChain(slug) !== undefined;
 }
 
 /** Number of directly registered executors. Used by the startup health gate. */

@@ -54,6 +54,7 @@ import {
   type X402VerifiedPayment,
 } from "../lib/x402-gateway.js";
 import { declareDiscoveryExtension } from "@x402/extensions/bazaar";
+import { listingName, listingServiceName } from "../lib/x402-listing-words.js";
 import { discoverySchema, exampleFailure, getDiscoveryMetadata, metadataFromSolution, publishedInputExample, setSolutionDiscoveryMetadata, type DiscoveryMetadata, type DiscoverySolutionComponent } from "../lib/x402-discovery-metadata.js";
 import { sellerRevenueBySlug, rankBySales } from "../lib/seller-rank.js";
 import { encodePaymentRequiredHeader } from "@x402/core/http";
@@ -73,6 +74,7 @@ import {
   outcomeOfBundleRun,
 } from "../lib/execution-outcome.js";
 import { recordPaidInvocation } from "../lib/invocation-facts.js";
+import { logFailedExecution } from "../lib/failed-execution-log.js";
 import { logError, logWarn } from "../lib/log.js";
 import { getProcessingJurisdictions } from "../lib/provenance-builder.js";
 import { getProcessingLocation } from "../lib/processing-location.js";
@@ -80,10 +82,12 @@ import { getShareableUrl } from "../lib/audit-token.js";
 import { AUDIT_REGULATION_TEXT } from "../lib/audit-regulation-text.js";
 import { TRANSACTION_RETENTION_DAYS } from "../lib/data-retention.js";
 import { validateX402Input } from "../lib/x402-input-validation.js";
+import { NESTS_TOO_DEEP, nestsTooDeep } from "../lib/storable-json.js";
 import { recordX402Miss } from "../lib/x402-demand.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { createHash } from "node:crypto";
 import { inputForPersistence } from "../lib/never-persist-inputs.js";
+import { outputForPersistence } from "../lib/not-kept-outputs.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -348,17 +352,22 @@ function usdToUsdcAtomic(usd: number): string {
 
 // ─── Input extraction ───────────────────────────────────────────────────────
 
+const SCALAR_TYPES = ["string", "number", "integer", "boolean"];
+
+/** A property's declared types: JSON Schema allows one name or a list of them. */
+function typesOf(prop: unknown): string[] {
+  return ([] as string[]).concat((prop as { type?: string | string[] } | undefined)?.type ?? []);
+}
+
+/** Whether every input can be sent in a query string. */
 function isSimpleSchema(schema: Record<string, unknown> | null): boolean {
   if (!schema) return true;
   const props = (schema as any).properties;
   if (!props) return true;
-  return Object.values(props).every(
-    (p: any) =>
-      p.type === "string" ||
-      p.type === "number" ||
-      p.type === "integer" ||
-      p.type === "boolean",
-  );
+  return Object.values(props).every((p) => {
+    const types = typesOf(p).filter((t) => t !== "null");
+    return types.length > 0 && types.every((t) => SCALAR_TYPES.includes(t));
+  });
 }
 
 /**
@@ -409,10 +418,12 @@ export async function extractInputs(
   const props = (schema as any).properties ?? {};
   const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(query)) {
-    const propType = (props[key] as any)?.type;
-    if (propType === "number" || propType === "integer") {
+    const types = typesOf(props[key]);
+    if (types.includes("string")) {
+      result[key] = value; // the text already fits, and keeps a leading zero
+    } else if (types.includes("number") || types.includes("integer")) {
       result[key] = Number(value);
-    } else if (propType === "boolean") {
+    } else if (types.includes("boolean")) {
       result[key] = value === "true" || value === "1";
     } else {
       result[key] = value;
@@ -595,12 +606,34 @@ export const X402_FREE_TIER_NOTE =
 
 const oversizedDiscoverySlugs = new Set<string>();
 
+/** A schema or field list without its notes. Field names, a field called "description" included, stay. */
+function withoutDescriptions(value: any): any {
+  if (Array.isArray(value)) return value.map(withoutDescriptions);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).filter(([key, item]) => !(key === "description" && typeof item === "string")).map(([key, item]) => [key, withoutDescriptions(item)]));
+}
+
 /** Apply the budget to the final challenge, including verification failures. */
 export function encodeBudgetedPaymentRequiredHeader(body: Record<string, any>, slug: string): string {
   const encode = () => encodePaymentRequiredHeader(body as never);
   const fits = () => Buffer.byteLength(encode()) <= 8192;
   const bazaar = body.extensions?.bazaar;
   if (!fits() && bazaar?.info?.output) delete bazaar.info.output.example;
+  // The input sample shows a buyer how to call the tool, so what describes the
+  // answer goes before it: the notes on its fields, then the repeated field
+  // lists (paymentRequirements repeats accepts, accepts repeats the extension),
+  // then the last one. GET /v1/capabilities/:slug has the whole output schema.
+  const accepts = body.accepts ?? [], repeated = body.paymentRequirements ?? [];
+  const answer = bazaar?.info?.input && bazaar.schema?.properties?.output?.properties;
+  if (answer && !fits()) {
+    answer.example = withoutDescriptions(answer.example);
+    for (const requirement of [...accepts, ...repeated]) {
+      const fields = requirement.outputSchema;
+      if (fields?.output) requirement.outputSchema = { ...fields, output: withoutDescriptions(fields.output) };
+    }
+    for (const copies of [repeated, accepts]) if (!fits()) for (const requirement of copies) requirement.outputSchema = {};
+    if (!fits()) answer.example = {};
+  }
   if (!fits() && bazaar?.info?.input) {
     const input = bazaar.info.input;
     if (["POST", "PUT", "PATCH"].includes(input.method)) {
@@ -611,7 +644,7 @@ export function encodeBudgetedPaymentRequiredHeader(body: Record<string, any>, s
   }
   if (!fits()) {
     // These are discovery-only legacy mirrors, never payment fields.
-    for (const requirement of [...(body.accepts ?? []), ...(body.paymentRequirements ?? [])]) requirement.outputSchema = {};
+    for (const requirement of [...accepts, ...repeated]) requirement.outputSchema = {};
   }
   if (!fits()) {
     if (!oversizedDiscoverySlugs.has(slug)) {
@@ -684,14 +717,16 @@ export function build402(
   };
 
   const error = `Payment required. ${name} costs $${priceUsd.toFixed(4)} USDC per call.`;
+  // Lists match a buyer's words against these fields, so they name the job (lib/x402-listing-words.ts).
+  const listedAs = identity?.kind === "capability" ? listingName(identity.slug, metadata?.name ?? name) : metadata?.name ?? name;
   const resourceInfo = {
     url: resourceUrl,
     mimeType: "application/json",
-    serviceName: "Strale",
+    serviceName: listingServiceName(listedAs),
     tags: metadata?.tags ?? [],
     iconUrl: "https://strale.io/favicon-32x32.png",
-    // Tool name belongs in the description; serviceName identifies the provider.
-    ...(metadata ? { description: `${metadata.name}: ${metadata.description}` } : { description: `${name}: ${finalDescription}` }),
+    // Coinbase asks for the provider's name in the description, and a long tool name leaves no room for it above.
+    description: `${listedAs} by Strale: ${metadata ? metadata.description : finalDescription}`,
   };
 
   // Challenge body. The /x402/v2/* alias paths always get the v2 shape
@@ -710,7 +745,8 @@ export function build402(
           error,
           resource: resourceInfo,
           accepts: [paymentRequirement],
-          paymentRequirements: [paymentRequirement],
+          // A copy: the header budget can shorten it and leave accepts whole.
+          paymentRequirements: [{ ...paymentRequirement }],
           extensions: v2Extensions,
         }
       : {
@@ -1031,7 +1067,7 @@ async function recordX402Transaction(args: RecordX402Args): Promise<string | nul
       clientMeta: args.clientMeta ?? null,
       // Never the raw value of a never-persisted field (lib/never-persist-inputs.ts).
       input: inputForPersistence(args.slug, args.inputs),
-      output: args.output ?? undefined,
+      output: outputForPersistence(args.slug, args.output) ?? undefined,
       ...(args.provenance ? { provenance: args.provenance } : {}),
       error: args.error ?? null,
       priceCents: args.priceCents,
@@ -1378,6 +1414,8 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
       if ((err as { name?: string })?.name === "BodyLimitError") throw err;
       return c.json({ details: { fix: "Send a valid JSON object with Content-Type: application/json." }, error: "Invalid request body. Expected JSON." }, 400);
     }
+    // Before the payment is claimed: an input that cannot be recorded is never paid for.
+    if (nestsTooDeep(schemaInputs)) return c.json({ details: { fix: NESTS_TOO_DEEP.fix }, error: NESTS_TOO_DEEP.message }, 400);
     const schemaFailure = validateDispatchInput(sol.slug, "x402", sol.inputSchema, schemaInputs);
     if (schemaFailure) return c.json(schemaFailure, schemaFailure.error_code === "capability_unavailable" ? 503 : 400);
     paymentHash = hashPaymentHeader(paymentHeader);
@@ -1437,6 +1475,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
   // or empty body ran straight into executeSolution() and surfaced
   // whichever step's raw error came back first.
   if (sol.x402PriceUsd <= 0) {
+    if (nestsTooDeep(inputs)) return c.json({ details: { fix: NESTS_TOO_DEEP.fix }, error: NESTS_TOO_DEEP.message }, 400);
     const failure = validateDispatchInput(sol.slug, "x402", sol.inputSchema, inputs);
     if (failure) return c.json(failure, failure.error_code === "capability_unavailable" ? 503 : 400);
   }
@@ -1522,6 +1561,13 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
     // dropped each step's own advice. A retry is advised only when one could
     // change at least one failed step.
     const bundleRetryable = outcome.retryable && anyStepRetryable(result.failures);
+    // The bundle's own message says only that no step answered; the first failed step says why.
+    const firstFailure = result.failures[0]?.details.error;
+    logFailedExecution({
+      rail: "x402_solution", slug: sol.slug, failedSteps: result.failures.map((f) => f.capability_slug),
+      reason: typeof firstFailure === "string" ? firstFailure : outcome.error_message,
+      httpStatus: 502, durationMs: result.latency_ms, charged: false,
+    });
     return c.json(
       { details: {
           retryable: bundleRetryable,
@@ -1797,6 +1843,8 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       if ((err as { name?: string })?.name === "BodyLimitError") throw err;
       return c.json({ details: { fix: "Send a valid JSON object with Content-Type: application/json." }, error: "Invalid request body. Expected JSON." }, 400);
     }
+    // Before the payment is claimed: an input that cannot be recorded is never paid for.
+    if (nestsTooDeep(schemaInputs)) return c.json({ details: { fix: NESTS_TOO_DEEP.fix }, error: NESTS_TOO_DEEP.message }, 400);
     const schemaFailure = validateDispatchInput(cap.slug, "x402", cap.inputSchema, schemaInputs);
     if (schemaFailure) return c.json(schemaFailure, schemaFailure.error_code === "capability_unavailable" ? 503 : 400);
     paymentHash = hashPaymentHeader(paymentHeader);
@@ -1861,6 +1909,7 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
   // (per the Bazaar-indexing constraint above) and before settle (bad
   // input never costs the caller).
   if (cap.x402PriceUsd <= 0) {
+    if (nestsTooDeep(inputs)) return c.json({ details: { fix: NESTS_TOO_DEEP.fix }, error: NESTS_TOO_DEEP.message }, 400);
     const failure = validateDispatchInput(cap.slug, "x402", cap.inputSchema, inputs);
     if (failure) return c.json(failure, failure.error_code === "capability_unavailable" ? 503 : 400);
   }
@@ -2009,6 +2058,7 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     // has one, else the time a wallet call gets by default.
     const limitMs = x402CallBudgetMs(cap.slug) ?? defaultTimeoutSeconds(cap.slug) * 1000;
     if (latencyMs < limitMs) recordFailedCall(cap.slug, err, { inputSchema: cap.inputSchema, inputs });
+    logFailedExecution({ rail: "x402_gateway", slug: cap.slug, reason: message, httpStatus: 400, durationMs: latencyMs, charged: false });
     // Attach input_schema/example even on an executor-thrown error — an
     // agent that got a validation-shaped message from inside the executor
     // (e.g. "Provide 'url' or 'domain'") should still learn the schema

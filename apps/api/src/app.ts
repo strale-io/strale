@@ -22,6 +22,7 @@ import { capabilitiesRoute } from "./routes/capabilities.js";
 import { walletRoute } from "./routes/wallet.js";
 import { jobsRoute } from "./routes/jobs.js";
 import { monitorsRoute } from "./routes/monitors.js";
+import { listsRoute } from "./routes/lists.js";
 import { transactionsRoute } from "./routes/transactions.js";
 import { authRoute, agentSignupHandler } from "./routes/auth.js";
 import { webhookRoute } from "./routes/webhook.js";
@@ -67,6 +68,7 @@ import { recordDiscoveryHit } from "./lib/attribution.js";
 import { platformFactsRoute } from "./routes/platform-facts.js";
 import { disputeRoute } from "./routes/dispute.js";
 import { openApiSpec } from "./openapi.js";
+import { mailCheckRoute } from "./routes/mail-check.js";
 import { welcomeRoute } from "./routes/welcome.js";
 import { getDb } from "./db/index.js";
 import { sql } from "drizzle-orm";
@@ -456,7 +458,7 @@ app.get("/health", (c) =>
 );
 
 // Health check — ready (the process listens AND the database answers). This is
-// the path Railway's deploy healthcheck polls (railway.json). It runs one
+// the path Railway's deploy healthcheck polls (apps/api/railway-config.md). It runs one
 // `SELECT 1` and touches no table, so it never writes to `transactions` (the
 // audit table) and costs the primary nothing. The limit is deliberately loose:
 // the platform polls from one address every few seconds while a deploy boots,
@@ -583,6 +585,8 @@ app.route("/v1", jobsRoute);
 // Paid recurring monitors; 404 unless STRALE_MONITORS_ENABLED is "true", or
 // "internal:<account ids>" and the caller is one of them (DEC-20261220-B).
 app.route("/v1", monitorsRoute);
+// Check a list (CSV in, CSV with answers out); 404 while CHECK_A_LIST_LIVE is 0.
+app.route("/v1", listsRoute);
 app.route("/v1/auth", authRoute);
 app.route("/v1/api-keys", apiKeysRoute);
 app.route("/v1/account", accountRoute);
@@ -768,6 +772,11 @@ app.route("/.well-known/agent-card.json", agentCardRoute);
 app.route("/.well-known/agent.json", agentCardRoute); // alias
 app.route("/agent.json", agentCardRoute); // convenience alias
 app.route("/a2a", a2aRoute);
+
+// Where Microsoft returns the mailbox owner after the daily mail check's sign-in
+// link. Passes a one-time code on; cannot read mail (routes/mail-check.ts).
+app.use("/mail-check/*", rateLimitByIp(20, 60_000));
+app.route("/mail-check", mailCheckRoute);
 
 // Agent welcome mat — self-describing entry point + robots.txt + sitemap.xml
 app.route("/", welcomeRoute);

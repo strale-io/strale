@@ -14,7 +14,7 @@ input_schema:
   properties:
     check_results:
       type: object
-      description: Structured check results from upstream capabilities
+      description: Structured check results from upstream capabilities. Up to 12,000 characters as JSON; less when most of it is numbers, symbols or Chinese, Japanese or Korean text.
     context:
       type: string
       enum:

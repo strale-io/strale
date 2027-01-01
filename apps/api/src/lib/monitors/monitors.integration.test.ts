@@ -406,6 +406,25 @@ describeMaybe("paid monitors — real wallet path", () => {
     expect((await monitorRow(m.id)).status).toBe("paused");
   }, 60_000);
 
+  it("does not count a run from the last second of the month before against the monthly cap", async () => {
+    const { userId } = await seedUser(100);
+    const m = await seedMonitor(userId, { cap: PRICE });
+    // The month of the due slot, not of now: they differ in the first second of a month.
+    await client`
+      INSERT INTO monitor_runs (monitor_id, user_id, scheduled_for, idempotency_key, state, outcome, billed_cents, finished_at)
+      SELECT id, user_id, (date_trunc('month', next_run_at AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') - interval '1 second', ${"monitor:" + m.id + ":before"},
+             'completed', 'ok', ${PRICE}, now()
+      FROM monitors WHERE id = ${m.id}
+    `;
+    await tick();
+
+    const runs = (await runsOf(m.id)).filter((r) => !r.idempotencyKey.endsWith(":before"));
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ outcome: "ok", billedCents: PRICE });
+    expect(await balance(userId)).toBe(100 - PRICE);
+    expect((await monitorRow(m.id)).status).toBe("active");
+  }, 60_000);
+
   it("records the run's cost on its transaction, as a customer's call does", async () => {
     const { userId } = await seedUser(100);
     const m = await seedMonitor(userId);
@@ -739,6 +758,36 @@ describeMaybe("paid monitors — real wallet path", () => {
       const left = await runRow(runs[2]!.id);
       expect(left.alertState).toBe("pending");
       expect(left.alertAttempts).toBe(0);
+    }, 60_000);
+
+    it("claims one alert at a time, also when the database expects a nearly empty table", async () => {
+      const alerts = await import("./alerts.js");
+      const { userId } = await seedUser(0);
+      const ids: string[] = [];
+      for (const i of [0, 1, 2]) ids.push((await pendingAlert((await withWebhook(userId, `https://hooks.example.test/${randomUUID()}`)).id, userId, 40 - i)).id);
+      // Copies on one connection, found before the real tables. Counted while they hold
+      // one alert, so the database plans for one and then meets three.
+      const own = postgres(DATABASE_URL_TEST!, { max: 1 });
+      try {
+        await own`CREATE TEMP TABLE monitors (LIKE public.monitors INCLUDING DEFAULTS)`;
+        await own`CREATE TEMP TABLE monitor_runs (LIKE public.monitor_runs INCLUDING DEFAULTS)`;
+        const copy = async (some: string[]) => {
+          await own`INSERT INTO monitors SELECT * FROM public.monitors WHERE id IN (SELECT monitor_id FROM public.monitor_runs WHERE id IN ${own(some)})`;
+          await own`INSERT INTO monitor_runs SELECT * FROM public.monitor_runs WHERE id IN ${own(some)}`;
+        };
+        await copy(ids.slice(0, 1));
+        await own`ANALYZE monitors`;
+        await own`ANALYZE monitor_runs`;
+        await copy(ids.slice(1));
+
+        const sent = await alerts.deliverDueAlerts(drizzle(own) as never, { limit: 1, fetchImpl: async () => new Response(null, { status: 204 }) });
+        expect(sent).toBe(1);
+        const after = await own`SELECT id, alert_state, alert_attempts FROM monitor_runs`;
+        expect(ids.map((id) => after.find((r) => r.id === id)).map((r) => [r!.alert_state, r!.alert_attempts]))
+          .toEqual([["delivered", 1], ["pending", 0], ["pending", 0]]);
+      } finally {
+        await own.end();
+      }
     }, 60_000);
   });
 

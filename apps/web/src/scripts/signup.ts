@@ -3,6 +3,7 @@
 import { openingBalance, registerBody, registerErrorMessage, type RegisterResponse } from "../lib/wallet.ts";
 import { campaignFromUrl } from "../lib/campaign";
 import { track } from "./analytics";
+import { setUpFirstCall } from "./first-call";
 import { signupContinuation, type SignupTool } from "../lib/signup-continuation";
 
 const root = document.querySelector<HTMLElement>("[data-signup]");
@@ -13,6 +14,7 @@ if (root) {
   const email = form.querySelector<HTMLInputElement>("#signup-email")!;
   const name = form.querySelector<HTMLInputElement>("#signup-name")!;
   const error = form.querySelector<HTMLElement>("[data-signup-error]")!;
+  const recover = form.querySelector<HTMLElement>("[data-signup-recover]");
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const spinner = button.querySelector<HTMLElement>("[data-spinner]")!;
   const label = button.querySelector<HTMLElement>("[data-label]")!;
@@ -49,9 +51,10 @@ if (root) {
   } catch { /* Missing or malformed context falls back to the ordinary quickstart. */ }
 
   // The browser's own required / type=email check runs before submit, as on the old page.
-  const showError = (msg: string) => {
+  const showError = (msg: string, accountExists = false) => {
     error.querySelector("span")!.textContent = msg;
     error.hidden = !msg;
+    if (recover) recover.hidden = !accountExists;
   };
   const setSubmitting = (on: boolean) => {
     submitting = on;
@@ -73,8 +76,8 @@ if (root) {
         body: JSON.stringify({ ...registerBody(email.value, name.value), ...signupSource() }),
       });
       if (!res.ok) {
-        await res.json().catch(() => null);
-        showError(registerErrorMessage(res.status, support));
+        const refusal = (await res.json().catch(() => null)) as { details?: { reason?: unknown } } | null;
+        showError(registerErrorMessage(res.status, support, refusal?.details?.reason), res.status === 409);
         setSubmitting(false);
         return;
       }
@@ -91,9 +94,13 @@ if (root) {
         withheld.querySelector("p")!.textContent = data.trial_credits.message;
         withheld.hidden = false;
       }
+      setUpFirstCall(root, { api, support, apiKey });
       formView.hidden = true;
       done.hidden = false;
-      done.focus();
+      // Other ways to get a key are of no use to someone who has just got one.
+      for (const el of document.querySelectorAll<HTMLElement>("[data-signup-before]")) el.hidden = true;
+      done.focus({ preventScroll: true });
+      root.scrollIntoView({ block: "start" }); // On a phone the key and the first call are in view.
     } catch {
       showError("Could not reach the server. Please try again.");
       setSubmitting(false);

@@ -193,6 +193,66 @@ export const aiSpendDaily = pgTable("ai_spend_daily", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// ─── startup_tool_counts ────────────────────────────────────────────────────
+// One row per deployed commit: how many tools it had loaded, had switched on
+// and lacked at its last good start. Written and read by lib/startup-tool-check.ts.
+// Created by startup-migration block 0219.
+export const startupToolCounts = pgTable("startup_tool_counts", {
+  commitSha: text("commit_sha").primaryKey(),
+  loaded: integer("loaded").notNull(),
+  active: integer("active").notNull(),
+  missingOnSale: integer("missing_on_sale").notNull(),
+  missingActive: integer("missing_active").notNull(),
+  lastGoodAt: timestamp("last_good_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ─── mail_check_* ───────────────────────────────────────────────────────────
+// The daily mail check's memory (docs/operations/daily-mail-check.md): times,
+// counts, cost, keyed hashes of mail ids, and the encrypted sign-in. Never an
+// address, a subject or text from a mail. Created by startup-migration block
+// 0218; read and written by lib/mail-check/store.ts.
+export const mailCheckRuns = pgTable("mail_check_runs", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  localDay: date("local_day").notNull(),
+  status: text("status").notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  beatAt: timestamp("beat_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+  readThrough: timestamp("read_through", { withTimezone: true }),
+  errorCode: text("error_code"),
+  drafts: integer("drafts").notNull().default(0),
+  decisions: integer("decisions").notNull().default(0),
+  skipped: integer("skipped").notNull().default(0),
+  summarySent: boolean("summary_sent").notNull().default(false),
+}, (table) => [
+  uniqueIndex("mail_check_runs_one_running").on(table.status).where(sql`status = 'running'`),
+]);
+
+export const mailCheckMessages = pgTable("mail_check_messages", {
+  messageKey: text("message_key").primaryKey(),
+  state: text("state").notNull(),
+  firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  reportedAt: timestamp("reported_at", { withTimezone: true }),
+});
+
+export const mailCheckSpend = pgTable("mail_check_spend", {
+  month: text("month").primaryKey(),
+  heldMicroEur: bigint("held_micro_eur", { mode: "number" }).notNull().default(0),
+  spentMicroEur: bigint("spent_micro_eur", { mode: "number" }).notNull().default(0),
+  calls: integer("calls").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const mailCheckSignin = pgTable("mail_check_signin", {
+  id: integer("id").primaryKey(),
+  tokenSealed: text("token_sealed"),
+  tokenSavedAt: timestamp("token_saved_at", { withTimezone: true }),
+  stateHash: text("state_hash"),
+  linkExpiresAt: timestamp("link_expires_at", { withTimezone: true }),
+  code: text("code"),
+  codeAt: timestamp("code_at", { withTimezone: true }),
+});
+
 // ─── wallet_transactions ────────────────────────────────────────────────────
 // ─── WP11: trial entitlement ledger ─────────────────────────────────────────
 //
@@ -1792,6 +1852,93 @@ export const jobCallbacks = pgTable(
   },
   (table) => [
     index("job_callbacks_due_idx").on(table.state, table.nextAttemptAt),
+  ],
+);
+
+// ─── Check a list ───────────────────────────────────────────────────────────
+//
+// A file a buyer uploaded and one row per distinct value in its chosen column.
+// Each row, or group of up to `per_call` rows, is an ordinary wallet call through
+// POST /v1/do (lib/lists/runner.ts), billed under the key `list:<list>:<call_no>`,
+// so it can be charged once. What it cost stands on its transaction and nowhere else.
+//
+// `content`, `column_name`, `value`, `cells` and `error` are the customer's
+// own data. They are cleared seven days after upload, or as soon as the buyer
+// deletes the list, and so are the values on the calls' transactions
+// (lib/lists/purge.ts). A list uploaded with an Idempotency-Key then leaves a row
+// without content, so a late repeat of that upload cannot be charged again.
+// Nothing is written here while CHECK_A_LIST_LIVE is 0.
+export const checkLists = pgTable(
+  "check_lists",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id").notNull().references(() => users.id),
+    /** The key that uploaded it; null for the primary key. Its checks bill under it. */
+    apiKeyId: uuid("api_key_id"),
+    capabilitySlug: varchar("capability_slug", { length: 128 }).notNull(),
+    /** quoted | running | stopped | done */
+    status: varchar("status", { length: 16 }).notNull().default("quoted"),
+    stopReason: varchar("stop_reason", { length: 48 }),
+    /** Why a running list is paused until `not_before`. */
+    waitReason: varchar("wait_reason", { length: 48 }),
+    notBefore: timestamp("not_before", { withTimezone: true }),
+    /** The file as text; null once cleared. */
+    content: text("content"),
+    columnName: varchar("column_name", { length: 120 }),
+    delimiter: varchar("delimiter", { length: 1 }).notNull(),
+    hasHeader: boolean("has_header").notNull(),
+    columnIndex: integer("column_index").notNull(),
+    rowCount: integer("row_count").notNull(),
+    valueRows: integer("value_rows").notNull(),
+    /** Distinct values: the number of rows in check_list_items. */
+    checkCount: integer("check_count").notNull(),
+    /** Most values one call takes. */
+    perCall: integer("per_call").notNull(),
+    /** The tool's price for one call when the file was priced; a call never pays more. */
+    priceCents: integer("price_cents").notNull(),
+    /** How many of its calls, the first ones, were priced as free monthly calls. They are never charged. */
+    freeCalls: integer("free_calls").notNull().default(0),
+    /** SHA-256 of the upload's Idempotency-Key. */
+    idempotencyHash: varchar("idempotency_hash", { length: 64 }),
+    requestHash: varchar("request_hash", { length: 64 }),
+    lastClaimedAt: timestamp("last_claimed_at", { withTimezone: true }),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("check_lists_user_idx").on(table.userId, table.createdAt),
+    index("check_lists_expiry_idx").on(table.expiresAt),
+    uniqueIndex("check_lists_one_running_unique").on(table.userId).where(sql`status = 'running'`),
+    uniqueIndex("check_lists_idempotency_unique").on(table.userId, table.idempotencyHash).where(sql`idempotency_hash IS NOT NULL`),
+  ],
+);
+
+export const checkListItems = pgTable(
+  "check_list_items",
+  {
+    listId: uuid("list_id").notNull().references(() => checkLists.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    /** The call that checks it, from 1. */
+    callNo: integer("call_no").notNull(),
+    value: text("value"),
+    /** The website the call goes to, so no site gets more than one at a time. */
+    site: varchar("site", { length: 253 }),
+    /** queued | running | done | failed */
+    state: varchar("state", { length: 16 }).notNull().default("queued"),
+    outcome: varchar("outcome", { length: 48 }),
+    /** The added cells of the download. */
+    cells: jsonb("cells").$type<string[] | null>(),
+    error: text("error"),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (table) => [
+    primaryKey({ name: "check_list_items_pkey", columns: [table.listId, table.position] }),
+    index("check_list_items_running_idx").on(table.claimedAt).where(sql`state = 'running'`),
+    index("check_list_items_site_idx").on(table.claimedAt).where(sql`site IS NOT NULL`),
   ],
 );
 

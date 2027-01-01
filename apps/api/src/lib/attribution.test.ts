@@ -36,6 +36,14 @@ describe("extractClientMeta", () => {
     expect(meta?.ua).toHaveLength(300);
   });
 
+  it("leaves out what PostgreSQL cannot store, so the call's row is still written", () => {
+    const meta = extractClientMeta(reader({}), {
+      src: "a\u0000b", mcpClientInfo: { name: "half \ud83d", version: `${"1".repeat(299)}🏢` },
+    });
+    expect(meta).toEqual({ src: "ab", mcp_client_info: { name: "half ", version: "1".repeat(299) } });
+    expect(extractClientMeta(reader({}), { src: "\u0000" })).toBeUndefined();
+  });
+
   it("populates ip_day_hash (the load-bearing rollup join key) when ip is supplied", () => {
     const meta = extractClientMeta(reader({ "user-agent": "x" }), { ip: "1.2.3.4" });
     expect(meta?.ip_day_hash).toMatch(/^[0-9a-f]{16}$/);

@@ -23,8 +23,7 @@ owner: next attended session or Petter). Copied the trunk's two ignored
    your weekly limit"; no 09-28 run at all. Four mornings without a health
    sweep. Nothing broke in the gap (below) — but the operation's own
    continuity now depends on usage headroom. Kept this run lean on purpose.
-2. **The largest buyer came back, bigger.** €2.46 → €3.32 → €4.11 → €11.02 →
-   **€16.28** (10-01, 483 calls). The 09-27 "substitution vs less work"
+2. **The largest buyer came back, bigger.** The 09-27 "substitution vs less work"
    question resolves toward less work then different work.
 3. **Week of 09-21 closed €36.13** (falling from €62.31; 68.5% one buyer).
    Week of 09-28 is €42.87 by day 5, 94.2% one buyer.
@@ -47,36 +46,18 @@ owner: next attended session or Petter). Copied the trunk's two ignored
 2026-08-24     €73.03   1295 calls
 ```
 
-Last completed week (09-21): falling; 8 payers; largest 68.5% (€24.76 vs
-€11.37); 3 bought on >1 day (2 excluding the largest); 7 paying days;
-new/returning `unavailable`. Quiet list 10 (largest €5.07 at 12 d). Dashboard:
+Last completed week (09-21): falling; 8 payers; largest 68.5%; 3 bought on >1 day (2 excluding the largest); 7 paying days;
+new/returning `unavailable`. Quiet list 10. Dashboard:
 revenue €51.68 rolling 7d, buyers 33, identity 100%, spend €2.24.
 
 **Second source — `payerFacts`** (scratchpad `payers.mts`, not committed):
-week of 09-21 = 2476 + 1102 + 20 + 5 + 4 + 2 + 2 + 2 = **3613 c**, equals
-the pack; largest 2476/3613 = 68.5%, equals; €0 unattributed. Week of 09-28
-= 4287 c, largest 4037 c = 94.2%, equals. (The 09-27 record's €31.62 was
-day 7 at 07:00Z; Sunday added €4.51, of which the largest buyer €2.44.)
+week of 09-21 and week of 09-28 both equal the pack, totals and top share; €0 unattributed. (The 09-27 record's €31.62 was day 7 at 07:00Z; Sunday added €4.51.)
 
-**Largest buyer (`x402:v1:e9e672ef…`)** per UTC day 09-27..10-02: 246, 332,
-411, 1102, **1628**, 564 (by 06:21Z) c; calls 43, 77, 98, 177, 483, 75.
-Slug mix (all statuses, its rows), 09-14..09-24 → 09-25..09-27 → since
-09-28: email-validate 93 → 0 → **405** (€12.15); google-search 35 → 1 →
-**101** (€10.10); base64-encode-url 70 → 10 → 155; image-to-text 191 → 0 →
-58; tech-stack-detect 12 → 1 → 45; page-speed-test 31 → 10 → 43;
-us-company-data 119 → 0 → 1; phone-validate 101 → 2 → 11; serp-analyze
-75 → 0 → 4. Reading: its work resumed with a different mix (bulk email
-validation + search). A supplier swap does not reverse in two days, so the
-09-27 `unverified:` substitution reading is now unlikely; on-chain outflow
-split not re-run this morning (usage budget) — `unverified:` whether our
-share of its utility spend recovered to the ~⅓ seen before 09-24.
+**Largest buyer.** Its work resumed with a different mix. A supplier swap does not
+reverse in two days, so the 09-27 `unverified:` substitution reading is now unlikely.
 
-**Others this week:** account buyer `user:v1:e3c68534…` €2.05 on 3 days (was
-€11.02 last week — its daily 02:42Z `company-tech-stack` job did not run
-09-28..10-02; `unverified:` why; no outreach, DQ-21). Wallet
-`x402:v1:59273355…` 2 c jwt-decode **every day 09-27..10-02** at
-01:00–04:30Z — a scheduled job. Wallet `x402:v1:2e55b616…` 25 c over 2 days
-(nginx-config-generate, adverse-media-check). Three one-call wallets.
+**Others this week:** the account buyer is quieter than last week (no outreach, DQ-21);
+a few small wallets, one of them a daily scheduled job.
 
 **Customer-visible failures since 09-28** (`who-called --days 5 --errors`):
 - base64-encode-url: x402 160 calls / 24 failed — target-site 403/404/400,
@@ -127,7 +108,7 @@ own `auto_fix` event at 06:45:57Z — **no `lying_breaker` alert in five days**.
 
 | slug | events | reading |
 |---|---|---|
-| platform | invariant_alert 60, alert_sent 26 | `fixture_input_drift` ×60 (12/day — the standing German `ambiguous_match` suite); alert_sent = 10 quiet-customer alerts (the largest buyer, 09-27..10-01) + budget-threshold notices + 5 fixture-drift digests. **No other platform invariant.** |
+| platform | invariant_alert 60, alert_sent 26 | `fixture_input_drift` ×60 (12/day — the standing German `ambiguous_match` suite); alert_sent = 10 quiet-customer alerts + budget-threshold notices + 5 fixture-drift digests. **No other platform invariant.** |
 | `uk-gazette-notice-search` | classification 76, invariant_violation 47, invariant_alert 13, auto_remediation 2 | standing Gazette 500; not for sale |
 | `academic-paper-search` | invariant_alert 18, classification 4, regression 2 | OpenAlex rate-limiting the known-answer test 09-27..09-30; passing 10-01 (3/3), 10-02 (4/4). Upstream. |
 | `slovak-company-data` | classification 10, alert 2, escalation 2 | standing (harness timeouts) |
@@ -140,15 +121,13 @@ own `auto_fix` event at 06:45:57Z — **no `lying_breaker` alert in five days**.
 
 **`us-company-data` near the floor.** 10-01 tick: "completion 69% on 16
 eligible calls/30d, but counted failures span only 1 day — burst, not a
-trend; deferred". `who-called --days 30 --errors`: 125 calls, all x402 (the
-largest buyer), 11 completed; failures are ~100 correct refusals of private
+trend; deferred". `who-called --days 30 --errors`: 125 calls, all x402, 11 completed; failures are ~100 correct refusals of private
 US companies (the known gap, IDEAS.md 2026-09-26) plus **5 × "SEC EDGAR
 search returned HTTP 500"**. Upstream 5xx counting against the capability
 is deliberate (`quality-floor.test.ts` "target-site and upstream 5xx COUNT
 … review H-2"), so the floor is behaving as designed; the two-day burst
 guard is what kept it listed. If EDGAR 500s land on a second day inside 30
 days it will be quarantined — correctly, by the policy. Watch, no action.
-Buyer has nearly stopped calling it anyway (1 call since 09-28).
 
 **Breakers:** `us-court-search` open since 2026-08-17 (DQ-14), unchanged.
 **Deployed:** `GET /health` → `edf4006b50da` = `origin/main` tip.
@@ -220,8 +199,7 @@ no typecheck risk. One nit (exact timestamp equality vs ms precision) applied;
 
 ## E. Authorities updated
 
-- `docs/company/GOALS.md` — one entry: the largest buyer's return and mix
-  change; week of 09-21 close; the daily jwt-decode wallet.
+- `docs/company/GOALS.md` — one entry: the largest buyer's return; week of 09-21 close.
 - DECISION-QUEUE.md, LESSONS.md unchanged. The usage-limit gap is not a
   failure-family incident (no wrong conclusion, no breach); recorded here.
 
@@ -231,8 +209,6 @@ no typecheck risk. One nit (exact timestamp equality vs ms precision) applied;
    buyer — say so; concentration is the read, not the rise.
 2. **Usage budget:** if runs fail again on the weekly limit, record the dates;
    the brief carries it as a fact.
-4. Optional, if budget allows: on-chain outflow split for the largest buyer
-   (2,000-block `eth_getLogs` pages) to see whether our share recovered.
-5. Account buyer: does the 02:42Z job resume? (No outreach, DQ-21.)
+4. Account buyer: does regular use resume? (No outreach, DQ-21.)
 6. OpenRegister 291 until 10-07 reset; DQ-34 weekly run Sunday/Monday.
 7. M4 branches cross one month ~10-12 — M4 session's call.

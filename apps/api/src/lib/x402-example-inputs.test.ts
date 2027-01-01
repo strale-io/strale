@@ -25,11 +25,15 @@ import { namehash } from "viem";
 import { normalize } from "viem/ens";
 import { Hono } from "hono";
 import { getExecutor } from "../capabilities/index.js";
+import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
+import { SOLUTIONS } from "../db/solution-catalogue.js";
+import { PERSONAL_DATA_LABELS_0210 } from "../startup-migrations/blocks/0210-personal-data-labels.js";
 import "../capabilities/aml-risk-score.js";
 import "../capabilities/country-tax-rates.js";
 import {
   getDiscoveryMetadata,
   metadataFromManifest,
+  metadataFromSolution,
   publishedInputExample,
   REVIEWED_PUBLIC_INPUT_EXAMPLES,
   type DiscoveryManifest,
@@ -165,9 +169,48 @@ describe("the reviewed-example exception stays narrow", () => {
     expect(metadataFromManifest(schemaBreak).inputExample).toBeUndefined();
     expect(metadataFromManifest(schemaBreak).inputOmission).toContain("address");
   });
-  it("output examples of the reviewed tools stay withheld", () => {
-    for (const slug of Object.keys(REVIEWED_PUBLIC_INPUT_EXAMPLES)) {
-      expect(metadataFromManifest(manifest(slug)).outputExample, slug).toBeUndefined();
+  it("a reviewed input lets no output example through: that one is screened as if there were no row", () => {
+    const shown = Object.keys(REVIEWED_PUBLIC_INPUT_EXAMPLES).filter((slug) => {
+      const { outputExample } = metadataFromManifest(manifest(slug));
+      expect(outputExample, slug).toEqual(metadataFromManifest({ ...manifest(slug), slug: "no-reviewed-row" }).outputExample);
+      return outputExample !== undefined;
+    });
+    // Neither handles personal data, and both answers pass the screen by themselves.
+    expect(shown).toEqual(["google-search", "serp-related-questions"]);
+  });
+  it("a screenshot is not taken for a screening, and a screening still is one", () => {
+    expect(getDiscoveryMetadata("capability", "screenshot-url")?.inputExample).toEqual({ url: "https://example.com" });
+    const screening = { ...manifest("screenshot-url"), slug: "name-screen", name: "Name Screening" };
+    expect(metadataFromManifest(screening).inputOmission).toBe("person lookup or screening tool");
+  });
+});
+
+describe("labelling four tools as handling personal data (block 0210) takes no sample away", () => {
+  const FOUR = Object.keys(PERSONAL_DATA_LABELS_0210);
+  const label = (slug: string, before: boolean) =>
+    before && FOUR.includes(slug) ? false : manifest(slug)?.processes_personal_data ?? null;
+
+  it.each([
+    ["company-news", { company_name: "Apple Inc" }],
+    ["pypi-package-info", { package: "requests" }],
+  ])("%s publishes its reviewed sample request", (slug, example) => {
+    expect(manifest(slug).processes_personal_data).toBe(true);
+    expect(getDiscoveryMetadata("capability", slug)?.inputExample).toEqual(example);
+  });
+
+  it.each(["lei-lookup", "npm-package-info"])("%s had no sample before the label either: its test input is the word test", (slug) => {
+    expect(metadataFromManifest({ ...manifest(slug), processes_personal_data: false }).inputOmission).toBe("placeholder example");
+  });
+
+  it("no bundle that contains one of them had a sample to lose", () => {
+    const bundles = [...SOLUTIONS, ...buildAllKybSolutions()].filter((s) => s.steps.some((step) => FOUR.includes(step.capabilitySlug)));
+    expect(bundles.length).toBeGreaterThan(30);
+    for (const bundle of bundles) {
+      const published = (before: boolean) => metadataFromSolution(bundle, bundle.steps.map(({ capabilitySlug: slug }) => ({
+        slug, name: manifest(slug)?.name ?? null, category: manifest(slug)?.category ?? null, processesPersonalData: label(slug, before),
+      }))).inputExample;
+      expect(published(true), bundle.slug).toBeUndefined();
+      expect(published(false), bundle.slug).toBeUndefined();
     }
   });
 });

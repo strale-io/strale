@@ -35,6 +35,13 @@ these hold:**
 the upper limit is read as removing it for tools added this way: €1.00 is no
 longer a ceiling for them.
 
+> **Widened 1 January 2027 by DEC-20270101-A**
+> ([nine standing permissions](2027-01-01-standing-permissions.md)): known personal-data
+> labels and tools that read a page the customer names through the shared safe page
+> reader no longer wait for a yes one by one. Free tools, tools that reach a host the customer
+> names in another way, and other personal data still do. The lists below are the older
+> text.
+
 ## What stays Petter's
 
 - Changing an existing tool's price to one outside €0.02–€1.00.
@@ -48,6 +55,8 @@ longer a ceiling for them.
   his yes.
 - Each production run: the approval step in the GitHub `production-onboarding`
   environment is unchanged. He still approves every run.
+  **Replaced on 1 January 2027 by DEC-20270101-E:** a setup run for a new tool
+  needs no separate approval.
 
 A tool that misses a condition is not covered. It needs his own yes, as before.
 

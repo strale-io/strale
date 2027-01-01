@@ -14,6 +14,23 @@ fill the expanded panel.
 
 ## OPEN
 
+**DQ-60** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **our Hacker News search is on sale, and the site's owner has terms that forbid commercial use of it; ask them in writing, or take the tool off sale**
+
+*What is established (2027-01-01):*
+- `hacker-news-search` (€0.02) searches a copy of Hacker News that Algolia runs. No key, no cost. Your rule for public posts (DEC-20270101-D) names Hacker News as a network that openly permits automated reading.
+- For: the owner, Y Combinator, offers a public interface and writes "we're making the public Hacker News data available in near real time". It sets no condition and no limit. That interface has no search, so our tool does not use it.
+- Against: Y Combinator's Terms of Use name Hacker News and forbid to "sell, resell, exploit, transfer or upload for any commercial purposes, any portion of the Site", unless expressly authorized. They also forbid "data mining, robots, scraping".
+- Not settled: whether the public interface counts as permission for a paid service, and whether the terms reach Algolia's copy. We found no terms for that copy.
+
+*The options:*
+1. Take the tool off sale and ask Y Combinator in writing. A session drafts the question and you send it. It returns if they say yes.
+2. Keep it on sale while we ask.
+3. Keep it on sale and do not ask.
+
+*My recommendation:* option 1. Reselling against a source's terms is in the never lane, and the words above are plain unless the public interface is an exception.
+
+*Consequence:* with option 1 we have no Hacker News search until they answer. With options 2 and 3 we keep selling answers that the written terms may forbid.
+
 **DQ-54** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **the Brazilian company lookup is paused; a new source says commercial use is free but does not mention resale; decide whether that is enough to sell it again**
 
 *What is established (2026-12-23):*
@@ -243,7 +260,7 @@ The Terms link text "strale.dev/capabilities" becomes "strale.io/tools" at the s
 
 *The choice:* renew the Serper Starter pack, or let it lapse and retire the tools that depend on it.
 
-*What is established:* every Serper tier expires after six months, and $50 for 50,000 credits is the smallest (serper.dev, read 2026-10-31). That price is before VAT: the last pack, bought 2026-05-08, was charged $62.50 through Paddle, which is $50 plus 25 %. We use about 430 credits a month, so a pack is roughly 5 % used when it expires. Eight tools need the key; seven stop without it, and `adverse-media-check` loses its fallback. Outside buyers made 16 calls on them in October and 19 in September, though the largest buyer's 38 `google-search` calls on 10-30 sit inside the x402 figures. Serper's account endpoint reports 47,497 credits left on 2026-10-31, so almost all of the pack would expire unused; that handoff's "46,900 consumed, ~3,100 remaining" reads the same number backwards, and its 10x under-costing inference falls with it. Evidence: `handoff/_general/from-code/2026-10-31-serper-goto-link-repair.md`, from PR #859; OUTBOX `serper-credit-rollover` asks whether unused credits can carry over; on 2026-11-01 it was still a draft, not sent, and only the local inbox session can send it.
+*What is established:* every Serper tier expires after six months, and $50 for 50,000 credits is the smallest (serper.dev, read 2026-10-31). That price is before VAT: the last pack, bought 2026-05-08, was charged $62.50 through Paddle, which is $50 plus 25 %. We use about 430 credits a month, so a pack is roughly 5 % used when it expires. Eight tools need the key; seven stop without it, and `adverse-media-check` loses its fallback. Outside buyers made 16 calls on them in October and 19 in September. Serper's account endpoint reports 47,497 credits left on 2026-10-31, so almost all of the pack would expire unused; that handoff's "46,900 consumed, ~3,100 remaining" reads the same number backwards, and its 10x under-costing inference falls with it. Evidence: `handoff/_general/from-code/2026-10-31-serper-goto-link-repair.md`, from PR #859; OUTBOX `serper-credit-rollover` asks whether unused credits can carry over; on 2026-11-01 it was still a draft, not sent, and only the local inbox session can send it.
 
 *Options:* renew (about $62.50 charged); or let it lapse and take the seven tools off sale on 8 November ourselves, so buyers get a clear "not available" rather than failed calls.
 
@@ -268,7 +285,7 @@ The Terms link text "strale.dev/capabilities" becomes "strale.io/tools" at the s
 *Answer (2026-11-06, delisting):* Petter answered in the Strale master session (session_01Ms71ZkYLtEVEsZBfEXzD9i): "yes, delist eu-trademark-search if it cant be fixed". It cannot be fixed today, because the only permitted fix is the rebuild on EUIPO's official Trademark Search API and that needs the account. So `eu-trademark-search` is delisted: added to DEACTIVATED in `auto-register.ts`, its reason recorded in the database by startup block 0148, and its description marked "Currently unavailable". Relist it when the EUIPO API rebuild ships. Still open: creating the free EUIPO developer account. A session fills the form up to its final button; Petter clicks it.
 
 *What is established (2026-10-30 morning run, production read-only):*
-- Since the 2026-10-28 fetch-hardening deploy, tools that read a public page as their source check its robots.txt (DEC-20261023-A adoption work). `eu-trademark-search` renders `euipo.europa.eu/eSearch/`, and EUIPO's robots.txt has `disallow: /eSearch/` for every agent. The production parser refuses it; a registered account's paid call failed with exactly that on 2026-10-29 13:40Z and was not charged.
+- Since the 2026-10-28 fetch-hardening deploy, tools that read a public page as their source check its robots.txt (DEC-20261023-A adoption work). `eu-trademark-search` renders `euipo.europa.eu/eSearch/`, and EUIPO's robots.txt has `disallow: /eSearch/` for every agent. The production parser refuses it; a paid call failed with exactly that and was not charged.
 - It earned €5.50 from x402 buyers between 10-16 and 10-22 (11 calls, all completed). It cannot earn anything now, and it is still listed for sale. The harness cannot see this: the tool is paid-prepaid and refuses internal test calls.
 - Second source: EUIPO's robots.txt fetched directly the same morning, and the integration account's QA sweep on 10-29/30 hit the same refusal.
 - EUIPO offers an official Trademark Search API on its developer portal (dev.euipo.europa.eu): free registration, a sandbox, then production approval (third-party documentation; the portal's own terms not yet read).
@@ -715,12 +732,12 @@ until you close it.
 deliberately left until 7 October.* The Spanish value went live on 18 September
 and is confirmed in the live system; that check runs about every three days
 and has not run since, so a *passing* result is not yet observed. For the
-German one there is now a second reason to wait besides the one above: our
-largest buyer is using German lookups again, the free supplier allowance that
-serves them has room for roughly thirty more answered lookups before it resets
+German one there is now a second reason to wait besides the one above: German
+lookups are in paid use again, the free supplier allowance that serves them has
+room for roughly thirty more answered lookups before it resets
 on 7 October, and a corrected check that passes would spend a lookup's worth
 of that allowance every time it runs (a failing one spends almost none).
-Fixing our own test at the expense of the paying customer's lookups is the
+Fixing our own test at the expense of paid lookups is the
 wrong trade, so it waits for the reset. This entry stays open until you close
 it.
 *Update 2026-09-24 — the Spanish check passes.* It ran twice since the
@@ -1039,9 +1056,9 @@ a change already made.
 final on the specific case. Marked `answered` rather than `decided` because he
 made this call, not me — `decided` would record his judgement as mine.
 *What was asked:* the 08-27 brief and again the 08-28 brief put the same
-question — whether to write one short note to `provider@dlgt.io`, our only
-card-paying customer, asking what they were building. The 08-28 recommendation
-was to set a date (04-09) and write only if they were still silent by it. That
+question — whether to write one short note to a card-paying customer, asking
+what they were building. The 08-28 recommendation was to write only if they
+stayed silent. That
 recommendation is declined.
 *What this settles, and what it does not:* it settles this buyer. It does not
 by itself establish the general rule I also asked for, and **no session should
@@ -1057,8 +1074,7 @@ concrete case needs it and the charter genuinely does not resolve that case.
 *Consequence, recorded because it changes what we do next:* the only remaining
 way to learn anything about this customer is their behaviour. That removes the
 cheap route and makes the expensive one the real one — build the multi-entity
-comparison they demonstrably wanted and paid three times over to assemble by
-hand, and see whether they come back for it. See GOALS.md.
+comparison that calls show is wanted, and see whether it is used. See GOALS.md.
 *How you'd reverse it:* say so in chat. Nothing has been sent, and nothing is
 scheduled to be.
 
@@ -1100,7 +1116,7 @@ activation so the published catalog picks up the new contract.
 **DQ-10** · `decided` · owner Claude · 2026-08-16 — **a correction, not a reversal**
 The "one paying customer" figure in DQ-3 below is not measured, and should not
 be carried into other decisions.
-*What happened:* DQ-3 states we have one paying customer spending ~€35/week, and
+*What happened:* DQ-3 states we have one paying customer, and
 uses it as part of the case for parking Mexico. I re-measured across every
 payer-identifying column in the database. Over 90 days: **97% of revenue (€244 of
 €253, 3,291 calls) has no payer identity recorded at all**, because the
@@ -1136,8 +1152,8 @@ token.
 *Why we are not simply registering again:* the evidence says do not build it.
 Zero requests mentioning Mexico in 180 days. We already run 17 company-data
 capabilities and they earned **€2.15 from external customers over 90 days**,
-while our one paying customer — who spends ~€35/week — has never made a single
-company-data call. Mexico would not be the eighteenth capability in a growing
+while the one paying customer we could see had never made a company-data call.
+Mexico would not be the eighteenth capability in a growing
 line; it would be the eighteenth in a line that does not sell.
 
 *What replaces it:* the x402 unmet-demand capture shipped 2026-08-15 records
@@ -1266,6 +1282,14 @@ one I would not leave indefinitely.
 > without authority, pointing the other way — LESSONS.md family F10, incident 3.
 
 ## DECIDED — visible so you can reverse them
+
+**Offering Strale in your product: customers who already do** · `decided` · owner Petter · 2027-01-01
+The new paragraph in section 5 of the Terms goes live without a mass email, with one more sentence for customers who already offered our tools.
+*What was asked:* section 11 of the Terms promises 30 days' email before a material change to acceptable use. "Should we add that sentence and go live without a mass email, once the fixes pass review?"
+*The answer:* "Add the sentence" (Petter in session, 1 January 2027, about 19:20 Stockholm time). The sentence: "If you already offered Strale's tools in your product before this paragraph was added, its conditions apply to you only after we have emailed you at least 30 days ahead."
+*Why:* the paragraph opens a possibility. Its conditions, such as leaving out the tools on the list, don't bind a customer who already offered our tools until 30 days after an email to them.
+*What remains:* no email has been sent. The planned account flag that refuses listed tools must never switch itself on for an existing customer.
+*How you'd reverse it:* change section 5; a stricter text needs the 30 days' email first.
 
 **DEC-20261027-C loosened** · `decided` · owner Petter · 2026-10-28
 Petter loosened the fleet security rule in three ways. He agreed them on 2026-10-27 in the wow-core Infrastructure session (moonlighter-ab/wow-core#146, merged), and confirmed them in a Strale session on 2026-10-28: "confirm the three loosenings".
@@ -1732,3 +1756,25 @@ work and stays. Every deleted branch's identifier is recorded so nothing is
 unrecoverable.
 *How you'd reverse it:* any deleted branch can be restored from the identifiers
 in today's handoff.
+
+## NOTICES
+
+Changes that go live unless Petter objects within 72 hours (DEC-20270101-A). One line each,
+starting `**N-<number>**`: what changes, with the old and new text or the source's terms, and
+when the time ends. How it works: `docs/strategy/2027-01-01-standing-permissions.md`.
+
+A source whose terms say nothing has a fixed form, because `scripts/source-notices.mjs` reads it
+before its tool may go live. Nothing may be added to the line:
+
+    **N-<number>** · `no objection` · source: <host>, <host> · public, not about people · ends <YYYY-MM-DD HH:MM> Stockholm time · terms: <terms_url> says nothing about reuse
+
+What the terms do say goes in the message to Petter and in the source's record. The line must stand on
+main, unchanged, for 72 hours. When Petter objects or asks something, replace `no objection` with
+`objection` or `open question` the same day; that stops the clock. Any other mention of the number in
+this file stops it too, so write about a notice by its number, and only when it must stop. Put
+`no objection` back, and take the other mentions away, only when Petter has withdrawn the objection
+or has had an answer and says so; 72 new hours start then.
+
+None yet.
+
+<!-- Notices below, one to a line and nothing else. -->

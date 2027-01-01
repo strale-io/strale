@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import yaml from "js-yaml";
-import { DELISTED_SOLUTIONS, SOLUTIONS } from "./solution-catalogue.js";
+import { DELISTED_SOLUTIONS, PRICE_BAND_MAX_CENTS, PRICE_BAND_MIN_CENTS, SOLUTIONS } from "./solution-catalogue.js";
 import { buildAllKybSolutions, COUNTRIES } from "./kyb-solution-builders.js";
 import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
 
@@ -64,6 +64,25 @@ function componentSum(def: Def): number {
 }
 
 /**
+ * What one run is taken to cost us. This is not the real bill. Few manifests state what a call costs
+ * us (external_cost_cents); for a paid step without it, the step's own SELLING PRICE stands in, which
+ * is right only as long as each tool itself sells above its cost. A step nobody has given a cost_class
+ * has an unknown cost, and no price is above that.
+ */
+function costToUs(def: Pick<Def, "steps">, known: Pick<typeof manifests, "get"> = manifests): number {
+  return def.steps
+    .filter((st) => !dead.has(st.capabilitySlug))
+    .reduce((sum, st) => {
+      const m = known.get(st.capabilitySlug);
+      if (/^free_(unlimited|quota)$/.test(m?.cost_class)) return sum + (m!.external_cost_cents ?? 0);
+      if (/^paid_/.test(m?.cost_class)) return sum + (m!.external_cost_cents ?? m!.price_cents);
+      return Infinity;
+    }, 0);
+}
+const notAboveCost = (defs: Pick<Def, "slug" | "priceCents" | "steps">[]) =>
+  defs.filter((s) => !(s.priceCents > costToUs(s))).map((s) => `${s.slug}: price ${s.priceCents}c, costs us ${costToUs(s)}c`);
+
+/**
  * Bundles whose declared componentSumCents is NOT the sum of their live step
  * prices: the figure those rows were seeded with long before this guard (kyc-*,
  * kyb-*, invoice-verify-* and others). Frozen at the value they declare today;
@@ -81,86 +100,35 @@ const LEGACY_COMPONENT_SUM: Record<string, number> = {
   "payment-validate": 15,
   "sepa-readiness": 17,
   "verify-us-company": 130,
-  "domain-intel": 21,
   "web-extract-clean": 20,
   "email-audit": 16,
   "website-health": 25,
   "competitor-snapshot": 110,
-  "vendor-risk-assess": 129,
-  "lead-enrich": 46,
   "website-security-audit": 29,
   "prospect-profile": 140,
-  "domain-trust": 29,
   "enhanced-due-diligence": 145,
   "vendor-onboard": 104,
-  "defi-risk-check": 43,
-  "crypto-counterparty-kyb": 53,
-  "token-project-dd": 52,
   "defi-protocol-risk": 32,
-  "web3-counterparty-kyb": 49,
   "dependency-risk-check": 20,
   "kyb-essentials-se": 120,
-  "kyb-complete-se": 170,
-  "invoice-verify-se": 180,
   "kyb-essentials-no": 120,
-  "kyb-complete-no": 195,
-  "invoice-verify-no": 180,
   "kyb-essentials-dk": 120,
-  "kyb-complete-dk": 170,
-  "invoice-verify-dk": 180,
   "kyb-essentials-fi": 120,
-  "kyb-complete-fi": 170,
-  "invoice-verify-fi": 180,
   "kyb-essentials-uk": 120,
-  "kyb-complete-uk": 195,
-  "invoice-verify-uk": 180,
   "kyb-essentials-de": 120,
-  "kyb-complete-de": 195,
-  "invoice-verify-de": 180,
-  "kyb-complete-fr": 195,
-  "invoice-verify-fr": 180,
   "kyb-essentials-nl": 120,
-  "kyb-complete-nl": 170,
-  "invoice-verify-nl": 180,
   "kyb-essentials-be": 120,
-  "kyb-complete-be": 170,
-  "invoice-verify-be": 180,
   "kyb-essentials-at": 120,
-  "kyb-complete-at": 195,
-  "invoice-verify-at": 180,
   "kyb-essentials-ie": 120,
-  "kyb-complete-ie": 170,
-  "invoice-verify-ie": 180,
   "kyb-essentials-es": 120,
-  "kyb-complete-es": 195,
-  "invoice-verify-es": 180,
   "kyb-essentials-it": 120,
-  "kyb-complete-it": 170,
-  "invoice-verify-it": 180,
   "kyb-essentials-ch": 120,
-  "kyb-complete-ch": 170,
-  "invoice-verify-ch": 180,
   "kyb-essentials-pl": 120,
-  "kyb-complete-pl": 170,
-  "invoice-verify-pl": 180,
   "kyb-essentials-pt": 120,
-  "kyb-complete-pt": 170,
-  "invoice-verify-pt": 180,
   "kyb-essentials-hr": 120,
-  "kyb-complete-hr": 170,
-  "invoice-verify-hr": 180,
   "kyb-essentials-gr": 120,
-  "kyb-complete-gr": 195,
-  "invoice-verify-gr": 180,
   "kyb-essentials-us": 100,
-  "kyb-complete-us": 150,
-  "invoice-verify-us": 150,
-  "kyb-essentials-ca": 100,
-  "kyb-complete-ca": 150,
-  "invoice-verify-ca": 150,
   "kyb-essentials-au": 100,
-  "kyb-complete-au": 150,
-  "invoice-verify-au": 150,
 };
 
 describe("bundle catalogue integrity", () => {
@@ -210,6 +178,34 @@ describe("bundle catalogue integrity", () => {
       .filter((s) => s.priceCents < componentSum(s))
       .map((s) => `${s.slug}: price ${s.priceCents}c < steps ${componentSum(s)}c`);
     expect(under).toEqual([]);
+  });
+
+  it("every bundle costs €0.02 to €49, in whole cents (DEC-20270101-A, number 6)", () => {
+    const outside = live
+      .filter((s) => !Number.isInteger(s.priceCents) || s.priceCents < PRICE_BAND_MIN_CENTS || s.priceCents > PRICE_BAND_MAX_CENTS)
+      .map((s) => `${s.slug}: ${s.priceCents}c`);
+    expect(outside).toEqual([]);
+    expect([PRICE_BAND_MIN_CENTS, PRICE_BAND_MAX_CENTS]).toEqual([2, 4900]);
+  });
+
+  it("every bundle costs more than its steps are taken to cost us (see costToUs), and a planted one that does not is found", () => {
+    expect(notAboveCost(live)).toEqual([]);
+    const dearest = live.reduce((a, b) => (costToUs(b) > costToUs(a) ? b : a));
+    const cost = costToUs(dearest);
+    expect(cost).toBeGreaterThan(0);
+    expect(notAboveCost([{ ...dearest, priceCents: cost + 1 }])).toEqual([]);
+    expect(notAboveCost([{ ...dearest, priceCents: cost }])).toHaveLength(1);
+  });
+
+  it("a step without a known cost_class has no known cost, so its bundle fails", () => {
+    const steps = [{ capabilitySlug: "a-step", stepOrder: 1, inputMap: {} }];
+    const cost = (manifest?: Record<string, unknown>) => costToUs({ steps }, new Map(manifest ? [["a-step", manifest]] : []));
+    expect(cost({ cost_class: "free_unlimited", price_cents: 5 })).toBe(0);
+    expect(cost({ cost_class: "paid_prepaid", price_cents: 5 })).toBe(5);
+    expect(cost({ cost_class: "paid_prepaid", price_cents: 5, external_cost_cents: 2 })).toBe(2);
+    for (const unknown of [undefined, { price_cents: 5 }, { price_cents: 5, external_cost_cents: 0 }, { price_cents: 5, cost_class: "free" }]) {
+      expect(cost(unknown)).toBe(Infinity);
+    }
   });
 
   it("the component sum a bundle declares never exceeds its price", () => {

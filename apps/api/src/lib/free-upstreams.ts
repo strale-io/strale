@@ -31,6 +31,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "au-company-data": "Australian Business Register (free GUID)",
   "beneficial-ownership-lookup": "Companies House API (free key)",
   "canadian-company-data": "Corporations Canada",
+  "country-tax-rates": "our own table, compiled from TEDB and national tax authorities",
   "croatian-company-data": "Sudski registar open data (free registration)",
   "cz-company-data": "ARES",
   "cz-unreliable-vat-payer": "Czech tax administration (ADIS)",
@@ -64,6 +65,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "uk-filing-events": "Companies House API (free key)",
   "uk-gazette-notice-search": "The Gazette",
   "uk-planning-constraints-check": "planning.data.gov.uk, Environment Agency flood-monitoring API and ONS Postcode Directory (open data)",
+  "timezone-lookup": "bundled time zone data (IANA and OpenStreetMap)",
   "us-bank-check": "FDIC BankFind",
   "us-carrier-check": "FMCSA open data (data.transportation.gov)",
   "us-company-data": "SEC EDGAR",
@@ -146,6 +148,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "email-validate": "DNS",
   "email-validate-bulk": "DNS",
   "mx-lookup": "DNS",
+  "website-popularity": "Chrome UX Report copy on GitHub and Majestic Million (open data)",
   "whois-lookup": "WHOIS/RDAP",
   // Bundled data held by Strale.
   "license-compatibility-check": "bundled SPDX data",
@@ -213,6 +216,16 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "youtube-summarize": "YouTube public page",
 };
 
+/**
+ * Family tools (src/families) whose source.yaml says a call costs us nothing.
+ * The same rule as above, decided once per source; free-upstreams.test.ts
+ * holds every family engine to the same checks as a listed slug.
+ */
+const familyUpstreams = new Map<string, string>();
+export function registerFreeUpstream(slug: string, source: string): void {
+  familyUpstreams.set(slug, source);
+}
+
 export function freeUpstreamSource(slug: string): string | undefined {
-  return Object.prototype.hasOwnProperty.call(FREE_UPSTREAMS, slug) ? FREE_UPSTREAMS[slug] : undefined;
+  return Object.prototype.hasOwnProperty.call(FREE_UPSTREAMS, slug) ? FREE_UPSTREAMS[slug] : familyUpstreams.get(slug);
 }

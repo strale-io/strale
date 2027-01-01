@@ -16,7 +16,8 @@ input_schema:
   properties:
     address:
       type: string
-      description: Free-text address to parse
+      maxLength: 1000
+      description: Free-text address to parse. Up to 1,000 characters.
 output_schema:
   type: object
   example:

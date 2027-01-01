@@ -5,16 +5,15 @@ Intent: check Petter's Dilisense invoice for November 2026 (1,445 AML calls + 4 
 Most of the bill was not customers. The free, unauthenticated Trust Index
 (`GET /v1/web3-assurance/trust-index`) ran the Dilisense sanctions name search
 for each of its 25 protocols whenever its in-memory 6-hour cache was empty.
-Two outside crawlers hit it: `agents-trust-probe/1` (51.102.230.240) daily at
-about 20:00 UTC, and `Agent402` several times a day in early November. They
+Two outside crawlers hit it: one daily, and `Agent402` several times a day in
+early November. They
 close the connection after 5-8 s, but the refresh runs to the end anyway, and
 every redeploy empties the cache.
 
 Railway HTTP logs for November show about 50 refresh-triggering requests
 (slow or 499 responses, deduplicated per in-flight window): 50 x 25 = about
 1,250 Dilisense calls. Paid customer sanctions traffic in the daily-run
-records is about 140 calls (79 by x402 payer e9e672ef in the week of 11-16,
-60 by account fa6a0cd5 on 11-26), plus a handful of x402 calls. Total about
+records is about 140 calls, plus a handful of x402 calls. Total about
 1,400 against 1,445 billed. Confidence: moderate-high. The exact split needs
 the vendor-usage rows in production Postgres, which cloud sessions cannot
 reach (orchestrator-carryover-facts §2).

@@ -12,6 +12,7 @@ import {
   DELISTED_BUNDLES_0171,
 } from "../startup-migrations/data/bundle-repairs-0171.js";
 import { COMPONENT_SUMS_0193 } from "../startup-migrations/blocks/0193-reprice-pep-check.js";
+import { REPRICES_0216 } from "../startup-migrations/blocks/0216-reprice-nine-tools.js";
 
 const dialect = new PgDialect();
 const ALL = [...SOLUTIONS, ...buildAllKybSolutions()];
@@ -30,6 +31,13 @@ async function capture() {
   const result = await runMigration0171_repairBrokenBundles(tx as never);
   return { stmts, result };
 }
+
+/** Cents that block 0216 took off the prices of these steps, together. */
+const loweredBy0216 = (steps: Array<{ capabilitySlug: string }>) =>
+  steps.reduce((sum, st) => {
+    const r = REPRICES_0216.find((p) => p.slug === st.capabilitySlug);
+    return sum + (r ? r.from - r.to : 0);
+  }, 0);
 
 describe("block 0171: repair broken bundles (Google round-2 audit)", () => {
   it("is registered right after block 0170, with run policy once", () => {
@@ -54,7 +62,9 @@ describe("block 0171: repair broken bundles (Google round-2 audit)", () => {
         // Block 0193 moves one of these sums on, from exactly the value written here.
         const later = k === "componentSumCents" ? COMPONENT_SUMS_0193.find((b) => b.slug === r.slug) : undefined;
         if (later) expect(later.from, `${r.slug}.${k}`).toEqual(c.to);
-        expect(def[k] ?? null, `${r.slug}.${k}`).toEqual(later ? later.to : c.to);
+        // Block 0216 then lowers a sum by what its steps' prices came down.
+        const lowered = k === "componentSumCents" ? loweredBy0216(def.steps) : 0;
+        expect(def[k] ?? null, `${r.slug}.${k}`).toEqual(lowered ? Number(later ? later.to : c.to) - lowered : later ? later.to : c.to);
       }
       for (const m of r.mapChanges) {
         expect(def.steps.some((s: any) => s.capabilitySlug === m.capability && JSON.stringify(s.inputMap) === JSON.stringify(m.to)), `${r.slug} ${m.capability}`).toBe(true);

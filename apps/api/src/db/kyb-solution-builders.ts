@@ -38,6 +38,22 @@ export const OFFICER_LIST_FIELD: Record<string, string> = {
   gr: "directors",
 };
 
+/**
+ * What the steps of each kyb-complete bundle sell for one by one.
+ * solution-catalogue.integrity.test.ts checks every figure against the
+ * manifests, and startup block 0216 puts the same sums in the database.
+ */
+const COMPLETE_COMPONENT_SUM: Record<string, number> = {
+  se: 98, no: 163, dk: 98, fi: 98, uk: 160, de: 173, fr: 163, nl: 109, be: 98, at: 158, ie: 98,
+  es: 158, it: 105, ch: 98, pl: 98, pt: 99, hr: 98, gr: 158, us: 96, ca: 101, au: 96,
+};
+
+/** As above, for the invoice-verify bundles. */
+const INVOICE_VERIFY_COMPONENT_SUM: Record<string, number> = {
+  se: 84, no: 89, dk: 84, fi: 84, uk: 86, de: 99, fr: 89, nl: 95, be: 84, at: 84, ie: 84, es: 84,
+  it: 91, ch: 84, pl: 84, pt: 85, hr: 84, gr: 84, us: 80, ca: 85, au: 80,
+};
+
 /** The PEP clause of KYB Complete copy: who is actually screened. */
 function pepScreeningPhrase(c: { code: string }): string {
   return OFFICER_LIST_FIELD[c.code]
@@ -196,9 +212,9 @@ export function buildKybEssentials(c: Country): SolutionDef {
     agentDescription: `verify ${c.name.toLowerCase()} company, kyb ${c.code}, check ${c.name.toLowerCase()} business, ${c.code} company verification, onboard ${c.name.toLowerCase()} customer`,
     category: "compliance-verification",
     priceCents: 150,
-    // France: the sum of its live step prices. The other countries' figures are
+    // France and Canada: the sum of their live step prices. The others are
     // the frozen ones in solution-catalogue.integrity.test.ts.
-    componentSumCents: isFr ? 40 : c.isEU ? 120 : 100,
+    componentSumCents: isFr ? 40 : c.code === "ca" ? 35 : c.isEU ? 120 : 100,
     valueTier: "verification",
     maintenanceLevel: "very-low",
     geography: c.geography,
@@ -417,7 +433,7 @@ export function buildKybComplete(c: Country): SolutionDef {
     agentDescription: `comprehensive ${c.name.toLowerCase()} company check, full kyb ${c.code}, deep ${c.name.toLowerCase()} verification, compliance check ${c.code}, due diligence ${c.name.toLowerCase()}`,
     category: "compliance-verification",
     priceCents: 250,
-    componentSumCents: (c.isEU ? 170 : 150) + (OFFICER_LIST_FIELD[c.code] ? 25 : 0),
+    componentSumCents: COMPLETE_COMPONENT_SUM[c.code],
     valueTier: "compliance",
     maintenanceLevel: "low",
     geography: c.geography,
@@ -601,7 +617,7 @@ export function buildInvoiceVerify(c: Country): SolutionDef {
     agentDescription: `verify ${c.name.toLowerCase()} invoice, invoice fraud check ${c.code}, is this ${c.name.toLowerCase()} invoice legitimate, validate ${c.name.toLowerCase()} payment, ${c.code} invoice verification`,
     category: "compliance-verification",
     priceCents: 250,
-    componentSumCents: c.isEU ? 180 : 150,
+    componentSumCents: INVOICE_VERIFY_COMPONENT_SUM[c.code],
     valueTier: "compliance",
     maintenanceLevel: "low",
     geography: c.geography,

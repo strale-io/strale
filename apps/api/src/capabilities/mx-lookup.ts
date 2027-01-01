@@ -1,6 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import dns from "node:dns/promises";
-import { dnsOrEmpty, dnsOrNull } from "../lib/upstream-result.js";
+import { dnsOrEmpty, dnsOrNull } from "./lib/bounded-dns.js";
 import { requireHost, toBareHost } from "../lib/target-input.js";
 
 // F-0-006 Bucket C: pure DNS resolution on the user domain. No socket

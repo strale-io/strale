@@ -1,6 +1,6 @@
 ---
 slug: swift-bic-validation-agent
-title: "How do I validate SWIFT/BIC codes in an AI agent pipeline?"
+title: "SWIFT/BIC code validation in Python"
 description: "Validate SWIFT/BIC codes with the Strale Python SDK and read the bank code, country code and head-office flag. Code included."
 group: payments
 framework: "Python SDK"

@@ -24,6 +24,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import {
   fetchCapabilities,
   fetchSolutions,
+  operatorMaxPrice,
   registerStraleTools,
   readPackageVersion,
   straleMcpInstructions,
@@ -63,10 +64,9 @@ const STRALE_BASE_URL =
 // reachable from outside the container, unlike STRALE_BASE_URL's localhost
 // default above.
 const PUBLIC_BASE_URL = process.env.STRALE_BASE_URL ?? "https://api.strale.io";
-const DEFAULT_MAX_PRICE_CENTS = parseInt(
-  process.env.STRALE_MAX_PRICE_CENTS ?? "200",
-  10,
-);
+// No limit unless it is set: a call that sends no maximum of its own is then
+// held to the tool's listed price.
+const MAX_PRICE_CENTS = operatorMaxPrice(process.env.STRALE_MAX_PRICE_CENTS);
 
 // ─── Capabilities + solutions cache ─────────────────────────────────────────
 
@@ -359,9 +359,11 @@ async function handleStatelessRequest(
     publicBaseUrl: PUBLIC_BASE_URL,
     apiKey,
     clientIp,
-    maxPriceCents: DEFAULT_MAX_PRICE_CENTS,
+    maxPriceCents: MAX_PRICE_CENTS,
     version: readPackageVersion(),
-    src: venueSrc,
+    // Every connector call says so: nothing else on the call tells it apart
+    // from the other MCP addresses. The venue stays on the discovery rows.
+    src: connector ? "claude-connector" : venueSrc,
     connector,
     ...accountLimit,
     // Listed only when POST /v1/web3-assurance is switched on.

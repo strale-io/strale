@@ -26,7 +26,7 @@ import {
   BudgetExhaustedError,
 } from "../capabilities/guarded-executor.js";
 import { sanitizeFailureReason } from "./sanitize.js";
-import { sliceStorable } from "./storable-json.js";
+import { AnswerTooDeepError, sliceStorable } from "./storable-json.js";
 import { stepFailure, type StepFailure } from "./solution-step-failure.js";
 import {
   outcomeFromError,
@@ -40,6 +40,7 @@ import { bundleStepOutput } from "./bundle-step-fields.js";
 import { executeWithTransientRetry } from "./retry.js";
 import { assertNoFilesOffAsyncPath, FileOutputError } from "./jobs/files.js";
 import { logWarn } from "./log.js";
+import { runAsBundleStep } from "./bundle-step.js";
 import { bundleProvenance, type BundleProvenance } from "./source-notices.js";
 
 /**
@@ -819,9 +820,9 @@ export async function executeSolution(
         }
 
         phase = "executor";
-        const answer = await executeWithTransientRetry(executor, stepInput, {
+        const answer = await runAsBundleStep(() => executeWithTransientRetry(executor, stepInput, {
           slug: step.capabilitySlug, capabilityType: fresh?.capabilityType,
-        });
+        }));
         const result = { ...answer, output: bundleStepOutput(step.capabilitySlug, answer.output as Record<string, unknown>) };
         // Google round-2 report 07: a step that returns files cannot deliver
         // them inside a bundle (sync path, no job to attach them to). Same
@@ -875,12 +876,16 @@ export async function executeSolution(
             phase === "executor" ? outcomeFromError(err) : outcomeFromPlatformFault(err),
         });
         stepErrors.push(`${step.capabilitySlug}: ${sliceStorable(msg, 200)}`);
-        if (err instanceof FileOutputError) {
+        // The step answered and the bundle cannot deliver it: Strale's gap, not
+        // the source's, so the bundle is not charged.
+        if (err instanceof FileOutputError || err instanceof AnswerTooDeepError) {
           stepFailures.push(stepFailure(step.capabilitySlug, err, { final: true }));
           stepResults[step.capabilitySlug] = {
             unavailable: true,
             platform_withheld: true,
-            reason: "capability returned files, which a solution cannot deliver — this step's output was withheld",
+            reason: err instanceof AnswerTooDeepError
+              ? err.message
+              : "capability returned files, which a solution cannot deliver — this step's output was withheld",
           };
           completedSteps[stepIndex.get(step)!] = {};
           stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });

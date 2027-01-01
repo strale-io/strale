@@ -13,6 +13,7 @@ test('preflight runs the cheap checks of the gates job as CI does', () => {
   for (const expected of [
     'node apps/api/scripts/check-pii.mjs --strict',
     'npm run research:check',
+    'npm run notes:check',
     'npm run receipts:check',
     'npm run gates:test',
     'npm --workspace=apps/api run lint:no-bare-catch',

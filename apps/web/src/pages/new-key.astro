@@ -1,0 +1,116 @@
+---
+// Get a new API key: for someone who lost theirs, or whose key no longer works. Asks for a code with
+// POST /v1/auth/recover and uses it with POST /v1/auth/recover/confirm (apps/api/src/routes/auth.ts).
+// The page never says whether an address has an account: the API does not tell it. Nothing is stored
+// in the browser. Logic: src/lib/new-key.ts, browser script: src/scripts/new-key.ts.
+//   how long a code works   RECOVERY_TOKEN_TTL_MINUTES (code-facts)
+import Base from "../layouts/Base.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import { API_BASE } from "../lib/site-data";
+import { RECOVERY_TOKEN_TTL_MINUTES } from "../lib/code-facts";
+import { SUPPORT_EMAIL } from "../content/contact";
+
+const post = (path: string, body: string) => [
+  `curl -X POST ${API_BASE}${path} \\`,
+  `  -H "Content-Type: application/json" \\`,
+  `  -d '${body}'`,
+].join("\n");
+const askCurl = post("/v1/auth/recover", `{"email": "you@example.com"}`);
+const confirmCurl = post("/v1/auth/recover/confirm", `{"email": "you@example.com", "token": "the code from the email"}`);
+---
+<Base title="Get a new API key" description="Lost your Strale API key? Get a code by email and use it to get a new key.">
+  <section class="page-head">
+    <div class="container narrow stack">
+      <p class="label">Lost your key?</p>
+      <h1 class="t-campaign">Get a new API key</h1>
+      <p class="t-lead">We email you a code. Enter it here and you get a new key. Your account and balance stay the same.</p>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-label="Get a new key">
+    <div class="container narrow stack-loose">
+      <div class="card panel" data-new-key data-api={API_BASE} data-support={SUPPORT_EMAIL} data-ttl={RECOVERY_TOKEN_TTL_MINUTES}>
+        {/* No name= attributes on purpose: the script reads the fields by id, so if it fails to load,
+            a native submit carries no fields and no address or code lands in a URL. */}
+        <div class="stack" data-ask-view tabindex="-1">
+          <h2 class="t-subhead">Get a code by email</h2>
+          <p class="t-compact muted">Use the address you signed up with. Your current key keeps working until you use the code.</p>
+          <noscript><p class="t-compact">This form needs JavaScript. You can also do this from the command line, below.</p></noscript>
+          <form class="stack" data-ask-form>
+            <div class="field">
+              <label class="field-label" for="new-key-email">Email</label>
+              <input class="input" id="new-key-email" type="email" required autocomplete="email" placeholder="you@company.com" />
+            </div>
+            <p class="field-message is-error" role="alert" data-error hidden><svg class="icon icon-sm" aria-hidden="true"><use href="#i-error" /></svg><span></span></p>
+            <button class="btn btn-primary btn-lg full" type="submit"><span class="spinner" aria-hidden="true" hidden data-spinner></span><span>Email me a code</span></button>
+            <button class="btn btn-tertiary full" type="button" data-have-code>I already have a code</button>
+          </form>
+        </div>
+
+        <div class="stack" data-code-view tabindex="-1" hidden>
+          <h2 class="t-subhead">Enter your code</h2>
+          <div class="stack" data-sent hidden>
+            <p class="t-compact">If <strong></strong> has a Strale account, a code is on its way. It works once, for {RECOVERY_TOKEN_TTL_MINUTES} minutes.</p>
+            <p class="t-compact muted">No email after a few minutes? Check your spam folder and the address. Still nothing? Email <a class="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
+          </div>
+          <form class="stack" data-code-form>
+            <div class="field">
+              <label class="field-label" for="new-key-code-email">Email</label>
+              <input class="input" id="new-key-code-email" type="email" required autocomplete="email" placeholder="you@company.com" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="new-key-code">Code from the email</label>
+              <input class="input mono" id="new-key-code" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false" />
+            </div>
+            <p class="t-compact muted">Your old key stops working as soon as you get the new one. Any extra keys on your account keep working.</p>
+            <p class="field-message is-error" role="alert" data-error hidden><svg class="icon icon-sm" aria-hidden="true"><use href="#i-error" /></svg><span></span></p>
+            <button class="btn btn-primary btn-lg full" type="submit"><span class="spinner" aria-hidden="true" hidden data-spinner></span><span>Get my new key</span></button>
+            <button class="btn btn-tertiary full" type="button" data-new-code>Ask for a new code</button>
+          </form>
+        </div>
+
+        <div class="stack" data-done-view tabindex="-1" hidden>
+          <h2 class="t-subhead">Your new key is ready</h2>
+          <p class="t-compact">Your old key no longer works. Put the new one everywhere you used it.</p>
+          <div class="key-row">
+            <code class="key" data-key></code>
+            <button class="btn btn-secondary btn-sm" type="button" data-key-copy><svg class="icon icon-sm" aria-hidden="true"><use href="#i-copy" /></svg><span>Copy</span></button>
+          </div>
+          <span class="visually-hidden" role="status" data-key-copy-status></span>
+          <div class="notice">
+            <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg>
+            <p>Save this key now. This page shows it only once, and we do not email it.</p>
+          </div>
+          <p class="t-compact">Once you have saved it: <a class="link" href="/topup" target="_blank" rel="noopener">check your balance</a> or <a class="link" href="/docs#first-call" target="_blank" rel="noopener">make a call</a>. Both links open in a new tab.</p>
+          <p class="t-compact muted">Think a key has leaked? Extra keys on your account still work. With your new key, list them with <code>GET /v1/api-keys</code> and remove any you do not know with <code>DELETE /v1/api-keys/{"{id}"}</code>.</p>
+        </div>
+      </div>
+
+      <div class="card panel stack">
+        <h2 class="t-subhead">Prefer the command line?</h2>
+        <p class="t-compact">Ask for a code:</p>
+        <CodeBlock id="new-key-ask" title="Terminal" panels={[{ label: "Terminal", code: askCurl, lang: "shell" }]} />
+        <p class="t-compact">Then send the code back within {RECOVERY_TOKEN_TTL_MINUTES} minutes. The answer holds your new key in <code>api_key</code>, and your old key stops working.</p>
+        <CodeBlock id="new-key-confirm" title="Terminal" panels={[{ label: "Terminal", code: confirmCurl, lang: "shell" }]} />
+      </div>
+
+      <p class="t-compact">No account yet? <a class="link" href="/signup">Sign up</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<script>import "../scripts/new-key.ts";</script>
+
+<style>
+  .page-head { padding-block: var(--_page-head-top) var(--space-32); }
+  .page-head .t-lead { max-width: var(--measure-body); }
+  .section-tight { padding-block: var(--space-16) var(--_page-section-space); }
+  /* The script shows and hides parts with `hidden`; a class's display must not undo it. */
+  [hidden] { display: none !important; }
+  .narrow { max-width: calc(var(--container-prose) + 2 * var(--gutter)); }
+  .panel { padding: var(--space-32); }
+  .full { width: 100%; justify-content: center; }
+  .mono { font-family: var(--type-code-family); }
+  .key-row { display: flex; gap: var(--space-8); align-items: center; }
+  .key { flex: 1; min-width: 0; padding: var(--space-12) var(--space-16); background: var(--surface-sunken); border-radius: var(--radius-control); overflow-wrap: anywhere; word-break: break-all; }
+</style>

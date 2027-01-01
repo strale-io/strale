@@ -20,6 +20,9 @@ import {
   HANDOFF_DIR,
 } from "./digest-repo-native-lib.mjs";
 
+import { buildReport } from "./digest-shadow.mjs";
+import { describeError, titleKey } from "./public-log.mjs";
+
 const realRoot = repoRootFrom(import.meta.url);
 
 // The real DECISION-QUEUE.md separates date text from a bold title with an
@@ -268,6 +271,20 @@ test("config/scheduled-mechanisms.yaml declares the m3-digest-shadow-comparison 
   assert.equal(entry.runs, "scripts/digest-shadow.mjs");
 });
 
+test("lines under ## NOTICES change neither the digest nor the dashboard's list", () => {
+  const dq = "**DQ-7** · `your_call` · owner Petter · raised 2027-01-01 " + EM + " **a question**\nBody.\n\n";
+  const before = `# Queue\n\n## OPEN\n\n${dq}## DECIDED\n\nNone.\n`;
+  const after = `${before}\n## NOTICES\n\nHow it works.\n\n**N-1** · \`no objection\` · source: a.example.org · public, not about people · ends 2027-01-05 21:00 Stockholm time · terms: https://a.example.org/about says nothing about reuse\n`;
+  assert.equal(parseDecisionQueue(before).length, 1);
+  assert.deepEqual(parseDecisionQueue(after), parseDecisionQueue(before));
+  // apps/api/scripts/ceo-dashboard.ts opens the database when loaded, so its one line is read and run here.
+  const line = readFileSync(join(realRoot, "apps/api/scripts/ceo-dashboard.ts"), "utf8").match(/const open = (dq\.split\(.*);\n/);
+  assert.ok(line, "ceo-dashboard.ts no longer cuts out ## OPEN the way this test knows");
+  const open = new Function("dq", `return ${line[1]};`);
+  assert.ok(open(before).includes("DQ-7"));
+  assert.equal(open(after), open(before));
+});
+
 // ── Real-repo test ───────────────────────────────────────────────────────────
 
 test("parseDecisionQueue parses the live DECISION-QUEUE.md without error", () => {
@@ -295,4 +312,46 @@ test("recentHandoffActivity runs against the live repository without error", () 
     assert.match(a.date, /^\d{4}-\d{2}-\d{2}$/);
     assert.equal(typeof a.file, "string");
   }
+});
+
+// ── The printed report: its workflow log is public ─────────────────────────
+
+const plantedTitles = ["Reply to Jane Roe <jane.roe@example.com>", "Quokka Zephyr"];
+const plantedNotion = async () => ({
+  getPriorities: async () => ({
+    unreviewedDecisions: [{ title: plantedTitles[0] }],
+    actionRequired: [{ title: plantedTitles[0], createdAt: "2026-01-01" }],
+  }),
+  getDistributionSurfaces: async () => [{ name: plantedTitles[1], status: "live" }],
+});
+
+test("digest shadow report: shows counts and keys, never a title from either side", async () => {
+  const now = new Date();
+  const report = (await buildReport({ root: realRoot, now, loadNotion: plantedNotion })).join("\n");
+  assert.match(report, /notion only: 1 \(/);
+  for (const title of plantedTitles) {
+    assert.ok(report.includes(titleKey(title)), "the entry is still identifiable by its key");
+  }
+  for (const word of ["Jane", "jane.roe", "Quokka", "Zephyr"]) assert.ok(!report.includes(word));
+  const repo = repoNativePriorities(realRoot, { now });
+  for (const { title } of [...repo.unreviewedDecisions, ...repo.actionRequired]) {
+    if (title) assert.ok(!report.includes(title), "a repo title was printed");
+  }
+});
+
+test("digest shadow report: a failed Notion read shows the error type and status, not its text", async () => {
+  const loadNotion = async () => ({
+    getPriorities: async () => {
+      throw new TypeError(`Notion API 404 for "${plantedTitles[0]}"`);
+    },
+  });
+  const report = (await buildReport({ root: realRoot, now: new Date(), loadNotion })).join("\n");
+  assert.match(report, /Notion comparison unavailable: TypeError \(HTTP 404\)/);
+  assert.ok(!report.includes("jane.roe"));
+  assert.equal(describeError("jane.roe@example.com"), "string");
+});
+
+test("digest shadow report: without a Notion key it prints the repo half and says so", async () => {
+  const report = (await buildReport({ root: realRoot, now: new Date(), loadNotion: null })).join("\n");
+  assert.match(report, /skipping the Notion comparison half/);
 });

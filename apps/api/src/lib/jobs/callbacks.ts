@@ -46,6 +46,7 @@ const MAX_URL_LENGTH = 2048;
 export async function checkCallbackUrl(url: unknown): Promise<string | null> {
   if (typeof url !== "string" || url.length === 0) return "'callback_url' must be a non-empty string.";
   if (url.length > MAX_URL_LENGTH) return `'callback_url' must be at most ${MAX_URL_LENGTH} characters.`;
+  if (url.includes("\0")) return "'callback_url' contains a character that cannot be stored.";
   let parsed: URL;
   try {
     parsed = new URL(url);
@@ -102,19 +103,6 @@ export async function enqueueCallback(
   });
 }
 
-/**
- * Make a settled callback deliverable again. Used when a job's final state
- * changed after the callback went out (a late success after the reconciler
- * failed it), so the caller hears the state the poll now shows.
- */
-export async function rearmCallback(db: { execute: (q: ReturnType<typeof sql>) => Promise<unknown> }, transactionId: string): Promise<void> {
-  await db.execute(sql`
-    UPDATE job_callbacks
-    SET state = 'pending', attempts = 0, next_attempt_at = now(), delivered_at = NULL
-    WHERE transaction_id = ${transactionId}
-  `);
-}
-
 // ─── Delivery ───────────────────────────────────────────────────────────────
 
 type Exec = { execute: (q: ReturnType<typeof sql>) => Promise<unknown> };
@@ -138,14 +126,13 @@ function rowsOf<T>(result: unknown): T[] {
  * narrows it to one (the immediate attempt after completion). Claiming
  * increments `attempts` and leases the row, so a crash mid-send still counts
  * against MAX_ATTEMPTS and the row comes back after the lease.
+ * The pick is a CTE, which runs once. As a subquery in FROM it can run again
+ * for every row of the join and claim more than `limit`.
  */
 export async function claimDueCallbacks(db: Exec, limit: number, transactionId?: string): Promise<ClaimedCallback[]> {
   const only = transactionId ? sql`AND c.transaction_id = ${transactionId}` : sql``;
   const result = await db.execute(sql`
-    UPDATE job_callbacks AS jc
-    SET attempts = jc.attempts + 1,
-        next_attempt_at = now() + make_interval(secs => ${CLAIM_LEASE_SECONDS})
-    FROM (
+    WITH due AS MATERIALIZED (
       SELECT c.transaction_id, t.status, t.completed_at, cap.slug
       FROM job_callbacks c
       JOIN transactions t ON t.id = c.transaction_id
@@ -157,7 +144,11 @@ export async function claimDueCallbacks(db: Exec, limit: number, transactionId?:
       ORDER BY c.next_attempt_at
       LIMIT ${limit}
       FOR UPDATE OF c SKIP LOCKED
-    ) AS due
+    )
+    UPDATE job_callbacks AS jc
+    SET attempts = jc.attempts + 1,
+        next_attempt_at = now() + make_interval(secs => ${CLAIM_LEASE_SECONDS})
+    FROM due
     WHERE jc.transaction_id = due.transaction_id
     RETURNING jc.transaction_id, jc.user_id, jc.url, jc.attempts,
               due.status, due.completed_at, due.slug AS capability_slug

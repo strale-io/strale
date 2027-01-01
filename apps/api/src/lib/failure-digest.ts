@@ -243,7 +243,8 @@ export async function collectFailureDigest(now = new Date()): Promise<FailureDig
   return buildFailureDigest(rows as unknown as DigestRow[], { from: from.toISOString(), to: new Date(to.getTime() - 1).toISOString() });
 }
 
-export async function sendFailureDigest(): Promise<{ outcome: "delivered" | "not_delivered"; failed: number }> {
+/** `failed_attempts`, not `failed`: the job coordinator reads a count named `failed` as a failed run (job-run-context.ts). */
+export async function sendFailureDigest(): Promise<{ outcome: "delivered" | "not_delivered"; failed_attempts: number }> {
   const digest = await collectFailureDigest();
   const delivered = await deliverToBus({
     subject: `Failure digest: ${digest.failed} failed paid attempts in 7 days`,
@@ -251,7 +252,7 @@ export async function sendFailureDigest(): Promise<{ outcome: "delivered" | "not
     severity: "info",
   });
   log.info({ label: "failure-digest.run", delivered, failed: digest.failed, tools: digest.tools.length }, "failure-digest.run");
-  return { outcome: delivered ? "delivered" : "not_delivered", failed: digest.failed };
+  return { outcome: delivered ? "delivered" : "not_delivered", failed_attempts: digest.failed };
 }
 
 export function startFailureDigest(): void {

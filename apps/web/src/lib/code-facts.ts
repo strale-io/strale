@@ -43,6 +43,8 @@ export const MAX_TOPUP_CENTS = constant("apps/api/src/routes/wallet.ts", "MAX_TO
  * One grant per email address; registration can withhold it, and then says so in its response.
  */
 export const TRIAL_CREDITS_CENTS = constant("apps/api/src/lib/trial-eligibility.ts", "TRIAL_CREDITS_CENTS");
+/** How long a code for a new API key works, in minutes (apps/api/src/lib/key-recovery.ts). */
+export const RECOVERY_TOKEN_TTL_MINUTES = constant("apps/api/src/lib/key-recovery.ts", "RECOVERY_TOKEN_TTL_MINUTES");
 
 /** The provenance.source string an executor writes, when it is a literal. */
 export function executorSource(slug: string): string | null {
@@ -73,3 +75,15 @@ export const TOPUP_BONUS_TIERS = [
 /** Auto top-up limits (apps/api/src/lib/auto-topup.ts). */
 export const AUTO_TOPUP_MAX_CHARGES_PER_DAY = constant("apps/api/src/lib/auto-topup.ts", "AUTO_TOPUP_MAX_CHARGES_PER_DAY");
 export const AUTO_TOPUP_MAX_AMOUNT_CENTS = constant("apps/api/src/lib/auto-topup.ts", "AUTO_TOPUP_MAX_AMOUNT_CENTS");
+
+/**
+ * Check a list (apps/api/src/lib/lists/config.ts). CHECK_A_LIST_LIVE is the launch switch: 0 until
+ * Petter approves the page, and while 0 the page is not built and its routes answer 404.
+ */
+const LISTS = "apps/api/src/lib/lists/config.ts";
+export const CHECK_A_LIST_LIVE = constant(LISTS, "CHECK_A_LIST_LIVE") === 1;
+export const LIST_MAX_ROWS = constant(LISTS, "LIST_MAX_ROWS");
+export const LIST_GROUP_SIZE = constant(LISTS, "LIST_GROUP_SIZE");
+export const LIST_MAX_FILE_BYTES = constant(LISTS, "LIST_MAX_FILE_BYTES");
+export const LIST_KEEP_DAYS = constant(LISTS, "LIST_KEEP_DAYS");
+export const LIST_QUOTE_KEEP_HOURS = constant(LISTS, "LIST_QUOTE_KEEP_HOURS");

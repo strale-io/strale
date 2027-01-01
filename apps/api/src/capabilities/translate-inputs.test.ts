@@ -24,6 +24,7 @@ vi.mock("@anthropic-ai/sdk", () => ({
 
 import { getDirectExecutor } from "./index.js";
 import "./translate.js";
+import { TRANSLATE_HEADER, translateReply } from "../test-helpers/translate-reply.js";
 import { validateX402Input } from "../lib/x402-input-validation.js";
 import { validateDispatchInput } from "../lib/input-validation.js";
 
@@ -32,12 +33,7 @@ const manifest = yaml.load(
 ) as { input_schema: Record<string, unknown> };
 const schema = manifest.input_schema;
 
-function answer(target: string) {
-  return {
-    stop_reason: "end_turn",
-    content: [{ type: "text", text: JSON.stringify({ translated_text: "hola", source_language: "English", target_language: target, confidence: "high" }) }],
-  };
-}
+const answer = translateReply((open, close) => `${TRANSLATE_HEADER}${open}\nhola\n${close}`);
 
 describe("translate input schema accepts what the executor accepts", () => {
   // Query-string shapes as a GET caller sends them (every value a string).
@@ -98,7 +94,7 @@ describe("translate executor defaults", () => {
     ["empty", { target_language: "" }],
     ["blank", { target_language: "   " }],
   ])("translates to English when target_language is %s", async (_label, extra) => {
-    messagesCreate.mockResolvedValueOnce(answer("English"));
+    messagesCreate.mockImplementationOnce(answer);
     const out = await getDirectExecutor("translate")!({ text: "hola", ...extra });
     expect(out.output.translated_text).toBe("hola");
     const prompt = messagesCreate.mock.calls[0][0].messages[0].content as string;
@@ -106,8 +102,9 @@ describe("translate executor defaults", () => {
   });
 
   it("passes a language code through to the model unchanged", async () => {
-    messagesCreate.mockResolvedValueOnce(answer("pt-BR"));
-    await getDirectExecutor("translate")!({ text: "hello", target_language: "pt-BR", source_language: "en-US" });
+    messagesCreate.mockImplementationOnce(answer);
+    const out = await getDirectExecutor("translate")!({ text: "hello", target_language: "pt-BR", source_language: "en-US" });
+    expect(out.output.target_language).toBe("pt-BR");
     const prompt = messagesCreate.mock.calls[0][0].messages[0].content as string;
     expect(prompt).toContain("Translate the text to pt-BR. The source language is en-US.");
   });

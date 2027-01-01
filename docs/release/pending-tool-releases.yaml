@@ -56,3 +56,20 @@ tools:
   # The founder approved its launch on 2026-12-30.
   - slug: uk-tender-search
     needs: [strale-capabilities]
+  - slug: eu-business-electricity-price
+    needs: [strale-capabilities]
+  - slug: eu-hourly-labour-cost
+    needs: [strale-capabilities]
+  - slug: eu-regional-unemployment-rate
+    needs: [strale-capabilities]
+  - slug: eu-hotel-occupancy
+    needs: [strale-capabilities]
+  - slug: website-popularity
+    needs: [strale-capabilities]
+  # Not new tools: their descriptions changed on 2027-01-01.
+  - slug: google-search
+    needs: [strale-capabilities]
+  - slug: url-to-text
+    needs: [strale-capabilities]
+  - slug: weather-lookup
+    needs: [strale-capabilities]

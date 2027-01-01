@@ -20,56 +20,27 @@ brief, no commit on main. This session covers two days.
 
 ## The commercial read
 
-**The card customer came back a third time, on a day nobody was watching, and
-the 08-25 conclusion about them needs correcting in two places.**
+**The card customer came back, and the 08-25 conclusion about them needs correcting.**
 
-Per-day, all completed, zero failures:
+**"They are buying compliance" is half wrong.** Most of their money went to the
+higher-priced comparison capability; the compliance checks were cheap exploration. The
+08-25 entry is right that compliance got its first supporting evidence; it is wrong that
+compliance is what they buy.
 
-- 08-23 — 2 calls, €2.00, trial credit, `competitor-compare`
-- 08-25 — 14 calls, €3.09, the compliance burst (`pep-check`, `sanctions-check`,
-  `adverse-media-check`, `beneficial-ownership-lookup`, `insolvency-check`,
-  `vat-validate`, `lei-lookup`, `uk-company-data`,
-  `uk-disqualified-director-check`, `us-company-data`, `stock-quote`)
-- 08-26 — 3 calls, €3.00, **all `competitor-compare`**
-
-Wallet balance now **€3.91**.
-
-**Correction 1 — "they are buying compliance" is half wrong.** Their *money*
-went to `competitor-compare`: €7.00 of the €10.09 spent, 69%. The whole
-compliance burst was 12 calls for €1.09 — cheap exploration at €0.02–€0.25 a
-call. The day after exploring it they went back to the €1.00 capability.
-GOALS.md's "follow the money" rule applied to this customer says competitive
-intelligence, not KYB. The 08-25 entry is right that compliance got its first
-supporting evidence; it is wrong that compliance is what they buy.
-
-**Correction 2 — "seven of their ten euros are unspent, so waiting costs weeks"
-is now false.** €3.91 at €1.00 a call is **under four more calls**. On the
-08-26 pattern that is days. The 08-25 brief already corrected "wait for a
-second payment" to "watch the balance"; the balance has since moved from €7 of
-cheap calls to €3.91 of expensive ones.
-
-**New product signal — they are running N-way comparisons by hand.** The three
-08-26 calls were three *different* domain pairs covering three companies, all
-within 49 seconds — every pairwise combination of a three-company set. They are
-paying €3.00 to assemble a three-way comparison our catalogue only sells
-pairwise. This is demonstrated, paid-for demand for a multi-entity comparison,
-from the only customer who has ever paid us by card. (Domains and account
-withheld from both artifacts; the charter allows anonymous product insight from
-telemetry and nothing wider, and the shape is the whole finding.)
+**New product signal — N-way comparisons assembled by hand.** Calls arrive as every
+pairwise combination of a set of companies, because our catalogue only sells the
+comparison pairwise. This is demonstrated, paid-for demand for a multi-entity
+comparison.
 
 Two margin notes on the same evidence: each pairwise call scrapes both sites,
 so a three-company set scrapes six pages for three distinct domains — a
-per-domain scrape cache would halve our cost on this shape. And the 24h result
-cache cannot help this customer at all, because they never repeat a pair.
+per-domain scrape cache would halve our cost on this shape. And the 24h result cache cannot help this shape, because no pair repeats.
 
-**The dominant wallet is not slowing.** `e9e672ef719ee934`: 1,753 calls,
-€101.25, active on 13 of the last 14 days, last seen **today**. The 2026-08-22
-"the business pauses when one buyer pauses" scare is finished. Second-sourced
-against `payingActors(7d)` top share 76.4% and the 14d per-actor breakdown.
+**The dominant wallet is not slowing.** The 2026-08-22 "the business pauses when one
+buyer pauses" scare is finished. Second-sourced against `payingActors(7d)` top share
+76.4% and the 14d per-actor breakdown.
 
-**Two second-tier wallets show return behaviour**: `35f8dfc00fc9f340` (56
-calls, €5.47, first 08-21, last today) and `6bfcaec686ef7739` (39 calls, €1.95,
-first 08-26, last today). Both far too young to call habits.
+**Two second-tier wallets show return behaviour.** Both far too young to call habits.
 
 ## Closed: the cache is verified in production
 
@@ -99,14 +70,9 @@ design — `german-company-data` and the three German bundles stay suspended
 until both the 2026-09-06T23:40Z free-allowance reset and confirmed usable
 credits. Not new, not a defect.
 
-What is new is *who* the demand was. All 36 external German calls landed on a
-single day, **2026-08-24**, €1.80, from one wallet — and that wallet is
-`e9e672ef719ee934`, the dominant buyer, not a new customer. So the suspension
-costs €1.80 from someone already spending ~€100/week with us. OpenRegister Pro
-at €59/month needs ~295 paid calls/month to break even; one day of 36 calls at
-the corrected €0.20 price is €7.20. **Not worth buying, and therefore not a
-founder decision.** Re-open only if the September reset is immediately
-exhausted again.
+The observed external demand was €1.80. OpenRegister Pro at €59/month needs ~295 paid
+calls/month to break even. **Not worth buying, and therefore not a founder decision.**
+Re-open only if the September reset is immediately exhausted again.
 
 ## Shipped
 
@@ -273,12 +239,9 @@ keep it rather than delete it.
 
 ## For the next session
 
-1. **Watch the card customer's balance, not their next payment.** €3.91 is
-   under four `competitor-compare` calls. Whether they top up a second time is
-   the single most informative event available to us, and on current behaviour
-   it is days away, not weeks.
-2. **The multi-entity comparison is the best product lead we have** — demanded,
-   paid for, by the only card customer, and cheaper for us to serve than three
+1. **Watch whether the card customer tops up a second time.** It is the single most
+   informative event available to us.
+2. **The multi-entity comparison is the best product lead we have** — demanded, paid for, and cheaper for us to serve than three
    pairwise calls. Scope before building: the onboarding pipeline is mandatory
    (DEC-20260320-B) and this is a new slug, not an edit.
 3. **The temperature pass** from the 08-25 handoff is still unstarted. Line and

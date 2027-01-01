@@ -132,3 +132,20 @@ describe("extractStoredStepLatencies — CCO #1 + #2", () => {
     });
   });
 });
+
+describe("extractStoredPersonalData", () => {
+  let stored: typeof import("./audit.js")["extractStoredPersonalData"];
+  beforeAll(async () => { stored = (await import("./audit.js")).extractStoredPersonalData; });
+
+  it("returns the label the call stored, a stored no included", () => {
+    expect(stored({ compliance: { personal_data_processed: false, personal_data_categories: [] } })).toEqual({ processed: false, categories: [] });
+    expect(stored({ compliance: { personal_data_processed: true, personal_data_categories: ["name", "email"] } })).toEqual({ processed: true, categories: ["name", "email"] });
+    expect(stored({ compliance: { personal_data_processed: true, personal_data_categories: null } })).toEqual({ processed: true, categories: [] });
+  });
+
+  it("returns null when no label is stored, so the tool's present label is used", () => {
+    for (const trail of [null, undefined, "text", {}, { steps: [] }, { compliance: null }, { compliance: { personal_data_processed: "no" } }]) {
+      expect(stored(trail)).toBeNull();
+    }
+  });
+});

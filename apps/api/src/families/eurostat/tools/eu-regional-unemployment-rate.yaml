@@ -1,0 +1,23 @@
+slug: eu-regional-unemployment-rate
+engine: eurostat@2
+name: EU Regional Unemployment Rate
+question: What is the unemployment rate in this European region?
+price_cents: 3
+search_tags: [regional unemployment rate, NUTS 2 unemployment, unemployment rate by region, yearly unemployment rate Europe]
+config:
+  dataset: lfst_r_lfu3rt
+  place: region
+  period: year
+  fixed: {isced11: TOTAL, sex: T, age: Y15-74, unit: PC}
+known_answers:
+  - input: {region: SE11, year: 2025}
+    expect: {value: 9.1, unit: percent, period: "2025", place_name: Stockholm, note: null}
+    seen_at: &rows https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/lfst_r_lfu3rt/A.TOTAL.T.Y15-74.PC.SE11+DE30+ES61+FI20+ITC4+FRY5?format=SDMX-CSV&startPeriod=2022
+  - input: {region: ES61, year: 2024}
+    expect: {value: 16.5, unit: percent, period: "2024", place_name: Andalucía, note: "definition differs, see Eurostat's metadata"}
+    seen_at: *rows
+  - input: {region: ITC4, year: 2025}
+    expect: {value: 3.0, unit: percent, period: "2025", place_name: Lombardia, note: null}
+    seen_at: *rows
+# Åland: in the table, with an empty cell flagged as unreliable.
+not_found: {input: {region: FI20, year: 2025}}

@@ -46,9 +46,7 @@ input_schema:
       description: "Three-letter FDA product code (e.g. SBH)."
     limit:
       type: integer
-      minimum: 1
-      maximum: 25
-      description: "Most clearances and most listing records to return, newest first. Default: 10. The totals count every match."
+      description: "Most clearances and most listing records to return, newest first. Default: 10. A number above 25 returns 25. The totals count every match."
 output_schema:
   type: object
   example:

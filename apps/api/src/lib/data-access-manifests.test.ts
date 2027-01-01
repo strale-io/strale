@@ -11,7 +11,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import yaml from "js-yaml";
 import { parseDataAccess } from "./data-access.js";
-import { APPROVED_CALLER_PAGE_TOOLS, VENDOR_TERMS_RECORDS } from "./vendor-terms.js";
+import { APPROVED_CALLER_PAGE_TOOLS, recordPermitsResale, VENDOR_TERMS_RECORDS } from "./vendor-terms.js";
 import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
 
 const manifestsDir = resolve(import.meta.dirname, "..", "..", "..", "..", "manifests");
@@ -56,7 +56,7 @@ describe("manifest data_access blocks (DEC-20261023-A)", () => {
     expect(problems).toEqual([]);
   });
 
-  it("only a tool that reads the caller's page is listed on the founder's yes instead of recorded terms", () => {
+  it("only a tool that reads the caller's page is listed by name instead of recorded terms", () => {
     for (const slug of Object.keys(APPROVED_CALLER_PAGE_TOOLS)) {
       if (slug === "search-and-read") continue; // the next test
       const access = parseDataAccess(manifests.find((m) => m.slug === slug)?.data_access);
@@ -110,7 +110,7 @@ describe("manifest data_access blocks (DEC-20261023-A)", () => {
     // An allowlist, not a denylist: a vendor nobody has recorded cannot back a
     // "recorded" claim, whatever its manifest says.
     const permitted = new Set(
-      VENDOR_TERMS_RECORDS.filter((rec) => rec.resale === "permitted").flatMap((rec) => [...rec.capabilities]),
+      VENDOR_TERMS_RECORDS.filter(recordPermitsResale).flatMap((rec) => [...rec.capabilities]),
     );
     const problems: string[] = [];
     for (const m of manifests) {

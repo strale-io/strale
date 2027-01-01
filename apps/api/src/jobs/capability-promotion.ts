@@ -141,7 +141,7 @@ export function toPromotionStats(rows: PromotionEvidenceRow[]): PromotionStats[]
       marketplaceEligible: r.marketplace_eligible,
       deactivationReason: r.deactivation_reason,
       hasX402Method: r.has_x402_method,
-      runsAsync: shouldExecuteAsync(r.avg_latency_ms),
+      runsAsync: shouldExecuteAsync(r.avg_latency_ms, r.slug),
       breakerState: r.breaker_state,
       wasDelisted,
       delistingReason: wasDelisted ? r.last_listing_event : null,
@@ -528,6 +528,24 @@ class PromotionRaced extends Error {
   }
 }
 
+/**
+ * Lists the two openFDA tools that the tick above cannot reach (block 0212 says
+ * why) on the day their green week is done, not at the first deploy after it.
+ * The block asks the same questions as at boot and records each tool, so
+ * running it here and at boot is safe. A failure is logged and never stops the
+ * promotion tick. Remove this once both tools are recorded.
+ */
+export async function runDailyListing(): Promise<void> {
+  try {
+    // Imported here because the block imports this file's evidence query.
+    const { runMigration0212_listUsOpenFdaTools } = await import("../startup-migrations/blocks/0212-list-us-openfda-tools.js");
+    const { outcome, rows_affected } = await getDb().transaction((tx) => runMigration0212_listUsOpenFdaTools(tx));
+    logWarn("capability-promotion-openfda-listing", outcome, { rows_affected });
+  } catch (err) {
+    logError("capability-promotion-openfda-listing-failed", err);
+  }
+}
+
 export function startCapabilityPromotion(): void {
   // WP10 (CR-08): cadence moved into `job_schedule`. Declared 24h; measured
   // 45 completed ticks in the seven days to 2026-08-23, because the interval
@@ -538,7 +556,11 @@ export function startCapabilityPromotion(): void {
     name: "capability-promotion",
     intervalMs: INTERVAL_MS,
     startupDelayMs: STARTUP_DELAY_MS,
-    handler: runCapabilityPromotionOnce,
+    handler: async () => {
+      const tick = await runCapabilityPromotionOnce();
+      await runDailyListing();
+      return tick;
+    },
   });
   logWarn("capability-promotion-scheduled", "daily capability-promotion tick scheduled", {
     mode: isEnforceMode() ? "enforce" : "dry_run",
