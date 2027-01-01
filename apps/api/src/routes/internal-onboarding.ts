@@ -11,6 +11,7 @@ import {
   runOnboarding,
   type OnboardingResult,
 } from "../lib/onboarding-pipeline.js";
+import { runPaidToolCheck, type PaidToolCheckResult } from "../lib/paid-tool-check.js";
 import {
   autonomousAuthority,
   describeAuthority,
@@ -155,6 +156,7 @@ internalOnboardingRoute.post("/fix-latency", async (c) => {
 export function createOnboardingRunRoute(
   deps: {
     pipeline?: typeof runOnboarding;
+    paidCheck?: typeof runPaidToolCheck;
     database?: typeof getDb;
     secret?: () => string | undefined;
     manifestDirectory?: string;
@@ -163,6 +165,7 @@ export function createOnboardingRunRoute(
 ) {
   const route = new Hono<AppEnv>();
   const pipeline = deps.pipeline ?? runOnboarding;
+  const paidCheck = deps.paidCheck ?? runPaidToolCheck;
   const directory =
     deps.manifestDirectory ??
     resolve(import.meta.dirname, "../../../../manifests");
@@ -171,11 +174,11 @@ export function createOnboardingRunRoute(
     {
       id: string;
       slug: string;
-      mode: "onboard" | "backfill" | "limitations";
+      mode: "onboard" | "backfill" | "limitations" | "check";
       status: "running" | "success" | "failed" | "timeout";
       started_at: string;
       finished_at?: string;
-      result?: OnboardingResult;
+      result?: OnboardingResult | PaidToolCheckResult;
       errors: Array<{ code: string; message: string }>;
     }
   >();
@@ -204,7 +207,7 @@ export function createOnboardingRunRoute(
           error: {
             code: "invalid_body",
             message:
-              "Use a lowercase hyphenated slug, mode onboard, backfill or limitations, and boolean discover/fix flags.",
+              "Use a lowercase hyphenated slug, mode onboard, backfill, limitations or check, and boolean discover/fix flags.",
           },
         },
         400
@@ -308,7 +311,7 @@ export function createOnboardingRunRoute(
       // already-issued database queries may still drain.
     }, deps.budgetMs ?? 300_000);
     const authority = describeAuthority(
-      autonomousAuthority("capability_onboarding", "DEC-20260812-A")
+      autonomousAuthority(input.mode === "check" ? "test_result_write" : "capability_onboarding", "DEC-20260812-A")
     );
     log.info(
       {
@@ -322,6 +325,21 @@ export function createOnboardingRunRoute(
     );
     void Promise.resolve()
       .then(async () => {
+        if (input.mode === "check") {
+          // Runs the tool's reviewed answers for real; discover and fix are ignored,
+          // because a check must never change what it is compared with.
+          const check = await withinOnboardingBudget(paidCheck((deps.database ?? getDb)(), {
+            manifestYaml,
+            runId: id,
+            signal: controller.signal,
+          }), controller.signal);
+          run.result = check;
+          if (run.status !== "timeout") {
+            run.status = check.status === "passed" ? "success" : "failed";
+            run.errors = [...check.errors];
+          }
+          return;
+        }
         const result = await withinOnboardingBudget(pipeline((deps.database ?? getDb)(), {
           manifestYaml,
           mode: input.mode,
@@ -415,7 +433,7 @@ const onboardingRunBody = z
       .string()
       .max(100)
       .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
-    mode: z.enum(["onboard", "backfill", "limitations"]),
+    mode: z.enum(["onboard", "backfill", "limitations", "check"]),
     discover: z.boolean().optional(),
     fix: z.boolean().optional(),
   })

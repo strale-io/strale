@@ -14,6 +14,19 @@ import { pickByName } from "../lib/company-name-match.js";
 
 const CH_API = "https://api.company-information.service.gov.uk";
 
+const CH_WEBSITE = "https://find-and-update.company-information.service.gov.uk";
+
+/**
+ * The filing's document on the public website, or null when it has none.
+ * links.document_metadata only tells us that there is a document: it is a full
+ * address on the document API, which needs a key, so a buyer cannot open it.
+ */
+function filingUrl(item: any, companyNumber: string): string | null {
+  const id = item.transaction_id;
+  if (!item.links?.document_metadata || typeof id !== "string" || !/^[\w=-]+$/.test(id)) return null;
+  return `${CH_WEBSITE}/company/${encodeURIComponent(companyNumber)}/filing-history/${id}/document?format=pdf&download=0`;
+}
+
 const FILING_CATEGORIES: Record<string, string> = {
   accounts: "Annual accounts filing",
   "annual-return": "Annual return / confirmation statement",
@@ -133,9 +146,7 @@ registerCapability("uk-filing-events", async (input: CapabilityInput) => {
     description: item.description || null,
     description_values: item.description_values || null,
     paper_filed: item.paper_filed || false,
-    filing_url: item.links?.document_metadata
-      ? `https://find-and-update.company-information.service.gov.uk${item.links.document_metadata}`
-      : null,
+    filing_url: filingUrl(item, profile?.company_number ?? resolvedNumber),
   }));
 
   return {

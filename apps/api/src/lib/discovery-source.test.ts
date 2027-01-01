@@ -63,6 +63,20 @@ describe("referer matching is host-based, not substring-based", () => {
   });
 });
 
+describe("a venue is its whole domain or a subdomain of it", () => {
+  it.each([
+    ["github.com", "github"], ["gist.github.com", "github"], ["www.smithery.ai", "smithery"],
+    ["docs.cdp.coinbase.com", "bazaar"], ["402index.io", "402-index"], ["my-team.app.n8n.cloud", "n8n"], ["n8n.acme.com", "n8n"],
+    ["GitHub.com.", "github"],
+  ])("recognises %s", (host, tag) => {
+    expect(resolveDiscoverySource({ referer: `https://${host}/` })).toEqual({ tag, basis: "referer" });
+  });
+  it.each(["notgithub.com", "github.com.example.net", "mcp.solutions.example", "notsmithery.ai", "smithery.evil.example", "glamarama.com", "notn8n.acme.com"])(
+    "does not count %s as a venue", (host) => {
+      expect(resolveDiscoverySource({ referer: `https://${host}/` })).toEqual({ tag: `ref:${host}`, basis: "referer" });
+    });
+});
+
 describe("stored values are bounded", () => {
   it("clips an over-long tag rather than storing it whole", () => {
     const r = resolveDiscoverySource({ src: "x".repeat(500) });

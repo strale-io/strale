@@ -82,6 +82,7 @@ import { getShareableUrl } from "../lib/audit-token.js";
 import { AUDIT_REGULATION_TEXT } from "../lib/audit-regulation-text.js";
 import { TRANSACTION_RETENTION_DAYS } from "../lib/data-retention.js";
 import { validateX402Input } from "../lib/x402-input-validation.js";
+import { NESTS_TOO_DEEP, nestsTooDeep } from "../lib/storable-json.js";
 import { recordX402Miss } from "../lib/x402-demand.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { createHash } from "node:crypto";
@@ -1405,6 +1406,8 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
       if ((err as { name?: string })?.name === "BodyLimitError") throw err;
       return c.json({ details: { fix: "Send a valid JSON object with Content-Type: application/json." }, error: "Invalid request body. Expected JSON." }, 400);
     }
+    // Before the payment is claimed: an input that cannot be recorded is never paid for.
+    if (nestsTooDeep(schemaInputs)) return c.json({ details: { fix: NESTS_TOO_DEEP.fix }, error: NESTS_TOO_DEEP.message }, 400);
     const schemaFailure = validateDispatchInput(sol.slug, "x402", sol.inputSchema, schemaInputs);
     if (schemaFailure) return c.json(schemaFailure, schemaFailure.error_code === "capability_unavailable" ? 503 : 400);
     paymentHash = hashPaymentHeader(paymentHeader);
@@ -1464,6 +1467,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
   // or empty body ran straight into executeSolution() and surfaced
   // whichever step's raw error came back first.
   if (sol.x402PriceUsd <= 0) {
+    if (nestsTooDeep(inputs)) return c.json({ details: { fix: NESTS_TOO_DEEP.fix }, error: NESTS_TOO_DEEP.message }, 400);
     const failure = validateDispatchInput(sol.slug, "x402", sol.inputSchema, inputs);
     if (failure) return c.json(failure, failure.error_code === "capability_unavailable" ? 503 : 400);
   }
@@ -1831,6 +1835,8 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       if ((err as { name?: string })?.name === "BodyLimitError") throw err;
       return c.json({ details: { fix: "Send a valid JSON object with Content-Type: application/json." }, error: "Invalid request body. Expected JSON." }, 400);
     }
+    // Before the payment is claimed: an input that cannot be recorded is never paid for.
+    if (nestsTooDeep(schemaInputs)) return c.json({ details: { fix: NESTS_TOO_DEEP.fix }, error: NESTS_TOO_DEEP.message }, 400);
     const schemaFailure = validateDispatchInput(cap.slug, "x402", cap.inputSchema, schemaInputs);
     if (schemaFailure) return c.json(schemaFailure, schemaFailure.error_code === "capability_unavailable" ? 503 : 400);
     paymentHash = hashPaymentHeader(paymentHeader);
@@ -1895,6 +1901,7 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
   // (per the Bazaar-indexing constraint above) and before settle (bad
   // input never costs the caller).
   if (cap.x402PriceUsd <= 0) {
+    if (nestsTooDeep(inputs)) return c.json({ details: { fix: NESTS_TOO_DEEP.fix }, error: NESTS_TOO_DEEP.message }, 400);
     const failure = validateDispatchInput(cap.slug, "x402", cap.inputSchema, inputs);
     if (failure) return c.json(failure, failure.error_code === "capability_unavailable" ? 503 : 400);
   }

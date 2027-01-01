@@ -361,7 +361,9 @@ async function handleStatelessRequest(
     clientIp,
     maxPriceCents: DEFAULT_MAX_PRICE_CENTS,
     version: readPackageVersion(),
-    src: venueSrc,
+    // Every connector call says so: nothing else on the call tells it apart
+    // from the other MCP addresses. The venue stays on the discovery rows.
+    src: connector ? "claude-connector" : venueSrc,
     connector,
     ...accountLimit,
     // Listed only when POST /v1/web3-assurance is switched on.

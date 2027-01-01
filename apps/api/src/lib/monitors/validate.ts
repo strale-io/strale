@@ -4,6 +4,7 @@
  * a sentence, or null.
  */
 import { checkCallbackUrl } from "../jobs/callbacks.js";
+import { NESTS_TOO_DEEP, nestsTooDeep } from "../storable-json.js";
 import {
   MAX_INTERVAL_SECONDS,
   MAX_MONTHLY_CAP_CENTS,
@@ -60,6 +61,7 @@ export function inputsProblem(value: unknown): string | null {
     return "'inputs' is too large for a monitor.";
   }
   if (text.length > 4_000) return "'inputs' is too large for a monitor.";
+  if (nestsTooDeep(value)) return `${NESTS_TOO_DEEP.message} ${NESTS_TOO_DEEP.fix}`;
   return UNSTORABLE_ESCAPE.test(text) ? "'inputs' contains a character that cannot be stored." : null;
 }
 
