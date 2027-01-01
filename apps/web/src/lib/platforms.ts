@@ -2,6 +2,7 @@
 // apps/api/src/lib/platform-resale.data.json, which the API's `platform_resale` reads too; the page
 // shows those that are on sale in this build.
 import { PLATFORM_LIST_DATE, listedDecision, type ListedDecision } from "../../../api/src/lib/platform-resale.ts";
+export { bundlePlatformResale } from "../../../api/src/lib/platform-resale.ts";
 
 export const LISTED_REASONS: Record<ListedDecision, string> = {
   limited: "The data source limits passing its data on in other products",
