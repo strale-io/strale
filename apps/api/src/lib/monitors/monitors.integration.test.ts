@@ -406,6 +406,23 @@ describeMaybe("paid monitors — real wallet path", () => {
     expect((await monitorRow(m.id)).status).toBe("paused");
   }, 60_000);
 
+  it("does not count a run from the last second of the month before against the monthly cap", async () => {
+    const { userId } = await seedUser(100);
+    const m = await seedMonitor(userId, { cap: PRICE });
+    await client`
+      INSERT INTO monitor_runs (monitor_id, user_id, scheduled_for, idempotency_key, state, outcome, billed_cents, finished_at)
+      VALUES (${m.id}, ${userId}, (date_trunc('month', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') - interval '1 second', ${"monitor:" + m.id + ":before"},
+              'completed', 'ok', ${PRICE}, now())
+    `;
+    await tick();
+
+    const runs = (await runsOf(m.id)).filter((r) => !r.idempotencyKey.endsWith(":before"));
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ outcome: "ok", billedCents: PRICE });
+    expect(await balance(userId)).toBe(100 - PRICE);
+    expect((await monitorRow(m.id)).status).toBe("active");
+  }, 60_000);
+
   it("records the run's cost on its transaction, as a customer's call does", async () => {
     const { userId } = await seedUser(100);
     const m = await seedMonitor(userId);
