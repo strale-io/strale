@@ -165,7 +165,9 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0212_listUsOpenFdaTools: { policy: "every_boot", reason: "waits, for each of two tools on its own, until the tool is onboarded and its first green week is done; a waiting return is not completion. Each listing is ledgered, so a later delisting is not undone" },
   runMigration0216_repriceNineTools: { policy: "once", reason: "moves nine prices, each guarded on the exact old value, and ledgered (0216_repriceNineTools); a re-run must not undo a later price change" },
   runMigration0217_riskNarrativeInputLimit: { policy: "once", reason: "writes one input description of one tool and is ledgered (0217_riskNarrativeInputLimit); a re-run must not undo a later edit" },
+  runMigration0218_mailCheck: { policy: "once", reason: "CREATE TABLE and CREATE INDEX IF NOT EXISTS on new tables only; schema validation checks the tables on later boots" },
   runMigration0219_startupToolCounts: { policy: "once", reason: "one CREATE TABLE IF NOT EXISTS on a new table; schema validation checks the table on later boots" },
   runMigration0222_checkLists: { policy: "every_boot", reason: "its unique indexes are what allow one running list per account and one list per Idempotency-Key; schema validation does not check them, so a re-run restores a dropped one" },
+  runMigration0225_clearNotKeptAnswers: { policy: "every_boot", reason: "the old build can write one more answer during a deploy; rows already cleared or in the new form are not touched" },
   runMigration0226_usBankCheckTextNumber: { policy: "once", reason: "turns one tool's stored numeric certificate numbers into text, guarded on the value still being a number; suites created later already hold text, so a re-run changes nothing" },
 };

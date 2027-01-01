@@ -156,7 +156,7 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
   if (capability.isFreeTier || capability.priceCents <= 0) {
     return c.json(apiError("invalid_request", `'${slug}' is a free tool; batches are for paid tools.`, { fix: "Call free tools one input at a time with POST /v1/do." }), 400);
   }
-  if (shouldExecuteAsync(capability.avgLatencyMs)) {
+  if (shouldExecuteAsync(capability.avgLatencyMs, capability.slug)) {
     return c.json(apiError("invalid_request", `'${slug}' runs asynchronously and cannot be batched yet.`, { fix: "Call this tool one input at a time with POST /v1/do and poll each transaction." }), 400);
   }
 

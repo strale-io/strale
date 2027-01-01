@@ -34,10 +34,23 @@ export interface CheckRequest {
   navigation: boolean;
 }
 
+/** "Part of the page came from this address", asked once for each host and address. */
+export interface ReachedRequest {
+  type: "reached";
+  id: number;
+  url: string;
+  address: string;
+}
+
 export interface CheckAnswer {
   type: "answer";
   id: number;
   allowed: boolean;
+}
+
+/** "The measurement is over": the worker ends the browser, then itself. */
+export interface StopRequest {
+  type: "stop";
 }
 
 /** The page's own HTTP answer: sent when its headers arrive, and again with the start of its HTML. */
@@ -85,6 +98,8 @@ export interface LighthouseReport {
 
 export type WorkerMessage =
   | CheckRequest
+  | ReachedRequest
   | DocumentSeen
   | { type: "report"; report: LighthouseReport }
-  | { type: "failed"; stage: "connect" | "run"; message: string };
+  /** `end`: the run is over but its browser did not end in time. Sent after any other failure too. */
+  | { type: "failed"; stage: "connect" | "run" | "end"; message: string };

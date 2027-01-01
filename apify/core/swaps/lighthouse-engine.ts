@@ -30,7 +30,7 @@ export interface MeasureOptions {
   deadline: number;
   checkRequest: (url: string, navigation: boolean) => Promise<void>;
   /** Not used: behind the proxy Chrome only ever names the proxy's address, and the proxy has judged the site's. */
-  checkReached?: (url: string, address: string) => Promise<void>;
+  checkReached?: (url: string, address: string) => void;
   checkDocument: (seen: DocumentSeen) => void;
 }
 
@@ -40,10 +40,14 @@ const CHROME_START_MS = 15_000;
 const CHILD_ENV = { PATH: "/usr/local/bin:/usr/bin:/bin", HOME: tmpdir(), LANG: "C.UTF-8" };
 const CHROME_PATHS = ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser"];
 
-/** The API's flags, without its list of hosts: the proxy's flags let Chrome look up no name at all. */
+/**
+ * The API's flags, without its two rules for what a page may load: the proxy
+ * judges every address here, and its flags let Chrome look up no name at all.
+ * Chrome would follow the second rule and not the proxy, and load nothing.
+ */
 const chromeFlags = (endpoint: string): string[] =>
   (JSON.parse(Buffer.from(new URL(endpoint).searchParams.get("launch")!, "base64").toString()) as { args: string[] }).args
-    .filter((flag) => !flag.startsWith("--host-resolver-rules="));
+    .filter((flag) => !/^--(host-resolver-rules|proxy-pac-url)=/.test(flag));
 
 function chromePath(): string {
   const path = [process.env.APIFY_CHROME_EXECUTABLE_PATH, process.env.CHROME_PATH, ...CHROME_PATHS]

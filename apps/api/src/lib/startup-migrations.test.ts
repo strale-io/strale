@@ -1623,8 +1623,10 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0212_listUsOpenFdaTools",
       "runMigration0216_repriceNineTools",
       "runMigration0217_riskNarrativeInputLimit",
+      "runMigration0218_mailCheck",
       "runMigration0219_startupToolCounts",
       "runMigration0222_checkLists",
+      "runMigration0225_clearNotKeptAnswers",
       "runMigration0226_usBankCheckTextNumber",
     ]);
   });

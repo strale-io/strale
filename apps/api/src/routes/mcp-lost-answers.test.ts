@@ -31,6 +31,9 @@ import { mcpRoute } from "./mcp.js";
 
 const TOOL = { slug: "vat-validate", name: "VAT", description: "v", category: "validation", price_cents: 2, is_free_tier: false, input_schema: { type: "object", properties: { vat_number: { type: "string" } } }, output_schema: null };
 const BUNDLE = { slug: "kyb-bundle", name: "KYB", description: "k", category: "compliance", price_cents: 250, geography: "eu", step_count: 2, capabilities: [] };
+/** Its answers are posts by other people: NOT_KEPT_OUTPUTS, lib/not-kept-outputs.ts. */
+const POSTS_TOOL = { ...TOOL, slug: "hacker-news-search", name: "HN", input_schema: { type: "object", properties: { query: { type: "string" } } } };
+const POSTS = { type: "story", total_results: 1, results: [{ title: "zqpostwordzq", author: "zqauthorwordzq" }] };
 const SHARED = /Nothing was charged again/;
 const SLOW_MS = 500;
 
@@ -45,12 +48,13 @@ beforeAll(async () => {
   vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);
     if (!url.startsWith(API)) return realFetch(input, init);
-    if (url.includes("/v1/capabilities")) return Response.json({ capabilities: [TOOL] });
+    if (url.includes("/v1/capabilities")) return Response.json({ capabilities: [TOOL, POSTS_TOOL] });
     if (init?.method !== "POST") return Response.json({ solutions: [BUNDLE] });
     const headers = new Headers(init.headers);
     if (revoked.has(headers.get("Authorization")!.slice(7))) return Response.json({ error_code: "unauthorized", message: "Invalid API key." }, { status: 401 });
     const run = runs.push({ account: headers.get("Authorization")!, key: headers.get("Idempotency-Key")! });
     await sleep(SLOW_MS);
+    if (String(init.body).includes(POSTS_TOOL.slug)) return Response.json(postsAnswer(url, run));
     const { status, body } = answer(run);
     return Response.json(body, { status });
   });
@@ -72,6 +76,13 @@ beforeEach(() => {
   answer = (run) => ({ status: 200, body: { batch_id: `b-${run}`, result: { transaction_id: `t-${run}`, status: "completed", price_cents: 2, output: { run } }, meta: {} } });
   unhandled.mockClear();
 });
+
+/** What the API answers for a tool, a batch and a bundle that return posts. */
+function postsAnswer(url: string, run: number) {
+  if (url.endsWith("/batch")) return { batch_id: `b-${run}`, status: "completed", results: [{ index: 0, output: POSTS }] };
+  if (url.includes("/solutions/")) return { result: { solution_slug: "kyb-bundle", transaction_id: `t-${run}`, status: "completed", steps: { [POSTS_TOOL.slug]: POSTS, other: { ok: true } } }, meta: {} };
+  return { result: { transaction_id: `t-${run}`, status: "completed", price_cents: 2, output: POSTS }, meta: {} };
+}
 
 type Call = [name: string, args: Record<string, unknown>];
 const tool: Call = ["strale_execute", { slug: "vat-validate", inputs: { vat_number: "SE1" } }];
@@ -122,6 +133,30 @@ for (const [how, leave] of leaving) {
     const again = await client.call(args);
     expect(again).toMatch(SHARED);
     expect(chargesTo(key)).toBe(1);
+  });
+}
+
+const postsCalls: [string, string, Call][] = [
+  ["a tool on /mcp", "/mcp", ["strale_execute", { slug: POSTS_TOOL.slug, inputs: { query: "q" } }]],
+  ["a tool on /mcp/connector", "/mcp/connector", ["strale_execute", { slug: POSTS_TOOL.slug, inputs: { query: "q" } }]],
+  ["a batch", "/mcp", ["strale_execute_batch", { slug: POSTS_TOOL.slug, inputs: [{ query: "q" }], max_total_price_cents: 2 }]],
+  ["a bundle with such a step", "/mcp", ["strale_execute", { slug: "kyb-bundle", inputs: { name: POSTS_TOOL.slug } }]],
+];
+for (const [how, leave] of leaving) {
+  it.concurrent.each(postsCalls)(`posts by other people, %s: nothing of them stays when the client ${how}`, async (_name, path, args) => {
+    const key = newKey();
+    const client = await connect(path, key);
+    await client[leave](args);
+    await sleep(SLOW_MS);
+    const again = await client.call(args);
+    expect(again).toMatch(SHARED);
+    expect(again).toContain("is not kept");
+    expect(again).toMatch(/"(transaction_id|batch_id)": "[tb]-/);
+    expect(again).not.toMatch(/zqpostwordzq|zqauthorwordzq/);
+    expect(chargesTo(key)).toBe(1);
+    // Collected once. The next one is a new call, with the posts.
+    expect(await client.call(args)).toContain("zqpostwordzq");
+    expect(chargesTo(key)).toBe(2);
   });
 }
 

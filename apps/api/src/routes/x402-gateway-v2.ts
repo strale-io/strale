@@ -87,6 +87,7 @@ import { recordX402Miss } from "../lib/x402-demand.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { createHash } from "node:crypto";
 import { inputForPersistence } from "../lib/never-persist-inputs.js";
+import { outputForPersistence } from "../lib/not-kept-outputs.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -1066,7 +1067,7 @@ async function recordX402Transaction(args: RecordX402Args): Promise<string | nul
       clientMeta: args.clientMeta ?? null,
       // Never the raw value of a never-persisted field (lib/never-persist-inputs.ts).
       input: inputForPersistence(args.slug, args.inputs),
-      output: args.output ?? undefined,
+      output: outputForPersistence(args.slug, args.output) ?? undefined,
       ...(args.provenance ? { provenance: args.provenance } : {}),
       error: args.error ?? null,
       priceCents: args.priceCents,

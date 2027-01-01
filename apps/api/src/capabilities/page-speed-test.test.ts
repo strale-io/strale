@@ -8,12 +8,16 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { measureMock, validateMock, robotsMock, preflightMock } = vi.hoisted(() => ({
-  measureMock: vi.fn(), validateMock: vi.fn(), robotsMock: vi.fn(), preflightMock: vi.fn(),
+const { logWarnMock, measureMock, validateMock, robotsMock, preflightMock } = vi.hoisted(() => ({
+  logWarnMock: vi.fn(), measureMock: vi.fn(), validateMock: vi.fn(), robotsMock: vi.fn(), preflightMock: vi.fn(),
 }));
 vi.mock("./lib/lighthouse/engine.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./lib/lighthouse/engine.js")>()),
   measureWithLighthouse: measureMock,
+}));
+vi.mock("../lib/log.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/log.js")>()),
+  logWarn: logWarnMock,
 }));
 vi.mock("../lib/url-validator.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/url-validator.js")>()),
@@ -40,6 +44,7 @@ import { PAGE_SPEED_TIMEOUT_ADVICE, x402CallBudgetMs } from "../lib/do/timeout.j
 import { outcomeFromError, shouldCountAgainstCapability } from "../lib/execution-outcome.js";
 import { classifyTransactionFailure, countsAgainstCapability } from "../lib/transaction-failure-taxonomy.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { UrlValidationError } from "../lib/url-validator.js";
 
 const audit = (over: Partial<AuditSummary>): AuditSummary => ({
   title: "", description: "", score: null, numericValue: null, displayValue: null,
@@ -71,6 +76,7 @@ const withCallDeadline = <T,>(deadline: number, call: () => Promise<T>) =>
 const sent = () => measureMock.mock.calls[0]![0] as MeasureOptions;
 
 beforeEach(() => {
+  logWarnMock.mockReset();
   for (const mock of [measureMock, validateMock, robotsMock, preflightMock]) mock.mockReset().mockResolvedValue(undefined);
   measureMock.mockResolvedValue(report());
   vi.stubEnv("BROWSERLESS_URL", "http://browser.test:3000");
@@ -295,6 +301,23 @@ describe("what the page does while it is measured", () => {
     await expect(checkRequest("https://www.linkedin.com/in/someone", true)).rejects.toThrow();
     validateMock.mockRejectedValue(new Error("private address"));
     await expect(checkRequest("http://10.0.0.1/", false)).rejects.toThrow("private address");
+  });
+
+  it("the address a part came from goes through the same check, and a refusal is not charged", async () => {
+    await run();
+    const { checkReached } = sent();
+    for (const address of ["93.184.215.14", "[2606:2800:21f:cb07:6820:80da:af6b:8b2c]"]) expect(() => checkReached("https://example.com/", address)).not.toThrow();
+    expect(logWarnMock).not.toHaveBeenCalled();
+    for (const address of ["10.0.0.1", "127.0.0.1", "[fd12::1]"]) {
+      logWarnMock.mockClear();
+      let err: unknown;
+      try { checkReached("https://example.com/", address); } catch (e) { err = e; }
+      expect(err).toBeInstanceOf(UrlValidationError);
+      expect(outcomeFromError(err as Error)).toMatchObject({ billable: false });
+      // What to look for after a deploy; it never names the address or the page.
+      expect(logWarnMock.mock.calls).toEqual([["page-speed-address-mismatch", expect.any(String), { family: address.startsWith("[") ? 6 : 4 }]]);
+      expect(JSON.stringify(logWarnMock.mock.calls)).not.toMatch(/10\.0\.0\.1|127\.0|fd12|example/);
+    }
   });
 
   it("a block status or a challenge page is the site's refusal, not a slow page", async () => {
