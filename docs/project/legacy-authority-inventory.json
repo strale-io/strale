@@ -553,6 +553,7 @@
         "apps/api/src/startup-migrations/blocks/0142-canadian-paid-call-suites.ts",
         "apps/api/src/startup-migrations/blocks/0146-polish-company-data-algorithmic.ts",
         "apps/api/src/startup-migrations/blocks/0197-pause-swedish-bundles.ts",
+        "apps/api/src/startup-migrations/blocks/0216-reprice-nine-tools.ts",
         "apps/api/test/guard-production-write-access.test.ts",
         "apps/api/vitest.config.ts",
         "config/claude-routines.yaml",

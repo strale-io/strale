@@ -17,10 +17,11 @@ input_schema:
   properties:
     url:
       type: string
+      maxLength: 2048
       description: URL to scrape
     schema:
       type: object
-      description: JSON schema describing the data to extract
+      description: JSON schema describing the data to extract. Up to 5,000 characters in total.
 output_schema:
   type: object
   example:

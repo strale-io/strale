@@ -46,7 +46,7 @@ describe("every bundle, structurally", () => {
     const t = SOLUTIONS.filter((s) => s.slug === "token-project-dd");
     expect(t).toHaveLength(1);
     expect(t[0].priceCents).toBe(62);
-    expect(t[0].componentSumCents).toBe(52);
+    expect(t[0].componentSumCents).toBe(41); // the sum of its steps since block 0216
     expect(t[0].category).toBe("security-risk");
     expect(t[0].steps.map((s) => s.capabilitySlug)).toEqual([
       "whois-lookup", "ssl-check", "dns-lookup", "domain-reputation",

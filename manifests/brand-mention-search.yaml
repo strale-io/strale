@@ -16,10 +16,13 @@ input_schema:
   properties:
     brand_name:
       type: string
+      maxLength: 300
+      description: Up to 300 characters.
     max_results:
       type: integer
     exclude_own_domain:
       type: string
+      maxLength: 2048
 output_schema:
   type: object
   example:
