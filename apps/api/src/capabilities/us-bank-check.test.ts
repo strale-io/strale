@@ -81,6 +81,12 @@ const failure = async (input: Record<string, unknown>) => {
 const certs = (o: Record<string, any>) => o.candidates.map((c: Row) => c.certificate_number);
 
 describe("us-bank-check by certificate number", () => {
+  // The schema declares text, as one type: a list of types stops installed LangChain and CrewAI packages from loading.
+  // A number is still read, so a caller who sends one is not refused.
+  it("[success] reads a number and the same number as text alike", async () => {
+    expect((await run({ certificate_number: "628" })).output).toEqual((await run({ certificate_number: 628 })).output);
+  });
+
   it("[success] says an open bank is insured, and as of which date", async () => {
     const { output, provenance } = await run({ certificate_number: 628 });
     expect(output).toMatchObject({ result: "bank", fdic_insured: true, data_as_of: "2026-12-18", candidates: [], attribution: ATTRIBUTION });

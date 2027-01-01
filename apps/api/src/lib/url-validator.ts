@@ -30,11 +30,15 @@ for (const [addr, prefix] of BLOCKED_V4) V4_BLOCKLIST.addSubnet(addr, prefix, "i
 const V6_BLOCKLIST = new net.BlockList();
 for (const [addr, prefix] of BLOCKED_V6) V6_BLOCKLIST.addSubnet(addr, prefix, "ipv6");
 
-/** The IPv4 address an IPv4-mapped IPv6 address carries, or null. */
-function mappedV4(v6: string): string | null {
+const MAPPED = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/;
+/** NAT64's well-known prefix 64:ff9b::/96 (RFC 6052). */
+const NAT64 = /^64:ff9b::([0-9a-f]{1,4}):([0-9a-f]{1,4})$/;
+
+/** The IPv4 address that an IPv6 address of this form carries, or null. */
+function carriedV4(v6: string, form: RegExp): string | null {
   // Canonical (WHATWG) form compresses `::ffff:10.0.0.1` to `::ffff:a00:1`.
   const canonical = new URL(`http://[${v6}]/`).hostname.slice(1, -1);
-  const m = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(canonical);
+  const m = form.exec(canonical);
   if (!m) return null;
   const hi = parseInt(m[1], 16);
   const lo = parseInt(m[2], 16);
@@ -55,11 +59,25 @@ export function isBlockedIp(addr: string): boolean {
     // A zone ID (`fe80::1%eth0`) scopes the address to a local interface by
     // definition, and the canonicaliser below cannot parse one: refuse it.
     if (a.includes("%")) return true;
-    const v4 = mappedV4(a);
+    const v4 = carriedV4(a, MAPPED);
     if (v4 !== null) return V4_BLOCKLIST.check(v4, "ipv4");
     return V6_BLOCKLIST.check(a, "ipv6");
   }
   return false;
+}
+
+/**
+ * Judge the address a browser reports for an answer it received, by throwing.
+ * Chrome writes an IPv6 address in brackets. On a network without IPv4 it
+ * reports every IPv4 site by its NAT64 address, which is judged by the IPv4
+ * address inside; a name that resolves to one is still refused (BLOCKED_V6).
+ */
+export function assertAllowedAddress(address: string): void {
+  const ip = address.replace(/^\[|\]$/g, "");
+  const carried = net.isIPv6(ip) && !ip.includes("%") ? carriedV4(ip, NAT64) : null;
+  if (isBlockedIp(carried ?? ip)) {
+    throw new UrlValidationError("This URL resolves to a restricted address.");
+  }
 }
 
 /**
