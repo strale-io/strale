@@ -29,6 +29,6 @@ export function firstCallOutcome(status: number | null, body: DoAnswer | null, s
   const overCap = body?.error_code === "budget_exceeded";
   if (overCap && body.details?.free_calls) return fail("Your free calls for this month are used up. Nothing was charged.");
   if (status === 429) return fail("Too many calls at once. Nothing was charged. Wait a few seconds, then run it again.");
-  if (overCap || status === 404 || body?.error_code === "capability_unavailable") return fail("This tool is not available right now. Nothing was charged. Try one of the tools below.");
+  if (overCap || status === 404 || body?.error_code === "capability_unavailable") return fail("This tool is not available right now. Nothing was charged. Try another tool.");
   return fail(`The call did not work this time. Nothing was charged. Run it again, or email ${support} if it keeps failing.`);
 }
