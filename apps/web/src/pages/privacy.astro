@@ -9,7 +9,7 @@ import LegalDoc from "../components/LegalDoc.astro";
 import { getSiteData } from "../lib/site-data";
 import { formatPeriod } from "../lib/audit-record";
 
-const LAST_UPDATED = "31 December 2026";
+const LAST_UPDATED = "1 January 2027";
 const CONTACT_EMAIL = "compliance@strale.io";
 
 const facts = (await getSiteData()).facts.static;
@@ -51,7 +51,9 @@ const maxPeriod = formatPeriod(maxDays);
       <ul>
         <li>
           <strong>Account &amp; billing:</strong> name, email, organisation,
-          hashed API keys, billing records. Card and bank details are handled
+          hashed API keys, billing records, and one word for the site, kind of
+          site or link that brought you here when you signed up (for example
+          &ldquo;github&rdquo; or &ldquo;search-engine&rdquo;). Card and bank details are handled
           by our payment processor — we do not see or store them. On-chain
           wallet addresses used for x402 payments are public by design.
         </li>

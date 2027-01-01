@@ -14,6 +14,33 @@ fill the expanded panel.
 
 ## OPEN
 
+**DQ-58** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **we want to save one word for the site or link that brought someone to sign up; decide what the Privacy page says about it, and whether customers need 30 days' notice first**
+
+*What is established (2027-01-01):*
+- The word is for judging which channels bring sign-ups. On the website it comes from a fixed list, such as "github" or "search-engine". No web address is saved and no cookie is used. Draft pull request #1502.
+- We already keep such a word for some sign-ups, and the page does not say so. The API stores any short word a caller sends, not only those on the list. That is older behaviour, and #1502 does not change it.
+- The word goes to no company not already named on the page.
+- Closing an account clears the word only for accounts closed after #1498 ships.
+
+*The questions:*
+1. Section 2, what we hold. Is this right?
+   Old: "hashed API keys, billing records."
+   New: "hashed API keys, billing records, and one word for the site, kind of site or link that brought you here when you signed up (for example "github" or "search-engine")."
+2. Section 3, why we hold it, does not name this purpose. Does "aggregate product improvement" cover it, or does it need a few words?
+   Old: "audit-trail integrity, and aggregate product improvement."
+   New: "audit-trail integrity, aggregate product improvement, and seeing which sites and links bring people to us."
+3. Section 9 promises 30 days' notice by email of "material changes", without saying what is material. Is this one?
+
+*The options:*
+1. Accept the wording, not material: it goes live with a new date on the page and no email.
+2. Accept the wording, material: a session drafts the email, you send it, and it goes live 30 days later.
+3. Correct the page for the word already kept, and save nothing more.
+4. Change nothing.
+
+*My recommendation:* option 1, with the new words in section 3. It is one word, and nothing new leaves us.
+
+*Consequence:* option 1: customers learn of it from the page alone. Option 2: they hear first, and we wait a month. Option 3: the page is true, but most website sign-ups show no source. Option 4: the same, and the page still leaves out the word we keep.
+
 **DQ-54** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **the Brazilian company lookup is paused; a new source says commercial use is free but does not mention resale; decide whether that is enough to sell it again**
 
 *What is established (2026-12-23):*
