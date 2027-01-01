@@ -59,16 +59,16 @@ flagship (DEC-20261023-B).
 5. **Customer data.** No outreach based on transaction evidence. Usage data gives
    anonymous product insight only. Content is redacted after 90 days. Only Petter can
    widen this.
-6. **Data access** (DEC-20261023-A).
+6. **Data access** (DEC-20261023-A; open networks: DEC-20270101-D).
    - **Never:** logins or fake accounts; getting around blocks; harvesting people data for
      resale (AML/KYB screening excepted); litigating platforms accessed by Strale;
      commercial aggregators such as allabolag and northdata, even per call; resale against
-     vendor terms; media as content. Blocked sites are in `apps/api/src/lib/tos-blocklist.ts`.
+     vendor terms; media as content. Blocked sites: `apps/api/src/lib/tos-blocklist.ts`.
    - **Allowed with checks:** a single public page a customer asks for, stopping at blocks,
      with an honest user agent and robots.txt honoured; per-call reads of public,
      non-personal sources whose terms permit it (silent terms: 72-hour notice,
-     DEC-20270101-A), with attribution (personal data published
-     by a court or registry is returned as published); vendor data whose terms permit resale.
+     DEC-20270101-A), with attribution (court- or
+     registry-published personal data returned as published); vendor data whose terms permit resale.
    - **Preferred:** official APIs, licensed data and statutory registries.
 7. **Many sessions share this checkout.**
    - Edit files only in your own worktree. Never switch branches in the main folder.
