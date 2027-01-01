@@ -84,10 +84,12 @@ tracks:
       working with Claude Code's real client document, no crypto tools. The
       requirements read 2026-10-29 are in
       docs/research/2026-10-29-claude-connector-directory-requirements.md and
-      the portal text in docs/claude-connector-listing.md. Waiting on Petter
-      (one ask on needs-founder) to test it as a custom connector, fund a
-      reviewer account, accept the directory terms on a paid plan and
-      submit. After listing, measure §8 D4 from discovery_hits
+      the portal text, checked again 2027-01-01, in
+      docs/claude-connector-listing.md. Waiting on Petter (one ask on
+      needs-founder) to test it as a custom connector, accept the directory
+      terms on a paid plan, submit, and click Publish after approval. No API
+      key goes in the portal; a funded test account is given by email only
+      if a reviewer asks. After listing, measure §8 D4 from discovery_hits
       /mcp/connector rows (listed within 45 days; at least 20 Claude tool
       calls a week by day 90; kill if refused or under 5 a week 30 days
       after listing). Follow-ups in the research file (OAuth table pruning,
