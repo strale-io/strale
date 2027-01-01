@@ -6,22 +6,24 @@ import { realSchemaDb, realSchemaDdl } from "../test-helpers/real-schema-pglite.
 import { isInternalAccountEmail } from "./internal-accounts.js";
 
 let pg: PGlite;
-const tool = vi.hoisted(() => ({ run: (async () => ({})) as (input: Record<string, unknown>) => Promise<unknown>, inputs: [] as unknown[] }));
+const tool = vi.hoisted(() => ({ run: (async () => ({})) as (input: Record<string, unknown>) => Promise<unknown>, inputs: [] as [string, unknown][] }));
 vi.mock("../db/index.js", async (original) => ({ ...(await original<object>()), getDb: () => drizzle(pg) }));
 vi.mock("../capabilities/index.js", async (original) => ({
   ...(await original<object>()),
-  getExecutor: () => async (input: Record<string, unknown>) => { tool.inputs.push(input); return tool.run(input); },
+  getExecutor: (slug: string) => async (input: Record<string, unknown>) => { tool.inputs.push([slug, input]); return tool.run(input); },
 }));
 const { makeLaunchCall } = await import("./launch-call.js");
 
-const SLUG = "us-bank-check";
+/** Another one per test: the system account is looked up once, so the database is shared. */
+let SLUG = "";
+let nth = 0;
 const good = async () => ({ output: { name: "A Bank" }, provenance: { source: "test", fetched_at: new Date().toISOString() } });
 const rows = async () => (await pg.query<Record<string, unknown>>(
-  `SELECT t.id, t.status, t.price_cents, t.client_meta, u.email FROM transactions t JOIN users u ON u.id = t.user_id`)).rows;
+  `SELECT t.id, t.status, t.price_cents, t.client_meta, u.email FROM transactions t JOIN users u ON u.id = t.user_id JOIN capabilities c ON c.id = t.capability_id WHERE c.slug = $1`, [SLUG])).rows;
 
-beforeAll(async () => { await realSchemaDdl(); }, 60_000);
+beforeAll(async () => { await realSchemaDdl(); pg = await realSchemaDb(); }, 60_000);
 beforeEach(async () => {
-  pg = await realSchemaDb();
+  SLUG = `tool-${++nth}`;
   tool.inputs.length = 0;
   tool.run = good;
   await pg.query(
@@ -38,7 +40,7 @@ describe("makeLaunchCall", { timeout: 30_000 }, () => {
   it("runs a hidden tool and records a free call by our own account", async () => {
     const result = await makeLaunchCall(SLUG);
     expect(result).toMatchObject({ passed: true, reason: null });
-    expect(tool.inputs).toEqual([{ q: "x" }]);
+    expect(tool.inputs).toEqual([[SLUG, { q: "x" }]]);
     const [row, ...more] = await rows();
     expect(more).toEqual([]);
     expect(row).toMatchObject({ id: result.transactionId, status: "completed", price_cents: 0, client_meta: { client_header: "strale-launch-check" } });
@@ -51,8 +53,9 @@ describe("makeLaunchCall", { timeout: 30_000 }, () => {
   });
   it.each([["paid_prepaid", "cost_class = 'paid_prepaid'"], ["unclassified", "cost_class = NULL"], ["switched off", "is_active = false"]])(
     "never runs a tool that is %s", async (_why, over) => {
-      await pg.query(`UPDATE capabilities SET ${over}`);
+      await pg.query(`UPDATE capabilities SET ${over} WHERE slug = $1`, [SLUG]);
       expect((await makeLaunchCall(SLUG)).passed).toBe(false);
-      expect(tool.inputs).toEqual([]);
+      // Only this tool: the failed call above starts its own re-test in the background.
+      expect(tool.inputs.filter(([slug]) => slug === SLUG)).toEqual([]);
     });
 });

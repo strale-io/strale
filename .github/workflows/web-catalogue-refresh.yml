@@ -1,0 +1,57 @@
+name: Website follows the catalogue
+
+# A new tool goes on sale, or comes off, by itself (DEC-20270102-B), and the site
+# is a static build. Every hour this compares the tools on sale with the tool pages
+# on strale.io and rebuilds the site only when they differ. A build that fails
+# leaves them different, so the next hour tries again; production-watch.yml reports
+# failed builds. web-daily-rebuild.yml still refreshes prices and counts once a day.
+#
+# It uses the same repository secret as that workflow, CF_PAGES_DEPLOY_HOOK, and
+# never prints it. The comparison reads two public pages and holds no secret.
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-catalogue-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'strale-io/strale'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Compare the tools on sale with the site
+        id: compare
+        run: |
+          code=0
+          node scripts/web-catalogue-check.mjs || code=$?
+          case "$code" in
+            0) echo "differ=false" >> "$GITHUB_OUTPUT" ;;
+            3) echo "differ=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$code" ;;
+          esac
+
+      - name: Rebuild the site
+        if: steps.compare.outputs.differ == 'true'
+        env:
+          HOOK: ${{ secrets.CF_PAGES_DEPLOY_HOOK }}
+        run: |
+          case "$HOOK" in
+            https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/*) ;;
+            *) echo "::error::CF_PAGES_DEPLOY_HOOK is missing or is not a Cloudflare Pages deploy hook URL."; exit 1 ;;
+          esac
+          curl --fail --silent --show-error --max-time 30 \
+            --retry 3 --retry-delay 10 --retry-all-errors \
+            -X POST "$HOOK" -o response.json
+          node -e 'const r = require("./response.json"); if (!r.success) { console.error("Cloudflare did not accept the build:", JSON.stringify(r.errors)); process.exit(1); } console.log("Build queued:", r.result && r.result.id);'
