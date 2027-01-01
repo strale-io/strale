@@ -14,18 +14,19 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import yaml from "js-yaml";
 import { ResourceInfoSchema, PaymentPayloadV2Schema } from "@x402/core/schemas";
-import { discoveryTags, VOCABULARY, MAX_DISCOVERY_TAGS, MAX_DISCOVERY_TAG_LENGTH } from "./x402-discovery-metadata.js";
+import { LISTING_NAMES, listingName, listingServiceName, VOCABULARY } from "./x402-listing-words.js";
+import { discoveryTags, MAX_DISCOVERY_TAGS, MAX_DISCOVERY_TAG_LENGTH } from "./x402-discovery-metadata.js";
 import { SOLUTIONS, DELISTED_SOLUTIONS } from "../db/solution-catalogue.js";
 import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 
 const MANIFESTS_DIR = join(__dirname, "../../../../manifests");
 
 /** The resource block exactly as build402 (routes/x402-gateway-v2.ts) writes it. */
-function resource(tags: string[]) {
+function resource(tags: string[], serviceName = "Strale") {
   return {
     url: "https://api.strale.io/x402/v2/example",
     mimeType: "application/json",
-    serviceName: "Strale",
+    serviceName,
     tags,
     iconUrl: "https://strale.io/favicon-32x32.png",
     description: "Example: an example tool",
@@ -102,8 +103,8 @@ describe("discoveryTags keeps only tags the SDK accepts", () => {
 describe("every current tag passes the SDK schema, and none is dropped (guard)", () => {
   const manifests = readdirSync(MANIFESTS_DIR)
     .filter((file) => file.endsWith(".yaml"))
-    .map((file) => yaml.load(readFileSync(join(MANIFESTS_DIR, file), "utf8")) as { slug?: string; category?: string })
-    .filter((manifest): manifest is { slug: string; category?: string } => typeof manifest?.slug === "string");
+    .map((file) => yaml.load(readFileSync(join(MANIFESTS_DIR, file), "utf8")) as { slug?: string; name: string; category?: string })
+    .filter((manifest): manifest is { slug: string; name: string; category?: string } => typeof manifest?.slug === "string");
   const solutions = [...SOLUTIONS, ...buildAllKybSolutions()].filter((solution) => !DELISTED_SOLUTIONS[solution.slug]);
 
   it("reads the whole catalogue", () => {
@@ -135,8 +136,37 @@ describe("every current tag passes the SDK schema, and none is dropped (guard)",
     expect(failures).toEqual([]);
   });
 
+  it("every tool's and every solution's listing name passes ResourceInfoSchema", () => {
+    const names = [...manifests.map((m) => listingName(m.slug, m.name)), ...solutions.map((s) => s.name)];
+    const failures = names.filter((name) => !ResourceInfoSchema.safeParse(resource([], listingServiceName(name))).success);
+    expect(failures).toEqual([]);
+  });
+
+  it("no tool is left with only the provider's name", () => {
+    expect(manifests.filter((m) => listingServiceName(listingName(m.slug, m.name)) === "Strale").map((m) => m.slug)).toEqual([]);
+  });
+
+  it("every listing word belongs to a tool that exists", () => {
+    const slugs = new Set(manifests.map((manifest) => manifest.slug));
+    // Two rows name tools kept in the database without a manifest.
+    const gone = [...Object.keys(VOCABULARY), ...Object.keys(LISTING_NAMES)].filter((slug) => !slugs.has(slug));
+    expect(gone).toEqual(["screenshot", "translate-text"]);
+  });
+
   it("every vocabulary entry is a tag the SDK accepts", () => {
     const bad = Object.entries(VOCABULARY).flatMap(([slug, tags]) => tags.filter((tag) => schemaErrors([tag])).map((tag) => `${slug}: ${tag}`));
     expect(bad).toEqual([]);
   });
+});
+
+describe("listingServiceName says what the tool does, within the SDK's rule", () => {
+  it.each([
+    ["Weather Forecast", "Weather Forecast by Strale"],
+    ["x".repeat(22), `${"x".repeat(22)} by Strale`],
+    ["x".repeat(23), "x".repeat(23)],
+    ["x".repeat(32), "x".repeat(32)],
+    ["x".repeat(33), "Strale"],
+    ["Czech I\u010cO Validation", "Strale"],
+    [" ", "Strale"],
+  ])("%s", (name, expected) => expect(listingServiceName(name)).toBe(expected));
 });

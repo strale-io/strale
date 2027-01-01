@@ -3,6 +3,7 @@ import { isIP } from "node:net";
 import yaml from "js-yaml";
 import { Ajv, type ValidateFunction } from "ajv";
 import addFormats from "ajv-formats";
+import { VOCABULARY } from "./x402-listing-words.js";
 
 export interface DiscoveryManifest {
   slug: string;
@@ -147,22 +148,6 @@ export function inputPrivacyFailure(manifest: Pick<DiscoveryManifest, "slug" | "
   return walk(value);
 }
 
-export const VOCABULARY: Record<string, string[]> = {
-  "email-validate": ["email validation"],
-  "whois-lookup": ["WHOIS lookup"],
-  "translate": ["translate text"],
-  "translate-text": ["translate text"],
-  "image-to-text": ["OCR", "image to text"],
-  "vat-validate": ["VAT number validation"],
-  "vat-format-validate": ["VAT number validation"],
-  "tech-stack-detect": ["tech stack detection"],
-  "screenshot-url": ["screenshot url"],
-  "screenshot": ["screenshot url"],
-  "uk-company-data": ["UK company data"],
-  "sanctions-check": ["sanctions screening"],
-  "pep-check": ["PEP check"],
-  "beneficial-ownership-lookup": ["beneficial ownership"],
-};
 /**
  * The x402 SDK's rule for `resource.tags` (@x402/core 2.11 onward,
  * ResourceInfoSchema): at most 5 tags, each 1 to 32 printable ASCII characters.
@@ -175,7 +160,6 @@ export const MAX_DISCOVERY_TAG_LENGTH = 32;
 const PRINTABLE_ASCII = /^[\x20-\x7e]+$/;
 
 export function discoveryTags(slug: string, category?: string): string[] {
-  // DQ-39: no search/SEO vocabulary is added to Serper-backed tools.
   const tags: string[] = [];
   const seen = new Set<string>();
   for (const raw of [...(category ? [category] : []), ...(VOCABULARY[slug] ?? [])]) {
