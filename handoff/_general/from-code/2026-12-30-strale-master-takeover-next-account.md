@@ -2,6 +2,13 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+## Status 1 January 02:30
+
+- **PR 1495** is reviewed (GO with nits, rounds 1, recorded in its description) and green at 7045e5de. Its merge
+  call waits for Petter's permission in the app. After it lands, queue 1314 again.
+- **PR 1496** (draft, head c9e25b1b, based on 1495): one claim could take several monitor alerts and send only the
+  first. Monitors are switched off, so no customer is affected. In review. Merge after 1495.
+
 ## Status 1 January 02:15
 
 - Petter allowed the merge call of PR 1314 at 01:56, as one exact command for the rest of this session. It was
