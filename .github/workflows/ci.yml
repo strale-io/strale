@@ -828,6 +828,11 @@ jobs:
       # (DEC-20261223-A). REGISTER: always runs. Needs the full history above.
       - run: npm run new-tools:check
       - run: npm run new-tools:test
+      # Tools that are settings on a shared engine (apps/api/src/families): the
+      # manifests follow from the settings, and every tool gives its known
+      # answers on the publisher's recorded data. REGISTER: always runs.
+      - run: npm run families:check
+      - run: npm run families:test
       - run: npm run vendors:check
       - run: npm run vendors:test
       # Claude routines (scheduled tasks as data): schema, no ids or account names.

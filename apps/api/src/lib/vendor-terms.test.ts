@@ -17,6 +17,7 @@ import { PROHIBITED_UPSTREAM_HOSTS, VENDOR_TERMS_RECORDS, prohibitedHostsIn } fr
 import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
 import { getEthRpcEndpoints } from "./eth-rpc-endpoints.js";
 import { PROVIDERS } from "./dependency-manifest.js";
+import { FAMILIES_DIR, familyNames, loadSource, toolFiles } from "../families/registry.js";
 import { etherscanFetch } from "../capabilities/lib/etherscan-client.js";
 
 const SRC = resolve(import.meta.dirname, "..");
@@ -195,7 +196,11 @@ describe("recorded vendor terms (DEC-20261023-A: resale terms verified and recor
     const chainSlug = code.match(/registerChain\(\s*\{[\s\S]*?capabilitySlug:\s*["'`]([a-z0-9-]+)["'`]/)?.[1];
     return { path, file: rel(path), code, slug: code.match(/registerCapability\(\s*["'`]([a-z0-9-]+)["'`]/)?.[1], chainSlug };
   }
-  const files = walk(CAPS).map(f => sourceFile(f));
+  // A family tool is a settings file: it calls the address in its family's source.yaml. The engines
+  // are scanned too, so one that names a host of its own shows up as an unrecorded client.
+  const familyTools = familyNames().flatMap(family => toolFiles(family).map(file =>
+    sourceFile(join(FAMILIES_DIR, family, "tools", file), `registerCapability("${file.replace(".yaml", "")}", run); fetch("${loadSource(family).base_url}");`)));
+  const files = [...[...walk(CAPS), ...walk(FAMILIES_DIR)].map(f => sourceFile(f)), ...familyTools];
   const withoutMetadata = new Map<string, string>();
   const directlyCallsVendor = (code: string, record: (typeof VENDOR_TERMS_RECORDS)[number]) => {
     // Remove literal provenance/label values only. Every remaining host counts,
@@ -404,6 +409,15 @@ describe("recorded vendor terms (DEC-20261023-A: resale terms verified and recor
     expect(callsVendor(provider, record)).toBe(false);
     expect(files.map(f => f.file)).not.toContain("lib/dependency-manifest.ts");
     expect(files.map(f => f.file)).not.toContain("lib/situation-assessment.ts");
+  });
+
+  it("sees family tools, and rejects one that is not on its source's record", () => {
+    const record = VENDOR_TERMS_RECORDS.find(r => r.vendor === "Eurostat")!;
+    expect(familyTools.length).toBeGreaterThan(0);
+    const extra = sourceFile(join(FAMILIES_DIR, "eurostat/tools/unrecorded.yaml"), `registerCapability("unrecorded", run); fetch("${loadSource("eurostat").base_url}");`);
+    files.push(extra);
+    try { expect(() => assertExactCallers(record)).toThrow(); }
+    finally { files.splice(files.indexOf(extra), 1); importCache.delete(extra.path); }
   });
 
   for (const record of VENDOR_TERMS_RECORDS) {
