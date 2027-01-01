@@ -60,7 +60,8 @@ const plain = (text) => text.replace(/\s+/g, ' ').trim();
 function excerpt(line, index = 0) {
   if (line.length <= SAYS_LIMIT) return line;
   const start = Math.max(0, Math.min(index - 40, line.length - SAYS_LIMIT));
-  return `${start ? '…' : ''}${line.slice(start, start + SAYS_LIMIT)}${start + SAYS_LIMIT < line.length ? '…' : ''}`;
+  // The cut can fall inside a character of two halves, such as an emoji; half of one is not valid text.
+  return `${start ? '…' : ''}${line.slice(start, start + SAYS_LIMIT).toWellFormed()}${start + SAYS_LIMIT < line.length ? '…' : ''}`;
 }
 
 const WORDS = { five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };

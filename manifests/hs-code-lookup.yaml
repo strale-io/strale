@@ -16,7 +16,8 @@ input_schema:
   properties:
     product:
       type: string
-      description: Product description to classify
+      maxLength: 2000
+      description: Product description to classify. Up to 2,000 characters.
 output_schema:
   type: object
   example:

@@ -124,7 +124,7 @@ off is not offered.
 |----------|----------|---------|-------------|
 | `STRALE_API_KEY` | Yes (for execution) | — | Your Strale API key |
 | `STRALE_BASE_URL` | No | `https://api.strale.io` | API base URL |
-| `STRALE_MAX_PRICE_CENTS` | No | `200` | Default max price per execution (€2.00). A free tool past your monthly free calls is charged under it only when you set another value than the default |
+| `STRALE_MAX_PRICE_CENTS` | No | none | The most one call may cost, in EUR cents, when the call sends no `max_price_cents` of its own. Without it, the limit is the tool's listed price at the moment of the call. Versions up to and including 0.3.1 use `200` (€2.00) when it is not set. In later versions, a free tool past your monthly free calls is charged under it only when the value is something other than `200`. Write whole cents: later versions refuse paid calls that send no maximum when the value is anything else, such as `2.50` |
 
 ## Available Tools
 
@@ -149,7 +149,7 @@ Before your agent pays for any external API call, use `paid-api-preflight` to ve
 | `strale_ping` | No | Checks the MCP server is running. Returns server status, tool count, and the capability and solution counts loaded at start. It makes no API call, so it does not show the API is reachable right now. |
 | `strale_getting_started` | No | Onboarding guide. Returns free capabilities available without an API key, usage steps, and signup link. |
 | `strale_search` | No | Search capabilities and bundles by keyword or category. Returns input fields where available, geography, the price per call in `price_cents` (for a free-tier capability, the price once your account's monthly free calls are used up; `null` only when the price is unknown, which does not mean free) and an explicit `is_free_tier` flag for capabilities. |
-| `strale_execute` | No* | Execute any capability or solution by slug. Returns output data, cost, latency, and data provenance; a solution returns its per-step results. Takes an optional `idempotency_key` for retries (see [When no clear answer comes back](#when-no-clear-answer-comes-back)). *Free-tier capabilities work without an API key. With one, calls after your account's monthly free calls are charged only when the call sets `max_price_cents`, or you set `STRALE_MAX_PRICE_CENTS` to another value than the default. Older versions, 0.3.0 included, send a €2.00 maximum with each call that sets none, so there those calls are charged. A version has the change when its description of `max_price_cents` says that a free tool has no default. Solutions need an API key or an x402 payment. |
+| `strale_execute` | No* | Execute any capability or solution by slug. Returns output data, cost, latency, and data provenance; a solution returns its per-step results. Takes an optional `idempotency_key` for retries (see [When no clear answer comes back](#when-no-clear-answer-comes-back)). *Free-tier capabilities work without an API key. With one, calls after your account's monthly free calls are charged only when the call sets `max_price_cents`, or you set `STRALE_MAX_PRICE_CENTS` to a value other than `200`. Older versions, 0.3.1 included, send a €2.00 maximum with each call that sets none, so there those calls are charged, and a tool that costs more than €2.00 is refused. A version has the change when its description of `max_price_cents` says that a free tool has no default. Solutions need an API key or an x402 payment. |
 | `strale_execute_batch` | Yes | Runs one paid capability over up to 100 inputs in one request, with one quote. Every input is validated first; completed items are charged, failed and unstarted items are not. Takes `max_total_price_cents`, an optional `idempotency_key` and `dry_run`. Not offered by the Claude connector. |
 | `strale_methodology` | No | Explains testing modes, source context and transaction retrieval. |
 | `strale_trust_profile` | No | Reads current public test results for a tool or bundle: badge, tested flag, recent pass rate and last-tested time where available. Use the catalogue for inputs, limitations and sources. |
@@ -180,7 +180,7 @@ Strale offers available solutions that chain multiple capabilities:
 - **KYB Complete** (available countries) — Full compliance: registry, PEP, adverse media, digital presence + risk narrative. From €2.50.
 - **Invoice Verify** (available countries) — Fraud detection: company verify, payment validation, sender analysis + risk narrative. From €2.50.
 
-The exact price differs by country; `strale_search` returns it in `price_cents`. The default limit is €2.00 per call, so set `max_price_cents` for a bundle that costs more.
+The exact price differs by country; `strale_search` returns it in `price_cents`. Send that price as `max_price_cents`: if the price has gone up since, the call is refused and nothing is charged. Without it, the limit is the listed price at the moment of the call. Versions up to and including 0.3.1 refuse a bundle that costs more than €2.00 until `max_price_cents` is set to its price or more.
 
 ```
 Agent: strale_search(query: "kyb essentials united kingdom")

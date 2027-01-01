@@ -57,15 +57,15 @@ const FLIP_TOOL = "url-health-check";
 
 /**
  * Tool prices are read from the catalogue at creation. At today's prices the
- * most runs a week can hold (169 hourly, 8 daily) cost 338 + 24 + 40 + 24 + 40
- * and the capped one 12: 478 cents. Each cap covers its own week in one month.
+ * most runs a week can hold (169 hourly, 8 daily) cost 338 + 24 + 40 + 24 + 16
+ * and the capped one 12: 454 cents. Each cap covers its own week in one month.
  */
 export const TRIAL_MONITORS = [
   { capability_slug: "uptime-check", inputs: { url: SITE }, interval_seconds: HOUR, monthly_cap_cents: 340 },
   { capability_slug: "ssl-check", inputs: { domain: "strale.io" }, interval_seconds: DAY, monthly_cap_cents: 24 },
   { capability_slug: "header-security-check", inputs: { url: SITE }, interval_seconds: DAY, monthly_cap_cents: 40 },
   { capability_slug: "tech-stack-detect", inputs: { url: SITE }, interval_seconds: DAY, monthly_cap_cents: 24 },
-  { capability_slug: "whois-lookup", inputs: { domain: "strale.io" }, interval_seconds: DAY, monthly_cap_cents: 40 },
+  { capability_slug: "whois-lookup", inputs: { domain: "strale.io" }, interval_seconds: DAY, monthly_cap_cents: 16 },
   // Four runs, a change on three of them, then the cap: proves the "changed"
   // alert, the cap and the "paused" alert in about four hours.
   { capability_slug: FLIP_TOOL, inputs: { url: `${API}${TRIAL_PATH}/flip` }, interval_seconds: HOUR, monthly_cap_cents: 12 },

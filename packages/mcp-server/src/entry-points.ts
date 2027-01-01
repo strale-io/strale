@@ -27,6 +27,7 @@ import {
   accountLimitText,
   buildInputSchema,
   executeCapability,
+  maxPriceInputText,
   runOrCollect,
   IDEMPOTENCY_KEY_INPUT,
   type Capability,
@@ -161,19 +162,19 @@ export function registerEntryPointTools(
         // too: it may have a price by the time it is called.
         inputSchema: buildInputSchema(cap).extend({
           idempotency_key: IDEMPOTENCY_KEY_INPUT,
-          ...(cap.is_free_tier && !entryOpts.accountLimitOff ? { max_price_cents: FREE_TOOL_MAX_PRICE_INPUT } : {}),
+          ...(!cap.is_free_tier
+            ? { max_price_cents: z.number().optional().describe(maxPriceInputText(entryOpts)) }
+            : entryOpts.accountLimitOff ? {} : { max_price_cents: FREE_TOOL_MAX_PRICE_INPUT }),
         }),
       },
       async (args, extra) => {
-        const { idempotency_key: idempotencyKey, ...rest } = args as Record<string, unknown>;
-        const { max_price_cents: maxPriceCents, ...freeInputs } = rest;
-        const inputs = cap.is_free_tier ? freeInputs : rest;
+        const { idempotency_key: idempotencyKey, max_price_cents: maxPriceCents, ...inputs } = args as Record<string, unknown>;
         const call = { tool: slug, slug, inputs, idempotencyKey: idempotencyKey as string | undefined };
         return runOrCollect(entryOpts, call, extra, () => executeCapability(slug, inputs, entryOpts, capabilities, {
           tool: slug,
           nextSteps: [],
           idempotencyKey: call.idempotencyKey,
-          maxPriceCents: cap.is_free_tier ? (maxPriceCents as number | undefined) : undefined,
+          maxPriceCents: maxPriceCents as number | undefined,
         }));
       },
     );

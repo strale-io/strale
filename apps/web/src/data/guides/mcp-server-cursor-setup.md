@@ -38,6 +38,6 @@ Use Strale to validate IBAN DE89370400440532013000
 
 ## How it works
 
-Cursor reads project-level MCP configuration from `.cursor/mcp.json`. The assistant finds tools with `strale_search` and runs them with `strale_execute`, so "look up a Swedish company" works without a slug.
+Cursor reads project-level MCP configuration from `.cursor/mcp.json`. The assistant finds tools with `strale_search` and runs them with `strale_execute`, so "look up a UK company" works without a slug.
 
 For a team, commit the file but not the key: reference an environment variable instead. See [Connect over MCP](/docs/mcp) for all options.
