@@ -144,6 +144,14 @@ export const MAX_MEASURED_TRANSFER_BYTES = 100 * 1024 * 1024;
 export const MAX_FETCHED_HTML_BYTES = 16 * 1024 * 1024;
 
 /**
+ * Largest page `company-open-jobs` looks for a job board on. Lower than
+ * MAX_FETCHED_HTML_BYTES because one call can read four pages and looks at
+ * every link on each: 16 MB of links took up to 7 s. Above the largest real
+ * careers page measured, ramp.com/careers with 4.5 MB on 2027-01-01.
+ */
+export const MAX_CAREERS_PAGE_BYTES = 8 * 1024 * 1024;
+
+/**
  * Largest robots.txt the platform will parse (#432).
  *
  * TRUNCATED, not refused — and that is the whole reason this is its own

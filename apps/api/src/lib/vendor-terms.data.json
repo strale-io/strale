@@ -117,7 +117,7 @@
     "deciding_quote": "You can copy, modify, distribute, and perform the work, even for commercial purposes, all without asking permission.",
     "findings": [
       "The data is dedicated to the public domain under CC0 1.0 \"unless otherwise noted\"; works that are not carry a warning in their documentation. No such warning was seen on the drug, device and food enforcement reports, the 510(k) data, the registration and listing data or the drug label data (read 2026-12-24). The terms do say that some data \"may not be public domain, such as copies of copyrightable works made available to the FDA by private entities\", and label text is written by the companies.",
-      "On works that may not be in the public domain the terms say: \"FDA may make these works available under the fair use provision of the Copyright Act or as a result of regulatory directives. Therefore, your rights to use those works may be similarly limited. Works where CC0 do not apply will be clearly marked by a warning in the relevant documentation (for example: \u201cThis data is not in the public domain. Third party copy rights may apply.\u201d).\"",
+      "On works that may not be in the public domain the terms say: \"FDA may make these works available under the fair use provision of the Copyright Act or as a result of regulatory directives. Therefore, your rights to use those works may be similarly limited. Works where CC0 do not apply will be clearly marked by a warning in the relevant documentation (for example: “This data is not in the public domain. Third party copy rights may apply.”).\"",
       "Credit is asked for, not required: \"Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)\". fda-safety-search names openFDA and the FDA as the source; us-medical-device-check and us-drug-label-lookup return the credit line as attribution.",
       "\"If FDA reasonably believes that you have attempted to exceed or circumvent these limits, your ability to use openFDA may be temporarily or permanently restricted.\" Without a key: 240 requests a minute and 1,000 a day per IP address, shared by the three tools. Stop on 429; never spread calls over addresses or keys.",
       "GMDN terms on the site belong to The GMDN Agency and need its licence for commercial services built on them. No tool returns GMDN terms or a contact person; us-medical-device-check also drops the US agent and official correspondent, which are personal data."
@@ -1667,6 +1667,67 @@
     ],
     "deciding_quote": "You can reproduce content published on Contracts Finder and Find a Tender under the OGL as long as you follow the licence’s conditions.",
     "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"
+  },
+  {
+    "vendor": "Greenhouse (job boards)",
+    "hosts": [
+      "boards-api.greenhouse.io",
+      "boards.greenhouse.io"
+    ],
+    "capabilities": [
+      "company-open-jobs"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://www.greenhouse.com/master-subscription-agreement",
+    "accessed": "2027-01-01",
+    "how_read": "The Job Board API documentation, the API overview on support.greenhouse.io, the Master Subscription Agreement and the list of legal documents, read in full over HTTPS. robots.txt of boards-api.greenhouse.io disallows only /embed/.",
+    "findings": [
+      "Documentation (https://developers.greenhouse.io/job-board.html): \"With our Job Board API, you will have easy access to a simple JSON representation of your company's offices, departments, and published jobs.\" Only sending an application needs a key; reading needs none.",
+      "API overview (https://support.greenhouse.io/hc/en-us/articles/10568627186203-Greenhouse-API-overview): \"Job Board API is designed to export information about your public job boards and job posts so your web developers can build custom career and application sites.\" It speaks to the company whose jobs they are.",
+      "Not settled: no term was found that is addressed to anyone else who reads the public address, and nothing on commercial use, resale, caching or credit. The Master Subscription Agreement, 4(c), says \"Customer will not, and will not permit any third party to\" \"sell, resell, rent, lend, sublicense, assign, distribute, publish\" the services; it binds Greenhouse's customers.",
+      "On limits: \"Requests may be rate limited for security and traffic reasons.\" A call makes one request for a board address or a domain and at most two for a name. After a timeout or server error the whole call may run once more, which doubles that. After a 429 it does not."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-57 (open); DEC-20261023-A, allowed with checks, checks pending"
+  },
+  {
+    "vendor": "Ashby (job boards)",
+    "hosts": [
+      "api.ashbyhq.com",
+      "jobs.ashbyhq.com"
+    ],
+    "capabilities": [
+      "company-open-jobs"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://www.ashbyhq.com/resources/terms",
+    "accessed": "2027-01-01",
+    "how_read": "The documentation of the public job posting API and the Terms of Service, read in full over HTTPS. api.ashbyhq.com answers 401 to a request for robots.txt, which RFC 9309 treats as no rules; the public endpoint itself answers without a key and may be cached for 60 seconds.",
+    "findings": [
+      "Documentation (https://developers.ashbyhq.com/docs/public-job-posting-api): \"This API allows you to get data for all currently published Job Postings for your organization. If you host your own careers page, you can use this data to populate it.\" It speaks to the company whose jobs they are.",
+      "On unlisted jobs: \"If false, this listing should only be available via direct link.\" Those jobs are left out of every answer.",
+      "Not settled: no term was found that is addressed to anyone else who reads the public address, and nothing on commercial use, resale, caching or credit. The Terms of Service, 5.1, bind Ashby's customers: \"Customer shall not: (a) use the Service for service bureau\" and \"(d) access the Service in order to build a competitive product\"."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-57 (open); DEC-20261023-A, allowed with checks, checks pending"
+  },
+  {
+    "vendor": "Recruitee (Tellent, careers sites)",
+    "hosts": [
+      "recruitee.com"
+    ],
+    "capabilities": [
+      "company-open-jobs"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://recruitee.com/terms",
+    "accessed": "2027-01-01",
+    "how_read": "The Careers Site API documentation and the Terms of Service, read in full over HTTPS. Each company's board has a host name of its own under recruitee.com; robots.txt there disallows only /v/, or leads to the one on the company's own domain.",
+    "findings": [
+      "Documentation (https://docs.recruitee.com/reference/intro-to-careers-site-api): \"Common usage of this API would be, for example, to display a list of job offers or implement the application form on your custom website.\" The offers address \"Returns a collection of published company jobs.\" No key is needed.",
+      "Terms, 2.9: \"This Careers Site is intended, among other things, to provide the public with a list of job opportunities, and therefore Subscriber's usage of the Careers Site is not intended to be private.\"",
+      "Not settled: no term was found that is addressed to anyone else who reads the public address, and nothing on commercial use, resale, caching or credit. Terms, 2.3, bind subscribers: \"Subscriber may not resell or otherwise provide the Services to any third party\".",
+      "The answer also holds a mailbox address for each job and the full advert. Neither is passed on."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-57 (open); DEC-20261023-A, allowed with checks, checks pending"
   },
   {
     "vendor": "Chrome UX Report (Google), monthly copy",

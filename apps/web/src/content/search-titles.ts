@@ -62,6 +62,7 @@ export const TOOL_TITLES: Record<string, SearchTitle | null> = {
   "sec-filing-events": ["SEC 8-K Events API", "leadership changes, acquisitions, results"],
   "charity-lookup-uk": ["Charity Lookup API for England and Wales", "status, income"],
   "company-news": ["Company News API", "headlines, sources, dates and sentiment"],
+  "company-open-jobs": ["Company Open Jobs API", "job list, totals by team and place"],
   "company-enrich": ["Company Enrichment API", "company profile from a domain or name"],
   "company-id-detect": ["Company ID Detection API", "possible country and number type"],
   "company-industry-classify": ["Industry Classification API", "SIC, NAICS and NACE codes"],

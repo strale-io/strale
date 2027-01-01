@@ -161,6 +161,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "competitor-compare": "the caller's URLs",
   "contract-extract": "the caller's document",
   "broken-link-check": "the caller's URL and the addresses it links to",
+  "company-open-jobs": "Greenhouse, Ashby and Recruitee public job boards, and the caller's domain",
   "cookie-scan": "the caller's URL",
   "document-ocr": "the caller's document, OCR run locally",
   "domain-contact-extract": "the caller's domain",

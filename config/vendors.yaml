@@ -3019,6 +3019,72 @@ vendors:
         note: "Commercial reuse is permitted with the credit line. Descriptions, which can hold contact details, are never returned."
     authorization:
       status: unknown
+  - id: greenhouse
+    name: "Greenhouse (job boards)"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2027-01-01
+        decision: unknown
+        reason: "Hosts companies' public job boards, one of three that company-open-jobs reads through the address it documents for published jobs. No key, no account, no charge. The tool is not onboarded, and its sale waits for DQ-57."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: unknown
+        note: "Read 2027-01-01 (apps/api/src/lib/vendor-terms.data.json). The documentation speaks to the company whose jobs they are and the terms bind Greenhouse's customers. Nothing is said to others who read the public address."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: unknown
+        note: "Nothing found that allows or forbids passing the published jobs on. The founder's question is DQ-57."
+    authorization:
+      status: unknown
+  - id: ashby
+    name: "Ashby (job boards)"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2027-01-01
+        decision: unknown
+        reason: "Hosts companies' public job boards, one of three that company-open-jobs reads through the address it documents for published jobs. No key, no account, no charge. The tool is not onboarded, and its sale waits for DQ-57."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: unknown
+        note: "Read 2027-01-01 (apps/api/src/lib/vendor-terms.data.json). The documentation speaks to the company whose jobs they are and the terms bind Ashby's customers. Nothing is said to others who read the public address."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: unknown
+        note: "Nothing found that allows or forbids passing the published jobs on. The founder's question is DQ-57."
+    authorization:
+      status: unknown
+  - id: recruitee
+    name: "Recruitee (Tellent, careers sites)"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2027-01-01
+        decision: unknown
+        reason: "Hosts companies' public job boards, one of three that company-open-jobs reads through the address it documents for published jobs. No key, no account, no charge. The tool is not onboarded, and its sale waits for DQ-57."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: unknown
+        note: "Read 2027-01-01 (apps/api/src/lib/vendor-terms.data.json). The documentation speaks to the company whose jobs they are and the terms bind Recruitee's customers. They also say a careers site is meant to provide the public with a list of job opportunities."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: unknown
+        note: "Nothing found that allows or forbids passing the published jobs on. The founder's question is DQ-57."
+    authorization:
+      status: unknown
   - id: chrome-ux-report
     name: "Chrome UX Report (Google)"
     aliases: []

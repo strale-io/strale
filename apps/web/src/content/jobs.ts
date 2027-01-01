@@ -91,6 +91,7 @@ export const SLUG_GROUP: Record<string, JobId> = {
   "business-license-check-se": "company",
   "charity-lookup-uk": "company",
   "company-fundamentals": "company",
+  "company-open-jobs": "company",
   "lei-lookup": "company",
   "company-id-detect": "check",
   "iban-to-bank": "check",

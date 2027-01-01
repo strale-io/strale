@@ -14,6 +14,29 @@ fill the expanded panel.
 
 ## OPEN
 
+**DQ-57** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **a new tool lists the jobs a company has open from its public job board; the three job-board systems publish an address for this but do not say whether a paid service may use it, and the tool opens the company's own website; decide whether it may be sold**
+
+*What is established (2027-01-01):*
+- `company-open-jobs` is built and not on sale. It costs the customer €0.05 and us nothing per call. It returns facts and links: title, team, place, type, salary if published, dates. The advert text and the contact fields are left out. Email addresses and most phone numbers typed into a job title are removed, but a person's name typed into a title stays.
+- It reads Greenhouse, Ashby and Recruitee. Each documents a public address for a company's published jobs, without a key. The documentation is written for the company itself, for example to fill its own careers page. Recruitee's terms add that a careers site is meant "to provide the public with a list of job opportunities".
+- No term was found that speaks to others who read these addresses: nothing on commercial use, resale, caching or credit. The bans on reselling in their contracts bind their own customers. The quotes are in `apps/api/src/lib/vendor-terms.data.json`.
+- SmartRecruiters and Teamtailor are left out because their rules do not allow it. Personio and Workable are left out because they refused our reader, and Lever because it refused earlier.
+- When the customer sends a domain, the tool reads up to four pages of that company's own website to find the board, with our own name and following robots.txt. Of 20 well-known companies tried by domain, the websites of seven named their board; one of those, N26, sends some visitors to another page first and is then refused. Six of the other 13 were found when asked by name, another six were not tried by name, and one led to a board with only a talent pool. A tool that opens an address the customer names needs your yes by name.
+- The tool takes only a website's main address or its plain careers page, such as `/careers` or `/de/karriere`. Any other path, a query, or a redirect to such an address is refused without a charge, because many companies can share one website.
+- Boards on Greenhouse's EU or other regional addresses are refused without a charge. They are on another service than the one the tool reads, where a board of the same name can belong to someone else.
+- A company's website can name another company's board. The tool therefore answers from a website only when the board itself carries the name of the domain, apart from case, spaces, accents, punctuation and a legal form such as Inc. Otherwise it refuses without a charge, names the board it found and asks for its address. It says "no open jobs" only for a board whose address the customer sent.
+- The personal-data label is prepared as "yes", for names. You set the company news tool to "yes" because a headline can name a person (`docs/strategy/2026-12-31-personal-data-labels-approval.md`), and a name typed into a job title is the same case, but rarer. Please confirm this label; it is yours to decide, and the tool is not on sale until then.
+
+*The options:*
+1. Accept the reading and sell the tool, including the part that opens the company's website. No cost.
+2. Sell it only for names and job-board addresses, without opening websites. Domains would then be refused.
+3. Ask the three in writing first; a session drafts it and you send it. The tool stays off until they answer.
+4. Do not sell it.
+
+*My recommendation:* option 1. The addresses are public and need no key, though none of the three says outsiders may use them. Every job links back to the company's own advert, and a call asks a job-board system at most twice, or four times if it has to be run again after a fault. It stops when a system asks it to slow down.
+
+*Consequence:* with option 1 the tool can be onboarded and listed without a written confirmation, and one of the three may object later; that system is then switched off in the tool. With option 3 it waits for replies that may not come.
+
 **DQ-54** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **the Brazilian company lookup is paused; a new source says commercial use is free but does not mention resale; decide whether that is enough to sell it again**
 
 *What is established (2026-12-23):*
