@@ -159,6 +159,8 @@ const VIEWS = {
  * asserts refusal on every single one of these, not just a sample.
  */
 const EXCLUDED = [
+  ["check_lists", "the spreadsheet a customer uploaded, whole, for up to seven days."],
+  ["check_list_items", "the addresses, IBANs and websites in that spreadsheet, with their answers."],
   ["transactions", "customer inputs and outputs, unredacted for 90 days. The reason this role exists. Metadata via transactions_meta."],
   ["users", "email, name, api_key_hash, signup IP hash. Customer identity."],
   ["api_keys", "api_key_hash. A credential, even hashed."],

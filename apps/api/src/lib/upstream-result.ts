@@ -113,31 +113,6 @@ export function dnsUnavailable(err: unknown, label: string): Error {
 }
 
 /**
- * Run a DNS query; a negative answer becomes `[]`, any other failure throws.
- *
- * Use it wherever an executor used to write `try { await dns.resolveX(d) }
- * catch { return [] }`.
- */
-export async function dnsOrEmpty<T>(fn: () => Promise<T[]>, label = "DNS query"): Promise<T[]> {
-  try {
-    return await fn();
-  } catch (err) {
-    if (isDnsNegative(err)) return [];
-    throw dnsUnavailable(err, label);
-  }
-}
-
-/** `dnsOrEmpty` for the record types that resolve to one object (SOA). */
-export async function dnsOrNull<T>(fn: () => Promise<T>, label = "DNS query"): Promise<T | null> {
-  try {
-    return await fn();
-  } catch (err) {
-    if (isDnsNegative(err)) return null;
-    throw dnsUnavailable(err, label);
-  }
-}
-
-/**
  * For a lookup that asks several independent sources: when every one of them
  * failed there is no answer at all, so throw rather than report the empty
  * union. Returns the fulfilled values, in order, when at least one leg

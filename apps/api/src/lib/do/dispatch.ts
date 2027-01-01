@@ -1,4 +1,4 @@
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { type Context } from "hono";
 import { getDb } from "../../db/index.js";
 import { LOW_BALANCE_CEILING_CENTS, daysLeftAtRecentRate, shouldSendLowBalance } from "../low-balance.js";
@@ -44,6 +44,7 @@ import type { AppEnv } from "../../types.js";
 import { getUnlockedSlugs, recordUnlock } from "../progressive-unlock.js";
 import { buildFailureAudit, buildFullAudit, getTransparencyMarker } from "./audit.js";
 import { replaySyncRequest, spendCapWouldExceed } from "./idempotency.js";
+import { CallAlreadyClosedError, recordedEnd, stillOpen } from "./late-call.js";
 import type { CapabilityInfo } from "./types.js";
 import { buildUpgradeBlock, getUpgradePrices } from "./upgrade.js";
 import { accountCapError, limitRefusal } from "../account-spend-limit.js";
@@ -451,7 +452,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
                 capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error",
               ),
             })
-            .where(eq(transactions.id, txnRecord.id));
+            .where(stillOpen(txnRecord.id));
           await settleReceiptFor(txnRecord.id);
           return c.json({
             error_code: "payment_failed",
@@ -470,7 +471,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
                 latencyMs,
                 completedAt: new Date(),
               })
-              .where(eq(transactions.id, txnRecord.id));
+              .where(stillOpen(txnRecord.id));
             await settleReceiptFor(txnRecord.id);
           }
           return c.json(
@@ -486,7 +487,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
       }
 
       try {
-        const recordQuery = db
+        const recorded = await db
           .update(transactions)
           .set({
             status: "completed",
@@ -500,13 +501,9 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
               ? { paymentMethod: "x402", x402SettlementId, isFreeTier: false, priceCents: capability.priceCents }
               : {}),
           })
-          .where(claimId ? and(eq(transactions.id, txnRecord.id), eq(transactions.status, "executing")) : eq(transactions.id, txnRecord.id));
-        if (claimId) {
-          const recorded = await recordQuery.returning({ id: transactions.id });
-          if (!recorded.length) throw new Error("x402 claim finalization matched no row");
-        } else {
-          await recordQuery;
-        }
+          .where(stillOpen(txnRecord.id))
+          .returning({ id: transactions.id });
+        if (!recorded.length) throw new CallAlreadyClosedError(txnRecord.id);
         await settleReceiptFor(txnRecord.id);
 
         if (x402SettlementId) {
@@ -599,7 +596,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
             status: "failed", error: errorMessage, latencyMs, completedAt: new Date(),
             auditTrail: failAudit, provenance: failProvenance,
           })
-          .where(eq(transactions.id, txnRecord.id));
+          .where(stillOpen(txnRecord.id));
         await settleReceiptFor(txnRecord.id);
       }
 
@@ -756,7 +753,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
       requestContext: c.get("requestContext"),
     });
 
-    await db
+    const recorded = await db
       .update(transactions)
       .set({
         status: "completed",
@@ -766,7 +763,9 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
         latencyMs,
         completedAt: new Date(),
       })
-      .where(eq(transactions.id, txnRecord.id));
+      .where(stillOpen(txnRecord.id))
+      .returning({ id: transactions.id });
+    if (!recorded.length) throw new CallAlreadyClosedError(txnRecord.id);
     await settleReceiptFor(txnRecord.id);
 
     // Record circuit breaker + quality (fire-and-forget)
@@ -828,7 +827,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
 
     // The slot goes back with the update that ends the call, and only if this
     // is that update (see reclaimInterruptedFreeCalls for the other one).
-    const usedNow = await db.transaction(async (tx) => {
+    const ending = await db.transaction(async (tx) => {
       const ended = await tx
         .update(transactions)
         .set({
@@ -839,10 +838,11 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
           auditTrail: failAudit,
           provenance: failProvenance,
         })
-        .where(and(eq(transactions.id, txnRecord.id), ne(transactions.status, "failed")))
+        .where(stillOpen(txnRecord.id))
         .returning({ id: transactions.id });
-      return slot && ended.length > 0 ? returnAccountFreeCalls(tx, user.id, slot.month) : slot?.used;
+      return ended.length > 0 && { used: slot ? await returnAccountFreeCalls(tx, user.id, slot.month) : 0 };
     });
+    if (!ending) return c.json(await recordedEnd(db, txnRecord.id), 500);
     await settleReceiptFor(txnRecord.id);
 
     // F-0-009 Stage 2: the row lands with compliance_hash_state = 'pending'
@@ -878,7 +878,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
           error: sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema }),
           ...refusalDetails(err),
           wallet_balance_cents: wallet?.balanceCents ?? 0,
-          ...(slot ? { free_calls: freeCalls(usedNow ?? slot.used, slot.month) } : beforeStart ? { free_calls: beforeStart } : {}),
+          ...(slot ? { free_calls: freeCalls(ending.used, slot.month) } : beforeStart ? { free_calls: beforeStart } : {}),
         },
       ),
       500,
@@ -1088,7 +1088,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
         const newBalance = await db.transaction(async (tx) => {
           await tx.execute(sql`SET LOCAL lock_timeout = '5s'`);
           await walletService.lockWalletForUser(tx, user.id);
-          await tx
+          const recorded = await tx
             .update(transactions)
             .set({
               status: "completed",
@@ -1099,7 +1099,9 @@ export async function executeSync({ c, db, user, capability, executor, execution
               completedAt: new Date(),
               auditTrail: audit,
             })
-            .where(eq(transactions.id, txnRecord.id));
+            .where(stillOpen(txnRecord.id))
+            .returning({ id: transactions.id });
+          if (!recorded.length) throw new CallAlreadyClosedError(txnRecord.id);
 
           const captured = await reservations.capture(tx, { reservationId });
           if (!captured) throw new reservations.ReservationNotOpenError(reservationId, "capture");
@@ -1134,9 +1136,9 @@ export async function executeSync({ c, db, user, capability, executor, execution
         );
 
         if (err instanceof ExecutionTimeoutError) noteUnknownCost("sync_execution_timed_out");
-        const balanceAfter = await db.transaction(async (tx) => {
+        const { balanceAfter, ended } = await db.transaction(async (tx) => {
           await tx.execute(sql`SET LOCAL lock_timeout = '5s'`);
-          await tx
+          const ended = await tx
             .update(transactions)
             .set({
               status: "failed",
@@ -1147,10 +1149,12 @@ export async function executeSync({ c, db, user, capability, executor, execution
               auditTrail: failAudit,
               provenance: failProvenance,
             })
-            .where(and(eq(transactions.id, txnRecord.id), inArray(transactions.status, ["executing", "deferred"])));
+            .where(stillOpen(txnRecord.id))
+            .returning({ id: transactions.id });
           await reservations.release(tx, { reservationId, reason: err instanceof ExecutionTimeoutError ? "sync timeout" : "sync execution failed" });
-          return (await walletService.readBalance(tx, user.id)) ?? 0;
+          return { ended: ended.length > 0, balanceAfter: (await walletService.readBalance(tx, user.id)) ?? 0 };
         });
+        if (!ended) return c.json(await recordedEnd(db, txnRecord.id), 500);
 
         result = {
           ok: false as const,
@@ -1674,7 +1678,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
     // execution with an open reservation, which the reconciler would then
     // refund — handing back money for work the customer received.
     paymentTaken = await db.transaction(async (tx) => {
-      await tx
+      const recorded = await tx
         .update(transactions)
         .set({
           status: "completed",
@@ -1704,32 +1708,23 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
         // the reservation settles around it. Letting the write land and the
         // trigger scrub the content is the better half of the trade — the
         // status, latency and hash state are not the customer's data.
-        .where(eq(transactions.id, transactionId));
+        .where(stillOpen(transactionId))
+        .returning({ id: transactions.id });
+      // The reconciler closed this job and refunded it, and may have called back
+      // "job.failed" already. It stays that way: the poll, the callback and the
+      // receipt keep saying the same.
+      if (!recorded.length) throw new CallAlreadyClosedError(transactionId);
 
       // Same transaction as the status write and the capture: a file insert
       // that fails rolls both back, and the catch below releases instead.
       await insertJobFiles(tx, files, { transactionId, userId: ownerUserId });
 
-      // False means the reconciler already released it — the execution
-      // outran its deadline. The customer has been refunded; leave it that
-      // way rather than re-charging them for a result they waited too long
-      // for. Logged so the deadline can be tuned if it happens often.
       const captured = await reservations.capture(tx, {
         reservationId,
         reason: "execution succeeded",
       });
-      if (!captured) {
-        logWarn(
-          "reservation-capture-missed",
-          "reservation was already terminal at capture time",
-          { transaction_id: transactionId, reservation_id: reservationId },
-        );
-        // The reconciler marked this job failed and may already have called
-        // back "job.failed"; the row now reads completed. Re-arm the callback
-        // so the caller hears the final state the poll shows.
-        if (hasCallback) await jobCallbacks.rearmCallback(tx, transactionId);
-      }
-      return captured;
+      if (!captured) throw new reservations.ReservationNotOpenError(reservationId, "capture");
+      return true;
     });
 
     await settleReceiptFor(transactionId);
@@ -1748,6 +1743,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
 
     recordMilestone(db);
   } catch (err) {
+    if (err instanceof CallAlreadyClosedError) return; // refunded and called back by the reconciler
     const latencyMs = Date.now() - startTime;
     const errorMessage =
       err instanceof Error
@@ -1800,17 +1796,12 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
           // state. Same race-elimination as the success path above.
           complianceHashState: "pending",
         })
-        .where(
-          and(
-            eq(transactions.id, transactionId),
-            // WP3: do not overwrite a row that already reached a terminal
-            // state. Post-WP3 the release is conditional, so a throw AFTER
-            // the success commit would otherwise leave the customer charged
-            // (capture won) while the row reads "failed" — they would poll,
-            // see failure, and reasonably conclude they were not billed.
-            inArray(transactions.status, ["executing", "deferred"]),
-          ),
-        );
+        // WP3: do not overwrite a row that already reached a terminal
+        // state. Post-WP3 the release is conditional, so a throw AFTER
+        // the success commit would otherwise leave the customer charged
+        // (capture won) while the row reads "failed" — they would poll,
+        // see failure, and reasonably conclude they were not billed.
+        .where(stillOpen(transactionId));
     });
 
     await settleReceiptFor(transactionId);

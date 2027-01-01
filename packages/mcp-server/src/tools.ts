@@ -1233,7 +1233,7 @@ export function registerStraleTools(
       if (opts.connector) freeSlugs = freeSlugs.filter((slug) => !isConnectorExcluded(slug));
 
       const EXAMPLES: Record<string, Record<string, unknown>> = {
-        "email-validate": { email: "test@example.com" },
+        "email-validate": { email: "hello@strale.io" },
         "dns-lookup": { domain: "example.com" },
         "json-repair": { json: '{"name": "test"' },
         "url-to-markdown": { url: "https://example.com" },

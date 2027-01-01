@@ -30,7 +30,11 @@ vi.mock("../db/index.js", async () => {
       const result = { returning: async () => [{ id: "33333333-3333-3333-3333-333333333333" }] };
       return { ...result, onConflictDoNothing: () => result };
     } }),
-    update: () => ({ set: () => ({ where: async () => { state.events.push("terminal-update"); } }) }),
+    // The bundle's final write asks which row it changed: one, because the call is still open here.
+    update: () => ({ set: () => ({ where: () => {
+      state.events.push("terminal-update");
+      return Object.assign(Promise.resolve([]), { returning: async () => [{ id: "33333333-3333-3333-3333-333333333333" }] });
+    } }) }),
   };
   return { getDb: () => ({
     select: () => ({ from: (table: unknown) => ({ where: () => {

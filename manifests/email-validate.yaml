@@ -82,7 +82,8 @@ output_field_reliability:
   is_free_provider: common
   mx_records: common
   domain: common
-  # Only ever present on the format-failure path.
+  # Only when the format check fails, or when the domain states that it accepts
+  # no email (null MX, RFC 7505).
   reason: rare
   # Only present when the domain has no MX records AND the domain is within
   # edit distance 2 of a known provider.

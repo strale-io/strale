@@ -1,7 +1,7 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { resolveMx } from "node:dns/promises";
-import { dnsOrEmpty } from "../lib/upstream-result.js";
+import { dnsOrEmpty } from "./lib/bounded-dns.js";
 
 // Comprehensive email regex (RFC 5322 simplified)
 // Exported so email-validate-bulk can pre-extract domains for MX caching
@@ -67,16 +67,28 @@ function suggestDomain(domain: string): string | null {
   return bestMatch;
 }
 
+export interface MxResult {
+  has_mx: boolean;
+  mx_records: string[];
+  /** The domain publishes that it takes no mail. */
+  refuses_mail?: boolean;
+}
+
 /**
  * MX for a domain. A negative answer (no such domain, no MX) is `has_mx:
- * false`; a resolver that could not answer throws `UpstreamUnavailableError`,
- * so a timeout never reads as "this address is undeliverable".
+ * false`, and so is a null MX (RFC 7505: one record whose host is "."), with
+ * which a domain states that it accepts no mail. A lookup that got no answer
+ * throws `UpstreamUnavailableError`, so a timeout never reads as "this address
+ * is undeliverable".
  *
  * Shared: email-validate-bulk already catches a throw here and marks the
  * domain `mx_checked: false`, and email-finder lets it propagate unbilled.
  */
-export async function checkMx(domain: string): Promise<{ has_mx: boolean; mx_records: string[] }> {
+export async function checkMx(domain: string): Promise<MxResult> {
   const records = await dnsOrEmpty(() => resolveMx(domain), "DNS MX query");
+  if (records.length === 1 && (records[0]!.exchange === "" || records[0]!.exchange === ".")) {
+    return { has_mx: false, mx_records: [], refuses_mail: true };
+  }
   const exchanges = records
     .sort((a, b) => a.priority - b.priority)
     .map((r) => r.exchange);
@@ -111,7 +123,7 @@ export interface EmailValidationResult {
  */
 export async function validateOneEmail(
   rawEmail: string,
-  mxOverride?: { has_mx: boolean; mx_records: string[] },
+  mxOverride?: MxResult,
 ): Promise<EmailValidationResult> {
   const email = rawEmail.trim().toLowerCase();
 
@@ -142,12 +154,13 @@ export async function validateOneEmail(
   const mx = mxOverride ?? (await checkMx(domain));
 
   // Typo suggestion for common provider misspellings
-  const suggestion = !mx.has_mx ? suggestDomain(domain) : null;
+  const suggestion = !mx.has_mx && !mx.refuses_mail ? suggestDomain(domain) : null;
 
   return {
     valid: formatValid && mx.has_mx && !isDisposable,
     email,
     format_valid: formatValid,
+    ...(mx.refuses_mail ? { reason: "The domain states that it accepts no email (null MX)." } : {}),
     domain,
     has_mx_records: mx.has_mx,
     mx_records: mx.mx_records,

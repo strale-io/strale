@@ -167,4 +167,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0217_riskNarrativeInputLimit: { policy: "once", reason: "writes one input description of one tool and is ledgered (0217_riskNarrativeInputLimit); a re-run must not undo a later edit" },
   runMigration0218_mailCheck: { policy: "once", reason: "CREATE TABLE and CREATE INDEX IF NOT EXISTS on new tables only; schema validation checks the tables on later boots" },
   runMigration0219_startupToolCounts: { policy: "once", reason: "one CREATE TABLE IF NOT EXISTS on a new table; schema validation checks the table on later boots" },
+  runMigration0222_checkLists: { policy: "every_boot", reason: "its unique indexes are what allow one running list per account and one list per Idempotency-Key; schema validation does not check them, so a re-run restores a dropped one" },
 };

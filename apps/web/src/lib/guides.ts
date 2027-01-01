@@ -8,7 +8,7 @@
 //   {{price:slug}}   the tool's price per call, in euro ("€0.05"); refuses a free tool
 //   {{cost:slug}}    "free", or the price
 //   {{name:slug}}    the tool's name
-//   {{fact:free_limit|free_calls_start|retention_days|pii_days|free_tools}}   platform facts (free_tools: linked names)
+//   {{fact:free_limit|free_calls_start|retention_days|pii_days|free_tools|support_email}}   platform facts (free_tools: linked names)
 //
 // A token for a tool that does not exist fails the build, naming the guide. A tool that exists but is
 // paused does not: a guide that cannot work without it is left out until it returns
@@ -19,6 +19,7 @@ import { parse } from "yaml";
 import { REPO_ROOT, tools as allTools } from "./site-data.ts";
 import { FREE_CALLS_START, FREE_TIER_MONTHLY_LIMIT } from "./code-facts.ts";
 import { formatEur } from "./format.ts";
+import { SUPPORT_EMAIL } from "../content/contact.ts";
 import { escapeHtml } from "./highlight.ts";
 import { pausedSlugs } from "./off-sale.ts";
 import type { SiteData } from "./types.ts";
@@ -268,6 +269,7 @@ export function resolveTokens(text: string, d: SiteData, where: string): string 
         if (arg === "free_calls_start") return FREE_CALLS_START;
         if (arg === "retention_days") return String(d.facts.static.retention_days_default);
         if (arg === "pii_days") return String(d.facts.static.pii_retention_days);
+        if (arg === "support_email") return SUPPORT_EMAIL;
         if (arg === "free_tools") {
           const names = allTools(d).filter((t) => t.free).map((t) => `[${t.name}](/tools/${t.slug})`);
           return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names.join("");

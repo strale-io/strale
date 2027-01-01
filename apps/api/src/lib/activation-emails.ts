@@ -119,7 +119,7 @@ Example:
 
 curl -X POST https://api.strale.io/v1/do \\
   -H "Content-Type: application/json" \\
-  -d '{"capability_slug": "email-validate", "inputs": {"email": "test@example.com"}}'
+  -d '{"capability_slug": "email-validate", "inputs": {"email": "hello@strale.io"}}'
 
 No credit card, no setup. Just paste and run.
 
@@ -146,7 +146,7 @@ Founder, Strale
     "<p>Example:</p>",
     `<pre style="${preStyle}">curl -X POST https://api.strale.io/v1/do \\`,
     `  -H "Content-Type: application/json" \\`,
-    `  -d '{"capability_slug": "email-validate", "inputs": {"email": "test@example.com"}}'</pre>`,
+    `  -d '{"capability_slug": "email-validate", "inputs": {"email": "hello@strale.io"}}'</pre>`,
     "<p>No credit card, no setup. Just paste and run.</p>",
     '<p>Browse everything: <a href="https://strale.io/tools" style="color:#2563eb;">strale.io/tools</a></p>',
     '<p>— Petter<br>Founder, Strale<br><a href="https://strale.io" style="color:#2563eb;">strale.io</a></p>',

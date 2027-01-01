@@ -14,6 +14,7 @@ import { EARLIER_ACCOUNTS_LIMITED_FROM, LIMIT_LIVE_AT, LIMIT_START_SENTENCE, lim
 import {
   freeCalls,
   accountFreeCallLimitOn,
+  closeInterruptedFreeCalls,
   freeCallsBeforeStart,
   isMeteredFreeTool,
   priceAboveMaximum,
@@ -102,6 +103,44 @@ describe("the counter", { timeout: 60_000 }, () => {
     const { rows } = await pg.query<{ id: string }>(`SELECT id FROM transactions WHERE status = 'failed'`);
     expect(rows.map((r) => r.id).sort()).toEqual(dead.sort());
     expect(await reclaimInterruptedFreeCalls(rec.tx, user, now)).toBe(0);
+  });
+
+  it("closes every account's interrupted free calls, oldest first, and returns each to the month it was made in", async () => {
+    const now = new Date("2027-02-01T00:10:00Z");
+    const other = randomUUID();
+    await pg.query(`INSERT INTO users (id, email, api_key_hash, key_prefix) VALUES ($1, 'other@example.com', 'h2', 'p2')`, [other]);
+    await setUsed(5, "2027-01-01T00:00:00Z");
+    await setUsed(5, "2026-12-01T00:00:00Z");
+    const row = async (at: string, o: { user?: string | null; tool?: string; status?: string; price?: number; solution?: string; held?: boolean; x402?: boolean } = {}) => {
+      const { id } = (await pg.query<{ id: string }>(
+        `INSERT INTO transactions (user_id, capability_id, status, input, price_cents, solution_slug, is_free_tier, created_at)
+         VALUES ($1, $2, $3, '{}', $4, $5, $6, $7) RETURNING id`,
+        [o.user === undefined ? user : o.user, o.tool ?? freeTool, o.status ?? "executing", o.price ?? 0, o.solution ?? null, o.x402 ?? false, at])).rows[0];
+      if (o.held) {
+        const wallet = (await pg.query<{ id: string }>(`INSERT INTO wallets (user_id, balance_cents) VALUES ($1, 0) RETURNING id`, [user])).rows[0].id;
+        await pg.query(`INSERT INTO wallet_reservations (wallet_id, user_id, transaction_id, amount_cents, mode, deadline_at) VALUES ($1, $2, $3, 5, 'hold', now())`, [wallet, user, id]);
+      }
+      return id;
+    };
+    const unlimited = await row("2026-12-31T23:00:00Z"); // before the limit started: never counted
+    const january = await row("2027-01-31T23:50:00Z");
+    const someoneElse = await row("2027-01-31T23:51:00Z", { user: other });
+    const notCounted = await row("2027-01-31T23:52:00Z", { tool: paidTool });
+    await row("2027-02-01T00:00:00Z"); // may still be running
+    await row("2027-01-02T00:00:00Z", { status: "completed" });
+    await row("2027-01-02T00:00:00Z", { price: 5 });
+    await row("2027-01-02T00:00:00Z", { solution: "some-bundle" });
+    await row("2027-01-02T00:00:00Z", { held: true }); // the wallet hold's own clean-up closes it
+    await row("2027-01-02T00:00:00Z", { user: null, x402: true });
+
+    expect(await closeInterruptedFreeCalls(rec.tx, 2, now)).toBe(2);
+    const failed = async () => (await pg.query<{ id: string }>(`SELECT id FROM transactions WHERE status = 'failed' AND completed_at IS NOT NULL AND error = 'The call was interrupted before it finished.'`)).rows.map((r) => r.id).sort();
+    expect(await failed()).toEqual([unlimited, january].sort());
+    expect(await closeInterruptedFreeCalls(rec.tx, 25, now)).toBe(2);
+    expect(await failed()).toEqual([unlimited, january, someoneElse, notCounted].sort());
+    expect(await closeInterruptedFreeCalls(rec.tx, 25, now)).toBe(0);
+    expect((await readAccountFreeCalls(rec.tx, user, new Date("2027-01-15T00:00:00Z"))).used).toBe(4);
+    expect((await readAccountFreeCalls(rec.tx, user, new Date("2026-12-15T00:00:00Z"))).used).toBe(5);
   });
 });
 
