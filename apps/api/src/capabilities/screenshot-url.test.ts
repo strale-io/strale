@@ -216,8 +216,8 @@ describe("executor v1 fallback", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("a Chrome net error on the caller's page is the target's, and the goto waits for network idle 2", async () => {
-    fetchMock.mockResolvedValueOnce(new Response("Error: net::ERR_CONNECTION_RESET at https://example.com/", { status: 400 }));
+  it.each(["CONNECTION_RESET", "PROXY_CONNECTION_FAILED"])("a Chrome net error (ERR_%s) on the caller's page is the target's, and the goto waits for network idle 2", async (code) => {
+    fetchMock.mockResolvedValueOnce(new Response(`Error: net::ERR_${code} at https://example.com/`, { status: 400 }));
     const exec = getDirectExecutor("screenshot-url")!;
     const err = await exec({ url: "https://example.com/" }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(UpstreamUnavailableError);

@@ -309,12 +309,12 @@ describe("web-extract shared resilience", () => {
     expect(message).toMatch(/usually transient/i);
   }, 10000);
 
-  it("maps a Browserless net-error (ERR_NAME_NOT_RESOLVED) to a non-retryable message with exactly 1 call, not the 5xx 'usually transient' framing (six-lens review, Medium 2b + retry-site fix)", async () => {
-    const netErrorBody = "net::ERR_NAME_NOT_RESOLVED at https://this-domain-does-not-exist.invalid/";
+  it.each(["NAME_NOT_RESOLVED", "PROXY_CONNECTION_FAILED"])("maps a Browserless net-error (ERR_%s) to a non-retryable message with exactly 1 call, not the 5xx 'usually transient' framing (six-lens review, Medium 2b + retry-site fix)", async (code) => {
+    const netErrorBody = `net::ERR_${code} at https://this-domain-does-not-exist.invalid/`;
     fetchMock.mockResolvedValueOnce(new Response(netErrorBody, { status: 502 }));
 
     let message = "";
-    await fetchPage("https://example.com/net-error-test", {
+    await fetchPage(`https://example.com/net-error-test/${code}`, {
       skipFallback: true,
       // default maxRetries = 2 — proves the net-error short-circuits the
       // retry budget rather than merely being the only attempt available.

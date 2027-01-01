@@ -22,7 +22,7 @@ vi.mock("../../lib/metered-vendor-fetch.js", () => ({
   meteredVendorFetch: (...args: unknown[]) => browserlessFetchMock(...args),
   vendorReachabilityFetch: (...args: unknown[]) => browserlessFetchMock(...args),
 }));
-vi.mock("../../lib/url-validator.js", () => ({ validateUrl: vi.fn(async () => {}) }));
+vi.mock("../../lib/url-validator.js", async (original) => ({ ...(await original<object>()), validateUrl: vi.fn(async () => {}) }));
 
 import { __resetWebProviderCacheForTests, assertPlainPreflightAllowed, assertRenderedTargetAllowed, fetchCompanyPage, fetchPage } from "./web-provider.js";
 import { __resetRobotsCacheForTests } from "../../lib/robots-txt.js";
@@ -433,6 +433,18 @@ describe("a Browserless redirect is held to the blocklist", () => {
 
   it("an ordinary final URL passes", async () => {
     const res = html(REAL_PAGE, 200, { "x-response-code": "200", "x-response-url": PAGE });
+    await expect(assertRenderedTargetAllowed(PAGE, res)).resolves.toBeUndefined();
+  });
+});
+
+describe("a rendered page is held to the address it came from", () => {
+  it.each(["10.0.0.7", "[fd12::7]"])("X-Response-IP %s is refused", async (address) => {
+    const res = html(REAL_PAGE, 200, { "x-response-code": "200", "x-response-url": PAGE, "x-response-ip": address });
+    await expect(assertRenderedTargetAllowed(PAGE, res)).rejects.toThrow("This URL targets a restricted address.");
+  });
+
+  it.each(["93.184.216.34", "[2606:2800:220:1::1]"])("X-Response-IP %s passes", async (address) => {
+    const res = html(REAL_PAGE, 200, { "x-response-code": "200", "x-response-url": PAGE, "x-response-ip": address });
     await expect(assertRenderedTargetAllowed(PAGE, res)).resolves.toBeUndefined();
   });
 });
