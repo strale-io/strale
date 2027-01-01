@@ -1,0 +1,13 @@
+Intent: have five website tools ready to publish in Apify's store the day an account exists there, on a shared base that makes the next ones cheap to add.
+
+- `apify/` is a package of its own, with its own lockfile. It bundles the unchanged checks from `apps/api/src/capabilities/` into tools that run on Apify without our API, a database or a key. `apify/README.md` says how it works and how to add a tool.
+- The five: tech stack, links and redirects, page speed, website health, page to Markdown.
+- Nothing is published. `apify/PUBLISHING.md` has the steps for the founder: account, terms, price, and removing Apify's own event that charges for every row.
+- The CI job `apify` also runs when `apps/api/src/lib` or `capabilities` changes, because a new import there could bring the database into a tool.
+
+Seen on the way, not changed:
+- `accessibility-audit` takes a light background colour for light text, so its contrast finding can be wrong. The health tool leaves it out.
+- `seo-audit` and `robots-txt-parse` drop the port of an address and read the standard port's robots.txt. The health tool takes only ports 80 and 443.
+- `robots-txt.ts` loses the reason when a site cannot be reached, so an expired certificate reads as "robots.txt could not be read". The tools look up the real reason themselves.
+
+Not tried: a build in Docker and a run on Apify itself.
