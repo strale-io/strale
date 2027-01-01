@@ -247,3 +247,10 @@ test("an error that repeats the request headers is shown without the key", async
   // `run` checks that the key is nowhere in the answer.
   assert.equal((await run(TASK)).message, "Bad header Bearer [API key]");
 });
+
+test("a fixed tool whose posts are not kept says so, and no other", async (t) => {
+  for (const [slug, says] of [["hacker-news-search", true], ["vat-validate", false], [undefined, false]] as const) {
+    const { run } = await api(t, (res) => json(res, 502, { message: "Bad gateway" }), slug);
+    assert.equal(/Exception: the posts this tool returns are sent once and not kept/.test(String((await run(TASK)).message)), says, slug);
+  }
+});

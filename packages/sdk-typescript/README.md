@@ -139,7 +139,7 @@ try {
 console.log(result);
 ```
 
-A key works for 90 days, or until you delete the transaction or close the account. If the original call is still running, the API answers `request_in_progress`: wait two seconds and repeat. `doBatch` works the same way.
+A key works for 90 days, or until you delete the transaction or close the account. If the original call is still running, the API answers `request_in_progress`: wait two seconds and repeat. `doBatch` works the same way. Exception: posts written by other people, such as those `hacker-news-search` returns, are sent once and not kept, so a repeat returns only a record of the call.
 
 ## Resources
 

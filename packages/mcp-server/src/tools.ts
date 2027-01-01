@@ -620,7 +620,7 @@ export const IDEMPOTENCY_KEY_INPUT = z
   .max(255)
   .optional()
   .describe(
-    "Only for a retry: the idempotency_key that an earlier call returned. With the same inputs, within 90 days, it returns that call's result without a second charge. Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, so a retry returns only a record of the call. Leave it out for a new call.",
+    "Only for a retry: the idempotency_key that an earlier call returned. With the same inputs, within 90 days, it returns what was recorded of that call, without a second charge. Leave it out for a new call.",
   );
 
 /**
@@ -632,7 +632,7 @@ async function postCharged(
   path: string,
   body: Record<string, unknown>,
   opts: StraleClientOptions,
-  call: { tool: string; idempotencyKey?: string; dryRun?: boolean },
+  call: { tool: string; slug: string; idempotencyKey?: string; dryRun?: boolean },
 ): Promise<
   // `key` is set when the call can be charged. `retryNote` follows an error met by a retry.
   { data: Record<string, unknown>; status: number; key?: string; retryNote?: string } | { failure: ToolResult }
@@ -650,7 +650,7 @@ async function postCharged(
   }
   const unclear = (what: string): { failure: ToolResult } => ({
     failure: toolError(JSON.stringify(
-      chargeable ? { error: mayHaveBeenCharged(what, again), idempotency_key: key } : { error: notCharged(what) },
+      chargeable ? { error: mayHaveBeenCharged(what, again, call.slug), idempotency_key: key } : { error: notCharged(what) },
     )),
   });
   try {
@@ -661,7 +661,7 @@ async function postCharged(
     if (!chargeable) return answer;
     const code = answer.data.error_code;
     const keepsKey = call.idempotencyKey != null || isAlreadyRunning(code);
-    const retry = keepsKey && typeof code === "string" ? errorOnRetry(code, answer.data.details, again) : null;
+    const retry = keepsKey && typeof code === "string" ? errorOnRetry(code, answer.data.details, again, call.slug) : null;
     if (retry?.replaces) {
       return { failure: toolError(JSON.stringify({ error_code: code, error: retry.note, idempotency_key: key })) };
     }
@@ -772,7 +772,7 @@ export async function executeCapability(
   // A bundle runs at its own route, which answers with its status and steps.
   // POST /v1/do runs one too, but only for an API key with an Idempotency-Key.
   const isSolution = context?.isSolution === true;
-  const call = { tool, idempotencyKey: context?.idempotencyKey };
+  const call = { tool, slug, idempotencyKey: context?.idempotencyKey };
   const limit = priceLimit(opts, {
     callerMax: context?.maxPriceCents,
     isFreeTool: isFreeTier && !isSolution,
@@ -825,7 +825,7 @@ export async function executeCapability(
           text: JSON.stringify({
             status: "executing",
             message: key
-              ? stillRunning(!isSolution && isFreeTier ? "The call is still running." : undefined, `Call ${tool} again`)
+              ? stillRunning(!isSolution && isFreeTier ? "The call is still running." : undefined, `Call ${tool} again`, slug)
               : `Capability '${slug}' is running asynchronously.`,
             ...(key ? { idempotency_key: key } : {}),
             // A slow paid tool is charged before it runs, so the price is known here.
@@ -992,7 +992,7 @@ export async function executeBatch(
       ...(args.dry_run ? { dry_run: true } : {}),
     },
     opts,
-    { tool, idempotencyKey: args.idempotency_key, dryRun: args.dry_run === true },
+    { tool, slug: args.slug, idempotencyKey: args.idempotency_key, dryRun: args.dry_run === true },
   );
   if ("failure" in answer) return answer.failure;
   const { data, status, retryNote } = answer;
@@ -1400,7 +1400,7 @@ export function registerStraleTools(
             .string()
             .max(255)
             .optional()
-            .describe("Optional. Resending the same batch with the same key returns the recorded results without charging again; for posts written by other people (e.g. from hacker-news-search), only a record of the call."),
+            .describe("Optional. Resending the same batch with the same key returns what was recorded, without charging again."),
           dry_run: z.boolean().optional().describe("Validate and quote without reserving or charging anything."),
         }),
       },

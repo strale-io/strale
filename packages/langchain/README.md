@@ -33,7 +33,7 @@ validate VAT number SE556703748501
 idempotency_key: 1b4e28ba-2fa1-41d2-883f-b9a761bde3fb
 ```
 
-This works for 90 days, or until you delete the transaction or close the account. The tool's description tells the agent this.
+This works for 90 days, or until you delete the transaction or close the account. The tool's description tells the agent this. Exception: posts written by other people, such as those `hacker-news-search` returns, are sent once and not kept, so a repeat returns only a record of the call.
 
 The line must be a line of its own. It may also have quotes, backticks or brackets around it, `=` instead of `:`, or capitals. These texts are not sent, because they could be a repeat that would be charged again; the answer is an `invalid_request` error, and nothing is charged:
 

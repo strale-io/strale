@@ -214,3 +214,17 @@ test("a blank or damaged idempotency key is refused before anything is sent", as
   }
   assert.equal(calls.length, 0);
 });
+
+test("only a tool whose posts are not kept says so", async (t) => {
+  const answers = [
+    (_q, res) => json(res, 502, { message: "Bad gateway" }),
+    (_q, res) => json(res, 409, { error_code: "request_in_progress", message: "Still running." }),
+    (_q, res) => json(res, 200, { result: { transaction_id: "t-9", status: "executing" }, id: "t-9", status: "executing" }),
+  ];
+  for (const answer of answers) {
+    const { run } = await api(t, answer);
+    const posts = await run(RUN.map((a) => (a === "slow-thing" ? "hacker-news-search" : a)));
+    assert.match(posts.error.message, /without a second charge\. Exception: the posts this tool returns are sent once and not kept/);
+    assert.doesNotMatch((await run(RUN)).error.message, /posts/);
+  }
+});
