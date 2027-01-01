@@ -1,8 +1,9 @@
 import { domainToASCII, domainToUnicode } from "node:url";
+import { getDomain } from "tldts";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { BANDS, bestStep, ownStep, popularityLists, type HeldList } from "./lib/popularity-lists.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
-import { MAX_URL_CHARS, toBareHost, toRegistrableDomain } from "../lib/target-input.js";
+import { MAX_URL_CHARS, toBareHost, toRegistrableDomain, toTypedHost } from "../lib/target-input.js";
 
 /**
  * website-popularity — roughly how popular a website is, for up to 50 at once.
@@ -44,21 +45,35 @@ function readDomains(input: CapabilityInput): string[] {
   return list;
 }
 
-/** The host asked about, without www., or null for what is no website name: an IP address, a word, "co.uk". */
-function hostOf(raw: string): string | null {
-  return toRegistrableDomain(raw) ? domainToASCII(toBareHost(raw)) || null : null;
+interface Host {
+  /** As the answer shows it. */
+  name: string;
+  /** As both lists are keyed: without www. */
+  key: string;
+  /** www.gov.uk: without www. it is an ending many bodies share, so names below it are other sites. */
+  onlyWithWww: boolean;
+}
+
+/** The host asked about, or null for what is no website name: an IP address, a word, "co.uk". */
+function hostOf(raw: string): Host | null {
+  const key = domainToASCII(toBareHost(raw));
+  if (!key) return null;
+  if (toRegistrableDomain(key)) return { name: key, key, onlyWithWww: false };
+  // Judged as typed: www.gov.uk is a website, though gov.uk is an ending like co.uk.
+  const typed = toTypedHost(raw).toLowerCase().startsWith("www.");
+  return typed && getDomain(`www.${key}`) ? { name: `www.${key}`, key, onlyWithWww: true } : null;
 }
 
 function look(raw: string, chrome: HeldList, majestic: HeldList) {
   const host = hostOf(raw);
-  const asked = { input: raw.trim().slice(0, 300), domain: host };
+  const asked = { input: raw.trim().slice(0, 300), domain: host?.name ?? null };
   if (!host) {
-    return { ...asked, status: "not_a_domain", chrome_visits: null, majestic_links: null, summary: "This is not a website address, so it was not looked up." };
+    return { ...asked, status: "not_a_domain", chrome_visits: null, majestic_links: null, summary: "This is not the address of one website, so it was not looked up. If the address starts with www., send it with www." };
   }
-  const value = chrome.table.get(host);
-  const best = bestStep(value);
+  const value = chrome.table.get(host.key);
   const own = ownStep(value);
-  const rank = majestic.table.get(host);
+  const best = host.onlyWithWww ? own : bestStep(value);
+  const rank = majestic.table.get(host.key);
   const visits = best === 1
     ? `is among the ${bandName(1)} websites by visits in Chrome`
     : best ? `is between places ${bandName(best).replace(" to ", " and ")} by visits in Chrome` : `is not in the top ${count(CHROME_LIST_SIZE)} by visits in Chrome`;
@@ -77,7 +92,7 @@ function look(raw: string, chrome: HeldList, majestic: HeldList) {
       rank: rank || null,
       band: rank ? bandName(BANDS.findIndex((top) => rank <= top) + 1) : null,
     },
-    summary: `${domainToUnicode(host) || host} ${visits}, and ${links}.`,
+    summary: `${domainToUnicode(host.name) || host.name} ${visits}, and ${links}.`,
   };
 }
 
@@ -97,7 +112,7 @@ registerCapability("website-popularity", async (input: CapabilityInput) => {
           measures: "How often people open the site in Chrome, in bands, not as a count",
           as_of: chrome.asOf,
           list_size: CHROME_LIST_SIZE,
-          credit: "Chrome UX Report by Google, CC BY 4.0, from the monthly copy at github.com/zakird/crux-top-lists. Changed: addresses are grouped by website.",
+          credit: "Chrome UX Report by Google (developer.chrome.com/docs/crux), CC BY 4.0, from the monthly copy at github.com/zakird/crux-top-lists. Changed: addresses are grouped by website.",
           licence_url: "https://creativecommons.org/licenses/by/4.0/",
         },
         {
@@ -105,19 +120,19 @@ registerCapability("website-popularity", async (input: CapabilityInput) => {
           measures: "How many networks link to the domain, not how many people visit it",
           as_of: majestic.asOf,
           list_size: majestic.rows,
-          credit: "Majestic Million by Majestic (majestic.com), CC BY 3.0. Changed: the bands were added.",
+          credit: "Majestic Million by Majestic (majestic.com), CC BY 3.0. Changed: the bands were added, and a name listed with and without www. gets the better of its two ranks.",
           licence_url: "https://creativecommons.org/licenses/by/3.0/",
         },
       ],
       note: "A band is an estimate of popularity, not a visitor count. Not listed means outside these lists, not that the site has no visitors.",
     },
     provenance: {
-      source: "Chrome UX Report (Google) and Majestic Million",
+      source: "Chrome UX Report (Google), from the monthly copy at github.com/zakird/crux-top-lists, and Majestic Million",
       fetched_at: new Date().toISOString(),
       acquisition_method: "licensed_bulk",
       license: "CC BY 4.0 and CC BY 3.0",
       license_url: "https://creativecommons.org/licenses/by/4.0/",
-      attribution: "Chrome UX Report by Google, CC BY 4.0; Majestic Million by Majestic, CC BY 3.0",
+      attribution: "Chrome UX Report by Google, CC BY 4.0, from the copy at github.com/zakird/crux-top-lists; Majestic Million by Majestic, CC BY 3.0",
     },
   };
 });

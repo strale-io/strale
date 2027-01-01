@@ -17,11 +17,21 @@ import { MIN_ROWS, NameTable, forgetListsForTests, monthsBefore } from "./lib/po
 const CHROME_ROWS = [
   "https://en.wikipedia.org,1000", "https://fi.wikipedia.org,5000", "https://www.wikipedia.org,50000",
   "https://www.bbc.co.uk,1000", "http://www.bbc.co.uk,500000", "https://videyfreez.blogspot.com,50000", "https://shop.example-shop.de:8443,1000000",
+  "https://www.gov.uk,1000", "https://www.nhs.uk,5000", "https://www.ncbi.nlm.nih.gov,5000", "https://www.gov.scot,500000",
+  // Made up: another body's site under the same shared ending.
+  "https://busy.nhs.uk,1000",
 ];
 const MAJESTIC_ROWS = [
   "12,1,wikipedia.org,org,219461,646324,wikipedia.org,org,12,1,219502,647295",
   "19,3,en.wikipedia.org,org,180810,487297,en.wikipedia.org,org,19,3,180811,487984",
   "114,1,bbc.co.uk,uk,57636,143205,bbc.co.uk,uk,113,1,57599,143099",
+  // Real rows: some names are listed with www., some both ways.
+  "85,2,www.ncbi.nlm.nih.gov,gov,68755,170083,www.ncbi.nlm.nih.gov,gov,85,2,68807,170158",
+  "122,2,www.gov.uk,uk,55808,148734,www.gov.uk,uk,121,2,55715,148241",
+  "377,9,www.nhs.uk,uk,26822,73831,www.nhs.uk,uk,382,9,26721,73437",
+  "3674,1,www.gov.scot,scot,6001,12940,www.gov.scot,scot,3682,1,5986,12904",
+  "7937,205,gov.uk,uk,3586,7451,gov.uk,uk,7873,205,3603,7437",
+  "490958,59,gov.scot,scot,292,349,gov.scot,scot,519270,62,279,338",
   "404,54,iana.org,org,25683,43382,iana.org,org,406,55,25717,43359",
 ];
 const fill = (make: (n: number) => string, have: number, upTo = MIN_ROWS) => Array.from({ length: upTo - have }, (_, n) => make(n));
@@ -35,6 +45,7 @@ beforeAll(() => {
   majesticFile = pack([MAJESTIC_HEAD, ...MAJESTIC_ROWS, ...fill((n) => `${n + 1000},1,site${n}.test,test,1,1,,,,,,`, MAJESTIC_ROWS.length)]);
 }, 60_000);
 
+const manifest = yaml.load(readFileSync(new URL("../../../../manifests/website-popularity.yaml", import.meta.url), "utf8")) as Manifest & Record<string, any>;
 const NOW = new Date("2027-01-01T12:00:00Z");
 const calls: string[] = [];
 let answer: (url: string) => Response | Promise<Response>;
@@ -98,6 +109,32 @@ describe("website-popularity", () => {
     expect(output.results[0].summary).toBe("strale.io is not in the top 1,000,000 by visits in Chrome, and is not in the top 900,000 by links from other networks.");
     expect(output.results[1].domain).toBe("xn--bcher-kva.example");
     expect(output.results[2]).toMatchObject({ domain: null, status: "not_a_domain", chrome_visits: null });
+  });
+
+  it("[success] answers for a site whose name without www. is a shared ending, from its own address only", async () => {
+    const { output } = await run({ domains: ["www.gov.uk", "https://www.gov.uk/browse", "WWW.nhs.uk:443", "gov.uk"] });
+    expect(output.results.map((r: any) => [r.domain, r.chrome_visits?.band, r.chrome_visits?.own_address_band, r.majestic_links?.rank])).toEqual([
+      ["www.gov.uk", "top 1,000", "top 1,000", 122],
+      ["www.gov.uk", "top 1,000", "top 1,000", 122],
+      // Not the busiest of all the hospitals' sites that end in nhs.uk.
+      ["www.nhs.uk", "1,001 to 5,000", "1,001 to 5,000", 377],
+      [null, undefined, undefined, undefined],
+    ]);
+    expect(output.results[0].summary).toMatch(/^www\.gov\.uk is among the top 1,000 websites/);
+    expect(output.results[3].summary).toContain("with www.");
+    expect((await run({ domain: "www.gov.uk" })).output.listed_count).toBe(1);
+  });
+
+  it("[success] finds the rank of a name that Majestic lists with www., and the better one of two", async () => {
+    const { output } = await run({ domains: ["www.ncbi.nlm.nih.gov", "ncbi.nlm.nih.gov", "www.gov.scot"] });
+    expect(output.results.map((r: any) => r.majestic_links.rank)).toEqual([85, 85, 3674]);
+    expect(output.sources[1].credit).toContain("with and without www.");
+  });
+
+  it("names the copy the Chrome list is read from, and links to Google's own page", async () => {
+    const { output, provenance } = await run({ domain: "iana.org" });
+    for (const text of [output.sources[0].credit, provenance.source, provenance.attribution, manifest.data_source]) expect(text).toContain("github.com/zakird/crux-top-lists");
+    expect(output.sources[0].credit).toContain("developer.chrome.com/docs/crux");
   });
 
   it("reads each list once, however many calls and sites there are", async () => {
@@ -166,8 +203,6 @@ describe("the lists in memory", () => {
 });
 
 describe("manifest", () => {
-  const manifest = yaml.load(readFileSync(new URL("../../../../manifests/website-popularity.yaml", import.meta.url), "utf8")) as Manifest & Record<string, any>;
-
   it("[success] passes the onboarding checks, and its example and a real answer fit the schema", async () => {
     expect(validateManifest(manifest, false)).toEqual([]);
     const { example, ...schema } = manifest.output_schema as any;

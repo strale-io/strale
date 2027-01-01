@@ -191,7 +191,7 @@ async function readChrome(held: HeldList | null): Promise<HeldList> {
       table.put(host, (better(bestStep(before), step) << 4) | better(ownStep(before), step));
       for (let dot = host.indexOf("."); dot !== -1; dot = host.indexOf(".", dot + 1)) {
         const parent = host.slice(dot + 1);
-        // An ending such as "com" is no site. "co.uk" gets in, and a call never asks for it.
+        // An ending such as "com" is no site. "co.uk" gets in, and a call never reads its best step.
         if (!parent.includes(".")) break;
         const above = table.get(parent);
         table.put(parent, (better(bestStep(above), step) << 4) | ownStep(above));
@@ -220,7 +220,9 @@ async function readMajestic(): Promise<HeldList> {
     const [rankText, , name] = line.split(",", 3);
     const rank = Number(rankText);
     if (!Number.isInteger(rank) || rank < 1 || !name?.includes(".")) throw unusable(MAJESTIC, `line ${n + 1} was not a rank and a domain.`);
-    table.put(name, rank);
+    // Calls come without www., and a few hundred names, www.gov.uk among them, are listed with it.
+    const key = name.replace(/^www\./, "");
+    table.put(key, better(table.get(key), rank));
   });
   if (rows - 1 < MIN_ROWS) throw unusable(MAJESTIC, `the file held ${rows - 1} rows, and the list has a million.`);
   return { table, asOf: new Date(changed).toISOString().slice(0, 10), rows: rows - 1 };

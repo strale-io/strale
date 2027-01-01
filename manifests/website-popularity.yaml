@@ -28,7 +28,7 @@ input_schema:
       maxItems: 50
       items: { type: string }
       example: ["wikipedia.org", "ikea.com"]
-      description: "1 to 50 website addresses, such as wikipedia.org. A full link works too: only its host is used, without www. A subdomain such as en.wikipedia.org is looked up as itself."
+      description: "1 to 50 website addresses, such as wikipedia.org. A full link works too: only its host is used, with or without www. A subdomain such as en.wikipedia.org is looked up as itself."
 output_schema:
   type: object
   example:
@@ -53,13 +53,13 @@ output_schema:
         measures: How often people open the site in Chrome, in bands, not as a count
         as_of: "2026-11"
         list_size: 1000000
-        credit: "Chrome UX Report by Google, CC BY 4.0, from the monthly copy at github.com/zakird/crux-top-lists. Changed: addresses are grouped by website."
+        credit: "Chrome UX Report by Google (developer.chrome.com/docs/crux), CC BY 4.0, from the monthly copy at github.com/zakird/crux-top-lists. Changed: addresses are grouped by website."
         licence_url: https://creativecommons.org/licenses/by/4.0/
       - name: Majestic Million
         measures: How many networks link to the domain, not how many people visit it
         as_of: "2027-01-01"
         list_size: 1000000
-        credit: "Majestic Million by Majestic (majestic.com), CC BY 3.0. Changed: the bands were added."
+        credit: "Majestic Million by Majestic (majestic.com), CC BY 3.0. Changed: the bands were added, and a name listed with and without www. gets the better of its two ranks."
         licence_url: https://creativecommons.org/licenses/by/3.0/
     note: "A band is an estimate of popularity, not a visitor count. Not listed means outside these lists, not that the site has no visitors."
   properties:
@@ -70,17 +70,17 @@ output_schema:
         type: object
         properties:
           input: { type: string, description: "The address as sent." }
-          domain: { type: [string, "null"], description: "The host that was looked up. Null when the input is not a website address." }
+          domain: { type: [string, "null"], description: "The host that was looked up, without www. unless the site needs it, as www.gov.uk does. Null when the input is not one website's address." }
           status:
             type: string
             enum: [listed, not_listed, not_a_domain]
-            description: "listed: in at least one of the two lists. not_listed: in neither. not_a_domain: not a website address, so not looked up."
+            description: "listed: in at least one of the two lists. not_listed: in neither. not_a_domain: not one website's address, such as an IP address or co.uk, so not looked up."
           chrome_visits:
             type: [object, "null"]
             description: "Popularity by visits in Chrome. Null for not_a_domain."
             properties:
               listed: { type: boolean }
-              band: { type: [string, "null"], description: "The best band of the site and all its subdomains, such as \"top 1,000\" or \"5,001 to 10,000\"." }
+              band: { type: [string, "null"], description: "The best band of the site and all its subdomains, such as \"top 1,000\" or \"5,001 to 10,000\". For a site such as www.gov.uk, its own address only." }
               within_top: { type: [integer, "null"], description: "The same band as a number: 1000, 5000, 10000, 50000, 100000, 500000 or 1000000." }
               own_address_band: { type: [string, "null"], description: "The band of this exact address, with or without www. Null when only a subdomain is listed." }
           majestic_links:
@@ -88,7 +88,7 @@ output_schema:
             description: "Rank by the number of networks that link to the domain. Null for not_a_domain."
             properties:
               listed: { type: boolean }
-              rank: { type: [integer, "null"] }
+              rank: { type: [integer, "null"], description: "The better of the two when the name is listed with and without www." }
               band: { type: [string, "null"], description: "The rank in the same bands as Chrome's." }
           summary: { type: string, description: "The answer for this site in one sentence." }
     listed_count: { type: integer }
@@ -96,7 +96,7 @@ output_schema:
     not_a_domain_count: { type: integer }
     sources: { type: array, items: { type: object }, description: "Both lists: what each measures, its date, its size, the credit to show when you publish the figures, and the licence." }
     note: { type: string, description: "How to read the bands." }
-data_source: "Chrome UX Report (Google, CC BY 4.0) and Majestic Million (Majestic, CC BY 3.0)"
+data_source: "Chrome UX Report (Google, CC BY 4.0), read from the monthly copy at github.com/zakird/crux-top-lists, and Majestic Million (Majestic, CC BY 3.0)"
 data_source_type: api
 transparency_tag: algorithmic
 freshness_category: reference-data
@@ -148,8 +148,9 @@ limitations:
     severity: info
   - title: Chrome users only
     text: >-
-      Chrome's list counts page loads by Chrome users who share usage statistics, on public pages, worldwide. Safari,
-      Firefox and apps are not counted, and there is no split by country.
+      Chrome's list counts page loads by users of Chrome on computers and Android who share usage statistics, on public
+      pages, worldwide. Chrome on iPhone and iPad, Edge, Safari, Firefox and pages opened inside most apps are not
+      counted, and there is no split by country.
     category: coverage
     severity: info
   - title: A site includes its subdomains in Chrome's band
@@ -161,7 +162,8 @@ limitations:
     workaround: Read own_address_band, or send the exact subdomain.
   - title: Monthly and weekly data
     text: >-
-      Chrome's list is monthly and appears some weeks after the month ends, read from a public copy of Google's table.
+      Chrome's list is monthly and appears some weeks after the month ends, read from a public copy of Google's table
+      that someone else keeps (github.com/zakird/crux-top-lists).
       Majestic's is read about once a week. The date of each is in sources.
     category: freshness
     severity: info
