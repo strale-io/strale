@@ -2,6 +2,23 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+## Status 1 January 12:50
+
+- **#1480 is LIVE** (main and production 679b3f2f). Petter knows: US drug label on sale 4 January about 14:45,
+  FDA safety 7 January about 14:45.
+- **Waiting only for the merge call, in this order:** #1486 (must be live before 4 January 14:41), #1496, #1477,
+  #1484, #1487, #1490, #1489, #1494, #1481, #1482. Then #1483 (after 1481, needs main), #1488 (after 1484),
+  #1491 (after 1489). #1493 needs Petter's yes to five example texts.
+- **#1477** is ready at 0d81b8ba: main merged in, delta review GO, find flow rerun, receipt filled in. After the
+  merge: website rebuild, check the four tool pages, tell Petter.
+- **Petter's new request (1 January 12:23):** one joint growth plan from Claude, ChatGPT and Google, and a faster
+  pace with bolder scope. They have the brief for the other two and will paste their answers back. Claude's own parts are
+  private files, not in this repository. Never say the others were asked before their answers are here.
+- **Claude connector:** Petter was asked which status the directory page shows. Form texts are ready; the public help
+  page is being corrected on `claude/connector-help-page`.
+- **Building now, one draft pull request each, none approved for launch:** `claude/payers-by-source`,
+  `claude/first-call-after-signup`, `claude/search-ready-pages`, `claude/apify-first-five`.
+
 ## Status 1 January 02:50
 
 - **Both 1 January price changes are LIVE and checked.** #1495 and #1314 are merged (7821c15f). At 02:46 the
