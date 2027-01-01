@@ -27,8 +27,8 @@ const SIGN_IN_HOURS = 10;
 const ALERT_COOLDOWN_MS = 20 * 3_600_000;
 /** Our own last summary arrives in the mailbox too, around the time it was noted as sent. */
 const SUMMARY_ARRIVES_MS = { before: 10 * 60_000, after: 2 * 3_600_000 };
-/** This many more mails that failed than mails that worked: Microsoft is in trouble, not a mail. */
-const OUTAGE_LEAD = 5;
+/** A run takes no new mail after this, or slow answers could outlast the sign-in's hour and fail it every day. */
+export const MAX_READING_MS = 40 * 60_000;
 /** Trouble that can belong to one mail. A lost sign-in, a limit or our own database concerns them all. */
 const ONE_MAIL = /^(?:mailbox_(?:http_(?!401|403|408|429)\d{3}|unreachable|answer_too_large|answer_unreadable|request_not_allowed)|draft_not_confirmed)$/;
 
@@ -92,22 +92,17 @@ async function check(deps: RunDeps, config: MailCheckConfig, run: number): Promi
 
   const before = await store.readThrough();
   const since = new Date(before ? Date.parse(before) - OVERLAP_MS : startedAt.getTime() - FIRST_LOOK_BACK_MS).toISOString();
-  const inbox = await mailbox.list("inbox", since, MAX_LISTED_PER_FOLDER);
+  // The Inbox twice: a mail moved between the folders meanwhile is in at least one list. It keeps its id.
+  const inboxBefore = await mailbox.list("inbox", since, MAX_LISTED_PER_FOLDER);
   const junk = await mailbox.list("junkemail", since, MAX_LISTED_PER_FOLDER);
+  const inbox = await mailbox.list("inbox", since, MAX_LISTED_PER_FOLDER);
+  const found = [...new Map([...inboxBefore.mails, ...junk.mails, ...inbox.mails].map((mail) => [mail.id, mail])).values()];
   const keyOf = (mail: MailHeader) => config.keys.messageKey(mail.id);
-  const seen = await store.messages([...inbox.mails, ...junk.mails].map(keyOf));
-  const waiting = [...inbox.mails, ...junk.mails]
+  const seen = await store.messages(found.map(keyOf));
+  const waiting = found
     .filter((mail) => !seen.get(keyOf(mail))?.reported)
     .sort((a, b) => Date.parse(a.receivedAt) - Date.parse(b.receivedAt));
   const batch = waiting.slice(0, MAX_MAILS_PER_RUN);
-
-  // When something was left out, the next run starts exactly there.
-  const stops = [
-    waiting.length > batch.length && batch.at(-1),
-    inbox.more && inbox.mails.at(-1),
-    junk.more && junk.mails.at(-1),
-  ].filter((mail): mail is MailHeader => typeof mail === "object").map((mail) => Date.parse(mail.receivedAt) + OVERLAP_MS);
-  const readThrough = new Date(stops.length ? Math.min(...stops) : startedAt.getTime()).toISOString();
 
   const domain = config.mailbox.slice(config.mailbox.indexOf("@"));
   const isOurs = (address: string) => address.endsWith(domain);
@@ -121,13 +116,15 @@ async function check(deps: RunDeps, config: MailCheckConfig, run: number): Promi
   let automaticNews = 0;
   let summarySeen = false;
   let limitReached = false;
-  /** Mails that were read and dealt with, mails that failed, and what those that fail for the first time said. */
+  const done: MailHeader[] = [];
+  /** Mails that were read and dealt with, and mails that failed for the first time. Those are tried once more. */
   let worked = 0;
-  let failed = 0;
-  let newTrouble: unknown = null;
+  const tryAgain: MailHeader[] = [];
 
   for (const mail of batch) {
+    if (deps.now().getTime() - startedAt.getTime() >= MAX_READING_MS) break;
     await store.beat(run);
+    done.push(mail);
     const about = {
       who: who(mail), subject: summaryLine(mail.subject, 80) || "no subject", junk: mail.folder === "junkemail",
       hasAttachments: mail.hasAttachments, cut: false,
@@ -152,37 +149,51 @@ async function check(deps: RunDeps, config: MailCheckConfig, run: number): Promi
       const code = errorCode(err);
       if (!ONE_MAIL.test(code)) throw err;
       log.warn({ label: "mail-check-one-mail-failed", code }, "mail-check-one-mail-failed");
-      if (++failed - worked >= OUTAGE_LEAD) throw err;
-      if (!progress.marked) await store.mark(keyOf(mail), "unread");
-      if (["unread", "drafting"].includes(seen.get(keyOf(mail))?.state ?? "")) {
-        listed.push({
-          ...about, outcome: "decision", line: "It could not be read: Microsoft gave an error for it in two runs.",
-          recommendation: "Open it yourself. It is not tried again.",
-        });
-      } else newTrouble ??= err;
+      // Is it this mail, or Microsoft? If a plain list gets no answer either, this throws and the run is done again later.
+      await mailbox.list("inbox", startedAt.toISOString(), 1);
+      const earlier = seen.get(keyOf(mail))?.state;
+      if (!earlier) {
+        tryAgain.push(mail);
+        if (!progress.marked) await store.mark(keyOf(mail), "unread");
+      }
+      const maybeDraft = progress.marked || earlier === "drafting" || earlier === "drafted";
+      listed.push({
+        ...about, outcome: "decision",
+        line: progress.marked ? "It could not be answered: Microsoft gave an error when the draft was saved." : "It could not be read: Microsoft gave an error for it.",
+        recommendation: `${maybeDraft ? "Open it yourself. There may be a draft in the thread: check who it goes to before you send it." : "Open it yourself."} ${
+          earlier ? "It is not tried again." : "The next run tries it once more."}`,
+      });
     }
   }
-  // The next run tries again. Drafts already saved are found in their threads, and nothing counts as listed yet.
-  if (newTrouble) throw newTrouble;
 
-  const more = stops.length > 0;
+  // When something was left out, the next run starts exactly there.
+  const left = [
+    waiting.length > done.length && done.at(-1),
+    inbox.more && inbox.mails.at(-1),
+    junk.more && junk.mails.at(-1),
+  ].filter((mail): mail is MailHeader => typeof mail === "object");
+  const stops = [...left, ...tryAgain].map((mail) => Date.parse(mail.receivedAt) + OVERLAP_MS);
+  const readThrough = new Date(Math.min(startedAt.getTime(), ...stops)).toISOString();
+
+  const more = left.length > 0;
   const quietTooLong = !lastSummary || startedAt.getTime() - Date.parse(lastSummary) >= QUIET_SIGN_OF_LIFE_MS;
   const news = listed.length > 0 || automaticNews > 0 || more;
   const summary = news
     ? buildSummary({ at: startedAt, listed, automatic: [...automatic.values()], more, limitReached })
     : quietTooLong ? quietSummary : null;
   if (summary && !(await send(summary))) throw new MailCheckError("summary_not_sent");
-  if (failed > worked) {
+  // Lists work, mails do not. That may be Microsoft after all, so it is not left to a line in the summary.
+  if (tryAgain.length > worked) {
     await deps.alert("mail-check-unread", ALERT_COOLDOWN_MS, {
       severity: "warning",
       subject: "The daily mail check could not read most of today's mail",
-      body: `Microsoft gave an error for ${failed} of the ${failed + worked} mails it tried, in two runs. They are listed in today's summary as not read. Open them yourself.`,
+      body: `Microsoft gave an error for ${tryAgain.length} of the ${tryAgain.length + worked} new mails it tried. They are listed in today's summary, and the next run tries them once more.`,
     });
   }
 
-  await store.markReported(batch.map(keyOf));
+  await store.markReported(done.filter((mail) => !tryAgain.includes(mail)).map(keyOf));
   const count = (outcome: Listed["outcome"]) => listed.filter((m) => m.outcome === outcome).length;
-  const counts = { drafts: count("draft"), decisions: count("decision"), skipped: batch.length - count("draft") - count("decision") };
+  const counts = { drafts: count("draft"), decisions: count("decision"), skipped: done.length - count("draft") - count("decision") };
   await store.finish(run, { readThrough, ...counts, summarySent: summary !== null });
   await store.cleanUp();
   log.info({ label: "mail-check-done", ...counts, more, limit_reached: limitReached }, "mail-check-done");
@@ -203,7 +214,7 @@ async function check(deps: RunDeps, config: MailCheckConfig, run: number): Promi
       if (earlier !== "drafting" && earlier !== "drafted") return skip("There is already a draft in this thread.");
       progress.read = true; // in that earlier run
       return {
-        outcome: "draft", line: "The draft was written in a run that stopped halfway.",
+        outcome: "draft", line: "The draft was written in an earlier run.",
         ...(earlier === "drafting" ? { recommendation: "Check who it goes to before you send it." } : {}),
       };
     }
@@ -243,7 +254,8 @@ async function check(deps: RunDeps, config: MailCheckConfig, run: number): Promi
     progress.marked = true;
     try {
       const draft = await mailbox.createReplyDraft(mail.id, mail.fromAddress, suggestion.reply);
-      await store.mark(key, "drafted");
+      // Stays "drafting" otherwise, so that the warning is still there if this summary does not get out.
+      if (draft.recipientsCorrect) await store.mark(key, "drafted");
       return {
         outcome: "draft", line: suggestion.reason, cut,
         ...(draft.recipientsCorrect ? {} : { recommendation: "Check who it goes to before you send it: Outlook added someone." }),

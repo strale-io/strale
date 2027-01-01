@@ -11,7 +11,10 @@ import type { SpendStore } from "./spend.js";
 const CUT_OFF_AFTER = "15 minutes";
 
 export interface RunResult { readThrough: string; drafts: number; decisions: number; skipped: number; summarySent: boolean }
-/** `unread`: Microsoft gave an error for this one mail. */
+/**
+ * `unread`: Microsoft gave an error for this one mail. `drafting`: a draft was asked for, and it is not
+ * certain that it was saved or that it goes to the right person.
+ */
 export type MarkedState = "drafting" | "drafted" | "unread";
 export interface MessageState { state: string; reported: boolean }
 

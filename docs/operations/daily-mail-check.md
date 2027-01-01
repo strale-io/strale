@@ -57,6 +57,31 @@ a password change, or if the job has been off for about 90 days. Then the same m
 Steps and settings are in `apps/api/railway-config.md`, section `strale-mail-check`. Merge and deploy
 the API first: its start creates the four tables.
 
+## First switch-on: check these by hand
+
+No test can show these, because nothing has run against the real mailbox yet. The session goes through them
+with the founder. If one is wrong, set the switch to `false` and find out why before the next morning.
+
+1. **Return address:** the registration page accepts `https://api.strale.io/mail-check/signed-in`.
+2. **Consent screen:** it asks to read and write mail and says nothing about sending mail. The box
+   **Consent on behalf of your organization**, if there is one, is empty. If it mentions sending: tap
+   **Cancel** and remove `Mail.Send` in the app registration.
+3. **First drafts:** each one is in the right thread in Outlook, goes to the person who wrote and to nobody
+   else, with Cc and Bcc empty. Read them all before sending any.
+4. **The summary is in the Inbox, not in Junk.** In Junk it counts as a possibly forged mail from our own
+   domain, and then there is a summary every day, also when nothing else came. If it is there: open it, choose
+   **Report** or **Junk** → **Not junk**, and add `noreply@strale.io` under **Settings** → **Mail** →
+   **Junk email** → **Safe senders**. Look again the next morning. If it is in Junk again, check item 5.
+5. **DMARC:** look up the TXT record `_dmarc.strale.io`. It should say `p=quarantine` or `p=reject`, so that
+   forged mail from our domain does not reach the Inbox. It said `p=quarantine` on 2026-11-05. In the summary's
+   message headers, `dmarc=pass` should appear. If it does not, our own mail can land in Junk: look at the
+   SPF and DKIM records of the mail service.
+6. **No second drafts:** after the next morning's run, no thread has two drafts from the job. Starting it again
+   on the same day proves nothing: it ends at once with `not_due` when that day is done.
+7. **The bill:** after the first runs, the month's row in `mail_check_spend` (`spent_micro_eur`, a million to the
+   euro, and `calls`) matches what the AI provider's usage page shows for that model and day, at EUR 1 = USD 1.08. Our
+   figure may be a little higher, never lower.
+
 ## What it does each morning
 
 - Reads mail that arrived since the last finished run, in Inbox and Junk, at most 150 mails a run,
@@ -72,16 +97,20 @@ the API first: its start creates the four tables.
   does not know, and a stranger's mail can try to bring that about. The real control is that the founder reads
   every draft before sending it.
 - Mails the summary: drafts, mails to decide on with a suggestion, and every skipped mail with a reason.
-  Strale's own automatic mails are listed by sender and subject, with a count.
+  Mails that say they are Strale's own automatic ones are listed by sender and subject, with a count. The
+  summary says "it says it is", because a sender can be forged.
 - Lists any other mail that says it comes from our own domain apart from the rest, because a sender can be
   forged. No draft is written for those. The automatic senders it knows are `noreply@` and the daily digest.
 - Sends a summary on every day with mail, also when all of it is Strale's own. With no new mail at all it
   says nothing, except one line a week. Its own summary from the day before does not count as new mail, or
   there would be one every day for ever. It is listed whenever a summary goes out.
-- If Microsoft gives an error for one mail, the others are still handled, and the run is done again an hour
-  later. If that mail fails again, it is listed as "could not be read" and not tried again. If that happens
-  to most of the day's mails there is an alert as well. When five more mails fail than work, it counts as an
-  outage: an alert, no summary, and everything is tried again until it works.
+- If Microsoft gives an error for one mail, it is listed as "could not be read" or "could not be answered" and the
+  others go on as usual. The next run tries it once more. If it fails again it is listed again and then left.
+  If more new mails fail than work, there is an alert beside the summary.
+- If Microsoft stops answering altogether, also for a plain list, that is an outage: no summary, a new try an hour
+  later, and an alert after the second failed run. Nothing is lost; the next run that works picks it all up.
+- Takes no new mail after 40 minutes, because the sign-in lasts about an hour. The rest comes the next day.
+- Reads the Inbox list before and after the Junk list, so a mail that is moved between them meanwhile is found.
 
 Replies use the public facts (`/v1/platform/facts`) and the website's `llms.txt`, nothing else. A question
 they do not answer goes on the founder's list.
@@ -129,8 +158,8 @@ Alerts carry a code and nothing from a mail:
 | `sign_in_other_account` | Someone signed in with another account | Use the link with the right one |
 | `sign_in_invalid_client` | Microsoft expects a secret | In the app: **Authentication** → **Allow public client flows** → Yes |
 | `mailbox_http_…`, `mailbox_unreachable`, `sign_in_unreachable` | Microsoft did not answer as expected | Wait for the next run; look deeper if it lasts |
-| `mailbox_answer_too_large`, `mailbox_answer_unreadable` | A list or thread from Microsoft was over 8 MB, or not in the expected form | Wait for the next run; look deeper if it lasts. One mail that is too large is only listed |
-| `draft_not_confirmed` | Outlook answered, but not with a draft | Look for a draft in Outlook; the next run continues |
+| `mailbox_answer_too_large`, `mailbox_answer_unreadable` | A list from Microsoft was over 8 MB, or not in the expected form | Wait for the next run; look deeper if it lasts. If it is only one mail, that mail is listed |
+| `draft_not_confirmed` | Outlook answered, but not with a draft. Shown only in the service's log | Look for a draft in that thread; the next run tries once more |
 | `mailbox_request_not_allowed` | Our own closed list refused a request, for example a next-page link to another address | Look at the code before running it again |
 | `ai_unavailable` | The AI provider did not answer, or its account is out of credit | Look at the AI account |
 | `public_facts_unavailable` | The API or website did not answer | Look at those |

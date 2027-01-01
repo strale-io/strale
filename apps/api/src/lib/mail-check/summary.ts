@@ -24,7 +24,7 @@ export interface Listed {
   cut: boolean;
 }
 
-/** Strale's own automatic mails with the same sender and subject. */
+/** Mails that say they are Strale's own automatic ones, with the same sender and subject. A sender can be forged. */
 export interface Automatic { who: string; subject: string; count: number }
 
 export interface SummaryInput {
@@ -64,7 +64,7 @@ export function buildSummary(input: SummaryInput): { subject: string; text: stri
       ...section(`FROM OUR OWN DOMAIN, BUT NOT AUTOMATIC (${claimed.length}). The sender can be forged. Trust these only if you know them.`, claimed.map(line)),
       ...section(`SKIPPED (${skipped.length + automaticCount})`, [
         ...skipped.map(line),
-        ...input.automatic.map((a) => `- ${a.who}, "${a.subject}"${a.count > 1 ? `, ${a.count} mails` : ""}: one of Strale's own automatic mails.`),
+        ...input.automatic.map((a) => `- ${a.who}, "${a.subject}"${a.count > 1 ? `, ${a.count} mails` : ""}: it says it is one of Strale's own automatic mails.`),
       ]),
       `Good to know\n${notes.join("\n")}`,
     ].join("\n\n"),

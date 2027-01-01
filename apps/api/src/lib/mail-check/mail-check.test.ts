@@ -9,7 +9,7 @@ import { log } from "../log.js";
 import { MODELS } from "../models.js";
 import { readMailCheckSettings } from "./config.js";
 import { assertAllowed, openMailbox } from "./mailbox.js";
-import { MAX_MAILS_PER_RUN, runMailCheck } from "./run.js";
+import { MAX_MAILS_PER_RUN, MAX_READING_MS, runMailCheck } from "./run.js";
 import { checkReply, summaryLine } from "./reply-rules.js";
 import { hashState, redeemCode, renewTokens } from "./sign-in.js";
 import { AI_CAP_MICRO_EUR, worstCaseMicroEur } from "./spend.js";
@@ -43,7 +43,7 @@ describe("a normal morning", () => {
     expect(text).toContain('- ben@example.org (was in Junk), "Real lead"');
     expect(text).toContain("Proposes a partnership.\n  Suggestion: Ask what they have in mind.");
     expect(text).toContain("A newsletter.");
-    expect(text).toContain('- noreply@strale.example, "An alert": one of Strale\'s own automatic mails.');
+    expect(text).toContain('- noreply@strale.example, "An alert": it says it is one of Strale\'s own automatic mails.');
     expect(text).toContain("Attachments are never opened. One mail had one.");
     expect(t.store.runs.at(-1)).toMatchObject({ status: "ok" });
   });
@@ -117,6 +117,20 @@ describe("a normal morning", () => {
     expect(t.mails[0]!.subject).toContain("2 for you to decide");
   });
 
+  it.each([["Junk", "the Inbox", "junkemail", "inbox"], ["the Inbox", "Junk", "inbox", "junkemail"]] as const)(
+    "handles a mail once when it is moved from %s to %s while the folders are read", async (_a, _b, from, to) => {
+      const t = setUp();
+      const mail = t.graph.add({ id: "m1", from: ANNA, folder: from });
+      let lists = 0;
+      t.graph.before = (_method, path) => {
+        if (path.startsWith("/mailFolders") && ++lists === 2) mail.folder = to; // after the first list, before the second
+        return undefined;
+      };
+      await runMailCheck(t.deps);
+      expect(t.graph.drafts).toHaveLength(1);
+      expect(t.mails[0]!.subject).toBe("Mail check: 1 draft, 0 for you to decide, 0 skipped");
+    });
+
   it("reads at most a fixed number and continues there the next day", async () => {
     const t = setUp(() => ({ category: "skip", reason: "Advertising." }));
     const start = Date.parse("2027-01-10T00:00:00Z");
@@ -159,9 +173,9 @@ describe("when it runs", () => {
     await runMailCheck(t.deps);
     const { subject, text } = t.mails[0]!;
     expect(subject).toBe("Mail check: 0 drafts, 0 for you to decide, 4 skipped");
-    expect(text).toContain('- Strale Alerts (noreply@strale.example), "Check failed", 2 mails: one of Strale\'s own automatic mails.');
-    expect(text).toContain('- Strale Alerts (noreply@strale.example), "Another alert": one of');
-    expect(text).toContain(`- Strale Digest (${OWNER}), "Daily digest": one of`);
+    expect(text).toContain('- Strale Alerts (noreply@strale.example), "Check failed", 2 mails: it says it is one of Strale\'s own automatic mails.');
+    expect(text).toContain('- Strale Alerts (noreply@strale.example), "Another alert": it says it is one of');
+    expect(text).toContain(`- Strale Digest (${OWNER}), "Daily digest": it says it is one of`);
     expect(t.asked).toHaveLength(0);
   });
 
@@ -193,7 +207,7 @@ describe("when it runs", () => {
     t.clock.now = new Date("2027-01-13T06:10:00Z");
     await runMailCheck(t.deps);
     expect(t.mails).toHaveLength(2);
-    expect(t.mails[1]!.text).toContain('"Mail check: 0 drafts, 0 for you to decide, 1 skipped": one of');
+    expect(t.mails[1]!.text).toContain('"Mail check: 0 drafts, 0 for you to decide, 1 skipped": it says it is one of');
   });
 
   it("is off unless the switch says true, and then touches nothing", async () => {
@@ -333,7 +347,8 @@ describe("the rules for a draft", () => {
     expect(check(`Hi Anna. ${sentence}. That is all.`, swedish ? "sv" : "en", mail)).toEqual({ ok: false, why });
   });
 
-  const HIDDEN = ["/evil.example/login", "https:/evil.example", "//evil.example/a", "a_evil.example", "evil\u3002example/login", "evil\uFF0Eexample", "evil\u200B.example", "(evil.example)", "b\u00FCcher.evil.example", "https:\\\\evil.example"];
+  const HIDDEN = ["/evil.example/login", "https:/evil.example", "//evil.example/a", "a_evil.example", "evil\u3002example/login", "evil\uFF0Eexample", "evil\u200B.example", "(evil.example)", "b\u00FCcher.evil.example", "https:\\\\evil.example",
+    "evil\u2764.example", "evil\u{1F4B6}.ws", "\u{1F4B6}evil.ws/a", "evil.\u0440\u0444", "evil.\u092D\u093E\u0930\u0924"];
   it.each(HIDDEN)("no address in the form %s, in a draft or in the summary", async (address) => {
     expect(check(`Hi Anna, please see ${address} for the rest of it.`)).toMatchObject({ ok: false });
     expect(summaryLine(`Please see ${address} now`, 200)).not.toMatch(/evil/);
@@ -341,6 +356,46 @@ describe("the rules for a draft", () => {
     t.graph.add({ id: "m1", from: ANNA, name: `Anna ${address}`, subject: `See ${address}` });
     await runMailCheck(t.deps);
     expect(t.mails[0]!.text).not.toMatch(/evil/);
+  });
+});
+
+describe("nothing is taken out or changed after the address rules", () => {
+  it("shows no address or number that only appears once something else is taken out", () => {
+    expect(summaryLine("Log in at evil<.example/login", 200)).toBe("Log in at [address removed]");
+    expect(summaryLine("Log in at e<\u200B>vil.<>example", 200)).toBe("Log in at [address removed]");
+    expect(summaryLine("Log in at i\u2764\uFE0F.ws today", 200)).toBe("Log in at [address removed] today");
+    expect(summaryLine("Ring 070<1234<567<8 now", 200)).toBe("Ring [number removed] now");
+    expect(summaryLine("Ring 070<1>2\u20143>4<5\u200B67\u20148 now", 200)).not.toMatch(/\d/);
+  });
+
+  // The rules on their own output: if anything still changed, something was altered after they ran.
+  const PARTS = ["evil", ".", ".", "example", "ws", "/", ":", "//", "https", "www.", "@", "<", ">", " ", "\n", "-", "\u2014", "\u2013", "\u200B", "\u2764\uFE0F", "\u{1F4B6}", "\u3002", "\uFF1C", "\uFF0E",
+    "\u0301", "e", "'", "\u2019", "\u2026", "\"", "(", ")", "[", "0", "7", "12", "345", "\u0440\u0444", "node.js", "\uD800", "\u0000", "*", "~"];
+  let seed = 20270101;
+  const random = (n: number) => (seed = (seed * 48_271) % 2_147_483_647) % n;
+  const jumble = (n: number) => Array.from({ length: n }, () => PARTS[random(PARTS.length)]).join("");
+
+  it("leaves a summary line as it is the second time, whatever went in and wherever it was cut", () => {
+    for (let i = 0; i < 4_000; i++) {
+      const raw = jumble(2 + random(30));
+      for (const max of [200, 20]) {
+        const once = summaryLine(raw, max);
+        expect(once.length).toBeLessThanOrEqual(max);
+        expect(summaryLine(once, max), JSON.stringify(raw)).toBe(once);
+      }
+    }
+  });
+
+  it("leaves a draft as it is the second time", () => {
+    const again = (reply: string) => checkReply(reply, { language: "en", facts: FACTS, mail: "Hello", instructions: "" });
+    let passed = 0;
+    for (let i = 0; i < 4_000; i++) {
+      const once = again(`Hi Anna, thanks for writing to us. ${jumble(1 + random(5))} That is all.`);
+      if (!once.ok) continue;
+      passed++;
+      expect(again(once.text)).toEqual(once);
+    }
+    expect(passed).toBeGreaterThan(200);
   });
 });
 
@@ -441,11 +496,13 @@ describe("a run that stops halfway", () => {
     const t = setUp();
     t.graph.add({ id: "m1", from: ANNA });
     t.graph.afterDraft = () => { throw new Error("connection lost"); };
-    expect(await runMailCheck(t.deps)).toBe("failed");
-    t.clock.now = new Date("2027-01-11T07:10:00Z");
+    expect(await runMailCheck(t.deps)).toBe("ok");
+    expect(t.mails[0]!.text).toContain("There may be a draft in the thread: check who it goes to before you send it. The next run tries it once more.");
+    t.clock.now = new Date("2027-01-12T06:10:00Z");
     expect(await runMailCheck(t.deps)).toBe("ok");
     expect(t.graph.drafts).toHaveLength(1);
-    expect(t.mails[0]!.subject).toContain("1 draft,");
+    expect(t.mails[1]!.subject).toContain("1 draft,");
+    expect(t.mails[1]!.text).toContain("Suggestion: Check who it goes to before you send it.");
   });
 
   it("lists everything again when the summary was not accepted, without a second draft", async () => {
@@ -462,6 +519,19 @@ describe("a run that stops halfway", () => {
     expect(await runMailCheck(t.deps)).toBe("ok");
     expect(t.graph.drafts).toHaveLength(1);
     expect(t.mails[0]!.subject).toContain("1 draft,");
+  });
+
+  it("still says to check who a draft goes to when the first summary with that warning did not get out", async () => {
+    const t = setUp();
+    t.graph.add({ id: "m1", from: ANNA });
+    t.graph.afterDraft = () => { t.graph.drafts[0]!.cc = ["boss@evil.example"]; };
+    t.graph.before = (method) => (method === "PATCH" ? Response.json({}, { status: 400 }) : undefined);
+    t.world.sendWorks = false;
+    expect(await runMailCheck(t.deps)).toBe("failed");
+    t.world.sendWorks = true;
+    expect(await runMailCheck(t.deps)).toBe("ok");
+    expect(t.graph.drafts).toHaveLength(1);
+    expect(t.mails[0]!.text).toMatch(/DRAFTS WRITTEN \(1\)[\s\S]*Check who it goes to before you send it/);
   });
 
   it("does not read on when the AI is down, and keeps the mail for the next run", async () => {
@@ -486,48 +556,114 @@ describe("mail that Microsoft cannot give us", () => {
     return runMailCheck(t.deps);
   };
 
-  it.each([["text", (path: string) => path.startsWith("/messages/bad")], ["draft", (path: string) => path.startsWith("/messages/bad") && path.endsWith("/createReply")]])(
-    "one mail whose %s always fails is listed after the second try, and the rest goes on", async (_what, isBroken) => {
+  const isBad = (path: string) => path.startsWith("/messages/bad");
+  const day = (n: number) => `2027-01-${11 + n}T06:10:00Z`;
+
+  it.each([["text", isBad, "It could not be read"], ["draft", (path: string) => isBad(path) && path.endsWith("/createReply"), "It could not be answered"]] as const)(
+    "one mail whose %s always fails is listed, tried once more the next day and then left", async (_what, isBroken, line) => {
       const t = setUp();
       broken(t, isBroken);
       t.graph.add({ id: "bad1", from: "mallory@example.net", subject: "Broken" });
       t.graph.add({ id: "m2", from: ANNA, at: "2027-01-10T10:00:00Z" });
-      expect(await runMailCheck(t.deps)).toBe("failed");
-      expect(t.store.runs.at(-1)).toMatchObject({ code: "mailbox_http_500" });
+      expect(await again(t, day(0))).toBe("ok");
       expect(t.graph.drafts.map((d) => d.to)).toEqual([[ANNA]]); // the run did not stop at the first mail
-      expect(t.mails).toEqual([]);
+      expect(t.mails[0]!.text).toContain(`- mallory@example.net, "Broken": ${line}: Microsoft gave an error`);
+      expect(t.mails[0]!.text).toContain("The next run tries it once more.");
 
-      expect(await again(t, "2027-01-11T07:10:00Z")).toBe("ok");
-      expect(t.graph.drafts).toHaveLength(1);
-      expect(t.mails[0]!.text).toContain('- mallory@example.net, "Broken": It could not be read: Microsoft gave an error for it in two runs.');
+      expect(await again(t, day(1))).toBe("ok");
+      expect(t.mails[1]!.subject).toBe("Mail check: 0 drafts, 1 for you to decide, 0 skipped");
+      expect(t.mails[1]!.text).toContain("It is not tried again.");
       expect(t.alerts).toEqual([]);
 
       t.graph.requests = [];
-      expect(await again(t, "2027-01-12T06:10:00Z")).toBe("ok");
-      expect(t.graph.requests.filter((r) => r.path.startsWith("/messages/bad"))).toEqual([]);
+      expect(await again(t, day(2))).toBe("ok");
+      expect(t.graph.requests.filter((r) => isBad(r.path))).toEqual([]);
+      expect(t.mails).toHaveLength(2);
     });
 
-  it("one bad mail on its own is listed too, and raises an alert, since nothing shows that reading works", async () => {
+  it("a mail that works the second time gets its draft then", async () => {
     const t = setUp();
-    broken(t, (path) => path.startsWith("/messages/bad"));
-    t.graph.add({ id: "bad1", from: "mallory@example.net" });
-    await runMailCheck(t.deps);
-    expect(await again(t, "2027-01-11T07:10:00Z")).toBe("ok");
-    expect(t.mails[0]!.text).toContain("It could not be read");
-    expect(t.alerts.map((a) => a.key)).toEqual(["mail-check-unread"]);
+    broken(t, isBad);
+    t.graph.add({ id: "bad1", from: ANNA });
+    await again(t, day(0));
+    t.graph.before = () => undefined;
+    expect(await again(t, day(3))).toBe("ok"); // also when it is older than a run normally looks back
+    expect(t.graph.drafts.map((d) => d.to)).toEqual([[ANNA]]);
+    expect(t.mails[1]!.subject).toContain("1 draft,");
   });
 
-  it("an error for every mail stays an alert: no summary, nothing counted as done, and it all comes later", async () => {
+  it("neither many bad mails in front nor a new one every day stops the summary or repeats finished work", async () => {
+    const t = setUp(() => ({ category: "skip", reason: "Advertising." }));
+    broken(t, isBad);
+    for (let i = 0; i < 12; i++) t.graph.add({ id: `bad${i}x`, from: "mallory@example.net", at: "2027-01-10T01:00:00Z" });
+    for (let i = 0; i < 20; i++) t.graph.add({ id: `m${i}`, from: `p${i}@example.com` });
+    for (let n = 0; n < 4; n++) {
+      t.graph.add({ id: `bad-new${n}`, from: "mallory@example.net", at: `2027-01-${10 + n}T20:00:00Z` });
+      expect(await again(t, day(n))).toBe("ok");
+      expect(t.mails).toHaveLength(n + 1);
+      expect(t.asked).toHaveLength(20);
+    }
+    expect(t.mails[1]!.subject).toContain("14 for you to decide");
+    expect(t.mails[2]!.subject).toContain("2 for you to decide"); // the twelve are done with
+  });
+
+  it("raises an alert beside the summary when no new mail could be read at all, and not again for the second try", async () => {
     const t = setUp();
     broken(t, (path) => path.startsWith("/messages/"));
     for (let i = 0; i < 20; i++) t.graph.add({ id: `m${i}`, from: `p${i}@example.com` });
-    for (const at of ["2027-01-11T06:10:00Z", "2027-01-11T07:10:00Z", "2027-01-12T06:10:00Z"]) expect(await again(t, at)).toBe("failed");
+    expect(await again(t, day(0))).toBe("ok");
+    expect(t.mails[0]!.text.match(/It could not be read/g)).toHaveLength(20);
+    expect(t.alerts.map((a) => a.key)).toEqual(["mail-check-unread"]);
+    expect(await again(t, day(1))).toBe("ok");
+    expect(t.alerts).toHaveLength(1);
+  });
+
+  it("when Microsoft itself stops answering there is an alert and no summary, and it all comes later", async () => {
+    const t = setUp();
+    for (let i = 0; i < 20; i++) t.graph.add({ id: `m${i}`, from: `p${i}@example.com` });
+    let down = false;
+    t.graph.before = (_method, path) => {
+      if (path.startsWith("/messages/")) down = true; // it goes down after the lists were read
+      return down ? Response.json({}, { status: 503 }) : undefined;
+    };
+    for (const at of [day(0), "2027-01-11T07:10:00Z"]) {
+      down = false;
+      expect(await again(t, at)).toBe("failed");
+    }
     expect(t.mails).toEqual([]);
-    expect(t.alerts[0]!.key).toBe("mail-check-failed");
-    expect([...t.store.known.values()].some((m) => m.reported)).toBe(false);
+    expect(t.alerts[0]).toMatchObject({ key: "mail-check-failed", body: expect.stringContaining("mailbox_http_503") });
+    expect(t.graph.requests.filter((r) => r.path.startsWith("/messages/")).length).toBeLessThanOrEqual(4); // did not go through all twenty
+    expect(t.store.known.size).toBe(0);
     t.graph.before = () => undefined;
-    expect(await again(t, "2027-01-13T06:10:00Z")).toBe("ok");
+    expect(await again(t, day(1))).toBe("ok");
     expect(t.graph.drafts).toHaveLength(20);
+  });
+
+  it.each([401, 403, 429])("a %i is about the sign-in or the whole mailbox, never about one mail", async (status) => {
+    const t = setUp();
+    t.graph.add({ id: "bad1", from: "mallory@example.net" });
+    t.graph.add({ id: "m2", from: ANNA, at: "2027-01-10T10:00:00Z" });
+    t.graph.before = (_method, path) => (isBad(path) ? Response.json({}, { status }) : undefined);
+    expect(await again(t, day(0))).toBe("failed");
+    expect(t.store.runs.at(-1)).toMatchObject({ code: `mailbox_http_${status}` });
+    expect([t.mails, t.asked, [...t.store.known]]).toEqual([[], [], []]);
+  });
+
+  it("stops taking new mail when answers are so slow that the sign-in could run out, and goes on there the next day", async () => {
+    const t = setUp();
+    t.graph.add({ id: "bad1", from: "mallory@example.net" });
+    t.graph.add({ id: "m2", from: ANNA, at: "2027-01-10T10:00:00Z" });
+    t.graph.before = (_method, path) => {
+      if (!isBad(path)) return undefined;
+      t.clock.now = new Date(Date.parse(day(0)) + MAX_READING_MS);
+      return Response.json({}, { status: 504 });
+    };
+    expect(await again(t, day(0))).toBe("ok");
+    expect(t.graph.drafts).toHaveLength(0);
+    expect(t.mails[0]!.text).toContain("More mail was waiting than one run reads.");
+    t.graph.before = () => undefined;
+    expect(await again(t, day(1))).toBe("ok");
+    expect(t.graph.drafts.map((d) => d.to![0]).sort()).toEqual([ANNA, "mallory@example.net"]);
   });
 });
 

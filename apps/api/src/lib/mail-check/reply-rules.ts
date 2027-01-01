@@ -17,11 +17,25 @@ const INVISIBLE = /[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200
 const CONTROL = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u2800]/gu;
 
 /**
+ * Repeats a step until it changes nothing. Taking something out can join what stood on
+ * both sides of it, so one pass is never proof: what comes out here has passed the whole
+ * step as it stands. A text that never settles is not shown at all.
+ */
+function settled(text: string, step: (text: string) => string): string {
+  for (let i = 0; i < 20; i++) {
+    const next = step(text);
+    if (next === text) return text;
+    text = next;
+  }
+  return "";
+}
+
+/**
  * One way of writing each thing, so that the rules see what a reader sees. Every
  * rule in this file works on this text. Keeps line breaks.
  */
-export function visibleText(text: string): string {
-  return text
+export const visibleText = (text: string): string => settled(text, (t) =>
+  t
     .replace(/[\u2018\u2019\u201A\u201B\u02B9\u02BC\u02C8\u2032\u00B4`]/g, "'") // first: the next step splits some of them
     .normalize("NFKC")
     .replace(/\r\n?|[\u0085\u2028\u2029]/g, "\n")
@@ -30,19 +44,21 @@ export function visibleText(text: string): string {
     .replace(/[^\S\n]/g, " ")
     .replace(/[\u3002\uFF61\uFF0E\u2024]/g, ".")
     .replace(/[\u2044\u2215\u29F8]/g, "/")
-    .replace(/[\u2010-\u2012\u2212]/g, "-");
-}
+    .replace(/[\u2010-\u2012\u2212]/g, "-"));
 
 export type ReplyVerdict = { ok: true; text: string } | { ok: false; why: string };
 
 const URL_LIKE = /\b[a-z][a-z0-9+.-]{1,20}:\/\/[^\s<>()"']+|\bwww\.[^\s<>()"']+/gi;
 const SCHEME = /\b(?:mailto|javascript|data|tel|sms|file|vbscript):/i;
-/** Anything a mail program could turn into a link, wherever it starts: also after a slash or an underscore. */
-const BARE_DOMAIN = /(?:(?:[\p{L}\p{N}_-]+\.)+(?:xn--[a-z0-9-]+|\p{L}{2,24})|\d{1,3}(?:\.\d{1,3}){3})(?:[/:][^\s<>()"']*)?/giu;
+/**
+ * Anything a mail program could turn into a link, wherever it starts: also after a slash or an
+ * underscore. A name may hold any character outside ASCII, emoji included, except quotation marks.
+ */
+const BARE_DOMAIN = /(?:(?:[a-z0-9_\u0080-\u00AA\u00AC-\u00BA\u00BC-\u201B\u2020-\u{10FFFF}-]+\.)+(?:xn--[a-z0-9-]+|[\p{L}\p{M}]{2,24})|\d{1,3}(?:\.\d{1,3}){3})(?:[/:][^\s<>()"']*)?/giu;
 /** Look like domains, are not addresses. */
 const NOT_DOMAINS = new Set(["node.js", "next.js", "llms.txt", "skill.md", "t.ex"]);
 /** Eight digits or more, whatever stands between them. */
-const LONG_NUMBER = /\+?\p{Nd}(?:[\s().\-/\\_·•:*|~'#=+,;]{0,3}\p{Nd}){7,}/gu;
+const LONG_NUMBER = /\+?\p{Nd}(?:[\s().\-/\\_·•:*|~'"#=+,;<>[\]{}&!?^]{0,3}\p{Nd}){7,}/gu;
 
 const DIGIT_WORD = "zero|one|two|three|four|five|six|seven|eight|nine|noll|ett|två|tre|fyra|fem|sex|sju|åtta|nio";
 const NUMBER_WORD = `${DIGIT_WORD}|en|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|hundred|thousand|half|tio|elva|tolv|femton|tjugo\\w*|trettio\\w*|fyrtio\\w*|femtio\\w*|sextio\\w*|sjuttio\\w*|åttio\\w*|nittio\\w*|hundra\\w*|tusen\\w*|halv\\w*`;
@@ -159,16 +175,21 @@ export function signed(text: string, language: "en" | "sv"): string {
   return `${text}\n\n${language === "sv" ? "Vänliga hälsningar," : "Best regards,"}\nPetter\nStrale`;
 }
 
-/** One safe line for the summary: no links, no numbers to ring, no line breaks. */
+/**
+ * One safe line for the summary: no links, no numbers to ring, no line breaks.
+ * Nothing may be taken out or changed after the address rules have run, so everything
+ * that tidies the text stands before them, and all of it is repeated until nothing changes.
+ */
 export function summaryLine(raw: string, max: number): string {
-  const line = visibleText(raw.slice(0, 2_000))
+  const line = settled(raw.slice(0, 2_000), (text) => visibleText(text)
+    .replace(/[<>]/g, "")
+    .replace(/\s*[—–―]\s*/g, ", ")
+    .replace(/\s+/g, " ")
+    .trim()
     .replace(URL_LIKE, "[link removed]")
     .replace(/\S+@\S+/g, "[address removed]")
     .replace(BARE_DOMAIN, (match) => (NOT_DOMAINS.has(match.toLowerCase()) ? match : "[address removed]"))
-    .replace(LONG_NUMBER, "[number removed]")
-    .replace(/\s*[—–―]\s*/g, ", ")
-    .replace(/[<>]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  return line.length > max ? `${line.slice(0, max - 1).trimEnd()}…` : line;
+    .replace(LONG_NUMBER, "[number removed]"));
+  // Only the end may go: what is left was there, in this order, when the rules ran. The space keeps the dots apart from it.
+  return line.length > max ? `${line.slice(0, max - 4).replace(/[\uD800-\uDBFF]$/, "").trimEnd()} ...` : line;
 }
