@@ -230,7 +230,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "fbf91f883528867f2300ace4d1771eabe359534691ae6ff30ccc6e8ac42bdf90",
+      "sha256": "755e2817b8957dee2e3ed6cb7b9bcc02a6a1d1a3540c0cc70a19dbab5937591e",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -259,7 +259,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "01376c4be5897a8cde489aafbc951a13e5ff950e9b145fed94753b960953c220",
+      "sha256": "7b6bf5f5a438f4feb699bfa6b768f4ecf09332820dccfd1a9fa2e755e893b021",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",

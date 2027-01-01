@@ -15,11 +15,16 @@ import LegalDoc from "../components/LegalDoc.astro";
 // on the pricing page). It promises that every price increase, and every smaller free allowance,
 // is on the pricing page with its start date before it starts (content/price-changes.ts).
 // The last two sentences of section 2 were approved by Petter the same day ("Use that sentence").
+// "Offering Strale in your product" in section 5 was approved by Petter on 2027-01-01, word for word.
+// Its last sentence, for customers who already offered our tools, was approved the same day ("Add the
+// sentence"): section 11 promises 30 days' email before a material change to acceptable use.
+// The paragraph is also quoted on /platforms; test/platforms.test.ts keeps the two the same.
+// LAST_UPDATED must be the day this goes live.
 import { TOPUP_OFFERS_LIVE, TOPUP_BONUS_TIERS, AUTO_TOPUP_MAX_CHARGES_PER_DAY } from "../lib/code-facts";
 const [bonusHigh, bonusLow] = TOPUP_BONUS_TIERS;
 const eur = (cents: number) => `€${(cents / 100).toFixed(0)}`;
 
-const LAST_UPDATED = "28 December 2026";
+const LAST_UPDATED = "1 January 2027";
 const CONTACT_EMAIL = "compliance@strale.io";
 ---
 <Base title="Terms and Conditions" description="Terms governing use of the Strale API and platform. Operated by Moonlighter AB.">
@@ -155,6 +160,18 @@ const CONTACT_EMAIL = "compliance@strale.io";
         <li>scrape or systematically extract Strale&rsquo;s own metadata (capability descriptions, test results, pricing) outside of the documented public endpoints;</li>
         <li>use AI-assisted capability outputs as the sole basis for decisions with legal or significant effects on a person without human review.</li>
       </ul>
+      <p>
+        <strong>Offering Strale in your product.</strong> You may offer
+        Strale&rsquo;s tools to your own customers inside your product, and set
+        your own price. Say that the tools come from Strale, keep your API key
+        private, and leave out the tools on{" "}
+        <a href="/platforms#exceptions">our exceptions list</a>. You are
+        responsible for your customers&rsquo; use under these terms. We may ask
+        you to stop offering a tool, for example if its data source objects.
+        If you already offered Strale&rsquo;s tools in your product before this
+        paragraph was added, its conditions apply to you only after we have
+        emailed you at least 30 days ahead.
+      </p>
       <p>
         For capabilities that involve special-category data under Art. 9 GDPR
         (e.g. PEP and sanctions screening) or criminal-conviction data under

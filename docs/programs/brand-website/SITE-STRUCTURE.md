@@ -46,7 +46,7 @@ Buyers find Strale through agent-payment catalogues, MCP directories and marketp
 | 11 | Guides | `/guides/:slug` | hand-written | footer, from Docs |
 | 12 | Security and data | `/security` | hand-written + live facts | footer |
 | 13 | About | `/about` | hand-written | footer |
-| 14 | For platforms | `/platforms` | hand-written | footer — **held, see page 14** |
+| 14 | For platforms | `/platforms` | hand-written | footer |
 | 15 | Sign up, top up, new key | `/signup`, `/topup`, `/new-key` | functional | button **Get an API key**; footer |
 | 16 | Execution record | `/audit/:transactionId` | functional | — (linked from API responses) |
 | 17 | Terms, Privacy | `/terms`, `/privacy` | legal | footer |
@@ -60,7 +60,7 @@ Buyers find Strale through agent-payment catalogues, MCP directories and marketp
 
 - *Product:* Tools, Bundled checks, Company data, Use cases, Pricing.
 - *Developers:* Docs, MCP, API reference (`/openapi.json`), x402, SDKs, Guides, `llms.txt`.
-- *Company:* About, Security and data, For platforms (once released), Terms, Privacy, Top up wallet, contact.
+- *Company:* About, Security and data, For platforms, Terms, Privacy, Top up wallet, contact.
 
 ### What Petter's list was missing
 
@@ -71,7 +71,7 @@ Petter's starting list was: landing page, catalogue, use cases, About, and maybe
 3. **Generated tool pages.** These are where search engines and agents arrive: 290 of today's 454 sitemap URLs are tool detail pages.
 4. **A company and compliance data hub with a live coverage matrix, and one page per country.** This is the flagship category's proof. It lists which registers are live in which countries, what each returns, where the data comes from, the price and the last test. Country pages ("How an agent checks a Japanese company") are also what search engines and LLM search land on for that job.
 5. **Bundled checks** (today's "solutions"). These are the outcome-priced checks, such as a company check or an invoice-issuer check. They appear in the catalogue, the hub and the use cases, without a header item of their own.
-6. **For platforms.** Agent marketplaces and routers are where buyers find Strale today, so this page matters more than it first appears. It is held because the current Terms forbid it as written (page 14).
+6. **For platforms.** Agent marketplaces and routers are where buyers find Strale today, so this page matters more than it first appears. The Terms allow it since 2027-01-01 (page 14).
 7. **Machine-readable surfaces,** treated as part of the site (see below).
 
 Security is a firm yes. It absorbs today's `/trust` methodology page, so "what happens to my data" and "how are tools checked" live in one place.
@@ -235,16 +235,13 @@ One card per job, each with a one-line description and the tools it uses. Level 
 - **Sections:** what Strale is for (L1); the company (Moonlighter AB, Sweden); how the catalogue grows (from what agents ask for and fail to find); sourcing principles; contact.
 - **Founder choice:** whether to name Petter.
 
-### 14. For platforms `/platforms` (held)
+### 14. For platforms `/platforms`
 
 - **For:** routers and marketplaces (Delegate is one) that want to offer Strale's tools, including the company and compliance data, to their own users.
 - **Question:** *Can I supply these tools inside my product, and on what terms?*
-- **Why held:** the live Terms forbid using the Service to "resell the Service as your own or build a competing product whose primary purpose is to mirror Strale's capability catalog" (strale.dev `/terms`). A page inviting resale would contradict them. A Terms change binds Moonlighter AB, so it is Petter's decision (CHARTER). Marketplaces are where buyers find Strale today, so the Terms question sits on the main channel.
-- **Sections, once released:**
-  1. Integration paths that already exist: one account calling on behalf of your users, or x402 from your own wallet.
-  2. Catalogue sync through `/v1/capabilities` and `/x402/catalog`.
-  3. The provenance you can pass through to your users.
-  4. Wholesale terms and contact.
+- **Terms:** Petter approved the paragraph "Offering Strale in your product" in section 5 on 2027-01-01, and the same day its last sentence: customers who already offered our tools get 30 days' email before its conditions apply to them. The ban on reselling the Service as your own stays. The page quotes the paragraph word for word.
+- **Sections:** what you may do (the Terms paragraph); how to set it up (one account called from your server, or x402 from your own wallet; the catalogue through `/v1/capabilities`; the source named in each answer); the tools to leave out, with a date; how changes are shown.
+- **The list** comes from `apps/api/src/lib/platform-resale.data.json`, the one place where each tool is decided. The API's `platform_resale` reads the same file.
 - **CTA:** contact.
 
 ### 15–17. Functional and legal pages
@@ -284,12 +281,12 @@ Agents and registries read these instead of the human pages. They must agree wit
 | `/trust`, `/trust/methodology` | **Merge** into `/security` (301). | One page for data and checking. |
 | `/security`, `/privacy`, `/terms`, `/signup`, `/topup`, `/audit/:id` | **Carry over.** | — |
 | `/design-system`, `/logo-explorations` | **Die.** | Internal pages. |
-| — | **New:** `/company-data`, `/company-data/:country`, `/use-cases`, `/use-cases/:slug`, `/about`, `/platforms` (held). | — |
+| — | **New:** `/company-data`, `/company-data/:country`, `/use-cases`, `/use-cases/:slug`, `/about`, `/platforms`. | — |
 
 ## Decisions this needs from Petter
 
 1. **Approve the page set and header.** Positioning is settled by DEC-20261023-B.
 2. **About:** name the founder, or present the company only.
-3. **For platforms:** change the Terms so platforms may supply Strale's tools to their users? Until then the page stays unpublished, and marketplace outreach runs against Terms that forbid what it offers.
+3. **For platforms:** answered 2027-01-01. The Terms let platforms offer the tools to their own customers, except a published list (page 14).
 
 Technical choices (URL scheme, build-time generation, redirects, where the shared description lives) belong to T6 and are recorded here as recommendations.

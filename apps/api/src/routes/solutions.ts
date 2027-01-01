@@ -3,6 +3,7 @@ import { eq, and, asc, inArray } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { solutions, solutionSteps, capabilities } from "../db/schema.js";
 import { apiError } from "../lib/errors.js";
+import { bundlePlatformResale } from "../lib/platform-resale.js";
 import { getRelatedSolutions } from "../lib/related-items.js";
 import { worstFreshnessLevel, oldestTestedAt } from "../lib/trust-labels.js";
 import type { AppEnv } from "../types.js";
@@ -92,6 +93,7 @@ solutionsRoute.get("/", async (c) => {
       compliance_coverage: row.complianceCoverage ?? [],
       search_tags: row.searchTags ?? [],
       capabilities: steps.map((s) => s.capabilitySlug),
+      platform_resale: bundlePlatformResale(steps.map((s) => s.capabilitySlug)),
       data_sources: [...new Set(steps.map((s) => s.dataSource).filter(Boolean))],
       freshness_level: worstFreshnessLevel(steps.map((s) => s.freshnessLevel ?? "fresh")),
       last_tested_at: oldestTestedAt(steps.map((s) => s.lastTestedAt)),
@@ -218,6 +220,7 @@ solutionsRoute.get("/:slug", async (c) => {
     example_input: sol.exampleInput,
     example_output: sol.exampleOutput,
     compliance_coverage: sol.complianceCoverage ?? [],
+    platform_resale: bundlePlatformResale(steps.map((s) => s.capabilitySlug)),
     steps: steps.map((s) => ({
       step_order: s.stepOrder,
       capability_slug: s.capabilitySlug,

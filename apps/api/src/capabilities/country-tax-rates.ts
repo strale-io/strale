@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { NATIONAL_TAX_SOURCES, TEDB_URL } from "./lib/tax-sources.js";
 
 interface TaxData {
   country_name: string;
@@ -98,6 +99,52 @@ export const TAX_DATA: Record<string, TaxData> = {
   TH: { country_name: "Thailand", corporate_tax_rate: 20, vat_standard_rate: 7, vat_reduced_rates: [], personal_income_tax_top_rate: 35, capital_gains_rate: 20, withholding_tax: { dividend: 10, interest: 15, royalty: 15 }, social_security: { employer: 5, employee: 5 }, currency: "THB", notes: "SME rate 15% on first THB 300k net profit" },
 };
 
+const EU_MEMBERS = new Set([
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HU",
+  "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK",
+]);
+
+/** Rows where the VAT or corporate rate is not simply TEDB's; see "Source and date" above. */
+const EU_EXCEPTIONS: Record<string, string> = {
+  AT: "The corporate rate was checked on bmf.gv.at, the finance ministry's site.",
+  PL: "The corporate rate is TEDB's entry for 2023.",
+  IT: "The corporate rate includes the standard regional rate of 3.9%, which was not checked.",
+  IE: "The 4.8% VAT rate was not checked.",
+};
+
+/** Credit for the checked figures, and which figures were not checked; see "Source and date" above. */
+export function taxSource(code: string): { source: string; [key: string]: string } {
+  const compiled = `Table compiled by Strale, dated ${TAX_DATA_AS_OF}; not a live query.`;
+  if (EU_MEMBERS.has(code)) {
+    return {
+      source: "ec.europa.eu (Taxes in Europe Database)",
+      source_url: TEDB_URL,
+      attribution: "VAT and corporate tax rates: European Commission, Taxes in Europe Database (TEDB). Compiled and changed by Strale.",
+      license: "CC-BY-4.0",
+      license_url: "https://creativecommons.org/licenses/by/4.0/",
+      source_note: [compiled, EU_EXCEPTIONS[code], "Figures other than VAT and corporate tax may not have been checked against an official source."].filter(Boolean).join(" "),
+    };
+  }
+  const national = NATIONAL_TAX_SOURCES[code];
+  if (national) {
+    const checked = code === "GB" ? "VAT, corporation tax and National Insurance rates" : "VAT rates";
+    return {
+      source: new URL(national.url).hostname,
+      source_url: national.url,
+      upstream_vendor: national.name,
+      attribution: `${checked} published by ${national.name}. Compiled by Strale.`,
+      ...national.licence,
+      source_note: `${compiled} The other figures were not checked against an official source.`,
+    };
+  }
+  return {
+    source: "strale-tax-table",
+    acquisition_method: "computed",
+    data_access_lane: "not_applicable",
+    source_note: `${compiled} This country's figures were not checked against an official source.`,
+  };
+}
+
 registerCapability("country-tax-rates", async (input: CapabilityInput) => {
   const raw = ((input.country_code as string) ?? (input.country as string) ?? (input.task as string) ?? "").trim().toUpperCase();
   if (!raw) throw new Error("'country_code' (ISO 2-letter code) is required.");
@@ -131,6 +178,6 @@ registerCapability("country-tax-rates", async (input: CapabilityInput) => {
       last_updated: TAX_DATA_AS_OF,
       notes: d.notes,
     },
-    provenance: { source: "published-tax-data", fetched_at: new Date().toISOString() },
+    provenance: { ...taxSource(code), fetched_at: new Date().toISOString() },
   };
 });

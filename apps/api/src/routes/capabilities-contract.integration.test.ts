@@ -82,6 +82,7 @@ const FRONTEND_SHARED_FIELDS = [
   "geography",
   "data_source",
   "is_free_tier",
+  "platform_resale",
   "cost_class",            // added A0c.1.v2 (detail) + A0c.1.v3 (list, PR #103)
   "last_customer_call_at", // added A0c.1.v2 (detail) + A0c.1.v3 (list, PR #103)
 ] as const;
