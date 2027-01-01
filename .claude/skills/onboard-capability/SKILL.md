@@ -37,9 +37,10 @@ stands. If one is only text for the reader, such as a licence link, add it to
 `NOT_REQUESTED` in `scripts/new-tool-upstreams.mjs` with the reason. If a request
 goes to an address the code does not write out (the page the caller names, a link
 in an answer), say where it goes and why that is allowed in one sentence:
-`upstream_note: "..."` in the manifest. The check prints it for the reviewer. If
-it is a page or host the caller names, the tool is outside the standing approval:
-it needs Petter's own yes before it merges, even though the check passes.
+`upstream_note: "..."` in the manifest. The check prints it for the reviewer. A
+page the caller names goes through the shared safe page reader (DEC-20270101-A). If
+the tool reaches a host the caller names in another way, it needs Petter's own yes
+before it merges, even though the check passes.
 
 The check knows that a vendor charges when it is called through
 `meteredVendorFetch` (write the vendor id out as text), its terms record has
@@ -64,9 +65,10 @@ client libraries with their own connection; and any new `NOT_REQUESTED` line.
 
 Outside the standing approval, whatever the check says: sanctions-type lists,
 bulk screening data and other DEC-20260428-B builds, any new fixed cost,
-sign-ups, accepting terms, contracts, never-lane sources, and classifying
-personal data (`approval_required` in `docs/company/CHARTER.md`), free tools, and
-tools that fetch a page or host the caller names. A tool that only computes its
+sign-ups, accepting terms, contracts, never-lane sources, personal data
+beyond the known kinds in `docs/strategy/2027-01-01-standing-permissions.md`
+number 3, free tools, and tools that reach a host the caller names without the
+shared safe page reader. A tool that only computes its
 answer, with no outside source, is inside. Petter also still approves each run of
 the `production-onboarding` environment.
 
@@ -112,8 +114,8 @@ Start from `docs/governance/protocols/MANIFEST_TEMPLATE.md`. Required:
 - `slug`, `name`, `description` (50–160 chars), `category`
 - `input_schema`, `output_schema`
 - `price_cents`: for a new tool, at least 2 and above what a call costs us, with
-  no ceiling (DEC-20261223-A). Repricing an existing tool outside the
-  €0.02–€1.00 band of DEC-20260302-A is Petter's call
+  no ceiling (DEC-20261223-A). Repricing outside the ranges in
+  `docs/strategy/2027-01-01-standing-permissions.md` number 6 is Petter's call
 - `search_tags`: phrases a buyer would type. They are written to the database
   when the tool is created and tuned there afterwards
 - `data_source`, `data_source_type`, `transparency_tag`, `freshness_category`

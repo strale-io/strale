@@ -161,10 +161,19 @@ describe("the reviewed-example exception stays narrow", () => {
     expect(metadataFromManifest(schemaBreak).inputExample).toBeUndefined();
     expect(metadataFromManifest(schemaBreak).inputOmission).toContain("address");
   });
-  it("output examples of the reviewed tools stay withheld", () => {
-    for (const slug of Object.keys(REVIEWED_PUBLIC_INPUT_EXAMPLES)) {
-      expect(metadataFromManifest(manifest(slug)).outputExample, slug).toBeUndefined();
-    }
+  it("a reviewed input lets no output example through: that one is screened as if there were no row", () => {
+    const shown = Object.keys(REVIEWED_PUBLIC_INPUT_EXAMPLES).filter((slug) => {
+      const { outputExample } = metadataFromManifest(manifest(slug));
+      expect(outputExample, slug).toEqual(metadataFromManifest({ ...manifest(slug), slug: "no-reviewed-row" }).outputExample);
+      return outputExample !== undefined;
+    });
+    // Neither handles personal data, and both answers pass the screen by themselves.
+    expect(shown).toEqual(["google-search", "serp-related-questions"]);
+  });
+  it("a screenshot is not taken for a screening, and a screening still is one", () => {
+    expect(getDiscoveryMetadata("capability", "screenshot-url")?.inputExample).toEqual({ url: "https://example.com" });
+    const screening = { ...manifest("screenshot-url"), slug: "name-screen", name: "Name Screening" };
+    expect(metadataFromManifest(screening).inputOmission).toBe("person lookup or screening tool");
   });
 });
 
