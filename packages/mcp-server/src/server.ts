@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createLostAnswers } from "./lost-answers.js";
-import { fetchCapabilities, fetchSolutions, maxPriceChosen, registerStraleTools, STRALE_MCP_INSTRUCTIONS } from "./tools.js";
+import { fetchCapabilities, fetchSolutions, maxPriceChosen, operatorMaxPrice, registerStraleTools, STRALE_MCP_INSTRUCTIONS } from "./tools.js";
 
 const PKG_VERSION = (() => {
   try {
@@ -27,8 +27,6 @@ const STRALE_BASE_URL =
   process.env.STRALE_BASE_URL ??
   "https://api.strale.io";
 const STRALE_API_KEY = process.env.STRALE_API_KEY ?? "";
-const DEFAULT_MAX_PRICE_CENTS = "200";
-const MAX_PRICE_CENTS = process.env.STRALE_MAX_PRICE_CENTS?.trim() || DEFAULT_MAX_PRICE_CENTS;
 
 async function main() {
   const server = new McpServer(
@@ -68,8 +66,8 @@ async function main() {
   registerStraleTools(server, capabilities, solutions, {
     baseUrl: STRALE_BASE_URL,
     apiKey: STRALE_API_KEY,
-    maxPriceCents: parseInt(MAX_PRICE_CENTS, 10),
-    maxPriceSetByUser: maxPriceChosen(process.env.STRALE_MAX_PRICE_CENTS, DEFAULT_MAX_PRICE_CENTS),
+    maxPriceCents: operatorMaxPrice(process.env.STRALE_MAX_PRICE_CENTS),
+    maxPriceSetByUser: maxPriceChosen(process.env.STRALE_MAX_PRICE_CENTS),
     version: PKG_VERSION,
     lostAnswers: createLostAnswers(),
   });

@@ -1161,7 +1161,7 @@
     - .env
     - workflow
 - name: STRALE_MAX_PRICE_CENTS
-  purpose: Default max_price_cents ceiling used where a caller doesn't supply one (MCP server default request budget).
+  purpose: The most one MCP call may cost, in EUR cents, when the call sends no max_price_cents of its own. Leave it empty for no such limit; a call is then held to the tool's listed price.
   provider: internal
   holder: petter
   cost_class: none
@@ -1169,7 +1169,6 @@
     - local
   set_in:
     - .env
-  example_value: "200"
   cost_note: "Not set in production on 2026-09-02 (Railway audit): the code path falls back or the feature is off. Setting it is a vendor/spend decision, not a deploy fix."
 - name: STRALE_PROCESSING_REGION
   purpose: Manual override for the EU AI Act processing-location marker when RAILWAY_REPLICA_REGION isn't authoritative (legacy alias, see processing-location.ts).
