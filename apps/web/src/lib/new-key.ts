@@ -24,5 +24,5 @@ export function confirmErrorMessage(status: number | null, ttlMinutes: number): 
   if (status === 400) return "Please enter your email address and the code.";
   if (status === 401) return `That code did not work. It may be mistyped, already used, older than ${ttlMinutes} minutes, or sent to another address. Check it, or ask for a new code.`;
   if (status === 429) return TOO_MANY;
-  return "We could not show you a new key, but your old one may have stopped working. Try your old key. If it no longer works, ask for a new code.";
+  return "We could not show you a new key, but your old one may have stopped working. If you still have your old key, try it. If not, or if it no longer works, ask for a new code.";
 }

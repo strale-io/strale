@@ -81,7 +81,8 @@ const confirmCurl = post("/v1/auth/recover/confirm", `{"email": "you@example.com
             <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg>
             <p>Save this key now. This page shows it only once, and we do not email it.</p>
           </div>
-          <p class="t-compact">Next: <a class="link" href="/topup">check your balance</a> or <a class="link" href="/docs#first-call">make a call</a>.</p>
+          <p class="t-compact">Once you have saved it: <a class="link" href="/topup" target="_blank" rel="noopener">check your balance</a> or <a class="link" href="/docs#first-call" target="_blank" rel="noopener">make a call</a>. Both links open in a new tab.</p>
+          <p class="t-compact muted">Think a key has leaked? Extra keys on your account still work. With your new key, list them with <code>GET /v1/api-keys</code> and remove any you do not know with <code>DELETE /v1/api-keys/{"{id}"}</code>.</p>
         </div>
       </div>
 

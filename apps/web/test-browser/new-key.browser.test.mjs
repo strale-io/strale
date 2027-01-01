@@ -62,8 +62,9 @@ test('a code from an earlier visit can be used, and a refused one can be replace
     assert.equal(await page.locator('[data-sent]').isVisible(), false, 'nothing was sent');
     assert.equal(await page.inputValue('#new-key-code-email'), 'ada@example.org');
     await page.fill('#new-key-code', CODE);
-    await page.locator('[data-code-form] button[type=submit]').click();
+    await page.locator('#new-key-code').press('Enter');
     await page.getByText('That code did not work.').waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'new-key-code', 'focus stays in the field');
     assert.equal(calls.length, 1);
     await page.locator('[data-new-code]').click();
     assert.equal(await page.locator('[data-ask-view]').isVisible(), true);

@@ -32,10 +32,10 @@ if (root) {
     error.querySelector("span")!.textContent = message;
     error.hidden = !message;
   };
-  /** One request at a time, whichever form it came from: fields and buttons wait for the answer. */
+  /** One request at a time, whichever form it came from. Only the buttons are disabled, so focus stays in the field. */
   const setBusy = (form: HTMLFormElement, on: boolean) => {
     busy = on;
-    form.querySelectorAll<HTMLInputElement | HTMLButtonElement>("input, button").forEach((el) => { el.disabled = on; });
+    form.querySelectorAll("button").forEach((el) => { el.disabled = on; });
     form.querySelector('button[type="submit"]')!.toggleAttribute("aria-busy", on);
     form.querySelector<HTMLElement>("[data-spinner]")!.hidden = !on;
   };
