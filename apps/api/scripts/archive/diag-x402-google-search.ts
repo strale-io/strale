@@ -1,5 +1,9 @@
 import postgres from "postgres";
 
+// The wallet to look at is an argument, so that no payer is written down here.
+const wallet = process.argv[2];
+if (!wallet) throw new Error("usage: diag-x402-google-search.ts <payer wallet>");
+
 const sql = postgres(process.env.DATABASE_URL!, { max: 1, ssl: "require" });
 
 console.log("=== Non-'test' queries on google-search x402 (last 14d) — who? ===");
@@ -21,7 +25,7 @@ for (const r of realQueries) {
   console.log(`  ${r.created_at.toISOString()}  ${r.payer.slice(0, 12)}…  "${(r.query || '').slice(0, 100)}"`);
 }
 
-console.log("\n=== Cadence of main wallet (0x15C3…) per-call gap ===");
+console.log("\n=== Cadence of the given wallet, per-call gap ===");
 const cadence = await sql`
   SELECT
     t.created_at,
@@ -30,7 +34,7 @@ const cadence = await sql`
   JOIN capabilities c ON c.id = t.capability_id
   WHERE c.slug = 'google-search'
     AND t.payment_method = 'x402'
-    AND t.audit_trail->>'payer_address' = '0x15C3cDD668c6c8DC0d9F0E2b9DDE14d9A1EcbC2B'
+    AND t.audit_trail->>'payer_address' = ${wallet}
     AND t.created_at > NOW() - INTERVAL '7 days'
   ORDER BY t.created_at DESC
   LIMIT 40
@@ -48,7 +52,7 @@ const allCalls = await sql`
     MAX(t.created_at) AS last_seen
   FROM transactions t
   JOIN capabilities c ON c.id = t.capability_id
-  WHERE t.audit_trail->>'payer_address' = '0x15C3cDD668c6c8DC0d9F0E2b9DDE14d9A1EcbC2B'
+  WHERE t.audit_trail->>'payer_address' = ${wallet}
     AND t.created_at > NOW() - INTERVAL '14 days'
   GROUP BY 1
   ORDER BY calls DESC

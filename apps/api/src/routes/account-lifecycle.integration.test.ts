@@ -504,11 +504,10 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
   });
 
   it("grants up to the per-IP cap and withholds beyond it", async () => {
-    // Production evidence for this one: eight accounts share signup IP hash
-    // d5ab85828d59fa6f, created over 44 hours in May 2026, each granted
-    // EUR 2.00 — all through the register path, which ran no gate at all.
-    // Neither domain involved is on the disposable list, so this cap is the
-    // gate that would have stopped it.
+    // Production evidence for this one: several accounts shared one signup
+    // IP hash, all through the register path, which ran no gate at all. Their
+    // domains were not on the disposable list, so this cap is the gate that
+    // would have stopped it.
     //
     // The prior grants are seeded rather than registered, because `/register`
     // is separately limited to 3/min/IP. Driving the trial cap through the
