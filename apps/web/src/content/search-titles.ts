@@ -2,10 +2,10 @@
 // page title ("SSL Certificate Checker API: expiry, issuer, protocol | Strale").
 //
 // Every word must be true of that tool: test/search-text.test.ts checks each one against the
-// tool's own name, description, source and field names. Tools that screen people or companies, or report
-// a legal or regulatory status, use only words already in their approved name and description.
-// A tool without an entry gets a title from its description (src/lib/search-text.ts), so a new tool
-// never waits for this file. Prices and counts are never written here.
+// tool's own name, description, source and field names. Tools and bundles that screen people or companies,
+// or report a legal or regulatory status, are not here but in content/search-titles-compliance.ts.
+// A tool without an entry gets a title from its description, or keeps its plain name when that gives none
+// (src/lib/search-text.ts). Prices and counts are never written here.
 
 /** [main heading, what it covers, meta description if the catalogue's own is too long for one]. The title is "heading: covers". */
 export type SearchTitle = [heading: string, covers: string, description?: string];
@@ -36,7 +36,6 @@ export const TOOL_TITLES: Record<string, SearchTitle> = {
   "swedish-company-data": ["Swedish Company Data API", "Bolagsverket lookup, status"],
   "company-fundamentals": ["Company Fundamentals API", "annual metrics, SEC 10-K filings"],
   "us-carrier-check": ["US Motor Carrier Check API", "FMCSA data by USDOT or MC number"],
-  "us-ein-match": ["EIN Lookup API", "US business by EIN or name"],
   "au-company-data": ["Australian Company Data API", "ABN lookup, status, address"],
   "austrian-company-data": ["Austrian Company Data API", "Firmenbuch record and officers"],
   "canadian-company-data": ["Canadian Company Data API", "federal corporation lookup"],
@@ -61,7 +60,7 @@ export const TOOL_TITLES: Record<string, SearchTitle> = {
   "uk-companies-house-officers": ["Companies House Officers API", "directors and secretaries"],
   "uk-filing-events": ["Companies House Filings API", "accounts and officer changes"],
   "sec-filing-events": ["SEC 8-K Events API", "leadership changes, acquisitions, results"],
-  "charity-lookup-uk": ["UK Charity Lookup API", "status, reported income and spending"],
+  "charity-lookup-uk": ["Charity Lookup API for England and Wales", "status, income"],
   "company-news": ["Company News API", "headlines, sources, dates and sentiment"],
   "company-enrich": ["Company Enrichment API", "company profile from a domain or name"],
   "company-id-detect": ["Company ID Detection API", "possible country and number type"],
@@ -69,38 +68,10 @@ export const TOOL_TITLES: Record<string, SearchTitle> = {
   "company-name-match": ["Company Name Matching API", "similarity scores, legal suffixes"],
   "lei-lookup": ["LEI Lookup API", "search GLEIF by LEI or company name"],
 
-  // Screening, ownership and regulation: words from the approved name and description only
-  "company-status-check": ["Company Status Check API", "registered, active, insolvency"],
-  "invoice-counterparty-check": ["Invoice Counterparty Check API", "tax ID, status, sanctions"],
-  "uk-gazette-notice-search": ["UK Gazette Insolvency Notice Search API", "by name"],
-  "adverse-media-check": ["Adverse Media Check API", "risk level and linked headlines"],
-  "beneficial-ownership-lookup": ["UK Beneficial Ownership API", "persons of significant control"],
-  "breach-exposure-check": ["Breach Exposure Check API", "reported breaches of a domain"],
-  "cz-unreliable-vat-payer": ["Czech Unreliable VAT Payer Check API", "flag and bank accounts"],
-  "data-protection-authority-lookup": ["Data Protection Authority Lookup API", "EU and EEA"],
-  "domain-reputation": ["Domain Reputation API", "score from DNS, HTTPS, SPF and DMARC"],
-  "eu-ai-act-classify": ["EU AI Act Classification API", "risk level of an AI system"],
-  "eu-regulation-search": ["EU Regulation Search API", "CELEX numbers and EUR-Lex links"],
-  "fr-bodacc-lookup": ["French BODACC Announcements API", "insolvency, sales, changes"],
-  "french-insolvency-check": ["French Insolvency Check API", "BODACC by SIREN or name"],
-  "gdpr-website-check": ["GDPR Website Check API", "cookie consent and privacy policy"],
-  "gleif-l2-children-lookup": ["LEI Subsidiaries Lookup API", "reported child entities"],
-  "gleif-l2-ubo-lookup": ["LEI Parent Lookup API", "reported direct and ultimate parents"],
-  "insolvency-check": ["UK Insolvency Check API", "Companies House status and key dates"],
-  "no-bankruptcy-check": ["Norwegian Bankruptcy Check API", "registry dissolution flags"],
-  "officer-pep-screen": ["Officer PEP Screen API", "up to 5 of a company's officers"],
-  "pep-check": ["PEP Check API", "potential matches, positions, countries"],
-  "privacy-policy-analyze": ["Privacy Policy Analysis API", "data collected and user rights"],
-  "risk-narrative-generate": ["Risk Summary Writer API", "from company or invoice checks"],
-  "uk-disqualified-director-check": ["UK Disqualified Director Check API", "dates, court, reason"],
-  "vasp-non-compliant-check": ["VASP Non-Compliant Check API", "ESMA's list under MiCA"],
-  "vasp-verify": ["VASP Verification API", "MiCA status in ESMA's register"],
-
   // Payments, tax and identifiers
   "security-identifier-lookup": ["FIGI Lookup API", "FIGI for an ISIN, CUSIP, SEDOL or ticker"],
-  "uk-cop-check": ["UK Confirmation of Payee API", "account name match result"],
   "us-bank-check": ["US Bank Check API", "FDIC insured status by name"],
-  "bank-bic-lookup": ["BIC Lookup API", "bank name, country and branch"],
+  "bank-bic-lookup": ["BIC Code Check API", "format, country, major bank names"],
   "credit-score-band": ["Credit Score Band API", "risk band for a score you supply"],
   "currency-convert": ["Currency Converter API", "European Central Bank rates"],
   "customs-duty-lookup": ["EU Customs Duty API", "duty rate by HS code and origin"],
@@ -111,7 +82,7 @@ export const TOOL_TITLES: Record<string, SearchTitle> = {
   "exchange-rate": ["Exchange Rate API", "current European Central Bank rate"],
   "forex-history": ["Exchange Rate History API", "daily rates, average, low and high"],
   "hs-code-lookup": ["HS Code Lookup API", "suggested codes with confidence"],
-  "iban-to-bank": ["IBAN to Bank API", "bank name, BIC/SWIFT code and branch"],
+  "iban-to-bank": ["IBAN to Bank API", "bank name and BIC/SWIFT, major EU banks"],
   "iban-validate": ["IBAN Validation API", "format, length, checksum, bank code"],
   "id-number-validate": ["National ID Number Validation API", "format and checksum"],
   "invoice-validate": ["Invoice Validation API", "VAT format, arithmetic and tax"],
@@ -234,7 +205,7 @@ export const TOOL_TITLES: Record<string, SearchTitle> = {
   "tech-stack-detect": ["Website Tech Stack Checker API", "CMS, frameworks, analytics"],
   "uptime-check": ["Uptime Check API", "status code, latency, redirects and TLS"],
   "url-health-check": ["URL Health Check API", "status, redirects, SSL validity"],
-  "website-carbon-estimate": ["Website Carbon Estimate API", "CO2 per view, A+ to F rating"],
+  "website-carbon-estimate": ["Website Carbon Estimate API", "CO2 of a page's HTML, A+ to F"],
   "whois-lookup": ["WHOIS Lookup API", "registrar, creation and expiry dates"],
   "workflow-security-audit": ["GitHub Actions Security Audit API", "supply-chain risks"],
 
@@ -353,30 +324,21 @@ export const TOOL_TITLES: Record<string, SearchTitle> = {
 };
 
 /**
- * Bundled checks, by slug. Most of them screen or assess a company, so both parts use only words already in
- * the bundle's approved name and description. The per-country families follow one pattern each
- * (COUNTRY_BUNDLES below); any other bundle without an entry gets a title from its description.
+ * Bundled checks, by slug, in the words of the bundle's own name and description. Any other bundle
+ * without an entry gets a title from its description, or keeps its plain name.
  */
 export const BUNDLE_TITLES: Record<string, SearchTitle> = {
   "api-quality-check": ["API Quality Check", "validate an OpenAPI spec, docs, test cases"],
   "competitor-read": ["Competitor Read API", "tech stack, metadata, social preview"],
   "competitor-snapshot": ["Competitive Intelligence Snapshot API", "tech stack and SEO"],
   "contact-verify": ["Contact Verification API", "email, phone number and address"],
-  "crypto-counterparty-kyb": ["Crypto Counterparty KYB API", "sanctions lists, domain trust"],
-  "customer-risk-screen": ["Customer Risk Screen API", "sanctions, PEP, adverse media"],
   "defi-protocol-risk": ["DeFi Protocol Infrastructure Check API", "SSL, headers, DNS", "Evaluates a DeFi protocol's infrastructure security: SSL certificate health, HTTP security headers, DNS, domain reputation and technology."],
-  "defi-risk-check": ["DeFi Protocol Risk Check API", "sanctions, domain, SSL"],
   "dependency-risk-check": ["Dependency Risk Check API", "npm and PyPI CVEs, licenses", "Security and license risk for an npm or PyPI package: CVE scanning (OSV.dev), OpenSSF Scorecard analysis, freshness and license compatibility."],
   "domain-intel": ["Domain Intelligence API", "registration, DNS, SSL, reputation"],
   "domain-security-check": ["Domain Security Check API", "WHOIS, DNS, SSL, HTTP headers", "Domain security assessment in one call: WHOIS registration, DNS, SSL certificate health, HTTP security headers, reputation and technology stack."],
   "domain-trust": ["Domain Trust Check API", "registration age, DNS, SSL, headers"],
   "email-audit": ["Email Deliverability Audit API", "SPF, DKIM, DMARC, MX records"],
-  "enhanced-due-diligence": ["Enhanced Due Diligence API", "registry, ownership, sanctions"],
-  "gdpr-audit": ["Website GDPR Audit API", "cookies, consent, privacy policy"],
-  "hr-candidate-screen": ["HR Candidate Screening API", "resume, email, phone, sanctions"],
   "invoice-process": ["Invoice Processing API", "extract data, check VAT and IBAN", "Extract structured data from an invoice, validate the vendor's VAT number, verify the payment IBAN, and convert currency if needed."],
-  "kyc-finland": ["Nordic KYC API — Finland", "registry data, VAT, sanctions", "Check a Finnish company: official registry data, VAT validation, sanctions screening and adverse media scan in one call."],
-  "kyc-norway": ["Nordic KYC API — Norway", "registry data, VAT, sanctions", "Check a Norwegian company: official registry data, VAT validation, sanctions screening and adverse media scan in one call."],
   "lead-email-verify": ["Lead Email Verify API", "deliverability, DNS, reputation"],
   "lead-enrich": ["Lead Enrichment API", "email validation, domain, tech stack"],
   "nl-property-check": ["Netherlands Property Check API", "BAG, WOZ, energy labels", "Dutch property data in one call: BAG address data, WOZ tax assessments, energy labels, housing prices and regional statistics."],
@@ -387,13 +349,7 @@ export const BUNDLE_TITLES: Record<string, SearchTitle> = {
   "prospect-profile": ["Prospect Company Profile API", "SEC data and tech stack"],
   "repo-health-check": ["GitHub Repo Health Check API", "activity, CVEs, secrets"],
   "sepa-readiness": ["SEPA Payment Readiness API", "IBAN, bank, VAT, exchange rate"],
-  "token-project-dd": ["Token Project Due Diligence API", "domain, security, sanctions"],
-  "vendor-onboard": ["Vendor Onboarding Check API", "VAT, sanctions and address", "Onboard a new Swedish vendor: VAT validation, bank account verification, sanctions screening and address validation in one call."],
-  "vendor-risk-assess": ["Vendor Risk Assessment API", "SEC data, sanctions, domain"],
-  "verify-us-company": ["US Company Verify API", "SEC filing data, sanctions, media"],
   "web-extract-clean": ["Web Extract & Clean API", "web page to markdown, PII stripped"],
-  "web3-counterparty-kyb": ["Web3 Counterparty KYB API", "sanctions and domain audit"],
-  "web3-vasp-check": ["Web3 VASP Compliance Check API", "ESMA register, sanctions", "Check a crypto service provider: the ESMA register of authorized CASPs, the non-compliant entity list, sanctions status and domain reputation."],
   "website-health": ["Website Health Check API", "SSL chain, email, page load"],
   "website-launch-check": ["Website Launch Check API", "uptime, redirects, speed"],
   "website-security-audit": ["Website Security Audit API", "SSL, HTTP headers, DNS"],

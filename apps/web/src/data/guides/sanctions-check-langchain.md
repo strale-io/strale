@@ -1,6 +1,6 @@
 ---
 slug: sanctions-check-langchain
-title: "Sanctions screening in Python with LangChain"
+title: "How do I add sanctions screening to a LangChain agent?"
 description: "Screen a name against consolidated sanctions lists from a LangChain agent with the Strale sanctions check tool. Code included."
 group: screening
 framework: "LangChain"

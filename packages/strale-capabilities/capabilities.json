@@ -4839,7 +4839,7 @@
     {
       "slug": "iban-to-bank",
       "name": "IBAN to Bank",
-      "description": "Identify the bank behind an IBAN: bank name, BIC/SWIFT code, branch and country.",
+      "description": "Identify the bank behind an IBAN: bank name, BIC/SWIFT code and country, for major EU banks.",
       "category": "data-extraction",
       "price_cents": 2,
       "input_schema": {

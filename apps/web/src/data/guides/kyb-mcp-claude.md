@@ -1,6 +1,6 @@
 ---
 slug: kyb-mcp-claude
-title: "Company checks in Claude Desktop through MCP"
+title: "How do I run a company check in Claude Desktop through MCP?"
 description: "Add the Strale MCP server to Claude Desktop and ask Claude to look up a company and screen it. No code."
 group: companies
 framework: "MCP"

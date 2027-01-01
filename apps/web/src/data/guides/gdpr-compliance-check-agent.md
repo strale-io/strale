@@ -1,6 +1,6 @@
 ---
 slug: gdpr-compliance-check-agent
-title: "Scan a website for common GDPR signals in Python"
+title: "How do I check a website for common GDPR signals with an AI agent?"
 description: "Scan a website for a cookie consent banner, a privacy policy link, tracking scripts and HSTS from a LangChain agent. Code included."
 group: screening
 framework: "LangChain"

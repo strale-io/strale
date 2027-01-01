@@ -1,6 +1,6 @@
 ---
 slug: beneficial-ownership-lookup-agent
-title: "UK beneficial ownership lookup in Python"
+title: "How do I look up beneficial ownership data for a UK company in a Python agent?"
 description: "Find the persons with significant control of a UK company with the Strale beneficial ownership tool. Code included."
 group: companies
 framework: "Python SDK"

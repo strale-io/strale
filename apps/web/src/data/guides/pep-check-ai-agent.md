@@ -1,6 +1,6 @@
 ---
 slug: pep-check-ai-agent
-title: "PEP check in Python: search politically exposed persons"
+title: "How do I check for politically exposed persons (PEPs) in an AI agent?"
 description: "Search a person against a consolidated database of politically exposed persons from a LangChain agent. Code included."
 group: screening
 framework: "LangChain"

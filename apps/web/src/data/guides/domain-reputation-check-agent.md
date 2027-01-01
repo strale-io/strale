@@ -1,6 +1,6 @@
 ---
 slug: domain-reputation-check-agent
-title: "Domain reputation check in Python: DNS, HTTPS, SPF and DMARC"
+title: "How do I check a domain's basic health in an AI agent pipeline?"
 description: "Score a domain on whether it resolves, serves HTTPS and has MX, SPF and DMARC records, from a CrewAI agent. Code included."
 group: web
 framework: "CrewAI"

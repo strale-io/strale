@@ -1,6 +1,6 @@
 ---
 slug: aml-screening-agent-workflow
-title: "Sanctions, PEP and adverse media screening with CrewAI"
+title: "How do I screen a person against sanctions, PEP and media lists in a CrewAI workflow?"
 description: "Give a CrewAI agent the sanctions, PEP and adverse media tools and have it report what each search found. Code included."
 group: screening
 framework: "CrewAI"

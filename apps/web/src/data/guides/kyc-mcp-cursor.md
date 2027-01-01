@@ -1,6 +1,6 @@
 ---
 slug: kyc-mcp-cursor
-title: "PEP, sanctions and media checks in Cursor through MCP"
+title: "How do I run PEP, sanctions and media checks in Cursor with the Strale MCP server?"
 description: "Add the Strale MCP server to Cursor and ask the assistant to run PEP, sanctions and adverse media searches on a name."
 group: screening
 framework: "MCP"

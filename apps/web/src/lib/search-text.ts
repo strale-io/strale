@@ -2,11 +2,15 @@
 // words a buyer searches with, and the structured data search engines read from the same pages.
 //
 // Hand-written tool pages (content/tool-pages.ts) keep their title; their heading is the title's first half.
-// Every other page takes its words from content/search-titles.ts. A tool or bundle that is in
-// neither gets a title from its own description, so a new one never goes out with a bare name.
+// Every other page takes its words from content/search-titles.ts, or from content/search-titles-compliance.ts
+// for the ones that screen someone or report a legal status. A tool or bundle that is in none of them gets a
+// title from its own description, and keeps its plain name when the description gives no safe one.
+import { COMPLIANCE_BUNDLE_TITLES, COMPLIANCE_TOOL_TITLES } from "../content/search-titles-compliance.ts";
 import { BUNDLE_TITLES, TOOL_TITLES, type SearchTitle } from "../content/search-titles.ts";
+import { COUNTRY_BY_PREFIX } from "../content/countries.ts";
 import { toolPages } from "../content/tool-pages.ts";
 import { formatEur, metaDescription } from "./format.ts";
+import { isRegulated } from "./regulated.ts";
 import type { Tool } from "./site-data.ts";
 import type { Solution } from "./types.ts";
 
@@ -38,26 +42,29 @@ function fitList(list: string, room: number): string {
   return out;
 }
 
-/** Output fields that say nothing about what the tool is for. */
-const PLAIN_FIELDS = /^(is|has)_|_(id|url|code|count|type|reason|note|notes|available|availability)$|^(query|input|result|results|matches|found|valid|mode|summary|data|note|notes|error|errors|url|id|type|page|value|operation|parameters)$/;
+/** Places and conditions that limit what a tool covers. */
+const PLACES = [...new Set(Object.values(COUNTRY_BY_PREFIX).map((c) => c.inSentence.replace(/^the /, ""))), "UK", "US", "EU", "EEA", "England", "Scotland", "Wales", "Nordic", "Europe", "European"];
+const places = (text: string) => [...PLACES.filter((p) => new RegExp(`\\b${p}\\b`).test(text)), ...(text.match(/\b[A-Z][a-z]*(?:ish|ian|ean|ese|nch|tch|iss|zech|reek)\b/g) ?? [])];
+const CONDITION = /\b(where|when|if|no|not|without|may|up to|such as|only|optional(?:ly)?|currently)\b/i;
+/** Quotes, questions and raw field names ("trade_name") do not belong in a title. */
+const NOT_PROSE = /["“”?`_]|(?:^|\s)['‘]|['’](?:\s|$)|[a-z][A-Z]/;
 
 /**
  * A title for a tool or bundle nobody has written one for yet: its name, and what its description
- * says it returns or covers. A clause with a condition ("where available") is skipped rather than
- * cut, so the title never drops the condition and says more than the page.
+ * says it returns or covers. Null when the description gives no list that can stand alone: one with a
+ * condition ("where available"), a quote or a question in it, or a description that names a country the
+ * title would leave out. Then the page keeps its plain name, so a title never says more than the page.
  */
-export function automaticTitle(name: string, description: string, outputFields: string[] = []): SearchTitle {
+export function automaticTitle(name: string, description: string): SearchTitle | null {
   const heading = withApi(name);
-  const room = Math.max(TITLE_MAX - TITLE_SUFFIX.length - heading.length - 2, 18);
-  const clauses = [/\bReturns (?:the |an? )?([^.:;()]+)/, /:\s*([^.:;()]+)/, /\b(?:including|with) ([^.:;()]+)/]
-    .map((re) => description.match(re)?.[1])
-    .filter((c): c is string => !!c && !/\b(where|when|if|no|not|without|may|up to|such as)\b/i.test(c));
-  const fields = outputFields.filter((f) => !PLAIN_FIELDS.test(f)).map((f) => f.replaceAll("_", " "));
-  for (const list of [...clauses, fields.join(", ")]) {
-    const covers = fitList(list, room);
-    if (covers) return [heading, covers];
+  const room = TITLE_MAX - TITLE_SUFFIX.length - heading.length - 2;
+  const clauses = [/\bReturns (?:the |an? )?([^.:;()]+)/, /:\s*([^.:;()]+)/, /\b(?:including|with) ([^.:;()]+)/].map((re) => description.match(re)?.[1]);
+  for (const clause of clauses) {
+    if (!clause || CONDITION.test(clause) || NOT_PROSE.test(clause)) continue;
+    const covers = fitList(clause, room);
+    if (covers && places(description).every((p) => places(`${heading} ${covers}`).includes(p))) return [heading, covers];
   }
-  return [heading, "inputs and price"];
+  return null;
 }
 
 /** The description with the price after it, when both fit. The description itself is never shortened to make room. */
@@ -67,51 +74,17 @@ function describe(description: string, price: string): string {
   return full.length <= DESCRIPTION_MAX ? full : metaDescription(text, DESCRIPTION_MAX);
 }
 
-export function toolSearchText(t: Pick<Tool, "slug" | "name" | "description" | "free" | "price_cents" | "output_schema">): SearchText {
+export function toolSearchText(t: Pick<Tool, "slug" | "name" | "description" | "category" | "free" | "price_cents">): SearchText {
   const page = toolPages[t.slug];
-  if (page) return { title: page.title, heading: page.title.split(" — ")[0], description: page.description };
-  const [heading, covers] = TOOL_TITLES[t.slug] ?? automaticTitle(t.name, t.description, Object.keys(t.output_schema?.properties ?? {}));
+  const approved = COMPLIANCE_TOOL_TITLES[t.slug];
+  if (page) return { title: page.title, heading: approved === null ? t.name : page.title.split(" — ")[0], description: page.description };
+  const words = TOOL_TITLES[t.slug] ?? approved ?? (isRegulated(t) ? null : automaticTitle(t.name, t.description));
+  if (!words) return { title: t.name, heading: t.name, description: metaDescription(t.description) };
+  const [heading, covers] = words;
   return { title: `${heading}: ${covers}`, heading, description: describe(t.description, t.free ? "Free to try." : `${formatEur(t.price_cents)} per call.`) };
 }
 
 // ---------- bundled checks ----------
-
-/**
- * The per-country families. Both parts reuse the family's approved wording, and each description is
- * read from the bundle itself, so a country whose bundle has no VAT step or no register lookup does not claim one.
- */
-function countryBundle(s: Pick<Solution, "slug" | "name" | "description">): { words: SearchTitle; description: string } | null {
-  const m = s.slug.match(/^(kyb-essentials|kyb-complete|invoice-verify)-[a-z]{2}$/);
-  const [family, country] = s.name.split(" — ");
-  if (!m || !country) return null;
-  const d = s.description;
-  const company = d.match(/^(?:Quick|Comprehensive) verification of (an? [^.]+? company)\./)?.[1];
-  const from = d.match(/^Fraud detection for (invoices from [^.]+? companies)\./)?.[1];
-  const filer = /\bSEC\b/.test(d);
-  const list = (xs: (string | false)[]) => xs.filter(Boolean).join(", ").replace(/, ([^,]+)$/, " and $1");
-  const heading = `${family} API — ${country}`;
-  if (m[1] === "kyb-essentials" && company) {
-    return {
-      words: [heading, filer ? "SEC lookup, sanctions" : "registry, sanctions, LEI"],
-      description: `Quick verification of ${company}: ${list([filer ? "SEC filer lookup" : "official registry", /VAT registration/.test(d) && "VAT registration", "sanctions lists", "LEI status", /BODACC/.test(d) && "BODACC insolvency notices"])}.`,
-    };
-  }
-  // Who the PEP screening covers differs by country, so the description says it and the title leaves PEP out.
-  const pep = d.match(/\bPEP screening of (?:up to \d+ company officers|a contact person you name)/)?.[0];
-  if (m[1] === "kyb-complete" && company && pep) {
-    return {
-      words: [heading, filer ? "SEC lookup, sanctions" : "registry, sanctions, media"],
-      description: `Comprehensive verification of ${company}: ${filer ? "SEC filer lookup" : "registry"}, sanctions, adverse media, ${pep.replace("company officers", "officers")}, and a risk narrative.`,
-    };
-  }
-  if (m[1] === "invoice-verify" && from) {
-    return {
-      words: [heading, "invoice fraud detection"],
-      description: `Fraud detection for ${from}: checks ${list([filer ? "the company among SEC filers" : "the company", /VAT\)/.test(d) ? "IBAN, BIC, VAT" : "IBAN, BIC", "sanctions", "adverse media", "sender domain"])}.`,
-    };
-  }
-  return null;
-}
 
 /** Whole sentences of a longer text, as many as fit; cut at a word only when the first does not. */
 function wholeSentences(text: string, max: number): string {
@@ -125,11 +98,16 @@ function wholeSentences(text: string, max: number): string {
   return out || metaDescription(text, max);
 }
 
-export function bundleSearchText(s: Pick<Solution, "slug" | "name" | "description" | "price_cents">): SearchText {
-  const family = countryBundle(s);
-  const [heading, covers, written] = BUNDLE_TITLES[s.slug] ?? family?.words ?? automaticTitle(s.name, s.description);
-  const price = `${formatEur(s.price_cents)} per check.`;
-  return { title: `${heading}: ${covers}`, heading, description: describe(written ?? family?.description ?? wholeSentences(s.description.trim(), DESCRIPTION_MAX), price) };
+type BundleFacts = Pick<Solution, "slug" | "name" | "description" | "category" | "price_cents">;
+
+/** `all` is every bundle on sale: two can share one name (the DeFi pair), and then the slug tells their titles apart. */
+export function bundleSearchText(s: BundleFacts, all: Pick<Solution, "slug" | "name">[]): SearchText {
+  const written = BUNDLE_TITLES[s.slug] ?? COMPLIANCE_BUNDLE_TITLES[s.slug];
+  const words = written ?? (isRegulated(s) ? null : automaticTitle(s.name, s.description));
+  const suffix = !written && all.some((x) => x.slug !== s.slug && x.name === s.name) ? ` (${s.slug})` : "";
+  if (!words) return { title: `${s.name}${suffix}`, heading: s.name, description: metaDescription(s.description) };
+  const [heading, covers, description] = words;
+  return { title: `${heading}: ${covers}${suffix}`, heading, description: describe(description ?? wholeSentences(s.description.trim(), DESCRIPTION_MAX), `${formatEur(s.price_cents)} per check.`) };
 }
 
 // ---------- country pages ----------
