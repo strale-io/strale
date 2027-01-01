@@ -171,6 +171,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["us-company-data-cobalt", "Look up a US company in one state's Secretary of State records by ID or name. A no-match or ambiguous answer is a completed search and is charged."],
   // 2026-12-23: weather-lookup moved from Open-Meteo to MET Norway.
   ["weather-lookup", "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute."],
+  // 2027-01-01: iban-to-bank never returns a branch; the claim went, and its coverage (major EU banks) is in the text.
+  ["iban-to-bank", "Identify the bank behind an IBAN: bank name, BIC/SWIFT code and country, for major EU banks."],
   // 2026-12-23: page-speed-test runs Lighthouse itself instead of asking Google PageSpeed.
   ["page-speed-test", "Test a page's loading speed with Lighthouse on a simulated phone or desktop. Returns the performance score, lab metrics and what to fix first."],
   // 2026-12-23: email-deliverability-check dropped Spamhaus and Barracuda (source terms); only SpamCop is asked.
