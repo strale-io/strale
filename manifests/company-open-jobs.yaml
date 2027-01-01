@@ -215,7 +215,8 @@ limitations:
     text: >-
       From a domain, up to four pages of the company's own website are read for the address of its board. Links added by
       JavaScript are not seen, a page over 8 MB is refused, and a site that does not allow robots is not read. Of 20 well-known technology and
-      consumer companies tried by domain on 1 January 2027, the websites of seven named their board. Six of the other 13 were found when
+      consumer companies tried by domain on 1 January 2027, the websites of seven named their board. One of
+      those seven, N26, sends some visitors to another page first and is then refused. Six of the other 13 were found when
       asked by name. Another six were not tried by name, and one site led to a board with only a talent pool.
     category: coverage
     severity: warning

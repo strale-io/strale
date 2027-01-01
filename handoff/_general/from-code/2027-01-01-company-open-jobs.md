@@ -22,7 +22,7 @@ Nothing in the code calls them. An address on one of them gets a free refusal th
 
 20 well-known companies, by domain: seven found (Figma, Linear, Notion, OpenAI, Cloudflare, Ramp, N26). Six more by name: Stripe, Airbnb, Databricks, Datadog, Discord, Coinbase. GitLab's site leads to a board that holds only a talent pool, which is a free failure. Spotify, Microsoft, IKEA, Netflix, Klarna and Reddit were not found by domain and not tried by name.
 
-Those seven are websites that name the board, read again with today's code. The board must also carry the domain's name. That holds for Figma by the name in its saved answer, and for Linear, Notion, OpenAI and Ramp by their Ashby address. For Cloudflare and N26 the address fits, but the name their board gives has not been checked.
+Those seven are websites that name the board, read again with today's code. N26 sends some visitors from its front page to a test page (`/en-eu/var054`) and is then refused by the address rule; on other reads it landed on `/en-eu` and its board was found. The board must also carry the domain's name. That holds for Figma by the name in its saved answer, and for Linear, Notion, OpenAI and Ramp by their Ashby address. For Cloudflare and N26 the address fits, but the name their board gives has not been checked.
 
 Three rules decide what a website can give (`isMainAddress` in `lib/careers-page.ts`, `byWebsite` and `bearsName` in `apps/api/src/capabilities/company-open-jobs.ts`):
 
