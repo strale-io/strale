@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "link-status-checker",
+  "title": "Bulk Link Checker: status codes and redirects",
+  "description": "Check a list of addresses: does each one work, where does it redirect, and in how many steps? It can also test the links on every page and list the broken ones with their link text. One row per address.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "dockerfile": "../../../Dockerfile",
+  "dockerContextDir": "../../../..",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "defaultMemoryMbytes": 1024,
+  "minMemoryMbytes": 512,
+  "maxMemoryMbytes": 4096
+}

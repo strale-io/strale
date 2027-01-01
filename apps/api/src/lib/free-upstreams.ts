@@ -146,6 +146,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "email-validate": "DNS",
   "email-validate-bulk": "DNS",
   "mx-lookup": "DNS",
+  "website-popularity": "Chrome UX Report copy on GitHub and Majestic Million (open data)",
   "whois-lookup": "WHOIS/RDAP",
   // Bundled data held by Strale.
   "license-compatibility-check": "bundled SPDX data",

@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "tech-stack-detector",
+  "title": "Tech Stack Detector: find what a website runs on",
+  "description": "Give it a list of websites and get the technologies each one runs on: content system, shop software, analytics, payment, hosting, email provider and more, with the version where the site shows it and the evidence for every find. One row per address.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "dockerfile": "../../../Dockerfile",
+  "dockerContextDir": "../../../..",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "defaultMemoryMbytes": 1024,
+  "minMemoryMbytes": 512,
+  "maxMemoryMbytes": 4096
+}

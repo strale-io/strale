@@ -1,0 +1,9 @@
+{
+  "seoTitle": "Bulk Page Speed Test with Scores and Fixes",
+  "seoDescription": "Test the speed of many pages in one run. Real Chrome, phone or desktop: a score from 0 to 100, LCP, CLS, blocking time and the fixes that save the most.",
+  "categories": [
+    "SEO tools",
+    "Developer tools"
+  ],
+  "defaultRunTimeoutSecs": 18000
+}

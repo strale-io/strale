@@ -64,3 +64,5 @@ tools:
     needs: [strale-capabilities]
   - slug: eu-hotel-occupancy
     needs: [strale-capabilities]
+  - slug: website-popularity
+    needs: [strale-capabilities]
