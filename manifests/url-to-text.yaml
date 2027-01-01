@@ -156,7 +156,8 @@ limitations:
     text: >-
       The page is read as the server sends it. Text that a script adds afterwards is missing, and a
       page built entirely by JavaScript gives little or no text. With main_text or
-      markdown, a page without any text is refused and not charged.
+      markdown, a page without any text is refused and not charged. So is one with only a title and
+      a note to turn JavaScript on.
     category: coverage
     severity: info
     workaround: Use url-to-markdown, which renders such pages in a browser

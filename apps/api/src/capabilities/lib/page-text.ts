@@ -187,11 +187,15 @@ export interface ReadOptions {
   whole?: boolean;
   /** Write headings, lists, links, code and table rows as Markdown. Links are made absolute against this address. */
   markdownFrom?: string;
+  /** This is a piece of a document, such as a feed's entry, and not a page: no part of it is taken for a menu or for the page's main content. */
+  piece?: boolean;
 }
 
 const HEADING = /^h[1-6]$/;
 /** Elements with an empty line around them in Markdown, which otherwise joins two lines into one paragraph. */
 const SPACED = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "pre", "blockquote", "table", "ul", "ol", "dl", "figure"]);
+/** Elements before which an open table row ends. */
+const ROW_ENDS = new Set(["tr", "thead", "tbody", "tfoot"]);
 /** A reference with its semicolon. Without one, "&copy=" in an address or a line of code is not a reference. */
 export const CLOSED_REFERENCE = /&(?:#(?:x[\da-f]+|\d+)|[a-z][a-z\d]{1,30});/gi;
 
@@ -203,9 +207,33 @@ const MAX_SPANNED_CELLS = 20_000;
 /** A table being written as Markdown. Places are numbers of pieces. */
 interface Table {
   at: number;
-  /** For each column, how many rows to come a cell above still covers. */
+  /** For each column, how many rows to come a cell above still covers. Replaced, never changed in place: an open Drop may hold it. */
   covered: number[];
-  row: { at: number; before: string | undefined; layout: boolean; cells: { at: number; across: number; down: number }[] } | null;
+  row: Row | null;
+}
+interface Row { at: number; before: string | undefined; layout: boolean; cells: { at: number; across: number; down: number }[]; drops: number }
+interface Link { at: number; target: string; drops: number }
+interface Item { at: number; from: number; to: number; drops: number }
+
+/** An open element whose text goes when it closes, and how things stood when it opened: that is how they stand again afterwards. */
+interface Drop {
+  at: number;
+  /** Counts the page's drops. */
+  number: number;
+  /** An element around it has closed. */
+  over: boolean;
+  pre: number;
+  fenced: boolean;
+  mark: number;
+  lists: number;
+  link: Link | null;
+  item: Item | null;
+  tables: number;
+  table: Table | undefined;
+  covered: number[];
+  row: Row | null;
+  cells: number;
+  layout: boolean;
 }
 
 /** What a heading's link to itself shows. */
@@ -227,8 +255,13 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
   const pieces: string[] = [];
   /** For each piece, whether it is the text of a link. */
   const linked: boolean[] = [];
-  /** Where each open element that may be dropped began, by name; -1 for one that is kept. */
-  const open = new Map<string, number[]>();
+  /** The open elements that may be dropped, by name; null for one that is kept. */
+  const open = new Map<string, (Drop | null)[]>();
+  /** Those to drop, the last opened last. */
+  const drops: Drop[] = [];
+  let dropCount = 0;
+  /** Did something begin before an element that is still open and may be dropped? Then it cannot be rewritten yet: part of it may go. */
+  const isUnsettled = (from: { drops: number }) => drops.length > 0 && drops[drops.length - 1]!.number > from.drops;
   let headingAt = -1;
   let mainFrom = -1;
   let mainTo = -1;
@@ -247,7 +280,10 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     if (length < pieces.length) pieces.length = linked.length = length;
     while (tables.length > 0 && tables[tables.length - 1]!.at > pieces.length) tables.pop();
     const table = tables[tables.length - 1];
-    if (table?.row && table.row.at > pieces.length) table.row = null;
+    const row = table?.row;
+    // What is left of a row that lost its beginning has no columns.
+    if (row && row.at > pieces.length) table.row = { at: pieces.length, before: pieces[pieces.length - 1], layout: true, cells: [], drops: dropCount };
+    else if (row && row.cells.length > 0 && row.cells[row.cells.length - 1]!.at > pieces.length) row.layout = true;
     if (markAt >= pieces.length) markAt = -2;
   };
 
@@ -255,7 +291,7 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
   const atSpace = () => { const last = pieces[pieces.length - 1]; return last === undefined || last.endsWith(" ") || last.endsWith("\n"); };
   /** Markdown only: open lists, with the number of the last item in a numbered one, and where the open link's text began. */
   const lists: { ordered: boolean; item: number }[] = [];
-  let link: { at: number; target: string } | null = null;
+  let link: Link | null = null;
   const pushMark = (mark: string) => { markAt = pieces.length; push(mark); };
   const addText = (from: number, to: number) => {
     if (to <= from) return;
@@ -271,14 +307,14 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
   };
   const newLine = (spaced = false) => {
     // A heading or list mark that nothing followed.
-    if (markdown && pre === 0 && markAt === pieces.length - 1) cutTo(pieces.length - 1);
+    if (markdown && pre === 0 && markAt === pieces.length - 1 && !(drops.length > 0 && drops[drops.length - 1]!.at > markAt)) cutTo(pieces.length - 1);
     const last = pieces[pieces.length - 1];
     if (last === undefined || last === "\n\n") return;
     if (last !== "\n") push(spaced ? "\n\n" : "\n");
     else if (spaced) pieces[pieces.length - 1] = "\n\n";
   };
   const closeLink = () => {
-    if (!link || link.at > pieces.length) { link = null; return; }
+    if (!link || link.at > pieces.length || isUnsettled(link)) { link = null; return; }
     const { at, target } = link;
     link = null;
     const all = pieces.slice(at).join("");
@@ -287,11 +323,13 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     const mark = /^#{1,6} /.exec(all.trim())?.[0] ?? "";
     const text = all.trim().slice(mark.length);
     if (text === "") return;
+    const row = tables[tables.length - 1]?.row;
+    const holdsRow = !!row && row.at > at;
     if (target === "") {
-      if (ANCHOR_SIGN.test(text)) { cutTo(at); if (after) push(after); }
+      if (!holdsRow && ANCHOR_SIGN.test(text)) { cutTo(at); if (after) push(after); }
       return;
     }
-    if (text.includes("\n")) { newLine(); push(`<${target}>`); newLine(); return; }
+    if (holdsRow || text.includes("\n")) { newLine(); push(`<${target}>`); newLine(); return; }
     const inHeading = headingAt > at;
     cutTo(at);
     for (const piece of [before, mark, `[${text}](${target})`, after]) if (piece) { pieces.push(piece); linked.push(true); }
@@ -302,14 +340,14 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
    * began and ended in it. An item that holds nothing else is left out:
    * Wikipedia puts hundreds of them between a page's heading and its text.
    */
-  let item: { at: number; from: number; to: number } | null = null;
+  let item: Item | null = null;
   const leaveOutTranslation = (tag: Tag, closing: boolean) => {
     if (tag.name === "li") {
-      if (closing && item && item.to !== -1 && item.to <= pieces.length
+      if (closing && item && !isUnsettled(item) && item.to !== -1 && item.to <= pieces.length
         && /^[-\d.\s]*$/.test(pieces.slice(item.at, item.from).join("")) && pieces.slice(item.to).join("").trim() === "") {
         cutTo(item.at);
       }
-      item = closing ? null : { at: pieces.length, from: -1, to: -1 };
+      item = closing ? null : { at: pieces.length, from: -1, to: -1, drops: dropCount };
     } else if (tag.name === "a" && item) {
       if (!closing && item.from === -1 && tag.attrs.has("hreflang")) item.from = pieces.length;
       else if (closing && item.from !== -1 && item.to === -1) item.to = pieces.length;
@@ -326,6 +364,8 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     const row = table?.row;
     if (!table || !row) return;
     table.row = null;
+    if (isUnsettled(row)) return;
+    table.covered = [...table.covered];
     if (link && link.at >= row.at) closeLink();
     let layout = row.layout || headingAt >= row.at || mainFrom >= row.at;
     const columns: string[] = [];
@@ -380,7 +420,7 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     if (name === "a") {
       closeLink();
       const target = closing || pre > 0 ? null : linkTarget(tag.attrs.get("href"), address);
-      if (target !== null) link = { at: pieces.length, target };
+      if (target !== null) link = { at: pieces.length, target, drops: dropCount };
       return false;
     }
     if (name === "code" && pre === 0) { push("`"); return false; }
@@ -411,10 +451,10 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     if (name === "tr" && table) {
       endRow(table);
       if (markAt !== pieces.length - 1) newLine();
-      if (!closing) table.row = { at: pieces.length, before: pieces[pieces.length - 1], layout: false, cells: [] };
+      if (!closing) table.row = { at: pieces.length, before: pieces[pieces.length - 1], layout: false, cells: [], drops: dropCount };
       return true;
     }
-    if ((name === "thead" || name === "tbody" || name === "tfoot") && table) { endRow(table); table.covered = []; return false; }
+    if (ROW_ENDS.has(name) && table) { endRow(table); table.covered = []; return false; }
     if (closing) return false;
     if (HEADING.test(name)) { newLine(true); pushMark(`${"#".repeat(Number(name[1]))} `); return true; }
     if (name === "li") {
@@ -425,7 +465,7 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
       return true;
     }
     if ((name === "td" || name === "th") && table) {
-      table.row ??= { at: pieces.length, before: pieces[pieces.length - 1], layout: false, cells: [] };
+      table.row ??= { at: pieces.length, before: pieces[pieces.length - 1], layout: false, cells: [], drops: dropCount };
       if (link && link.at >= table.row.at) closeLink();
       if (table.row.cells.length > 0 && !pieces[pieces.length - 1]?.endsWith("\n")) push("\n");
       table.row.cells.push({ at: pieces.length, across: span(tag.attrs.get("colspan")), down: span(tag.attrs.get("rowspan")) });
@@ -434,17 +474,49 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     // A paragraph right after a mark belongs to its line.
     return BLOCKS.has(name) && markAt === pieces.length - 1;
   };
-  const enter = (name: string, from: number) => {
-    const starts = open.get(name);
-    if (starts) starts.push(from); else open.set(name, [from]);
+  const enter = (name: string, drop: Drop | null) => {
+    const same = open.get(name);
+    if (same) same.push(drop); else open.set(name, [drop]);
+    if (drop) drops.push(drop);
+  };
+  /** How things stand now, for an element to drop. */
+  const newDrop = (): Drop => {
+    const table = tables[tables.length - 1];
+    const row = table?.row ?? null;
+    return {
+      at: pieces.length, number: ++dropCount, over: false, pre, fenced, mark: markAt, lists: lists.length, link, item,
+      tables: tables.length, table, covered: table?.covered ?? [], row, cells: row?.cells.length ?? 0, layout: row?.layout ?? false,
+    };
   };
   /** Close an element, and drop what it held if it is one to drop. */
   const leave = (name: string) => {
-    const from = open.get(name)?.pop() ?? -1;
-    if (from === -1) return;
+    const drop = open.get(name)?.pop();
+    if (!drop) return;
+    if (drop.over) {
+      // Closed with the element around it. In plain text it still takes what follows with it, as it always has.
+      if (markdown) return;
+    } else {
+      for (let last = drops.pop(); last && last !== drop; last = drops.pop()) last.over = true;
+    }
+    const from = drop.at;
     cutTo(from);
     if (headingAt >= from) headingAt = -1;
     if (mainFrom >= from) mainFrom = mainTo = -1;
+    if (item !== drop.item) item = null;
+    if (markdown) {
+      ({ pre, fenced } = drop);
+      lists.length = Math.min(lists.length, drop.lists);
+      if (link !== drop.link) link = null;
+      tables.length = Math.min(tables.length, drop.tables);
+      const { table, row } = drop;
+      if (table && table === tables[tables.length - 1]) {
+        table.covered = drop.covered;
+        table.row = row;
+        if (row) { row.cells.length = Math.min(row.cells.length, drop.cells); row.layout = drop.layout; }
+      }
+      // A heading or list mark still waits for what comes next.
+      if (drop.mark === pieces.length - 1) { markAt = drop.mark; return; }
+    }
     newLine();
   };
 
@@ -474,10 +546,17 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     if (tag.end === -1) break;
     pos = tag.end;
 
+    const { attrs } = tag;
+    const isHidden = !closing && !DROPPED.has(tag.name) && !NEVER_HIDDEN.has(tag.name) && !RAW_TEXT.has(tag.name)
+      && ((attrs.has("hidden") && attrs.get("hidden") !== "until-found")
+        || (CONTAINERS.has(tag.name) && DROPPED_ROLE.test(attrs.get("role")?.trim() ?? ""))
+        || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(attrs.get("style") ?? ""));
+    // Before the element's own mark is written, which goes with it.
+    let drop = isHidden ? newDrop() : null;
     if (tag.name === "pre") pre = closing ? Math.max(0, pre - 1) : pre + 1;
     if (DROPPED.has(tag.name)) {
       if (closing) leave(tag.name);
-      else if (!tag.selfClosing || (tag.name !== "svg" && tag.name !== "math")) enter(tag.name, pieces.length);
+      else if (!tag.selfClosing || (tag.name !== "svg" && tag.name !== "math")) enter(tag.name, newDrop());
       continue;
     }
     if (tag.name === "a") inLink = !closing;
@@ -494,13 +573,14 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     if (!NEVER_HIDDEN.has(tag.name) && !RAW_TEXT.has(tag.name)) {
       if (closing) leave(tag.name);
       else {
-        const { attrs } = tag;
-        const drop = (attrs.has("hidden") && attrs.get("hidden") !== "until-found")
-          || (CONTAINERS.has(tag.name) && DROPPED_ROLE.test(attrs.get("role")?.trim() ?? ""))
-          || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(attrs.get("style") ?? "");
-        enter(tag.name, drop ? pieces.length : -1);
-        // A cell that is not shown has no column.
-        if (drop && (tag.name === "td" || tag.name === "th")) tables[tables.length - 1]?.row?.cells.pop();
+        if (drop) {
+          const table = tables[tables.length - 1];
+          // A cell that is not shown has no column, and a row that is not shown is no row. The row before it has ended.
+          if (tag.name === "td" || tag.name === "th") table?.row?.cells.pop();
+          else if (table && ROW_ENDS.has(tag.name)) { table.row = null; drop = newDrop(); }
+          drop.at = markdown ? Math.min(drop.at, pieces.length) : pieces.length;
+        }
+        enter(tag.name, drop);
       }
     }
     if (closing) continue;
@@ -544,7 +624,7 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
 
   /** The text from one piece to another, without a menu that comes before the page's heading. */
   const between = (from: number, to: number) => {
-    if (headingAt > from && headingAt < to) {
+    if (!options.piece && headingAt > from && headingAt < to) {
       let all = 0, links = 0;
       for (let i = from; i < headingAt; i++) { all += pieces[i]!.length; if (linked[i]) links += pieces[i]!.length; }
       if (links > all / 2) from = headingAt;
@@ -552,7 +632,7 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     return tidy(pieces.slice(from, to).join(""));
   };
   endRow(tables.pop());
-  const main = mainTo === -1 ? "" : between(mainFrom, mainTo);
+  const main = mainTo === -1 || options.piece ? "" : between(mainFrom, mainTo);
   page.text = main.length >= MIN_MAIN_CHARS ? main : between(0, pieces.length);
   return page;
 }

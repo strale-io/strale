@@ -7,6 +7,7 @@
  * It reads hostile input on the API's own thread, so it goes through the feed
  * once, and an entry that leaves a tag open cannot swallow the next one.
  */
+import { tagEnd } from "../../lib/company-enrich/structured-metadata.js";
 import { openTags } from "./html-tags.js";
 import { readPageText } from "./page-text.js";
 
@@ -40,19 +41,23 @@ const escapeHtml = (text: string) => text.replaceAll("<", "&lt;").replaceAll('"'
 /** One opening tag, given without its brackets. Undefined when a quote in it is left open. */
 const openTag = (tag: string) => openTags({ html: `<${tag}>`, lower: `<${tag.toLowerCase()}>` }, "*")[0];
 
-/** The feed's title and entries, or null when it holds neither. */
-export function readFeedText(xml: string, markdownFrom?: string): string | null {
-  const options = { whole: true, ...(markdownFrom === undefined ? {} : { markdownFrom }) };
+/** A longer tag is read up to its first ">". */
+const TAG_LENGTH_LIMIT = 2_000;
+
+/** The feed's title and entries, or null when it holds neither. `address` is where it came from: links are made absolute against it. */
+export function readFeedText(xml: string, address: string, markdown = false): string | null {
+  const options = { whole: true, piece: true, ...(markdown ? { markdownFrom: address } : {}) };
   const parts: string[] = [];
   let entry: Partial<Record<Field, string>> = {};
   let heading = "h1";
   const write = () => {
     if (Object.keys(entry).length === 0) { heading = "h2"; return; }
     const title = entry.title?.trim() ?? "";
-    const link = escapeHtml(entry.link?.trim() ?? "");
+    const target = entry.link?.trim() ?? "";
+    const link = escapeHtml(target === "" || URL.canParse(target) ? target : URL.parse(target, address)?.href ?? target);
     const named = title || link;
-    let html = named && `<${heading}>${markdownFrom !== undefined && link ? `<a href="${link}">${named}</a>` : named}</${heading}>`;
-    if (markdownFrom === undefined && title && link) html += `<p>${link}</p>`;
+    let html = named && `<${heading}>${markdown && link ? `<a href="${link}">${named}</a>` : named}</${heading}>`;
+    if (!markdown && title && link) html += `<p>${link}</p>`;
     if (heading !== "h1") html += `<p>${escapeHtml(entry.published ?? entry.updated ?? "")}</p>`;
     const { summary = "", content = "" } = entry;
     html += `<div>${content.length > summary.length ? content : summary}`;
@@ -87,9 +92,11 @@ export function readFeedText(xml: string, markdownFrom?: string): string | null 
   let pos = 0;
   while ((pos = xml.indexOf("<", pos)) !== -1) {
     const [open, close] = xml.startsWith("<!--", pos) ? ["<!--", "-->"] : xml.startsWith("<![CDATA[", pos) ? ["<![CDATA[", "]]>"] : ["<", ">"];
-    const end = xml.indexOf(close, pos + open.length);
+    let end = xml.indexOf(close, pos + open.length);
     if (end === -1) break;
-    const tag = xml.slice(pos + 1, Math.min(end, pos + 2_000));
+    // A ">" inside an attribute's value does not end the tag.
+    if (open === "<" && xml.slice(pos, end).includes("=")) end = Math.max(end, tagEnd(xml, pos, TAG_LENGTH_LIMIT));
+    const tag = xml.slice(pos + 1, Math.min(end, pos + TAG_LENGTH_LIMIT));
     pos = end + close.length;
     if (open !== "<") continue;
     const written = /^\/?([\w:.-]{1,40})(?=[\s/]|$)/.exec(tag)?.[1] ?? "";

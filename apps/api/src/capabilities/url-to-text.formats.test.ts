@@ -66,7 +66,8 @@ describe("url-to-text formats", () => {
   });
 
   it.each(["main_text", "markdown"])("refuses a page without text, uncharged, as %s", async (format) => {
-    for (const [body, type] of [["<div id=root></div><script>go()</script>", "text/html"], [" \n", "text/plain"], ["", ""]]) {
+    for (const [body, type] of [["<div id=root></div><script>go()</script>", "text/html"], [" \n", "text/plain"], ["", ""],
+      ["<title>App</title><noscript>You need to enable JavaScript to run this app.</noscript><div id=root></div>", "text/html"]]) {
       serve(body, type);
       await expect(read({ format })).rejects.toThrow(/has none as the server sends it/);
     }
@@ -84,6 +85,20 @@ describe("url-to-text formats", () => {
     ].join("\n\n"));
     serve('<feed xmlns="http://www.w3.org/2005/Atom"><title>F</title><entry><title type="html">A &lt;b&gt;b&lt;/b&gt;</title><link rel="self" href="/s"/><link href="/a"/><updated>2027-01-01</updated><content type="xhtml"><div>Hi</div></content></entry></feed>', "text/xml");
     expect((await read({ format: "markdown" })).text).toBe("# F\n\n## [A b](https://example.com/a)\n\n2027-01-01\n\nHi");
+    expect((await read({ format: "main_text" })).text).toBe("F\n\nA b\nhttps://example.com/a\n2027-01-01\nHi");
+  });
+
+  it("keeps the title, link and date of a feed entry whose content looks like a page", async () => {
+    const entry = (content: string) => `<feed><title>F</title><entry><title data-x="a>b">v2.0</title><link href="https://example.com/2"/><updated>2027-01-01</updated><content type="html"><![CDATA[${content}]]></content></entry></feed>`;
+    const long = "All of it. ".repeat(30).trim();
+    for (const [content, text, markdown] of [
+      ["<h1>Changes</h1><p>Fix</p>", "Changes\nFix", "# Changes\n\nFix"],
+      [`<main><p>${long}</p></main>`, long, long],
+    ] as const) {
+      serve(entry(content), "application/atom+xml");
+      expect((await read({ format: "main_text" })).text).toBe(`F\n\nv2.0\nhttps://example.com/2\n2027-01-01\n${text}`);
+      expect((await read({ format: "markdown" })).text).toBe(`# F\n\n## [v2.0](https://example.com/2)\n\n2027-01-01\n\n${markdown}`);
+    }
   });
 
   it("gives all the text of any other XML document, and says so", async () => {

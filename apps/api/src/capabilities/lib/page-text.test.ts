@@ -169,6 +169,46 @@ if (a) {
       .toBe("| A | 1 | x |\n| | 2 | |\nB\n| C | 3 |");
   });
 
+  // Each of these threw a TypeError, or moved a value under another heading, until the second review (2027-01-01).
+  it.each([
+    ["a template in a row", "<table><tr><template x-for=c><td>a</td><td>b</td></template></tr></table>", ""],
+    ["a template between headings", "<table><tr><th>N</th><template><th>a</th></template><th>V</th></tr><tr><td>1</td><td>2</td></tr></table>", "| N | V |\n| 1 | 2 |"],
+    ["a template before the first cell", "<table><tr><template><td>a</td></template><td>N</td><td>V</td></tr></table>", "| N | V |"],
+    ["cells in noscript", "<table><tr><td>N</td><noscript><td>a</td><td>b</td></noscript><td>V</td></tr></table>", "| N | V |"],
+    ["cells in a hidden form", "<table><tr><form hidden><td>a</td></form><td>N</td><td>V</td></tr></table>", "| N | V |"],
+    ["a hidden block that closes after its row has", "<table><tr><td>N</td><td>V</td><div hidden><td>a</td></tr><tr><td>b</td></div></tr><tr><td>1</td><td>2</td></tr></table>", "| N | V |\n| 1 | 2 |"],
+    ["a footer that closes before its row does", "<table><tr><td>N</td><td>V</td></tr><footer><tr><td>a</td><td>b</footer><tr><td>1</td><td>2</td></tr></table>", "| N | V |\n| 1 | 2 |"],
+    ["a template whose cells cover the rows below", "<table><tr><td>N</td><td>V</td></tr><template><tr><td rowspan=3>a</td></tr></template><tr><td>1</td><td>2</td></tr></table>", "| N | V |\n| 1 | 2 |"],
+    ["an empty cell, and a hidden part that starts where the cell does", "<table><tr><td>N</td><td><div hidden>a</div></td><td>V</td></tr></table>", "| N | | V |"],
+    ["a hidden table in a cell", "<table><tr><td>N</td><td>V<table hidden><tr><td>a</td></tr></table></td></tr></table>", "| N | V |"],
+  ])("keeps the columns of a table with %s", (_what, html, expected) => { expect(md(html)).toBe(expected); });
+
+  it("leaves nothing of a hidden element behind, and nothing open", () => {
+    expect(md("<pre hidden>a</pre><p>One</p><code hidden>b</code><div hidden><ul><li><pre>c</div><p>Two  words</p><ul><li><span hidden>d</span>x</li></ul>"))
+      .toBe("One\n\nTwo words\n\n- x");
+  });
+
+  it("reads any run of tags without failing, and a page with hidden parts as the page without them", () => {
+    let seed = 7;
+    const next = (n: number) => { seed = (seed * 48271) % 2147483647; return seed % n; };
+    const names = ["table", "tr", "td", "th", "tbody", "template", "noscript", "footer", "nav", "form", "div", "p", "ul", "li", "h1", "pre", "code", "a", "main", "span"];
+    for (let i = 0; i < 15_000; i++) {
+      md(Array.from({ length: 3 + next(25) }, () => {
+        const name = names[next(names.length)]!;
+        return ["text ", `</${name}>`, `<${name}>`, `<${name} hidden>`, `<${name} href=/x colspan=2 rowspan=2>`][next(5)]!;
+      }).join(""));
+    }
+    const hide = ["<template>?</template>", "<noscript>?</noscript>", "<form hidden>?</form>", "<footer>?</footer>"];
+    for (let i = 0; i < 3_000; i++) {
+      const row = (hidden: boolean) => `<tr>${Array.from({ length: next(5) }, () => {
+        const cell = `<td${["", "", " colspan=2", " rowspan=2"][next(4)]}>${next(3) ? `w${next(99)}` : ""}</td>`;
+        return hidden && next(3) === 0 ? `\u0001${hide[next(4)]!.replace("?", next(3) ? cell : row(false))}\u0002` : cell;
+      }).join("")}</tr>`;
+      const page = `<table>${Array.from({ length: 3 }, () => row(true)).join("")}</table>`;
+      expect(md(page.replace(/[\u0001\u0002]/g, "")), page).toBe(md(page.replace(/\u0001[^\u0002]*\u0002/g, "")));
+    }
+  }, 60_000);
+
   it("writes the cells of a layout table one below the other", () => {
     expect(md("<table><tr><td>Menu</td><td><h1>Head</h1><p>Text</p><table><tr><td>a</td><td></td><td>b</td></tr></table></td></tr></table>"))
       .toBe("Menu\n\n# Head\n\nText\n\n| a | | b |");

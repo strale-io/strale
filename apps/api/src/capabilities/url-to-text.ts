@@ -246,8 +246,10 @@ function contentOf(body: string, contentType: string, format: Format, address: s
   const markdownFrom = format === "markdown" ? address : undefined;
   const root = rootName(body);
   const isXml = root !== "html" && ((/xml/i.test(contentType) && !/html/i.test(contentType)) || /^\s*<\?xml/i.test(body));
-  const main = isFeed(root) ? readFeedText(body, markdownFrom) ?? ""
+  const main = isFeed(root) ? readFeedText(body, address, format === "markdown") ?? ""
     : isXml ? "" : readPageText(body, { whole: true, ...(markdownFrom === undefined ? {} : { markdownFrom }) }).text;
+  // A title and a note to turn JavaScript on are not the text of a page.
+  if (main === "" && !isXml && wholeText(removeBlocks(removeBlocks(body, "title"), "noscript")) === "") return { text: "", format };
   const whole = wholeText(body);
   const isLost = main === "" || (!isFeed(root) && wordChars(main) < whole.length * MIN_MAIN_SHARE);
   return isLost ? { text: whole, format: "text" } : { text: main, format };
