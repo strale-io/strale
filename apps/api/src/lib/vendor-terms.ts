@@ -205,7 +205,7 @@ export const APPROVED_CALLER_PAGE_TOOLS: Readonly<Record<string, string>> = {
   "search-and-read": "2026-12-30",
 };
 
-/** A silent record counts once it carries its notice: vendor-terms:check refuses it on main before that has run out. */
+/** A silent record counts once it carries its notice: vendor-terms:check keeps it off main until that has run out. */
 export function recordPermitsResale(record: Pick<VendorTermsRecord, "resale"> & { notice?: string }): boolean {
   return record.resale === "permitted" || (record.resale === "silent" && /^N-\d+$/.test(record.notice ?? ""));
 }
