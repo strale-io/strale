@@ -29,7 +29,7 @@ fill the expanded panel.
 3. Ask the three in writing first; a session drafts it and you send it. The tool stays off until they answer.
 4. Do not sell it.
 
-*My recommendation:* option 1. The addresses are published for anyone to read, every job links back to the company's own advert, and a call makes a handful of requests.
+*My recommendation:* option 1. The addresses are public and need no key, though none of the three says outsiders may use them. Every job links back to the company's own advert, and a call makes a handful of requests.
 
 *Consequence:* with option 1 the tool can be onboarded and listed without a written confirmation, and one of the three may object later; that system is then switched off in the tool. With option 3 it waits for replies that may not come.
 
