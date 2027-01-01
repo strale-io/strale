@@ -70,8 +70,9 @@ sign-ups, accepting terms, contracts, never-lane sources, personal data
 beyond the known kinds in `docs/strategy/2027-01-01-standing-permissions.md`
 number 3, free tools, and tools that reach a host the caller names without the
 shared safe page reader. A tool that only computes its
-answer, with no outside source, is inside. Petter also still approves each run of
-the `production-onboarding` environment.
+answer, with no outside source, is inside. The setup run itself needs no separate
+approval (DEC-20270101-E): start it once the tool's pull request is reviewed,
+merged and live.
 
 ## 0. Before writing code
 
