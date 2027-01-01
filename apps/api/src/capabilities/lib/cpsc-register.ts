@@ -5,15 +5,23 @@
  * word boundaries, and a question it has not had lately takes it 2 to 25
  * seconds. Company names need five fields and several spellings, so a remote
  * search was slow and still missed names. The register is small: 10,144 recalls
- * on 2026-12-23, 28 MB, or 6 MB on the wire. So one copy is read per process, on
- * the first call or health check and not at boot, and shared by all calls. Only
- * the fields that are matched on or returned are kept.
+ * on 2026-12-23, 28 MB, or 6 MB on the wire. So one copy is held per process, from
+ * the first call or health check on and not from boot, and shared by all calls.
+ * Only the fields that are matched on or returned are kept.
+ *
+ * A deploy empties that memory, and the CPSC has bad moments. So each good reading
+ * is also saved in our database (lib/source-copies.ts), and a process without a
+ * usable copy takes that one up first, with the date it was read and under the
+ * same checks and the same 48 hours.
  *
  * A copy that is incomplete, garbled or too old is never searched: the call
  * fails uncharged. The register changes about weekly.
  */
+import { promisify } from "node:util";
+import { gunzip, gzip } from "node:zlib";
 import { log, logWarn } from "../../lib/log.js";
 import { readJsonWithLimit, ResourceLimitError } from "../../lib/resource-limits.js";
+import { noteFewer, readSourceCopy, saveSourceCopy, type Fewer } from "../../lib/source-copies.js";
 import { UpstreamUnavailableError } from "../../lib/upstream-result.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../../lib/user-agent.js";
 import { isDescriptive, otherNames, plainText, readCompany, titleCompanies, type CompanyName } from "./cpsc-names.js";
@@ -28,6 +36,11 @@ const MAX_PART_BYTES = 48 * 1024 * 1024;
 const LOAD_MS = 60_000;
 /** What a caller waits for a first copy. The reading goes on, so a later call finds it. A paid synchronous call has 15 seconds in all. */
 const WAIT_MS = 11_000;
+/** A slow database must not use up the time in which the CPSC could still answer. */
+const SAVED_WAIT_MS = 3_000;
+const SAVED_AS = "cpsc-register";
+/** Goes up when `savedLine` changes. */
+const FORMAT = 1;
 const HOUR = 3_600_000;
 const REFRESH_AFTER_MS = 12 * HOUR;
 const RETRY_AFTER_MS = 10 * 60_000;
@@ -90,8 +103,9 @@ const isSalesText = (entry: string) =>
 
 export function readRecall(raw: Record<string, unknown>): Recall {
   const title = str(raw.Title);
-  // The source's own failures arrive as HTTP 200 with a record: RecallID 0 and the error text as the title.
-  if (!Number.isInteger(raw.RecallID) || (raw.RecallID as number) <= 0 || !title) throw bad("a record came without its number or title");
+  if (!Number.isInteger(raw.RecallID) || (raw.RecallID as number) <= 0 || !title) {
+    throw bad("a record came without its number or title", new Error(`RecallID ${JSON.stringify(raw.RecallID)}, Title ${JSON.stringify(raw.Title)?.slice(0, 200)}`));
+  }
   const sellers = names(raw.Retailers);
   const party = (role: Role) => (name: string): Party => {
     const read = readCompany(name);
@@ -123,7 +137,26 @@ export function readRecall(raw: Record<string, unknown>): Recall {
   };
 }
 
-async function readPart([from, to]: readonly [string, string], deadline: AbortSignal): Promise<{ recalls: Recall[]; published: string }> {
+/** What `readRecall` needs to give the same recall again. One line of the saved copy. */
+function savedLine(raw: Record<string, unknown>, recall: Recall): string {
+  const named = (value: unknown) => names(value).map((Name) => ({ Name }));
+  return JSON.stringify({
+    RecallID: recall.id, RecallNumber: recall.number, RecallDate: recall.date, LastPublishDate: str(raw.LastPublishDate), Title: recall.title,
+    Description: recall.description, URL: recall.url, Hazards: recall.hazard ? [{ Name: recall.hazard }] : [],
+    Products: recall.products.map((p) => ({ Name: p.name, Model: p.model, NumberOfUnits: p.units })),
+    Manufacturers: named(raw.Manufacturers), Importers: named(raw.Importers), Distributors: named(raw.Distributors), Retailers: named(raw.Retailers),
+  });
+}
+
+/** The CPSC's own failures arrive as HTTP 200 with a record: RecallID 0 and the error text as the title. */
+const sourceError = (data: unknown[]): string | null => {
+  const record = data.find((r) => (r as { RecallID?: unknown } | null)?.RecallID === 0) as { Title?: unknown } | undefined;
+  return record ? (str(record.Title) ?? "").slice(0, 300) : null;
+};
+
+interface Part { recalls: Recall[]; published: string; lines: Buffer[] }
+
+async function askPart([from, to]: readonly [string, string], deadline: AbortSignal): Promise<unknown[]> {
   const query = new URLSearchParams({ format: "json", RecallDateStart: from, ...(to ? { RecallDateEnd: to } : {}) });
   const response = await fetch(`${API}?${query}`, {
     headers: { Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
@@ -132,18 +165,43 @@ async function readPart([from, to]: readonly [string, string], deadline: AbortSi
   if (!response.ok) throw new UpstreamUnavailableError(SOURCE, `HTTP ${response.status}`, { code: `HTTP ${response.status}` });
   const data = await readJsonWithLimit<unknown>(response, MAX_PART_BYTES);
   if (!Array.isArray(data)) throw bad("the reply was not a list of recalls");
-  const recalls: Recall[] = [];
-  let published = "";
-  for (let i = 0; i < data.length; i++) {
+  return data;
+}
+
+async function readPart(part: readonly [string, string], deadline: AbortSignal): Promise<Part> {
+  let data = await askPart(part, deadline);
+  let said = sourceError(data);
+  if (said !== null) {
+    // Once more, at once: its database failed over this one question, and the other parts may be good.
+    logWarn("cpsc-register-part-asked-again", "The CPSC answered with an error record, so this part is asked for once more", { from: part[0], source_said: said });
+    data = await askPart(part, deadline);
+    said = sourceError(data);
+    if (said !== null) throw bad("its own database gave an error", new Error(said));
+  }
+  return readRows(data.length, (i) => {
     const raw = (data[i] ?? {}) as Record<string, unknown>;
-    recalls.push(readRecall(raw));
+    data[i] = null;
+    return raw;
+  }, true);
+}
+
+async function readRows(count: number, row: (i: number) => Record<string, unknown>, keepLines: boolean): Promise<Part> {
+  const recalls: Recall[] = [], lines: Buffer[] = [];
+  let published = "", text = "";
+  for (let i = 0; i < count; i++) {
+    const raw = row(i), recall = readRecall(raw);
+    recalls.push(recall);
     const day = (str(raw.LastPublishDate) ?? "").slice(0, 10);
     if (day > published) published = day;
-    data[i] = null;
-    // Other calls are served by this process too.
-    if (i % 200 === 199) await new Promise((next) => setImmediate(next));
+    if (keepLines) text += `${savedLine(raw, recall)}\n`;
+    if (i % 200 === 199 || i === count - 1) {
+      if (text) lines.push(Buffer.from(text));
+      text = "";
+      // Other calls are served by this process too.
+      await new Promise((next) => setImmediate(next));
+    }
   }
-  return { recalls, published };
+  return { recalls, published, lines };
 }
 
 /** Whether this can be the whole register, so that a name that is not in it can be called not found. */
@@ -167,12 +225,16 @@ let loading: Promise<Register> | null = null;
 let triedAt = 0;
 /** The last reading failed, so a caller who has to wait is no longer waiting for a first one. */
 let failed = false;
-/** The source has sent this many since then, fewer than the copy in use. */
-let shorter: { recalls: number; since: number } | null = null;
+/** How many recalls the newest whole copy holds, in use here or only saved. A reading is compared with it. */
+let held = 0;
+/** The source has sent this many since then, fewer than that copy. */
+let shorter: Fewer | null = null;
 /** Goes up with every reset, so that a reading from before it is not taken over. */
 let resets = 0;
 
-async function load(): Promise<Register> {
+const inDate = (copy: Register | null): copy is Register => copy !== null && Date.now() - copy.readAt < TOO_OLD_MS;
+
+async function load(): Promise<{ fresh: Register; lines: Buffer[] }> {
   const stop = new AbortController(), deadline = AbortSignal.any([AbortSignal.timeout(LOAD_MS), stop.signal]);
   try {
     const parts = await Promise.all(PARTS.map((part) => readPart(part, deadline)));
@@ -180,16 +242,18 @@ async function load(): Promise<Register> {
     const newest = parts.map((p) => p.published).sort()[parts.length - 1];
     const now = Date.now();
     checkRegister(recalls, newest, now, 0);
-    const held = register?.recalls.length ?? 0;
     if (recalls.length >= held - MOST_LOST) shorter = null;
     // Counted again from the start when still more is missing. The copy in use is given up at 48 hours, so there is time for this.
-    else if (!shorter || recalls.length < shorter.recalls - MOST_LOST) shorter = { recalls: recalls.length, since: now };
+    else if (!shorter || recalls.length < shorter.records - MOST_LOST) {
+      shorter = { records: recalls.length, since: now };
+      noteFewer(SAVED_AS, shorter).catch((err) => notSaved(err));
+    }
     if (shorter && now - shorter.since >= SHORTER_AFTER_MS) {
       logWarn("cpsc-register-shorter", "The CPSC has sent a shorter register for a day; it is taken over", { recalls: recalls.length, before: held });
       shorter = null;
     } else checkRegister(recalls, newest, now, held);
     log.info({ label: "cpsc-register-read", recalls: recalls.length, newest_entry: newest, first: !register }, "The CPSC register was read");
-    return { recalls, readAt: now, newest };
+    return { fresh: { recalls, readAt: now, newest }, lines: parts.flatMap((p) => p.lines) };
   } catch (err) {
     // One part failed, so the others are not needed either.
     stop.abort();
@@ -200,30 +264,95 @@ async function load(): Promise<Register> {
   }
 }
 
+const inWords = (err: unknown) => (err instanceof Error ? err.message : String(err)).slice(0, 300);
+const notSaved = (err: unknown) => logWarn("cpsc-register-not-saved", "The copy of the CPSC register could not be saved; the one in memory is used", { err: inWords(err) });
+
+async function save({ recalls, readAt }: Register, lines: Buffer[]): Promise<void> {
+  try {
+    await saveSourceCopy(SAVED_AS, { format: FORMAT, readAt, records: recalls.length, data: await promisify(gzip)(Buffer.concat(lines)) });
+  } catch (err) {
+    notSaved(err);
+  }
+}
+
+/** Takes up the saved copy if it is newer than the one here and not too old. It is checked like a reading. */
+async function takeSaved(): Promise<void> {
+  const begunIn = resets;
+  try {
+    const saved = await readSourceCopy(SAVED_AS);
+    if (begunIn !== resets || !saved || saved.readAt <= (register?.readAt ?? 0)) return;
+    held = saved.records;
+    shorter = saved.fewer;
+    if (saved.format !== FORMAT || Date.now() - saved.readAt >= TOO_OLD_MS) return;
+    const text = await promisify(gunzip)(saved.data, { maxOutputLength: MAX_PART_BYTES });
+    let from = 0;
+    const { recalls, published: newest } = await readRows(saved.records, () => {
+      const end = text.indexOf(10, from), line = text.toString("utf8", from, end);
+      from = end + 1;
+      return JSON.parse(line) as Record<string, unknown>;
+    }, false);
+    if (from !== text.length) throw new Error("it holds more than its number of recalls");
+    checkRegister(recalls, newest, Date.now(), 0);
+    if (begunIn !== resets || saved.readAt <= (register?.readAt ?? 0)) return;
+    register = { recalls, readAt: saved.readAt, newest };
+    log.info({ label: "cpsc-register-saved-copy-used", recalls: recalls.length, newest_entry: newest, read_at: new Date(saved.readAt).toISOString() }, "The saved copy of the CPSC register was taken up");
+  } catch (err) {
+    logWarn("cpsc-register-saved-copy-unusable", "The saved copy of the CPSC register could not be used; the register is read from the CPSC", { err: inWords(err) });
+  }
+}
+
+let taking: Promise<void> | null = null;
+/** Shared by the calls that arrive together. A database that is slow is not waited for. */
+async function savedCopy(): Promise<void> {
+  taking ??= takeSaved().finally(() => { taking = null; });
+  let timer: NodeJS.Timeout | undefined;
+  await Promise.race([taking, new Promise<void>((go) => { timer = setTimeout(go, SAVED_WAIT_MS); })]).finally(() => clearTimeout(timer));
+}
+
 /** One reading at a time, shared by every call that needs it. A failure is logged here, because the callers may have stopped waiting. */
 function reload(): Promise<Register> {
   if (!loading) {
     const begunIn = resets;
     loading = load()
-      .then((fresh) => { if (begunIn === resets) { failed = false; register = fresh; } return fresh; })
+      .then(({ fresh, lines }) => {
+        if (begunIn === resets) {
+          failed = false;
+          register = fresh;
+          held = fresh.recalls.length;
+          void save(fresh, lines);
+        }
+        return fresh;
+      })
       .finally(() => { if (begunIn === resets) loading = null; });
     loading.catch((err) => {
       failed ||= begunIn === resets;
       logWarn("cpsc-register-read-failed", "The CPSC register could not be read; a copy in use stays until it is 48 hours old", {
         err: err instanceof Error ? err.message : String(err), copy_in_use: register && new Date(register.readAt).toISOString(),
+        // What the source sent or the network said, for us and not for the caller.
+        ...(err instanceof Error && err.cause ? { cause: inWords(err.cause) } : {}),
       });
     });
   }
   return loading;
 }
 
-export async function getRegister(): Promise<Register> {
+function refreshIfDue(): void {
   const now = Date.now();
-  if (register && now - register.readAt < TOO_OLD_MS) {
-    if (now - register.readAt > REFRESH_AFTER_MS && now - triedAt > RETRY_AFTER_MS) {
-      triedAt = now;
-      void reload();
-    }
+  if (register && now - register.readAt > REFRESH_AFTER_MS && now - triedAt > RETRY_AFTER_MS) {
+    triedAt = now;
+    void reload();
+  }
+}
+
+/** With no copy here: the saved one, and without that a reading. */
+async function firstCopy(): Promise<Register> {
+  if (!loading) await savedCopy();
+  return inDate(register) ? register : reload();
+}
+
+export async function getRegister(): Promise<Register> {
+  if (inDate(register)) {
+    refreshIfDue();
     return register;
   }
   let timer: NodeJS.Timeout | undefined;
@@ -233,7 +362,9 @@ export async function getRegister(): Promise<Register> {
     const wait = failed ? "could not be read in time" : "is still being read";
     timer = setTimeout(() => reject(new UpstreamUnavailableError(SOURCE, `its register ${wait}; send the call again in a minute`, { retryable: false })), WAIT_MS);
   });
-  return Promise.race([reload(), patience]).finally(() => clearTimeout(timer));
+  const copy = await Promise.race([firstCopy(), patience]).finally(() => clearTimeout(timer));
+  refreshIfDue();
+  return copy;
 }
 
 /** For tests: forget the copy. */
@@ -242,6 +373,8 @@ export function resetRegister(): void {
   loading = null;
   triedAt = 0;
   failed = false;
+  held = 0;
   shorter = null;
+  taking = null;
   resets++;
 }

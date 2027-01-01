@@ -2014,6 +2014,14 @@
         "test_suites.updated_at"
       ],
       "sha256": "fc3ed17c0534c6dcb1f65b9c0f7e2c999ece04f9d30412dcbbe039e7aeee4def"
+    },
+    {
+      "id": "M166",
+      "function": "runMigration0227_sourceCopies",
+      "title": "the last good copy of a public source",
+      "added": "2027-01-01",
+      "columns_written": [],
+      "sha256": "84f5d797714ceb3932b8aa250282bdbd6a7d190ccbc5dc05400da0549000320a"
     }
   ],
   "known_overlaps": [
