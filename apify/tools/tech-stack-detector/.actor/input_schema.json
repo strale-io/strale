@@ -1,0 +1,26 @@
+{
+  "title": "Tech Stack Detector",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Web addresses",
+      "type": "array",
+      "description": "The websites to check, one per line. Each is opened once; to look at another part of a site, add that page's address.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "placeholderValue": "https://example.com",
+      "prefill": [
+        "https://example.com",
+        "https://www.iana.org/help/example-domains"
+      ],
+      "minItems": 1,
+      "maxItems": 1000
+    }
+  },
+  "required": [
+    "urls"
+  ]
+}

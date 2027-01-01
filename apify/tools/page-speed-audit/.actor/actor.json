@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "page-speed-audit",
+  "title": "Page Speed Audit: score and fixes for many URLs",
+  "description": "Measures how fast each page on your list loads in a real Chrome browser, as a phone or a desktop. You get a score from 0 to 100, the main loading times, and what to fix first with the time it could save. One row per page.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "dockerfile": "../../../Dockerfile.chrome",
+  "dockerContextDir": "../../../..",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "defaultMemoryMbytes": 4096,
+  "minMemoryMbytes": 4096,
+  "maxMemoryMbytes": 8192
+}

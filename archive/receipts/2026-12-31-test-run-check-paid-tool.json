@@ -1,0 +1,2846 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "ebdeaf189e6b0f316774508e6349258de80b5bb5"
+  },
+  "at": "2026-12-31T03:29:40.445Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/webtools/pb2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 45,
+    "numPassedTestSuites": 45,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 224,
+    "numPassedTests": 224,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798687753221,
+    "success": true
+  },
+  "topic": "check-paid-tool",
+  "raw": {
+    "numTotalTestSuites": 45,
+    "numPassedTestSuites": 45,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 224,
+    "numPassedTests": 224,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798687753221,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "late executor resolve cannot write an invocation after abort",
+            "status": "passed",
+            "title": "late executor resolve cannot write an invocation after abort",
+            "duration": 56.10009400000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "late executor reject cannot write an invocation after abort",
+            "status": "passed",
+            "title": "late executor reject cannot write an invocation after abort",
+            "duration": 54.197088000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "an abort during quota metadata lookup cannot write a budget counter or start the executor",
+            "status": "passed",
+            "title": "an abort during quota metadata lookup cannot write a budget counter or start the executor",
+            "duration": 1.3406110000000808,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798687776134,
+        "endTime": 1798687776245.3406,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/capabilities/guarded-executor-abort.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "guarded-executor.ts source — no Date reaches a sql template"
+            ],
+            "fullName": "guarded-executor.ts source — no Date reaches a sql template never binds computeWindowStart's return value without coercing it",
+            "status": "passed",
+            "title": "never binds computeWindowStart's return value without coercing it",
+            "duration": 2.3174590000000137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "guarded-executor.ts source — no Date reaches a sql template"
+            ],
+            "fullName": "guarded-executor.ts source — no Date reaches a sql template declares the alert helper's window parameter as a string, not a Date",
+            "status": "passed",
+            "title": "declares the alert helper's window parameter as a string, not a Date",
+            "duration": 0.48892799999998715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798687779481,
+        "endTime": 1798687779483.489,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/capabilities/guarded-executor.budget.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX free_unlimited × customer_paid → allow",
+            "status": "passed",
+            "title": "free_unlimited × customer_paid → allow",
+            "duration": 14.855509999999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX free_unlimited × internal_test → allow",
+            "status": "passed",
+            "title": "free_unlimited × internal_test → allow",
+            "duration": 2.9572110000000293,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX paid_prepaid × customer_paid → allow",
+            "status": "passed",
+            "title": "paid_prepaid × customer_paid → allow",
+            "duration": 1.654788999999937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX paid_prepaid × internal_test → refuse",
+            "status": "passed",
+            "title": "paid_prepaid × internal_test → refuse",
+            "duration": 1.521539999999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX paid_prepaid × ci → refuse",
+            "status": "passed",
+            "title": "paid_prepaid × ci → refuse",
+            "duration": 0.7927079999999478,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX paid_prepaid × health_probe → refuse",
+            "status": "passed",
+            "title": "paid_prepaid × health_probe → refuse",
+            "duration": 0.7766950000000179,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX paid_check spends on paid_prepaid only, and only from its budget",
+            "status": "passed",
+            "title": "paid_check spends on paid_prepaid only, and only from its budget",
+            "duration": 1.2138800000000174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX paid_check does not run the executor when the day's budget gives no slot",
+            "status": "passed",
+            "title": "paid_check does not run the executor when the day's budget gives no slot",
+            "duration": 1.1837259999999787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX paid_subscription × health_probe → allow (subs absorb probes)",
+            "status": "passed",
+            "title": "paid_subscription × health_probe → allow (subs absorb probes)",
+            "duration": 1.6640859999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX paid_subscription × internal_test → refuse (preserves fair-use)",
+            "status": "passed",
+            "title": "paid_subscription × internal_test → refuse (preserves fair-use)",
+            "duration": 0.7196619999999712,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX free_quota × customer_paid → allow (no budget check)",
+            "status": "passed",
+            "title": "free_quota × customer_paid → allow (no budget check)",
+            "duration": 1.673526000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX free_quota × internal_test → budget_check (allows when under cap)",
+            "status": "passed",
+            "title": "free_quota × internal_test → budget_check (allows when under cap)",
+            "duration": 1.957316999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "NULL_DECISIONS (unclassified cap_class)"
+            ],
+            "fullName": "NULL_DECISIONS (unclassified cap_class) null × customer_paid → allow (preserves traffic during GRACE)",
+            "status": "passed",
+            "title": "null × customer_paid → allow (preserves traffic during GRACE)",
+            "duration": 2.1630139999999756,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "NULL_DECISIONS (unclassified cap_class)"
+            ],
+            "fullName": "NULL_DECISIONS (unclassified cap_class) null × internal_test → CapabilityNotClassifiedError",
+            "status": "passed",
+            "title": "null × internal_test → CapabilityNotClassifiedError",
+            "duration": 0.8011180000000877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "NULL_DECISIONS (unclassified cap_class)"
+            ],
+            "fullName": "NULL_DECISIONS (unclassified cap_class) null × health_probe → refuse",
+            "status": "passed",
+            "title": "null × health_probe → refuse",
+            "duration": 0.5629129999999805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "NULL_DECISIONS (unclassified cap_class)"
+            ],
+            "fullName": "NULL_DECISIONS (unclassified cap_class) null × ci → refuse",
+            "status": "passed",
+            "title": "null × ci → refuse",
+            "duration": 0.4896079999999756,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBudgetCap"
+            ],
+            "fullName": "computeBudgetCap free_quota monthly: 5% of quota_cap",
+            "status": "passed",
+            "title": "free_quota monthly: 5% of quota_cap",
+            "duration": 0.3733789999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBudgetCap"
+            ],
+            "fullName": "computeBudgetCap free_quota daily: 5% of quota_cap",
+            "status": "passed",
+            "title": "free_quota daily: 5% of quota_cap",
+            "duration": 0.22767399999997906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBudgetCap"
+            ],
+            "fullName": "computeBudgetCap paid_with_free_tier monthly: 2% of quota_cap",
+            "status": "passed",
+            "title": "paid_with_free_tier monthly: 2% of quota_cap",
+            "duration": 0.2828630000000203,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBudgetCap"
+            ],
+            "fullName": "computeBudgetCap paid_with_free_tier daily: 2% of quota_cap",
+            "status": "passed",
+            "title": "paid_with_free_tier daily: 2% of quota_cap",
+            "duration": 0.2563350000000355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBudgetCap"
+            ],
+            "fullName": "computeBudgetCap floor at 1 for very small quotas",
+            "status": "passed",
+            "title": "floor at 1 for very small quotas",
+            "duration": 0.22537799999997787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBudgetCap"
+            ],
+            "fullName": "computeBudgetCap throws on missing quota_cap/quota_window (cost_class isn't budget-tracked)",
+            "status": "passed",
+            "title": "throws on missing quota_cap/quota_window (cost_class isn't budget-tracked)",
+            "duration": 1.118058000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBudgetCap"
+            ],
+            "fullName": "computeBudgetCap throws when cost_class is unsupported even with quota fields set",
+            "status": "passed",
+            "title": "throws when cost_class is unsupported even with quota fields set",
+            "duration": 0.40548100000000886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeWindowStart"
+            ],
+            "fullName": "computeWindowStart daily: UTC midnight of today",
+            "status": "passed",
+            "title": "daily: UTC midnight of today",
+            "duration": 0.4197380000000521,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeWindowStart"
+            ],
+            "fullName": "computeWindowStart monthly with reset_dom=1: 1st of current month if today >= 1st",
+            "status": "passed",
+            "title": "monthly with reset_dom=1: 1st of current month if today >= 1st",
+            "duration": 0.26099599999997736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeWindowStart"
+            ],
+            "fullName": "computeWindowStart monthly with reset_dom=15: 15th of current month if today is on/after 15th",
+            "status": "passed",
+            "title": "monthly with reset_dom=15: 15th of current month if today is on/after 15th",
+            "duration": 0.283553999999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeWindowStart"
+            ],
+            "fullName": "computeWindowStart monthly with reset_dom=15: 15th of last month if today is before 15th",
+            "status": "passed",
+            "title": "monthly with reset_dom=15: 15th of last month if today is before 15th",
+            "duration": 0.24592999999993026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeWindowStart"
+            ],
+            "fullName": "computeWindowStart monthly with null reset_dom defaults to 1",
+            "status": "passed",
+            "title": "monthly with null reset_dom defaults to 1",
+            "duration": 0.2727499999999736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isBudgetExhausted (Phase-4 tail fix)"
+            ],
+            "fullName": "isBudgetExhausted (Phase-4 tail fix) returns false for a cost_class that doesn't budget-track (no counter query issued)",
+            "status": "passed",
+            "title": "returns false for a cost_class that doesn't budget-track (no counter query issued)",
+            "duration": 0.754318000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isBudgetExhausted (Phase-4 tail fix)"
+            ],
+            "fullName": "isBudgetExhausted (Phase-4 tail fix) returns false for paid_prepaid (never budget-tracked)",
+            "status": "passed",
+            "title": "returns false for paid_prepaid (never budget-tracked)",
+            "duration": 0.5520640000000867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isBudgetExhausted (Phase-4 tail fix)"
+            ],
+            "fullName": "isBudgetExhausted (Phase-4 tail fix) returns false when no counter row exists yet this window (nothing spent)",
+            "status": "passed",
+            "title": "returns false when no counter row exists yet this window (nothing spent)",
+            "duration": 3.3916920000000346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isBudgetExhausted (Phase-4 tail fix)"
+            ],
+            "fullName": "isBudgetExhausted (Phase-4 tail fix) returns false when test_count is under budget_cap",
+            "status": "passed",
+            "title": "returns false when test_count is under budget_cap",
+            "duration": 0.43134600000007595,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isBudgetExhausted (Phase-4 tail fix)"
+            ],
+            "fullName": "isBudgetExhausted (Phase-4 tail fix) returns true when test_count has reached budget_cap (the exact prod shape: 2/2)",
+            "status": "passed",
+            "title": "returns true when test_count has reached budget_cap (the exact prod shape: 2/2)",
+            "duration": 0.28340300000002117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isBudgetExhausted (Phase-4 tail fix)"
+            ],
+            "fullName": "isBudgetExhausted (Phase-4 tail fix) returns true when test_count has overshot budget_cap (burst overshoot)",
+            "status": "passed",
+            "title": "returns true when test_count has overshot budget_cap (burst overshoot)",
+            "duration": 0.27177800000004027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isBudgetExhausted (Phase-4 tail fix)"
+            ],
+            "fullName": "isBudgetExhausted (Phase-4 tail fix) never writes — only SELECT statements reach the DB",
+            "status": "passed",
+            "title": "never writes — only SELECT statements reach the DB",
+            "duration": 0.5479479999999057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "budget race"
+            ],
+            "fullName": "budget race 50 concurrent internal_test calls against budget_cap=10 → exactly 10 allowed",
+            "status": "passed",
+            "title": "50 concurrent internal_test calls against budget_cap=10 → exactly 10 allowed",
+            "duration": 16.857999999999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "budget-counter bind shapes (DEC-20260504-A)"
+            ],
+            "fullName": "budget-counter bind shapes (DEC-20260504-A) no Date instance reaches db.execute() on the free_quota budget path",
+            "status": "passed",
+            "title": "no Date instance reaches db.execute() on the free_quota budget path",
+            "duration": 1.0293510000000197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seedCostMetaForOnboarding (pre-insert verification)"
+            ],
+            "fullName": "seedCostMetaForOnboarding (pre-insert verification) un-fixed ordering (pinned): no DB row + no seed → internal_test refused",
+            "status": "passed",
+            "title": "un-fixed ordering (pinned): no DB row + no seed → internal_test refused",
+            "duration": 0.7120619999999462,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seedCostMetaForOnboarding (pre-insert verification)"
+            ],
+            "fullName": "seedCostMetaForOnboarding (pre-insert verification) seeded manifest cost_class → internal_test allowed with no DB row",
+            "status": "passed",
+            "title": "seeded manifest cost_class → internal_test allowed with no DB row",
+            "duration": 1.1877929999999424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seedCostMetaForOnboarding (pre-insert verification)"
+            ],
+            "fullName": "seedCostMetaForOnboarding (pre-insert verification) seed still enforces the ALLOW_MATRIX — paid_prepaid seed refuses internal_test",
+            "status": "passed",
+            "title": "seed still enforces the ALLOW_MATRIX — paid_prepaid seed refuses internal_test",
+            "duration": 2.25018399999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seedCostMetaForOnboarding (pre-insert verification)"
+            ],
+            "fullName": "seedCostMetaForOnboarding (pre-insert verification) fail-closed: seeding null or invalid cost_class throws instead of defaulting",
+            "status": "passed",
+            "title": "fail-closed: seeding null or invalid cost_class throws instead of defaulting",
+            "duration": 0.39057600000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seedCostMetaForOnboarding (pre-insert verification)"
+            ],
+            "fullName": "seedCostMetaForOnboarding (pre-insert verification) seed is per-slug — other slugs still fail closed",
+            "status": "passed",
+            "title": "seed is per-slug — other slugs still fail closed",
+            "duration": 1.3875359999999546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "guardedExecute and the paid-call guard"
+            ],
+            "fullName": "guardedExecute and the paid-call guard a free_unlimited capability's paid call is refused under internal_test",
+            "status": "passed",
+            "title": "a free_unlimited capability's paid call is refused under internal_test",
+            "duration": 3.119666000000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "guardedExecute and the paid-call guard"
+            ],
+            "fullName": "guardedExecute and the paid-call guard the same call goes through for a customer",
+            "status": "passed",
+            "title": "the same call goes through for a customer",
+            "duration": 1.2990969999999606,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798687777013,
+        "endTime": 1798687777090.299,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/capabilities/guarded-executor.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "quality-floor evidence window — the bounce it must not reproduce"
+            ],
+            "fullName": "quality-floor evidence window — the bounce it must not reproduce WITHOUT the clamp (SQL returns pre- and post-promotion rows together) the tick re-quarantines — this is the bounce",
+            "status": "passed",
+            "title": "WITHOUT the clamp (SQL returns pre- and post-promotion rows together) the tick re-quarantines — this is the bounce",
+            "duration": 6.827985000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "quality-floor evidence window — the bounce it must not reproduce"
+            ],
+            "fullName": "quality-floor evidence window — the bounce it must not reproduce WITH the clamp (SQL returns only rows since the capability's own promotion) the tick has no verdict yet — the grace period",
+            "status": "passed",
+            "title": "WITH the clamp (SQL returns only rows since the capability's own promotion) the tick has no verdict yet — the grace period",
+            "duration": 1.1003150000000232,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "quality-floor evidence window — genuine new failures still re-quarantine"
+            ],
+            "fullName": "quality-floor evidence window — genuine new failures still re-quarantine re-quarantines on ≥10 genuinely-failing NEW calls, evaluated purely on post-promotion evidence",
+            "status": "passed",
+            "title": "re-quarantines on ≥10 genuinely-failing NEW calls, evaluated purely on post-promotion evidence",
+            "duration": 0.4770309999998972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the volume cross-check thresholds"
+            ],
+            "fullName": "WP9 — the volume cross-check thresholds stays quiet below the minimum transaction count, however few facts there are",
+            "status": "passed",
+            "title": "stays quiet below the minimum transaction count, however few facts there are",
+            "duration": 0.350065000000086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the volume cross-check thresholds"
+            ],
+            "fullName": "WP9 — the volume cross-check thresholds fires when facts fall below half the billed calls",
+            "status": "passed",
+            "title": "fires when facts fall below half the billed calls",
+            "duration": 0.33068299999990813,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the volume cross-check thresholds"
+            ],
+            "fullName": "WP9 — the volume cross-check thresholds stays quiet when facts merely trail billed calls a little",
+            "status": "passed",
+            "title": "stays quiet when facts merely trail billed calls a little",
+            "duration": 0.3251740000000609,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the volume cross-check thresholds"
+            ],
+            "fullName": "WP9 — the volume cross-check thresholds never fires when facts exceed billed calls, which is the normal bundle case",
+            "status": "passed",
+            "title": "never fires when facts exceed billed calls, which is the normal bundle case",
+            "duration": 0.2118920000000344,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the volume cross-check thresholds"
+            ],
+            "fullName": "WP9 — the volume cross-check thresholds the shipped thresholds are the ones these cases describe",
+            "status": "passed",
+            "title": "the shipped thresholds are the ones these cases describe",
+            "duration": 0.23354999999992287,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources asks whether the fact table exists before mentioning it in a query",
+            "status": "passed",
+            "title": "asks whether the fact table exists before mentioning it in a query",
+            "duration": 0.8456860000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources actually feeds both sources to the fold",
+            "status": "passed",
+            "title": "actually feeds both sources to the fold",
+            "duration": 0.28439300000002277,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources cross-checks fact volume against billed volume, not only marker events",
+            "status": "passed",
+            "title": "cross-checks fact volume against billed volume, not only marker events",
+            "duration": 0.5810280000000603,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources puts the fact-source state on the heartbeat, where a zero-decision tick can be verified",
+            "status": "passed",
+            "title": "puts the fact-source state on the heartbeat, where a zero-decision tick can be verified",
+            "duration": 0.23288000000002285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources refuses to treat an unprotected facts table as evidence",
+            "status": "passed",
+            "title": "refuses to treat an unprotected facts table as evidence",
+            "duration": 0.29760799999996834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources thresholds the volume cross-check in code, where a test can reach it",
+            "status": "passed",
+            "title": "thresholds the volume cross-check in code, where a test can reach it",
+            "duration": 0.10172299999999268,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources bounds the cross-check to the decision window, not the whole fact table",
+            "status": "passed",
+            "title": "bounds the cross-check to the decision window, not the whole fact table",
+            "duration": 0.08470099999999547,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798687780115,
+        "endTime": 1798687780128.2976,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/jobs/quality-floor.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "instanceof on the globals that the API server replaces"
+            ],
+            "fullName": "instanceof on the globals that the API server replaces is not used",
+            "status": "passed",
+            "title": "is not used",
+            "duration": 164.384504,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "instanceof on the globals that the API server replaces"
+            ],
+            "fullName": "instanceof on the globals that the API server replaces the reason still holds: a native Response is no instance of the server's",
+            "status": "passed",
+            "title": "the reason still holds: a native Response is no instance of the server's",
+            "duration": 3.102167999999949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798687773032,
+        "endTime": 1798687773200.102,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/lib/global-response-instanceof.guard.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the floor can see a capability that only runs inside solutions"
+            ],
+            "fullName": "the floor can see a capability that only runs inside solutions quarantines a capability whose only traffic is solution steps",
+            "status": "passed",
+            "title": "quarantines a capability whose only traffic is solution steps",
+            "duration": 2.63794699999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the floor can see a capability that only runs inside solutions"
+            ],
+            "fullName": "the floor can see a capability that only runs inside solutions does not count a step failure the caller caused",
+            "status": "passed",
+            "title": "does not count a step failure the caller caused",
+            "duration": 1.9183969999999135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the floor can see a capability that only runs inside solutions"
+            ],
+            "fullName": "the floor can see a capability that only runs inside solutions reads the verdict off the fact instead of re-deriving it from a string",
+            "status": "passed",
+            "title": "reads the verdict off the fact instead of re-deriving it from a string",
+            "duration": 0.3008109999998396,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the floor can see a capability that only runs inside solutions"
+            ],
+            "fullName": "the floor can see a capability that only runs inside solutions a refusal and a caller's bad input never count against the capability",
+            "status": "passed",
+            "title": "a refusal and a caller's bad input never count against the capability",
+            "duration": 4.984346999999843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the floor can see a capability that only runs inside solutions"
+            ],
+            "fullName": "the floor can see a capability that only runs inside solutions a bug in our own step plumbing is not the capability's fault",
+            "status": "passed",
+            "title": "a bug in our own step plumbing is not the capability's fault",
+            "duration": 0.8052539999998771,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the floor can see a capability that only runs inside solutions"
+            ],
+            "fullName": "the floor can see a capability that only runs inside solutions still counts what is genuinely the capability's problem",
+            "status": "passed",
+            "title": "still counts what is genuinely the capability's problem",
+            "duration": 0.7327750000001743,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evidence completeness"
+            ],
+            "fullName": "evidence completeness carries no price on a fact, so revenue comes from the billing table",
+            "status": "passed",
+            "title": "carries no price on a fact, so revenue comes from the billing table",
+            "duration": 0.40890200000012555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no serving path may skip the fact"
+            ],
+            "fullName": "no serving path may skip the fact every file that serves a customer_paid invocation also records it",
+            "status": "passed",
+            "title": "every file that serves a customer_paid invocation also records it",
+            "duration": 64.509548,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no serving path may skip the fact"
+            ],
+            "fullName": "no serving path may skip the fact the known invocation paths are actually covered, not merely unviolated",
+            "status": "passed",
+            "title": "the known invocation paths are actually covered, not merely unviolated",
+            "duration": 47.734825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no serving path may skip the fact"
+            ],
+            "fullName": "no serving path may skip the fact every covered path records the FAILURE case too, not just the success",
+            "status": "passed",
+            "title": "every covered path records the FAILURE case too, not just the success",
+            "duration": 1.5064789999998993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no serving path may skip the fact"
+            ],
+            "fullName": "no serving path may skip the fact only the anonymous rail can say a call was served free",
+            "status": "passed",
+            "title": "only the anonymous rail can say a call was served free",
+            "duration": 67.96668199999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no serving path may skip the fact"
+            ],
+            "fullName": "no serving path may skip the fact the anonymous path writes one computed free-tier value to both records",
+            "status": "passed",
+            "title": "the anonymous path writes one computed free-tier value to both records",
+            "duration": 0.525284000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no serving path may skip the fact"
+            ],
+            "fullName": "no serving path may skip the fact the solution executor assesses the enriched output, not the raw result",
+            "status": "passed",
+            "title": "the solution executor assesses the enriched output, not the raw result",
+            "duration": 0.21837699999991855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no serving path may skip the fact"
+            ],
+            "fullName": "no serving path may skip the fact every rail attributes the fact to the capability it actually invoked",
+            "status": "passed",
+            "title": "every rail attributes the fact to the capability it actually invoked",
+            "duration": 1.222772999999961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no serving path may skip the fact"
+            ],
+            "fullName": "no serving path may skip the fact every rail assesses the OUTPUT, not the result wrapper",
+            "status": "passed",
+            "title": "every rail assesses the OUTPUT, not the result wrapper",
+            "duration": 0.6031929999999193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "retention and the database guard must not contradict each other"
+            ],
+            "fullName": "retention and the database guard must not contradict each other prunes facts well outside the window the database refuses to delete in",
+            "status": "passed",
+            "title": "prunes facts well outside the window the database refuses to delete in",
+            "duration": 0.2232289999999466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "retention and the database guard must not contradict each other"
+            ],
+            "fullName": "retention and the database guard must not contradict each other the guard constant still matches the interval the migration installs",
+            "status": "passed",
+            "title": "the guard constant still matches the interval the migration installs",
+            "duration": 4.0977069999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "retention and the database guard must not contradict each other"
+            ],
+            "fullName": "retention and the database guard must not contradict each other the purge is LIMIT-paginated rather than one unbounded DELETE",
+            "status": "passed",
+            "title": "the purge is LIMIT-paginated rather than one unbounded DELETE",
+            "duration": 0.3878780000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one invocation, one fact"
+            ],
+            "fullName": "one invocation, one fact the x402 rail cannot record a call twice",
+            "status": "passed",
+            "title": "the x402 rail cannot record a call twice",
+            "duration": 0.5009300000001531,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798687774267,
+        "endTime": 1798687774469.501,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/lib/invocation-facts.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the row a customer invocation actually writes"
+            ],
+            "fullName": "the row a customer invocation actually writes stamps the customer context, and no caller can change it",
+            "status": "passed",
+            "title": "stamps the customer context, and no caller can change it",
+            "duration": 2.7929410000000416,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the row a customer invocation actually writes"
+            ],
+            "fullName": "the row a customer invocation actually writes carries the WP4 verdict into the row rather than a constant",
+            "status": "passed",
+            "title": "carries the WP4 verdict into the row rather than a constant",
+            "duration": 4.505437999999913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the row a customer invocation actually writes"
+            ],
+            "fullName": "the row a customer invocation actually writes writes free-tier as the rail computed it, so the two writes cannot disagree",
+            "status": "passed",
+            "title": "writes free-tier as the rail computed it, so the two writes cannot disagree",
+            "duration": 0.5242059999999356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the row a customer invocation actually writes"
+            ],
+            "fullName": "the row a customer invocation actually writes never fails a customer call when the database refuses the fact",
+            "status": "passed",
+            "title": "never fails a customer call when the database refuses the fact",
+            "duration": 7.340964999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the row a customer invocation actually writes"
+            ],
+            "fullName": "the row a customer invocation actually writes decides served-free from the payment marker, in both directions",
+            "status": "passed",
+            "title": "decides served-free from the payment marker, in both directions",
+            "duration": 0.3490639999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the row a customer invocation actually writes"
+            ],
+            "fullName": "the row a customer invocation actually writes does not let a fact claim free-tier by omission",
+            "status": "passed",
+            "title": "does not let a fact claim free-tier by omission",
+            "duration": 0.20075299999996332,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the row a customer invocation actually writes"
+            ],
+            "fullName": "the row a customer invocation actually writes carries the linkage the manifest promises, not just the verdict",
+            "status": "passed",
+            "title": "carries the linkage the manifest promises, not just the verdict",
+            "duration": 0.433926999999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the row a customer invocation actually writes"
+            ],
+            "fullName": "the row a customer invocation actually writes clamps a nonsense latency rather than dropping the fact",
+            "status": "passed",
+            "title": "clamps a nonsense latency rather than dropping the fact",
+            "duration": 0.212662000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798687777758,
+        "endTime": 1798687777774.4338,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/lib/invocation-facts.writer.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client expands all to every real manifest slug only in limitations mode",
+            "status": "passed",
+            "title": "expands all to every real manifest slug only in limitations mode",
+            "duration": 7.334476999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client accepts up to 1000 explicit slugs only in limitations mode",
+            "status": "passed",
+            "title": "accepts up to 1000 explicit slugs only in limitations mode",
+            "duration": 3.139456999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client runs all sequentially, continues after a slug failure, and reports text outcomes without readiness",
+            "status": "passed",
+            "title": "runs all sequentially, continues after a slug failure, and reports text outcomes without readiness",
+            "duration": 5.073501000000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client stops limitations batches on 401 / 'unauthorized' at submit or poll",
+            "status": "passed",
+            "title": "stops limitations batches on 401 / 'unauthorized' at submit or poll",
+            "duration": 4.17101599999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client stops limitations batches on 503 / 'not_configured' at submit or poll",
+            "status": "passed",
+            "title": "stops limitations batches on 503 / 'not_configured' at submit or poll",
+            "duration": 2.7882999999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client stops limitations batches on 200 / 'not_configured' at submit or poll",
+            "status": "passed",
+            "title": "stops limitations batches on 200 / 'not_configured' at submit or poll",
+            "duration": 2.5601839999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client check mode takes one named tool",
+            "status": "passed",
+            "title": "check mode takes one named tool",
+            "duration": 1.1541580000000238,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client check mode reports each answer and fails the job unless all pass (0)",
+            "status": "passed",
+            "title": "check mode reports each answer and fails the job unless all pass (0)",
+            "duration": 1.3609030000000075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client check mode reports each answer and fails the job unless all pass (1)",
+            "status": "passed",
+            "title": "check mode reports each answer and fails the job unless all pass (1)",
+            "duration": 3.394830000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client check mode reports each answer and fails the job unless all pass (2)",
+            "status": "passed",
+            "title": "check mode reports each answer and fails the job unless all pass (2)",
+            "duration": 1.5202010000000143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client limits lists to 50 validated unique slugs",
+            "status": "passed",
+            "title": "limits lists to 50 validated unique slugs",
+            "duration": 1.4115469999999846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client polls each run before starting the next and saves JSON plus YAML",
+            "status": "passed",
+            "title": "polls each run before starting the next and saves JSON plus YAML",
+            "duration": 2.7119749999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client fails on HTTP 401 and preserves the response artifact",
+            "status": "passed",
+            "title": "fails on HTTP 401 and preserves the response artifact",
+            "duration": 1.2518729999999891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client fails on HTTP 503 and preserves the response artifact",
+            "status": "passed",
+            "title": "fails on HTTP 503 and preserves the response artifact",
+            "duration": 1.136304999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client fails on HTTP 404 and preserves the response artifact",
+            "status": "passed",
+            "title": "fails on HTTP 404 and preserves the response artifact",
+            "duration": 1.0541790000000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client fails on HTTP 422 and preserves the response artifact",
+            "status": "passed",
+            "title": "fails on HTTP 422 and preserves the response artifact",
+            "duration": 1.0673139999999819,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client stops all slugs on 401 / 'unauthorized', including a later slug or poll",
+            "status": "passed",
+            "title": "stops all slugs on 401 / 'unauthorized', including a later slug or poll",
+            "duration": 2.6859800000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client stops all slugs on 503 / 'misconfigured', including a later slug or poll",
+            "status": "passed",
+            "title": "stops all slugs on 503 / 'misconfigured', including a later slug or poll",
+            "duration": 2.3387320000000216,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client stops all slugs on 200 / 'not_configured', including a later slug or poll",
+            "status": "passed",
+            "title": "stops all slugs on 200 / 'not_configured', including a later slug or poll",
+            "duration": 2.416745999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client pins workflow actions to commit SHAs",
+            "status": "passed",
+            "title": "pins workflow actions to commit SHAs",
+            "duration": 2.4012620000000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client checks a new tool's conditions before the database step, away from the run secret",
+            "status": "passed",
+            "title": "checks a new tool's conditions before the database step, away from the run secret",
+            "duration": 10.943835000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client keeps the accepted run id when polling fails",
+            "status": "passed",
+            "title": "keeps the accepted run id when polling fails",
+            "duration": 1.2067579999999793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client stops the batch on busy or timeout and never reports success",
+            "status": "passed",
+            "title": "stops the batch on busy or timeout and never reports success",
+            "duration": 1.254415999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client shows a discovered-fields notice on a successful run and still exits 0",
+            "status": "passed",
+            "title": "shows a discovered-fields notice on a successful run and still exits 0",
+            "duration": 1.1404020000000514,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "onboarding workflow client"
+            ],
+            "fullName": "onboarding workflow client fails on a completed failed pipeline result",
+            "status": "passed",
+            "title": "fails on a completed failed pipeline result",
+            "duration": 1.0128060000000119,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798687775603,
+        "endTime": 1798687775670.0127,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/lib/onboarding-workflow.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "paid-call guard"
+            ],
+            "fullName": "paid-call guard allows paid calls outside a non-customer scope",
+            "status": "passed",
+            "title": "allows paid calls outside a non-customer scope",
+            "duration": 3.7371689999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-call guard"
+            ],
+            "fullName": "paid-call guard refuses paid calls inside a non-customer scope, across awaits",
+            "status": "passed",
+            "title": "refuses paid calls inside a non-customer scope, across awaits",
+            "duration": 2.4632100000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-call guard"
+            ],
+            "fullName": "paid-call guard a concurrent customer call is never caught by a test's scope",
+            "status": "passed",
+            "title": "a concurrent customer call is never caught by a test's scope",
+            "duration": 0.973920000000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-call guard"
+            ],
+            "fullName": "paid-call guard stops an Anthropic request before any network traffic",
+            "status": "passed",
+            "title": "stops an Anthropic request before any network traffic",
+            "duration": 1.7462219999999888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-call guard"
+            ],
+            "fullName": "paid-call guard stops a billable metered vendor call, lets a free-quota vendor through",
+            "status": "passed",
+            "title": "stops a billable metered vendor call, lets a free-quota vendor through",
+            "duration": 3.4610810000000356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-call guard"
+            ],
+            "fullName": "paid-call guard classifies a blocked test as test_infrastructure, not a capability failure",
+            "status": "passed",
+            "title": "classifies a blocked test as test_infrastructure, not a capability failure",
+            "duration": 0.874294999999961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data name lookup inside a non-customer scope"
+            ],
+            "fullName": "canadian-company-data name lookup inside a non-customer scope refuses before reaching Anthropic",
+            "status": "passed",
+            "title": "refuses before reaching Anthropic",
+            "duration": 8.773083999999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798687778725,
+        "endTime": 1798687778747.7732,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/lib/paid-call-guard.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool runs the reviewed answer for real, marks the result, counts it and charges nobody",
+            "status": "passed",
+            "title": "runs the reviewed answer for real, marks the result, counts it and charges nobody",
+            "duration": 3365.368559,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool goes from the workflow's own script through the route to the check, and back into the summary",
+            "status": "passed",
+            "title": "goes from the workflow's own script through the route to the check, and back into the summary",
+            "duration": 608.962963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool reports a wrong answer as failed, with the reason, and keeps the expected answer",
+            "status": "passed",
+            "title": "reports a wrong answer as failed, with the reason, and keeps the expected answer",
+            "duration": 417.23721899999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool counts an executor error as a failed answer, once, without a retry",
+            "status": "passed",
+            "title": "counts an executor error as a failed answer, once, without a retry",
+            "duration": 448.68414399999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool runs each of three answers, then stops at the day's five cents",
+            "status": "passed",
+            "title": "runs each of three answers, then stops at the day's five cents",
+            "duration": 417.8717450000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool the gate itself refuses the sixth call of a day, whoever asks",
+            "status": "passed",
+            "title": "the gate itself refuses the sixth call of a day, whoever asks",
+            "duration": 355.6989830000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool stops when a call cost more than the manifest records",
+            "status": "passed",
+            "title": "stops when a call cost more than the manifest records",
+            "duration": 426.0969789999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses a tool on sale (not_hidden) before anything runs",
+            "status": "passed",
+            "title": "refuses a tool on sale (not_hidden) before anything runs",
+            "duration": 429.67791899999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses a tool sold over x402 (not_hidden) before anything runs",
+            "status": "passed",
+            "title": "refuses a tool sold over x402 (not_hidden) before anything runs",
+            "duration": 407.77815499999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses a tool switched off (not_waiting) before anything runs",
+            "status": "passed",
+            "title": "refuses a tool switched off (not_waiting) before anything runs",
+            "duration": 511.1002120000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses a tool taken down (not_waiting) before anything runs",
+            "status": "passed",
+            "title": "refuses a tool taken down (not_waiting) before anything runs",
+            "duration": 523.6947939999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses a suspended tool (not_waiting) before anything runs",
+            "status": "passed",
+            "title": "refuses a suspended tool (not_waiting) before anything runs",
+            "duration": 478.33046599999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses a tool with a free source (not_paid_per_call) before anything runs",
+            "status": "passed",
+            "title": "refuses a tool with a free source (not_paid_per_call) before anything runs",
+            "duration": 508.04548499999873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses an incomplete tool (not_ready) before anything runs",
+            "status": "passed",
+            "title": "refuses an incomplete tool (not_ready) before anything runs",
+            "duration": 477.37985800000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses a changed expected answer (answers_differ) before anything runs",
+            "status": "passed",
+            "title": "refuses a changed expected answer (answers_differ) before anything runs",
+            "duration": 428.9485370000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses a changed question (answers_differ) before anything runs",
+            "status": "passed",
+            "title": "refuses a changed question (answers_differ) before anything runs",
+            "duration": 510.55722400000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses an answer that is not in the manifest (answers_differ) before anything runs",
+            "status": "passed",
+            "title": "refuses an answer that is not in the manifest (answers_differ) before anything runs",
+            "duration": 416.16516000000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses a quarantined answer (answer_quarantined) before anything runs",
+            "status": "passed",
+            "title": "refuses a quarantined answer (answer_quarantined) before anything runs",
+            "duration": 580.1076830000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses no recorded cost (over_budget) before anything runs",
+            "status": "passed",
+            "title": "refuses no recorded cost (over_budget) before anything runs",
+            "duration": 496.55186200000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses a recorded cost of zero (over_budget) before anything runs",
+            "status": "passed",
+            "title": "refuses a recorded cost of zero (over_budget) before anything runs",
+            "duration": 426.4225299999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses one call above the day's cap (over_run_cap) before anything runs",
+            "status": "passed",
+            "title": "refuses one call above the day's cap (over_run_cap) before anything runs",
+            "duration": 461.5019940000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses more than three answers (over_run_cap) before anything runs",
+            "status": "passed",
+            "title": "refuses more than three answers (over_run_cap) before anything runs",
+            "duration": 490.0997860000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool refuses a tool with no row",
+            "status": "passed",
+            "title": "refuses a tool with no row",
+            "duration": 407.47401399999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one-off check of a hidden paid tool"
+            ],
+            "fullName": "one-off check of a hidden paid tool writes no result once the run's time is up",
+            "status": "passed",
+            "title": "writes no result once the run's time is up",
+            "duration": 520.1368680000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reasonWithoutAnswer"
+            ],
+            "fullName": "reasonWithoutAnswer null",
+            "status": "passed",
+            "title": "null",
+            "duration": 416.8920590000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reasonWithoutAnswer"
+            ],
+            "fullName": "reasonWithoutAnswer n: expected > 0, got 0",
+            "status": "passed",
+            "title": "n: expected > 0, got 0",
+            "duration": 429.67275900000095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reasonWithoutAnswer"
+            ],
+            "fullName": "reasonWithoutAnswer f: expected true, got undefined",
+            "status": "passed",
+            "title": "f: expected true, got undefined",
+            "duration": 433.45247500000187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reasonWithoutAnswer"
+            ],
+            "fullName": "reasonWithoutAnswer name: expected 'A', got 'Jane Example'",
+            "status": "passed",
+            "title": "name: expected 'A', got 'Jane Example'",
+            "duration": 548.0648649999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reasonWithoutAnswer"
+            ],
+            "fullName": "reasonWithoutAnswer Execution error: The source did not answer",
+            "status": "passed",
+            "title": "Execution error: The source did not answer",
+            "duration": 375.985775000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798687756491,
+        "endTime": 1798687772810.9858,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/lib/paid-tool-check.pglite.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "evaluateFloor"
+            ],
+            "fullName": "evaluateFloor healthy capabilities produce no decisions",
+            "status": "passed",
+            "title": "healthy capabilities produce no decisions",
+            "duration": 2.0284580000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateFloor"
+            ],
+            "fullName": "evaluateFloor quarantines below 70% and proposes (never applies) deactivation below 30%",
+            "status": "passed",
+            "title": "quarantines below 70% and proposes (never applies) deactivation below 30%",
+            "duration": 0.3668450000000121,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateFloor"
+            ],
+            "fullName": "evaluateFloor 65% is quarantined without a deactivation proposal; 70% exactly is not below floor",
+            "status": "passed",
+            "title": "65% is quarantined without a deactivation proposal; 70% exactly is not below floor",
+            "duration": 0.30273299999998926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateFloor"
+            ],
+            "fullName": "evaluateFloor under 10 eligible calls produces no verdict — noise, not signal",
+            "status": "passed",
+            "title": "under 10 eligible calls produces no verdict — noise, not signal",
+            "duration": 0.23812000000009448,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateFloor"
+            ],
+            "fullName": "evaluateFloor single-day failure bursts NEVER quarantine on their own (H-1 burst guard)",
+            "status": "passed",
+            "title": "single-day failure bursts NEVER quarantine on their own (H-1 burst guard)",
+            "duration": 0.3009309999999914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateFloor"
+            ],
+            "fullName": "evaluateFloor revenue-earning deactivation candidates are marked Petter-only",
+            "status": "passed",
+            "title": "revenue-earning deactivation candidates are marked Petter-only",
+            "duration": 0.1700029999999515,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateFloor"
+            ],
+            "fullName": "evaluateFloor self-throttles: max quarantines per run, worst-first, rest deferred loudly",
+            "status": "passed",
+            "title": "self-throttles: max quarantines per run, worst-first, rest deferred loudly",
+            "duration": 0.9357589999999618,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateFloor"
+            ],
+            "fullName": "evaluateFloor recovery override defers with proportional recent volume and STILL emits the proposal (M-5)",
+            "status": "passed",
+            "title": "recovery override defers with proportional recent volume and STILL emits the proposal (M-5)",
+            "duration": 0.3594299999999748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateFloor"
+            ],
+            "fullName": "evaluateFloor degraded lifecycle is in scope (publicly listed → floor-eligible, M-7); probation is not",
+            "status": "passed",
+            "title": "degraded lifecycle is in scope (publicly listed → floor-eligible, M-7); probation is not",
+            "duration": 0.39009699999996883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "evaluateFloor"
+            ],
+            "fullName": "evaluateFloor already-delisted capabilities are out of scope",
+            "status": "passed",
+            "title": "already-delisted capabilities are out of scope",
+            "duration": 0.1645340000000033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holed evidence must not spend the quarantine budget"
+            ],
+            "fullName": "holed evidence must not spend the quarantine budget defers a holed capability without consuming a slot",
+            "status": "passed",
+            "title": "defers a holed capability without consuming a slot",
+            "duration": 0.4659920000000284,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holed evidence must not spend the quarantine budget"
+            ],
+            "fullName": "holed evidence must not spend the quarantine budget still emits the deactivation proposal for a holed capability",
+            "status": "passed",
+            "title": "still emits the deactivation proposal for a holed capability",
+            "duration": 0.1454639999999472,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "holed evidence must not spend the quarantine budget"
+            ],
+            "fullName": "holed evidence must not spend the quarantine budget marks only the suppressed ones",
+            "status": "passed",
+            "title": "marks only the suppressed ones",
+            "duration": 0.11937299999999595,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyTransactionFailure"
+            ],
+            "fullName": "classifyTransactionFailure caller-attributable classes never count against completion",
+            "status": "passed",
+            "title": "caller-attributable classes never count against completion",
+            "duration": 4.019498999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyTransactionFailure"
+            ],
+            "fullName": "classifyTransactionFailure target-site and upstream 5xx COUNT against the capability (review H-2 — the outage-blindness class)",
+            "status": "passed",
+            "title": "target-site and upstream 5xx COUNT against the capability (review H-2 — the outage-blindness class)",
+            "duration": 0.3261410000000069,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyTransactionFailure"
+            ],
+            "fullName": "classifyTransactionFailure platform config failures count and classify as config",
+            "status": "passed",
+            "title": "platform config failures count and classify as config",
+            "duration": 0.10375599999997576,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyTransactionFailure"
+            ],
+            "fullName": "classifyTransactionFailure classifies the remaining dimensions distinctly",
+            "status": "passed",
+            "title": "classifies the remaining dimensions distinctly",
+            "duration": 0.1288889999999583,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "foldTrafficRows (the SQL→stats fold — review test-gap #1)"
+            ],
+            "fullName": "foldTrafficRows (the SQL→stats fold — review test-gap #1) excludes caller-attributable failures from the denominator, counts the rest, tracks failure days",
+            "status": "passed",
+            "title": "excludes caller-attributable failures from the denominator, counts the rest, tracks failure days",
+            "duration": 0.48900700000001507,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isInternalAccountEmail (H-3 suffix rule)"
+            ],
+            "fullName": "isInternalAccountEmail (H-3 suffix rule) matches by suffix and extras, not just literals",
+            "status": "passed",
+            "title": "matches by suffix and extras, not just literals",
+            "duration": 0.23530600000003687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unrecognised failures leave the rate but stay visible (F1 step 4)"
+            ],
+            "fullName": "unrecognised failures leave the rate but stay visible (F1 step 4) a bare transport error is out of the denominator and counted as a shortfall",
+            "status": "passed",
+            "title": "a bare transport error is out of the denominator and counted as a shortfall",
+            "duration": 0.3355349999999362,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unrecognised failures leave the rate but stay visible (F1 step 4)"
+            ],
+            "fullName": "unrecognised failures leave the rate but stay visible (F1 step 4) caller-attributable and unattributed are counted separately, not merged",
+            "status": "passed",
+            "title": "caller-attributable and unattributed are counted separately, not merged",
+            "duration": 0.2115289999999277,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unrecognised failures leave the rate but stay visible (F1 step 4)"
+            ],
+            "fullName": "unrecognised failures leave the rate but stay visible (F1 step 4) the decision reports the shortfall instead of hiding it",
+            "status": "passed",
+            "title": "the decision reports the shortfall instead of hiding it",
+            "duration": 0.17003299999998944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unrecognised failures leave the rate but stay visible (F1 step 4)"
+            ],
+            "fullName": "unrecognised failures leave the rate but stay visible (F1 step 4) says nothing when there is nothing to say",
+            "status": "passed",
+            "title": "says nothing when there is nothing to say",
+            "duration": 0.19642400000009275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798687779321,
+        "endTime": 1798687779334.2114,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/lib/quality-floor.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner accepts limitations mode for a deactivated slug and reports updated without readiness",
+            "status": "passed",
+            "title": "accepts limitations mode for a deactivated slug and reports updated without readiness",
+            "duration": 37.414837000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner accepts limitations mode for a deactivated slug and reports unchanged without readiness",
+            "status": "passed",
+            "title": "accepts limitations mode for a deactivated slug and reports unchanged without readiness",
+            "duration": 3.5767029999999522,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner retains limitations not_found with its reason",
+            "status": "passed",
+            "title": "retains limitations not_found with its reason",
+            "duration": 3.1833649999999807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner retains limitations failed with its reason",
+            "status": "passed",
+            "title": "retains limitations failed with its reason",
+            "duration": 2.145240000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner check mode: a passed check ends the run as success and never starts onboarding",
+            "status": "passed",
+            "title": "check mode: a passed check ends the run as success and never starts onboarding",
+            "duration": 3.346021999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner check mode: a failed check ends the run as failed and never starts onboarding",
+            "status": "passed",
+            "title": "check mode: a failed check ends the run as failed and never starts onboarding",
+            "duration": 2.2082719999999654,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner check mode: a refused check ends the run as failed and never starts onboarding",
+            "status": "passed",
+            "title": "check mode: a refused check ends the run as failed and never starts onboarding",
+            "duration": 2.0798440000000937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner check mode needs the secret, refuses a switched-off tool and waits for a running job",
+            "status": "passed",
+            "title": "check mode needs the secret, refuses a switched-off tool and waits for a running job",
+            "duration": 2.681852000000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner requires the same dedicated secret for limitations mode",
+            "status": "passed",
+            "title": "requires the same dedicated secret for limitations mode",
+            "duration": 2.2624949999999444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner reads the dedicated runtime environment secret when no test override is provided",
+            "status": "passed",
+            "title": "reads the dedicated runtime environment secret when no test override is provided",
+            "duration": 1.4990980000000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner fails closed for an unusable secret undefined",
+            "status": "passed",
+            "title": "fails closed for an unusable secret undefined",
+            "duration": 0.8968750000000227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner fails closed for an unusable secret short",
+            "status": "passed",
+            "title": "fails closed for an unusable secret short",
+            "duration": 1.8101860000000443,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects missing or wrong credentials undefined",
+            "status": "passed",
+            "title": "rejects missing or wrong credentials undefined",
+            "duration": 1.1853630000000521,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects missing or wrong credentials wrong",
+            "status": "passed",
+            "title": "rejects missing or wrong credentials wrong",
+            "duration": 0.9140539999999646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects missing or wrong credentials xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "status": "passed",
+            "title": "rejects missing or wrong credentials xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "duration": 0.9372200000000248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner fails closed when the onboarding secret equals ADMIN_SECRET",
+            "status": "passed",
+            "title": "fails closed when the onboarding secret equals ADMIN_SECRET",
+            "duration": 1.2674550000000409,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner does not accept the admin secret",
+            "status": "passed",
+            "title": "does not accept the admin secret",
+            "duration": 0.9047149999998965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid slug ../sample-tool",
+            "status": "passed",
+            "title": "rejects invalid slug ../sample-tool",
+            "duration": 1.441214000000059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid slug a/../../b",
+            "status": "passed",
+            "title": "rejects invalid slug a/../../b",
+            "duration": 1.0022440000000188,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid slug a%2fb",
+            "status": "passed",
+            "title": "rejects invalid slug a%2fb",
+            "duration": 1.0805540000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid slug /tmp/tool",
+            "status": "passed",
+            "title": "rejects invalid slug /tmp/tool",
+            "duration": 0.7789410000000316,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid slug a\\b",
+            "status": "passed",
+            "title": "rejects invalid slug a\\b",
+            "duration": 0.8971159999999827,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid slug a--b",
+            "status": "passed",
+            "title": "rejects invalid slug a--b",
+            "duration": 0.7982589999999163,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid slug Upper",
+            "status": "passed",
+            "title": "rejects invalid slug Upper",
+            "duration": 0.8350829999999405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid slug a.yaml",
+            "status": "passed",
+            "title": "rejects invalid slug a.yaml",
+            "duration": 0.7837279999999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid slug ",
+            "status": "passed",
+            "title": "rejects invalid slug ",
+            "duration": 0.8569009999999935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid slug a\nb",
+            "status": "passed",
+            "title": "rejects invalid slug a\nb",
+            "duration": 0.9804870000000392,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid slug -a",
+            "status": "passed",
+            "title": "rejects invalid slug -a",
+            "duration": 0.7413530000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid slug a-",
+            "status": "passed",
+            "title": "rejects invalid slug a-",
+            "duration": 1.3675009999999475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid slug aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "status": "passed",
+            "title": "rejects invalid slug aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "duration": 0.8085080000000744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid body {\"slug\":\"sample-tool\",\"mode\":\"delete\"}",
+            "status": "passed",
+            "title": "rejects invalid body {\"slug\":\"sample-tool\",\"mode\":\"delete\"}",
+            "duration": 0.9522789999999759,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid body {\"slug\":\"sample-tool\",\"mode\":\"onboard\",\"discover\":\"true\"}",
+            "status": "passed",
+            "title": "rejects invalid body {\"slug\":\"sample-tool\",\"mode\":\"onboard\",\"discover\":\"true\"}",
+            "duration": 0.7465190000000348,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects invalid body {\"slug\":\"sample-tool\",\"mode\":\"backfill\",\"force\":true}",
+            "status": "passed",
+            "title": "rejects invalid body {\"slug\":\"sample-tool\",\"mode\":\"backfill\",\"force\":true}",
+            "duration": 0.8185449999999719,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner rejects malformed JSON and oversized requests",
+            "status": "passed",
+            "title": "rejects malformed JSON and oversized requests",
+            "duration": 1.6922579999999243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner requires a deployed manifest",
+            "status": "passed",
+            "title": "requires a deployed manifest",
+            "duration": 0.9865909999999758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner refuses deactivated slugs with existing manifests",
+            "status": "passed",
+            "title": "refuses deactivated slugs with existing manifests",
+            "duration": 0.9683139999999639,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner refuses manifest filename/slug mismatch",
+            "status": "passed",
+            "title": "refuses manifest filename/slug mismatch",
+            "duration": 1.4067790000000286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner refuses symlinks outside the manifest directory",
+            "status": "passed",
+            "title": "refuses symlinks outside the manifest directory",
+            "duration": 3.5083869999999706,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner returns 202, injects the API handle, and exposes the complete structured result",
+            "status": "passed",
+            "title": "returns 202, injects the API handle, and exposes the complete structured result",
+            "duration": 2.1681919999999764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner holds the lock across requests and releases it after completion",
+            "status": "passed",
+            "title": "holds the lock across requests and releases it after completion",
+            "duration": 2.00970499999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner reports timeout and accepts a following run even when the pipeline never settles",
+            "status": "passed",
+            "title": "reports timeout and accepts a following run even when the pipeline never settles",
+            "duration": 21.04995000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner reports a pipeline failed as failure",
+            "status": "passed",
+            "title": "reports a pipeline failed as failure",
+            "duration": 2.2678099999999404,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner reports a pipeline skipped as failure",
+            "status": "passed",
+            "title": "reports a pipeline skipped as failure",
+            "duration": 2.511745000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner reports readiness failure and sanitizes unexpected exceptions",
+            "status": "passed",
+            "title": "reports readiness failure and sanitizes unexpected exceptions",
+            "duration": 6.245641999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner returns 404 for an unknown run",
+            "status": "passed",
+            "title": "returns 404 for an unknown run",
+            "duration": 1.4599150000000236,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner never reads the operator write credential",
+            "status": "passed",
+            "title": "never reads the operator write credential",
+            "duration": 2.062150000000088,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dedicated onboarding runner"
+            ],
+            "fullName": "dedicated onboarding runner keeps legacy routes behind only their existing admin auth when mounted",
+            "status": "passed",
+            "title": "keeps legacy routes behind only their existing admin auth when mounted",
+            "duration": 2.1890220000000227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798687775256,
+        "endTime": 1798687775390.189,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/routes/internal-onboarding-run.test.ts"
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 ---
 slug: agent-resilience-patterns
-title: "How do I make an AI agent resilient when external APIs fail?"
+title: "AI agent error handling: price ceilings and typed errors"
 description: "Combine a price ceiling, freshness and latency guards and typed error handling around Strale calls. Code included."
 group: agents
 framework: "Python SDK"

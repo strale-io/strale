@@ -1,0 +1,210 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "input_url": {
+        "type": "string",
+        "title": "Address",
+        "description": "The address as it was typed in the input.",
+        "example": "https://example.com"
+      },
+      "status": {
+        "type": "string",
+        "title": "Status",
+        "description": "ok when the address was checked, failed when it was not. Only ok rows are charged.",
+        "enum": [
+          "ok",
+          "failed"
+        ]
+      },
+      "final_url": {
+        "type": "string",
+        "title": "Final address",
+        "description": "The address of the page that was read, after redirects."
+      },
+      "device": {
+        "type": "string",
+        "title": "Device",
+        "description": "mobile or desktop, as chosen in the input.",
+        "enum": [
+          "mobile",
+          "desktop"
+        ]
+      },
+      "performance_score": {
+        "type": "integer",
+        "title": "Score",
+        "description": "From 0 (slow) to 100 (fast)."
+      },
+      "grade": {
+        "type": "string",
+        "title": "Grade",
+        "description": "A from 90, B from 70, C from 50, D from 30, otherwise F."
+      },
+      "largest_contentful_paint_ms": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Largest Contentful Paint (ms)",
+        "description": "When the largest picture or text block was visible."
+      },
+      "first_contentful_paint_ms": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "First Contentful Paint (ms)",
+        "description": "When the first text or picture was visible."
+      },
+      "cumulative_layout_shift": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "title": "Cumulative Layout Shift",
+        "description": "How much the page moved while loading; below 0.1 is good."
+      },
+      "total_blocking_time_ms": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Total Blocking Time (ms)",
+        "description": "How long scripts kept the page from reacting."
+      },
+      "speed_index_ms": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Speed Index (ms)",
+        "description": "How quickly the visible part filled in."
+      },
+      "server_response_ms": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Server response (ms)",
+        "description": "How long the server took to send the page."
+      },
+      "opportunities": {
+        "type": "array",
+        "title": "What to fix first",
+        "description": "Fixes with the time each could save, the largest first.",
+        "items": {
+          "type": "object"
+        }
+      },
+      "diagnostics": {
+        "type": "array",
+        "title": "Other findings",
+        "description": "What else slows the page down, with a figure where there is one.",
+        "items": {
+          "type": "object"
+        }
+      },
+      "measured_with": {
+        "type": "object",
+        "title": "Measured with",
+        "description": "The measuring tool, the browser version and the simulated device."
+      },
+      "warnings": {
+        "type": "array",
+        "title": "Warnings",
+        "description": "Anything that may have affected this measurement.",
+        "items": {
+          "type": "string"
+        }
+      },
+      "error_code": {
+        "type": "string",
+        "title": "Error code",
+        "description": "Only in failed rows: a fixed code for the reason, for example not_found or blocked_by_robots_txt."
+      },
+      "error_message": {
+        "type": "string",
+        "title": "Error",
+        "description": "Only in failed rows: the reason in words."
+      },
+      "checked_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Checked at",
+        "description": "When the check of this address began (UTC, ISO 8601). Empty when it was not started."
+      },
+      "duration_ms": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Time taken (ms)",
+        "description": "How long the check took, in milliseconds."
+      }
+    },
+    "required": [
+      "input_url",
+      "status",
+      "checked_at",
+      "duration_ms"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "input_url",
+          "performance_score",
+          "grade",
+          "largest_contentful_paint_ms",
+          "cumulative_layout_shift",
+          "total_blocking_time_ms",
+          "server_response_ms",
+          "error_message"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "input_url": {
+            "label": "Page",
+            "format": "link"
+          },
+          "performance_score": {
+            "label": "Score",
+            "format": "number"
+          },
+          "grade": {
+            "label": "Grade",
+            "format": "text"
+          },
+          "largest_contentful_paint_ms": {
+            "label": "LCP (ms)",
+            "format": "number"
+          },
+          "cumulative_layout_shift": {
+            "label": "CLS",
+            "format": "number"
+          },
+          "total_blocking_time_ms": {
+            "label": "TBT (ms)",
+            "format": "number"
+          },
+          "server_response_ms": {
+            "label": "Server (ms)",
+            "format": "number"
+          },
+          "error_message": {
+            "label": "Error",
+            "format": "text"
+          }
+        }
+      }
+    }
+  }
+}
