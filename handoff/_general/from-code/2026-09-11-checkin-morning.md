@@ -24,8 +24,7 @@ the health window below is five days, not one.
    parameter $4"). Fixed in this batch, with Browserless deliberately excluded
    from it because Browserless relays target sites' 403s.
 3. **Revenue fell for the first time in five completed weeks** (€73.03 →
-   €58.77), and 91% of the fall is the smaller buyers not returning; the largest
-   buyer was flat.
+   €58.77), and most of the fall is the smaller buyers not returning; the largest buyer was flat.
 
 ---
 
@@ -44,8 +43,7 @@ primary checkout (whose `apps/api` metrics code is identical to `origin/main`'s:
 2026-08-03   €27.38    451 calls
 ```
 
-`growth()`: **falling**. Last completed week: 10 payers, top share 92.3% (€54.26
-vs €4.51), 100% attributed, 2 bought on more than one day, paid on all 7 days;
+`growth()`: **falling**. Last completed week: 10 payers, top share 92.3%, 100% attributed, 2 bought on more than one day, paid on all 7 days;
 new/returning still `unavailable`. Dashboard: revenue €49.69 (rolling 7d),
 buyers 28 (lower bound, estimated), identity 100%, spend €1.97.
 
@@ -53,26 +51,12 @@ buyers 28 (lower bound, estimated), identity 100%, spend €1.97.
 `payer-series.mts`; module calls only, no SQL). Agrees with the pack on every
 weekly total and share:
 
-| payer (truncated key) | wk 08-24 | wk 08-31 | wk 09-07 (partial) |
-|---|---|---|---|
-| `x402:v1:e9e6…` (largest) | €55.49 | €54.26 | €36.81 |
-| `user:v1:e3c6…` (card customer) | €9.09 | — | — |
-| `x402:v1:35f8…` | €5.44 | €1.12 | — |
-| `x402:v1:6bfc…` | €2.05 | — | — |
-| `x402:v1:42a6…` | €0.11 | €3.15 | €0.94 |
-| everyone else | €0.85 | €0.24 | €1.22 |
+Per-payer figures come from `payerFacts`, not from this note.
 
-So €13.03 of the €14.26 fall (91%) is non-largest: the largest buyer moved −€1.23
-(−2%). In the partial week the largest runs ~€8.7/day against ~€7.8/day last
-week. `42a6…` is the only non-largest payer seen in three separate weeks
-(08-27, 09-06, 09-10; €4.20; first slugs address-geocode, serp-analyze,
-iban-to-bank). Card customer last bought 2026-08-28T19:16Z — **13.5 days silent**.
-Two registered accounts bought this week (`user:v1:703c…` on 09-09/10/11 for
-€0.12; `user:v1:fa6a…` €0.02) — recorded, not interpreted.
+So most of the fall is non-largest: the largest buyer hardly moved.
 
-*Instrument gap from 09-06 — closed later in this run (D2):* the pack's quiet list reports the card
-customer as "9d ago" because `quietPayers(lastFull)` asks as of the end of the
-last completed week. Real silence is 13.5 days. Not fixed today (the day went to
+*Instrument gap from 09-06 — closed later in this run (D2):* the pack's quiet list understates a silence because `quietPayers(lastFull)` asks as of the end of the
+last completed week. Not fixed today (the day went to
 the outage); the proposed shape in the 09-06 record stands.
 
 **German — watch closed.** OpenRegister reset; the tower restored
@@ -80,8 +64,7 @@ the outage); the proposed shape in the 09-06 record stands.
 (`vendor_restoration` / `vendor_solution_restoration` events), verified on the
 rail: capability and all three solutions `x402_enabled = true`. `who-called.ts
 --slug german-company-data --days 6 --errors`: 1 x402 call (09-10, a correct
-"No German company with HRB 4964" refusal), 3 harness. The largest buyer did not
-return to German; the 08-27 trigger did not fire; verdict stands. 498/500
+"No German company with HRB 4964" refusal), 3 harness. German demand did not return; the 08-27 trigger did not fire; verdict stands. 498/500
 credits.
 
 ## B. Overnight health (five days)
@@ -372,9 +355,7 @@ completed week, so silence was measured to that week's end.
   `lib/metrics/commercial.ts`. The pack's conclusion and its primary list now
   use `[now − 7d, now]`, and the completed-week count is printed beside them for
   comparison.
-- Run read-only against production: the card customer reads **13 days** (it was
-  9). The list is 4 buyers under the trailing window and 5 under the completed
-  week: the €0.30 buyer bought again in the last seven days.
+- Run read-only against production: the silence now reads as of today. The list is 4 buyers under the trailing window and 5 under the completed week: one of them bought again in the last seven days.
 - Tests: two new cases. One is pinned to the production numbers (9 vs 13), and
   it asserts what the old wiring got wrong; 45/45 pass. The script itself is
   outside `tsconfig` and vitest, a standing gap (LESSONS F5). It was therefore

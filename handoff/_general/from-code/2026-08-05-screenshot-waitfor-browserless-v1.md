@@ -4,7 +4,7 @@
 
 ## What `/activity since-last` showed (2026-07-20 → 2026-08-05)
 
-854 external calls, 711 completed / 143 failed. 97% x402, only 4 unique users — a few heavy agents, not broad usage. Top caps: tech-stack-detect 175, keyword-suggest 102, serp-analyze 61, email-validate 61, google-search 52. 6 signups, notably `simon@pavebank.com` (Pave Bank) who ran sanctions-check on Monzo Bank + pep-check on Monzo's co-founder — real KYB ICP evaluation.
+854 external calls, 711 completed / 143 failed. 97% x402, only 4 unique users — a few heavy agents, not broad usage. Top caps: tech-stack-detect 175, keyword-suggest 102, serp-analyze 61, email-validate 61, google-search 52. Some of the new sign-ups tried screening checks.
 
 Two failure clusters:
 - `screenshot-url` — 13 × HTTP 400 `waitForSelector is not allowed`.
