@@ -366,7 +366,7 @@ describe("screenshots and PDFs of a block page are refused, not billed", () => {
     const err = (await run("html-to-pdf", { url: "https://site.test" })) as Error;
     expect(err).toBeInstanceOf(UpstreamUnavailableError);
     expect((err as UpstreamUnavailableError).targetFault).toBe(true);
-    expect(err.message).toContain("The page (site.test) did not open: its address, or one it redirects to, does not resolve or is one we do not open.");
+    expect(err.message).toContain("website site.test: The page did not open: its address, or one it redirects to, does not resolve or is one we do not open.");
     expect(((await run("html-to-pdf", { html: "<p>hello</p>" })) as Error).message).toContain("returned HTTP 500");
   });
 

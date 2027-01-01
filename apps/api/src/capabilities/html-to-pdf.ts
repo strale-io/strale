@@ -80,9 +80,8 @@ registerCapability("html-to-pdf", async (input: CapabilityInput) => {
   if (!response.ok) {
     const err = await readErrorTextTruncated(response);
     // The caller's page did not open: the target's failure, as in screenshot-url.
-    const host = url ? new URL(bodyObj.url as string).hostname : "";
-    const notOpened = url ? netErrorMessage(err, ` (${host})`) : null;
-    if (notOpened) throw new UpstreamUnavailableError(`website ${host}`, notOpened, { code: "navigation", retryable: false, targetFault: true });
+    const notOpened = url ? netErrorMessage(err, "") : null;
+    if (notOpened) throw new UpstreamUnavailableError(`website ${new URL(bodyObj.url as string).hostname}`, notOpened, { code: "navigation", retryable: false, targetFault: true });
     throw new Error(`Browserless PDF returned HTTP ${response.status}: ${err.slice(0, 200)}`);
   }
   // DEC-20261023-A: a PDF of a 403 page is not the page (URL mode only —
