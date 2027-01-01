@@ -1713,5 +1713,52 @@
       "The file is renewed daily and read about once a week by each running server. The tool uses this file only, and no other Majestic product or API."
     ],
     "decision_ref": "DEC-20261023-A; DEC-20261223-A"
+  },
+  {
+    "vendor": "Wikimedia Analytics API (page views)",
+    "hosts": [
+      "wikimedia.org"
+    ],
+    "url_prefixes": [
+      "https://wikimedia.org/api/rest_v1/metrics/pageviews/"
+    ],
+    "capabilities": [
+      "topic-interest"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html",
+    "accessed": "2027-01-01",
+    "how_read": "Read the API's access policy and page view documentation, Wikimedia's rate limit and User-Agent policy pages and its Terms of Use.",
+    "deciding_quote": "Data provided by the API is available under the CC0 1.0 license",
+    "findings": [
+      "No credit is required. The answer names the source all the same and says that Wikimedia does not endorse the service.",
+      "Callers must name themselves in the User-Agent and \"wait for each request to finish before sending another request\". A named client without an account may send 200 requests a minute and must follow Retry-After. All requests of the process stand in one line, at most 170 a minute, and stop for as long as a 429 says (apps/api/src/capabilities/lib/wikimedia.ts).",
+      "Figures start on 2015-07-01 and count views by title. Views of a redirect are not added to its target.",
+      "The figures count readers and hold nothing about any one of them."
+    ],
+    "decision_ref": "DEC-20261023-A; DEC-20261223-A"
+  },
+  {
+    "vendor": "Wikipedia API (Wikimedia Foundation)",
+    "hosts": [
+      "wikipedia.org"
+    ],
+    "capabilities": [
+      "topic-interest"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+    "accessed": "2027-01-01",
+    "how_read": "Read the Terms of Use, the API etiquette page and Wikimedia's rate limit and User-Agent policy pages.",
+    "deciding_quote": "Reuse of content that we host is welcome, though exceptions exist for content contributed under \"fair use\" or similar",
+    "findings": [
+      "The sentence quoted goes on to name exceptions for content used under \"fair use\" and similar rules. None of it is used here.",
+      "Used only to find which article a title means and, when none fits, for up to three titles from Wikipedia's search. Titles and addresses of articles are returned, and no article text.",
+      "\"By using our APIs, you agree to abide by all applicable policies governing the use of the APIs\": the User-Agent, one request at a time and the rate limit, kept in apps/api/src/capabilities/lib/wikimedia.ts.",
+      "The host is always a language code from a fixed list followed by .wikipedia.org."
+    ],
+    "decision_ref": "DEC-20261023-A; DEC-20261223-A"
   }
 ]
