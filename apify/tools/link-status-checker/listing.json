@@ -1,0 +1,9 @@
+{
+  "seoTitle": "Bulk Link Checker: Status Codes and Redirects",
+  "seoDescription": "Check many URLs at once: HTTP status, every redirect step, and the broken links on each page with their link text. One clear row for each address you send.",
+  "categories": [
+    "SEO tools",
+    "Developer tools"
+  ],
+  "defaultRunTimeoutSecs": 7200
+}

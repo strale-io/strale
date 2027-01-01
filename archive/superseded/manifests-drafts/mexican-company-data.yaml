@@ -1,8 +1,7 @@
 # DRAFT — NOT FOR THE ONBOARDING PIPELINE
 #
-# Queue rank 1. Demand: 50 paid google-search calls in 30d from the top wallet,
-# template `"<CARRIER NAME>" 墨西哥 phone contact`, 100% success, zero Mexican
-# capability in the catalogue. See docs/strategy/2026-08-demand-mined-build-queue.md §2.1.
+# Queue rank 1. Demand: paid google-search calls for Mexican companies' contact
+# details, 100% success, zero Mexican capability in the catalogue. See docs/strategy/2026-08-demand-mined-build-queue.md §2.1.
 #
 # ============================================================================
 # BUILD BLOCKED 2026-08-14 — DENUE requires a registered API token.

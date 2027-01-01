@@ -3,7 +3,7 @@ Intent: fix failed paid calls, step 1 of DEC-20261220-B: stop the x402 rail limi
 ## What changed
 
 - The `/x402/*` rail limiter was a flat 60 requests a minute per IP. Every x402 call is two requests (challenge, then paid retry).
-- From Railway's http logs, 2026-12-13 to 2026-12-20: the largest x402 payer (about 97% of successful x402 calls) got 1,838 HTTP 429s against 5,573 successful calls.
+- From Railway's http logs, 2026-12-13 to 2026-12-20: the largest x402 payer got many HTTP 429s, about one for every three successful calls.
 - An IP with a payment settled in the last 15 minutes now gets 300 a minute. Everyone else keeps 60.
 - The mark is set after settlement, not verification. An authorization that verified but never settled can be replayed and verify again; a settled one has burnt its nonce.
 - The rail has its own per-IP bucket ("x402-rail"). Accepted trade-off: an IP can force 60 verifications a minute on the rail plus 60 through `/v1/do`'s x402 branch, where both used to share one 60.

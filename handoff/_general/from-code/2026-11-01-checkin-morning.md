@@ -14,11 +14,11 @@ Verification: new tests fail against `origin/main` source (6 failed, 18 passed) 
 
 ## Business
 
-`commercial-brief` at about 07:10Z: week in progress €165.51 (day 7, 4,527 calls, 12 payers, top 68.9%: €113.99 vs €51.52). Last complete week €72.61 vs €77.57, verdict falling; 7 payers; 79.8%. Dashboard spend estimate €5.08.
+`commercial-brief` at about 07:10Z: week in progress €165.51 (day 7, 4,527 calls, 12 payers, top 68.9%). Last complete week €72.61 vs €77.57, verdict falling; 7 payers; 79.8%. Dashboard spend estimate €5.08.
 
-Second source, `payerFacts` by UTC day, top payer cents/calls: 10-29 2097/582, 10-30 4366/1627 (includes the €21.10 `mx-lookup` job), 10-31 1660/545, 11-01 to 07:10Z 1865/516. Top-wallet identity across days is inferred from the sum agreeing with the weekly €113.99, because the printed key prefix was too short. Daily external totals 431, 817, 749, 4368, 6651, 1682, 1867 cents sum to 16565, against €165.51 measured minutes earlier.
+Second source, `payerFacts` by UTC day. Top-wallet identity across days is inferred from the weekly sum agreeing, because the printed key prefix was too short. Daily external totals 431, 817, 749, 4368, 6651, 1682, 1867 cents sum to 16565, against €165.51 measured minutes earlier.
 
-Yesterday's "about €76 without the one-offs" is now about €101 (165.51 minus €64). The rise is one wallet's spend on `translate` (€4.60, new this size), `forex-history`, `fear-greed-index`, `weather-lookup`, `domain-age-check`. Two days; call the pattern after Monday's close. No outreach (DEC-20260815-A).
+Yesterday's "about €76 without the one-offs" is now about €101 (165.51 minus €64). The rise is mostly one wallet. Two days; call the pattern after Monday's close. No outreach (DEC-20260815-A).
 
 **Margin correction.** The 10-31 record said margin is "readable after 11-02". It will not become readable on its own. Over 3 days, external calls carrying `unmetered_upstream:<slug>` have `cost_cents` null: `mx-lookup` 1058, `fear-greed-index` 627, `domain-age-check` 269, `weather-lookup` 256, `exchange-rate` 217, `forex-history` 175. Only 517 rows had no unknowns. H5's 92.6 %/96.6 % measures breakdown presence, not known cost. Next step: declare keyless and free upstreams as zero-cost so these tools enter the known cohort.
 

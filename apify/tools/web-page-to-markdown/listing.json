@@ -1,0 +1,9 @@
+{
+  "seoTitle": "Web Page to Markdown Converter for Many Pages",
+  "seoDescription": "Convert many web pages to clean Markdown in one run. Keeps headings, lists, links and code; leaves out menus and footers. Ready for AI prompts and RAG.",
+  "categories": [
+    "AI",
+    "Developer tools"
+  ],
+  "defaultRunTimeoutSecs": 7200
+}

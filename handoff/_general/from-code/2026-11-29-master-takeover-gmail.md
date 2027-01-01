@@ -21,6 +21,6 @@ Session session_01Ms71Znt4MWkJWidnR8yxUh, evening of 2026-11-29 Swedish time.
 
 ## Next session
 
-Carried from `2026-11-29-checkin-morning.md` "Next session" (item 2 done above): post-deploy check of `us-company-data` refusing prose, `fa6a0cd5` watch, R3 x402 exit receipt on or after 2026-12-01, the three overdue weekly rows, and Petter's go on the DataCircle reply and the probe402 follow-up.
+Carried from `2026-11-29-checkin-morning.md` "Next session" (item 2 done above): post-deploy check of `us-company-data` refusing prose, second-buyer watch, R3 x402 exit receipt on or after 2026-12-01, the three overdue weekly rows, and Petter's go on the DataCircle reply and the probe402 follow-up.
 
 Next authorised action: merge strale-io/strale#1110 once CI is green, then verify /health carries it | Owner: Strale master | Blocker: CI

@@ -137,8 +137,7 @@ buildBazaarDiscovery v2-extension hedge); optional ranking metadata.
 Petter: optionally pin X402_FACILITATOR=cdp explicitly.
 
 **Strategy docs (audit-output/parallel-audits-2026-08-12/):**
-- `catalog-buildout-strategy.md` — revenue is €249/90d, 53% one SEO/SERP-buying
-  wallet; €42 died on broken EXISTING caps; screenshot-url (just quarantined) is
+- `catalog-buildout-strategy.md` — revenue is €249/90d, 53% from one wallet; €42 died on broken EXISTING caps; screenshot-url (just quarantined) is
   400-ing the top customer (Browserless v1 waitForSelector — FIX FIRST next
   session); 14-idea build list on free sources; 7 declines recorded; floor
   false-positive concern (verify against the shipped taxonomy — caller_input IS

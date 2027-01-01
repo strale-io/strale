@@ -26,8 +26,7 @@ windows start at **2026-10-10T06:37Z** (~7.6 days). Batch worktree
 2. **Week of 10-05 closed €44.50** (falling from €53.35; 88.7% one buyer).
    **Week of 10-12 is €71.95 at day 6**, 94.2% one buyer — €1.08 short of
    the best completed week on record (08-24, €73.03) with a day to go.
-3. **The largest buyer doubled its daily level** (~€5.6/day → ~€11.8/day)
-   and held it six days. Everyone else shrank (€5.03 → €4.14).
+3. **The largest buyer buys more per day** and held it six days. Everyone else shrank.
 4. **Classifier fix (F1 row 9):** the Polish registry's HTTP-200 HTML
    maintenance page was being scored `capability_bug` because a generic
    rule pre-empted the HTML-page rule that exists for exactly this case.
@@ -52,9 +51,8 @@ windows start at **2026-10-10T06:37Z** (~7.6 days). Batch worktree
 2026-09-07     €51.97   1082 calls
 ```
 
-Last completed week (10-05): falling; 10 payers; largest 88.7% (€39.47 vs
-€5.03; prior week 94.0% across 8); 4 bought on >1 day; 7 paying days;
-new/returning `unavailable`. Quiet list 10 (largest €6.66 at 17 d).
+Last completed week (10-05): falling; 10 payers; largest 88.7%; 4 bought on >1 day; 7 paying days;
+new/returning `unavailable`. Quiet list 10.
 Dashboard: revenue €83.54 rolling 7d, buyers 23, identity 100%, spend
 €2.71 (estimated).
 
@@ -63,27 +61,16 @@ it closed €44.50 because Sunday 10-11 carried €11.24 — the first day of th
 step-up. GOALS.md entry corrected in place of a new forecast.
 
 **Second source — `payerFacts`** (scratchpad `payers.mts`, not committed):
-week 10-05 = **4450 c**, largest `x402:v1:e9e672ef…` 3947 c = 88.7% —
-equals the pack. Week 10-12 so far 7195 c, largest 6781 c = 94.2% — equals.
+both weeks equal the pack, totals and top share.
 €0 unattributed in every window.
 
-**Largest buyer per UTC day** (c / calls): 10-10 229/41, 10-11 1064/231,
-10-12 1291/291, 10-13 1268/166, 10-14 1205/110, 10-15 846/179, 10-16
-1409/322, 10-17 762/147 (to ~21:50Z). First slug of each day varies
-(sanctions-check, whois-lookup, backlink-check, address-geocode, …) — a
-broad basket, not one workload.
+**Largest buyer:** a broad basket, not one workload.
 
-**Others, week 10-12:** account buyer `user:v1:e3c68534…` 156 c on 3 days
-(was 335 c on 6); wallet `x402:v1:6bfcaec6…` 200 c on 10-12 (+25 c 10-11),
-image-to-text, not since; `x402:v1:2e55b616…` nothing since 10-11; five
-others ≤ 29 c. DQ-21 stands: no outreach.
+**Others, week 10-12:** the account buyer and a few small wallets. DQ-21 stands: no
+outreach.
 
 **Revenue-heartbeat alerts decoded** (the 10-10 record's item 5): keys are
-`revenue-heartbeat:<payer key>`. In the window: `x402:v1:59273355…` (the
-nightly jwt-decode wallet) to 229.9 h, last alert 10-11 15:15Z, then stops;
-`user:v1:e3c68534…` 12.4 h → 97.4 h, resets, 14.4 h on 10-17 (it bought
-10-17 01:50Z); `x402:v1:2e55b616…` 78.6 h → 139.6 h (10-17 10:06Z),
-still quiet. `unverified:` why the 59273355 sequence stopped alerting
+`revenue-heartbeat:<payer key>`. In the window they track three small or occasional buyers. `unverified:` why one sequence stopped alerting
 (a cap on alert age is the likely reading; not checked in code).
 
 ## B. Overnight health (window 10-10T06:37Z → 10-17T~21:50Z)
