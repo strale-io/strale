@@ -1,0 +1,13 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Results",
+  "description": "One row for each address in the input, failed addresses included.",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "All rows",
+      "description": "Every row of the run as JSON; the same table can be downloaded as CSV or Excel.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

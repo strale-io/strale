@@ -1,6 +1,6 @@
 /**
  * The tools that take a host out of a domain or URL read it with the shared
- * reader (lib/target-input.ts). Each looks up the same host as before for the
+ * reader (lib/target-input.ts). Each looks up the host it is about for the
  * values people send, refuses what cannot be a host before any lookup, and
  * answers an over-long value promptly.
  */
@@ -94,7 +94,7 @@ const TOOLS: Record<string, { field: string; asks: (bare: string, typed: string)
   "email-deliverability-check": { field: "domain", asks: (bare) => [`mx ${bare}`] },
   "mx-lookup": { field: "domain", asks: (bare) => [`mx ${bare}`] },
   "ssl-certificate-chain": { field: "host", asks: (_bare, typed) => [`tls ${typed} 443`] },
-  "ssl-check": { field: "domain", asks: (bare) => [`tls ${bare} 443`] },
+  "ssl-check": { field: "domain", asks: (_bare, typed) => [`tls ${typed} 443`] },
   "trustpilot-score": { field: "domain", asks: (bare) => [`page https://www.trustpilot.com/review/${bare}`] },
   "website-to-company": { field: "url", asks: (bare) => [`rdap ${bare}`] },
   "whois-lookup": { field: "domain", asks: (bare) => [`rdap ${bare}`] },
@@ -114,7 +114,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-describe.each(SLUGS)("%s reads the same host as before", (slug) => {
+describe.each(SLUGS)("%s reads the host it looks up", (slug) => {
   it.each([
     ["example.com", "example.com", "example.com"],
     ["  example.com  ", "example.com", "example.com"],
@@ -199,15 +199,15 @@ describe("a port in the value", () => {
     expect(asked).toEqual(["page https://www.example.com:8443", "dns example.com www.example.com"]);
   });
 
-  it.each<[string, Record<string, unknown>?, number?]>([
+  it.each<[string, Record<string, unknown>?, number?, string?]>([
     ["https://example.com:443/"],
     ["example.com:443"],
-    ["https://www.example.com:0443/a"],
+    ["https://www.example.com:0443/a", {}, 443, "www.example.com"],
     ["example.com:"],
     ["example.com:8443", { port: 8443 }, 8443],
-  ])("ssl-check takes the port it checks in %j", async (value, more = {}, port = 443) => {
+  ])("ssl-check takes the port it checks in %j", async (value, more = {}, port = 443, host = "example.com") => {
     await call("ssl-check", value, more);
-    expect(asked).toEqual([`tls example.com ${port}`]);
+    expect(asked).toEqual([`tls ${host} ${port}`]);
   });
 
   // Never the certificate of one port as the answer for another.
