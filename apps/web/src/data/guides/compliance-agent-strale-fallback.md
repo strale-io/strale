@@ -1,6 +1,6 @@
 ---
 slug: compliance-agent-strale-fallback
-title: "How do I make a screening agent resilient with a fallback source?"
+title: "Sanctions screening fallback: add a second source in Python"
 description: "Fall back to the Strale sanctions check when your primary screening provider fails, and tag the result so it can be reviewed. Code included."
 group: screening
 framework: "Python SDK"

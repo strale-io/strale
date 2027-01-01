@@ -29,7 +29,7 @@ const manifest = (slug: string) => {
 /** Titled from the tool's own facts: its category, its classification in the manifest, or the words of its name and description. */
 const regulated = (slug: string) => isRegulated(manifest(slug) as any);
 /** Screening tools and bundles whose title is not approved yet; they go out under their plain name. */
-const plainName = (slug: string) => COMPLIANCE_TOOL_TITLES[slug] === null || COMPLIANCE_BUNDLE_TITLES[slug] === null || COUNTRY_BUNDLE.test(slug);
+const plainName = (slug: string) => COMPLIANCE_TOOL_TITLES[slug] === null || COMPLIANCE_BUNDLE_TITLES[slug] === null;
 const CONNECTORS = ["api", "and", "or", "by", "for", "the", "a", "an", "of", "in", "from", "to", "with", "you", "your", "on", "is", "it"];
 
 const stem = (w: string) => w.replace(/(?:isations?|izations?|ising|izing|ise[rd]?s?|ize[rd]?s?)$/, "iz").replace(/(?:ations?|ating|ated|ates?|ators?|ings?|ers?|ors?|ions?|ed|es|s|e|y|ies|al)$/, "").slice(0, 7);
@@ -75,7 +75,7 @@ test("a person decides the title of every tool that screens someone, reports a l
   for (const t of tools) {
     const m = manifest(t.slug)!;
     if (regulated(t.slug)) {
-      assert.ok(t.slug in COMPLIANCE_TOOL_TITLES, `${t.slug} needs an entry in src/content/search-titles-compliance.ts: an approved title, or null to keep its plain name`);
+      assert.ok(t.slug in COMPLIANCE_TOOL_TITLES || toolPages[t.slug], `${t.slug} needs an entry in src/content/search-titles-compliance.ts: an approved title, or null to keep its plain name`);
       assert.ok(!(t.slug in TOOL_TITLES), `${t.slug} belongs in search-titles-compliance.ts, not search-titles.ts`);
     } else if (m.processes_personal_data) assert.ok(TOOL_TITLES[t.slug] || toolPages[t.slug], `${t.slug} handles personal data and needs a written title in src/content/search-titles.ts`);
   }
@@ -114,6 +114,37 @@ test("every word of a tool's title comes from the tool's own record, its limits 
     const known = new Set([...tokens(own), ...EVERYDAY, ...CONNECTORS].map(stem));
     for (const w of tokens(title.slice(0, 2).join(" "))) assert.ok(known.has(stem(w)), `${slug}: "${w}" is not in its name, description, source or fields`);
   }
+});
+
+test("compliance titles use the words of the approved name and description", () => {
+  for (const t of tools) {
+    const title = COMPLIANCE_TOOL_TITLES[t.slug];
+    if (!title) continue;
+    const known = new Set([...tokens(`${t.name} ${t.description}`), ...CONNECTORS].map(stem));
+    for (const w of tokens(title.slice(0, 2).join(" "))) assert.ok(known.has(stem(w)), `${t.slug}: "${w}" is not in its name or description`);
+  }
+  for (const b of SOLUTIONS) {
+    const title = COMPLIANCE_BUNDLE_TITLES[b.slug];
+    if (!title) continue;
+    const known = new Set([...tokens(`${b.name} ${b.description} ${b.steps.map((x) => x.capabilitySlug).join(" ")}`), ...CONNECTORS].map(stem));
+    for (const w of tokens(title.slice(0, 2).join(" "))) assert.ok(known.has(stem(w)), `${b.slug}: "${w}" is not in its name, description or steps`);
+  }
+});
+
+test("a country bundle only names the checks its own description lists", () => {
+  const essentials = (place: string, company: string, steps: string) => bundleSearchText({ slug: "kyb-essentials-xx", name: `KYB Essentials — ${place}`, description: `Quick verification of ${company} company. ${steps}`, category: "compliance-verification", price_cents: 150 }, []);
+  const withVat = essentials("Atlantis", "an Atlantean", "Checks the official registry, VAT registration, sanctions lists and LEI status.");
+  const without = essentials("Atlantis", "an Atlantean", "Checks the official registry, sanctions lists and LEI status.");
+  assert.match(withVat.description, /VAT registration/);
+  assert.doesNotMatch(without.description, /VAT/);
+  assert.match(without.heading, /^KYB Essentials API — Atlantis$/);
+});
+
+test("KYB Complete says who the PEP screening covers", () => {
+  const complete = (who: string) => bundleSearchText({ slug: "kyb-complete-xx", name: "KYB Complete — Atlantis", description: `Comprehensive verification of an Atlantean company. Full compliance check including registry verification, sanctions screening, PEP screening of ${who}, adverse media search, and a plain-language risk narrative.`, category: "compliance-verification", price_cents: 250 }, []);
+  assert.match(complete("a contact person you name").description, /PEP screening of a contact person you name/);
+  assert.match(complete("up to 5 company officers and of any contact person you name").description, /PEP screening of up to 5 officers/);
+  assert.doesNotMatch(complete("a contact person you name").title, /PEP/);
 });
 
 test("an automatic title never loses a limit, and never carries a quote, a question or a field name", () => {

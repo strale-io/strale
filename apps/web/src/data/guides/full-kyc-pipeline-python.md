@@ -1,6 +1,6 @@
 ---
 slug: full-kyc-pipeline-python
-title: "How do I run PEP, sanctions and adverse media checks together in Python?"
+title: "PEP, sanctions and adverse media checks in Python"
 description: "Register PEP, sanctions and adverse media checks as tools on a Pydantic AI agent and collect their results. Code included."
 group: screening
 framework: "Pydantic AI"

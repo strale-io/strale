@@ -1,6 +1,6 @@
 ---
 slug: audit-trail-compliance-agent
-title: "How do I keep a record of each Strale call in an AI agent?"
+title: "Keep a record of every Strale call an AI agent makes"
 description: "Store the transaction ID and your own context for every Strale call so you can retrieve the record later. Code included."
 group: agents
 framework: "Pydantic AI"

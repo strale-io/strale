@@ -1,6 +1,6 @@
 ---
 slug: adverse-media-check-agent
-title: "How do I add adverse media screening to an AI agent workflow?"
+title: "Adverse media screening in Python: a CrewAI agent example"
 description: "Search news coverage for a company or person from a CrewAI agent with the Strale adverse media tool. Code included."
 group: screening
 framework: "CrewAI"

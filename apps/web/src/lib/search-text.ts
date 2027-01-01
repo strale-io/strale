@@ -9,6 +9,7 @@ import { COMPLIANCE_BUNDLE_TITLES, COMPLIANCE_TOOL_TITLES } from "../content/sea
 import { BUNDLE_TITLES, TOOL_TITLES, type SearchTitle } from "../content/search-titles.ts";
 import { COUNTRY_BY_PREFIX } from "../content/countries.ts";
 import { toolPages } from "../content/tool-pages.ts";
+import { countryBundle } from "./country-bundles.ts";
 import { formatEur, metaDescription } from "./format.ts";
 import { isRegulated } from "./regulated.ts";
 import type { Tool } from "./site-data.ts";
@@ -76,9 +77,8 @@ function describe(description: string, price: string): string {
 
 export function toolSearchText(t: Pick<Tool, "slug" | "name" | "description" | "category" | "free" | "price_cents">): SearchText {
   const page = toolPages[t.slug];
-  const approved = COMPLIANCE_TOOL_TITLES[t.slug];
-  if (page) return { title: page.title, heading: approved === null ? t.name : page.title.split(" — ")[0], description: page.description };
-  const words = TOOL_TITLES[t.slug] ?? approved ?? (isRegulated(t) ? null : automaticTitle(t.name, t.description));
+  if (page) return { title: page.title, heading: page.title.split(" — ")[0], description: page.description };
+  const words = TOOL_TITLES[t.slug] ?? COMPLIANCE_TOOL_TITLES[t.slug] ?? (isRegulated(t) ? null : automaticTitle(t.name, t.description));
   if (!words) return { title: t.name, heading: t.name, description: metaDescription(t.description) };
   const [heading, covers] = words;
   return { title: `${heading}: ${covers}`, heading, description: describe(t.description, t.free ? "Free to try." : `${formatEur(t.price_cents)} per call.`) };
@@ -102,12 +102,13 @@ type BundleFacts = Pick<Solution, "slug" | "name" | "description" | "category" |
 
 /** `all` is every bundle on sale: two can share one name (the DeFi pair), and then the slug tells their titles apart. */
 export function bundleSearchText(s: BundleFacts, all: Pick<Solution, "slug" | "name">[]): SearchText {
-  const written = BUNDLE_TITLES[s.slug] ?? COMPLIANCE_BUNDLE_TITLES[s.slug];
+  const country = countryBundle(s);
+  const written = BUNDLE_TITLES[s.slug] ?? COMPLIANCE_BUNDLE_TITLES[s.slug] ?? country?.words;
   const words = written ?? (isRegulated(s) ? null : automaticTitle(s.name, s.description));
   const suffix = !written && all.some((x) => x.slug !== s.slug && x.name === s.name) ? ` (${s.slug})` : "";
   if (!words) return { title: `${s.name}${suffix}`, heading: s.name, description: metaDescription(s.description) };
   const [heading, covers, description] = words;
-  return { title: `${heading}: ${covers}${suffix}`, heading, description: describe(description ?? wholeSentences(s.description.trim(), DESCRIPTION_MAX), `${formatEur(s.price_cents)} per check.`) };
+  return { title: `${heading}: ${covers}${suffix}`, heading, description: describe(description ?? country?.description ?? wholeSentences(s.description.trim(), DESCRIPTION_MAX), `${formatEur(s.price_cents)} per check.`) };
 }
 
 // ---------- country pages ----------
