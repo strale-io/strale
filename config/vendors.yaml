@@ -3079,33 +3079,3 @@ vendors:
         note: "Allowed with credit, a link to the licence and a note of what was changed."
     authorization:
       status: unknown
-  - id: wikimedia
-    name: "Wikimedia Foundation APIs"
-    aliases: []
-    lifecycle:
-      - state: evaluating
-        date: 2027-01-01
-        decision: unknown
-        reason: "Free page view and Wikipedia APIs for topic-interest, and the Commons API for free-image-search, no key. Neither tool is onboarded; this becomes active once one is."
-    reevaluation_triggers: []
-    verification:
-      terms:
-        status: verified
-        verified_at: 2027-01-01
-        verified_by: build-agent
-        evidence: apps/api/src/lib/vendor-terms.data.json
-        outcome: permitted
-        note: "One request at a time, at most 200 a minute for a named client, and Retry-After is followed."
-      pricing:
-        status: unknown
-      licensing:
-        status: unknown
-      redistribution:
-        status: verified
-        verified_at: 2027-01-01
-        verified_by: build-agent
-        evidence: apps/api/src/lib/vendor-terms.data.json
-        outcome: permitted
-        note: "Page view data is CC0. Of Wikipedia only article titles and addresses are returned. Pictures on Commons each have their own licence; only links and licence facts are returned."
-    authorization:
-      status: unknown

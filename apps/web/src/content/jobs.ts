@@ -72,8 +72,6 @@ export const SLUG_GROUP: Record<string, JobId> = {
   "hacker-news-search": "web",
   "paper-details": "web",
   "citation-graph": "web",
-  "free-image-search": "web",
-  "topic-interest": "web",
   "doi-resolve": "web",
   "clinical-trials-search": "web",
   "patent-search": "web",
