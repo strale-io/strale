@@ -35,6 +35,11 @@ these hold:**
 the upper limit is read as removing it for tools added this way: €1.00 is no
 longer a ceiling for them.
 
+> **Widened 1 January 2027 by DEC-20270101-A**
+> ([nine standing permissions](2027-01-01-standing-permissions.md)): known personal-data
+> labels and tools that read a page the customer names through the shared safe page
+> reader no longer wait for a yes one by one. Free tools still do.
+
 ## What stays Petter's
 
 - Changing an existing tool's price to one outside €0.02–€1.00.

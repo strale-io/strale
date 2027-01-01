@@ -22,6 +22,8 @@ Adopted under DEC-20261024-A (way-of-working review
   merge. Use two lenses: correctness and safety, plus the surface's own
   checklist below. Gate, hook, CI and doctrine edits are tier 2 even when they
   are only markdown.
+  A tier 2 change that touches money, privacy or security goes live on its own and
+  is checked in production before the next such change is merged (DEC-20270101-A).
 - **Tier 1** (any other code, config or script change): one independent
   review before merge.
 - **Tier 0** (docs only, with no gate, doctrine, public claim or published

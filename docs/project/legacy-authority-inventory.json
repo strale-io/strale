@@ -259,7 +259,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "17055507c58e0a87ea0e9af2940ab17454ed761e2359b5c66cd98364a3d38a0b",
+      "sha256": "c7f241af27240fcb6efc977291a672e7f27307121bd87604eb7097290b9ef27b",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -358,6 +358,7 @@
         "docs/strategy/2026-12-23-new-tools-standing-approval.md",
         "docs/strategy/2026-12-30-shipping-cost-estimate-approval.md",
         "docs/strategy/2026-12-31-personal-data-labels-approval.md",
+        "docs/strategy/2027-01-01-standing-permissions.md",
         "packages/zapier-strale/test/app.test.js",
         "scripts/agent-instructions.test.mjs",
         "scripts/check-claims.mjs",
@@ -386,7 +387,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "d940b99850e5af1caaa04d03deb43ada89c006fecc2fd726354adff7c5c639a9",
+      "sha256": "1e544aeed5f14cde3d0adb5e1ef2f5cbeefc4978457fc1c6f7ec5b4ed3459394",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
