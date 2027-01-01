@@ -32,9 +32,24 @@ const UNIT_TEXT: Record<string, { label: string; text: string; currency?: true }
  */
 const MONEY_PER: Record<string, string> = { lc_lci_lev: "hour worked" };
 
+/**
+ * Shorter or plainer words for an exact phrase of Eurostat's, for the 160
+ * characters of a description. Each must mean the same: the card shows the
+ * second reader both.
+ */
+const PLAINER: Record<string, string> = {
+  "Electricity prices for non-household consumers": "Non-household electricity prices",
+  "excluding VAT and other recoverable taxes and levies": "excl. VAT and recoverable taxes",
+  "annual energy consumption": "annual use",
+  "all ISCED 2011 levels": "all education levels",
+};
+const plainer = (text: string) => PLAINER[text] ?? text;
+
 /** Eurostat's names for everything the settings chose. */
 export interface Facts {
   title: string;
+  /** Eurostat's own sentence about the table; empty when it has none. */
+  about: string;
   /** dimension → Eurostat's name for it. */
   dimensions: Record<string, string>;
   /** dimension → code → Eurostat's name for it. */
@@ -47,10 +62,10 @@ export const chosenCodes = (config: Config): Array<[string, string[]]> => [
   ...(config.choice ? [[config.choice.dimension, config.choice.options] as [string, string[]]] : []),
 ];
 
-interface Body { label?: unknown; dimension?: Record<string, { label?: unknown; category?: { label?: Record<string, unknown> } }> }
+interface Body { label?: unknown; extension?: { description?: unknown }; dimension?: Record<string, { label?: unknown; category?: { label?: Record<string, unknown> } }> }
 
 export function readFacts(config: Config, answers: ReadonlyArray<Pick<SourceAnswer, "status" | "body">>): Facts {
-  const facts: Facts = { title: "", dimensions: {}, labels: {} };
+  const facts: Facts = { title: "", about: "", dimensions: {}, labels: {} };
   /** Keep a name, and refuse a second, different one for the same thing. */
   const keep = (into: Record<string, string>, key: string, name: unknown, what: string) => {
     if (typeof name !== "string" || !name.trim()) throw new Error(`Eurostat gave no name for ${what}`);
@@ -61,8 +76,9 @@ export function readFacts(config: Config, answers: ReadonlyArray<Pick<SourceAnsw
   for (const { status, body } of answers) {
     if (status !== 200) throw new Error(`Eurostat refused a recorded question (HTTP ${status})`);
     checkEurostatMetadata(body as Parameters<typeof checkEurostatMetadata>[0], config.dataset);
-    const { label, dimension = {} } = body as Body;
+    const { label, extension, dimension = {} } = body as Body;
     keep(top, "title", label, "the table");
+    if (typeof extension?.description === "string") facts.about = extension.description;
     for (const [d, { label: name, category }] of Object.entries(dimension)) {
       if (d === "geo" || d === "time") continue;
       keep(facts.dimensions, d, name, d);
@@ -127,23 +143,76 @@ export function measureText(config: Config, facts: Facts, codes: ReadonlyArray<r
   return [facts.title, ...splits].join(". ");
 }
 
+/** What the caller chooses by. "Annual" when Eurostat says so of the table, so that nobody reads a yearly band as a half-year's use. */
+export function choiceName(choice: NonNullable<Config["choice"]>, facts: Facts): string {
+  const name = choice.name.replaceAll("_", " ");
+  return new RegExp(`\\bannual ${name.split(" ").at(-1)}\\b`, "i").test(facts.about) ? `annual ${name}` : name;
+}
+/** "Consumption from 500 MWh to 1 999 MWh - band IC" as "500-1999 MWh". Any other name stays whole. */
+function rangeText(label: string): string {
+  const [, from, unit, to] = /^[a-z ]*\bfrom (\d[\d ]*) (\w+) to (\d[\d ]*) \2(?: - band \w+)?$/i.exec(label) ?? [];
+  return unit ? `${from}-${to} ${unit}`.replace(/(\d) (?=\d)/g, "$1") : inSentence(label);
+}
+
+const GENERIC = new Set(["and", "the", "for", "level", "type", "class", "classification", "group", "main", "standard", "statistical", "international"]);
+/** Do a split named in a title and a dimension's name share a word, such as "educational attainment level" and "Classification of Education"? */
+function sameSplit(split: string, dimension: string): boolean {
+  const [a, b] = [split, dimension].map((text) => text.split(/[^A-Za-z]+/).filter(Boolean).map(stem).filter((w) => w.length > 2 && !GENERIC.has(w)));
+  return a.some((x) => b.some((y) => x === y || (Math.min(x.length, y.length) >= 6 && (x.startsWith(y) || y.startsWith(x)))));
+}
+
+/**
+ * The title's "by …", sorted into what the caller can choose, which stays, and
+ * what the settings fixed, which goes. A fixed split has to be stated instead.
+ */
+function titleSplits(config: Config, facts: Facts): { title: string; fixed: Map<string, string>; choice: boolean } {
+  const [, subject, list] = /^(.*?) by (.*)$/.exec(plainTitle(facts.title)) ?? [undefined, plainTitle(facts.title), ""];
+  const fixed = new Map<string, string>();
+  let choice = false;
+  const kept = list.split(/, | and /).filter((split) => {
+    if (!split) return false;
+    if (/^(?:NUTS \d )?(?:regions?|countr(?:y|ies))$/i.test(split)) return /region/i.test(split) === (config.place === "region");
+    if (config.choice && sameSplit(split, facts.dimensions[config.choice.dimension])) return (choice = true);
+    const dimension = Object.keys(config.fixed).find((d) => !UNITS.includes(d) && sameSplit(split, facts.dimensions[d]));
+    if (!dimension) throw new Error(`Eurostat's title says the table is split by ${split}, and the settings neither offer nor fix that`);
+    fixed.set(dimension, split);
+    return false;
+  });
+  return { title: [subject, kept.join(" and ")].filter(Boolean).join(" by "), fixed, choice };
+}
+
 export function wording(config: Config, facts: Facts): Wording {
   const unit = unitText(config, facts);
   const { adverb, word } = PERIODS[config.period];
-  const narrowed = narrowedTo(config, facts).map(inSentence);
-  const compose = (labels: string[], choice: string) => `${plainTitle(facts.title)}${labels.length ? `: ${labels.join(", ")}` : ""}. ${adverb}, ${unit}, by ${config.place}${choice}. Source: Eurostat.`;
+  const splits = titleSplits(config, facts);
+  const leavesOut = new Set(narrowedTo(config, facts));
+  const narrowed = Object.entries(config.fixed).filter(([d]) => !UNITS.includes(d)).flatMap(([d, code]) => {
+    const label = facts.labels[d][code];
+    if (leavesOut.has(label)) return [inSentence(label)];
+    // Everyone or everything, which needs saying only when the title speaks of the parts.
+    return splits.fixed.has(d) ? [/^total$/i.test(label) ? `every ${splits.fixed.get(d)}` : inSentence(label)] : [];
+  }).map(plainer);
+  const compose = (labels: string[], choice: string) => `${plainer(splits.title)}${labels.length ? `: ${labels.join(", ")}` : ""}. ${adverb}, ${unit}, by ${config.place}${choice}. Source: Eurostat.`;
   // When all of it does not fit, an explanation in brackets goes, never one that says what is left out; the full names are in the output.
   const short = narrowed.map((label) => label.replace(/\s*\((?!except|excl|without|not )[^()]*\)/gi, ""));
-  const choice = config.choice ? ` and ${config.choice.name.replaceAll("_", " ")}` : "";
-  const all = [compose(narrowed, choice), compose(short, choice), compose(short, "")];
+  let choices = [""];
+  if (config.choice) {
+    const usual = facts.labels[config.choice.dimension][config.choice.default];
+    const named = ` and ${plainer(choiceName(config.choice, facts))}`;
+    // The choice is always named. What a caller gets without choosing is left to the input's description only when it
+    // is everything, or when the title itself already says the figures are split this way.
+    choices = [...(WHOLE.test(usual) ? [] : [`${named} (default ${rangeText(usual)})`]), ...(WHOLE.test(usual) || splits.choice ? [named] : [])];
+  }
+  const all = choices.flatMap((choice) => [compose(narrowed, choice), compose(short, choice)]);
   const description = all.find((text) => text.length <= 160);
-  if (!description) throw new Error(`Eurostat's names make a description of ${all[2].length} characters, and 160 fit: "${all[2]}". The engine needs a shorter template before this table can be sold`);
+  if (!description) throw new Error(`Eurostat's names make a description of ${all.at(-1)!.length} characters, and 160 fit: "${all.at(-1)}". The engine needs a shorter template before this table can be sold`);
   return {
     title: facts.title,
     labels: chosenCodes(config).flatMap(([d, codes]) => codes.map((code) => `${facts.dimensions[d]}: ${facts.labels[d][code]} [${code}]`)),
     unit, period: word, description,
     notes: [
       ...(config.choice ? [`When the caller does not choose: ${facts.labels[config.choice.dimension][config.choice.default]}`] : []),
+      ...(config.choice && choiceName(config.choice, facts).startsWith("annual ") ? [`"annual" comes from Eurostat's sentence about the table: ${facts.about}`] : []),
       ...(MONEY_PER[config.dataset] ? [`"per ${MONEY_PER[config.dataset]}" is not in these names. It comes from the table's explanatory page, saved as apps/api/src/capabilities/__fixtures__/eurostat/${config.dataset}_esms.htm`] : []),
     ],
   };

@@ -6,8 +6,8 @@ engine: eurostat@2
 settings_fingerprint: 86303c696311560a
 name: EU Regional Unemployment Rate
 description: >-
-  Unemployment rates by educational attainment level and NUTS 2 region: from 15 to 74 years. Yearly, percent, by region.
-  Source: Eurostat.
+  Unemployment rates by NUTS 2 region: all education levels, from 15 to 74 years. Yearly, percent, by region. Source:
+  Eurostat.
 search_tags:
   - regional unemployment rate
   - NUTS 2 unemployment

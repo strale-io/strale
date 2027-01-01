@@ -6,8 +6,8 @@ engine: eurostat@2
 settings_fingerprint: 36d45e130d3bbf41
 name: EU Business Electricity Price
 description: >-
-  Electricity prices for non-household consumers: excluding VAT and other recoverable taxes and levies. Half-yearly, EUR
-  per kWh, by country. Source: Eurostat.
+  Non-household electricity prices: excl. VAT and recoverable taxes. Half-yearly, EUR per kWh, by country and annual use
+  (default 500-1999 MWh). Source: Eurostat.
 search_tags:
   - business electricity price
   - industrial electricity prices Europe
@@ -58,10 +58,10 @@ input_schema:
         - MWH70000-149999
       default: MWH500-1999
       description: >-
-        Energy consumption. MWH_LT20: Consumption less than 20 MWh - band IA. MWH20-499: Consumption from 20 MWh to 499
-        MWh - band IB. MWH500-1999: Consumption from 500 MWh to 1 999 MWh - band IC. MWH2000-19999: Consumption from 2
-        000 MWh to 19 999 MWh - band ID. MWH20000-69999: Consumption from 20 000 MWh to 69 999 MWh - band IE.
-        MWH70000-149999: Consumption from 70 000 MWh to 149 999 MWh - band IF.
+        Energy consumption in a year. MWH_LT20: Consumption less than 20 MWh - band IA. MWH20-499: Consumption from 20
+        MWh to 499 MWh - band IB. MWH500-1999: Consumption from 500 MWh to 1 999 MWh - band IC. MWH2000-19999:
+        Consumption from 2 000 MWh to 19 999 MWh - band ID. MWH20000-69999: Consumption from 20 000 MWh to 69 999 MWh -
+        band IE. MWH70000-149999: Consumption from 70 000 MWh to 149 999 MWh - band IF.
     half_year:
       type: string
       pattern: ^\d{4}-S[12]$
@@ -91,7 +91,7 @@ output_schema:
       description: The period the figure is for.
     energy_consumption:
       type: string
-      description: Eurostat's code for the energy consumption the figure is for.
+      description: Eurostat's code for the energy consumption the figure is for, counted over a year.
     definition:
       type: object
       additionalProperties:

@@ -53,7 +53,7 @@ const PLANTS = {
   "two options' figures swapped": [{ of: ELECTRICITY, change: s => { const [a, b] = [s.known_answers[3].expect, s.known_answers[6].expect]; [a.value, b.value] = [b.value, a.value]; } }, /WRONG_ANSWER: known answer 4/],
   "an option that does not exist": [{ of: ELECTRICITY, change: s => { s.config.choice.options[0] = "NOPE"; } }, /SETTINGS: .*NOPE/],
   "an option nobody asked for": [{ of: ELECTRICITY, change: s => { s.known_answers.splice(3, 1); } }, /OPTION_NOT_PROVEN: no known answer asks for energy_consumption MWH_LT20/],
-  "an untested default": [{ of: ELECTRICITY, change: s => { s.config.choice.default = "MWH_LT20"; s.known_answers = s.known_answers.filter(a => a.input.energy_consumption !== "MWH_LT20"); } }, /NO_RECORDING: known answer 1/],
+  "an untested default": [{ of: ELECTRICITY, change: s => { s.config.choice.default = "MWH20-499"; s.known_answers = s.known_answers.filter(a => a.input.energy_consumption !== "MWH20-499"); } }, /NO_RECORDING: known answer 1/],
   "a monthly table described as yearly": [{ of: HOTEL, change: s => { s.question = "How full were hotels in this country last year?"; } }, /FREE_TEXT: question says "year", and there is one figure per month/],
   "a description of its own": [{ of: HOTEL, change: s => { s.description = "How full hotels were over the whole year"; } }, /SETTINGS: .*Unrecognized key/],
   "a unit of its own": [{ of: LABOUR, change: s => { s.config.unit = "EUR per month"; } }, /SETTINGS: .*Unrecognized key/],
@@ -97,6 +97,13 @@ test("needs a second reader's reading of exactly this card", async () => {
   const earlier = believes(written());
   assert.deepEqual(await findings({ reading: () => earlier }), []);
   assert.deepEqual(await findings({ change: s => { s.question = "What is the yearly unemployment rate in this European region?"; }, reading: () => earlier }), ["READING_OUTDATED"]);
+});
+
+test("no description hides a split of the figure, or offers one the tool does not have", () => {
+  const described = slug => tools.find(t => t.settings.slug === slug).wording.description;
+  assert.match(described(ELECTRICITY), /by country and annual use \(default 500-1999 MWh\)/);
+  assert.match(described(LABOUR), /by country and economic activity/);
+  assert.match(described(SLUG), /^Unemployment rates by NUTS 2 region: all education levels, from 15 to 74 years\./);
 });
 
 test("the card puts our words beside the publisher's", () => {

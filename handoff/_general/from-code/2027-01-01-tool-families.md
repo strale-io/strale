@@ -17,6 +17,8 @@ Never edit a generated manifest: change the settings and run `npm run families:b
 
 The description, unit, period and definition are put together from the names in the publisher's recorded answers. A settings file cannot state them. Its name, question, search tags and limitations are checked against those names: nothing live or current, no other period, unit, group of people or tax treatment.
 
+A choice is always named in the description, with what a caller gets without choosing. That may be left out only when Eurostat's title already says the figures are split that way. A split in the title that the tool does not offer is replaced by what the tool covers, such as "all education levels". When the text does not fit in 160 characters the tool is refused, never shortened by leaving one of these out. `PLAINER` in `eurostat/wording.ts` holds the few shorter phrases we use for Eurostat's own.
+
 Eurostat's names for hourly labour cost say only "Euro". "Per hour worked" is on the table's explanatory page, which is saved in `capabilities/__fixtures__/eurostat/`. The engine keeps a short list of such tables, and refuses an amount of money without a "per what".
 
 ## The second reading is required, and here is why

@@ -143,6 +143,34 @@ describe("what a tool is called comes from Eurostat's recorded names", () => {
   it("puts the description together from the title and every code that leaves something out", () => {
     expect(wording(CONFIG, FACTS).description).toBe("Labour cost levels by NACE Rev. 2 activity: labour cost for LCI. Yearly, EUR per hour worked, by country and economic activity. Source: Eurostat.");
   });
+  describe("a choice that narrows the figure", () => {
+    // Bands by use, as on the electricity price table: the title does not say that they exist.
+    const bands = { MWH_LT20: "Consumption less than 20 MWh - band IA", "MWH500-1999": "Consumption from 500 MWh to 1 999 MWh - band IC" };
+    const choice = { name: "energy_consumption", dimension: "nrg_cons", default: "MWH500-1999", options: Object.keys(bands) };
+    const banded = (title: string, about = "") => facts({ title, about, dimensions: { ...FACTS.dimensions, nrg_cons: "Energy consumption" }, labels: { ...FACTS.labels, nrg_cons: bands } });
+    const settings = { ...CONFIG, choice };
+    it("is named with its default, and called annual only when Eurostat says so", () => {
+      expect(wording(settings, banded("Prices")).description).toContain("by country and energy consumption (default 500-1999 MWh).");
+      expect(wording(settings, banded("Prices", "classified by annual consumption bands")).description).toContain("by country and annual use (default 500-1999 MWh).");
+      expect(eurostatEngine.inputSchema(settings, banded("Prices", "classified by annual consumption bands")).properties.energy_consumption.description).toMatch(/^Energy consumption in a year\. MWH_LT20/);
+    });
+    it("is never dropped to make the text fit", () => {
+      expect(() => wording(settings, banded("Prices that everyone paid for everything everywhere, all at once"))).toThrow(/energy consumption \(default 500-1999 MWh\).*shorter template/);
+      expect(() => wording({ ...settings, choice: { ...choice, default: "MWH_LT20" } }, banded("Prices that everyone paid for everything everywhere, all at once"))).toThrow(/default consumption less than 20 MWh/);
+    });
+  });
+
+  it("does not promise a split that only Eurostat's title offers", () => {
+    const schooled = (title: string, label: string) => facts({ title, dimensions: { ...FACTS.dimensions, isced11: "International Standard Classification of Education (ISCED 2011)" }, labels: { ...FACTS.labels, isced11: { TOTAL: label } } });
+    const { choice: _, ...rest } = CONFIG;
+    const settings = { ...rest, place: "region" as const, fixed: { ...CONFIG.fixed, isced11: "TOTAL" } };
+    const title = "Labour cost by educational attainment level and NUTS 2 region";
+    expect(wording(settings, schooled(title, "All ISCED 2011 levels")).description).toMatch(/^Labour cost by NUTS 2 region: labour cost for LCI.*, all education levels\. /);
+    expect(wording(settings, schooled(title, "Total")).description).toMatch(/^Labour cost by NUTS 2 region: .*, every educational attainment level\. /);
+    expect(wording({ ...settings, place: "country" }, schooled(title, "Total")).description).toMatch(/^Labour cost: /);
+    expect(() => wording(settings, schooled("Labour cost by size of enterprise and NUTS 2 region", "Total"))).toThrow(/split by size of enterprise, and the settings neither offer nor fix that/);
+  });
+
   it("never leaves out an exception to make the text fit", () => {
     const { choice: _, ...rest } = CONFIG;
     expect(() => wording({ ...rest, fixed: { ...CONFIG.fixed, nace_r2: "B-S_X_O" } }, FACTS)).toThrow(/except public administration.*shorter template/);
@@ -150,7 +178,8 @@ describe("what a tool is called comes from Eurostat's recorded names", () => {
   it("gives no amount of money without saying per what", () => {
     expect(() => wording({ ...CONFIG, dataset: "nama_10_pc" }, FACTS)).toThrow(/without saying per what/);
     const perHour = facts({ labels: { ...FACTS.labels, lcstruct: { D1_D4_MD5: "Compensation of employees per hour worked" } } });
-    expect(wording({ ...CONFIG, dataset: "nama_10_lp_ulc" }, perHour).unit).toBe("EUR per hour worked");
+    const { choice: _, ...rest } = CONFIG;
+    expect(wording({ ...rest, dataset: "nama_10_lp_ulc", fixed: { ...rest.fixed, nace_r2: "C" } }, perHour).unit).toBe("EUR per hour worked");
   });
 });
 

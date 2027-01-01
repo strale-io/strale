@@ -18,7 +18,7 @@ import {
 import { EUROSTAT_ALLOWED_REGIONS } from "../../capabilities/lib/eurostat-regions.js";
 import { UpstreamUnavailableError } from "../../lib/upstream-result.js";
 import { BadInputError, NoFigureError, type FamilyEngine, type JsonSchema, type SourceAnswer, type SourceFetch } from "../types.js";
-import { chosenCodes, measureText, narrowedTo, PERIODS, plainTitle, readFacts, UNITS, unitText, wording, type Facts } from "./wording.js";
+import { choiceName, chosenCodes, measureText, narrowedTo, PERIODS, plainTitle, readFacts, UNITS, unitText, wording, type Facts } from "./wording.js";
 
 const SOURCE = "Eurostat";
 
@@ -153,8 +153,11 @@ function inputSchema(config: Config, facts: Facts): JsonSchema {
 }
 
 /** Eurostat's name for the split, and for each code in it. */
-const choiceText = ({ dimension, options }: NonNullable<Config["choice"]>, facts: Facts) =>
-  `${facts.dimensions[dimension]}. ${options.map((code) => `${code}: ${facts.labels[dimension][code]}`).join(". ")}.`;
+const choiceText = (choice: NonNullable<Config["choice"]>, facts: Facts) => {
+  const { dimension, options } = choice;
+  const annual = choiceName(choice, facts).startsWith("annual ") ? " in a year" : "";
+  return `${facts.dimensions[dimension]}${annual}. ${options.map((code) => `${code}: ${facts.labels[dimension][code]}`).join(". ")}.`;
+};
 
 const text = (description: string): JsonSchema => ({ type: "string", description });
 
@@ -168,7 +171,7 @@ function outputSchema(config: Config, facts: Facts): JsonSchema {
       place: text("Eurostat's code for the place."),
       place_name: text("Eurostat's name for the place."),
       period: text("The period the figure is for."),
-      ...(config.choice ? { [config.choice.name]: text(`Eurostat's code for the ${facts.dimensions[config.choice.dimension].toLowerCase()} the figure is for.`) } : {}),
+      ...(config.choice ? { [config.choice.name]: text(`Eurostat's code for the ${facts.dimensions[config.choice.dimension].toLowerCase()} the figure is for${choiceName(config.choice, facts).startsWith("annual ") ? ", counted over a year" : ""}.`) } : {}),
       definition: { type: "object", additionalProperties: { type: "string" }, description: "Eurostat's own name for each split behind the figure." },
       note: { type: ["string", "null"], description: "Eurostat's remark on this figure, such as provisional; null when there is none." },
       dataset: text("Eurostat's table code."),
