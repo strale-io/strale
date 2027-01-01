@@ -13,10 +13,8 @@
 import {
   BaseError,
   ContractFunctionRevertedError,
-  decodeAbiParameters,
   decodeErrorResult,
   decodeFunctionData,
-  decodeFunctionResult,
   HttpRequestError,
   isHex,
   offchainLookupAbiItem,
@@ -79,25 +77,43 @@ function describeError(err: unknown): { names: string[]; revert: string | undefi
 }
 
 const LOCAL_BATCH = "x-batch-gateway:true";
+/** viem's own limit on batches inside a batch, the outer one included. */
+const BATCH_DEPTH = 4;
+/** A hand-off larger than this is not read: 64 KB in hex. A resolver's is a few kilobytes. */
+const HAND_OFF_CHARS = 2 * 64 * 1024;
 const batchAbi = parseAbi([
   "struct Query { address sender; string[] urls; bytes data; }",
   "function query(Query[] queries) view returns (bool[] failures, bytes[] responses)",
 ]);
 
-/** The contract's hand-off to a gateway, when that is what an RPC error holds. */
-function readHandOff(err: unknown): { urls: readonly string[]; callData: Hex; callback: Hex } | undefined {
+/** The contract's hand-off to a gateway as it came, when that is what an RPC error holds. */
+function handOffIn(err: unknown): Hex | undefined {
   const found = err instanceof BaseError ? (err.walk() as { data?: unknown }).data : undefined;
   const data = typeof found === "object" ? (found as { data?: unknown } | null)?.data : found;
-  if (!isHex(data) || !data.startsWith(offchainLookupSignature)) return undefined;
-  const [, urls, callData, callback] = decodeErrorResult({ abi: [offchainLookupAbiItem], data }).args;
-  return { urls, callData, callback };
+  return typeof data === "string" && data.startsWith(offchainLookupSignature) ? (data as Hex) : undefined;
 }
 
-/** Whether any query of a batch failed, in the answer viem made for it. */
-function batchFailed(callData: Hex, answer: Hex): boolean {
-  const [queries] = decodeFunctionData({ abi: batchAbi, data: callData }).args;
-  const [failures, responses] = decodeFunctionResult({ abi: batchAbi, functionName: "query", data: answer });
-  return queries.some(({ urls, data }, i) => failures[i] || (urls.includes(LOCAL_BATCH) && batchFailed(data, responses[i])));
+/**
+ * How many requests viem makes for a batch when it asks for every query in it.
+ * Infinity when it will answer one itself (a batch nested too deep, or one that
+ * is no batch), or when the batch holds more than `most` queries.
+ */
+function requestsFor(batch: Hex, most: number): number {
+  let seen = 0;
+  const count = (data: Hex, depth: number): number => {
+    if (depth > BATCH_DEPTH) return Infinity;
+    let total = 0;
+    try {
+      for (const query of decodeFunctionData({ abi: batchAbi, data }).args[0]) {
+        if (++seen > most) return Infinity;
+        total += query.urls.includes(LOCAL_BATCH) ? count(query.data, depth + 1) : 1;
+      }
+    } catch {
+      return Infinity;
+    }
+    return total;
+  };
+  return count(batch, 1);
 }
 
 /** Make one for each run of a tool: it counts that run's requests. */
@@ -107,7 +123,12 @@ export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS
   let asked = false;
   /** Of the latest hand-off: a contract may hand off again after a gateway failed. */
   let lastFailure: UpstreamUnavailableError | undefined;
-  let batch: { callData: Hex; callback: Hex } | undefined;
+  /** Of an earlier batch that was answered in part: the contract may go on without the rest. */
+  let partFailure: UpstreamUnavailableError | undefined;
+  /** Queries of the latest hand-off that viem asked for, and the ones that were answered. */
+  let queries = 0;
+  let answered = 0;
+  let batch: { requests: number; callback: Hex } | undefined;
 
   async function ask(url: string, data: Hex, sender: string): Promise<Hex> {
     deadline ??= performance.now() + limits.totalMs;
@@ -156,10 +177,13 @@ export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS
   /** viem's `ccipRead.request`: the first URL that answers. */
   async function request({ data, sender, urls }: CcipRequestParameters): Promise<Hex> {
     asked = true;
+    queries++;
     let failure = gatewayUnusable();
     for (const url of urls.slice(0, limits.urlsPerQuery)) {
       try {
-        return await ask(url, data, sender);
+        const answer = await ask(url, data, sender);
+        answered++;
+        return answer;
       } catch (err) {
         if (!(err instanceof UpstreamUnavailableError)) throw err;
         failure = err;
@@ -172,11 +196,27 @@ export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS
     throw status ? new HttpRequestError({ status: Number(status), url: "" }) : failure;
   }
 
+  function startHandOff(data: Hex) {
+    if (answered > 0) partFailure ??= lastFailure;
+    lastFailure = batch = undefined;
+    queries = answered = 0;
+    if (data.length > HAND_OFF_CHARS) {
+      lastFailure = gatewayUnusable();
+      return;
+    }
+    try {
+      const [, urls, callData, callback] = decodeErrorResult({ abi: [offchainLookupAbiItem], data }).args;
+      if (urls.includes(LOCAL_BATCH)) batch = { requests: requestsFor(callData, limits.requests * BATCH_DEPTH), callback };
+    } catch {
+      lastFailure = gatewayUnusable();
+    }
+  }
+
   /**
-   * The client's transport, with the hand-offs and their callbacks read on the
-   * way. viem answers a query of a batch itself when it does not accept it (too
-   * deep, no batch, over its limits), without calling `request`, and only the
-   * callback to the contract shows that.
+   * The client's transport, which also follows the hand-offs. viem answers a
+   * query of a batch itself when it does not accept it (too deep, no batch, over
+   * its limits), without calling `request`. So when the callback goes out, the
+   * number of requests is compared with the number the batch needed.
    */
   function transport(inner: HttpTransport): HttpTransport {
     return (options) => {
@@ -185,18 +225,14 @@ export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS
       const watched: typeof send = async (args, options) => {
         const data = args.method === "eth_call" ? (args.params as [{ data?: Hex }])[0].data : undefined;
         if (batch && data?.startsWith(batch.callback)) {
-          const [answer] = decodeAbiParameters([{ type: "bytes" }, { type: "bytes" }], `0x${data.slice(10)}`);
-          if (batchFailed(batch.callData, answer)) lastFailure ??= gatewayUnusable();
+          if (queries < batch.requests) lastFailure ??= gatewayUnusable();
           batch = undefined;
         }
         try {
           return await send(args, options);
         } catch (err) {
-          const handOff = readHandOff(err);
-          if (handOff) {
-            lastFailure = undefined;
-            batch = handOff.urls.includes(LOCAL_BATCH) ? handOff : undefined;
-          }
+          const handOff = handOffIn(err);
+          if (handOff) startHandOff(handOff);
           throw err;
         }
       };
@@ -212,8 +248,8 @@ export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS
    */
   async function lookup<T>(read: () => Promise<T | null>): Promise<T | null> {
     asked = false;
-    lastFailure = undefined;
-    batch = undefined;
+    lastFailure = partFailure = batch = undefined;
+    queries = answered = 0;
     let value: T | null;
     try {
       value = await read();
@@ -221,7 +257,7 @@ export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS
       const failure = ethRpcFailure("Ethereum RPC", "ENS lookup failed", err);
       const typed = failure instanceof UpstreamUnavailableError;
       if (typed && failure.upstream !== ENS_OFFCHAIN_GATEWAY) throw err;
-      if (lastFailure) throw lastFailure;
+      if (lastFailure ?? partFailure) throw lastFailure ?? partFailure;
       const { names, revert } = describeError(err);
       // `typed` here: the revert came after the lookup was handed off.
       if (revert && (NO_RECORD.has(revert) || (!typed && RESOLVER_FAILED.has(revert)))) return null;
@@ -230,7 +266,7 @@ export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS
       if (asked && !names.some((name) => /^OffchainLookup|ZeroData/.test(name))) throw gatewayDataUnusable("NotDecodable");
       throw err;
     }
-    if (value === null && lastFailure) throw lastFailure;
+    if (value === null && (lastFailure ?? partFailure)) throw lastFailure ?? partFailure;
     return value;
   }
 

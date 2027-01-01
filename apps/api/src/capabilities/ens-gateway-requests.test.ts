@@ -22,6 +22,20 @@ vi.mock("dns/promises", () => {
   const dns = { resolve4, resolve6: async () => [] };
   return { ...dns, default: dns };
 });
+/** The most characters that a viem decoder was given by code outside viem. */
+let decoded = 0;
+vi.mock("viem", async (importOriginal) => {
+  const real = await importOriginal<typeof import("viem")>();
+  const watch = (decode: (...args: never[]) => unknown) => (...args: unknown[]) => {
+    for (const arg of args) {
+      const data = typeof arg === "string" ? arg : (arg as { data?: unknown } | undefined)?.data;
+      if (typeof data === "string") decoded = Math.max(decoded, data.length);
+    }
+    return decode(...(args as never[]));
+  };
+  const decoders = Object.entries(real).filter(([name, value]) => name.startsWith("decode") && typeof value === "function");
+  return { ...real, ...Object.fromEntries(decoders.map(([name, value]) => [name, watch(value as never)])) };
+});
 // The real limits, with times a test can wait for.
 vi.mock("../lib/ens-gateway.js", async (importOriginal) => {
   const real = await importOriginal<typeof import("../lib/ens-gateway.js")>();
@@ -391,8 +405,8 @@ describe.each(emptyReads)("%s", (_label, tool, empty, output) => {
     });
   });
 
-  it("an empty answer after a batch inside a batch that worked is a billed answer", async () => {
-    rpc[tool.handsOff] = (to) => handOffBatch(to, batchOf(to, [{ urls: [BATCH], data: batchOf(to, [leaf]) }]));
+  it("an empty answer after batches as deep as viem follows them is a billed answer", async () => {
+    rpc[tool.handsOff] = (to) => handOffBatch(to, [1, 2, 3].reduce((data) => batchOf(to, [{ urls: [BATCH], data }]), batchOf(to, [leaf])));
     rpc[SEL.callback] = () => empty;
     expect((await run(tool)).output).toMatchObject(output);
     expect(asked).toHaveLength(1);
@@ -411,6 +425,37 @@ describe.each(emptyReads)("%s", (_label, tool, empty, output) => {
     handOffTwice(DOWN, GET);
     expect((await run(tool)).output).toMatchObject(output);
     expect(asked).toHaveLength(2);
+  });
+
+  it("an empty answer is not billed when the contract goes on without the query that failed", async () => {
+    let callbacks = 0;
+    gateway = (url) => (url.includes("down") ? json({}, 404) : json({ data: ANSWER }));
+    rpc[tool.handsOff] = (to) => handOffBatch(to, batchOf(to, [{ ...leaf, urls: [DOWN] }, leaf]));
+    // The second time the one gateway fails and the third time it answers.
+    rpc[SEL.callback] = (to) => [() => handOff(to, { urls: [DOWN], batch: 1 }), () => handOff(to, { urls: [GET], batch: 1 }), () => empty][callbacks++]();
+    expectGatewayFailure(await failure(tool), false);
+    expect(asked).toHaveLength(4);
+  });
+
+  it("large answers are counted and not decoded", async () => {
+    gateway = () => json({ data: `0x${"ab".repeat(256 * 1024)}` });
+    const inner = (to: Hex) => batchOf(to, [leaf, leaf]);
+    rpc[tool.handsOff] = (to) => handOffBatch(to, batchOf(to, [{ urls: [BATCH], data: inner(to) }, { urls: [BATCH], data: inner(to) }]));
+    rpc[SEL.callback] = () => empty;
+    decoded = 0;
+    expect((await run(tool)).output).toMatchObject(output);
+    expect(asked).toHaveLength(4);
+    expect(decoded).toBeGreaterThan(0);
+    expect(decoded).toBeLessThan(10_000);
+  });
+
+  it("a hand-off over the size limit is not decoded, and an empty answer after it is not billed", async () => {
+    rpc[tool.handsOff] = (to) => handOffBatch(to, batchOf(to, [{ ...leaf, data: `0x${"ab".repeat(64 * 1024)}` }]));
+    rpc[SEL.callback] = () => empty;
+    decoded = 0;
+    expectGatewayFailure(await failure(tool), false);
+    expect(asked).toHaveLength(1);
+    expect(decoded).toBe(0);
   });
 
   it("an empty answer is not billed when the second gateway failed after the first answered", async () => {

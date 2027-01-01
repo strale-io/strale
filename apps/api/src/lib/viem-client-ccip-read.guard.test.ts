@@ -54,11 +54,18 @@ function clientUses(source: string): boolean[] {
   const visit = (node: ts.Node) => void (all.push(node), ts.forEachChild(node, visit));
   visit(file);
 
-  /** Every declaration of `name` in the file is a shared gateway client. */
+  /** Every declaration of `name` in the file is a shared gateway client, and nothing is assigned to it or to a property of it. */
   const isGateway = (name: string) => {
     const declared = all.filter((n): n is ts.ParameterDeclaration | ts.VariableDeclaration | ts.BindingElement =>
       (ts.isParameter(n) || ts.isVariableDeclaration(n) || ts.isBindingElement(n)) && n.name.getText() === name);
-    return declared.length > 0 && declared.every((n) => {
+    const assigned = all.some((n) => {
+      if (!ts.isBinaryExpression(n)) return false;
+      const { kind } = n.operatorToken;
+      if (kind < ts.SyntaxKind.FirstAssignment || kind > ts.SyntaxKind.LastAssignment) return false;
+      const to = ts.isPropertyAccessExpression(n.left) || ts.isElementAccessExpression(n.left) ? n.left.expression : n.left;
+      return to.getText() === name;
+    });
+    return !assigned && declared.length > 0 && declared.every((n) => {
       if (ts.isBindingElement(n)) return false;
       if (n.initializer) return ts.isCallExpression(n.initializer) && makers.has(n.initializer.expression.getText());
       return ts.isParameter(n) && n.type !== undefined && gatewayTypes.has(n.type.getText());
@@ -84,8 +91,8 @@ function clientUses(source: string): boolean[] {
 
   const uses: boolean[] = [];
   for (const node of all) {
-    // `import("viem")` and `export ... from "viem"` hand the functions on unseen.
-    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && /^["'`]viem["'`/]/.test(node.arguments[0]?.getText() ?? "")) uses.push(false);
+    // `import("viem")`, `require("viem")` and `export ... from "viem"` hand the functions on unseen.
+    if (ts.isCallExpression(node) && /^(?:import|require)$/.test(node.expression.getText()) && /^["'`]viem["'`/]/.test(node.arguments[0]?.getText() ?? "")) uses.push(false);
     if (ts.isExportDeclaration(node) && /^["']viem["'/]/.test(node.moduleSpecifier?.getText() ?? "") && !node.isTypeOnly) uses.push(false);
     const inNamespace = ts.isIdentifier(node) && namespaces.has(node.text) && !ts.isNamespaceImport(node.parent);
     if (inNamespace && ts.isPropertyAccessExpression(node.parent) && !CREATES.test(node.parent.name.text)) continue;
@@ -131,6 +138,8 @@ describe("viem clients", () => {
     ["a local object named gateway", `const gateway = { ccipRead: undefined };\ncreatePublicClient({ ${shared} })`],
     ["an unknown gateway", `createPublicClient({ ${shared} })`],
     ["the shared gateway client without its transport", `${GATEWAY}createPublicClient({ ccipRead: gateway.ccipRead, transport: http(url) })`],
+    ["a gateway that is replaced", `let gateway = createEnsGateway();\ngateway = other;\ncreatePublicClient({ ${shared} })`],
+    ["a gateway whose ccipRead is replaced", `${GATEWAY}gateway.ccipRead = undefined;\ncreatePublicClient({ ${shared} })`],
     ["the function under another name", "const make = createPublicClient"],
   ])("the check refuses %s", (_what, code) => expect(clientUses(IMPORTS + code)).toEqual([false]));
 
@@ -138,6 +147,7 @@ describe("viem clients", () => {
     ["a renamed import", 'import { createPublicClient as make } from "viem";\nmake({ transport });'],
     ["a namespace import", 'import * as viem from "viem";\nviem.createPublicClient({ transport });'],
     ["a dynamic import", 'const { createPublicClient } = await import("viem");'],
+    ["a require call", 'const { createPublicClient } = require("viem");'],
     ["a re-export", 'export { createPublicClient } from "viem";'],
   ])("the check sees %s", (_what, code) => expect(clientUses(code)).toContain(false));
 });
