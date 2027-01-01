@@ -15,7 +15,7 @@ export function validateKnownFailures(entries, now = new Date()) {
     const prefix = `Invalid known failure at index ${index}`;
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error(`${prefix}: expected an object`);
     if (typeof entry.id !== 'string' || !JOB_ID.test(entry.id)) throw new Error(`${prefix}: invalid id`);
-    if (['http-health', 'job-inventory', 'website-build'].includes(entry.id)) throw new Error(`${prefix}: ${entry.id} cannot be acknowledged`);
+    if (['http-health', 'job-inventory', 'website-build', 'weekly-listings'].includes(entry.id)) throw new Error(`${prefix}: ${entry.id} cannot be acknowledged`);
     if (ids.has(entry.id)) throw new Error(`${prefix}: duplicate id ${entry.id}`);
     if (!Number.isInteger(entry.issue) || entry.issue <= 0) throw new Error(`${prefix}: issue must be a positive integer`);
     if (typeof entry.reason !== 'string' || !entry.reason.trim() || entry.reason.length > 200) throw new Error(`${prefix}: reason must contain 1-200 characters`);
@@ -183,6 +183,21 @@ export async function websiteBuild(github, repo) {
 const websiteSignal = (build, run) => ({ label: 'production-watch', id: 'website-build', ok: build.ok, run, threshold: 1,
   body: `The newest website build (commit ${build.sha}) ${build.ok ? 'succeeded' : 'failed, so strale.io shows an older version and no website change goes live until a build succeeds'}. Build log: ${build.url}` });
 
+const WEEKLY_LISTINGS = 'weekly-listings';
+const MISSED_WEEK_DAYS = 8;
+/** Whether the weekly listings check (weekly-listings.yml) has succeeded in the last eight days. A check
+ * that never ran counts from the day its workflow appeared. Its alarm is an open issue, not a red run:
+ * production itself is fine. */
+export async function weeklyListings(github, repo, now) {
+  const workflow = { ...repo, workflow_id: `${WEEKLY_LISTINGS}.yml`, request: { timeout: 10_000 } };
+  const { data } = await github.rest.actions.listWorkflowRuns({ ...workflow, branch: 'main', status: 'success', per_page: 1 });
+  const last = data.workflow_runs[0]?.created_at ?? (await github.rest.actions.getWorkflow(workflow)).data.created_at;
+  const days = (now - new Date(last)) / 86_400_000;
+  if (!Number.isFinite(days)) throw new Error('no usable date');
+  return { label: 'production-watch', id: WEEKLY_LISTINGS, ok: days <= MISSED_WEEK_DAYS, threshold: 1, blocksRun: false,
+    body: `The last finished check of our listings on other sites: ${last}. ${days <= MISSED_WEEK_DAYS ? 'That is in time.' : `That is more than ${MISSED_WEEK_DAYS} days ago. Open the workflow "Weekly listings" in Actions: see why it failed or whether it is switched off, and start it by hand.`}` };
+}
+
 /** Runs when Cloudflare Pages reports a build. The scheduled watch reads the same, in case that event is missed. */
 export async function website(github, context) {
   const build = await websiteBuild(github, context.repo);
@@ -205,6 +220,8 @@ export async function production(github, context, read = json, options = {}) {
     const build = await websiteBuild(github, context.repo);
     if (build) signals.push(websiteSignal(build, context.runId));
   } catch (error) { console.warn(`Website build not checked: ${error.message}`); }
+  try { signals.push({ ...await weeklyListings(github, context.repo, now), run: context.runId }); }
+  catch (error) { console.warn(`Weekly listings check not looked at: ${error.message}`); }
   try {
     const jobs = failingJobs(await read('https://api.strale.io/health/jobs'));
     signals.push({ id: 'job-inventory', ok: true }, ...jobs);
@@ -212,8 +229,8 @@ export async function production(github, context, read = json, options = {}) {
     const issues = await github.paginate(github.rest.issues.listForRepo, { ...context.repo, state: 'open', creator: 'github-actions[bot]', per_page: 100 });
     for (const issue of issues) {
       const id = /^\[production-watch\] ([a-z][a-z0-9-]+)$/.exec(issue.title)?.[1];
-      // Only its own reading may change the website alarm: without one it stays as it is.
-      if (issue.state === 'open' && id && id !== 'website-build' && !signals.some((s) => s.id === id)) signals.push({ id, ok: false });
+      // Only their own reading may change these two alarms: without one they stay as they are.
+      if (issue.state === 'open' && id && !['website-build', WEEKLY_LISTINGS].includes(id) && !signals.some((s) => s.id === id)) signals.push({ id, ok: false });
     }
   } catch {
     // The issue listing can fail after the inventory was read and marked ok;
@@ -235,8 +252,8 @@ export async function production(github, context, read = json, options = {}) {
       else console.warn(message);
     }
     if (!signal.ok && acknowledgement && !active) expired.push(`${signal.id} (${acknowledgement.expires})`);
-    if (!signal.ok && !active) unacknowledged.push(signal.id);
-    if (signal.id === 'website-build') return signal;
+    if (!signal.ok && !active && signal.blocksRun !== false) unacknowledged.push(signal.id);
+    if (signal.label) return signal;
     return {
       ...signal, blocksRun: !active, label: 'production-watch', run: context.runId, threshold: 2,
       body: `${signal.id}: ${signal.ok ? 'fresh' : 'unavailable or stale'}. Check /health and /health/jobs.`,

@@ -16,6 +16,7 @@ input_schema:
   properties:
     url:
       type: string
+      maxLength: 2048
       description: >-
         Product or review page URL. Sites whose Terms of Service forbid automated access
         (Trustpilot, Glassdoor, LinkedIn, Amazon) are rejected without being fetched.

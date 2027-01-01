@@ -23,21 +23,27 @@ input_schema:
   properties:
     business_id:
       type: string
+      maxLength: 1000
       description: Finnish Business ID (e.g. 0112038-9)
     org_number:
       type: string
+      maxLength: 1000
       description: Alias for business_id
     company_name:
       type: string
+      maxLength: 1000
       description: Finnish company name (resolved via scored PRH search)
     name:
       type: string
+      maxLength: 1000
       description: Alias for company_name
     query:
       type: string
+      maxLength: 1000
       description: Free-text alias — business ID or company name
     task:
       type: string
+      maxLength: 1000
       description: Free-text alias — business ID or company name
   anyOf:
     - required: [business_id]

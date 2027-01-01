@@ -1,0 +1,290 @@
+# Written by npm run families:build from apps/api/src/families/eurostat/tools/eu-hourly-labour-cost.yaml.
+# Do not edit: change the settings file and build again.
+slug: eu-hourly-labour-cost
+family: eurostat
+engine: eurostat@2
+settings_fingerprint: 861b29dd4cd6a115
+name: EU Hourly Labour Cost
+description: >-
+  Labour costs. Yearly, EUR per hour worked, by country and activity (default industry, construction and services except
+  public administration). Source: Eurostat.
+search_tags:
+  - labour cost per hour worked
+  - hourly labour cost by country
+  - employers cost of work in Europe
+  - labour cost levels by economic activity
+price_cents: 3
+external_cost_cents: 0
+is_free_tier: false
+category: finance
+cost_class: free_unlimited
+quota_window: none
+avg_latency_ms: 600
+upstream_note: >-
+  Every request is one GET to Eurostat's statistics API on ec.europa.eu, built from the fixed address in
+  apps/api/src/families/eurostat/source.yaml, a table code on the curated list and encoded filters. Redirects are
+  refused. No caller-supplied text becomes part of the address except a country or region code from a fixed list and a
+  checked date.
+data_source: Eurostat dissemination statistics API (JSON-stat 2.0)
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+gdpr_art_22_classification: data_lookup
+processes_personal_data: false
+geography: europe
+data_access:
+  lane: preferred
+  acquisition_method: direct_api
+  upstream_vendor: Eurostat
+input_schema:
+  type: object
+  required:
+    - country
+  properties:
+    country:
+      type: string
+      description: >-
+        Country code or English name, such as SE or Sweden. EU and EFTA countries and official candidates; EU for the EU
+        average.
+    economic_activity:
+      type: string
+      enum:
+        - B-S_X_O
+        - C
+        - F
+      default: B-S_X_O
+      description: >-
+        Statistical classification of economic activities in the European Community (NACE Rev. 2). B-S_X_O: Industry,
+        construction and services (except public administration, defense, compulsory social security). C: Manufacturing.
+        F: Construction.
+    year:
+      type: integer
+      minimum: 1960
+      maximum: 2100
+      description: Year, such as 2024. Leave out for the latest figure.
+output_schema:
+  type: object
+  properties:
+    value:
+      type: number
+      description: >-
+        Labour cost levels by NACE Rev. 2 activity. Labour costs structure: Labour cost for LCI (compensation of
+        employees plus taxes minus subsidies). In EUR per hour worked.
+    unit:
+      type: string
+      description: What value is measured in.
+    measure:
+      type: string
+      description: What the figure measures, in Eurostat's words.
+    place:
+      type: string
+      description: Eurostat's code for the place.
+    place_name:
+      type: string
+      description: Eurostat's name for the place.
+    period:
+      type: string
+      description: The period the figure is for.
+    economic_activity:
+      type: string
+      description: >-
+        Eurostat's code for the statistical classification of economic activities in the european community (nace rev.
+        2) the figure is for.
+    definition:
+      type: object
+      additionalProperties:
+        type: string
+      description: Eurostat's own name for each split behind the figure.
+    note:
+      type:
+        - string
+        - 'null'
+      description: Eurostat's remark on this figure, such as provisional; null when there is none.
+    dataset:
+      type: string
+      description: Eurostat's table code.
+    dataset_doi:
+      type: string
+      description: The table's DOI.
+    updated:
+      type:
+        - string
+        - 'null'
+      description: When Eurostat last changed the table.
+    source:
+      type: string
+      description: Who publishes the figure.
+    source_url:
+      type: string
+      description: The address the figure was read from.
+    licence_note:
+      type: string
+      description: Terms of reuse and attribution.
+    metadata_limitations:
+      type: string
+      description: Which rights statements were checked for this answer, and which were not.
+    as_of:
+      type: string
+      description: When we read it.
+  example:
+    value: 43.1
+    unit: EUR per hour worked
+    measure: >-
+      Labour cost levels by NACE Rev. 2 activity. Labour costs structure: Labour cost for LCI (compensation of employees
+      plus taxes minus subsidies). Statistical classification of economic activities in the European Community (NACE
+      Rev. 2): Industry, construction and services (except public administration, defense, compulsory social security)
+    place: SE
+    place_name: Sweden
+    period: '2025'
+    economic_activity: B-S_X_O
+    definition:
+      unit: Euro
+      lcstruct: Labour cost for LCI (compensation of employees plus taxes minus subsidies)
+      nace_r2: Industry, construction and services (except public administration, defense, compulsory social security)
+    note: null
+    dataset: lc_lci_lev
+    dataset_doi: 10.2908/LC_LCI_LEV
+    updated: 2026-04-23T23:00:00+0200
+    source: Eurostat
+    source_url: >-
+      https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lc_lci_lev?lang=EN&freq=A&geo=SE&unit=EUR&lcstruct=D1_D4_MD5&nace_r2=B-S_X_O&sinceTimePeriod=2025&untilTimePeriod=2025
+    licence_note: >-
+      Reused under Commission Decision 2011/833/EU; source: Eurostat. Strale reshapes the JSON-stat response into a flat
+      list; Eurostat is not responsible for this rendering.
+    metadata_limitations: >-
+      Source declarations checked in the returned JSON-stat metadata; separately linked ESMS documents and catalogue
+      rights notices are not inspected.
+    as_of: '2027-01-01T14:55:45.621Z'
+test_fixtures:
+  known_answer:
+    - input:
+        country: SE
+        year: 2025
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 38.79
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 47.41
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: EUR per hour worked
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: '2025'
+          reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: Sweden
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+    - input:
+        country: Poland
+        year: 2024
+        economic_activity: C
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 13.95
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 17.05
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: EUR per hour worked
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: '2024'
+          reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: Poland
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+    - input:
+        country: LU
+        year: 2025
+        economic_activity: F
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 33.3
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 40.7
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: EUR per hour worked
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: '2025'
+          reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: Luxembourg
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+  health_check_input:
+    country: SE
+    year: 2025
+output_field_reliability:
+  value: guaranteed
+  unit: guaranteed
+  measure: guaranteed
+  place: guaranteed
+  place_name: guaranteed
+  period: guaranteed
+  economic_activity: guaranteed
+  definition: guaranteed
+  note: common
+  dataset: guaranteed
+  dataset_doi: guaranteed
+  updated: common
+  source: guaranteed
+  source_url: guaranteed
+  licence_note: guaranteed
+  metadata_limitations: guaranteed
+  as_of: guaranteed
+limitations:
+  - title: Figures can be revised
+    text: >-
+      Eurostat revises its statistics. `updated` is when the table last changed, `as_of` is when we read it, and `note`
+      carries Eurostat's own remark on a figure, such as provisional or estimated.
+    category: accuracy
+    severity: info
+  - title: Places covered
+    text: >-
+      EU and EFTA countries and official candidate countries, as far as the table has them. A place or date without a
+      figure is reported as not found and is not charged.
+    category: coverage
+    severity: info
+  - title: The survey basis does not cover small businesses
+    text: >-
+      The labour cost levels are based on a four-yearly survey of enterprises or local units with 10 or more employees,
+      and an extrapolation based on the quarterly Labour Cost Index. The index covers all units; the survey does not
+      cover small businesses.
+    category: coverage
+    severity: warning
+  - title: The figure does not include vocational training or recruitment costs
+    text: >-
+      The labour costs include employee compensation, but not vocational training costs or other expenditure such as
+      recruitment costs and spending on working clothes.
+    category: coverage
+    severity: info

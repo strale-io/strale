@@ -25,24 +25,30 @@ input_schema:
   properties:
     org_number:
       type: string
+      maxLength: 1000
       description: Norwegian org number, 9 digits (e.g. 923609016)
     company_name:
       type: string
+      maxLength: 1000
       description: >-
         Company name (e.g. "Telenor"). Resolved against Brønnøysundregistrene and
         accepted only on a confident name match — an ambiguous name is refused
         rather than resolved to the wrong legal entity.
     company_number:
       type: string
+      maxLength: 1000
       description: Alias for org_number
     name:
       type: string
+      maxLength: 1000
       description: Alias for company_name
     query:
       type: string
+      maxLength: 1000
       description: Free-text alias — org number or company name
     task:
       type: string
+      maxLength: 1000
       description: Free-text alias — org number or company name
   # anyOf makes "at least one identifying field" visible to callers and lets
   # the route reject {} before billing, instead of billing-then-erroring.

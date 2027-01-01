@@ -828,6 +828,11 @@ jobs:
       # (DEC-20261223-A). REGISTER: always runs. Needs the full history above.
       - run: npm run new-tools:check
       - run: npm run new-tools:test
+      # Tools that are settings on a shared engine (apps/api/src/families): the
+      # manifests follow from the settings, and every tool gives its known
+      # answers on the publisher's recorded data. REGISTER: always runs.
+      - run: npm run families:check
+      - run: npm run families:test
       - run: npm run vendors:check
       - run: npm run vendors:test
       # Claude routines (scheduled tasks as data): schema, no ids or account names.
@@ -845,6 +850,8 @@ jobs:
       # the future) the same way the other cheap-extras registers are.
       - run: npm run distribution:check
       - run: npm run distribution:test
+      # Weekly listings check (weekly-listings.yml): saved example pages only, no network.
+      - run: npm run listings:test
       # Clay HTTP template (distribution D9): recipes match the tools'
       # documented inputs and outputs, and the sample table maps.
       - run: npm run clay:test

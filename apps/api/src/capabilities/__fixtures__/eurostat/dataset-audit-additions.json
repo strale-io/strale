@@ -1,0 +1,355 @@
+{
+ "method": "As dataset-audit-2026-10-26.json, one row per table added since.",
+ "datasets": [
+  {
+   "dataset": "lc_lci_lev",
+   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lc_lci_lev?lang=EN&lastTimePeriod=1",
+   "checked_at": "2027-01-01",
+   "metadata": {
+    "version": "2.0",
+    "class": "dataset",
+    "label": "Labour cost levels by NACE Rev. 2 activity",
+    "source": "ESTAT",
+    "updated": "2026-04-23T23:00:00+0200",
+    "id": [
+     "freq",
+     "unit",
+     "lcstruct",
+     "nace_r2",
+     "geo",
+     "time"
+    ],
+    "size": [
+     1,
+     4,
+     4,
+     28,
+     43,
+     1
+    ],
+    "dimension": {
+     "freq": {
+      "label": "Time frequency",
+      "category": {
+       "index": {
+        "A": 0
+       },
+       "label": {
+        "A": "Annual"
+       }
+      }
+     },
+     "unit": {
+      "label": "Unit of measure",
+      "category": {
+       "index": {
+        "EUR": 0,
+        "NAC": 1,
+        "RT_PRE_EUR": 2,
+        "RT_PRE_NAC": 3
+       },
+       "label": {
+        "EUR": "Euro",
+        "NAC": "National currency",
+        "RT_PRE_EUR": "Growth rate on previous period (t/t-1) for values in euro",
+        "RT_PRE_NAC": "Growth rate on previous period (t/t-1) for values in national currency"
+       }
+      }
+     },
+     "lcstruct": {
+      "label": "Labour costs structure",
+      "category": {
+       "index": {
+        "D1_D4_MD5": 0,
+        "D11": 1,
+        "D12_D4_MD5": 2,
+        "D2-D4_MD5_RAT": 3
+       },
+       "label": {
+        "D1_D4_MD5": "Labour cost for LCI (compensation of employees plus taxes minus subsidies)",
+        "D11": "Wages and salaries (total)",
+        "D12_D4_MD5": "Labour costs other than wages and salaries",
+        "D2-D4_MD5_RAT": "Share of non-wage costs (%)"
+       }
+      }
+     },
+     "nace_r2": {
+      "label": "Statistical classification of economic activities in the European Community (NACE Rev. 2)",
+      "category": {
+       "index": {
+        "B-S": 0,
+        "B-S_X_O": 1,
+        "B-N": 2,
+        "B-F": 3,
+        "B-E": 4,
+        "B": 5,
+        "C": 6,
+        "D": 7,
+        "E": 8,
+        "F": 9,
+        "G-N": 10,
+        "G-J": 11,
+        "G": 12,
+        "H": 13,
+        "I": 14,
+        "J": 15,
+        "K-N": 16,
+        "K": 17,
+        "L": 18,
+        "M": 19,
+        "N": 20,
+        "O-S": 21,
+        "O": 22,
+        "P-S": 23,
+        "P": 24,
+        "Q": 25,
+        "R": 26,
+        "S": 27
+       },
+       "label": {
+        "B-S": "Industry, construction and services (except activities of households as employers and extra-territorial organisations and bodies)",
+        "B-S_X_O": "Industry, construction and services (except public administration, defense, compulsory social security)",
+        "B-N": "Business economy",
+        "B-F": "Industry and construction",
+        "B-E": "Industry (except construction)",
+        "B": "Mining and quarrying",
+        "C": "Manufacturing",
+        "D": "Electricity, gas, steam and air conditioning supply",
+        "E": "Water supply; sewerage, waste management and remediation activities",
+        "F": "Construction",
+        "G-N": "Services of the business economy",
+        "G-J": "Wholesale and retail trade; transport; accommodation and food service activities; information and communication",
+        "G": "Wholesale and retail trade; repair of motor vehicles and motorcycles",
+        "H": "Transportation and storage",
+        "I": "Accommodation and food service activities",
+        "J": "Information and communication",
+        "K-N": "Financial and insurance activities; real estate activities; professional, scientific and technical activities; administrative and support service activities",
+        "K": "Financial and insurance activities",
+        "L": "Real estate activities",
+        "M": "Professional, scientific and technical activities",
+        "N": "Administrative and support service activities",
+        "O-S": "Public administration and defence; compulsory social security; education; human health and social work activities; arts, entertainment and recreation; other service activities",
+        "O": "Public administration and defence; compulsory social security",
+        "P-S": "Education; human health and social work activities; arts, entertainment and recreation; other service activities",
+        "P": "Education",
+        "Q": "Human health and social work activities",
+        "R": "Arts, entertainment and recreation",
+        "S": "Other service activities"
+       }
+      }
+     },
+     "geo": {
+      "label": "Geopolitical entity (reporting)",
+      "category": {
+       "index": {
+        "EU27_2020": 0,
+        "EU28": 1,
+        "EU15": 2,
+        "EA21": 3,
+        "EA20": 4,
+        "EA19": 5,
+        "BE": 6,
+        "BG": 7,
+        "CZ": 8,
+        "DK": 9,
+        "DE": 10,
+        "EE": 11,
+        "IE": 12,
+        "EL": 13,
+        "ES": 14,
+        "FR": 15,
+        "HR": 16,
+        "IT": 17,
+        "CY": 18,
+        "LV": 19,
+        "LT": 20,
+        "LU": 21,
+        "HU": 22,
+        "MT": 23,
+        "NL": 24,
+        "AT": 25,
+        "PL": 26,
+        "PT": 27,
+        "RO": 28,
+        "SI": 29,
+        "SK": 30,
+        "FI": 31,
+        "SE": 32,
+        "IS": 33,
+        "NO": 34,
+        "CH": 35,
+        "UK": 36,
+        "BA": 37,
+        "ME": 38,
+        "MK": 39,
+        "AL": 40,
+        "RS": 41,
+        "TR": 42
+       },
+       "label": {
+        "EU27_2020": "European Union - 27 countries (from 2020)",
+        "EU28": "European Union - 28 countries (2013-2020)",
+        "EU15": "European Union - 15 countries (1995-2004)",
+        "EA21": "Euro area – 21 countries (from 2026)",
+        "EA20": "Euro area – 20 countries (2023-2025)",
+        "EA19": "Euro area - 19 countries  (2015-2022)",
+        "BE": "Belgium",
+        "BG": "Bulgaria",
+        "CZ": "Czechia",
+        "DK": "Denmark",
+        "DE": "Germany",
+        "EE": "Estonia",
+        "IE": "Ireland",
+        "EL": "Greece",
+        "ES": "Spain",
+        "FR": "France",
+        "HR": "Croatia",
+        "IT": "Italy",
+        "CY": "Cyprus",
+        "LV": "Latvia",
+        "LT": "Lithuania",
+        "LU": "Luxembourg",
+        "HU": "Hungary",
+        "MT": "Malta",
+        "NL": "Netherlands",
+        "AT": "Austria",
+        "PL": "Poland",
+        "PT": "Portugal",
+        "RO": "Romania",
+        "SI": "Slovenia",
+        "SK": "Slovakia",
+        "FI": "Finland",
+        "SE": "Sweden",
+        "IS": "Iceland",
+        "NO": "Norway",
+        "CH": "Switzerland",
+        "UK": "United Kingdom",
+        "BA": "Bosnia and Herzegovina",
+        "ME": "Montenegro",
+        "MK": "North Macedonia",
+        "AL": "Albania",
+        "RS": "Serbia",
+        "TR": "Türkiye"
+       }
+      }
+     },
+     "time": {
+      "label": "Time",
+      "category": {
+       "index": {
+        "2025": 0
+       },
+       "label": {
+        "2025": "2025"
+       }
+      }
+     }
+    },
+    "extension": {
+     "lang": "EN",
+     "id": "LC_LCI_LEV",
+     "agencyId": "ESTAT",
+     "version": "1.0",
+     "datastructure": {
+      "id": "LC_LCI_LEV",
+      "agencyId": "ESTAT",
+      "version": "42.1"
+     },
+     "annotation": [
+      {
+       "type": "CREATED",
+       "date": "2013-04-10T08:48:31+0200"
+      },
+      {
+       "type": "DISSEMINATION_DOI_XML",
+       "title": "<adms:identifier xmlns:adms=\"http://www.w3.org/ns/adms#\" xmlns:skos=\"http://www.w3.org/2004/02/skos/core.html\" xmlns:dct=\"http://purl.org/dc/terms/\" xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><adms:Identifier rdf:about=\"https://doi.org/10.2908/LC_LCI_LEV\"><skos:notation rdf:datatype=\"http://purl.org/spar/datacite/doi\">10.2908/LC_LCI_LEV</skos:notation><dct:creator rdf:resource=\"http://publications.europa.eu/resource/authority/corporate-body/ESTAT\"/><dct:issued rdf:datatype=\"http://www.w3.org/2001/XMLSchema#date\">2023-01-19</dct:issued></adms:Identifier></adms:identifier>"
+      },
+      {
+       "type": "DISSEMINATION_OBJECT_TYPE",
+       "title": "DATASET"
+      },
+      {
+       "type": "DISSEMINATION_TIMESTAMP_DATA",
+       "date": "2026-04-23T23:00:00+0200"
+      },
+      {
+       "type": "DISSEMINATION_TIMESTAMP_GLOBAL",
+       "date": "2026-04-23T23:00:00+0200"
+      },
+      {
+       "type": "DISSEMINATION_TIMESTAMP_PLANNED",
+       "date": "2026-04-23T23:00:00+0200"
+      },
+      {
+       "type": "ESMS_HTML",
+       "title": "Explanatory texts (metadata)",
+       "href": "https://ec.europa.eu/eurostat/cache/metadata/en/lc_lci_lev_esms.htm"
+      },
+      {
+       "type": "ESMS_SDMX",
+       "title": "Explanatory texts (metadata)",
+       "href": "https://ec.europa.eu/eurostat/api/dissemination/files?file=metadata/lc_lci_lev_esms.sdmx.zip"
+      },
+      {
+       "type": "OBS_COUNT",
+       "title": "85271"
+      },
+      {
+       "type": "OBS_PERIOD_OVERALL_LATEST",
+       "title": "2025"
+      },
+      {
+       "type": "OBS_PERIOD_OVERALL_OLDEST",
+       "title": "2008"
+      },
+      {
+       "type": "SOURCE_INSTITUTIONS",
+       "text": "Eurostat"
+      },
+      {
+       "type": "UPDATE_DATA",
+       "date": "2026-04-23T23:00:00+0200"
+      },
+      {
+       "type": "UPDATE_STRUCTURE",
+       "date": "2026-04-14T23:00:00+0200"
+      }
+     ],
+     "status": {
+      "label": {
+       "p": "provisional",
+       "|C": "|confidential"
+      }
+     },
+     "positions-with-no-data": {
+      "freq": [],
+      "unit": [],
+      "lcstruct": [],
+      "nace_r2": [
+       0,
+       3,
+       11,
+       16,
+       21
+      ],
+      "geo": [
+       1,
+       2,
+       5,
+       6,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40
+      ],
+      "time": []
+     }
+    }
+   },
+   "result": "included",
+   "findings": []
+  }
+ ]
+}
