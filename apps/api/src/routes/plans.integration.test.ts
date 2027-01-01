@@ -31,9 +31,9 @@ vi.mock("../lib/alert-once.js", async (original) => ({
   alertOnce: async (key: string, _cooldown: number, alert: { subject: string; body: string }) => { world.alerts.push({ key, ...alert }); return true; },
 }));
 
-const url = useTestDatabase();
-const describeMaybe = url ? describe : describe.skip;
-if (url) {
+const DATABASE_URL_TEST = useTestDatabase();
+const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
+if (DATABASE_URL_TEST) {
   vi.stubEnv("STRIPE_WEBHOOK_SECRET", SECRET);
   vi.stubEnv("FRONTEND_URL", "https://site.test");
   process.env.AUDIT_HMAC_SECRET ??= "plans-integration-secret-at-least-32-chars";
@@ -52,7 +52,7 @@ describeMaybe("monthly plans against a real database", () => {
   const made: string[] = [];
 
   beforeAll(async () => {
-    client = postgres(url!, { max: 4 });
+    client = postgres(DATABASE_URL_TEST!, { max: 4 });
     db = drizzle(client);
     app = (await import("../app.js")).app;
   }, 120_000);
