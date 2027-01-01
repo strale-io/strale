@@ -11,8 +11,8 @@ const SITES: Record<string, string[]> = {
   smithery: ["smithery.ai"], glama: ["glama.ai"], context7: ["context7.com"], pulsemcp: ["pulsemcp.com"], mcpso: ["mcp.so"],
   n8n: ["n8n.io"], zapier: ["zapier.com"],
 };
-/** The `src` words on links we publish. A word for a kind of site is not one: only the referrer can say that. */
-const LINKS = ["a2a-card", "claude-dir", "cursor", "free-tier-limit", "gh-readme", "llms-txt", "mcp-card", "mcp-registry", "npm-ai-sdk", "npm-readme", "pypi-readme", "skill"];
+/** The `src` or `utm_source` words on links we publish. A word for a kind of site is not one: only the referrer can say that. */
+const LINKS = ["a2a-card", "claude-dir", "clay-template", "cursor", "free-tier-limit", "gh-readme", "llms-txt", "mcp-card", "mcp-registry", "npm-ai-sdk", "npm-readme", "pypi-readme", "skill", "smithery"];
 
 const within = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
 
@@ -25,8 +25,8 @@ export function signupSource(href: string, referrer: string): { src?: string } {
     if (outside && /^(www\.)?google\.(com|[a-z]{2}|com?\.[a-z]{2})$/.test(host)) return { src: "search-engine" };
     const site = outside && Object.keys(SITES).find((word) => SITES[word]!.some((domain) => within(host, domain)));
     if (site) return { src: site };
-    const tag = url.searchParams.get("src") ?? "";
-    const link = campaignFromUrl(href).utm_source ?? (LINKS.includes(tag) ? tag : undefined);
+    const tags = ["src", "utm_source"].map((name) => url.searchParams.get(name) ?? "");
+    const link = campaignFromUrl(href).utm_source ?? tags.find((tag) => LINKS.includes(tag));
     if (link) return { src: link };
     return outside ? { src: "other-site" } : {};
   } catch { return {}; }

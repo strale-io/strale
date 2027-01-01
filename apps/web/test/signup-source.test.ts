@@ -16,6 +16,9 @@ test("the referring site or our own link becomes one fixed word", () => {
     [page, "android-app://com.example.reader/", "other-site"],
     [`${page}?src=npm-readme`, "", "npm-readme"],
     [`${page}?src=free-tier-limit`, "https://strale.io/tools", "free-tier-limit"],
+    [`${page}?utm_source=clay-template&utm_medium=listing&utm_campaign=d9`, "", "clay-template"],
+    [`${page}?src=smithery&utm_source=smithery&utm_medium=listing&utm_campaign=distribution-d0-d1`, "", "smithery"],
+    [`${page}?src=smithery`, "", "smithery"],
     [`${page}?utm_source=linkedin`, "android-app://com.linkedin.android/", "linkedin"],
     [`${page}?utm_source=x&src=npm-readme`, "", "x"],
   ] as const) assert.deepEqual(signupSource(href, referrer), { src }, `${href} from ${referrer}`);

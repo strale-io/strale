@@ -14,26 +14,32 @@ fill the expanded panel.
 
 ## OPEN
 
-**DQ-58** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **the sign-up page would save one word for the site or link that brought someone to us, and the Privacy page must say so; decide the sentence, and whether customers need 30 days' notice first**
+**DQ-58** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **we want to save one word for the site or link that brought someone to sign up; decide what the Privacy page says about it, and whether customers need 30 days' notice first**
 
 *What is established (2027-01-01):*
-- The change is in draft pull request #1502. When someone signs up on the website, it saves one word from a fixed list with the account, such as "github", "search-engine" or "other-site". No web address is saved. No cookie is used.
-- The sign-up service already keeps such a word for some sign-ups, for example from our X and LinkedIn campaign links. The Privacy page does not say so today.
-- The word is not sent to any other company.
-- Section 2 of the Privacy page would say: "name, email, organisation, hashed API keys, billing records, and one word for the site, kind of site or link that brought you here when you signed up (for example "github" or "search-engine")." Only the part from "and one word" is new.
-- Section 9 promises: "Material changes will be communicated by email at least 30 days before they take effect." It does not say what counts as material.
-- Pull request #1498 makes closing an account clear the word. It goes live first.
+- The word is for judging which channels bring sign-ups. On the website it comes from a fixed list, such as "github" or "search-engine". No web address is saved and no cookie is used. Draft pull request #1502.
+- We already keep such a word for some sign-ups, and the page does not say so. The API stores any short word a caller sends, not only those on the list. That is older behaviour, and #1502 does not change it.
+- The word goes to no company not already named on the page.
+- Closing an account clears the word only for accounts closed after #1498 ships.
 
-*The questions:* is the sentence right, and is this a material change that needs 30 days' notice?
+*The questions:*
+1. Section 2, what we hold. Is this right?
+   Old: "hashed API keys, billing records."
+   New: "hashed API keys, billing records, and one word for the site, kind of site or link that brought you here when you signed up (for example "github" or "search-engine")."
+2. Section 3, why we hold it, does not name this purpose. Does "aggregate product improvement" cover it, or does it need a few words?
+   Old: "audit-trail integrity, and aggregate product improvement."
+   New: "audit-trail integrity, aggregate product improvement, and seeing which sites and links bring people to us."
+3. Section 9 promises 30 days' notice by email of "material changes", without saying what is material. Is this one?
 
 *The options:*
-1. Accept the sentence and treat the change as not material. It goes live with a new date on the page and no email.
-2. Accept the sentence and treat it as material. A session drafts the email, you send it, and the change goes live 30 days later.
-3. Do not save the word. The weekly table then shows most website sign-ups as "not recorded".
+1. Accept the wording, not material: it goes live with a new date on the page and no email.
+2. Accept the wording, material: a session drafts the email, you send it, and it goes live 30 days later.
+3. Correct the page for the word already kept, and save nothing more.
+4. Change nothing.
 
-*My recommendation:* option 1. It is one word, and nothing new leaves us.
+*My recommendation:* option 1, with the new words in section 3. It is one word, and nothing new leaves us.
 
-*Consequence:* with option 1 customers learn of it from the page alone. With option 2 they hear first, and the sources of new sign-ups stay unknown for another month. With option 3 nothing changes on the website, and the page still leaves out the word kept for campaign links.
+*Consequence:* option 1: customers learn of it from the page alone. Option 2: they hear first, and we wait a month. Option 3: the page is true, but most website sign-ups show no source. Option 4: the same, and the page still leaves out the word we keep.
 
 **DQ-54** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **the Brazilian company lookup is paused; a new source says commercial use is free but does not mention resale; decide whether that is enough to sell it again**
 
