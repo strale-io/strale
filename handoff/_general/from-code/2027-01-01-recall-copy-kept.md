@@ -13,13 +13,13 @@ is the likely cause, not a proven one. It hurts because every deploy empties the
    row per source, replaced in place; of two saves the newer reading stays). Saving never delays or fails a call.
 2. A process without a copy, or with one over 48 hours old, takes up the saved one first (at most 3 seconds), under the same
    checks, with its real reading date and within the same 48 hours. Nothing is read at boot.
-3. The CPSC's error record is recognised as such, that part is asked for once more at once, and the log keeps its text. A
-   register with an unreadable record is still refused whole. A register more than 50 recalls shorter than the saved copy is
+3. The CPSC's error record is recognised as such and the log keeps its text. It is not asked again on the spot: the platform
+   already tries a failed call once more a second later, and more requests would only load a source in trouble. A register with an unreadable record is still refused whole. A register more than 50 recalls shorter than the saved copy is
    refused too, also after a deploy; since when it has been shorter is saved with the copy, so deploys do not restart that day.
 
 ## Resume
 
-- Done: cause, design, one of the two allowed live reads.
-- Left: `apps/api/src/lib/source-copies.ts`, block 0227 and its ledger row, `lib/cpsc-register.ts`, tests, manifest freshness
-  text, preflight, verify run, draft PR. Delete `node_modules` and local databases at the end.
-- Next: write the store and the block.
+- Done: code, block 0227 / M166, unit and integration tests, manifest freshness text, one of the two allowed live reads.
+- Left: customer run with a stand-in source, red-without-the-fix checks, preflight, draft PR, CI. Delete `node_modules` and
+  `/tmp/strale-verify-recall` at the end.
+- Next: `npm run preflight`.

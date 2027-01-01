@@ -40,7 +40,7 @@ describeMaybe("the saved copy of the CPSC register", () => {
 
   beforeEach(async () => { await client`DELETE FROM source_copies`; });
   afterEach(async () => { vi.unstubAllGlobals(); await Promise.all(pools.splice(0).map((close) => close())); });
-  afterAll(async () => { await client.end(); });
+  afterAll(async () => { await client`DELETE FROM source_copies`; await client.end(); });
 
   it("answers in a new process while the source is down", async () => {
     const rows = register(10_200);

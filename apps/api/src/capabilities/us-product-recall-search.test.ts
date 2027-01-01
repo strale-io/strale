@@ -921,32 +921,21 @@ describe("the CPSC's own error record", () => {
   // Recorded 2026-12-23.
   const SAID = "Error retrieving Recalls: An error occurred while reading from the store provider's data reader.";
   const error = () => json([{ RecallID: 0, RecallNumber: null, RecallDate: null, Title: SAID, Products: [], Manufacturers: [] }]);
-  /** The newest part fails this many times. */
-  const failing = (times: number): Reply => (url) => (url.includes("RecallDateEnd") || times-- <= 0 ? whole(small())(url) : error());
   beforeEach(() => resetRegister());
   afterEach(() => resetRegister());
 
-  it("is asked about once more at once, that part alone, and the answer is whole", async () => {
-    serve(failing(1));
-    expect((await run({ manufacturer: "Acme" })).total_matches).toBe(LEAST);
-    expect(calls).toHaveLength(5);
-    expect(calls.filter((u) => !u.includes("RecallDateEnd"))).toHaveLength(2);
-    expect(logWarn.mock.calls).toEqual([["cpsc-register-part-asked-again", expect.any(String), { from: "2017-01-01", source_said: SAID }]]);
-  });
-
-  it("[upstream-failure] fails the reading the second time, and the log says what came while the caller reads our words", async () => {
-    serve(failing(2));
+  it("[upstream-failure] fails the reading, and the log says what came while the caller reads our words", async () => {
+    serve((url) => (url.includes("RecallDateEnd") ? whole(small())(url) : error()));
     const failure = await run({ manufacturer: "Acme" }).catch((e) => e);
     expect(failure.message).toBe("Upstream unavailable: CPSC Recalls API: its own database gave an error");
     expect(outcomeFromError(failure).fault).toBe("provider");
-    expect(logWarn.mock.calls.at(-1)).toEqual(["cpsc-register-read-failed", expect.any(String), { err: failure.message, copy_in_use: null, cause: SAID }]);
+    expect(logWarn.mock.calls).toEqual([["cpsc-register-read-failed", expect.any(String), { err: failure.message, copy_in_use: null, cause: SAID }]]);
     expect(store.row).toBeNull();
   });
 
-  it("[upstream-failure] is not what an unreadable recall is called: that is not asked again, and the log shows it", async () => {
+  it("[upstream-failure] is not what an unreadable recall is called, and the log shows that one", async () => {
     serve((url) => (url.includes("RecallDateEnd") ? whole(small())(url) : json([...between(url, small()), { RecallID: 99_999, Title: " " }])));
     await expect(run({ manufacturer: "Acme" })).rejects.toThrow("a record came without its number or title");
-    expect(calls).toHaveLength(4);
     expect(logWarn.mock.calls.at(-1)![2].cause).toBe('RecallID 99999, Title " "');
   });
 });

@@ -148,15 +148,9 @@ function savedLine(raw: Record<string, unknown>, recall: Recall): string {
   });
 }
 
-/** The CPSC's own failures arrive as HTTP 200 with a record: RecallID 0 and the error text as the title. */
-const sourceError = (data: unknown[]): string | null => {
-  const record = data.find((r) => (r as { RecallID?: unknown } | null)?.RecallID === 0) as { Title?: unknown } | undefined;
-  return record ? (str(record.Title) ?? "").slice(0, 300) : null;
-};
-
 interface Part { recalls: Recall[]; published: string; lines: Buffer[] }
 
-async function askPart([from, to]: readonly [string, string], deadline: AbortSignal): Promise<unknown[]> {
+async function readPart([from, to]: readonly [string, string], deadline: AbortSignal): Promise<Part> {
   const query = new URLSearchParams({ format: "json", RecallDateStart: from, ...(to ? { RecallDateEnd: to } : {}) });
   const response = await fetch(`${API}?${query}`, {
     headers: { Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
@@ -165,19 +159,10 @@ async function askPart([from, to]: readonly [string, string], deadline: AbortSig
   if (!response.ok) throw new UpstreamUnavailableError(SOURCE, `HTTP ${response.status}`, { code: `HTTP ${response.status}` });
   const data = await readJsonWithLimit<unknown>(response, MAX_PART_BYTES);
   if (!Array.isArray(data)) throw bad("the reply was not a list of recalls");
-  return data;
-}
-
-async function readPart(part: readonly [string, string], deadline: AbortSignal): Promise<Part> {
-  let data = await askPart(part, deadline);
-  let said = sourceError(data);
-  if (said !== null) {
-    // Once more, at once: its database failed over this one question, and the other parts may be good.
-    logWarn("cpsc-register-part-asked-again", "The CPSC answered with an error record, so this part is asked for once more", { from: part[0], source_said: said });
-    data = await askPart(part, deadline);
-    said = sourceError(data);
-    if (said !== null) throw bad("its own database gave an error", new Error(said));
-  }
+  // The CPSC's own failures arrive as HTTP 200 with a record: RecallID 0 and the error text as the title. Not asked again
+  // here: a failed call is tried once more a second later (lib/do), and a copy in use has 36 hours left for it.
+  const failure = data.find((r) => (r as { RecallID?: unknown } | null)?.RecallID === 0) as { Title?: unknown } | undefined;
+  if (failure) throw bad("its own database gave an error", new Error(str(failure.Title) ?? "no text"));
   return readRows(data.length, (i) => {
     const raw = (data[i] ?? {}) as Record<string, unknown>;
     data[i] = null;
