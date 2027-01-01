@@ -8,7 +8,8 @@ Intent: let several tools share one reviewed engine, each tool being a settings 
 2. `npm run families:gate -- --live --slug <slug>` asks the publisher what is not recorded yet, slowly, keeps its answers, and prints the tool's card.
 3. Someone who did not write the settings compares the card with the publisher's own pages and opens the `seen_at` addresses. If it is right they run `npm run families:gate -- --slug <slug> --read-by "<who>" --says "<what the figure is, in their own words>"`. That keeps the reading in `eurostat/readings/<slug>.yaml`.
 4. `npm run families:gate -- --batch` writes the manifest, the line in the terms record and the line in the pending releases.
-5. `npm run families:check` is what CI runs.
+5. Add the slug to `apps/web/src/content/search-titles.ts`, with a title or `null` for its plain name. The website's tests ask for it.
+6. `npm run families:check` is what CI runs.
 
 Never edit a generated manifest: change the settings and run `npm run families:build`.
 
