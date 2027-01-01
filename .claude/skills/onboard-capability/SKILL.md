@@ -28,6 +28,10 @@ needs a reviewed change to the check.
 | External text | `name`, `description` (50 to 160 characters) and at least three `search_tags`, all passing `npm run claims:check`; a row in `docs/release/pending-tool-releases.yaml` | That the text is true and says what a buyer would search for |
 | Price | `price_cents` of at least 2 and above `external_cost_cents`, with no ceiling; a tool that calls a vendor that charges must state `external_cost_cents` | That the stated cost is the most one call can cost |
 
+A new tool also needs a decision in `apps/api/src/lib/platform-resale.data.json`: may another platform offer
+it to its own customers? `open_terms` needs a permitted terms record for every source. Unclear terms are
+`checking`, which puts the tool on strale.io/platforms. `platform-resale.test.ts` fails without a decision.
+
 Every web address written in the tool's code counts as a source, wherever it
 stands. If one is only text for the reader, such as a licence link, add it to
 `NOT_REQUESTED` in `scripts/new-tool-upstreams.mjs` with the reason. If a request

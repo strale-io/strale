@@ -1713,5 +1713,373 @@
       "The file is renewed daily and read about once a week by each running server. The tool uses this file only, and no other Majestic product or API."
     ],
     "decision_ref": "DEC-20261023-A; DEC-20261223-A"
+  },
+  {
+    "vendor": "Companies House (UK)",
+    "hosts": [
+      "api.company-information.service.gov.uk"
+    ],
+    "capabilities": [
+      "beneficial-ownership-lookup",
+      "insolvency-check",
+      "officer-search",
+      "uk-companies-house-officers",
+      "uk-company-data",
+      "uk-disqualified-director-check",
+      "uk-filing-events"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://www.gov.uk/guidance/companies-house-data-products",
+    "accessed": "2027-01-01",
+    "how_read": "Read the public page on 2027-01-01.",
+    "deciding_quote": "We impose no rules or requirements on how the information on the public register is used",
+    "findings": [
+      "No licence or credit is asked for. Data protection and copyright law still apply to whoever uses the data, and the page says so."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "SEC (EDGAR)",
+    "hosts": [
+      "data.sec.gov",
+      "efts.sec.gov",
+      "www.sec.gov"
+    ],
+    "capabilities": [
+      "company-fundamentals",
+      "officer-search",
+      "sec-edgar-filings",
+      "sec-filing-events",
+      "us-company-data"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://www.sec.gov/about/privacy-information",
+    "accessed": "2027-01-01",
+    "how_read": "Read the public page on 2027-01-01.",
+    "deciding_quote": "Information presented on sec.gov is considered public information and may be copied or further distributed by users of the web site without the SEC’s permission.",
+    "findings": [
+      "The SEC asks for a suitable citation as the source, and that its seal is not used."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "USGS (earthquake catalogue)",
+    "hosts": [
+      "earthquake.usgs.gov"
+    ],
+    "capabilities": [
+      "usgs-earthquake-search"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "accessed": "2027-01-01",
+    "how_read": "Read the public page on 2027-01-01.",
+    "deciding_quote": "USGS-authored or produced data and information are considered to be in the U.S. Public Domain",
+    "findings": [
+      "Some photographs and graphics on USGS sites belong to others. The tool returns earthquake data only."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "GDELT Project",
+    "hosts": [
+      "api.gdeltproject.org"
+    ],
+    "capabilities": [
+      "company-news"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://gdeltproject.org/about.html",
+    "accessed": "2027-01-01",
+    "how_read": "Read the public page on 2027-01-01.",
+    "deciding_quote": "available for unlimited and unrestricted use for any academic, commercial, or governmental use of any kind without fee",
+    "findings": [
+      "Redistribution in any form is allowed with a citation of the GDELT Project and a link to its site. The answer names GDELT as its source.",
+      "The tool returns article titles and links, not article text."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "World Bank (World Development Indicators)",
+    "hosts": [
+      "api.worldbank.org"
+    ],
+    "capabilities": [
+      "country-economic-indicators",
+      "country-trade-data"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://datacatalog.worldbank.org/public-licenses",
+    "accessed": "2027-01-01",
+    "how_read": "Read the licence page and the World Development Indicators catalogue page on 2027-01-01.",
+    "deciding_quote": "The Creative Commons Attribution 4.0 International license allows users to copy, modify and distribute data in any format for any purpose, including commercial use.",
+    "findings": [
+      "The World Development Indicators are labelled CC BY 4.0 in the data catalogue. Credit the World Bank and say what was changed.",
+      "country-trade-data also carries built-in product estimates that are not World Bank data. This record does not cover them."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "Statistics Netherlands (CBS)",
+    "hosts": [
+      "opendata.cbs.nl"
+    ],
+    "capabilities": [
+      "nl-housing-price-index",
+      "nl-housing-stats",
+      "nl-woz-value"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://www.cbs.nl/en-gb/about-us/website/copyright",
+    "accessed": "2027-01-01",
+    "how_read": "Read the public page on 2027-01-01.",
+    "deciding_quote": "the re-use of the content of this site is permitted, provided Statistics Netherlands is cited as the source",
+    "findings": [
+      "CC BY 4.0. Name Statistics Netherlands (CBS) as the source."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "Kadaster (BAG, Dutch addresses and buildings)",
+    "hosts": [
+      "api.bag.kadaster.nl"
+    ],
+    "capabilities": [
+      "nl-bag-address"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://www.kadaster.nl/zakelijk/producten/adressen-en-gebouwen/bag-api-individuele-bevragingen",
+    "accessed": "2027-01-01",
+    "how_read": "Read the public page on 2027-01-01.",
+    "deciding_quote": "BAG-data zijn open data. Voor het gebruik van de gegevens uit de BAG geldt de Creative Commons Public Domain Mark v1.0",
+    "findings": [
+      "Kadaster's delivery terms limit the use of personal data. The BAG holds addresses and buildings, and the tool returns no owner or other person."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "Companies Registration Office Ireland (open data)",
+    "hosts": [
+      "opendata.cro.ie"
+    ],
+    "url_prefixes": [
+      "https://opendata.cro.ie/api/3/action/"
+    ],
+    "capabilities": [
+      "irish-company-data"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://opendata.cro.ie/dataset/companies",
+    "accessed": "2027-01-01",
+    "how_read": "Read the public page on 2027-01-01.",
+    "deciding_quote": "Under the CC-BY Licence, users must acknowledge the source of the Information in their product or application.",
+    "findings": [
+      "CC BY 4.0. The answer carries the source and the licence link."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "Slovenian Business Register (AJPES open data)",
+    "hosts": [
+      "podatki.gov.si"
+    ],
+    "capabilities": [
+      "slovenian-company-data"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://podatki.gov.si/dataset/poslovni-register-slovenije",
+    "accessed": "2027-01-01",
+    "how_read": "Read the public page on 2027-01-01.",
+    "deciding_quote": "Priznanje avtorstva (CC BY 4.0)",
+    "findings": [
+      "CC BY 4.0. Name the source."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "EUR-Lex and CELLAR (EU Publications Office)",
+    "hosts": [
+      "publications.europa.eu"
+    ],
+    "capabilities": [
+      "eu-regulation-search"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://eur-lex.europa.eu/content/legal-notice/legal-notice.html",
+    "accessed": "2027-01-01",
+    "how_read": "Read the public page on 2027-01-01.",
+    "deciding_quote": "Unless otherwise specified, you can re-use the legal documents published in EUR-Lex for commercial or non-commercial purposes.",
+    "findings": [
+      "Metadata is CC0 1.0. The tool returns metadata and links to the documents."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "TED (EU procurement notices)",
+    "hosts": [
+      "api.ted.europa.eu"
+    ],
+    "capabilities": [
+      "ted-procurement"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://ted.europa.eu/en/legal-notice",
+    "accessed": "2027-01-01",
+    "how_read": "Read the legal notice in a browser on 2027-01-01.",
+    "deciding_quote": "the procurement notices published in the Supplement to the Official Journal of the European Union can be freely reused, for commercial or non-commercial purposes",
+    "findings": [
+      "Applies unless a notice says otherwise. System metadata is CC0 1.0."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "PubMed (US National Library of Medicine)",
+    "hosts": [
+      "eutils.ncbi.nlm.nih.gov"
+    ],
+    "capabilities": [
+      "pubmed-search"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://www.nlm.nih.gov/databases/download/terms_and_conditions.html",
+    "accessed": "2027-01-01",
+    "how_read": "Read the public page on 2027-01-01.",
+    "deciding_quote": "Users who republish or redistribute the data (services, products or raw data) agree to:",
+    "findings": [
+      "Redistribution is foreseen. Name the US National Library of Medicine as the source, do not imply its endorsement, and keep the data current or say that it may not be.",
+      "Abstracts can be under a publisher's copyright. The tool returns citation data and links, no abstracts."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "ClinicalTrials.gov",
+    "hosts": [
+      "clinicaltrials.gov"
+    ],
+    "capabilities": [
+      "clinical-trials-search"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://clinicaltrials.gov/about-site/terms-conditions",
+    "accessed": "2027-01-01",
+    "how_read": "Read the terms page in a browser on 2027-01-01.",
+    "deciding_quote": "In any publication or distribution of these data, you should: Attribute the source of the data as ClinicalTrials.gov",
+    "findings": [
+      "Distribution is foreseen. Name the source, keep the data current, show the date and state any change. Email addresses in the data may not be used for marketing.",
+      "The tool reads each study when it is asked for."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "NVD (US National Institute of Standards and Technology)",
+    "hosts": [
+      "services.nvd.nist.gov"
+    ],
+    "capabilities": [
+      "cve-details"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://nvd.nist.gov/developers/terms-of-use",
+    "accessed": "2027-01-01",
+    "how_read": "Read the terms of use in a browser on 2027-01-01.",
+    "deciding_quote": "The NVD API is intended to be used to develop a service or services to search, display, analyze, retrieve, view and otherwise \"get\" information from NVD data.",
+    "findings": [
+      "Services built on the API are asked to show: 'This product uses the NVD API but is not endorsed or certified by the NVD.' Do not imply endorsement, and do not name NVD as the source of content that was changed."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "OSV.dev (open source vulnerability database)",
+    "hosts": [
+      "api.osv.dev"
+    ],
+    "capabilities": [
+      "cve-lookup",
+      "dependency-audit",
+      "package-security-audit"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://google.github.io/osv.dev/data/",
+    "accessed": "2027-01-01",
+    "how_read": "Read the public page on 2027-01-01.",
+    "deciding_quote": "GitHub Advisory Database ( CC-BY 4.0 )",
+    "findings": [
+      "OSV collects databases under different licences. The three tools ask only about npm, PyPI, Maven, Go, crates.io, NuGet and RubyGems packages, whose databases are CC BY 4.0, CC0 1.0 or Apache 2.0. All allow commercial reuse; CC BY asks for credit.",
+      "A tool that asks about another ecosystem needs its database's licence checked first."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "Estonian e-Business Register (open data)",
+    "hosts": [
+      "ariregister.rik.ee"
+    ],
+    "capabilities": [
+      "estonian-company-data"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://avaandmed.ariregister.rik.ee/en/downloading-open-data",
+    "accessed": "2027-01-01",
+    "how_read": "Read the open data download page and the open data API page in a browser on 2027-01-01.",
+    "deciding_quote": "Downloading open data requires acceptance of the license terms.",
+    "findings": [
+      "The page's 'License information' link goes to https://creativecommons.org/licenses/by/4.0/legalcode, which allows commercial reuse with credit.",
+      "The register's open data API page says its Autocomplete service, which the tool calls, needs no agreement."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "Austrian company register (Firmenbuch, JustizOnline)",
+    "hosts": [
+      "justizonline.gv.at"
+    ],
+    "capabilities": [
+      "austrian-company-data"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://creativecommons.org/licenses/by/4.0/",
+    "accessed": "2027-01-01",
+    "how_read": "Taken from DEC-20260827-A (2026-08-27). The JustizOnline page gave no readable text on 2027-01-01.",
+    "deciding_quote": "CC BY 4.0",
+    "findings": [
+      "The register's reuse interface is offered under CC BY 4.0, as recorded in DEC-20260827-A. That licence allows commercial reuse and passing on, with credit. The answer carries the credit line."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "vendor": "OpenMercantil (Spanish company register data)",
+    "hosts": [
+      "openmercantil.es"
+    ],
+    "capabilities": [
+      "spanish-company-data"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://openmercantil.es/aviso-legal",
+    "accessed": "2027-01-01",
+    "how_read": "Read the public page on 2027-01-01.",
+    "deciding_quote": "Los datos derivados del BORME y de otras fuentes públicas se publican bajo licencia Creative Commons Attribution 4.0 (CC BY 4.0)",
+    "findings": [
+      "CC BY 4.0. Credit OpenMercantil and the BORME. Data about people stays under data protection law, and may be used only for purposes that fit the register's own."
+    ],
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
   }
 ]

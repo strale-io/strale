@@ -182,6 +182,7 @@ const toc = [
     <p class="t-body">The full machine-readable reference is the OpenAPI document at <a class="link" href={`${API_BASE}/openapi.json`}>{API_BASE}/openapi.json</a>. Send <code>Accept: text/markdown</code> for a readable version. It also lists the x402 endpoints.</p>
     <ul class="doc-list t-body">
       <li><code>GET {API_BASE}/v1/capabilities</code> lists every tool with its inputs, outputs and price.</li>
+      <li>In that list, <code>platform_resale</code> says whether you may offer the tool to your own customers. <a class="link" href="/platforms">For platforms</a> explains how.</li>
       <li>Each <a class="link" href="/tools">tool page</a> shows the inputs, output fields, price and limits for one tool.</li>
       <li><code>GET {API_BASE}/v1/wallet/balance</code> returns your balance in euro cents.</li>
     </ul>
