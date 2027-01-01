@@ -1,0 +1,50 @@
+name: Weekly listings
+
+# Every Monday at 05:23 UTC (06:23 in Stockholm in winter, 07:23 in summer) this reads every place
+# that says something about Strale (docs/operations/distribution-registry.yaml), compares it with
+# the live facts, and keeps one issue, "Listings to correct", up to date. It uses no secret, no AI
+# and nobody's account: only public pages and this workflow's own token, which can write issues.
+#
+# A wrong listing does not fail the run. The run fails when the check could not be done, and says so
+# in the issue. production-watch.yml opens its own issue when no run has succeeded for eight days.
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: weekly-listings
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # Only the packages of the root, for reading YAML.
+      - run: npm ci --workspaces=false --ignore-scripts
+      - name: Read and compare every place
+        id: listings
+        run: node scripts/listings/check.mjs --out "$RUNNER_TEMP/listings.json"
+      - name: Update the issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { publish } = await import(`${process.cwd()}/scripts/listings/issue.mjs`);
+            await publish(github, context, `${process.env.RUNNER_TEMP}/listings.json`);
+      - name: Say that the check did not run
+        if: failure() || cancelled()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { failed } = await import(`${process.cwd()}/scripts/listings/issue.mjs`);
+            await failed(github, context);

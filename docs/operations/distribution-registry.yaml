@@ -25,6 +25,20 @@
 # run, and the social-media-post tracking decision.
 schema_version: 1
 authority_active: false
+# Sites that have refused automatic reading, in whole or in part. They are never asked; a person, or the site's own
+# interface with our account, must read what they say. An entry is a host, with an optional path start.
+refused_sites:
+  - smithery.ai
+  - pulsemcp.com
+  - glama.ai
+  - github.com/mcp
+  - mcp.so/search
+  - agentic.market
+  - discord.com
+  - make.com
+  - g2.com
+  - mcp-index.tensorblock.co
+
 surfaces:
   # -- Root discovery manifests (one row each, per the design) --
   - id: context7-listing
@@ -43,6 +57,13 @@ surfaces:
       fix is the library's own Settings page, signed in as owner. Context7's
       docs say a public library over 1 million tokens cannot be refreshed by
       hand; this one is at 4.1 million. Previously: unknown, as of 2026-09-04.
+    watch:
+      read: page
+      address: https://context7.com/strale-io/strale
+      shows: [counts, sentences, own_text]
+      own_text: context7.json
+      fix: person
+      how: "Sign in at context7.com as owner and save the texts in context7.json under Settings."
 
   - id: glama-listing
     surface: Glama MCP directory
@@ -58,6 +79,13 @@ surfaces:
       description (strale.dev, "Five capabilities") and Glama's generated
       integration list ("over 200 verified tools", Semantic Kernel). Previously:
       listed and unclaimed, as of 2026-08-16.
+    watch:
+      read: person
+      address: https://glama.ai/mcp/servers/strale-io/strale
+      why: "This site has refused automatic reading, so a person or its own interface must read this."
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: person
+      how: "Sign in at glama.ai and edit the server on its admin page."
 
   - id: mcp-registry-io-github
     surface: Official MCP registry (io.github.strale-io/strale)
@@ -71,6 +99,14 @@ surfaces:
       and packages/mcp-server/package.json. Old versions 0.1.1 to 0.2.4 stay
       readable with retired claims; published versions cannot be edited.
       Previously: 0.2.4 was latest, as of 2026-09-11.
+    watch:
+      read: mcp-registry
+      address: https://registry.modelcontextprotocol.io/v0/servers/io.github.strale-io%2Fstrale/versions/latest
+      shows: [counts, sentences, version, own_text, links]
+      own_text: server.json
+      version_file: server.json
+      fix: package-release
+      how: "Publish server.json with the next strale-mcp release."
 
   - id: smithery-listing
     surface: Smithery MCP directory
@@ -84,6 +120,13 @@ surfaces:
       the 2026-12-20 sweep found no Strale listing under any name.
       registry.smithery.ai could not be reached from the session. Nothing to
       correct. Previously: listed twice, as of 2026-09-11.
+    watch:
+      read: person
+      address: https://smithery.ai
+      why: "This site has refused automatic reading, so a person or its own interface must read this."
+      shows: [counts, sentences]
+      fix: person
+      how: "Sign in at smithery.ai."
 
   - id: mcp-entry-company-check
     surface: Narrow MCP server, Strale Company Check (D7)
@@ -99,6 +142,14 @@ surfaces:
       https://api.strale.io/mcp/company-check. Not on Smithery, which has no
       Strale listing (see smithery-listing). Previously: built, as of
       2026-10-29.
+    watch:
+      read: mcp-registry
+      address: https://registry.modelcontextprotocol.io/v0/servers/io.github.strale-io%2Fcompany-check/versions/latest
+      shows: [counts, sentences, version, own_text, links]
+      own_text: packages/mcp-server/entry-points/company-check/server.json
+      version_file: packages/mcp-server/entry-points/company-check/server.json
+      fix: package-release
+      how: "Publish packages/mcp-server/entry-points/company-check/server.json to the registry with a new version."
 
   - id: mcp-entry-eu-vat-check
     surface: Narrow MCP server, Strale EU VAT Check (D7)
@@ -114,6 +165,14 @@ surfaces:
       https://api.strale.io/mcp/eu-vat-check. Not on Smithery, which has no
       Strale listing (see smithery-listing). Previously: built, as of
       2026-10-29.
+    watch:
+      read: mcp-registry
+      address: https://registry.modelcontextprotocol.io/v0/servers/io.github.strale-io%2Feu-vat-check/versions/latest
+      shows: [counts, sentences, version, own_text, links]
+      own_text: packages/mcp-server/entry-points/eu-vat-check/server.json
+      version_file: packages/mcp-server/entry-points/eu-vat-check/server.json
+      fix: package-release
+      how: "Publish packages/mcp-server/entry-points/eu-vat-check/server.json to the registry with a new version."
 
   - id: mcp-entry-web-reader
     surface: Narrow MCP server, Strale Web Page Reader (D7)
@@ -128,6 +187,14 @@ surfaces:
       it as a verified connector. The remote is
       https://api.strale.io/mcp/web-reader. Not on Smithery, which has no Strale
       listing (see smithery-listing). Previously: built, as of 2026-10-29.
+    watch:
+      read: mcp-registry
+      address: https://registry.modelcontextprotocol.io/v0/servers/io.github.strale-io%2Fweb-reader/versions/latest
+      shows: [counts, sentences, version, own_text, links]
+      own_text: packages/mcp-server/entry-points/web-reader/server.json
+      version_file: packages/mcp-server/entry-points/web-reader/server.json
+      fix: package-release
+      how: "Publish packages/mcp-server/entry-points/web-reader/server.json to the registry with a new version."
 
   - id: docker-mcp-registry-pr
     surface: Docker MCP registry submission
@@ -144,6 +211,9 @@ surfaces:
       readable on 2026-12-23 (no session access to that repository).
       hub.docker.com/mcp/server/strale answered 404 on 2026-12-23. Previously:
       open, as of 2026-10-29.
+    watch:
+      read: none
+      why: "The submission was closed."
 
   # -- docs/company/DIRECTORY-MAP.md as a named population source (review
   #    round 1): the crawler-hit table and the Coinbase x402 Bazaar finding
@@ -169,6 +239,13 @@ surfaces:
       DIRECTORY-MAP.md's complete walk corrected this the same day to 95,
       which is the figure this row already uses; DIRECTORY-MAP.md is the
       later, corrected source.
+    watch:
+      read: person
+      address: https://docs.cdp.coinbase.com/x402/bazaar
+      why: "The index has no page for one seller, and reading all of it every week is too much to ask."
+      shows: [prices, tool_names, sentences]
+      fix: platform-sync
+      how: "The index copies what our paid addresses answer."
 
   - id: glimind-listing
     surface: Glimind
@@ -184,6 +261,9 @@ surfaces:
       does not probe a specific listing URL for this venue the way it does
       for Glama, so the repository cannot confirm a live, addressable
       listing beyond the crawler traffic.
+    watch:
+      read: none
+      why: "No page about us is known."
 
   - id: szerverbank-listing
     surface: Szerverbank
@@ -197,6 +277,9 @@ surfaces:
       trailing 30 days from Szerverbank-Public-Agent-Observer as of
       2026-08-15. No listing URL is probed for this venue in the document,
       so crawler traffic is the only in-repository evidence.
+    watch:
+      read: none
+      why: "No page about us is known."
 
   - id: mcpbeat-listing
     surface: MCPBeat
@@ -210,6 +293,9 @@ surfaces:
       trailing 30 days from the mcpbeat crawler (mcpbeat.com) as of
       2026-08-15. No listing URL is probed for this venue in the document,
       so crawler traffic is the only in-repository evidence.
+    watch:
+      read: none
+      why: "No page about us is known."
 
   - id: yellowmcp-listing
     surface: YellowMCP
@@ -222,6 +308,12 @@ surfaces:
       Connection reset on 2026-12-23, so not read; this does not show the
       listing is gone. Previously: listed with stale text and 74.7% reported
       uptime, as of 2026-09-11.
+    watch:
+      read: page
+      address: https://yellowmcp.com/servers/strale
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: person
+      how: "No owner page is known."
 
   - id: agent-tools-cloud-listing
     surface: agent-tools.cloud
@@ -234,6 +326,12 @@ surfaces:
       The search API returns 8 Strale rows with current descriptions (plus one
       unrelated row) and a resource count of 363. Previously: 20 rows and 352,
       as of 2026-09-11.
+    watch:
+      read: search
+      address: https://agent-tools.cloud/api/v1/search?q=strale
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: platform-sync
+      how: "The site copies what our paid addresses answer."
 
   - id: x402-observatory-listing
     surface: x402 Observatory
@@ -249,6 +347,9 @@ surfaces:
       traffic is the only in-repository evidence. Distinct from x402scan,
       which the same document separately records as having no public API
       found at the URL tried, presence unconfirmed.
+    watch:
+      read: none
+      why: "No page about us is known."
 
   - id: aisec-registry-listing
     surface: AISec Registry
@@ -262,6 +363,9 @@ surfaces:
       trailing 30 days from aisec-registry-probe as of 2026-08-15. No
       listing URL is probed for this venue in the document, so crawler
       traffic is the only in-repository evidence.
+    watch:
+      read: none
+      why: "No page about us is known."
 
   - id: waggle-listing
     surface: Waggle
@@ -275,6 +379,9 @@ surfaces:
       trailing 30 days from the Waggle crawler (waggle.zone) as of
       2026-08-15. No listing URL is probed for this venue in the document,
       so crawler traffic is the only in-repository evidence.
+    watch:
+      read: none
+      why: "No page about us is known."
 
   - id: 402index-verification
     surface: 402 Index domain verification
@@ -289,6 +396,14 @@ surfaces:
       ones, and 11 of the v1 rows still show an "SQS: NN/100" score. Correcting
       rows needs the domain token over its API, not a browser. Previously:
       submitted, as of 2026-08-15.
+    watch:
+      read: search
+      address: https://402index.io/api/v1/services?q=api.strale.io&limit=200
+      shows: [counts, sentences, prices, tool_names]
+      # A tool that reports on the quality of a data file; not our retired score.
+      ignore: ["Check data quality with custom rules"]
+      fix: person
+      how: "Needs the domain token of 402 Index, sent to its API."
 
   # -- Directory/awesome-list PRs (gh search prs, author petterlindstrom79, outside strale-io) --
   - id: awesome-mcp-servers-punkpeye-pr
@@ -298,6 +413,9 @@ surfaces:
     status: open
     status_date: 2026-08-13
     evidence: https://github.com/punkpeye/awesome-mcp-servers/pull/3696
+    watch:
+      read: none
+      why: "Nothing is shown until the pull request is merged."
 
   - id: awesome-x402-xpaysh-pr
     surface: xpaysh/awesome-x402 listing update
@@ -306,6 +424,9 @@ surfaces:
     status: open
     status_date: 2026-08-13
     evidence: https://github.com/xpaysh/awesome-x402/pull/1192
+    watch:
+      read: none
+      why: "Nothing is shown until the pull request is merged."
 
   - id: awesome-agent-skills-heilcheng-pr
     surface: heilcheng/awesome-agent-skills community skills entry
@@ -314,6 +435,9 @@ surfaces:
     status: open
     status_date: 2026-04-27
     evidence: https://github.com/heilcheng/awesome-agent-skills/pull/163
+    watch:
+      read: none
+      why: "Nothing is shown until the pull request is merged."
 
   - id: awesome-mcp-servers-habitoai-pr
     surface: habitoai/awesome-mcp-servers entry
@@ -322,6 +446,9 @@ surfaces:
     status: open
     status_date: 2026-04-27
     evidence: https://github.com/habitoai/awesome-mcp-servers/pull/28
+    watch:
+      read: none
+      why: "Nothing is shown until the pull request is merged."
 
   - id: awesome-mcp-servers-everworks-pr
     surface: ever-works/awesome-mcp-servers business and commerce entry
@@ -330,6 +457,9 @@ surfaces:
     status: open
     status_date: 2026-04-27
     evidence: https://github.com/ever-works/awesome-mcp-servers/pull/51
+    watch:
+      read: none
+      why: "Nothing is shown until the pull request is merged."
 
   - id: awesome-devin-detailobsessed-pr
     surface: detailobsessed/awesome-devin agent-capability rule
@@ -338,6 +468,9 @@ surfaces:
     status: open
     status_date: 2026-04-27
     evidence: https://github.com/detailobsessed/awesome-devin/pull/283
+    watch:
+      read: none
+      why: "Nothing is shown until the pull request is merged."
 
   - id: awesome-cursor-rules-mdc-sanjeed5-pr
     surface: sanjeed5/awesome-cursor-rules-mdc rule entry
@@ -346,6 +479,9 @@ surfaces:
     status: open
     status_date: 2026-04-01
     evidence: https://github.com/sanjeed5/awesome-cursor-rules-mdc/pull/32
+    watch:
+      read: none
+      why: "Nothing is shown until the pull request is merged."
 
   # -- Framework-integration PRs --
   - id: langflow-component-pr
@@ -355,6 +491,9 @@ surfaces:
     status: open
     status_date: 2026-07-01
     evidence: https://github.com/langflow-ai/langflow/pull/12678
+    watch:
+      read: none
+      why: "Nothing is shown until the pull request is merged."
 
   - id: flowise-tool-node-pr
     surface: Flowise Strale tool node
@@ -364,6 +503,9 @@ surfaces:
     status_date: 2026-10-27
     evidence: https://github.com/FlowiseAI/Flowise/pull/6209
     notes: Open PR; no merge established. The distribution strategy’s archived classification was incorrect.
+    watch:
+      read: none
+      why: "Nothing is shown until the pull request is merged."
 
   - id: crewai-examples-kyb-pr
     surface: crewAI-examples KYB compliance crew
@@ -378,6 +520,9 @@ surfaces:
       gh api repos/crewAIInc/crewAI-examples check), so it can never be
       merged or closed through the normal flow. Named as dead in
       handoff/_general/from-code/2026-04-27-x402scan-indexing-and-pr-cleanup.md.
+    watch:
+      read: none
+      why: "Nothing is shown until the pull request is merged."
 
   - id: agno-cookbook-pr
     surface: agno compliance-agent cookbook entry
@@ -386,6 +531,9 @@ surfaces:
     status: open
     status_date: 2026-06-06
     evidence: https://github.com/agno-agi/agno/pull/7203
+    watch:
+      read: none
+      why: "Nothing is shown until the pull request is merged."
 
   - id: agentcore-samples-pr
     surface: AWS agentcore-samples Strale integration example
@@ -394,6 +542,9 @@ surfaces:
     status: open
     status_date: 2026-04-27
     evidence: https://github.com/awslabs/agentcore-samples/pull/1232
+    watch:
+      read: none
+      why: "Nothing is shown until the pull request is merged."
 
   - id: pydantic-ai-toolsets-pr
     surface: pydantic-ai third-party toolsets docs entry
@@ -408,6 +559,9 @@ surfaces:
       published pydantic-ai-strale package contained zero pydantic-ai-
       specific code, which is also the incident that protocol exists to
       prevent recurring.
+    watch:
+      read: none
+      why: "The submission was turned down."
 
   # -- Surfaces named by a distribution-focused handoff, missed by the other
   #    three sources (petterlindstrom79's PR search did not surface these,
@@ -424,6 +578,9 @@ surfaces:
       Closed, not merged. Named in
       handoff/_general/from-code/2026-04-27-x402scan-indexing-and-pr-cleanup.md,
       not found by this batch's own gh search prs sweep.
+    watch:
+      read: none
+      why: "The submission was closed."
 
   - id: mcp-context-forge-ibm-pr
     surface: IBM mcp-context-forge catalog entry
@@ -436,6 +593,9 @@ surfaces:
       Closed, not merged. Named in
       handoff/_general/from-code/2026-04-27-x402scan-indexing-and-pr-cleanup.md,
       not found by this batch's own gh search prs sweep.
+    watch:
+      read: none
+      why: "The submission was closed."
 
   - id: mcp-gateway-registry-agentic-community-pr
     surface: agentic-community/mcp-gateway-registry entry
@@ -448,6 +608,9 @@ surfaces:
       Closed, not merged. Named in
       handoff/_general/from-code/2026-04-27-x402scan-indexing-and-pr-cleanup.md,
       not found by this batch's own gh search prs sweep.
+    watch:
+      read: none
+      why: "The submission was closed."
 
   - id: x402scan-registration
     surface: x402scan paid-route registration
@@ -463,6 +626,13 @@ surfaces:
       https://www.x402scan.com/resources/register answers 200, and registering
       the origin again should pick up the current openapi.json text; not tested.
       Previously: unknown, as of 2026-08-15.
+    watch:
+      read: person
+      address: https://www.x402scan.com/server/api.strale.io
+      why: "The page is drawn by scripts, so its text is not in what it answers."
+      shows: [counts, sentences, prices]
+      fix: person
+      how: "Enter https://api.strale.io at x402scan.com/resources/register."
 
   # -- Published packages under packages/ (name/registry from each manifest,
   #    confirmed live by npm view / a PyPI JSON fetch on 2026-09-11) --
@@ -475,6 +645,14 @@ surfaces:
     evidence: https://www.npmjs.com/package/straleio
     notes: >-
       Serves 0.1.4, the same version as the repository.
+    watch:
+      read: npm
+      address: https://registry.npmjs.org/straleio
+      shows: [counts, sentences, prices, tool_names, links, version, own_text]
+      own_text: packages/sdk-typescript/README.md
+      version_file: packages/sdk-typescript/package.json
+      fix: package-release
+      how: "Release straleio."
 
   - id: pkg-sdk-python
     surface: "Strale SDK (Python): straleio"
@@ -485,6 +663,14 @@ surfaces:
     evidence: https://pypi.org/project/straleio/
     notes: >-
       Serves 0.1.5, the same version as the repository.
+    watch:
+      read: pypi
+      address: https://pypi.org/rss/project/straleio/releases.xml
+      shows: [counts, sentences, version, own_text]
+      own_text: packages/sdk-python/pyproject.toml
+      version_file: packages/sdk-python/pyproject.toml
+      fix: package-release
+      how: "Release straleio."
 
   - id: pkg-mcp-server
     surface: strale-mcp
@@ -495,6 +681,14 @@ surfaces:
     evidence: https://www.npmjs.com/package/strale-mcp
     notes: >-
       Serves 0.3.1, the same version as the repository.
+    watch:
+      read: npm
+      address: https://registry.npmjs.org/strale-mcp
+      shows: [counts, sentences, prices, tool_names, links, version, own_text]
+      own_text: packages/mcp-server/README.md
+      version_file: packages/mcp-server/package.json
+      fix: package-release
+      how: "Release strale-mcp."
 
   - id: pkg-semantic-kernel-strale
     surface: strale-semantic-kernel
@@ -507,6 +701,9 @@ surfaces:
       Deprecated on npm: 0.1.4 carries the deprecation flag. Built on the
       unofficial community port semantic-kernel (afshinm/semantic-kernel-js).
       Previously: published, deprecation prepared, as of 2026-10-29.
+    watch:
+      read: none
+      why: "The package is marked as deprecated on npm."
 
   - id: pkg-langchain-ts
     surface: straleio-langchain
@@ -517,6 +714,14 @@ surfaces:
     evidence: https://www.npmjs.com/package/straleio-langchain
     notes: >-
       Serves 0.1.2, the same version as the repository.
+    watch:
+      read: npm
+      address: https://registry.npmjs.org/straleio-langchain
+      shows: [counts, sentences, prices, tool_names, links, version, own_text]
+      own_text: packages/langchain/README.md
+      version_file: packages/langchain/package.json
+      fix: package-release
+      how: "Release straleio-langchain."
 
   - id: pkg-langchain-strale
     surface: langchain-strale
@@ -527,6 +732,14 @@ surfaces:
     evidence: https://pypi.org/project/langchain-strale/
     notes: >-
       Serves 0.2.0, the same version as the repository.
+    watch:
+      read: pypi
+      address: https://pypi.org/rss/project/langchain-strale/releases.xml
+      shows: [counts, sentences, version, own_text]
+      own_text: packages/langchain-strale/pyproject.toml
+      version_file: packages/langchain-strale/pyproject.toml
+      fix: package-release
+      how: "Release langchain-strale."
 
   - id: pkg-crewai-strale
     surface: crewai-strale
@@ -541,6 +754,14 @@ surfaces:
       older than the repository's: it says "web scraping" and that capabilities
       work without a key, which the toolkit does not allow. A republish would
       correct it.
+    watch:
+      read: pypi
+      address: https://pypi.org/rss/project/crewai-strale/releases.xml
+      shows: [counts, sentences, version, own_text]
+      own_text: packages/crewai-strale/pyproject.toml
+      version_file: packages/crewai-strale/pyproject.toml
+      fix: package-release
+      how: "Release crewai-strale."
 
   - id: pkg-composio-strale
     surface: composio-strale
@@ -555,6 +776,14 @@ surfaces:
       0.37.0). 0.2.0 uses Composio's session-based local tools and is tested with
       composio 0.20 to 0.37. Frozen 2026-10-29
       (distribution T12): maintenance only.
+    watch:
+      read: pypi
+      address: https://pypi.org/rss/project/composio-strale/releases.xml
+      shows: [counts, sentences, version, own_text]
+      own_text: packages/composio-strale/pyproject.toml
+      version_file: packages/composio-strale/pyproject.toml
+      fix: package-release
+      how: "Release composio-strale."
 
   - id: pkg-google-adk-strale
     surface: google-adk-strale
@@ -564,6 +793,9 @@ surfaces:
     status_date: 2026-09-11
     evidence: https://pypi.org/project/google-adk-strale/
     notes: Yanked from PyPI after framework integrity failures; do not recommend or republish.
+    watch:
+      read: none
+      why: "The releases were yanked from PyPI."
 
   - id: pkg-openai-agents-strale
     surface: openai-agents-strale
@@ -573,6 +805,9 @@ surfaces:
     status_date: 2026-09-11
     evidence: https://pypi.org/project/openai-agents-strale/
     notes: Yanked from PyPI after framework integrity failures; do not recommend or republish.
+    watch:
+      read: none
+      why: "The releases were yanked from PyPI."
 
   - id: pkg-pydantic-ai-strale
     surface: pydantic-ai-strale
@@ -582,6 +817,9 @@ surfaces:
     status_date: 2026-09-11
     evidence: https://pypi.org/project/pydantic-ai-strale/
     notes: Yanked from PyPI after framework integrity failures; do not recommend or republish.
+    watch:
+      read: none
+      why: "The releases were yanked from PyPI."
 
   - id: pkg-strale-capabilities
     surface: strale-capabilities
@@ -592,6 +830,14 @@ surfaces:
     evidence: https://www.npmjs.com/package/strale-capabilities
     notes: >-
       Serves 0.1.2, the same version as the repository.
+    watch:
+      read: npm
+      address: https://registry.npmjs.org/strale-capabilities
+      shows: [counts, sentences, prices, tool_names, links, version, own_text]
+      own_text: packages/strale-capabilities/README.md
+      version_file: packages/strale-capabilities/package.json
+      fix: package-release
+      how: "Release strale-capabilities."
 
   - id: zeroclick-listing
     surface: ZeroClick
@@ -605,6 +851,9 @@ surfaces:
       2026-08-15) records ZeroClick as reachable with no mention of Strale
       and no known submission path. Not listed as far as the repository can
       show; recorded so the surface is tracked rather than forgotten.
+    watch:
+      read: none
+      why: "No page about us is known."
 
   - id: agent402-tools-listing
     surface: agent402.tools
@@ -617,6 +866,9 @@ surfaces:
       docs/company/DIRECTORY-MAP.md (section "Other x402 registries", as of
       2026-08-15) records that agent402.tools did not resolve. No evidence of
       a listing or of the site operating.
+    watch:
+      read: none
+      why: "No page about us is known."
 
   # -- Reconciliation batch (M3): rows added and updated from the three
   #    documents named in "What was considered and excluded" above --
@@ -636,6 +888,13 @@ surfaces:
       403 to automated reads on 2026-12-23 and 2026-09-11, so not read.
       Previously: listed and classified "Official", as of 2026-08-12
       (distribution-playbook.md).
+    watch:
+      read: person
+      address: https://www.pulsemcp.com/servers
+      why: "This site has refused automatic reading, so a person or its own interface must read this."
+      shows: [counts, sentences]
+      fix: person
+      how: "Ask PulseMCP."
 
   - id: langchain-providers-page-pr
     surface: LangChain providers page Strale card
@@ -656,6 +915,12 @@ surfaces:
       https://github.com/langchain-ai/docs/pull/3445 --json
       state,mergedAt,closedAt` returned state MERGED, mergedAt
       2026-08-07T09:07:49Z -- confirmed.
+    watch:
+      read: list
+      address: https://docs.langchain.com/oss/python/integrations/providers/all_providers.md
+      shows: [counts, sentences, links]
+      fix: pull-request
+      how: "langchain-ai/docs"
 
   - id: merit-awesome-agentic-commerce-listing
     surface: Merit awesome-agentic-commerce list
@@ -671,6 +936,12 @@ surfaces:
       2026-08-12. The exact repository slug was not re-identified for a
       read-only re-check this batch; kept the document's finding
       unverified today.
+    watch:
+      read: list
+      address: https://raw.githubusercontent.com/Merit-Systems/awesome-agentic-commerce/master/README.md
+      shows: [counts, sentences, links]
+      fix: pull-request
+      how: "Merit-Systems/awesome-agentic-commerce"
 
   - id: lobehub-skills-listing
     surface: LobeHub Skills marketplace
@@ -690,6 +961,13 @@ surfaces:
       lobehub.com/skills/strale-io) both 404'd after redirecting to
       market.lobehub.com; inconclusive -- could not find the real slug
       without a browser -- kept the document's finding.
+    watch:
+      read: person
+      address: https://lobehub.com/skills
+      why: "The address of our entry is not known."
+      shows: [counts, sentences]
+      fix: person
+      how: "Find the entry and its owner page first."
 
   - id: x402-list-listing
     surface: x402-list.com
@@ -705,6 +983,12 @@ surfaces:
       /services/strale/update; the change needs a one-time proof file served at
       https://api.strale.io/.well-known/x402list.txt within 72 hours, so it
       needs a deploy as well as the form. Previously: absent, as of 2026-08-12.
+    watch:
+      read: page
+      address: https://x402-list.com/services/strale
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: person
+      how: "Form at x402-list.com/services/strale/update; it asks for a proof file on our API within 72 hours."
 
   - id: x402-org-ecosystem-listing
     surface: x402.org ecosystem page
@@ -720,6 +1004,9 @@ surfaces:
       `typescript/site/app/ecosystem/partners-data/strale/metadata.json`
       plus a logo PNG; a draft metadata.json exists in the document. No PR
       has been opened, per this batch's read-only boundary and DEC-20260422-A.
+    watch:
+      read: none
+      why: "No page about us is known."
 
   - id: onyx-bazaar-listing
     surface: Onyx Bazaar
@@ -735,6 +1022,9 @@ surfaces:
       absence is explained by the same facilitator gap that limits Strale's
       own Coinbase x402 Bazaar coverage (see coinbase-x402-bazaar-listing),
       not a distinct gap to close.
+    watch:
+      read: none
+      why: "No page about us is known."
 
   - id: gold-402-listing
     surface: gold-402
@@ -748,6 +1038,9 @@ surfaces:
       Submission is a one-line PR (`[Name](url) -- Description.`),
       hand-verified by the maintainer against a live endpoint answering
       `X-Payment`, with no marketing language permitted.
+    watch:
+      read: none
+      why: "No page about us is known."
 
   - id: signal402-listing
     surface: Signal402
@@ -761,18 +1054,27 @@ surfaces:
       Submission is a paid web form ($0.01 via x402: name, HTTPS URL,
       category, price/request, description, email) plus manual editorial
       review.
+    watch:
+      read: none
+      why: "No page about us is known."
 
   - id: mcpservers-org-listing
     surface: mcpservers.org
     kind: registry-listing
     target: mcpservers.org
-    status: unknown
-    status_date: 2026-12-23
-    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
-    notes: >-
-      403 to automated reads on 2026-12-23, so not read. Previously: absent, as
-      of 2026-08-12 (traffic-generation-plan.md). Submission is a free form; a
-      paid "premium review" upsell should be skipped.
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://mcpservers.org/servers/strale-io/strale
+    notes: >
+      Listed at https://mcpservers.org/servers/strale-io/strale and readable on
+      2027-01-01. It shows our README under an old introduction. Previously:
+      403 to automated reads, as of 2026-12-23.
+    watch:
+      read: page
+      address: https://mcpservers.org/servers/strale-io/strale
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: person
+      how: "\"Request update\" on the page."
 
   - id: anthropic-connectors-listing
     surface: Anthropic Connectors Directory
@@ -793,6 +1095,9 @@ surfaces:
       3-5 PNG screenshots. The document recommends raising this as a
       scoping question rather than building an OAuth wrapper in a
       Quick-mode session; not actioned.
+    watch:
+      read: none
+      why: "No page about us is known."
 
   - id: mcp-so-listing
     surface: mcp.so
@@ -805,6 +1110,12 @@ surfaces:
       Page answers 200 and is still stale: "Trust And Quality Infrastructure",
       225+ and 233+, SQS, Semantic Kernel, trial credit at strale.dev. The
       listing editor does not save (2026-12-20 sweep); retry about 2027-01-20.
+    watch:
+      read: page
+      address: https://mcp.so/servers/strale
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: person
+      how: "Sign in at mcp.so; on 2026-12-20 its editor did not save."
 
   - id: mcpmarket-com-listing
     surface: mcpmarket.com
@@ -817,6 +1128,13 @@ surfaces:
       429 to an automated read on 2026-12-23 (403 on 2026-09-11), so not read.
       traffic-generation-plan.md (2026-08-12) saw a listing in search snippets
       only.
+    watch:
+      read: person
+      address: https://mcpmarket.com
+      why: "It answers 429 to automatic reading, and the address of our entry is not known."
+      shows: [counts, sentences]
+      fix: person
+      how: "No owner page is known."
 
   - id: pipedream-integration
     surface: Pipedream Strale app
@@ -831,6 +1149,12 @@ surfaces:
       npm @pipedream/strale is still 0.1.1. The fix is our PR
       https://github.com/PipedreamHQ/pipedream/pull/22383, open and awaiting a
       maintainer on 2026-12-20, not readable from the session on 2026-12-23.
+    watch:
+      read: page
+      address: https://pipedream.com/apps/strale
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: pull-request
+      how: "PipedreamHQ/pipedream, and its npm package @pipedream/strale."
 
   - id: pkg-zapier-strale
     surface: Strale Zapier integration
@@ -845,6 +1169,9 @@ surfaces:
       The two hidden actions whose tools are not public were removed. Not
       registered, pushed to Zapier or published; zapier push needs Petter's
       Zapier account.
+    watch:
+      read: none
+      why: "Nothing has been published yet."
 
   - id: pkg-n8n-nodes-strale
     surface: Strale n8n community node (D8)
@@ -857,6 +1184,15 @@ surfaces:
       npm serves 1.0.0 (2026-11-06), the same version as the repository.
       Submitted to the n8n Creator Portal on 2026-12-20; "Manual review: Under
       Review", up to four weeks. Previously: built, as of 2026-10-29.
+    watch:
+      read: npm
+      address: https://registry.npmjs.org/n8n-nodes-strale
+      shows: [counts, sentences, prices, tool_names, links, version, own_text]
+      own_text: packages/n8n-nodes-strale/README.md
+      version_file: packages/n8n-nodes-strale/package.json
+      ignore: ["Breaking: the previous Search, Execute, Trust Profile"]
+      fix: package-release
+      how: "Release n8n-nodes-strale."
 
   - id: cline-marketplace-submission
     surface: Cline MCP Marketplace
@@ -869,6 +1205,9 @@ surfaces:
       Issue text, llms-install.md and 400x400 logo prepared 2026-10-29. Needs a
       person to test the install in Cline and open the issue from a GitHub
       account.
+    watch:
+      read: none
+      why: "Nothing has been sent in yet."
 
   - id: awesome-remote-mcp-servers-pr
     surface: punkpeye/awesome-remote-mcp-servers README entry
@@ -882,6 +1221,9 @@ surfaces:
       https://github.com/punkpeye/awesome-remote-mcp-servers/pull/9214; open on
       2026-12-20. Not readable from the session on 2026-12-23. Previously:
       proposed, as of 2026-10-29.
+    watch:
+      read: none
+      why: "Nothing is shown until the pull request is merged."
 
   - id: cursor-plugin-submission
     surface: Cursor plugin marketplace
@@ -894,6 +1236,9 @@ surfaces:
       Plugin (remote MCP server plus one rule) built 2026-10-29 and validated
       against Cursor's plugin schema. Submission at
       cursor.com/marketplace/publish needs a Cursor account.
+    watch:
+      read: none
+      why: "Nothing has been published yet."
 
   # -- Live surfaces the register did not hold (weekly listings, 2026-12-23) --
 
@@ -906,6 +1251,14 @@ surfaces:
     evidence: https://www.npmjs.com/package/strale-ai-sdk
     notes: >-
       Serves 0.1.0 (2026-11-12), the same version as the repository.
+    watch:
+      read: npm
+      address: https://registry.npmjs.org/strale-ai-sdk
+      shows: [counts, sentences, prices, tool_names, links, version, own_text]
+      own_text: packages/ai-sdk-strale/README.md
+      version_file: packages/ai-sdk-strale/package.json
+      fix: package-release
+      how: "Release strale-ai-sdk."
 
   - id: pkg-cli
     surface: strale-cli
@@ -916,6 +1269,14 @@ surfaces:
     evidence: https://www.npmjs.com/package/strale-cli
     notes: >-
       Serves 0.1.0 (2026-11-12), the same version as the repository.
+    watch:
+      read: npm
+      address: https://registry.npmjs.org/strale-cli
+      shows: [counts, sentences, prices, tool_names, links, version, own_text]
+      own_text: packages/cli/README.md
+      version_file: packages/cli/package.json
+      fix: package-release
+      how: "Release strale-cli."
 
   - id: activepieces-piece
     surface: Activepieces Strale piece
@@ -931,6 +1292,12 @@ surfaces:
       is 0.2.5. The fix is PR
       https://github.com/activepieces/activepieces/pull/18512, open on
       2026-12-20, not readable from the session on 2026-12-23.
+    watch:
+      read: page
+      address: https://www.activepieces.com/pieces/strale
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: pull-request
+      how: "activepieces/activepieces"
 
   - id: composio-toolkit
     surface: Composio Strale toolkit
@@ -944,6 +1311,12 @@ surfaces:
       which Strale does not do. Petter asked Composio to remove it on
       2026-12-19; the follow-up is set for 2027-01-09
       (docs/company/OUTBOX.yaml).
+    watch:
+      read: page
+      address: https://composio.dev/toolkits/strale
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: person
+      how: "Ask Composio."
 
   - id: vercel-connect
     surface: Vercel Connect Strale page
@@ -955,6 +1328,12 @@ surfaces:
     notes: >-
       Page answers 200; it says "trust checks" and its documentation button
       points at strale.dev, which redirects.
+    watch:
+      read: page
+      address: https://vercel.com/connect/strale
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: person
+      how: "Ask Vercel."
 
   - id: context7-website-listing
     surface: Context7 index of the old website
@@ -967,3 +1346,346 @@ surfaces:
       A second Context7 entry, built from strale.dev: "250+ capabilities and 85+
       solutions" and a snippet with a quality score. Not in the 2026-12-20
       sweep.
+    watch:
+      read: page
+      address: https://context7.com/websites/strale_dev
+      shows: [counts, sentences]
+      fix: person
+      how: "Sign in at context7.com as owner and remove or refresh it."
+
+  - id: strale-capabilities-catalogue
+    surface: "Tool catalogue inside strale-capabilities"
+    kind: package
+    target: "npm"
+    status: published
+    status_date: 2027-01-01
+    evidence: https://cdn.jsdelivr.net/npm/strale-capabilities@latest/capabilities.json
+    notes: "The list of tools and prices that ships in the package, read from a public npm mirror."
+    watch:
+      read: catalogue
+      address: https://cdn.jsdelivr.net/npm/strale-capabilities@latest/capabilities.json
+      shows: [prices, tool_names, sentences]
+      complete: true
+      fix: package-release
+      how: "Run `npm run listings:regenerate`, then release strale-capabilities."
+
+  - id: github-strale
+    surface: "Our main repository page"
+    kind: other
+    target: "strale-io/strale"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://github.com/strale-io/strale
+    notes: "Public page that we own."
+    watch:
+      read: page
+      address: https://github.com/strale-io/strale
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: pull-request
+      how: "Edit README.md here; the one-line description is under the repository settings."
+
+  - id: github-organisation
+    surface: "GitHub organisation page"
+    kind: other
+    target: "strale-io"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://github.com/strale-io
+    notes: "Public page that we own."
+    watch:
+      read: page
+      address: https://github.com/strale-io
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: pull-request
+      how: "strale-io/.github, file profile/README.md; the one-line descriptions are in each repository."
+
+  - id: github-agent-skills
+    surface: "Agent skills repository"
+    kind: other
+    target: "strale-io/agent-skills"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://github.com/strale-io/agent-skills
+    notes: "Public page that we own."
+    watch:
+      read: page
+      address: https://github.com/strale-io/agent-skills
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: pull-request
+      how: "strale-io/agent-skills"
+
+  - id: github-examples
+    surface: "Examples repository"
+    kind: other
+    target: "strale-io/strale-examples"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://github.com/strale-io/strale-examples
+    notes: "Public page that we own."
+    watch:
+      read: page
+      address: https://github.com/strale-io/strale-examples
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: pull-request
+      how: "strale-io/strale-examples"
+
+  - id: github-n8n-nodes
+    surface: "Former n8n node repository"
+    kind: other
+    target: "strale-io/n8n-nodes-strale"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://github.com/strale-io/n8n-nodes-strale
+    notes: "Public page that we own."
+    watch:
+      read: page
+      address: https://github.com/strale-io/n8n-nodes-strale
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: pull-request
+      how: "strale-io/n8n-nodes-strale; the node is now built from packages/n8n-nodes-strale."
+
+  - id: github-x402-starter
+    surface: "x402 starter repository"
+    kind: other
+    target: "strale-io/strale-x402-starter"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://github.com/strale-io/strale-x402-starter
+    notes: "Public page that we own."
+    watch:
+      read: page
+      address: https://github.com/strale-io/strale-x402-starter
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: pull-request
+      how: "strale-io/strale-x402-starter"
+
+  - id: github-agent-skills-file
+    surface: "Agent skill file (SKILL.md)"
+    kind: other
+    target: "strale-io/agent-skills"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://raw.githubusercontent.com/strale-io/agent-skills/main/skills/strale/SKILL.md
+    notes: "The file agents load, so its text matters more than the page around it."
+    watch:
+      read: text
+      address: https://raw.githubusercontent.com/strale-io/agent-skills/main/skills/strale/SKILL.md
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: pull-request
+      how: "strale-io/agent-skills, file skills/strale/SKILL.md"
+
+  - id: gist-1
+    surface: "Example gist 1"
+    kind: other
+    target: "gist.github.com"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://gist.github.com/petterlindstrom79/2e4750eb919d314db7c697a504086e0b
+    notes: "Linked from README.md until 2026-12-23."
+    watch:
+      read: page
+      address: https://gist.github.com/petterlindstrom79/2e4750eb919d314db7c697a504086e0b
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: person
+      how: "Edit or delete it, signed in to GitHub as its owner."
+
+  - id: gist-2
+    surface: "Example gist 2"
+    kind: other
+    target: "gist.github.com"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://gist.github.com/petterlindstrom79/5e22945748c3ce42155bf6d41f46c4e0
+    notes: "Linked from README.md until 2026-12-23."
+    watch:
+      read: page
+      address: https://gist.github.com/petterlindstrom79/5e22945748c3ce42155bf6d41f46c4e0
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: person
+      how: "Edit or delete it, signed in to GitHub as its owner."
+
+  - id: gist-3
+    surface: "Example gist 3"
+    kind: other
+    target: "gist.github.com"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://gist.github.com/petterlindstrom79/7f83fdc892dcafbc280735af5d0e360d
+    notes: "Linked from README.md until 2026-12-23."
+    watch:
+      read: page
+      address: https://gist.github.com/petterlindstrom79/7f83fdc892dcafbc280735af5d0e360d
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: person
+      how: "Edit or delete it, signed in to GitHub as its owner."
+
+  - id: gist-4
+    surface: "Example gist 4"
+    kind: other
+    target: "gist.github.com"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://gist.github.com/petterlindstrom79/c08ddc1cb3dfed3ca434c70305dc9e54
+    notes: "Linked from README.md until 2026-12-23."
+    watch:
+      read: page
+      address: https://gist.github.com/petterlindstrom79/c08ddc1cb3dfed3ca434c70305dc9e54
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: person
+      how: "Edit or delete it, signed in to GitHub as its owner."
+
+  - id: devto-articles
+    surface: "dev.to articles"
+    kind: social-post
+    target: "dev.to"
+    status: listed
+    status_date: 2027-01-01
+    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
+    notes: "Dated articles. One that carries the December 2026 update note counts as corrected."
+    watch:
+      read: articles
+      address: https://dev.to/api/articles?username=petter-strale&per_page=100
+      shows: [counts, sentences]
+      excused_by: "Update, December 2026"
+      fix: person
+      how: "Sign in at dev.to and add the update note at the top."
+
+  - id: llmstxthub-listing
+    surface: "llms.txt Hub"
+    kind: directory
+    target: "llmstxthub.com"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://llmstxthub.com/websites/strale-llms-txt
+    notes: "Old count (233+) and the old address on this date."
+    watch:
+      read: page
+      address: https://llmstxthub.com/websites/strale-llms-txt
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: person
+      how: "No owner page is known."
+
+  - id: tensorblock-listing
+    surface: "TensorBlock awesome-mcp-servers"
+    kind: directory
+    target: "TensorBlock/awesome-mcp-servers"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://github.com/TensorBlock/awesome-mcp-servers/pull/212
+    notes: "Listed in docs/data-analysis--business-intelligence.md with old text on this date."
+    watch:
+      read: list
+      address: https://raw.githubusercontent.com/TensorBlock/awesome-mcp-servers/main/docs/data-analysis--business-intelligence.md
+      shows: [counts, sentences, links]
+      fix: pull-request
+      how: "TensorBlock/awesome-mcp-servers, file docs/data-analysis--business-intelligence.md"
+
+  - id: nango-docs
+    surface: "Nango integration page"
+    kind: other
+    target: "nango.dev"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://nango.dev/docs/api-integrations/strale
+    notes: "Written by Nango."
+    watch:
+      read: page
+      address: https://nango.dev/docs/api-integrations/strale
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: pull-request
+      how: "NangoHQ/nango"
+
+  - id: corsair-docs
+    surface: "Corsair plugin page"
+    kind: other
+    target: "docs.corsair.dev"
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://docs.corsair.dev/plugins/strale/overview
+    notes: "Written by Corsair."
+    watch:
+      read: page
+      address: https://docs.corsair.dev/plugins/strale/overview
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: person
+      how: "Ask Corsair."
+
+  - id: g2-listing
+    surface: "G2"
+    kind: directory
+    target: "g2.com"
+    status: unknown
+    status_date: 2027-01-01
+    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
+    notes: "Answered 403 on 2026-12-23. Whether a page about us exists is not known."
+    watch:
+      read: person
+      address: https://www.g2.com
+      why: "This site has refused automatic reading, so a person or its own interface must read this."
+      shows: [counts, sentences]
+      fix: person
+      how: "Needs a G2 account."
+
+  - id: github-mcp-list
+    surface: "GitHub MCP list"
+    kind: registry-listing
+    target: "github.com/mcp"
+    status: unknown
+    status_date: 2027-01-01
+    evidence: https://github.com/mcp
+    notes: "Whether it says anything about us has not been read."
+    watch:
+      read: person
+      address: https://github.com/mcp
+      why: "This site has refused automatic reading, so a person or its own interface must read this."
+      shows: [counts, sentences]
+      fix: person
+      how: "Look and correct it while signed in."
+
+  - id: agentic-market-listing
+    surface: "Agentic.Market"
+    kind: registry-listing
+    target: "agentic.market"
+    status: unknown
+    status_date: 2027-01-01
+    evidence: https://agentic.market
+    notes: "Whether it says anything about us has not been read."
+    watch:
+      read: person
+      address: https://agentic.market
+      why: "This site has refused automatic reading, so a person or its own interface must read this."
+      shows: [counts, sentences]
+      fix: person
+      how: "Look and correct it while signed in."
+
+  - id: make-templates
+    surface: "Make templates"
+    kind: directory
+    target: "www.make.com/en/templates"
+    status: unknown
+    status_date: 2027-01-01
+    evidence: https://www.make.com/en/templates
+    notes: "Whether it says anything about us has not been read."
+    watch:
+      read: person
+      address: https://www.make.com/en/templates
+      why: "This site has refused automatic reading, so a person or its own interface must read this."
+      shows: [counts, sentences]
+      fix: person
+      how: "Look and correct it while signed in."
+
+  - id: discord-communities
+    surface: "Posts in Discord communities"
+    kind: social-post
+    target: "discord.com"
+    status: unknown
+    status_date: 2027-01-01
+    evidence: https://discord.com
+    notes: "Whether it says anything about us has not been read."
+    watch:
+      read: person
+      address: https://discord.com
+      why: "This site has refused automatic reading, so a person or its own interface must read this."
+      shows: [counts, sentences]
+      fix: person
+      how: "Look and correct it while signed in."

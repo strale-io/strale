@@ -259,7 +259,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "17055507c58e0a87ea0e9af2940ab17454ed761e2359b5c66cd98364a3d38a0b",
+      "sha256": "becc4f79bc5beb0c9c106324a9b9051baeac45bbd1391e4b796192fd85954171",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -374,6 +374,7 @@
         "scripts/handoff/orient.mjs",
         "scripts/handoff/recurring.mjs",
         "scripts/handoff/recurring.test.mjs",
+        "scripts/listings/compare.mjs",
         "scripts/m2-closure-register-lib.mjs",
         "scripts/m2-quote-fidelity.test.mjs",
         "scripts/production-watch/watch.test.mjs",

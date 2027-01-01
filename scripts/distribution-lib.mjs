@@ -18,6 +18,7 @@ import { resolve } from "node:path";
 import { parse as parseYaml } from "yaml";
 import Ajv2020 from "ajv/dist/2020.js";
 import { repoRootFrom } from "./program-tracks-lib.mjs";
+import { isRefused } from "./listings/fetch.mjs";
 
 export { repoRootFrom };
 
@@ -128,6 +129,38 @@ export function checkStatusDateNotFuture(register, { now = new Date() } = {}) {
   return findings;
 }
 
+/** Statuses under which the public can see something about us. */
+const LIVE_STATUSES = new Set(["listed", "published", "merged"]);
+
+/** Every place is watched: it names the address, the facts it shows and the way
+ * to fix it, or says why nobody can read it. A live place cannot opt out, and a
+ * site that has refused us cannot be put on automatic. */
+export function checkWatch(root, register) {
+  const findings = [];
+  const add = (surface, code, detail) => findings.push({ code, file: REGISTER_PATH, detail: `surface "${surface.id}": ${detail}` });
+  for (const surface of register.surfaces ?? []) {
+    const watch = surface.watch ?? {};
+    if (watch.read === "none") {
+      if (!watch.why) add(surface, "WATCH_WHY_MISSING", "watch.read is none, so watch.why must say why there is nothing to read");
+      if (LIVE_STATUSES.has(surface.status)) add(surface, "WATCH_LIVE_UNWATCHED", `status ${surface.status} means people can see it, so watch.read cannot be none`);
+      continue;
+    }
+    if (!watch.address) add(surface, "WATCH_ADDRESS_MISSING", "watch.address (the public page or interface) is missing");
+    if (!watch.shows) add(surface, "WATCH_FACTS_MISSING", "watch.shows (the facts this place shows) is missing");
+    if (!watch.fix || !watch.how) add(surface, "WATCH_FIX_MISSING", "watch.fix and watch.how (who corrects it, and where) are both needed");
+    if (watch.read === "person") {
+      if (!watch.why) add(surface, "WATCH_WHY_MISSING", "watch.read is person, so watch.why must say why it is not read automatically");
+    } else if (watch.address && isRefused(watch.address, register.refused_sites ?? [])) {
+      add(surface, "WATCH_REFUSED_SITE", `${watch.address} is on refused_sites, so watch.read must be person`);
+    }
+    for (const [fact, field] of [["own_text", "own_text"], ["version", "version_file"]]) {
+      if (watch.shows?.includes(fact) && !watch[field]) add(surface, "WATCH_FILE_MISSING", `it shows ${fact}, so watch.${field} must name our file`);
+      if (watch[field] && !existsSync(resolve(root, watch[field]))) add(surface, "WATCH_FILE_MISSING", `watch.${field} does not exist: ${watch[field]}`);
+    }
+  }
+  return findings;
+}
+
 /** Runs every check. Schema validity gates the rest: if the register does
  * not parse against the schema, only SCHEMA_INVALID findings are returned
  * (the other checks need a schema-valid shape to walk safely). */
@@ -142,6 +175,7 @@ export function checkAllDistribution(root, { now = new Date() } = {}) {
     ...checkAuthorityActiveFalse(register),
     ...checkEvidenceExists(root, register),
     ...checkStatusDateNotFuture(register, { now }),
+    ...checkWatch(root, register),
   ];
 
   return { findings, warnings: [], surfaceCount: register.surfaces.length };
