@@ -2,9 +2,29 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
-## Status 1 January 20:45
+## Status 1 January 22:05
 
 Newest first: where this section and an older one differ, this one is right.
+
+- **Live since 20:45:** #1537, #1534 (/platforms and the Terms paragraph, checked and told), #1543 (setup runs for new
+  tools need no tap, DEC-20270101-E), #1528 (upload a list; switched off in `apps/api/src/lib/lists/config.ts`).
+- **Going live, one at a time:** #1542 (permissions in code), then #1540 (posts aren't kept; GO at 29a34445, needs main
+  merged in again after #1542: only the generated inventory conflicts), then #1515 (page speed; GO at c20e96a0, its
+  verify receipt is being written).
+- **Railway, service `chromium`:** since 21:56 it has the start command `/bin/sh -c "ulimit -c 0 && exec ./start.sh"` (it
+  had none). It started normally. Way back: clear the command and redeploy, but not while #1515 is live.
+- **Last reviews:** #1538 (daily mail check) at 36279b49. After the merge: a Railway cron service, off; then the Privacy
+  sentence and the phone steps to Petter.
+- **Being built:** #1531 (speech to text: accept only formats whose completeness can be proved), #1541 (public posts:
+  topics only), `claude/late-call-tests` (follow-up to #1528), `claude/schema-check-type-lists` (our scheduled test
+  refuses inputs that allow two types, which holds back `us-bank-check`).
+- **Hidden, in tests since 21:28:** official-economic-indicators, security-identifier-lookup, us-bank-check,
+  uk-planning-constraints-check, us-medical-device-check, besides the four EU statistics tools and website-popularity. Look
+  on 6, 7 and 8 January after 14:41. `us-carrier-check` waits until its source's terms page has been read in a browser.
+- **Open questions to Petter, each asked once; don't repeat them:** website monitoring as monthly plans (21:33), speech
+  to text on sale (18:47). Next, not asked: DQ-61 with DQ-60.
+
+## Status 1 January 20:45
 
 - **Rules:** Petter said yes to all nine standing permissions (DEC-20270101-A, `docs/strategy/2027-01-01-standing-permissions.md`).
   Nothing we build may depend on one Claude account (DEC-20270101-B). Daily mail check on our own server, at most €10 a
