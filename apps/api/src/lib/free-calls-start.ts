@@ -6,9 +6,9 @@
  * Both dates are the same now: one start for every account. To give the
  * accounts that exist at the start a later one, change only
  * EARLIER_ACCOUNTS_LIMITED_FROM, before that day comes. The texts are built from
- * the dates. Copies are in docs/api-quickstart.md, docs/claude-connector.md,
- * README.md and packages/mcp-server/src/tools.ts; free-calls-start.docs.test.ts
- * fails until they match.
+ * the dates. packages/mcp-server/src/tools.ts has a copy;
+ * free-calls-start.docs.test.ts fails until it matches. The docs and READMEs
+ * state the rule as it is since the start.
  *
  * No imports: apps/web reads this file too.
  */
@@ -42,7 +42,7 @@ export function limitStartSentence({ live, earlierAccounts }: StartDates = DATES
     : `For accounts created before ${day(live)}, the limit starts on ${day(earlierAccounts)}; until then their calls to free tools are not counted or charged.`;
 }
 
-/** The one sentence the pricing page, the docs and the API's own descriptions carry. */
+/** The one sentence the pricing page, the published MCP package and the API's own descriptions carry. */
 export const LIMIT_START_SENTENCE = limitStartSentence();
 
 /** That sentence until every account's start is past, then "": for texts written per request (the hosted MCP server). */

@@ -1136,8 +1136,8 @@ export function registerStraleTools(
           .string()
           .describe(
             opts.connector
-              ? "Tool slug, e.g. 'swedish-company-data', 'vat-validate', 'iban-validate'"
-              : "Capability slug from strale_search results, e.g. 'swedish-company-data', 'vat-validate', 'iban-validate'",
+              ? "Tool slug, e.g. 'uk-company-data', 'vat-validate', 'iban-validate'"
+              : "Capability slug from strale_search results, e.g. 'uk-company-data', 'vat-validate', 'iban-validate'",
           ),
         inputs: z
           .record(z.unknown())
@@ -1601,7 +1601,7 @@ Public methodology: https://strale.io/security`;
         slug: z
           .string()
           .describe(
-            "Capability or solution slug, e.g. 'swedish-company-data' or 'eu-company-due-diligence'",
+            "Capability or solution slug, e.g. 'uk-company-data' or 'invoice-verify-uk'",
           ),
         type: z
           .enum(["capability", "solution"])
