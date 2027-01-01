@@ -596,7 +596,7 @@ export async function runStartupMigrations(
     // SQL on reserved sessions (otherwise JSON strings are double-encoded).
     drizzle(blockClient);
     // Bounds how long contended DDL may wait in total; the whole boot has to fit
-    // the healthcheck window set in railway.json (healthcheckTimeout).
+    // the healthcheck window, 300 s (apps/api/railway-config.md).
     const lockBudget = { remainingMs: 10_000 };
     // null until block 0131 has created the table: nothing is skipped, and
     // blocks that ran before it are recorded as soon as it exists.

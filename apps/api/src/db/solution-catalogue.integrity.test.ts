@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import yaml from "js-yaml";
-import { DELISTED_SOLUTIONS, SOLUTIONS } from "./solution-catalogue.js";
+import { DELISTED_SOLUTIONS, PRICE_BAND_MAX_CENTS, PRICE_BAND_MIN_CENTS, SOLUTIONS } from "./solution-catalogue.js";
 import { buildAllKybSolutions, COUNTRIES } from "./kyb-solution-builders.js";
 import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
 
@@ -62,6 +62,25 @@ function componentSum(def: Def): number {
     .filter((st) => !dead.has(st.capabilitySlug))
     .reduce((sum, st) => sum + (manifests.get(st.capabilitySlug)?.price_cents ?? 0), 0);
 }
+
+/**
+ * What one run is taken to cost us. This is not the real bill. Few manifests state what a call costs
+ * us (external_cost_cents); for a paid step without it, the step's own SELLING PRICE stands in, which
+ * is right only as long as each tool itself sells above its cost. A step nobody has given a cost_class
+ * has an unknown cost, and no price is above that.
+ */
+function costToUs(def: Pick<Def, "steps">, known: Pick<typeof manifests, "get"> = manifests): number {
+  return def.steps
+    .filter((st) => !dead.has(st.capabilitySlug))
+    .reduce((sum, st) => {
+      const m = known.get(st.capabilitySlug);
+      if (/^free_(unlimited|quota)$/.test(m?.cost_class)) return sum + (m!.external_cost_cents ?? 0);
+      if (/^paid_/.test(m?.cost_class)) return sum + (m!.external_cost_cents ?? m!.price_cents);
+      return Infinity;
+    }, 0);
+}
+const notAboveCost = (defs: Pick<Def, "slug" | "priceCents" | "steps">[]) =>
+  defs.filter((s) => !(s.priceCents > costToUs(s))).map((s) => `${s.slug}: price ${s.priceCents}c, costs us ${costToUs(s)}c`);
 
 /**
  * Bundles whose declared componentSumCents is NOT the sum of their live step
@@ -159,6 +178,34 @@ describe("bundle catalogue integrity", () => {
       .filter((s) => s.priceCents < componentSum(s))
       .map((s) => `${s.slug}: price ${s.priceCents}c < steps ${componentSum(s)}c`);
     expect(under).toEqual([]);
+  });
+
+  it("every bundle costs €0.02 to €49, in whole cents (DEC-20270101-A, number 6)", () => {
+    const outside = live
+      .filter((s) => !Number.isInteger(s.priceCents) || s.priceCents < PRICE_BAND_MIN_CENTS || s.priceCents > PRICE_BAND_MAX_CENTS)
+      .map((s) => `${s.slug}: ${s.priceCents}c`);
+    expect(outside).toEqual([]);
+    expect([PRICE_BAND_MIN_CENTS, PRICE_BAND_MAX_CENTS]).toEqual([2, 4900]);
+  });
+
+  it("every bundle costs more than its steps are taken to cost us (see costToUs), and a planted one that does not is found", () => {
+    expect(notAboveCost(live)).toEqual([]);
+    const dearest = live.reduce((a, b) => (costToUs(b) > costToUs(a) ? b : a));
+    const cost = costToUs(dearest);
+    expect(cost).toBeGreaterThan(0);
+    expect(notAboveCost([{ ...dearest, priceCents: cost + 1 }])).toEqual([]);
+    expect(notAboveCost([{ ...dearest, priceCents: cost }])).toHaveLength(1);
+  });
+
+  it("a step without a known cost_class has no known cost, so its bundle fails", () => {
+    const steps = [{ capabilitySlug: "a-step", stepOrder: 1, inputMap: {} }];
+    const cost = (manifest?: Record<string, unknown>) => costToUs({ steps }, new Map(manifest ? [["a-step", manifest]] : []));
+    expect(cost({ cost_class: "free_unlimited", price_cents: 5 })).toBe(0);
+    expect(cost({ cost_class: "paid_prepaid", price_cents: 5 })).toBe(5);
+    expect(cost({ cost_class: "paid_prepaid", price_cents: 5, external_cost_cents: 2 })).toBe(2);
+    for (const unknown of [undefined, { price_cents: 5 }, { price_cents: 5, external_cost_cents: 0 }, { price_cents: 5, cost_class: "free" }]) {
+      expect(cost(unknown)).toBe(Infinity);
+    }
   });
 
   it("the component sum a bundle declares never exceeds its price", () => {
