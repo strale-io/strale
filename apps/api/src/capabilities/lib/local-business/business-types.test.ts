@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { CATEGORY_IDS, SYNONYMS, key, matchBusinessType } from "./business-types.js";
 
 describe("matchBusinessType", () => {
-  it("lists only ids the data has, under keys a search can reach", () => {
+  it("lists only ids the data has, and never hides an id behind another", () => {
     expect(CATEGORY_IDS.length).toBeGreaterThan(2000);
-    for (const [word, ids] of Object.entries(SYNONYMS)) {
-      expect(key(word), word).toBe(word);
+    for (const [word, ids] of SYNONYMS) {
       for (const id of ids) expect(CATEGORY_IDS, `${word} -> ${id}`).toContain(id);
+      const spelled = CATEGORY_IDS.find((id) => key(id) === word);
+      if (spelled) expect(ids, word).toContain(spelled);
     }
   });
 
@@ -18,17 +19,28 @@ describe("matchBusinessType", () => {
     ["Italian restaurants", ["italian_restaurant"]],
     ["cafés", ["cafe", "coffee_shop"]],
     ["hotel", ["hotel"]],
+    ["security", ["security_service", "security_systems"]],
+    ["glasses", ["eyewear_store", "vision_or_eye_care_clinic"]],
+    ["shoes", ["shoe_store"]],
+    ["pool", ["swimming_pool"]],
+    ["Garden centre", ["nursery_and_gardening_store"]],
+    ["B&B", ["bed_and_breakfast"]],
   ])("reads %s", (text, ids) => expect(matchBusinessType(text)).toEqual({ ids }));
 
-  it("refuses what it does not know instead of guessing", () => {
-    expect(matchBusinessType("xyzzy")).toEqual({ ids: null, tooMany: false, suggestions: [] });
-    expect(matchBusinessType("!!")).toEqual({ ids: null, tooMany: false, suggestions: [] });
-    const near = matchBusinessType("dentist in Gothenburg");
-    expect(near).toMatchObject({ ids: null, suggestions: expect.arrayContaining(["dental_clinic"]) });
-    expect(matchBusinessType("constructor").ids).toBeNull();
+  // Each of these is a word inside the id of another trade (hot dogs, auto glass).
+  it.each([
+    ["dog", "dog_trainer"],
+    ["glass", "auto_glass_service"],
+    ["nursery", "child_care_and_day_care"],
+    ["nursery", "nursery_and_gardening_store"],
+    ["clinic", "dental_clinic"],
+    ["gun shop", "gun_and_ammo_store"],
+    ["dentist in Gothenburg", "dental_clinic"],
+  ])("does not guess from %s, but offers %s", (text, offered) => {
+    expect(matchBusinessType(text)).toEqual({ ids: null, suggestions: expect.arrayContaining([offered]) });
   });
 
-  it("says when the words fit too many kinds", () => {
-    expect(matchBusinessType("store")).toMatchObject({ ids: null, tooMany: true });
+  it("refuses what it does not know instead of guessing", () => {
+    for (const text of ["xyzzy", "!!", "store", "constructor"]) expect(matchBusinessType(text)).toEqual({ ids: null, suggestions: [] });
   });
 });

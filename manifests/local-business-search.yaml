@@ -4,10 +4,8 @@ description: "List businesses of one kind in a town, such as dentists in Gothenb
 search_tags:
   - local business search
   - find businesses in a city
-  - business leads by city
   - list of dentists in a town
   - business phone numbers and websites
-  - maps scraper alternative
   - chain store locations
 category: data-extraction
 price_cents: 5
@@ -39,12 +37,12 @@ input_schema:
     location:
       type: string
       maxLength: 200
-      description: "Town, city or district, best with its country (Gothenburg, Sweden). Not a whole country or state. Required unless latitude and longitude are given."
+      description: "Town, city or district, best with its country (Gothenburg, Sweden). Not a large region or a whole country. Required unless latitude and longitude are given."
     brand:
       type: string
       minLength: 2
       maxLength: 80
-      description: "A chain or brand, such as Starbucks. Alone it lists every branch in the area; with business_type both must match."
+      description: "A chain or brand, spelled as it spells itself, such as Starbucks. Lists the places the source files under that brand, and those without a brand whose whole name it is. With business_type both must match."
     latitude:
       type: number
       minimum: -90
@@ -58,7 +56,7 @@ input_schema:
     radius_m:
       type: number
       minimum: 100
-      maximum: 25000
+      maximum: 20000
       description: "How far from latitude and longitude to search, in metres. Default: 3000. Not used with location."
     limit:
       type: integer
@@ -113,6 +111,7 @@ output_schema:
     withheld_unknown_license: 0
     notes:
       - The search covers a rectangle around Gothenburg, so it can include places just outside it.
+      - The data is renewed once a month. If overture_release is not the same on every page, start again from page 1, or businesses can be missed or repeated.
       - "This is open place data, not a complete register: some businesses are missing, and some listed may have moved or closed. An empty field means the source has nothing there."
     overture_release: 2026-12-16.0
     attribution:
@@ -147,7 +146,7 @@ output_schema:
     returned: { type: integer, description: "Businesses on this page." }
     total_matches: { type: integer, description: "All businesses that match, on every page." }
     page: { type: integer }
-    pages: { type: integer }
+    pages: { type: integer, description: "At most 1000." }
     next_page: { type: [integer, "null"], description: "null on the last page." }
     search: { type: object, description: "What was searched: the categories your words were matched to, and the area." }
     filled_on_this_page: { type: object, description: "How many businesses on this page have a phone, website, email and social links." }
@@ -195,11 +194,11 @@ test_fixtures:
         - { field: attribution, operator: not_null, reliability: guaranteed }
         - { field: licenses, operator: not_null, reliability: guaranteed }
     # A named town and a chain.
-    - input: { brand: Folktandvården, location: "Gothenburg, Sweden", limit: 5 }
+    - input: { brand: McDonald's, location: "Gothenburg, Sweden", limit: 5 }
       expected_fields:
         - { field: total_matches, operator: gt, reliability: guaranteed, value: 5 }
         - { field: search.area.country, operator: equals, reliability: guaranteed, value: Sweden }
-        - { field: businesses.0.name, operator: contains, reliability: guaranteed, value: Folktandv }
+        - { field: businesses.0.name, operator: contains, reliability: guaranteed, value: McDonald }
   health_check_input:
     business_type: dentist
     location: Gothenburg, Sweden
@@ -221,7 +220,7 @@ output_field_reliability:
 limitations:
   - title: Not every business has every detail
     text: >-
-      In 127,850 places in eight cities (release 2026-12-16.0), 86% had a phone number, 50% a website, 66% a social link and 13%
+      In 127,850 places in eight cities (release 2026-12-16.0), 86% had a phone number, 50% a website, 66% a social link and 10%
       an email we return. It varies by country and trade. filled_on_this_page gives the counts for your page.
     category: coverage
     severity: warning
@@ -229,7 +228,7 @@ limitations:
   - title: Emails that could be a person's are left out
     text: >-
       An email is returned only when it is clearly the business's own, such as info@ or booking@. An address with a
-      person's name, or one we cannot place, is left out and counted in emails_left_out. That was more than half of them.
+      person's name, or one we cannot place, is left out and counted in emails_left_out. That was two thirds of them.
     category: coverage
     severity: info
   - title: A monthly snapshot, not a live list
@@ -251,22 +250,31 @@ limitations:
     severity: info
   - title: Large cities are searched in part
     text: >-
-      One call covers at most 50 by 50 km. For a larger city only the middle is searched, and the answer says so. A whole
-      country, state or county is refused.
+      One call covers at most 40 by 40 km. For a larger city only the middle is searched, and the answer says so. A
+      country, state or county more than 100 km wide is refused.
     category: scope
     severity: info
     workaround: Use latitude, longitude and radius_m for the outer parts.
   - title: Kinds of business in English
     text: >-
       Your words are matched to about 2,100 fixed kinds, named in English; search.categories shows which. Businesses filed
-      under the wrong kind by the source are missed or included by mistake.
+      under the wrong kind by the source are missed or included by mistake. Words that do not name one kind are refused with
+      the closest ones, and not charged.
     category: accuracy
     severity: info
     workaround: Try a neighbouring kind, or search by brand.
-  - title: Large areas are slower
+  - title: Brands as the source spells them
     text: >-
-      A town takes about 2 to 8 seconds and a 50 by 50 km area in a dense city up to 20. The next pages are faster. When many
-      searches come at once, a call can be refused as busy; it is not charged.
+      A chain can be filed under more than one spelling, such as its name in the local script, and a branch without a brand
+      whose name says more than the chain's is not found.
+    category: accuracy
+    severity: info
+    workaround: Search again with the other spelling.
+  - title: One search at a time
+    text: >-
+      A town takes about 2 to 6 seconds and a very large city 10 to 20. Searches run one after another, and one per caller,
+      so send the next page when the last one has answered. A call that cannot be started in time is refused as busy and is
+      not charged.
     category: performance
     severity: info
   - title: Licence and credit duties pass to you

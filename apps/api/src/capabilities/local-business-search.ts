@@ -14,17 +14,19 @@ import type { BusinessQuery, BusinessRow, GeoBox } from "./lib/overture-places/s
 import { matchedPlace, resolvePlace, type GeoHit } from "./lib/place-resolver.js";
 
 // Businesses of one kind, or one brand, in a town or around a point, from the
-// same open place data as places-search (Overture Maps, read by the shared
-// worker). places-search answers "what is near this point"; this lists a kind
+// same open place data as places-search (Overture Maps, in a worker process of
+// its own). places-search answers "what is near this point"; this lists a kind
 // of business over a town, page by page, with the ways to get in touch.
 
 const MAX_LIMIT = 50;
 const MAX_PAGE = 1_000;
 const DEFAULT_RADIUS_M = 3_000;
 const MIN_RADIUS_M = 100;
-const MAX_RADIUS_M = 25_000;
-/** The widest area one call reads, each way: about 10 s in the densest cities. */
-const MAX_SIDE_KM = 50;
+const MAX_RADIUS_M = 20_000;
+/** The widest area one call reads, each way: 10 to 20 s in the largest cities. */
+const MAX_SIDE_KM = 40;
+/** A country, state or county wider than this is refused; its middle would not be what was asked for. */
+const MAX_REGION_KM = 100;
 /** Around a place the geocoder gives no usable box for, each way. */
 const DEFAULT_SIDE_KM = 10;
 const KM_PER_DEGREE = 111.32;
@@ -62,11 +64,14 @@ const roundedBox = (box: GeoBox): GeoBox => ({
 
 /** The box to search for a place the caller named, and whether it is only the middle of a larger one. */
 export function areaOf(place: GeoHit): { box: GeoBox; clipped: boolean } {
-  const { latitude, longitude, box } = place;
+  const { latitude, longitude } = place;
+  // Across longitude 180 the west side is the higher number.
+  const box = place.box && (place.box.west > place.box.east ? { ...place.box, east: place.box.east + 360 } : place.box);
   const sides = box && [(box.north - box.south) * KM_PER_DEGREE, (box.east - box.west) * kmPerLonDegree(latitude)];
   if (!box || !sides || Math.min(...sides) < 1) return { box: boxAround(latitude, longitude, DEFAULT_SIDE_KM / 2), clipped: false };
   if (Math.max(...sides) <= MAX_SIDE_KM) return { box, clipped: false };
-  if (["country", "state", "county"].includes(place.level ?? "")) {
+  // Smaller ones are cities of their own, such as Singapore.
+  if (["country", "state", "county"].includes(place.level ?? "") && Math.max(...sides) > MAX_REGION_KM) {
     throw inputRefusal(
       `'location' must be a town, city or smaller area: ${place.name} is too large for one search.`,
       "location",
@@ -110,7 +115,6 @@ function sourceDate(row: BusinessRow): string | null {
 
 function toBusiness(row: BusinessRow) {
   const sources = new Map(row.sources.map((s) => [`${s.dataset}|${s.license}`, { dataset: s.dataset, license: s.license as string }]));
-  const places = [row.address.locality, row.address.region];
   return {
     name: row.name,
     category: row.taxonomy ?? row.category,
@@ -120,7 +124,7 @@ function toBusiness(row: BusinessRow) {
     distance_m: row.distance_m,
     phone: row.phones[0] ?? null,
     website: row.websites[0] ?? null,
-    email: row.emails.map((e) => businessEmail(e, { name: row.name, places })).find((e) => e !== null) ?? null,
+    email: row.emails.map((e) => businessEmail(e, row.name)).find((e) => e !== null) ?? null,
     social_links: socialLinks(row.socials),
     brand: row.brand,
     confidence: row.confidence,
@@ -130,8 +134,6 @@ function toBusiness(row: BusinessRow) {
     overture_id: row.id,
   };
 }
-
-const plain = (s: string): string => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
 
 registerCapability("local-business-search", async (input: CapabilityInput) => {
   const businessType = firstText(input.business_type, input.category, input.query);
@@ -148,7 +150,7 @@ registerCapability("local-business-search", async (input: CapabilityInput) => {
     if (!match.ids) {
       const closest = match.suggestions.length ? ` Closest kinds: ${match.suggestions.map((id) => id.replace(/_/g, " ")).join(", ")}.` : "";
       throw inputRefusal(
-        `'business_type' must be ${match.tooMany ? "narrower: many kinds match" : "a kind of business we know: nothing matches"} "${businessType}".${closest}`,
+        `'business_type' must be one kind of business we know: "${businessType}" is not.${closest}`,
         "business_type",
         "Send 'business_type' as one kind of business in English, such as dentist, plumber or Italian restaurant, without the place.",
       );
@@ -179,7 +181,7 @@ registerCapability("local-business-search", async (input: CapabilityInput) => {
     }
     const radius_m = numberOr(input.radius_m ?? input.radius, DEFAULT_RADIUS_M);
     if (radius_m === null || radius_m < MIN_RADIUS_M || radius_m > MAX_RADIUS_M) {
-      throw inputRefusal(`'radius_m' must be from ${MIN_RADIUS_M} to ${MAX_RADIUS_M} metres.`, "radius_m", "Send 'radius_m' as metres from 100 to 25000, or leave it out for 3000.");
+      throw inputRefusal(`'radius_m' must be from ${MIN_RADIUS_M} to ${MAX_RADIUS_M} metres.`, "radius_m", "Send 'radius_m' as metres from 100 to 20000, or leave it out for 3000.");
     }
     circle = { latitude, longitude, radius_m };
     box = boxAround(latitude, longitude, radius_m / 1000);
@@ -205,16 +207,17 @@ registerCapability("local-business-search", async (input: CapabilityInput) => {
   }
 
   const result = await queryBusinesses({
-    box, circle, categories, brand: brand && plain(brand), licenses: Object.keys(LICENSE_TEXT_URLS), limit, offset: (page - 1) * limit,
+    box, circle, categories, brand, licenses: Object.keys(LICENSE_TEXT_URLS), limit, offset: (page - 1) * limit,
   });
   const asked = [brand, businessType].filter(Boolean).join(", ");
   if (result.total === 0) {
     throw new CapabilityRefusalError(
       `Businesses not found: the data has none for "${asked}" ${where}. It is not a complete register, so this does not mean there are none.`,
-      { field: businessType ? "business_type" : "brand", fix: "Try a wider area, a broader kind of business, or a nearby town." },
+      { field: businessType ? "business_type" : "brand", fix: brand ? "Try a wider area, or the brand as the chain itself spells it." : "Try a wider area, a broader kind of business, or a nearby town." },
     );
   }
-  const pages = Math.ceil(result.total / limit);
+  const allPages = Math.ceil(result.total / limit);
+  const pages = Math.min(allPages, MAX_PAGE);
   if (page > pages) {
     throw inputRefusal(`'page' must be from 1 to ${pages} for this search: it has ${result.total} businesses, ${limit} to a page.`, "page", "Send 'page' as a number no higher than the last page, or leave it out for the first.");
   }
@@ -248,6 +251,9 @@ registerCapability("local-business-search", async (input: CapabilityInput) => {
       withheld_unknown_license: result.withheld_unknown_license,
       notes: [
         ...areaNotes,
+        ...(box.west < -180 || box.east > 180 ? ["The area crosses longitude 180. Only the part on one side of it was searched."] : []),
+        ...(allPages > pages ? [`Only the first ${MAX_PAGE} pages can be read. Use a higher limit or a smaller area for the rest.`] : []),
+        ...(pages > 1 ? ["The data is renewed once a month. If overture_release is not the same on every page, start again from page 1, or businesses can be missed or repeated."] : []),
         "This is open place data, not a complete register: some businesses are missing, and some listed may have moved or closed. An empty field means the source has nothing there.",
         ...(emailsLeftOut ? [`${emailsLeftOut} email address(es) on this page could belong to a person rather than the business, so they were left out.`] : []),
       ],

@@ -12,6 +12,7 @@ vi.mock("./lib/overture-places/client.js", () => ({ queryBusinesses: (q: Busines
 const { getDirectExecutor } = await import("./index.js");
 const { areaOf } = await import("./local-business-search.js");
 const { clearPlaceCacheForTest } = await import("./lib/place-resolver.js");
+const { defaultTimeoutSeconds, x402CallBudgetMs } = await import("../lib/do/timeout.js");
 const { CapabilityRefusalError } = await import("../lib/capability-refusal.js");
 const run = getDirectExecutor("local-business-search")!;
 type Out = Record<string, any>;
@@ -85,10 +86,37 @@ describe("local-business-search", () => {
     queryBusinesses.mockResolvedValue(found([row({ distance_m: 120 })], { total: 21 }));
     const { output } = await ask({ brand: "Café Nord", latitude: "57.7072", longitude: 11.967, radius_m: 1000, limit: 10, page: 3 });
     expect(geocoder).not.toHaveBeenCalled();
-    expect(queryBusinesses.mock.calls[0][0]).toMatchObject({ circle: { ...centre, radius_m: 1000 }, categories: null, brand: "cafe nord", limit: 10, offset: 20 });
+    expect(queryBusinesses.mock.calls[0][0]).toMatchObject({ circle: { ...centre, radius_m: 1000 }, categories: null, brand: "Café Nord", limit: 10, offset: 20 });
     expect(output).toMatchObject({ page: 3, pages: 3, next_page: null });
     expect(output.businesses[0].distance_m).toBe(120);
     expect(output.attribution).toEqual(["Data from Meta. Available under CDLA Permissive 2.0."]);
+  });
+
+  it("hands a brand on as it was written, in any script", async () => {
+    queryBusinesses.mockResolvedValue(found([row()]));
+    for (const brand of ["스타벅스", "ガスト"]) await ask({ brand, ...centre });
+    expect(queryBusinesses.mock.calls.map(([q]) => q.brand)).toEqual(["스타벅스", "ガスト"]);
+  });
+
+  it("never offers a page it would refuse", async () => {
+    queryBusinesses.mockResolvedValue(found([row()], { total: 2_500 }));
+    const { output } = await ask({ business_type: "restaurant", ...centre, limit: 1, page: 1000 });
+    expect(output).toMatchObject({ total_matches: 2_500, pages: 1000, next_page: null });
+    expect(output.notes.join(" ")).toContain("Only the first 1000 pages can be read");
+    expect(output.notes.join(" ")).toContain("If overture_release is not the same on every page");
+  });
+
+  it("says when an area crosses longitude 180", async () => {
+    queryBusinesses.mockResolvedValue(found([row()]));
+    const crossing = await ask({ business_type: "hotel", latitude: -16.8, longitude: 179.99 });
+    expect(crossing.output.notes[0]).toMatch(/crosses longitude 180/);
+    const elsewhere = await ask({ business_type: "hotel", latitude: -16.8, longitude: 179.5 });
+    expect(elsewhere.output.notes.join(" ")).not.toMatch(/longitude 180|overture_release/);
+  });
+
+  it("has time to wait for another search and still run, on every rail", () => {
+    expect(defaultTimeoutSeconds("local-business-search")).toBe(50);
+    expect(x402CallBudgetMs("local-business-search")).toBe(50_000);
   });
 
   it("[success] leaves out an email and a profile that could be a person's, and says how many emails", async () => {
@@ -127,13 +155,14 @@ describe("local-business-search", () => {
   it.each([
     [{ location: "Gothenburg" }, "business_type"],
     [{ business_type: "xyzzy", location: "Gothenburg" }, "business_type"],
+    [{ business_type: "dog", location: "Gothenburg" }, "business_type"],
     [{ business_type: "d", location: "Gothenburg" }, "business_type"],
     [{ brand: "x".repeat(81), location: "Gothenburg" }, "brand"],
     [{ business_type: "dentist" }, "location"],
     [{ business_type: "dentist", location: "x".repeat(201) }, "location"],
     [{ business_type: "dentist", latitude: 57.7 }, "longitude"],
     [{ business_type: "dentist", latitude: 91, longitude: 11 }, "latitude"],
-    [{ business_type: "dentist", ...centre, radius_m: 50_000 }, "radius_m"],
+    [{ business_type: "dentist", ...centre, radius_m: 20_001 }, "radius_m"],
     [{ business_type: "dentist", ...centre, limit: 51 }, "limit"],
     [{ business_type: "dentist", ...centre, page: 1.5 }, "page"],
   ])("refuses %j before asking anyone, naming %s", async (input, field) => {
@@ -142,6 +171,10 @@ describe("local-business-search", () => {
     expect(err.details.field).toBe(field);
     expect(geocoder).not.toHaveBeenCalled();
     expect(queryBusinesses).not.toHaveBeenCalled();
+  });
+
+  it("names the closest kinds when it does not know the one asked for", async () => {
+    await expect(ask({ business_type: "nursery", location: "Gothenburg" })).rejects.toThrow('"nursery" is not. Closest kinds: child care and day care, nursery and gardening store.');
   });
 
   it("refuses a page past the last one", async () => {
@@ -166,12 +199,15 @@ describe("areaOf", () => {
     expect(areaOf(place(town))).toEqual({ box: town, clipped: false });
     const city = areaOf(place({ south: 49.5, north: 50.5, west: 9, east: 11 }));
     expect(city.clipped).toBe(true);
-    expect(sides(city)).toEqual([50, 50]);
+    expect(sides(city)).toEqual([40, 40]);
     expect(sides(areaOf(place(undefined)))).toEqual([10, 10]);
     expect(sides(areaOf(place({ south: 50, north: 50, west: 10, east: 10 })))).toEqual([10, 10]);
   });
 
-  it("refuses a county or state too large for one search", () => {
+  it("refuses a country, state or county over 100 km wide, and takes the middle of one the size of a city", () => {
     expect(() => areaOf(place({ south: 49, north: 51, west: 9, east: 11 }, "state"))).toThrow(/too large for one search/);
+    expect(areaOf(place({ south: 49.7, north: 50.3, west: 9.7, east: 10.3 }, "country")).clipped).toBe(true);
+    // Fiji: its box runs across longitude 180.
+    expect(() => areaOf(place({ south: -21, north: -12, west: 177, east: -178 }, "country"))).toThrow(/too large for one search/);
   });
 });

@@ -31,46 +31,58 @@ what is left after the filter in `lib/local-business/business-email.ts`.
 
 | | Phone | Website | Social | Email in the data | Email returned | Any |
 |---|---|---|---|---|---|---|
-| **All** | 86.4 | 50.4 | 65.6 | 30.7 | 13.3 | 94.3 |
-| Dentist | 94.5 | 53.4 | 63.1 | 41.8 | 17.4 | 97.3 |
-| Plumber | 96.1 | 57.3 | 23.0 | 20.0 | 10.0 | 97.5 |
-| Restaurant | 85.0 | 47.8 | 66.4 | 25.6 | 9.7 | 93.1 |
-| Hotel | 78.5 | 56.6 | 75.6 | 28.9 | 16.3 | 95.1 |
-| Hair salon | 93.3 | 41.7 | 53.7 | 29.1 | 8.9 | 95.4 |
-| Gym | 82.3 | 61.0 | 72.3 | 43.4 | 19.3 | 95.2 |
-| Gothenburg | 82.7 | 62.3 | 62.9 | 33.3 | 17.0 | 95.0 |
-| Manchester | 87.6 | 60.7 | 48.1 | 23.5 | 10.9 | 95.3 |
-| Munich | 88.6 | 69.4 | 37.2 | 26.4 | 15.5 | 93.3 |
-| Madrid | 87.0 | 52.5 | 41.2 | 20.7 | 8.4 | 91.6 |
-| Austin | 81.4 | 70.3 | 57.2 | 30.3 | 10.7 | 92.1 |
-| São Paulo | 87.0 | 40.6 | 88.0 | 37.6 | 16.0 | 95.1 |
-| Mumbai | 85.0 | 37.4 | 86.2 | 35.1 | 11.2 | 97.4 |
-| Nairobi | 82.1 | 35.5 | 96.8 | 47.2 | 25.5 | 99.5 |
+| **All** | 86.4 | 50.4 | 65.6 | 30.7 | 9.6 | 94.3 |
+| Dentist | 94.5 | 53.4 | 63.1 | 41.8 | 14.1 | 97.3 |
+| Plumber | 96.1 | 57.3 | 23.0 | 20.0 | 9.3 | 97.5 |
+| Restaurant | 85.0 | 47.8 | 66.4 | 25.6 | 7.2 | 93.1 |
+| Hotel | 78.5 | 56.6 | 75.6 | 28.9 | 13.5 | 95.1 |
+| Hair salon | 93.3 | 41.7 | 53.7 | 29.1 | 6.3 | 95.4 |
+| Gym | 82.3 | 61.0 | 72.3 | 43.4 | 15.4 | 95.2 |
+| Gothenburg | 82.7 | 62.3 | 62.9 | 33.3 | 15.6 | 95.0 |
+| Manchester | 87.6 | 60.7 | 48.1 | 23.5 | 8.5 | 95.3 |
+| Munich | 88.6 | 69.4 | 37.2 | 26.4 | 16.4 | 93.3 |
+| Madrid | 87.0 | 52.5 | 41.2 | 20.7 | 7.3 | 91.6 |
+| Austin | 81.4 | 70.3 | 57.2 | 30.3 | 10.5 | 92.1 |
+| São Paulo | 87.0 | 40.6 | 88.0 | 37.6 | 8.4 | 95.1 |
+| Mumbai | 85.0 | 37.4 | 86.2 | 35.1 | 7.0 | 97.4 |
+| Nairobi | 82.1 | 35.5 | 96.8 | 47.2 | 18.5 | 99.5 |
 
-- 51% of the addresses are at a free mail service. The filter keeps 20% of
-  those and 65% of the others, 42% in all.
+- 51% of the addresses are at a free mail service. The filter keeps 7% of
+  those and 62% of the others, 34% in all.
 - For a named town the tool lists the businesses with the most contact details
   first, so a first page is fuller than these averages.
 
-## Speed and bytes read
+## Speed, memory and bytes read
 
-Measured from a cloud container, not from production.
+Measured from a cloud container, not from production. Memory is the most the
+worker process held, page 2 included.
 
-| Area | Time | Read |
+| Search | Time | Memory |
 |---|---|---|
-| 10 by 10 km, first search | 2.1 s (Gothenburg) to 8.2 s (São Paulo) | 8 to 44 MiB |
-| Gothenburg, 5 km around the centre, next page | 0.4 s | |
-| 50 by 50 km, São Paulo | 11 s | 96 MiB, 482 requests |
-| 50 km circles on a busy machine: São Paulo, London, Tokyo, New York, Mumbai | 9 to 20 s | |
+| places-search, 5 km around the centre of London, São Paulo, New York | 6.6 to 12 s | 242 to 282 MB |
+| Gothenburg, whole town, first page and the next | 4.1 s, 0.5 s | |
+| 40 by 40 km of London, New York, Tokyo, Jakarta, as shipped | 10 to 18 s | 364 to 385 MB |
+| The same of London and São Paulo with 2 threads | 27 to 30 s | 338 to 343 MB |
+| 25 by 25 km of New York with 2 threads and 256 MB for the database | 31 s | 489 MB |
 | The index of a new monthly release, once | 5.8 s | |
 
-The bucket is free to read. `count(*) OVER ()` made the first version take 36
-to 63 s, because DuckDB then reads one part of a file after the other. The
-query keeps its hits once and counts them there.
+A first search of a 10 by 10 km square reads 8 to 44 MiB; the bucket is free to
+read. Time goes to fetching, one part of a file per thread, and not to the
+processor (5 to 9 s). Two threads over the largest cities would not leave room
+for a second search within one call's 50 s. Half the database's memory limit
+saves more memory than the two extra threads cost; the price is that page 2 of
+a very large city reads the data again.
 
-places-search and this tool share one worker process, which runs one search at
-a time. At most four calls wait, for at most 20 s; more are refused and not
-charged. A large-area search can therefore delay a places-search call.
+`count(*) OVER ()` made the first version take 36 to 63 s, because DuckDB then
+reads one part of a file after the other. The query keeps its hits once and
+counts them there.
+
+## Beside places-search
+
+Each tool has its own worker process and queue. Six places-searches took 1.5 to
+2.4 s alone and 1.8 to 2.9 s while New York and then Tokyo were being searched.
+Here one search runs at a time and at most two wait, one per caller. A search
+is stopped when its call's time is up.
 
 ## Licences, read again 2027-01-01
 
@@ -94,4 +106,4 @@ nearest, closed places included. This one takes a kind of business, which it
 checks against the 2,096 kinds the data has at least 20 places of, and a town,
 and turns pages. Adding both to `places-search` would change what its inputs
 mean, and would put email addresses into the answers of a tool that is already
-on sale. Both use the same worker and licence code.
+on sale. Both use the same worker and licence code, in a process each.
