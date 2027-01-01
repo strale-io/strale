@@ -35,6 +35,8 @@ vi.mock("../db/index.js", async () => {
       state.events.push("terminal-update");
       return Object.assign(Promise.resolve([]), { returning: async () => [{ id: "33333333-3333-3333-3333-333333333333" }] });
     } }) }),
+    // A savepoint, where the answer goes on the claim.
+    transaction: async (fn: (savepoint: unknown) => Promise<unknown>): Promise<unknown> => fn(tx),
   };
   return { getDb: () => ({
     select: () => ({ from: (table: unknown) => ({ where: () => {

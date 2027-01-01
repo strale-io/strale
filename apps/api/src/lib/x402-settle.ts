@@ -1,6 +1,6 @@
 import { getDb } from "../db/index.js";
 import { extractChainAuthorization, settleX402Payment, type X402VerifiedPayment } from "./x402-gateway.js";
-import { openClaimedX402Intent } from "./x402-payment-claims.js";
+import { openClaimedX402Intent, type X402Answer } from "./x402-payment-claims.js";
 import * as settlementIntent from "./x402-settlement-intent.js";
 
 type IntentParams = Parameters<typeof settlementIntent.openIntent>[1];
@@ -19,6 +19,8 @@ export async function settleX402Execution(options: {
   paymentHash: string | null | undefined;
   intent: Omit<IntentParams, "paymentHash">;
   policy: SettlementPolicy;
+  /** Required, so no rail can take money for an answer only its own process knows. */
+  answer: X402Answer;
 }) {
   const { verified, paymentHash, policy } = options;
   // WP5: durable intent BEFORE the facilitator is called. That ordering is
@@ -32,7 +34,7 @@ export async function settleX402Execution(options: {
         paymentHash,
         ...options.intent,
         authorization: extractChainAuthorization(verified),
-      })
+      }, options.answer)
     : null;
 
   // A thrown facilitator call is ambiguous: never reopen its authorization.

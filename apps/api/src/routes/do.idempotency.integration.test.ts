@@ -14,7 +14,7 @@ import { walletReservations } from "../db/schema.js";
  * fingerprint and scopes the index per user, these expectations invert.
  */
 
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -102,7 +102,7 @@ describeMaybe("/v1/do idempotency against a real database", () => {
 
   async function seedCapability(
     slug: string,
-    opts: { isFreeTier?: boolean; priceCents?: number } = {},
+    opts: { isFreeTier?: boolean; priceCents?: number; avgLatencyMs?: number } = {},
   ) {
     const id = randomUUID();
     seededCaps.push(id);
@@ -117,7 +117,7 @@ describeMaybe("/v1/do idempotency against a real database", () => {
       priceCents: opts.priceCents ?? PRICE_CENTS,
       isActive: true,
       isFreeTier: opts.isFreeTier ?? false,
-      avgLatencyMs: 50,
+      avgLatencyMs: opts.avgLatencyMs ?? 50,
       lifecycleState: "active",
       visible: true,
     });
@@ -298,4 +298,72 @@ describeMaybe("/v1/do idempotency against a real database", () => {
     );
     expect(res.status).toBe(400);
   }, 120_000);
+
+  // Two calls with one key that both found nobody holding it. Which of them gets
+  // the key is settled at the wallet lock or, for a free tool, at the unique
+  // index; the other one is a retry like any other, not a fault.
+  describe("two calls at once", () => {
+    const KINDS = { "a job": { avgLatencyMs: 20_000 }, "a paid call": {}, "a free call": { isFreeTier: true } };
+    const blocked = async (count: number) => {
+      for (let i = 0; i < 200; i++) {
+        const [row] = await client`SELECT count(*)::int AS n FROM pg_stat_activity
+          WHERE datname = current_database() AND wait_event_type = 'Lock' AND state = 'active'`;
+        if (row!.n >= count) return;
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      throw new Error(`fewer than ${count} calls are waiting`);
+    };
+    const start = async (kind: keyof typeof KINDS) => {
+      await seedCapability(slugA, KINDS[kind]);
+      const apiKey = await seedUser(100);
+      const key = randomUUID();
+      const call = () => callDo(apiKey, { capability_slug: slugA, inputs: { probe: "one" }, max_price_cents: PRICE_CENTS }, key);
+      return { ...seeded.at(-1)!, key, call };
+    };
+
+    it.each(["a job", "a paid call"] as const)("%s: one runs and is charged, the other is told it is running or gets its answer", async (kind) => {
+      const { userId, walletId, key, call } = await start(kind);
+      let both!: Promise<Response[]>;
+      await client.begin(async (tx) => {
+        await tx`SELECT 1 FROM wallets WHERE id = ${walletId} FOR UPDATE`;
+        both = Promise.all([call(), call()]);
+        await blocked(2);
+      });
+      const answers = await Promise.all((await both).map(async (res) => ({ status: res.status, body: (await res.json()) as any })));
+      const { getInflightTaskCount } = await import("../lib/shutdown.js");
+      await vi.waitFor(() => expect(getInflightTaskCount()).toBe(0), 10_000);
+
+      const first = answers.find(({ body }) => body.error_code === undefined && !body.meta?.idempotency_replay);
+      const second = answers.find((answer) => answer !== first)!;
+      expect(first?.status, JSON.stringify(answers)).toBe(kind === "a job" ? 202 : 200);
+      if (second.status === 409) expect(second.body).toMatchObject({ error_code: "request_in_progress", details: { retryable: true } });
+      else expect(second).toMatchObject({ status: 200, body: { meta: { idempotency_replay: true }, output: { from: "A" } } });
+
+      expect(await db.select().from(transactions).where(eq(transactions.idempotencyKey, key))).toHaveLength(1);
+      expect(await db.select().from(walletReservations).where(eq(walletReservations.userId, userId))).toHaveLength(1);
+      const [wallet] = await db.select().from(wallets).where(eq(wallets.id, walletId));
+      expect(wallet!.balanceCents).toBe(100 - PRICE_CENTS);
+
+      const again = await call();
+      expect(again.status).toBe(200);
+      expect(await again.json()).toMatchObject({ status: "completed", output: { from: "A" }, meta: { idempotency_replay: true } });
+    }, 60_000);
+
+    it.each(Object.keys(KINDS) as (keyof typeof KINDS)[])("%s that loses the key at the index is told so and not charged", async (kind) => {
+      const { userId, walletId, key, call } = await start(kind);
+      let late!: ReturnType<typeof call>;
+      await client.begin(async (tx) => {
+        await tx`INSERT INTO transactions (user_id, idempotency_key, idempotency_fingerprint, status, input, price_cents)
+          VALUES (${userId}, ${key}, 'another request', 'executing', '{}', 0)`;
+        late = call();
+        await blocked(1);
+      });
+      const res = await late;
+      expect(res.status).toBe(409);
+      expect(await res.json()).toMatchObject({ error_code: "idempotency_key_reused" });
+      const [wallet] = await db.select().from(wallets).where(eq(wallets.id, walletId));
+      expect(wallet!.balanceCents).toBe(100);
+      expect(await db.select().from(walletReservations).where(eq(walletReservations.userId, userId))).toEqual([]);
+    }, 60_000);
+  });
 });

@@ -285,6 +285,16 @@ export async function markSettled(
     },
   );
 
+  // Unless the reconciler read the same settlement from the chain and attached it
+  // while the facilitator was still answering: then nothing is lost.
+  if (applied === 0) {
+    const attached = await bestEffort("x402-intent-read-failed", { intent_id: params.intentId }, async () =>
+      (await db.select({ id: x402SettlementIntents.id }).from(x402SettlementIntents).where(and(
+        eq(x402SettlementIntents.id, params.intentId), eq(x402SettlementIntents.settlementId, params.settlementId),
+      ))).length);
+    if (attached > 0) return;
+  }
+
   // The settlement id could not be attached to its intent, so it now exists
   // ONLY on-chain. Preserve it in the orphan table — that table's whole purpose
   // is "a settlement we could not record normally" — otherwise a second
