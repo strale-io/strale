@@ -310,6 +310,13 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
     reason: "The alerts about those websites. Deleted by this request; one that was not sent yet is not sent.",
   },
   {
+    table: "care_accounts",
+    columns: ["rows", "user_id", "email_confirmed_at", "code_hash"],
+    disposition: "deleted",
+    onlyWhenHeld: true,
+    reason: "Whether you confirmed your email address for those alerts, and how many were sent today. Deleted by this request.",
+  },
+  {
     table: "plan_subscriptions",
     columns: ["user_id"],
     disposition: "retained",
@@ -559,6 +566,7 @@ export async function applyClosurePlan(
     UNION ALL SELECT 'plan_invoices' WHERE EXISTS (SELECT 1 FROM plan_invoices WHERE user_id = ${params.userId}::uuid)
     UNION ALL SELECT 'care_sites' WHERE EXISTS (SELECT 1 FROM care_sites WHERE user_id = ${params.userId}::uuid)
     UNION ALL SELECT 'care_alerts' WHERE EXISTS (SELECT 1 FROM care_alerts WHERE user_id = ${params.userId}::uuid)
+    UNION ALL SELECT 'care_accounts' WHERE EXISTS (SELECT 1 FROM care_accounts WHERE user_id = ${params.userId}::uuid)
   `)) as unknown as Array<{ name: string }>;
   // Deleted here and not read earlier: a checkout that was adding a customer
   // held the users row, so the update at the top waited for it to commit.
@@ -574,6 +582,7 @@ export async function applyClosurePlan(
   `);
   // The websites it looked after; care_days and care_alerts go with them (ON DELETE CASCADE).
   await tx.execute(sql`DELETE FROM care_sites WHERE user_id = ${params.userId}::uuid`);
+  await tx.execute(sql`DELETE FROM care_accounts WHERE user_id = ${params.userId}::uuid`);
   // Paid monitors: stop every one, so none is claimed or billed again (the
   // scheduler only claims `active` rows), and clear what it watched. The rows
   // stay because their runs are the billing record for the debits they made;

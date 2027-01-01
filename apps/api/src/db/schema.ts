@@ -2007,6 +2007,21 @@ export const careDays = pgTable(
   (table) => [primaryKey({ columns: [table.siteId, table.day] })],
 );
 
+/** Who gets the alerts (lib/site-care/confirm-email.ts). On the account, so it outlives any one website. */
+export const careAccounts = pgTable("care_accounts", {
+  userId: uuid("user_id").primaryKey().references(() => users.id),
+  /** Null until the owner has sent back a code from that address. No alert is queued or sent before. */
+  emailConfirmedAt: timestamp("email_confirmed_at", { withTimezone: true }),
+  /** SHA-256 hex of the last code sent. */
+  codeHash: varchar("code_hash", { length: 64 }),
+  codeExpiresAt: timestamp("code_expires_at", { withTimezone: true }),
+  codeDay: date("code_day"),
+  codesToday: integer("codes_today").notNull().default(0),
+  /** Alert mails on `mail_day` (UTC), for the limit per account. */
+  mailDay: date("mail_day"),
+  mailsToday: integer("mails_today").notNull().default(0),
+});
+
 export const careAlerts = pgTable(
   "care_alerts",
   {

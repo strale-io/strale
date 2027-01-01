@@ -153,6 +153,8 @@ const groups: Array<{ reason: string; routes: string[] }> = [
     "GET /v1/sites",
     "GET /v1/sites/:id",
     "POST /v1/sites",
+    "POST /v1/sites/email",
+    "POST /v1/sites/email/confirm",
     "PATCH /v1/sites/:id",
     "DELETE /v1/sites/:id",
   ] },

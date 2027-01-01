@@ -196,6 +196,7 @@ const EXCLUDED = [
   ["plan_subscriptions", "user_id with a Stripe subscription, its plan and status: who pays us each month."],
   ["plan_invoices", "user_id with Stripe invoice and payment ids, amounts and periods: the billing record of each paying customer."],
   ["care_sites", "user_id with the websites an account has us look after, their state and dead links: customer data."],
+  ["care_accounts", "user_id with whether its email address is confirmed, and the hash of the code sent to it."],
   ["care_days", "site_id with each day's checks and downtime of a customer's website."],
   ["care_alerts", "user_id and site_id with what each customer was told by email, and last_error text from the mail provider."],
   ["monitors", "user_id and api_key_id, the customer's tool inputs (the URLs and terms they watch), a customer-supplied webhook url that can itself be a bearer secret, and last_snapshot holding the latest tool output."],

@@ -16,6 +16,7 @@ import { authMiddleware, requirePrimaryKey } from "../lib/middleware.js";
 import { plansSwitch } from "../lib/plans/config.js";
 import { planFor, type Entitlement } from "../lib/plans/entitlement.js";
 import { rateLimitByKey } from "../lib/rate-limit.js";
+import { CODE_MINUTES, CODES_A_DAY, confirmCode, emailConfirmed, sendCode } from "../lib/site-care/confirm-email.js";
 import { addSite, changeSite, readSettings, readSiteUrl, removeSite, type CareSite } from "../lib/site-care/sites.js";
 import type { AppEnv, User } from "../types.js";
 
@@ -82,19 +83,27 @@ async function readBody(c: Context<AppEnv>, allowed: Set<string>): Promise<{ bod
   return unknown.length ? { problem: `Unknown field(s): ${unknown.join(", ").slice(0, 200)}.` } : { body };
 }
 
+/** Alerts need a confirmed address; until then every answer about the sites says so. */
+async function alertsEmail(userId: string) {
+  const confirmed = await emailConfirmed(getDb(), userId);
+  return {
+    email_confirmed: confirmed,
+    ...(confirmed ? {} : { notice: "No alert is emailed yet: the account's email address must be confirmed first. POST /v1/sites/email sends a code to it." }),
+  };
+}
+
 const refuse = (c: Context<AppEnv>, message: string) => c.json(apiError("invalid_request", message), 400);
 const missing = (c: Context<AppEnv>) => c.json(apiError("not_found", "Website not found."), 404);
+const needsPlan = (c: Context<AppEnv>) => c.json(apiError("invalid_request", "Looking after websites needs a monthly plan.", {
+  fix: "See GET /v1/plans for the plans, then POST /v1/plans/checkout.", retryable: false,
+}), 403);
 
 sitesRoute.post("/sites", authMiddleware, requirePrimaryKey, rateLimitByKey(5, 1000), async (c) => {
   const user = c.get("user") as User;
   const read = await readBody(c, ADD_KEYS);
   if ("problem" in read) return refuse(c, read.problem);
   const plan = await planFor(getDb(), user.id);
-  if (!plan) {
-    return c.json(apiError("invalid_request", "Looking after websites needs a monthly plan.", {
-      fix: "See GET /v1/plans for the plans, then POST /v1/plans/checkout.", retryable: false,
-    }), 403);
-  }
+  if (!plan) return needsPlan(c);
   const wanted = readSettings(read.body, plan);
   if ("problem" in wanted) return refuse(c, wanted.problem);
   const address = await readSiteUrl(read.body.url);
@@ -107,18 +116,50 @@ sitesRoute.post("/sites", authMiddleware, requirePrimaryKey, rateLimitByKey(5, 1
     }), 409);
   }
   const place = (await sitesOf(user.id)).findIndex((s) => s.id === result.site.id);
-  return c.json({ site: present(result.site, place, plan) }, result.kind === "added" ? 201 : 200);
+  return c.json({ site: present(result.site, place, plan), ...(await alertsEmail(user.id)) }, result.kind === "added" ? 201 : 200);
+});
+
+const CONFIRMED = { email_confirmed: true, message: "The account's email address is confirmed. Alerts are sent to it." };
+
+sitesRoute.post("/sites/email", authMiddleware, requirePrimaryKey, rateLimitByKey(5, 1000), async (c) => {
+  const user = c.get("user") as User;
+  const db = getDb();
+  if (!(await planFor(db, user.id))) return needsPlan(c);
+  switch (await sendCode(db, user)) {
+    case "already_confirmed":
+      return c.json(CONFIRMED);
+    case "sent":
+      return c.json({
+        email_confirmed: false, expires_in_minutes: CODE_MINUTES,
+        message: "A code was sent to the account's email address. Confirm it with POST /v1/sites/email/confirm { code }.",
+      });
+    case "too_many":
+      return c.json(apiError("rate_limited", `At most ${CODES_A_DAY} codes are sent a day.`, {
+        fix: `Use the last code within ${CODE_MINUTES} minutes, or ask for a new one tomorrow.`, retryable: false,
+      }), 429);
+    case "not_sent":
+      return c.json(apiError("capability_unavailable", "The code could not be sent.", { next_step: "Try again in a few minutes." }), 503);
+  }
+});
+
+sitesRoute.post("/sites/email/confirm", authMiddleware, requirePrimaryKey, rateLimitByKey(5, 1000), async (c) => {
+  const user = c.get("user") as User;
+  const db = getDb();
+  const body = (await c.req.json().catch(() => null)) as { code?: unknown } | null;
+  if (typeof body?.code !== "string" || !body.code.trim()) return refuse(c, "'code' (from the email) is required.");
+  if ((await confirmCode(db, user.id, body.code)) || (await emailConfirmed(db, user.id))) return c.json(CONFIRMED);
+  return c.json(apiError("invalid_request", "That code is wrong or has expired.", { fix: "Ask for a new one with POST /v1/sites/email." }), 400);
 });
 
 sitesRoute.get("/sites", authMiddleware, rateLimitByKey(5, 1000), async (c) => {
   const user = c.get("user") as User;
-  const [sites, plan] = await Promise.all([sitesOf(user.id), planFor(getDb(), user.id)]);
+  const [sites, plan, email] = await Promise.all([sitesOf(user.id), planFor(getDb(), user.id), alertsEmail(user.id)]);
   const shown = sites.map((s, i) => present(s, i, plan));
   const count = (state: State) => shown.filter((s) => s.status === state).length;
   const down = shown.filter((s) => s.status === "down");
   const summary = !shown.length ? "No websites have been added."
     : [`${count("up")} of ${shown.length} ${shown.length === 1 ? "website is" : "websites are"} up.`, ...down.slice(0, 10).map((s) => s.summary)].join(" ");
-  return c.json({ summary, counts: { up: count("up"), down: down.length, waiting: count("waiting"), not_checked: count("not_checked") }, sites: shown });
+  return c.json({ summary, counts: { up: count("up"), down: down.length, waiting: count("waiting"), not_checked: count("not_checked") }, ...email, sites: shown });
 });
 
 sitesRoute.get("/sites/:id", authMiddleware, rateLimitByKey(5, 1000), async (c) => {
@@ -154,6 +195,7 @@ sitesRoute.get("/sites/:id", authMiddleware, rateLimitByKey(5, 1000), async (c) 
       weekly_check: site.health,
       recent_alerts: alerts.map((a) => ({ kind: a.kind, at: a.at, email: a.state, ...(a.detail as object) })),
     },
+    ...(await alertsEmail(user.id)),
   });
 });
 

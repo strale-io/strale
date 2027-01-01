@@ -30,16 +30,19 @@ import { runSiteCareTick } from "../lib/site-care/checks.js";
 
 export const PAID_MONITORS_JOB = "paid-monitors";
 /**
- * Every look of the coordinator, which is once a minute. It counts the interval
- * from the end of a run, so a whole minute here would skip every other look.
+ * Due again at every look of the coordinator, which is once a minute. It counts
+ * the interval from the end of a run, so the time a run took comes on top: with
+ * 50 s here, a run of more than ten seconds would skip the next look.
  */
-const TICK_INTERVAL_MS = 50_000;
+const TICK_INTERVAL_MS = 5_000;
 const TICK_BUDGET_MS = 25_000;
 /**
  * Longer than a whole tick: the run phase (TICK_BUDGET_MS to start runs, plus
  * one sync call's ceiling) and the alert phase (ALERT_BUDGET_MS, 20 s, plus
- * one DELIVERY_TIMEOUT_MS send, 10 s), after the websites (20 s to start
- * batches plus the slowest one, about 25 s, and 20 s of mail).
+ * one DELIVERY_TIMEOUT_MS send, 10 s), after the websites (at most about two
+ * minutes, when nothing answers: 20 s to start batches and 20 s for the last
+ * one, 5 s and 10 s for certificates, 5 s and 22 s for the weekly checks, and
+ * twice 20 s of mail).
  */
 const LEASE_MS = 5 * 60_000;
 

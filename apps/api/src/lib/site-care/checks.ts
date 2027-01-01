@@ -27,7 +27,8 @@ import { logError, logWarn } from "../log.js";
 import { planInternalAccountIds, plansMode } from "../plans/config.js";
 import { activePlans, type Entitlement } from "../plans/entitlement.js";
 import { safeFetch, discardBody } from "../safe-fetch.js";
-import { sendCareAlerts, type SendMail } from "./alerts.js";
+import { sendCareAlerts } from "./alerts.js";
+import type { SendMail } from "./send-mail.js";
 import { certificateStage, readUptime, readUptimeError, type Verdict } from "./verdict.js";
 
 type Db = ReturnType<typeof getDb>;
@@ -40,10 +41,13 @@ export interface CareDeps {
   online?: () => Promise<boolean>;
   sendMail?: SendMail;
   budgetMs?: number;
+  slowBudgetMs?: number;
 }
 
 /** No new batch is started after this; one batch can add a check's own time limit. */
 const CHECK_BUDGET_MS = 20_000;
+/** The same for the certificates, and again for the weekly checks: sites that do not answer cannot use it up. */
+const SLOW_BUDGET_MS = 5_000;
 const BATCH = 50;
 const CHECK_TIMEOUT_MS = 10_000;
 /** A failed check counts as the first of two only if the site was looked at this recently. */
@@ -55,6 +59,9 @@ const KEEP_DAYS = 400;
 /** Longest gap between two checks that still counts as watched time. */
 const MAX_GAP_SECONDS = 3_600;
 const TODAY = sql`(now() AT TIME ZONE 'UTC')::date`;
+
+/** For the owner of `s` (confirm-email.ts). */
+const ADDRESS_CONFIRMED = sql`EXISTS (SELECT 1 FROM care_accounts c WHERE c.user_id = s.user_id AND c.email_confirmed_at IS NOT NULL)`;
 
 const rows = <T>(result: unknown) => result as T[];
 const list = (ids: readonly string[]) => sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `);
@@ -95,23 +102,32 @@ export async function runSiteCareTick(deps: CareDeps = {}): Promise<void> {
   if (plansMode() === "off") return;
   const db = deps.db ?? getDb();
   const run = deps.run ?? runTool;
-  const started = Date.now();
-  const timeLeft = () => Date.now() - started < (deps.budgetMs ?? CHECK_BUDGET_MS);
+  const slowBudget = deps.slowBudgetMs ?? SLOW_BUDGET_MS;
 
   const plans = await plansInScope(db);
   if (plans.length) {
     const usable = await usableTools(db);
-    if (usable.has("uptime-check")) await checkUptime(db, plans, run, deps.online ?? weAreOnline, timeLeft);
+    if (usable.has("uptime-check")) await checkUptime(db, plans, run, deps.online ?? weAreOnline, budget(deps.budgetMs ?? CHECK_BUDGET_MS));
     else logWarn("site-care-tool-off", "uptime-check is switched off in the catalogue, so no site is checked");
-    // A fault in the slower checks must not keep an alert from going out.
+    // Before the slower checks: neither their time nor a fault in them holds up the news that a site is down.
+    await sendCareAlerts(db, deps.sendMail);
     try {
-      if (usable.has("ssl-certificate-chain")) await checkCertificates(db, plans, run, timeLeft);
-      await checkHealth(db, plans, run, usable, timeLeft);
+      if (usable.has("ssl-certificate-chain")) await checkCertificates(db, plans, run, budget(slowBudget));
+      await checkHealth(db, plans, run, usable, budget(slowBudget));
     } catch (err) {
       logError("site-care-slow-checks-failed", err);
     }
   }
   await sendCareAlerts(db, deps.sendMail);
+}
+
+/** Always true at first, so each kind of check gets at least one batch a tick. */
+function budget(ms: number): () => boolean {
+  let end: number | null = null;
+  return () => {
+    end ??= Date.now() + ms;
+    return Date.now() < end;
+  };
 }
 
 async function usableTools(db: Db): Promise<Set<string>> {
@@ -126,6 +142,10 @@ interface ClaimedSite { id: string; url: string; token: string }
 /**
  * Take the sites that are due, and move each to its next time. Only the sites
  * a plan covers: the oldest ones when an account has more than its plan allows.
+ *
+ * Accounts take turns: every account's longest waiting site comes before any
+ * account's second, so a hundred slow sites of one customer do not keep
+ * another customer's from being checked.
  */
 async function claim(db: Db, plans: Entitlement[], column: SQL, next: SQL, limit: number, only: SQL = sql``): Promise<ClaimedSite[]> {
   const allowed = plans.map((p) => ({ user_id: p.userId, max_sites: p.limits.maxSites, min_minutes: p.limits.minCheckMinutes }));
@@ -136,11 +156,15 @@ async function claim(db: Db, plans: Entitlement[], column: SQL, next: SQL, limit
       SELECT s.id, GREATEST(s.check_minutes, p.min_minutes) AS minutes, p.max_sites,
              row_number() OVER (PARTITION BY s.user_id ORDER BY s.created_at, s.id) AS place
         FROM care_sites s JOIN plan p ON p.user_id = s.user_id
-    ), due AS MATERIALIZED (
-      SELECT s.id, c.minutes
+    ), waiting AS (
+      SELECT s.id, c.minutes, row_number() OVER (PARTITION BY s.user_id ORDER BY s.${column}, s.id) AS turn
         FROM care_sites s JOIN covered c ON c.id = s.id
        WHERE c.place <= c.max_sites AND s.${column} <= now() ${only}
-       ORDER BY s.${column}
+    ), due AS MATERIALIZED (
+      SELECT s.id, w.minutes
+        FROM care_sites s JOIN waiting w ON w.id = s.id
+       WHERE s.${column} <= now()
+       ORDER BY w.turn, s.${column}
        LIMIT ${limit}
        FOR UPDATE OF s SKIP LOCKED
     )
@@ -203,6 +227,10 @@ async function recordChecks(db: Db, sites: ClaimedSite[], verdicts: Verdict[]): 
        WHERE id IN (${list(ours)}) AND day < ${TODAY} AND day_checks > 0
       ON CONFLICT (site_id, day) DO NOTHING
       RETURNING site_id`)).map((r) => r.site_id);
+    // Whatever the new day's first answer is, the counters start again with it.
+    await tx.execute(sql`
+      UPDATE care_sites SET day = ${TODAY}, day_checks = 0, day_watched_seconds = 0, day_down_seconds = 0
+       WHERE id IN (${list(ours)}) AND day < ${TODAY}`);
     if (closed.length) {
       await tx.execute(sql`DELETE FROM care_days WHERE site_id IN (${list(closed)}) AND day < ${TODAY} - ${KEEP_DAYS}::int`);
       await tx.execute(sql`DELETE FROM care_alerts WHERE site_id IN (${list(closed)}) AND created_at < now() - make_interval(days => ${KEEP_DAYS})`);
@@ -214,7 +242,7 @@ async function recordChecks(db: Db, sites: ClaimedSite[], verdicts: Verdict[]): 
           AS r(id uuid, kind text, code int, ms int, reason text, problem text)
          WHERE r.id IN (${list(ours)})
       ), before AS (
-        SELECT s.id, s.status, s.failing_since, s.day = ${TODAY} AS same_day,
+        SELECT s.id, s.status, s.failing_since,
                s.failing_since IS NOT NULL AND s.last_checked_at > now() - ${SECOND_CHECK_WITHIN} AS failed_just_now,
                LEAST(COALESCE(extract(epoch FROM now() - s.last_checked_at), 0), ${MAX_GAP_SECONDS})::int AS passed
           FROM care_sites s JOIN result r ON r.id = s.id
@@ -238,11 +266,9 @@ async function recordChecks(db: Db, sites: ClaimedSite[], verdicts: Verdict[]): 
         -- A first failure is looked at again at the next tick, whatever the site's own interval.
         -- Due a little before it: a whole minute from now is just after the tick, and waits for the one that follows.
         next_check_at = CASE WHEN a.kind = 'down' AND a.new_status <> 'down' THEN LEAST(s.next_check_at, now() + ${SECOND_CHECK_AFTER}) ELSE s.next_check_at END,
-        day = ${TODAY},
-        day_checks = 1 + CASE WHEN a.same_day THEN s.day_checks ELSE 0 END,
-        day_watched_seconds = a.passed + CASE WHEN a.same_day THEN s.day_watched_seconds ELSE 0 END,
-        day_down_seconds = CASE WHEN a.status = 'down' OR a.new_status = 'down' THEN a.passed ELSE 0 END
-                         + CASE WHEN a.same_day THEN s.day_down_seconds ELSE 0 END
+        day_checks = s.day_checks + 1,
+        day_watched_seconds = s.day_watched_seconds + a.passed,
+        day_down_seconds = s.day_down_seconds + CASE WHEN a.status = 'down' OR a.new_status = 'down' THEN a.passed ELSE 0 END
       FROM after a WHERE s.id = a.id`);
     // Not an answer about the site: what we know about it stays as it was.
     const unknown = results.filter((r) => r.kind === "unknown" && ours.includes(r.id));
@@ -260,12 +286,13 @@ async function recordChecks(db: Db, sites: ClaimedSite[], verdicts: Verdict[]): 
  * Alerts follow the state, not the moment it changed: a site is told about
  * when it is down and its owner has not heard so. That way a mail held back by
  * the limits goes out later if it is still true, and not at all if it is not.
+ * The same while the account's address is not confirmed: nothing waits for it.
  */
 async function queueDownAndUp(tx: Pick<Db, "execute">, ids: string[]): Promise<void> {
   await tx.execute(sql`
     WITH told AS (
       UPDATE care_sites s SET told_down = true, down_told_at = now()
-       WHERE s.id IN (${list(ids)}) AND s.alerts AND s.status = 'down' AND NOT s.told_down
+       WHERE s.id IN (${list(ids)}) AND s.alerts AND s.status = 'down' AND NOT s.told_down AND ${ADDRESS_CONFIRMED}
          AND (s.down_told_at IS NULL OR s.down_told_at < now() - interval '30 minutes')
          AND (SELECT count(*) FROM care_alerts a
                WHERE a.site_id = s.id AND a.kind = 'down' AND a.created_at > now() - interval '1 day') < ${MAX_DOWN_ALERTS_A_DAY}
@@ -316,8 +343,8 @@ async function recordCertificate(db: Db, siteId: string, validTo: string, stage:
     if (stage === null) return;
     await tx.execute(sql`
       WITH told AS (
-        UPDATE care_sites SET certificate_told_to = certificate_valid_to, certificate_told_stage = ${stage}::int
-         WHERE id = ${siteId}::uuid AND alerts
+        UPDATE care_sites s SET certificate_told_to = certificate_valid_to, certificate_told_stage = ${stage}::int
+         WHERE id = ${siteId}::uuid AND alerts AND ${ADDRESS_CONFIRMED}
            AND (certificate_told_to IS DISTINCT FROM certificate_valid_to OR certificate_told_stage > ${stage}::int)
         RETURNING id, user_id, certificate_valid_to
       )

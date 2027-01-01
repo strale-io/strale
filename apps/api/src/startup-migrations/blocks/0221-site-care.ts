@@ -3,7 +3,7 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
 
 // ─── Block 0221: looking after websites ─────────────────────────────────────
 //
-// Three new, empty tables. No existing table is altered and no row is read or
+// Four new, empty tables. No existing table is altered and no row is read or
 // rewritten. Nothing writes to them unless STRALE_PLANS_ENABLED opens plans.
 //
 // care_sites is updated in place on every check, so its pages keep room for
@@ -74,5 +74,18 @@ export async function runMigration0221_siteCare(tx: MigrationExecutor): Promise<
   `);
   await tx.execute(sql`CREATE INDEX IF NOT EXISTS care_alerts_site_idx ON care_alerts (site_id, created_at)`);
   await tx.execute(sql`CREATE INDEX IF NOT EXISTS care_alerts_due_idx ON care_alerts (next_attempt_at) WHERE state = 'pending'`);
-  return { block: "0221_siteCare", outcome: "ensured care_sites, care_days and care_alerts", duration_ms: Date.now() - startedAt };
+  // One row per account that gets alerts: is its address confirmed, and how much mail it had today.
+  await tx.execute(sql`
+    CREATE TABLE IF NOT EXISTS care_accounts (
+      user_id uuid PRIMARY KEY REFERENCES users(id),
+      email_confirmed_at timestamptz,
+      code_hash varchar(64),
+      code_expires_at timestamptz,
+      code_day date,
+      codes_today integer NOT NULL DEFAULT 0,
+      mail_day date,
+      mails_today integer NOT NULL DEFAULT 0
+    )
+  `);
+  return { block: "0221_siteCare", outcome: "ensured care_sites, care_days, care_alerts and care_accounts", duration_ms: Date.now() - startedAt };
 }
