@@ -186,7 +186,7 @@ limitations:
     text: >-
       A page is read only when the site allows robots. Pages behind a login, paywall or anti-bot check, pages that ask not to
       be copied, social networks, people search, known company databases, some sites whose terms restrict automated
-      collection, such as Hacker News, web archives, PDF files and pages over 2 MiB are listed with the reason.
+      collection (Hacker News among them), web archives, PDF files and pages over 2 MiB are listed with the reason.
       One search reads at most 6 MiB of pages in all, and a page that would pass that is listed with the reason too.
       The next result is tried instead, so fewer pages than asked for can come back. If no page can be read, the call fails and
       is not charged.
