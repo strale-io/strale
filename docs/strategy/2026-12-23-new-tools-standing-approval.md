@@ -55,6 +55,8 @@ longer a ceiling for them.
   his yes.
 - Each production run: the approval step in the GitHub `production-onboarding`
   environment is unchanged. He still approves every run.
+  **Replaced on 1 January 2027 by DEC-20270101-E:** a setup run for a new tool
+  needs no separate approval.
 
 A tool that misses a condition is not covered. It needs his own yes, as before.
 

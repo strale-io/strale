@@ -123,3 +123,6 @@ Its "never" lane is unchanged, and a page that a search picked still needs its o
 Unchanged: DEC-20261221-A (mail is drafted, never sent); DEC-20260428-B; DEC-20261027-B,
 with its 90 days without OEM or partner agreements; the limits on selling to
 compliance teams; and Petter's approval of each `production-onboarding` run.
+
+**Later the same day, DEC-20270101-E:** setup runs for new tools need no separate
+approval. The other limits above still hold.
