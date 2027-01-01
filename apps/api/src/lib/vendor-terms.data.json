@@ -86,7 +86,8 @@
       "eurostat-data",
       "eu-business-electricity-price",
       "eu-hourly-labour-cost",
-      "eu-regional-unemployment-rate"
+      "eu-regional-unemployment-rate",
+      "eu-hotel-occupancy"
     ],
     "resale": "permitted",
     "terms_url": "https://ec.europa.eu/eurostat/help/copyright-notice",

@@ -1,0 +1,231 @@
+# Written by npm run families:build from apps/api/src/families/eurostat/tools/eu-hotel-occupancy.yaml.
+# Do not edit: change the settings file and build again.
+slug: eu-hotel-occupancy
+family: eurostat
+engine: eurostat@1
+settings_fingerprint: a70a51e8242be0a4
+name: EU Hotel Room Occupancy
+description: >-
+  How full hotels are in a European country, by month: the share of bedrooms occupied. Official Eurostat figures, useful
+  for demand and seasonality.
+search_tags:
+  - hotel occupancy rate by country
+  - hotel room occupancy Europe
+  - tourism demand by month
+  - hotel seasonality
+price_cents: 3
+external_cost_cents: 0
+is_free_tier: false
+category: finance
+cost_class: free_unlimited
+quota_window: none
+avg_latency_ms: 600
+upstream_note: >-
+  Every request is one GET to Eurostat's statistics API on ec.europa.eu, built from the fixed address in
+  apps/api/src/families/eurostat/source.yaml, a table code on the curated list and encoded filters. Redirects are
+  refused. No caller-supplied text becomes part of the address except a country or region code from a fixed list and a
+  checked date.
+data_source: Eurostat dissemination statistics API (JSON-stat 2.0)
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+gdpr_art_22_classification: data_lookup
+processes_personal_data: false
+geography: europe
+data_access:
+  lane: preferred
+  acquisition_method: direct_api
+  upstream_vendor: Eurostat
+input_schema:
+  type: object
+  required:
+    - country
+  properties:
+    country:
+      type: string
+      description: >-
+        Country code or English name, such as SE or Sweden. EU and EFTA countries and official candidates; EU for the EU
+        average.
+    month:
+      type: string
+      pattern: ^\d{4}-(0[1-9]|1[0-2])$
+      description: Month, such as 2026-08. Leave out for the latest figure.
+output_schema:
+  type: object
+  properties:
+    value:
+      type: number
+      description: Share of bedrooms in hotels and similar accommodation that were occupied, net occupancy rate, in percent.
+    unit:
+      type: string
+      description: What value is measured in.
+    measure:
+      type: string
+      description: What the figure measures.
+    place:
+      type: string
+      description: Eurostat's code for the place.
+    place_name:
+      type: string
+      description: Eurostat's name for the place.
+    period:
+      type: string
+      description: The period the figure is for.
+    definition:
+      type: object
+      additionalProperties:
+        type: string
+      description: Eurostat's own name for each split behind the figure.
+    note:
+      type:
+        - string
+        - 'null'
+      description: Eurostat's remark on this figure, such as provisional; null when there is none.
+    dataset:
+      type: string
+      description: Eurostat's table code.
+    dataset_doi:
+      type: string
+      description: The table's DOI.
+    updated:
+      type:
+        - string
+        - 'null'
+      description: When Eurostat last changed the table.
+    source:
+      type: string
+      description: Who publishes the figure.
+    source_url:
+      type: string
+      description: The address the figure was read from.
+    licence_note:
+      type: string
+      description: Terms of reuse and attribution.
+    as_of:
+      type: string
+      description: When we read it.
+  example:
+    value: 67
+    unit: percent
+    measure: Share of bedrooms in hotels and similar accommodation that were occupied, net occupancy rate
+    place: SE
+    place_name: Sweden
+    period: 2026-09
+    definition:
+      accomunit: Bedrooms
+      unit: Percentage
+    note: null
+    dataset: tour_occ_mnor
+    dataset_doi: 10.2908/TOUR_OCC_MNOR
+    updated: 2026-11-30T23:00:00+0100
+    source: Eurostat
+    source_url: >-
+      https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tour_occ_mnor?lang=EN&freq=M&geo=SE&accomunit=BEDRM&unit=PC&sinceTimePeriod=2026-09&untilTimePeriod=2026-09
+    licence_note: >-
+      Reused under Commission Decision 2011/833/EU; source: Eurostat. Strale reshapes the JSON-stat response into a flat
+      list; Eurostat is not responsible for this rendering.
+    as_of: '2027-01-01T13:53:21.031Z'
+test_fixtures:
+  known_answer:
+    - input:
+        country: SE
+        month: 2026-09
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 60.3
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 73.7
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: percent
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: 2026-09
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+    - input:
+        country: Spain
+        month: 2026-08
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 72.18
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 88.22
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: percent
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: 2026-08
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+    - input:
+        country: FR
+        month: 2026-08
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 61.02
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 74.58
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: percent
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: 2026-08
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+  health_check_input:
+    country: SE
+    month: 2026-09
+output_field_reliability:
+  value: guaranteed
+  unit: guaranteed
+  measure: guaranteed
+  place: guaranteed
+  place_name: guaranteed
+  period: guaranteed
+  definition: guaranteed
+  note: common
+  dataset: guaranteed
+  dataset_doi: guaranteed
+  updated: common
+  source: guaranteed
+  source_url: guaranteed
+  licence_note: guaranteed
+  as_of: guaranteed
+limitations:
+  - title: Figures can be revised
+    text: >-
+      Eurostat revises its statistics. `updated` is when the table last changed, `as_of` is when we read it, and `note`
+      carries Eurostat's own remark on a figure, such as provisional or estimated.
+    category: accuracy
+    severity: info
+  - title: Places covered
+    text: >-
+      EU and EFTA countries and official candidate countries, as far as the table has them. A place or date without a
+      figure is reported as not found and is not charged.
+    category: coverage
+    severity: info

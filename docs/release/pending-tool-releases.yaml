@@ -62,3 +62,5 @@ tools:
     needs: [strale-capabilities]
   - slug: eu-regional-unemployment-rate
     needs: [strale-capabilities]
+  - slug: eu-hotel-occupancy
+    needs: [strale-capabilities]

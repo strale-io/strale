@@ -167,7 +167,8 @@ export async function run(root, args = []) {
     lines.push(`${findings.length ? "FAIL" : "ok  "} ${slug}: ${tool.settings.question}`, ...findings.map(([code, detail]) => `  ${code}: ${detail}`));
   }
   if (args.includes("--batch")) {
-    lines.push(...(await build([], root, failed)).lines);
+    const unproven = tools.map(t => t.settings.slug).filter(slug => !passed.includes(slug));
+    lines.push(...(await build([], root, new Set([...unproven, ...failed]))).lines);
     if (failed.size) lines.push(`left out, so fix or remove their settings files before the pull request: ${[...failed].join(", ")}`);
   }
   lines.push(`family-gate: ${passed.length} passed, ${failed.size} turned down`);
