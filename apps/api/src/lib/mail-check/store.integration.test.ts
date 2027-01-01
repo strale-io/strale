@@ -63,7 +63,7 @@ describeMaybe("the mail check's tables", () => {
     expect(await store.doneOn(DAY)).toBe(true);
   });
 
-  it("keeps a message's state and removes it after 90 days, listed in a summary or not", async () => {
+  it("keeps a message's state and removes it 90 days after it was first seen, listed in a summary or not", async () => {
     await store.mark("a", "drafting");
     await store.mark("a", "drafted");
     await store.markReported(["a", "b"]);
@@ -71,13 +71,13 @@ describeMaybe("the mail check's tables", () => {
     expect(Object.fromEntries(await store.messages(["a", "b", "c", "d"]))).toEqual({
       a: { state: "drafted", reported: true }, b: { state: "listed", reported: true }, c: { state: "unread", reported: false },
     });
-    await client`UPDATE mail_check_messages SET reported_at = now() - interval '91 days' WHERE message_key = 'a'`;
+    await client`UPDATE mail_check_messages SET first_seen_at = now() - interval '91 days' WHERE message_key IN ('a', 'c')`;
     await store.cleanUp();
-    expect([...(await store.messages(["a", "b", "c"])).keys()].sort()).toEqual(["b", "c"]);
-    // Deleted from the mailbox before the next run: no summary ever lists it.
-    await client`UPDATE mail_check_messages SET first_seen_at = now() - interval '91 days'`;
-    await store.cleanUp();
+    // "a" was in a summary today, "c" never was: both go.
     expect([...(await store.messages(["a", "b", "c"])).keys()]).toEqual(["b"]);
+    await client`UPDATE mail_check_messages SET first_seen_at = now() - interval '89 days'`;
+    await store.cleanUp();
+    expect([...(await store.messages(["b"])).keys()]).toEqual(["b"]);
   });
 
   it("never lets calls made at the same time pass the cap", async () => {
