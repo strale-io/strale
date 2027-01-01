@@ -230,7 +230,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "a96382ecc7b4183d3e3cb61e602edd0fe62ba807c2d8636901717f5434862b67",
+      "sha256": "31872fd127707b940230a5eb2515be7997e58ee4b03b7ed55830a2f2c7e45ba4",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
