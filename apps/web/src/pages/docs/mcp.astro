@@ -32,7 +32,7 @@ const prompt = `Use Strale to run ${tool.slug} on ${JSON.stringify(inputs)}.`;
 
 const metaTools = [
   ["strale_search", "Finds tools by keyword or category. Returns slug, price and input fields.", "No"],
-  ["strale_execute", "Runs a tool by slug with its inputs. Takes an optional max_price_cents, the most the call may cost. Send the price the search showed, so a price raised since then is refused.", "Free tools: no. Paid tools: yes"],
+  ["strale_execute", "Runs a tool by slug with its inputs. Takes an optional max_price_cents, the most the call may cost. For a paid tool, send the price the search showed, so a price raised since then is refused.", "Free tools: no. Paid tools: yes"],
   ["strale_execute_batch", "Runs one paid tool over up to 100 inputs in one call, with one quote. Failed and unstarted items are not charged. Not in the Claude connector yet.", "Yes"],
   ["strale_getting_started", "Lists the free tools with example inputs, and the ways to pay.", "No"],
   ["strale_trust_profile", "Returns a tool’s trust badge, whether it has been tested, when it was last tested and its pass rate.", "No"],
@@ -165,7 +165,7 @@ const toc = [
       </li>
       <li>
         <h3 class="t-subhead">Cap what the agent can spend</h3>
-        <p class="t-body">Set <code>max_price_cents</code> on a <code>strale_execute</code> call, or <code>STRALE_MAX_PRICE_CENTS</code> on the local server, to limit what a call may cost. A tool that costs more is refused before it runs, and nothing is charged. Send the price the search showed, and a price raised since then is refused too. With neither set, the hosted server uses the tool’s listed price at the moment of the call as the limit for a paid tool, and refuses a free tool past your free calls. The local server, up to version {MCP_LAST_VERSION_WITH_MAX_PRICE}, uses {formatEur(MCP_FORMER_MAX_PRICE_CENTS)} for both. Account-wide limits are in <a class="link" href="/docs#safety">Retry safely and cap spend</a>.</p>
+        <p class="t-body">Set <code>max_price_cents</code> on a <code>strale_execute</code> call, or <code>STRALE_MAX_PRICE_CENTS</code> on the local server, to limit what a call may cost. A tool that costs more is refused before it runs, and nothing is charged. For a paid tool, send the price the search showed, and a price raised since then is refused too. With neither set, the hosted server uses the tool’s listed price at the moment of the call as the limit for a paid tool, and refuses a free tool past your free calls. The local server, up to version {MCP_LAST_VERSION_WITH_MAX_PRICE}, uses {formatEur(MCP_FORMER_MAX_PRICE_CENTS)} for both. Account-wide limits are in <a class="link" href="/docs#safety">Retry safely and cap spend</a>.</p>
       </li>
     </ol>
     <p class="t-body">With no key, a paid tool answers with the ways to pay: an API key, or a pay-per-request x402 payment with no signup. See <a class="link" href="/docs/x402">x402</a>.</p>

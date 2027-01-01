@@ -401,19 +401,38 @@ const euros = (cents: number): string => `€${(cents / 100).toFixed(2)}`;
 /** From this price on, the tool texts ask the agent to tell its user the price before the call. */
 const TELL_PRICE_FROM_CENTS = 100;
 
+/** How long a call waits for a catalogue that failed to load at start, and how long after a failed try the next one comes. */
+const RELOAD_TIMEOUT_MS = 5_000;
+const RELOAD_PAUSE_MS = 30_000;
+
 type OperatorLimit = Pick<StraleClientOptions, "maxPriceCents">;
+
+/** Whether a limit is a whole number of cents above 0. Anything else allows no paying. */
+const isReadableLimit = (cents: number | undefined): cents is number =>
+  cents !== undefined && Number.isInteger(cents) && cents >= 1;
 
 /**
  * Asks the agent to send the price it saw as its maximum. Without that, the
  * limit is the price in the list the server holds when the call runs, and a
  * price raised since the search is paid. A limit set by whoever runs the server
  * must not be passed this way, because the caller's own maximum wins over it.
+ * When that limit cannot be read, every price may be above it.
  */
-const sendSeenPrice = (opts: OperatorLimit): string =>
-  "For a paid tool, send the price you saw as max_price_cents: if the price has gone up since, the call is refused and nothing is charged." +
-  (opts.maxPriceCents !== undefined && opts.maxPriceCents >= 1
-    ? ` Ask the user before you send more than ${opts.maxPriceCents} (${euros(opts.maxPriceCents)}), the limit set by whoever runs this server.`
-    : "");
+const sendSeenPrice = (opts: OperatorLimit): string => {
+  const limit = opts.maxPriceCents;
+  const refused = "if the price has gone up since, the call is refused and nothing is charged.";
+  if (limit === undefined) return `For a paid tool, send the price you saw as max_price_cents: ${refused}`;
+  return isReadableLimit(limit)
+    ? `For a paid tool, send the price you saw as max_price_cents: ${refused} Ask the user before you send more than ${limit} (${euros(limit)}), the limit set by whoever runs this server.`
+    : `The price limit set by whoever runs this server cannot be read, so ask the user before you run a paid tool. Then send the price the user agreed to as max_price_cents: ${refused}`;
+};
+
+/** What strale_search says about the max_price_cents of its results: see searchPricing. */
+const seenPriceField = ({ maxPriceCents: limit }: OperatorLimit): string => {
+  if (limit !== undefined && !isReadableLimit(limit)) return "";
+  const upTo = limit === undefined ? "" : ` up to the limit of ${limit} set on this server`;
+  return ` max_price_cents, on paid results${upTo}, is that price again, ready to send when running the tool.`;
+};
 
 const priceFirst = (opts: StraleClientOptions): string =>
   opts.connector
@@ -422,12 +441,12 @@ const priceFirst = (opts: StraleClientOptions): string =>
 
 /** The input that limits what one paid call may cost. */
 export function maxPriceInputText(opts: OperatorLimit): string {
-  return "The most this call may cost, in EUR cents. If the tool costs more, it is refused and nothing is charged. For a paid tool, send the price you saw. " +
-    (opts.maxPriceCents === undefined
-      ? "Left out, the limit is the tool's listed price at the moment of the call."
-      : opts.maxPriceCents >= 1
-        ? `Left out, the limit is ${opts.maxPriceCents} (${euros(opts.maxPriceCents)}), set by whoever runs this server. Ask the user before you send more than that.`
-        : "Needed for paid tools, because the limit set on this server cannot be read.");
+  const limit = opts.maxPriceCents;
+  const most = "The most this call may cost, in EUR cents. If the tool costs more, it is refused and nothing is charged.";
+  if (limit === undefined) return `${most} For a paid tool, send the price you saw. Left out, the limit is the tool's listed price at the moment of the call.`;
+  return isReadableLimit(limit)
+    ? `${most} For a paid tool, send the price you saw. Left out, the limit is ${limit} (${euros(limit)}), set by whoever runs this server. Ask the user before you send more than that.`
+    : `${most} Needed for paid tools, because the limit set on this server cannot be read. Ask the user before you send one.`;
 }
 
 /** What one call sends as max_price_cents, and who set it. */
@@ -440,8 +459,8 @@ interface PriceLimit {
  * The most a call may cost. The caller's own maximum wins, then the limit of
  * whoever runs the server. With neither, it is the price in the catalogue this
  * server holds at that moment, which may be higher than the price the caller
- * saw earlier: sendSeenPrice covers that. Without a known price it is below every price, and the API then refuses the call
- * uncharged and names the price.
+ * saw earlier: sendSeenPrice covers that. Without a known price it is below
+ * every price, and the API then refuses the call uncharged and names the price.
  */
 function priceLimit(
   opts: StraleClientOptions,
@@ -449,7 +468,7 @@ function priceLimit(
 ): PriceLimit {
   if (call.callerMax !== undefined) return { cents: call.callerMax, from: "caller" };
   // A limit that cannot be read allows no paying, and a free call needs none.
-  if (call.isFreeTool && !(opts.apiKey && opts.maxPriceSetByUser && (opts.maxPriceCents ?? 0) >= 1)) return { cents: FREE_ONLY_MAX_PRICE_CENTS, from: "free" };
+  if (call.isFreeTool && !(opts.apiKey && opts.maxPriceSetByUser && isReadableLimit(opts.maxPriceCents))) return { cents: FREE_ONLY_MAX_PRICE_CENTS, from: "free" };
   if (opts.maxPriceCents !== undefined) return { cents: opts.maxPriceCents, from: "server" };
   const listed = call.listedPriceCents;
   return typeof listed === "number" && listed >= 1
@@ -759,10 +778,10 @@ export async function executeCapability(
     isFreeTool: isFreeTier && !isSolution,
     listedPriceCents: context?.listedPriceCents ?? cap?.price_cents,
   });
-  if (limit.from === "server" && !(limit.cents >= 1)) {
+  if (limit.from === "server" && !isReadableLimit(limit.cents)) {
     return toolError(JSON.stringify({
       error: "The price limit set on this server, STRALE_MAX_PRICE_CENTS, is not a whole number of cents above 0. Nothing was charged.",
-      details: { fix: "Whoever runs the server can correct or remove it. A call that sends its own max_price_cents runs without it." },
+      details: { fix: "Whoever runs the server can correct or remove it. Until then, ask your user before you run a paid tool, and send the price your user agreed to as max_price_cents." },
     }));
   }
   const maxPriceCents = limit.cents;
@@ -1056,9 +1075,10 @@ function searchPricing(
     price: price_formatted, // Compatibility alias for existing MCP consumers.
     // The same price under the name strale_execute takes it by, for a paid tool.
     // Not for a free one: there a maximum agrees to pay once the free calls are
-    // used up. Nor above the operator's limit, which it would override.
+    // used up. Nor above the operator's limit, or when that limit cannot be
+    // read: a caller's maximum would override it.
     ...(price_cents !== null && price_cents >= 1 && isFreeTier !== true &&
-      !(opts.maxPriceCents !== undefined && price_cents > opts.maxPriceCents)
+      (opts.maxPriceCents === undefined || (isReadableLimit(opts.maxPriceCents) && price_cents <= opts.maxPriceCents))
       ? { max_price_cents: price_cents }
       : {}),
     ...(type === "capability" ? { is_free_tier: isFreeTier === true } : {}),
@@ -1098,23 +1118,32 @@ export function registerStraleTools(
 
   // A catalogue that failed to load at start leaves every price unknown, so
   // every paid call without a maximum would be refused until a restart.
-  const reloadIfEmpty = async (): Promise<void> => {
-    if (!opts.reloadCatalogue || allCapabilities.length > 0 || allSolutions.length > 0) return;
+  // Calls at the same moment share one try, and after a failed one calls go on
+  // without waiting for a while, so a catalogue that hangs does not slow them all.
+  let reload: Promise<void> | null = null;
+  let retryAt = 0;
+  const loadAgain = async (load: NonNullable<StraleClientOptions["reloadCatalogue"]>): Promise<void> => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const loaded = await Promise.race([
-        opts.reloadCatalogue(),
-        new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("no answer in 5 s")), 5000); }),
+        load(),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`no answer in ${RELOAD_TIMEOUT_MS / 1000} s`)), RELOAD_TIMEOUT_MS);
+        }),
       ]);
-      // Another call may have filled it meanwhile.
-      if (allCapabilities.length > 0 || allSolutions.length > 0) return;
       allCapabilities.push(...loaded.capabilities);
       allSolutions.push(...loaded.solutions);
     } catch (err) {
+      retryAt = Date.now() + RELOAD_PAUSE_MS;
       console.error("[strale-mcp] The catalogue could still not be loaded:", err instanceof Error ? err.message : err);
     } finally {
       clearTimeout(timer);
     }
+  };
+  const reloadIfEmpty = async (): Promise<void> => {
+    if (!opts.reloadCatalogue || allCapabilities.length > 0 || allSolutions.length > 0 || Date.now() < retryAt) return;
+    reload ??= loadAgain(opts.reloadCatalogue).finally(() => { reload = null; });
+    await reload;
   };
 
   // The Claude Directory's content check reads ToolAnnotations.title, and the
@@ -1390,8 +1419,8 @@ export function registerStraleTools(
       title: "Search tools and bundles",
       annotations: ann("Search tools and bundles", { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }),
       description: opts.connector
-        ? `Searches the Strale capability registry by keyword, category, or natural language query. Returns matching tools and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. max_price_cents, on paid results, is that price again, ready to send when running the tool. price_cents is null when the price is unknown; null does not mean free. For tools, is_free_tier marks ${accountLimitText(opts, "those that are free within a monthly allowance: per IP without an account, per connected account otherwise. After that a connected account pays the listed price per call.", "free tools: within a monthly per-IP allowance without an account, without a monthly limit with a connected one.")} No account needed to search.`
-        : `Searches the Strale capability registry by keyword, category, or natural language query. Returns matching capabilities and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. max_price_cents, on paid results, is that price again, ready to send when running the tool. price_cents is null when the price is unknown; null does not mean free. For capabilities, is_free_tier marks ${accountLimitText(opts, "those that are free within a monthly allowance: per IP without an API key, per account with one. After that a call with an API key costs the listed price.", "the free ones: within a monthly per-IP allowance without an API key, without a monthly limit with one.")} No API key required to search.`,
+        ? `Searches the Strale capability registry by keyword, category, or natural language query. Returns matching tools and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias.${seenPriceField(opts)} price_cents is null when the price is unknown; null does not mean free. For tools, is_free_tier marks ${accountLimitText(opts, "those that are free within a monthly allowance: per IP without an account, per connected account otherwise. After that a connected account pays the listed price per call.", "free tools: within a monthly per-IP allowance without an account, without a monthly limit with a connected one.")} No account needed to search.`
+        : `Searches the Strale capability registry by keyword, category, or natural language query. Returns matching capabilities and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias.${seenPriceField(opts)} price_cents is null when the price is unknown; null does not mean free. For capabilities, is_free_tier marks ${accountLimitText(opts, "those that are free within a monthly allowance: per IP without an API key, per account with one. After that a call with an API key costs the listed price.", "the free ones: within a monthly per-IP allowance without an API key, without a monthly limit with one.")} No API key required to search.`,
       inputSchema: z.object({
         query: z
           .string()

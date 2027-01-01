@@ -9,9 +9,11 @@ while a maximum that somebody did set still holds.
   holds the whole order: caller, free tool, server, listed price, unknown price (refused).
 - That limit is the price the server holds when the call runs, not the price the agent saw. So the tool
   texts ask the agent to send the price it saw as `max_price_cents`, and a paid search result carries
-  that field. It is left out above an operator's limit, which a caller's maximum would override.
+  that field. It is left out above an operator's limit, or when that limit cannot be read: a caller's maximum
+  would override it.
 - A price that rose after the catalogue was loaded is refused, uncharged, with both amounts.
-- The local server loads the catalogue at start. If that failed, a call now tries once more (5 s).
+- The local server loads the catalogue at start. If that failed, a call now tries once more (5 s),
+  calls at the same moment share that try, and the next one comes 30 s after a failure at the earliest.
 - A limit in `STRALE_MAX_PRICE_CENTS` that is not whole digits refuses paid calls that send no maximum.
 - Free tools are unchanged: without a maximum somebody chose, they send 1 cent and are never paid for.
 - The narrow servers (`/mcp/<name>`) now take `max_price_cents` for paid tools. It was dropped before.

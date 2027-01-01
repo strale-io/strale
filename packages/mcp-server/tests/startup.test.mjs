@@ -104,6 +104,7 @@ test('a catalogue that failed to load at start is tried again by the next call, 
     await run();
     await run();
     assert.deepEqual(api.limits, [limit, limit]);
-    assert.equal(api.seen.filter((x) => x === 'GET /v1/capabilities').length, failFirst === 1 ? 2 : 3);
+    // Once at start and once more: after a failed try the next comes 30 seconds later.
+    assert.equal(api.seen.filter((x) => x === 'GET /v1/capabilities').length, 2);
   }
 });

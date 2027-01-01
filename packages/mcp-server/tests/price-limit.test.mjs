@@ -9,7 +9,7 @@ const caps=[['dear-tool',300],['repriced-tool',300]].map(([slug,price_cents])=>(
 caps.push({...caps[0],slug:'free-tool',name:'free-tool',price_cents:5,is_free_tier:true});
 const sols=[{slug:'dear-bundle',name:'b',description:'d',category:'compliance',price_cents:450,geography:'eu',step_count:2,capabilities:[],transparency_tag:null}];
 
-function setup(t,options={},solutions=sols){
+function setup(t,options={},solutions=sols,capabilities=caps){
   const sent=[];
   let charged=0;
   t.mock.method(globalThis,'fetch',async(url,init)=>{
@@ -23,7 +23,7 @@ function setup(t,options={},solutions=sols){
     return Response.json({result:{transaction_id:'t',status:'completed',price_cents:price,output:{ok:true}},meta:{}});
   });
   const tools={};
-  registerStraleTools({registerTool:(name,_c,h)=>{tools[name]=h;}},caps,solutions,{baseUrl:'https://example.test',apiKey:'k',...options});
+  registerStraleTools({registerTool:(name,_c,h)=>{tools[name]=h;}},capabilities,solutions,{baseUrl:'https://example.test',apiKey:'k',...options});
   const run=async(slug,args={})=>{const res=await tools.strale_execute({slug,inputs:{},...args});return {error:res.isError===true,text:res.content[0].text};};
   return {run,sent,charged:()=>charged};
 }
@@ -119,4 +119,39 @@ test('a paid search result gives the price as max_price_cents, unless that would
     assert.deepEqual(limited,{'dear-bundle':undefined,'dear-tool':300,'repriced-tool':300,'free-tool':undefined});
     assert.match(text,/Ask the user before you send more than 300 \(€3\.00\), the limit set by whoever runs this server/);
   }
+});
+test('with an operator limit that cannot be read, no text or result offers a maximum without asking the user',async t=>{
+  t.mock.method(globalThis,'fetch',async()=>{throw new Error('offline');});
+  for(const value of ['2.50','2,00','0'])for(const connector of [false,true]){
+    const tools={};
+    registerStraleTools({registerTool:(name,c,h)=>{tools[name]={...c,call:h};}},caps,sols,{baseUrl:'https://example.test',apiKey:'k',connector,maxPriceCents:operatorMaxPrice(value)});
+    const {results}=JSON.parse((await tools.strale_search.call({query:'validation compliance'})).content[0].text);
+    assert.equal(results.length,4);
+    assert.ok(results.every(r=>!('max_price_cents' in r)),value);
+    assert.doesNotMatch(tools.strale_search.description,/max_price_cents/);
+    assert.match(tools.strale_execute.description,/cannot be read, so ask the user before you run a paid tool/);
+    assert.doesNotMatch(tools.strale_execute.description,/send the price you saw/);
+    const input=tools.strale_execute.inputSchema.shape.max_price_cents.description;
+    assert.match(input,/cannot be read\. Ask the user before you send one\./);
+    assert.doesNotMatch(input,/send the price you saw/);
+  }
+});
+test('a catalogue that hangs holds up one try, shared by calls at the same moment, and then none for 30 seconds',async t=>{
+  t.mock.timers.enable({apis:['setTimeout','Date'],now:1_000_000});
+  const settle=async()=>{for(let i=0;i<20;i++)await new Promise(r=>setImmediate(r));};
+  let tries=0,answer=()=>new Promise(()=>{});
+  const {run,sent}=setup(t,{reloadCatalogue:()=>{tries++;return answer();}},[],[]);
+  const first=Promise.all([run('dear-tool'),run('dear-tool')]);
+  await settle();
+  assert.deepEqual([tries,sent],[1,[]]);
+  t.mock.timers.tick(5_000);
+  await first;
+  assert.deepEqual([tries,sent],[1,[1,1]]);
+  t.mock.timers.tick(29_999);
+  await run('dear-tool');
+  assert.deepEqual([tries,sent.length],[1,3]);
+  answer=async()=>({capabilities:[...caps],solutions:[...sols]});
+  t.mock.timers.tick(1);
+  const both=await Promise.all([run('dear-tool'),run('dear-bundle')]);
+  assert.deepEqual([tries,sent.slice(3),both.map(r=>r.error)],[2,[300,450],[false,false]]);
 });
