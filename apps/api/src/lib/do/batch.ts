@@ -44,6 +44,7 @@ import { validateDispatchInput } from "../input-validation.js";
 import { logFailedExecution } from "../failed-execution-log.js";
 import { logError } from "../log.js";
 import { inputForFingerprint, inputForPersistence } from "../never-persist-inputs.js";
+import { outputForPersistence } from "../not-kept-outputs.js";
 import { buildFailureProvenance, getProcessingJurisdictions } from "../provenance-builder.js";
 import { recordQuality } from "../quality-capture.js";
 import { deployCommitOrNull } from "../receipt/deploy-identity.js";
@@ -410,7 +411,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
       const recorded = await tx.update(transactions).set({
         status: "completed",
         complianceHashState: "pending",
-        output: capResult.output,
+        output: outputForPersistence(capability.slug, capResult.output),
         provenance: capResult.provenance,
         latencyMs,
         completedAt: new Date(),

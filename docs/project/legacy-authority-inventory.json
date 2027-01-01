@@ -259,7 +259,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "7fbda76a84ae62aca22ad41242b1267e87bc3c172feb7f5378ce655c125437a5",
+      "sha256": "17a25a5c237e0a0e2dfbcff7f0fdaa4a8c282f298d9284e5cd5aba61d3c8208a",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -389,7 +389,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "05ed9ba52eac83a6b74ddc40a41d43ed7cf648626752a3f5d4b7aadc6b6971cc",
+      "sha256": "09e81837ba9bbfae8d7a6ecf750d05c3c6765e704a0816bad595f59f0e421d8e",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/skills/onboard-capability/SKILL.md",

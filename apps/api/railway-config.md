@@ -126,6 +126,29 @@ belongs to whoever runs the August revisit.
 | `TIMEOUT` | `30000` | Default timeout per session in ms |
 | `PORT` | `8080` | Chromium HTTP listen port. Must match the port in `BROWSERLESS_URL=http://chromium.railway.internal:8080` on the strale service. v1 default is 3000; we override so the Railway-internal URL stays stable. |
 
+### Start command
+
+Custom start command (service settings, Deploy):
+
+```
+/bin/sh -c "ulimit -c 0 && exec ./start.sh"
+```
+
+- **Why.** `page-speed-test` ends its browser with a crash command. Where core
+  files are switched on, every crash writes one into the service's working
+  folder, `/usr/src/app` (48 MB on disk in a local run), and nothing removes
+  them. This switches core files off for the service and every Chrome it starts.
+- **Same start as before.** The image has no entrypoint, and its command is
+  `./start.sh`, run in `/usr/src/app` as `blessuser`. Railway runs a custom
+  command without a shell, so the line brings its own. `exec` puts the script in
+  the shell's place, so it is still process 1 and still gets the stop signal.
+- **Check.** In the service's shell, `grep core /proc/1/limits` shows 0 twice.
+  Then load one page through the service.
+- **Way back.** Clear the custom start command and redeploy. The image's own
+  command applies again.
+- Checked 2027-01-01 with the files of the 1.61.1 image, outside Railway. Read
+  the new image's entrypoint and command before changing the image.
+
 ### Critical notes
 
 - The launch flags reach Chrome via two independent paths under v1: the
