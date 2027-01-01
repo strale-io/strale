@@ -33,6 +33,9 @@ export function pagePaths(d: SiteData): string[] {
   return [...STATIC_PATHS, ...generated];
 }
 
+// No <lastmod>: a page here is a mix of catalogue data, prices and shared templates, the site is rebuilt
+// every day, and no single date says when what a reader sees last changed. A build date would be wrong on
+// most days, so the sitemap gives none.
 /** Every indexable path, in a stable order. Empty for a preview build. */
 export function sitemapPaths(d: SiteData): string[] {
   return d.mode === "live" ? pagePaths(d) : [];

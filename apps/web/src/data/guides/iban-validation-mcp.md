@@ -1,6 +1,6 @@
 ---
 slug: iban-validation-mcp
-title: "How do I validate IBANs through MCP in Claude Desktop or Cursor?"
+title: "IBAN validation in Claude Desktop or Cursor through MCP"
 description: "Add the Strale MCP server to Claude Desktop or Cursor and ask for an IBAN check. Free tools need no key."
 group: payments
 framework: "MCP"

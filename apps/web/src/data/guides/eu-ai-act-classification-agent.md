@@ -1,6 +1,6 @@
 ---
 slug: eu-ai-act-classification-agent
-title: "How do I get an EU AI Act risk classification for an AI system with an agent?"
+title: "EU AI Act risk classification in Python"
 description: "Send a description of an AI system to the Strale EU AI Act classification tool and read the risk level and the articles it matched. Code included."
 group: screening
 framework: "Python SDK"

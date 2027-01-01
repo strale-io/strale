@@ -37,7 +37,7 @@ if (root) {
     const entityLabel = isCapability ? "Capability" : "Solution";
     const aiStepCount = audit.steps.filter((s) => s.transparency === "llm_assisted").length;
     const algorithmicCount = audit.steps.length - aiStepCount;
-    document.title = `Compliance Record — ${audit.transaction_id} · Strale`;
+    document.title = `Compliance Record — ${audit.transaction_id} | Strale`;
 
     fill("transaction_id", audit.transaction_id);
     fill("timestamp", audit.timestamp_start.replace("T", " ").replace("Z", " UTC"));
