@@ -1,0 +1,179 @@
+slug: website-popularity
+name: "Website Popularity"
+description: "See roughly how popular up to 50 websites are: a band by visits in Chrome and a rank by links from other sites, each with source and date."
+search_tags:
+  - website popularity rank
+  - website traffic rank
+  - top million websites
+  - Chrome UX Report rank
+  - Majestic Million
+  - domain ranking lookup
+  - compare website popularity
+  - Alexa rank alternative
+category: web-intelligence
+# Two openly licensed files, held in memory: a call sends nothing to either source.
+cost_class: free_unlimited
+quota_window: none
+price_cents: 2
+external_cost_cents: 0
+is_free_tier: false
+avg_latency_ms: 50
+input_schema:
+  type: object
+  required: [domains]
+  properties:
+    domains:
+      type: array
+      minItems: 1
+      maxItems: 50
+      items: { type: string }
+      example: ["wikipedia.org", "ikea.com"]
+      description: "1 to 50 website addresses, such as wikipedia.org. A full link works too: only its host is used, without www. A subdomain such as en.wikipedia.org is looked up as itself."
+output_schema:
+  type: object
+  example:
+    results:
+      - input: wikipedia.org
+        domain: wikipedia.org
+        status: listed
+        chrome_visits: { listed: true, band: "top 1,000", within_top: 1000, own_address_band: "10,001 to 50,000" }
+        majestic_links: { listed: true, rank: 12, band: "top 1,000" }
+        summary: "wikipedia.org is among the top 1,000 websites by visits in Chrome, and is number 12 by links from other networks."
+      - input: strale.io
+        domain: strale.io
+        status: not_listed
+        chrome_visits: { listed: false, band: null, within_top: null, own_address_band: null }
+        majestic_links: { listed: false, rank: null, band: null }
+        summary: "strale.io is not in the top 1,000,000 by visits in Chrome, and is not in the top 1,000,000 by links from other networks."
+    listed_count: 1
+    not_listed_count: 1
+    not_a_domain_count: 0
+    sources:
+      - name: Chrome UX Report
+        measures: How often people open the site in Chrome, in bands, not as a count
+        as_of: "2026-11"
+        list_size: 1000000
+        credit: "Chrome UX Report by Google, CC BY 4.0, from the monthly copy at github.com/zakird/crux-top-lists. Changed: addresses are grouped by website."
+        licence_url: https://creativecommons.org/licenses/by/4.0/
+      - name: Majestic Million
+        measures: How many networks link to the domain, not how many people visit it
+        as_of: "2027-01-01"
+        list_size: 1000000
+        credit: "Majestic Million by Majestic (majestic.com), CC BY 3.0. Changed: the bands were added."
+        licence_url: https://creativecommons.org/licenses/by/3.0/
+    note: "A band is an estimate of popularity, not a visitor count. Not listed means outside these lists, not that the site has no visitors."
+  properties:
+    results:
+      type: array
+      description: "One entry per address sent, in the same order."
+      items:
+        type: object
+        properties:
+          input: { type: string, description: "The address as sent." }
+          domain: { type: [string, "null"], description: "The host that was looked up. Null when the input is not a website address." }
+          status:
+            type: string
+            enum: [listed, not_listed, not_a_domain]
+            description: "listed: in at least one of the two lists. not_listed: in neither. not_a_domain: not a website address, so not looked up."
+          chrome_visits:
+            type: [object, "null"]
+            description: "Popularity by visits in Chrome. Null for not_a_domain."
+            properties:
+              listed: { type: boolean }
+              band: { type: [string, "null"], description: "The best band of the site and all its subdomains, such as \"top 1,000\" or \"5,001 to 10,000\"." }
+              within_top: { type: [integer, "null"], description: "The same band as a number: 1000, 5000, 10000, 50000, 100000, 500000 or 1000000." }
+              own_address_band: { type: [string, "null"], description: "The band of this exact address, with or without www. Null when only a subdomain is listed." }
+          majestic_links:
+            type: [object, "null"]
+            description: "Rank by the number of networks that link to the domain. Null for not_a_domain."
+            properties:
+              listed: { type: boolean }
+              rank: { type: [integer, "null"] }
+              band: { type: [string, "null"], description: "The rank in the same bands as Chrome's." }
+          summary: { type: string, description: "The answer for this site in one sentence." }
+    listed_count: { type: integer }
+    not_listed_count: { type: integer }
+    not_a_domain_count: { type: integer }
+    sources: { type: array, items: { type: object }, description: "Both lists: what each measures, its date, its size, the credit to show when you publish the figures, and the licence." }
+    note: { type: string, description: "How to read the bands." }
+data_source: "Chrome UX Report (Google, CC BY 4.0) and Majestic Million (Majestic, CC BY 3.0)"
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: reference-data
+maintenance_class: free-stable-api
+# The lists hold website names and ranks, and no person.
+processes_personal_data: false
+geography: global
+gdpr_art_22_classification: data_lookup
+test_fixtures:
+  known_answer:
+    input:
+      domains: [wikipedia.org, unlisted-site-for-testing.example]
+    expected_fields:
+      - { field: results.0.domain, operator: equals, value: wikipedia.org, reliability: guaranteed }
+      - { field: results.0.status, operator: equals, value: listed, reliability: guaranteed }
+      - { field: results.0.chrome_visits.band, operator: equals, value: "top 1,000", reliability: common }
+      - { field: results.1.status, operator: equals, value: not_listed, reliability: guaranteed }
+      - { field: listed_count, operator: equals, value: 1, reliability: guaranteed }
+      - { field: sources.0.as_of, operator: not_null, reliability: guaranteed }
+      - { field: sources.1.as_of, operator: not_null, reliability: guaranteed }
+  health_check_input:
+    domains: [wikipedia.org]
+output_field_reliability:
+  results: guaranteed
+  listed_count: guaranteed
+  not_listed_count: guaranteed
+  not_a_domain_count: guaranteed
+  sources: guaranteed
+  note: guaranteed
+limitations:
+  - title: Bands, not visitor numbers
+    text: >-
+      Neither source says how many people visit a site, and the tool does not guess. Chrome's list gives bands only, such
+      as the top 1,000 or 5,001 to 10,000.
+    category: accuracy
+    severity: warning
+    workaround: Compare sites by band, and use the site owner's own statistics for real numbers.
+  - title: Not listed does not mean unused
+    text: >-
+      Each list holds about a million names. Most websites are in neither, and the answer then says so. It is no sign that
+      a site is fake or has no visitors.
+    category: coverage
+    severity: info
+  - title: The two measures differ
+    text: >-
+      Chrome's band is about visits. Majestic's rank counts the networks that link to a domain, so an old or much-cited
+      site can rank high with few visitors, and an app or a young site the other way round.
+    category: accuracy
+    severity: info
+  - title: Chrome users only
+    text: >-
+      Chrome's list counts page loads by Chrome users who share usage statistics, on public pages, worldwide. Safari,
+      Firefox and apps are not counted, and there is no split by country.
+    category: coverage
+    severity: info
+  - title: A site includes its subdomains in Chrome's band
+    text: >-
+      The band for a site is the best one among the address itself and every address below it. So a site builder's own
+      domain shares the band of its busiest customer. own_address_band gives the exact address alone.
+    category: accuracy
+    severity: info
+    workaround: Read own_address_band, or send the exact subdomain.
+  - title: Monthly and weekly data
+    text: >-
+      Chrome's list is monthly and appears some weeks after the month ends, read from a public copy of Google's table.
+      Majestic's is read about once a week. The date of each is in sources.
+    category: freshness
+    severity: info
+  - title: A first call can be refused while the lists load
+    text: >-
+      The lists are read into memory after a restart, which takes a few seconds. If that takes too long, the call is
+      refused, uncharged, and can be repeated after half a minute.
+    category: availability
+    severity: info
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: preferred
+  acquisition_method: licensed_bulk
+  upstream_vendor: Chrome UX Report (Google) and Majestic Million (Majestic)
