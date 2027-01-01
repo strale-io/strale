@@ -50,20 +50,20 @@ then run `/mcp` to connect your account when a paid tool asks for it.
 | `strale_getting_started` | Lists the free tools with example inputs | No |
 | `strale_methodology` | Explains how sources are tested and what a result contains | No |
 | `strale_trust_profile` | Current test and availability signals for one tool | No |
-| `strale_transaction` | Reads the record of a past call | No |
+| `strale_transaction` | Reads the record of a past call. A call made without an account can only be read while no account is connected, and its record leaves out the inputs and the result | Only for calls made with your account |
 | `strale_balance` | Your wallet balance | Yes |
 | `strale_ping` | Checks the connection | No |
 
-Prices are per call in EUR. Search shows each tool's and bundle's price. Free-tier tools also show a price: your account has a monthly number of free calls across all of them, and each call after that costs the price shown. The monthly limit for accounts starts on 1 January 2027 (UTC). Until then calls to free tools with an API key are not counted or charged. Such a call is charged only when the run sets `max_price_cents` itself. Each run's result shows the price charged, and a run never costs more than its `max_price_cents` (default 200, €2.00).
-Claude asks before running `strale_execute`, because a paid call spends from
-your wallet.
+Prices are per call in EUR. Search shows each tool's and bundle's price. Free-tier tools also show a price: your account has a number of free calls each calendar month (UTC), shared by all of them, and each call after that costs the price shown. Such a call runs only when `max_price_cents` is set to that price or more; otherwise it is refused and not charged. Each run's result shows the price charged, and a run never costs more than its `max_price_cents` (default for paid tools: 200, €2.00). Some tools and bundles cost more than €2.00. They are refused, and not charged, until `max_price_cents` is set to their price or more.
+Claude can ask you before running `strale_execute`, depending on your
+settings, because a paid call spends from your wallet.
 
 The connector leaves out Strale's cryptocurrency tools.
 
 ## Example prompts
 
 1. "Check whether the VAT number SE556703748501 is valid and which company it belongs to."
-2. "Look up the Swedish company with organisation number 556703-7485 and tell me its status and registered address."
+2. "Look up the UK company with company number 00445790 and tell me its status and registered address."
 3. "Screen the company name 'Rosneft' against sanctions lists and tell me which lists matched."
 4. "Is DE89370400440532013000 a well-formed IBAN?"
 5. "Read https://example.com and summarise the page."

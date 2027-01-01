@@ -4,7 +4,7 @@
 
 These capabilities work without signup or authentication. The anonymous per-IP allowance resets each calendar month (UTC); read `static.free_tier_monthly_limit` from `GET https://api.strale.io/v1/platform/facts` for the current number. An hourly anti-abuse guard also applies.
 
-With an API key the same number of calls a month is free per account, shared by all free capabilities. After that each call costs the capability's price, and is refused uncharged if `max_price_cents` is lower. `free_calls` in the answer and in `GET /v1/wallet/balance` shows how many are left. A failed call does not count. The monthly limit for accounts starts on 1 January 2027 (UTC). Until then calls to free tools with an API key are not counted or charged.
+With an API key the same number of calls a month is free per account, shared by all free capabilities. After that each call costs the capability's price, and is refused uncharged if `max_price_cents` is lower. `free_calls` in the answer and in `GET /v1/wallet/balance` shows how many are left. A failed call does not count.
 
 ### Validate an email
 
@@ -77,7 +77,7 @@ print(result.provenance)  # data source and timestamp
 
 # Dry run: which capability a task matches and what it costs, without running it
 preview = s.do(DoRequest(
-    task="look up Swedish company Klarna",
+    task="look up UK company Tesco",
     max_price_cents=100,
     dry_run=True,
 ))
@@ -105,7 +105,7 @@ console.log(result.provenance);
 // do() returns a DryRunResponse when dry_run is true; the current typings
 // resolve to DoResponse, hence the cast.
 const preview = (await s.do({
-  task: "look up Swedish company Klarna",
+  task: "look up UK company Tesco",
   max_price_cents: 100,
   dry_run: true,
 })) as unknown as DryRunResponse;
@@ -122,10 +122,10 @@ an `Idempotency-Key` with a new value for each run. If no answer comes, repeat
 the call with the same key: it never runs or charges twice.
 
 ```bash
-curl -X POST https://api.strale.io/v1/solutions/kyb-essentials-se/execute \
+curl -X POST https://api.strale.io/v1/solutions/kyb-essentials-uk/execute \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $STRALE_API_KEY" \
-  -d '{"inputs": {"org_number": "5591674668"}, "max_price_cents": 200}'
+  -d '{"inputs": {"company_number": "00445790"}, "max_price_cents": 200}'
 ```
 
 ### Direct HTTP (any language)
@@ -134,7 +134,7 @@ curl -X POST https://api.strale.io/v1/solutions/kyb-essentials-se/execute \
 curl -X POST https://api.strale.io/v1/do \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $STRALE_API_KEY" \
-  -d '{"capability_slug": "swedish-company-data", "inputs": {"org_number": "5591674668"}, "max_price_cents": 10}'
+  -d '{"capability_slug": "uk-company-data", "inputs": {"company_number": "00445790"}, "max_price_cents": 10}'
 ```
 
 ## MCP Server (for AI coding agents)
