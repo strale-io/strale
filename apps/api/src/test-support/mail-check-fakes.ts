@@ -149,7 +149,11 @@ export class MemoryStore implements MailCheckStore {
     return code;
   }
   cleanUps = 0;
-  async cleanUp() { this.cleanUps++; }
+  cleanUpError: Error | null = null;
+  async cleanUp() {
+    this.cleanUps++;
+    if (this.cleanUpError) throw this.cleanUpError;
+  }
   async take(_month: string, amount: number, cap: number) {
     if (this.spend.held + this.spend.spent + amount > cap) return false;
     this.spend.held += amount;
