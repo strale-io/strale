@@ -25,7 +25,7 @@ async function open(browser, path, width, colorScheme = 'light') {
 test('pages with tables do not scroll sideways at phone widths', async () => {
   const browser = await chromium.launch();
   try {
-    for (const width of [320, 375, 390]) for (const path of ['/pricing', '/docs', '/docs/mcp']) {
+    for (const width of [320, 375, 390]) for (const path of ['/pricing', '/docs', '/docs/mcp', '/docs/n8n']) {
       const page = await open(browser, path, width);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, `${path} at ${width}px`);
       await page.close();
@@ -62,7 +62,7 @@ test('the focus ring has 3:1 contrast on the deep-violet sections, in both theme
 test('every docs section sits in the docs layout, whatever the markup before it', async () => {
   const browser = await chromium.launch();
   try {
-    for (const path of ['/docs', '/docs/mcp', '/docs/api', '/docs/x402', '/docs/sdks']) {
+    for (const path of ['/docs', '/docs/mcp', '/docs/api', '/docs/x402', '/docs/sdks', '/docs/n8n']) {
       const page = await open(browser, path, 1280);
       const stray = await page.evaluate(() => [...document.querySelectorAll('main section[id]')].filter(s => !s.parentElement.classList.contains('docs-body')).map(s => s.id));
       assert.deepEqual(stray, [], path);

@@ -107,11 +107,11 @@ function parseVatNumber(raw: string): ParsedVat | null {
   }
 
   // Liechtenstein: LI prefix is sometimes used, sometimes CHE — both route to UID
-  const liMatch = cleaned.match(/^(LI)(\d{5,12})$/);
-  if (liMatch) {
-    // Normalise to 9-digit form if possible (Liechtenstein UIDs are 9 digits)
-    const digits = liMatch[2].padStart(9, "0").slice(-9);
-    return { countryCode: "LI", number: digits, full: `LI${liMatch[2]}` };
+  // (Liechtenstein UIDs are 9 digits; a shorter one gets its zeros back). Anything
+  // longer is refused: cut to 9 digits, it would be another company's number.
+  if (/^LI\d+$/.test(cleaned)) {
+    const digits = cleaned.slice(2);
+    return digits.length >= 5 && digits.length <= 9 ? { countryCode: "LI", number: digits.padStart(9, "0"), full: cleaned } : null;
   }
 
   // Norwegian MVA: NO + 9 digits + optional MVA
@@ -148,7 +148,8 @@ registerCapability("vat-validate", async (input: CapabilityInput) => {
   }
 
   let parsed = parseVatNumber(rawVat);
-  if (!parsed) {
+  // A Liechtenstein number of the wrong length is refused whole, not searched for a part that fits.
+  if (!parsed && !/^LI[\d\s.\-_]+$/i.test(rawVat.trim())) {
     // Try to find a VAT-like pattern embedded in natural-language input
     const embedded = rawVat.match(/[A-Za-z]{2,3}[\s\-.]*[\dA-Za-z]{5,15}(\s*(MVA|MWST|TVA|IVA))?/);
     if (embedded) parsed = parseVatNumber(embedded[0]);

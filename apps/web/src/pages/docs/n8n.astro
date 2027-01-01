@@ -1,0 +1,127 @@
+---
+// Docs: use Strale in n8n. The workflows, their cost and what they need come from
+// content/n8n-workflows.ts and public/n8n/*.json; prices are the catalogue's.
+import DocsNav from "../../components/DocsNav.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import { getSiteData, API_BASE } from "../../lib/site-data.ts";
+import { FREE_TIER_MONTHLY_LIMIT } from "../../lib/code-facts.ts";
+import { json } from "../../lib/format.ts";
+import { n8nWorkflows, supplierCountries } from "../../content/n8n-workflows.ts";
+
+const data = await getSiteData();
+const workflows = n8nWorkflows(data);
+const countries = supplierCountries(data).join(", ").replace(/, ([^,]*)$/, " and $1");
+// Inside a script element: "<" could end it, and "@" keeps Cloudflare's email rewriting away.
+const inScript = (text: string) => text.replace(/</g, "\\u003c").replace(/@/g, "\\u0040");
+const body = json({ capability_slug: "vat-validate", inputs: { vat_number: "{{ $json.vat_number }}" }, max_price_cents: 10 });
+
+const toc = [
+  { id: "what", label: "What you can do" },
+  { id: "install", label: "Install the node" },
+  { id: "workflows", label: "Ready workflows" },
+  { id: "other-tools", label: "Use any other tool" },
+];
+---
+<DocsNav
+  title="Strale for n8n"
+  description="Check VAT numbers, companies and websites in your n8n workflows. Install the Strale node or copy a ready workflow."
+  current="n8n"
+  label="Docs · n8n"
+  heading="Use Strale in n8n"
+  lead="Check VAT numbers, companies and websites in your own workflows. Install the Strale node, or copy a ready workflow and add your key."
+  toc={toc}
+>
+  <section id="what" aria-labelledby="what-title">
+    <h2 id="what-title" class="t-section">What you can do</h2>
+    <ul class="doc-list t-body">
+      <li><strong>With the Strale node.</strong> Check a VAT number, look up a company or screen a name, and use the answer in the next step.</li>
+      <li><strong>With n8n’s own HTTP Request node.</strong> Run any tool in <a class="link" href="/tools">the library</a>, such as the IBAN and website checks below.</li>
+    </ul>
+    <p class="t-body">Both use the same Strale API key and the same balance. <a class="link" href="/signup">Sign up</a> for a key. New accounts can start with a small trial balance.</p>
+  </section>
+
+  <section id="install" aria-labelledby="install-title">
+    <h2 id="install-title" class="t-section">Install the node</h2>
+    <p class="t-body">n8n has verified the Strale node, so you can add it from inside n8n. Owner and admin accounts can install it, and all members of the n8n instance can then use it (<a class="link" href="https://docs.n8n.io/integrations/community-nodes/installation/verified-install/">n8n’s instructions</a>).</p>
+    <ol class="steps">
+      <li>
+        <h3 class="t-subhead">Find it</h3>
+        <p class="t-body">Open a workflow, select <strong>+</strong> and search for “Strale”. Look for the section <strong>More from the community</strong> at the bottom of the panel.</p>
+      </li>
+      <li>
+        <h3 class="t-subhead">Install it</h3>
+        <p class="t-body">Select the node, then <strong>Install</strong>. If it is not listed, ask your n8n admin whether verified community nodes are turned on. The package is <a class="link" href="https://www.npmjs.com/package/n8n-nodes-strale">n8n-nodes-strale</a> on npm.</p>
+      </li>
+      <li>
+        <h3 class="t-subhead">Add your key</h3>
+        <p class="t-body">Add the node to a workflow, create a Strale credential and paste your API key. n8n stores the key, and it stays out of the workflow itself.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="workflows" aria-labelledby="workflows-title">
+    <h2 id="workflows-title" class="t-section">Ready workflows</h2>
+    <p class="t-body">Copy a workflow, open an empty workflow in n8n and paste it with Ctrl+V (⌘V on a Mac). The yellow note in each workflow lists the set-up, step by step. There is no key in the files: you add yours in n8n.</p>
+    {workflows.map((w) => (
+      <article class="workflow" id={w.id} aria-labelledby={`${w.id}-title`}>
+        <h3 id={`${w.id}-title`} class="t-subhead">{w.title}</h3>
+        <p class="t-body">{w.lead}</p>
+        <ol class="doc-list t-body">{w.steps.map((s) => <li>{s}</li>)}</ol>
+        {w.id === "supplier-check" && <p class="t-body">It works for suppliers in {countries}.</p>}
+        <p class="t-body">{w.note}</p>
+        <p class="t-body"><strong>What you need</strong></p>
+        <ul class="doc-list t-body">{w.needs.map((n) => <li>{n}</li>)}</ul>
+        <p class="t-body"><strong>What it costs:</strong> {w.cost} for {w.unit}{w.costWithoutFree && ` while you have free calls left, then ${w.costWithoutFree}`}. {w.costWithoutFree ? `With free calls, ${w.example.text} cost ${w.example.cost}.` : `That is ${w.example.cost} for ${w.example.text}.`}</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label={`Price of each check: ${w.title}`}>
+          <table class="table">
+            <thead><tr><th scope="col">Check</th><th scope="col">Price</th></tr></thead>
+            <tbody>
+              {w.checks.map((c) => (
+                <tr>
+                  <th scope="row">{c.tools.length === 1 ? <a class="link" href={`/tools/${c.tools[0].slug}`}>{c.label}</a> : c.label}</th>
+                  <td>{c.free ? `Free, then ${c.price}` : c.price}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="row" data-copy-scope>
+          <button class="btn btn-primary" type="button" data-copy={`${w.id}-json`} data-copied="Workflow copied. Paste it in n8n." data-copy-failed="Could not copy. Download the file and import it in n8n instead."><svg class="icon icon-sm" aria-hidden="true"><use href="#i-copy" /></svg><span>Copy workflow</span></button>
+          <a class="btn btn-secondary" href={w.file} download>Download the file</a>
+          <span class="visually-hidden" role="status" data-copy-status></span>
+        </div>
+        <script is:inline type="application/json" id={`${w.id}-json`} set:html={inScript(w.json)} />
+      </article>
+    ))}
+    <p class="t-compact muted">You pay for a check when it gives an answer, also when the answer is “not valid” or “down”. A check that fails is not charged. A speed test that is still running when the report is written is charged if it finishes later. Running a workflow again makes its checks again, and you pay for them again. With a key, your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month across the free tools, and then each call costs the tool’s normal price.</p>
+  </section>
+
+  <section id="other-tools" aria-labelledby="other-tools-title">
+    <h2 id="other-tools-title" class="t-section">Use any other tool</h2>
+    <p class="t-body">Add an HTTP Request node to call a tool that the Strale node does not have.</p>
+    <ol class="steps">
+      <li>
+        <h3 class="t-subhead">Set the address and the key</h3>
+        <p class="t-body">Use the method <code>POST</code> and the URL <code>{API_BASE}/v1/do?src=n8n</code>. Under Authentication choose Generic Credential Type, then Bearer Auth, and paste your Strale API key as the token.</p>
+      </li>
+      <li>
+        <h3 class="t-subhead">Send the tool and its inputs</h3>
+        <p class="t-body">Send a JSON body like this one. Each page in <a class="link" href="/tools">the library</a> shows the tool’s name and inputs. <code>max_price_cents</code> is the most the call may cost, in euro cents. Switch the field to Expression, so that n8n fills in the part in curly brackets.</p>
+        <CodeBlock id="n8n-body" title="JSON body" wrap panels={[{ label: "JSON body", lang: "json", code: body }]} />
+      </li>
+      <li>
+        <h3 class="t-subhead">Use the answer</h3>
+        <p class="t-body">The tool’s answer is in <code>result.output</code>. Errors and retries are explained in <a class="link" href="/docs#errors">Docs</a>.</p>
+      </li>
+    </ol>
+    <div class="row">
+      <a class="btn btn-primary" href="/signup">Get an API key</a>
+      <a class="btn btn-secondary" href="/docs">Back to Docs</a>
+    </div>
+  </section>
+</DocsNav>
+
+<style>
+  .workflow { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); padding-top: var(--space-32); border-top: var(--border-width) solid var(--border); scroll-margin-top: calc(var(--nav-h) + var(--space-24)); }
+  .workflow > * { min-width: 0; }
+</style>

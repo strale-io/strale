@@ -1,0 +1,513 @@
+{
+  "name": "Check your websites every morning",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\n\nFor anyone who looks after one or more websites. Every morning at seven the workflow makes three checks of each site:\n\n1. Is it up, and how fast does it answer?\n2. When does its certificate expire?\n3. How fast does the page load on a simulated phone?\n\nYou get one email for all sites, with the ones that need a look at the top. A check that failed is written as \"could not check\", never as fine.\n\nThis is a daily check, not round-the-clock monitoring. Speed scores vary from run to run, so look at the trend.\n\n### Setup\n\n1. Get an API key at strale.io/signup.\n2. Open \"Check Website Is Up\", create a Bearer Auth credential and paste the key as the token. Choose the same credential in the three other nodes that call Strale.\n3. In \"Your Settings\", write your websites, one per line, and both email addresses.\n4. Add your SMTP account in \"Email the Report\".\n5. Run it once by hand before you turn it on.\n\nEvery site is checked every day, and each check is paid for, so start with the sites that matter most. Running the workflow again makes all the checks again, and you pay for them again. A speed test that finishes after the report is paid for too.\n\n### Customization\n\nChange the certificate and speed limits in \"Your Settings\". A limit that is blank or 0 counts as 21 days or 50 points. You can also swap the email for a Slack or Teams message.",
+        "height": 800,
+        "width": 480,
+        "color": 1
+      },
+      "id": "408cc624-a0a5-42c9-8c7a-3f1128fd014d",
+      "name": "About This Workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Websites\nYour list and limits.",
+        "height": 420,
+        "width": 640,
+        "color": 7
+      },
+      "id": "e84883b5-96fd-442a-853c-02ab88b75f6d",
+      "name": "Section: Websites",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Three checks per website\nA speed test can take most of a minute. If one is still running, the workflow waits and reads the result.",
+        "height": 620,
+        "width": 1460,
+        "color": 7
+      },
+      "id": "52fceda7-9015-4486-8272-afdaf71683fa",
+      "name": "Section: Checks",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## One email\nProblems come first.",
+        "height": 420,
+        "width": 460,
+        "color": 7
+      },
+      "id": "54a1bd02-5d98-433d-8e69-08646716023e",
+      "name": "Section: Report",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2140,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "42512daf-45ca-4f3e-89e4-6b74b6b7c9c1",
+      "name": "Every Morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b842c309-046f-4054-8ab1-5b188c947ae5",
+              "name": "websites",
+              "type": "string",
+              "value": "example.com"
+            },
+            {
+              "id": "8715ac4e-ee64-4074-8046-6d2848da26b1",
+              "name": "email_from",
+              "type": "string",
+              "value": "sender@example.com"
+            },
+            {
+              "id": "9ce7a5bf-7649-43ae-8899-fe8e4128f0fe",
+              "name": "email_to",
+              "type": "string",
+              "value": "you@example.com"
+            },
+            {
+              "id": "bb47883c-069c-4e46-8731-cf53e867fc8e",
+              "name": "warn_days_before_expiry",
+              "type": "number",
+              "value": 21
+            },
+            {
+              "id": "898620a3-0840-4232-873f-ba50c13b4e78",
+              "name": "lowest_speed_score",
+              "type": "number",
+              "value": 50
+            },
+            {
+              "id": "df31fb3b-aeca-44fc-852b-2e4ead030a5e",
+              "name": "max_price_cents",
+              "type": "number",
+              "value": 10
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fc94266e-bcbe-4885-8cbb-b5cead6e8014",
+      "name": "Your Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per website, without blank lines or repeats.\n// An address has no spaces, so what stands after a space is the next address.\nconst settings = $input.first().json;\nconst addresses = String(settings.websites ?? '').split(/[\\s,]+/).filter((text) => /[\\p{L}\\p{N}]/u.test(text));\nconst seen = new Set();\nconst sites = [];\n\n// Another address after a slash or another sign, as in \"one.example/two.example\". A file name such as\n// \"index.html\" looks like one too, so the usual file endings do not count.\nconst FILES = /\\.(?:html?|php\\d?|aspx?|jsp|cgi|txt|xml|json|pdf|csv|md|m?js|css|ico|png|jpe?g|gif|svg|webp|zip|rss|atom)$/i;\nfunction hasSecondAddress(rest) {\n  if (/:\\/\\/|(?:^|[^\\p{L}\\p{N}])www\\./iu.test(rest)) return true;\n  return rest.split(/[^\\p{L}\\p{N}._~%=@-]+/u).some((part) => /^(?:[\\p{L}\\p{N}-]+\\.)+\\p{L}{2,}$/u.test(part) && !FILES.test(part));\n}\n// Nothing is sent for such a line, so the checks refuse it, and the email gives the reason.\nconst refuse = (address, problem) => sites.push({ json: { url: '', domain: '', address, problem } });\n\nfor (const address of addresses) {\n  const [, scheme, host, path] = address.match(/^(?:(https?):\\/\\/)?([^/?#]*)(.*)$/i);\n  if (!host) {\n    refuse(address, 'not checked: this is not a web address');\n    continue;\n  }\n  if (hasSecondAddress(path)) {\n    refuse(address, 'not checked: this looks like two addresses. Write each one on its own line');\n    continue;\n  }\n  // Capitals in the host and a lone slash at the end do not make it another site.\n  const url = `${(scheme ?? 'https').toLowerCase()}://${host.toLowerCase()}${path === '/' ? '' : path}`;\n  if (seen.has(url)) continue;\n  seen.add(url);\n  // The certificate check reads port 443 and refuses an address with another port.\n  sites.push({ json: { url, domain: host.toLowerCase().replace(/:443$/, '') } });\n}\n\nif (!sites.length) throw new Error('Add at least one website in the \"Your Settings\" node.');\nreturn sites;"
+      },
+      "id": "e7ff220e-1018-4eec-868e-67a852ec608f",
+      "name": "List Websites",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.strale.io/v1/do?src=n8n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ capability_slug: 'uptime-check', inputs: { url: $json.url }, max_price_cents: $('Your Settings').first().json.max_price_cents }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 1000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "64099d70-4d95-4497-8fae-43e2953e76d9",
+      "name": "Check Website Is Up",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.strale.io/v1/do?src=n8n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ capability_slug: 'ssl-check', inputs: { domain: $('List Websites').item.json.domain }, max_price_cents: $('Your Settings').first().json.max_price_cents }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 1000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "03a34a43-98ee-42c9-8f24-c562411f8ac0",
+      "name": "Check Certificate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.strale.io/v1/do?src=n8n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ capability_slug: 'page-speed-test', inputs: { url: $('List Websites').item.json.url }, max_price_cents: $('Your Settings').first().json.max_price_cents }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 60000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 90000
+        }
+      },
+      "id": "f9e3f834-d743-4030-8357-a407f6ec555b",
+      "name": "Start Speed Test",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "acc76feb-8a42-4a2b-80f6-0e75c397a6aa",
+              "leftValue": "={{ $json.result?.status === 'executing' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "7b35b4fe-0cd3-49bb-8e67-ca906ba4da46",
+      "name": "Test Still Running?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1280,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "id": "53719e45-c196-4bc8-8111-3ab8018b157b",
+      "name": "Wait One Minute",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1480,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.strale.io/v1/transactions/{{ $json.result.transaction_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 1000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "9949aac2-5ab0-4f96-8c57-e0967759a056",
+      "name": "Get Speed Result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        500
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "1b8b44b0-8ece-42f5-864f-e5d253836dbf",
+      "name": "Collect Speed Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        1900,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Puts the three checks of every website into one message, problems first.\nconst settings = $('Your Settings').first().json;\nconst sites = $('List Websites').all();\nconst up = $('Check Website Is Up').all();\nconst certificates = $('Check Certificate').all();\nconst speedTests = $('Start Speed Test').all();\n// n8n reads a blank limit as 0, which would hide every warning. Then the standard limit counts.\nconst limit = (value, standard) => (Number(value) > 0 ? Number(value) : standard);\nconst warnDays = limit(settings.warn_days_before_expiry, 21);\nconst lowestScore = limit(settings.lowest_speed_score, 50);\n// Tests that were still running, read again after the wait, by their ID.\nconst finished = new Map();\nif ($('Get Speed Result').isExecuted) {\n  for (const { json } of $('Get Speed Result').all()) if (json.id) finished.set(json.id, json);\n}\n\nfunction read(body) {\n  if (body.result?.status === 'completed') return { output: body.result.output };\n  const later = finished.get(body.result?.transaction_id);\n  if (later?.status === 'completed') return { output: later.output };\n  if (later?.status === 'failed') return { problem: String(later.error ?? 'the test failed') };\n  if (body.result?.status === 'executing') return { problem: 'the test did not finish in time. If it finishes later, you pay for it' };\n  return { problem: String(body.message ?? body.error?.message ?? body.error ?? 'there was no answer') };\n}\n\n// An answer counts only when the address it says it checked is the one in the list.\nfunction about(asked, checked) {\n  if (!checked) return 'the answer does not say which address was checked';\n  return String(checked) === asked ? '' : `the answer is about ${checked}`;\n}\n\nconst withProblems = [];\nconst fine = [];\n\nsites.forEach(({ json: site }, index) => {\n  if (site.problem) {\n    withProblems.push(`${site.address}\\n  ! ${site.problem}`);\n    return;\n  }\n  const problems = [];\n  const notes = [];\n\n  const answer = read(up[index].json);\n  if (answer.problem) problems.push(`could not check if it is up: ${answer.problem}`);\n  else if (about(site.url, answer.output.url)) problems.push(`could not check if it is up: ${about(site.url, answer.output.url)}`);\n  else if (answer.output.status !== 'up') problems.push(`DOWN: ${answer.output.error ?? 'no answer'}`);\n  else if (answer.output.status_code >= 400) problems.push(`answers with error ${answer.output.status_code}`);\n  else notes.push(`up, answered in ${answer.output.latency_ms} ms`);\n\n  const certificate = read(certificates[index].json);\n  if (certificate.problem) problems.push(`could not check the certificate: ${certificate.problem}`);\n  else if (about(site.domain, certificate.output.domain)) problems.push(`could not check the certificate of ${site.domain}: ${about(site.domain, certificate.output.domain)}`);\n  else {\n    const days = certificate.output.days_until_expiry;\n    const until = String(certificate.output.valid_to).slice(0, 10);\n    if (certificate.output.is_expired) problems.push(`certificate expired on ${until}`);\n    else if (!certificate.output.valid) problems.push('browsers may not trust its certificate');\n    else if (days <= warnDays) problems.push(`certificate expires in ${days} days, on ${until}`);\n    else notes.push(`certificate good until ${until}`);\n  }\n\n  const speed = read(speedTests[index].json);\n  if (speed.problem) problems.push(`could not test the speed: ${speed.problem}`);\n  else if (about(site.url, speed.output.url)) problems.push(`could not test the speed: ${about(site.url, speed.output.url)}`);\n  else if (typeof speed.output.performance_score !== 'number') problems.push('could not test the speed: the test gave no score');\n  else if (speed.output.performance_score < lowestScore) problems.push(`slow: speed score ${speed.output.performance_score} of 100`);\n  else notes.push(`speed score ${speed.output.performance_score} of 100`);\n\n  const block = `${site.url}\\n${[...problems.map((text) => `  ! ${text}`), ...notes.map((text) => `  - ${text}`)].join('\\n')}`;\n  (problems.length ? withProblems : fine).push(block);\n});\n\nconst total = sites.length;\nreturn [{\n  json: {\n    subject: withProblems.length\n      ? `Websites: ${withProblems.length} of ${total} need a look`\n      : `Websites: all ${total} fine this morning`,\n    message: [...withProblems, ...fine].join('\\n\\n'),\n  },\n}];"
+      },
+      "id": "2e9c0818-1189-49f2-874c-7a7b8e186759",
+      "name": "Write the Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Your Settings').first().json.email_from }}",
+        "toEmail": "={{ $('Your Settings').first().json.email_to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "eac8664b-b29b-4441-8489-f01a19f90d60",
+      "name": "Email the Report",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2400,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every Morning": {
+      "main": [
+        [
+          {
+            "node": "Your Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your Settings": {
+      "main": [
+        [
+          {
+            "node": "List Websites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Websites": {
+      "main": [
+        [
+          {
+            "node": "Check Website Is Up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Website Is Up": {
+      "main": [
+        [
+          {
+            "node": "Check Certificate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Certificate": {
+      "main": [
+        [
+          {
+            "node": "Start Speed Test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Speed Test": {
+      "main": [
+        [
+          {
+            "node": "Test Still Running?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Still Running?": {
+      "main": [
+        [
+          {
+            "node": "Wait One Minute",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Collect Speed Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Wait One Minute": {
+      "main": [
+        [
+          {
+            "node": "Get Speed Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Speed Result": {
+      "main": [
+        [
+          {
+            "node": "Collect Speed Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Speed Results": {
+      "main": [
+        [
+          {
+            "node": "Write the Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the Report": {
+      "main": [
+        [
+          {
+            "node": "Email the Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

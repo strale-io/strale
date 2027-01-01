@@ -78,7 +78,7 @@ Asked one at a time when they matter, not in a batch.
 
 ## Waiting for others
 
-Dates and full rows are in `docs/company/OUTBOX.yaml`. n8n review by mid-January; mcp.so retry about 20 January; the EU Access2Markets team by 22 January (DQ-48); Activepieces #18512, Pipedream #22383 and awesome-remote-mcp #9214 have no date.
+Dates and full rows are in `docs/company/OUTBOX.yaml`. n8n verified our node on 1 January 2027; mcp.so retry about 20 January; the EU Access2Markets team by 22 January (DQ-48); Activepieces #18512, Pipedream #22383 and awesome-remote-mcp #9214 have no date.
 
 ## Parked or dropped
 

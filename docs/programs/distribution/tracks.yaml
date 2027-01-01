@@ -193,12 +193,14 @@ tracks:
       passed: archive/receipts/2026-11-06-check-npm-four-packages-production-smoke.json).
       Not checked: client_meta.client_header of a first paid call through the
       node, which needs a funded key in n8n. Submitted on the n8n Creator Portal
-      on 2026-12-20 with a recorded demo video; status Under Review (up to
-      four weeks). Petter deprecated
+      on 2026-12-20 with a recorded demo video; n8n verified and published
+      it on 2027-01-01. Next: the page strale.io/docs/n8n with three ready
+      workflows (handoff/_general/from-code/2027-01-01-n8n-page-and-workflows.md),
+      then submit the workflows as n8n templates, one at a time. Petter deprecated
       0.1.0 to 0.1.4 on 2026-11-12
       (archive/receipts/2026-11-12-check-n8n-nodes-strale-0-1-x-deprecated.json).
-      Archive strale-io/n8n-nodes-strale only after the portal accepts the
-      submission (steps in
+      The portal has accepted the submission, so strale-io/n8n-nodes-strale
+      can be archived (steps in
       docs/research/2026-11-06-distribution-listings-audit.md). Baseline
       2026-10-29 is npm 8 downloads a week, 12 a month, 882 lifetime, 0.1.4
       failing the current n8n scanner with 7 errors, and no calls attributable

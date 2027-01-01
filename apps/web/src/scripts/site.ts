@@ -48,27 +48,31 @@ document.querySelectorAll<HTMLElement>("[data-tabs]").forEach((group) => {
 
 // Copy: confirm in words (or say it failed), announce through a status region, then reset.
 document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
+  const label = b.querySelector("span");
+  const resting = label?.textContent ?? "";
   b.addEventListener("click", () => {
-    const block = b.closest(".code");
+    const block = b.closest(".code, [data-copy-scope]");
     if (!block) return;
     const status = block.querySelector("[data-copy-status]");
-    const pre = block.querySelector('[role="tabpanel"]:not([hidden]) pre') ?? block.querySelector("pre");
-    const label = b.querySelector("span");
+    // data-copy="<id>" copies that element's text; without an id, the code block being shown.
+    const source = b.dataset.copy
+      ? document.getElementById(b.dataset.copy)
+      : block.querySelector('[role="tabpanel"]:not([hidden]) pre') ?? block.querySelector("pre");
     const icon = b.querySelector("use");
     const finish = (ok: boolean) => {
       b.classList.toggle("is-copied", ok);
       if (label) label.textContent = ok ? "Copied" : "Copy failed";
       icon?.setAttribute("href", ok ? "#i-check" : "#i-error");
-      if (status) status.textContent = ok ? "Code copied to clipboard" : "Could not copy; select the code and copy it manually";
+      if (status) status.textContent = ok ? (b.dataset.copied ?? "Code copied to clipboard") : (b.dataset.copyFailed ?? "Could not copy; select the code and copy it manually");
       setTimeout(() => {
         b.classList.remove("is-copied");
-        if (label) label.textContent = "Copy";
+        if (label) label.textContent = resting;
         icon?.setAttribute("href", "#i-copy");
         if (status) status.textContent = "";
       }, 1800);
     };
     try {
-      navigator.clipboard.writeText(pre?.textContent ?? "").then(() => finish(true), () => finish(false));
+      navigator.clipboard.writeText(source?.textContent ?? "").then(() => finish(true), () => finish(false));
     } catch {
       finish(false);
     }

@@ -9,6 +9,7 @@
     {"path": "/signup", "shows": ["€2.00 in trial credit"]},
     {"path": "/new-key", "shows": ["Get a code by email"], "offers": ["Email me a code"]},
     {"path": "/docs/x402", "shows": ["Pay per request with x402"]},
+    {"path": "/docs/n8n", "shows": ["Use Strale in n8n"], "offers": ["Download the file"]},
     {"path": "/audit/00000000-0000-0000-0000-000000000000", "shows": ["This record requires a valid access token"]}
   ]
 }
