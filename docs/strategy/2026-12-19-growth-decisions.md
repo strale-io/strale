@@ -26,7 +26,7 @@ No spend, nothing sent, posted or published without his yes.
 
 1. **Composio Instant Tools: apply?** Recommendation: **yes.** Fill in the partner form with about 15 tools at list price and ask what their "company-managed billing" terms are. Form: https://composio.dev/partnerships/toolkit/instant. It may bind Moonlighter AB to their terms, so it is your call.
 2. **The old website copy at strale-frontend.pages.dev:** it still says "trust layer" and "independently tested" and is open to search engines. Recommendation: **switch it off** in Cloudflare (Workers & Pages, project `strale-frontend`, Settings, delete or disable). Two minutes.
-3. **Data Legion (andrew@datalegion.ai, 14 Dec), partnership call:** they sell company data and also personal emails and mobile numbers. Recommendation: **reply that we are interested in company data only**, never personal contact data (our data-access rule puts reselling people data in the "never" lane). The session can draft the reply in your voice.
+3. **Data Legion, partnership call:** they sell company data and also personal emails and mobile numbers. Recommendation: **reply that we are interested in company data only**, never personal contact data (our data-access rule puts reselling people data in the "never" lane). The session can draft the reply in your voice.
 4. **Clay experiment (D9):** its end date, 13 December, passed with no result. Recommendation: **stop it.**
 5. **Stripe/Tempo machine payments (MPP):** a new rail. Recommendation: **not now**; x402 shows the market is still small.
 6. **402 Index:** the session can fix 309 uncategorised listings and retire 263 old paths, but the claim token is not in Bitwarden. Recommendation: **yes**, add it under `STRALE_402INDEX_CLAIM_TOKEN` (test tier).

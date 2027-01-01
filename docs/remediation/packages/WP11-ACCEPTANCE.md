@@ -162,9 +162,9 @@ rows).** All 59 evaluated through the shipped `assessTrialGrant`:
 | `refuse: disposable_domain` | 1 |
 | would receive a grant | **0** |
 
-The single refusal is `16d5giqbmn@lnovic.com`, whose domain is on the
-disposable list — refused earlier and harder than a withhold, so it is a
-stronger outcome, not an exception.
+The single refusal is an address whose domain is on the disposable list —
+refused earlier and harder than a withhold, so it is a stronger outcome, not an
+exception.
 
 **Control:** a never-seen address still assesses `grant / 200`. The gate is
 withholding, not stuck.

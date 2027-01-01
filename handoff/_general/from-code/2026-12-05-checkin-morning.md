@@ -6,9 +6,9 @@ Proactivity level 5. Batch worktree `strale-wt-checkin-2026-12-05` on `chore/che
 
 ## Headline
 
-1. **Week 2026-11-30 at day 6 (08:07Z Sat): €85.91 from 10 payers, largest 58.5% (€50.29 vs €35.62)** (commercial pack). Pace ≈ €16.1/day vs €18.0/day for the closed week; no week verdict drawn.
+1. **Week 2026-11-30 at day 6 (08:07Z Sat): €85.91 from 10 payers, largest 58.5%** (commercial pack). Pace ≈ €16.1/day vs €18.0/day for the closed week; no week verdict drawn.
    - Second sources: CEO dashboard trailing 7 days €126.06 (33 buyers incl. free/one-off, identity 100%, spend €1.65) — level with closed week €126.23. Daily business email for Friday 12-04 (Stockholm day): **€10.69, 3 payers, largest 50.5% (€5.40), others €5.29**; 241 completed paid calls, 63 failed priced attempts, 144 x402-settled calls worth €5.19. Top tools: page-speed-test €2.25 (45), serp-analyze €1.20, google-search €0.70, translate €0.60, swiss-company-data €0.50, screenshot-url €0.45.
-   - Prior days from the same email series: €22.09 (12-01), €23.51 (12-02), €15.93 (12-03). Friday is the lowest of the week; the largest payer's day ≈ half its closed-week average (€81.60/7 ≈ €11.66). Monday 12-01 dipped the same way and recovered next day. One day; watched, not read as a trend.
+   - Prior days from the same email series: €22.09 (12-01), €23.51 (12-02), €15.93 (12-03). Friday is the lowest of the week. Monday 12-01 dipped the same way and recovered next day. One day; watched, not read as a trend.
    - Closed week 11-23 unchanged: €126.23, 12 payers, top share 64.6%, 6 new / 6 returning, 3 bought on >1 day, falling from €190.35.
 2. Quiet list 24 (23 at end of closed week). Largest €5.11 at 63 days. Unchanged composition logic; no contact (customer-data boundary).
 3. German lookups still suspended by the vendor tower until OpenRegister reset 2026-12-07T00:29Z (≈01:29 Swedish).
@@ -24,13 +24,13 @@ Tried to read openregister.de AGB/terms/nutzungsbedingungen and homepage via web
 ## Follow-ups from 12-04
 
 - `customs-duty-lookup`: `who-called --days 4`: no transactions. Still waiting for a first real call since #1112/#1114.
-- Account `b21b68b4…` (quiet-alert 12-03): not re-queried today; not on the 7-day quiet list (last bought 12-02). Watch continues.
-- Monday items unchanged (German restore check, re-open trigger on 78558a16, close week 11-30).
+- The quiet alert of 12-03: not re-queried today. Watch continues.
+- Monday items unchanged (German restore check, re-open trigger, close week 11-30).
 
 ## A2 inbox (read-only; nothing sent)
 
 All folders since 12-04 09:00Z (6 items) + Junk newest 10. No replies on `awaiting_reply` rows (HMRC/NTA, DataCircle, probe402). New:
-- **FlyMy.AI partnership** (Anatoly, 12-04 13:02Z): MCP aggregator proposing a partnership. **Petter replied himself** at 13:53Z (asks which tools their users want and whether they'd use a funded account or x402). Founder's own thread; no OUTBOX row (OUTBOX tracks session-sent mail). Next session: watch for Anatoly's answer and surface it.
+- **FlyMy.AI partnership** (12-04): MCP aggregator proposing a partnership. **Petter replied himself** (asks which tools their users want and whether they'd use a funded account or x402). Founder's own thread; no OUTBOX row (OUTBOX tracks session-sent mail). Next session: watch for their answer and surface it.
 - vet402 (12-04) record of api.strale.io (176 listings, 0 seller-side failures); Plainsight / Ernest / NutriGraph / acquisition bot / MoneroDir in Junk: pitches, ignored.
 - Own alerts: daily summary (above); fixture-drift WARNING 12-04 (webhook-test-payload, estonian-company-data, sql-generate) — `npm run fixtures:drift` today reports only `estonian-company-data` as actionable (paid, refused by ALLOW_MATRIX for internal_test; no spend); same as 12-01/12-04, no action.
 
@@ -46,14 +46,14 @@ All folders since 12-04 09:00Z (6 items) + Junk newest 10. No replies on `awaiti
 
 ## Decisions and recurring rows (C/E)
 
-- Decision queue: no `preauthorized_notice` items; `approval_required` unchanged. The DataCircle reply + €26 credit and the probe402 reminder still wait on Petter's go (carried in today's brief).
+- Decision queue: no `preauthorized_notice` items; `approval_required` unchanged. The DataCircle reply and the probe402 reminder still wait on Petter's go (carried in today's brief).
 - GOALS.md: 2026-12-05 entry. BUDGET.md: mid-week row refreshed. RECURRING.yaml: `daily-run`, `inbox-and-outbox` → 2026-12-05. **Weekly rows still overdue** (`weekly-review`, `weekly-free-callers`, `weekly-listings`, last 2026-11-10): need the private campaign workspace; left overdue, not marked done.
 - LESSONS.md: no incident this run.
 
 ## Next session
 
-1. Monday 12-07 after ~01:30 Swedish: confirm the tower restored `german-company-data` and the three DE bundles; watch whether 78558a16 returns to German (re-open trigger in GOALS 12-04).
+1. Monday 12-07 after ~01:30 Swedish: confirm the tower restored `german-company-data` and the three DE bundles; watch whether German demand returns (re-open trigger in GOALS 12-04).
 2. Close week 11-30 with the commercial pack; check whether the largest payer's Friday half-day repeated.
-3. FlyMy.AI: surface Anatoly's reply to Petter's 12-04 question if it lands.
+3. FlyMy.AI: surface their reply to Petter's 12-04 question if it lands.
 4. OpenRegister terms: read from a real browser or Petter's account before any cache.
 5. Still open: `customs-duty-lookup` first real call; `us-company-data` free-text names; R3 exit receipt; three weekly rows; DataCircle/probe402 on Petter's go.

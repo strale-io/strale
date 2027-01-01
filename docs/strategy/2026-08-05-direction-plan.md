@@ -37,7 +37,7 @@ This reframes several things at once:
 - Breadth has real value, and this is new information: **255 of 295 active capabilities have been called by a real external user.** Only 40 have never been touched. The catalog is not dead weight — explorer wallets systematically walk it, then a subset embeds one capability into a production pipeline and calls it hundreds of times. Breadth is how the embed gets found.
 - Reliability is the binding constraint, not count. See §2.
 
-**Corollary worth stating plainly:** the missing top-up button was not a minor UX gap. It is the entire explanation for Stripe's €0. A real customer (a vCISO who ran seven successful paid calls on 3 August) emailed asking where the pay link was. The backend flow was live and correctly configured the whole time. That is a €X-per-month category error, where X is unknown only because it was never tested.
+**Corollary worth stating plainly:** the missing top-up button was not a minor UX gap. It is the entire explanation for Stripe's €0. A paying customer could not find where to pay. The backend flow was live and correctly configured the whole time. That is a €X-per-month category error, where X is unknown only because it was never tested.
 
 ---
 
@@ -224,7 +224,7 @@ Start the compliance business only when at least one is true:
 2. Inbound demand appears in the data: `sanctions-check` / `company-data` x402 volume growing month over month without promotion.
 3. Someone joins who owns sales.
 
-Absent all three: don't start. Keep the shipped compliance capabilities earning inside the library, where they already do — a real wallet paid $0.216 for a sanctions screen on 5 August with full audit metadata attached.
+Absent all three: don't start. Keep the shipped compliance capabilities earning inside the library, where they already do — a wallet has paid for a sanctions screen with full audit metadata attached.
 
 ---
 

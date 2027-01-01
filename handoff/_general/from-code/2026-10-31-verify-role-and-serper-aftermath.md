@@ -292,8 +292,7 @@ API key for verification or a payer wallet.
 `competitors_above` after scanning 8 results — a wrong answer containing no
 `google.com` string, so a string search cannot find this class and the count
 understates it. The fourth, `adverse-media-check`, used Dilisense and never
-reached Serper. All three paid calls were one account,
-`toolkits@composio.dev`, 15¢ each.
+reached Serper. All three paid calls were one account.
 
 ## Refund: dropped, and the gap it exposed
 
