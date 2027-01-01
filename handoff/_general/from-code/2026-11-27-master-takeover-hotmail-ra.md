@@ -20,9 +20,9 @@ Session session_01CR5YPsGmG8bJyHTPhDQHiH, morning of 2026-11-27 Swedish time.
 
 - Daily runs for 2026-11-25 to 2026-11-27 (the local morning session owns them).
 - Exercise #1100 in production ("TUCOWS INC", "BANK OF AMERICA CORP" as free text).
-- Watch buyer `fa6a0cd5` for a third bulk day.
+- Watch the second buyer for a third bulk day.
 - Overdue weekly rows `weekly-review`, `weekly-free-callers`, `weekly-listings`.
 - robustness T3 (1): `npm run vendor:status` for the Serper receipt needs production keys.
-- Inbox: two overdue follow-ups and DataCircle's credit request remain Petter's.
+- Inbox: two overdue follow-ups and DataCircle's request remain Petter's.
 
 Next authorised action: run the wow-core comms sync to 390490f from a session allowed to rewrite hook scripts | Owner: Strale master | Blocker: this session's permission check refuses the sync

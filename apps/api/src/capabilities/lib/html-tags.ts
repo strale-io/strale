@@ -7,6 +7,7 @@
 import { parseFragment } from "parse5";
 import { inputRefusal } from "../../lib/capability-refusal.js";
 import { asciiLowerCase, stripHtmlComments, tagEnd } from "../../lib/company-enrich/structured-metadata.js";
+import { shortReferences } from "./character-reference.js";
 import { withoutBreaks, type Reading } from "./page-metadata/breaks.js";
 import type { PageText } from "./page-metadata/head-values.js";
 import { replaceTags } from "./strip-tags.js";
@@ -63,7 +64,7 @@ const ATTRIBUTE = /(?<=[\s"'/])([^\s"'>/=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>]+))
 /** An attribute's value as a browser reads it, every kind of character reference included. */
 export function decoded(value: string): string {
   if (!value.includes("&")) return value.trim();
-  const [element] = parseFragment(`<i a="${value.replaceAll('"', "&quot;")}">`).childNodes;
+  const [element] = parseFragment(`<i a="${shortReferences(value).replaceAll('"', "&quot;")}">`).childNodes;
   return (element && "attrs" in element ? element.attrs[0]?.value ?? value : value).trim();
 }
 

@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "website-health-audit",
+  "title": "Website Health Audit: SEO, security, accessibility",
+  "description": "One check of the basics for every page on your list: titles and descriptions, headings, alt texts, accessibility basics, security headers, the certificate, robots.txt and response time. You get a score and a list of problems, each with its fix.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "dockerfile": "../../../Dockerfile",
+  "dockerContextDir": "../../../..",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "defaultMemoryMbytes": 1024,
+  "minMemoryMbytes": 512,
+  "maxMemoryMbytes": 4096
+}

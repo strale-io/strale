@@ -177,9 +177,15 @@ import { runMigration0189_pauseCryptoDataTools } from "../startup-migrations/blo
 import { runMigration0190_freeRegistryScheduledTests } from "../startup-migrations/blocks/0190-free-registry-scheduled-tests.js";
 import { runMigration0191_listUsMedicalDeviceCheck } from "../startup-migrations/blocks/0191-list-us-medical-device-check.js";
 import { runMigration0193_repricePepCheck } from "../startup-migrations/blocks/0193-reprice-pep-check.js";
+import { runMigration0194_repriceOfficerPepScreen } from "../startup-migrations/blocks/0194-reprice-officer-pep-screen.js";
 import { runMigration0195_recallSearchReadsACopy } from "../startup-migrations/blocks/0195-recall-search-reads-a-copy.js";
 import { runMigration0197_pauseSwedishBundles } from "../startup-migrations/blocks/0197-pause-swedish-bundles.js";
+import { runMigration0201_pauseShippingCostEstimate } from "../startup-migrations/blocks/0201-pause-shipping-cost-estimate.js";
 import { runMigration0205_hrScreenNameGate } from "../startup-migrations/blocks/0205-hr-screen-name-gate.js";
+import { runMigration0206_hongKongRowForOnboarding } from "../startup-migrations/blocks/0206-hong-kong-row-for-onboarding.js";
+import { runMigration0209_fdaSafetySearchPersonalData } from "../startup-migrations/blocks/0209-fda-safety-search-personal-data.js";
+import { runMigration0210_personalDataLabels } from "../startup-migrations/blocks/0210-personal-data-labels.js";
+import { runMigration0212_listUsOpenFdaTools } from "../startup-migrations/blocks/0212-list-us-openfda-tools.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -314,9 +320,15 @@ export * from "../startup-migrations/blocks/0189-pause-crypto-data-tools.js";
 export * from "../startup-migrations/blocks/0190-free-registry-scheduled-tests.js";
 export * from "../startup-migrations/blocks/0191-list-us-medical-device-check.js";
 export * from "../startup-migrations/blocks/0193-reprice-pep-check.js";
+export * from "../startup-migrations/blocks/0194-reprice-officer-pep-screen.js";
 export * from "../startup-migrations/blocks/0195-recall-search-reads-a-copy.js";
 export * from "../startup-migrations/blocks/0197-pause-swedish-bundles.js";
+export * from "../startup-migrations/blocks/0201-pause-shipping-cost-estimate.js";
 export * from "../startup-migrations/blocks/0205-hr-screen-name-gate.js";
+export * from "../startup-migrations/blocks/0206-hong-kong-row-for-onboarding.js";
+export * from "../startup-migrations/blocks/0209-fda-safety-search-personal-data.js";
+export * from "../startup-migrations/blocks/0210-personal-data-labels.js";
+export * from "../startup-migrations/blocks/0212-list-us-openfda-tools.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -454,9 +466,15 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0190_freeRegistryScheduledTests,
   runMigration0191_listUsMedicalDeviceCheck,
   runMigration0193_repricePepCheck,
+  runMigration0194_repriceOfficerPepScreen,
   runMigration0195_recallSearchReadsACopy,
   runMigration0197_pauseSwedishBundles,
+  runMigration0201_pauseShippingCostEstimate,
   runMigration0205_hrScreenNameGate,
+  runMigration0206_hongKongRowForOnboarding,
+  runMigration0209_fdaSafetySearchPersonalData,
+  runMigration0210_personalDataLabels,
+  runMigration0212_listUsOpenFdaTools,
 ];
 
 /**

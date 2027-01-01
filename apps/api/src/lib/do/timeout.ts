@@ -31,6 +31,14 @@ export const COBALT_DEFAULT_TIMEOUT_SECONDS = 60;
 export const COBALT_MIN_TIMEOUT_SECONDS = 40;
 export const COBALT_MAX_BUDGET_SECONDS = 55;
 
+/**
+ * hong-kong-company-data: the most one call has, also over x402 and with a
+ * longer timeout_seconds, and the least it runs with. It ends its own reads
+ * 5 seconds before that, so after 25 seconds at the latest, the retry included.
+ */
+export const HONG_KONG_MAX_BUDGET_SECONDS = 30;
+export const HONG_KONG_MIN_TIMEOUT_SECONDS = 15;
+
 /** page-speed-test's POST /v1/do default; apps/web's docs read it by name. */
 export const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS = 50;
 /** The least time one page-speed-test runs with: a whole run, the first look at the page and the answer. */
@@ -61,8 +69,8 @@ export const TRANSLATE_DEFAULT_TIMEOUT_SECONDS = 50;
  *   that were coming (failure digest 2026-12-15 to 12-21: 18 calls). 50, not
  *   60: the SDKs and many MCP clients stop waiting at 60 seconds, and a report
  *   that lands after the caller has left is still charged.
- * - translate: a translation that uses its whole output budget (4,000 tokens)
- *   can take longer than 30 seconds to write. 50 for the reason above.
+ * - translate: a translation that uses its whole output budget (up to 5,400
+ *   tokens) takes longer than 30 seconds to write. 50 for the reason above.
  */
 const LONGER_DEFAULT_SECONDS: ReadonlyMap<string, number> = new Map([
   ["us-company-data-cobalt", COBALT_DEFAULT_TIMEOUT_SECONDS],
@@ -94,6 +102,7 @@ export function doTimeoutSeconds(requested: number | undefined, slug: string | n
  */
 const X402_CALL_BUDGET_SECONDS: ReadonlyMap<string, number> = new Map([
   ["us-company-data-cobalt", COBALT_MAX_BUDGET_SECONDS],
+  ["hong-kong-company-data", HONG_KONG_MAX_BUDGET_SECONDS],
   ["page-speed-test", PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS],
   ["translate", TRANSLATE_DEFAULT_TIMEOUT_SECONDS],
 ]);

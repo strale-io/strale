@@ -749,8 +749,8 @@ it there is nothing to protect.
 
 ### 7.2 Against the standard the platform already set
 
-`docs/strategy/2026-08-demand-mined-build-queue.md` ranks `mexican-company-data` #1 *because* it had
-50 paid calls from a named, repeat buyer identifiable before the build — and explicitly notes that
+`docs/strategy/2026-08-demand-mined-build-queue.md` ranks `mexican-company-data` #1 *because*
+repeated paid calls showed the demand before the build — and explicitly notes that
 "12 company-data capabilities have earned €0 in 90 days" and that DEC-20260812-A requires a named
 buyer. Brazil name→CNPJ has **zero** calls from **zero** buyers. Building 5.5 days of infrastructure
 plus permanent monthly maintenance for a use case with no observed instance is exactly what that

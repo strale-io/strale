@@ -1317,6 +1317,52 @@ vendors:
         status: unknown
     authorization:
       status: unknown
+  - id: hong-kong-companies-registry
+    name: Hong Kong Companies Registry (DATA.GOV.HK)
+    aliases: []
+    lifecycle:
+      - state: active
+        date: 2026-12-24
+        decision: unknown
+        reason: "Source of hong-kong-company-data: the Companies Registry's open data on DATA.GOV.HK, no key. Petter accepted the uncapped liability clause of the terms on 2026-12-24, for Hong Kong only (docs/strategy/2026-12-24-hong-kong-register-approval.md). He approved the launch and its personal-data label on 2026-12-30."
+    reevaluation_triggers:
+      - kind: licensing
+        condition: The DATA.GOV.HK terms change; version 1.2 of 26 May 2025 was read.
+        source: apps/api/src/lib/vendor-terms.data.json
+      - kind: other
+        condition: The register's slow spells of 38 seconds and longer become common.
+        source: docs/strategy/2026-12-24-hong-kong-register-approval.md
+    verification:
+      terms:
+        status: verified
+        verified_at: 2026-12-24
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: Commercial use and redistribution allowed with credit; uncapped liability clause accepted by the founder on 2026-12-24, for Hong Kong only.
+      pricing:
+        status: verified
+        verified_at: 2026-12-24
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: Free of charge under the terms; no key.
+      licensing:
+        status: verified
+        verified_at: 2026-12-24
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: Commercial use and redistribution allowed with credit; uncapped liability clause accepted by the founder on 2026-12-24, for Hong Kong only.
+      redistribution:
+        status: verified
+        verified_at: 2026-12-24
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: Commercial use and redistribution allowed with credit; uncapped liability clause accepted by the founder on 2026-12-24, for Hong Kong only.
+    authorization:
+      status: unknown
   - id: adzuna
     name: Adzuna
     aliases:
@@ -2941,5 +2987,95 @@ vendors:
         evidence: apps/api/src/lib/vendor-terms.data.json
         outcome: conditional
         note: "FIGI identifiers may be redistributed to customers. Names, tickers and other fields in the reply are not covered and are never returned."
+    authorization:
+      status: unknown
+  - id: contracts-finder
+    name: "Contracts Finder (UK government)"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2026-12-23
+        decision: unknown
+        reason: "Source of open UK tender notices for uk-tender-search, read about every half hour while the tool is active and shared between callers for an hour at most, without a key or account. The tool is not onboarded; this becomes active once it is."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "Open Government Licence v3.0 with attribution. Permission is needed before users are charged to follow a link to its pages, so answers carry references and no link."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "Commercial reuse is permitted with the credit line. Descriptions, which can hold contact details, are never returned."
+    authorization:
+      status: unknown
+  - id: chrome-ux-report
+    name: "Chrome UX Report (Google)"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2027-01-01
+        decision: unknown
+        reason: "Free monthly ranking for website-popularity, read from a public copy on GitHub without a key. The tool is not onboarded; this becomes active once it is."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2027-01-01
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: "CC BY 4.0. Google gives the ranking out only through BigQuery with a billing account, so the file is a copy kept by someone else."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2027-01-01
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: "Allowed with credit, a link to the licence and a note of what was changed."
+    authorization:
+      status: unknown
+  - id: majestic-million
+    name: "Majestic Million"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2027-01-01
+        decision: unknown
+        reason: "Free daily file for website-popularity, read about once a week without a key. The tool is not onboarded; this becomes active once it is."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2027-01-01
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: "CC BY 3.0. This file only, no other Majestic product."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2027-01-01
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: "Allowed with credit, a link to the licence and a note of what was changed."
     authorization:
       status: unknown

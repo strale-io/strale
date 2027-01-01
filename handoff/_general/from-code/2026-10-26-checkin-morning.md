@@ -19,8 +19,7 @@ sweep and removed before close.
 ## Headline
 
 1. **Week 10-19 closed at €72.61** (second-best completed week; 10-12 was
-   €77.57). **Concentration fell from 94.7% to 79.8%** — the registered account
-   buyer rose from €1.56 / 3 days to **€12.27 / 6 days**. Four payers bought on
+   €77.57). **Concentration fell from 94.7% to 79.8%**, as registered accounts bought more. Four payers bought on
    more than one day (was 2). First measurable second habit.
 2. **Weekly drift is green on its own schedule** — 10-19 scheduled run
    39268378760 succeeded, the first scheduled green since 2026-08-10.
@@ -48,26 +47,18 @@ sweep and removed before close.
 ```
 
 Growth: falling (one completed week down). Week 10-19: 7 payers, largest
-79.8% (€57.94 vs €14.67), €0 unattributed, 4 payers bought on >1 day, 7 paying
+79.8%, €0 unattributed, 4 payers bought on >1 day, 7 paying
 days. New/returning and first-purchase: `unavailable` (identity instrument
-younger than lookback). Quiet list 12 (largest €6.66 at 25 d). Dashboard:
+younger than lookback). Quiet list 12. Dashboard:
 revenue €74.12 rolling 7d, buyers 20, identity 100%, spend €2.40 (estimated).
 
 **Second source:** `revenueCents` and `payerFacts` over 10-19T00:00Z →
 10-25T23:59:59.999Z (scratchpad `week.mts`): both **7261 c**, €0 unattributed.
 
-| payer | cents | calls | days | first slug in window |
-|---|---|---|---|---|
-| `x402:v1:e9e672ef…` | 5794 | 1172 | 7 | fear-greed-index |
-| `user:v1:e3c68534…` | 1227 | 132 | 6 | uk-company-data |
-| `user:v1:aca3d270…` | 183 | 33 | 2 | phone-validate |
-| `x402:v1:6bfcaec6…` | 45 | 9 | 2 | image-to-text |
-| three others | 12 | 4 | 1 each | cve-lookup, shipping-track, url-to-text |
-
 `topSellers` week 10-19: translate €15.35, web-extract €6.30, image-to-text
 €6.10, base64-encode-url €5.94, sanctions-check €5.60, eu-trademark-search
 €3.00, competitor-compare €3.00, uk-company-data €2.45. No outreach (DQ-21,
-CHARTER customer-data boundary); identities are reported here as keys only.
+CHARTER customer-data boundary); no identities are reported here.
 
 ## B. Overnight health (7-day window)
 

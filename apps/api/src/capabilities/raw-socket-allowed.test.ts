@@ -16,6 +16,8 @@ import tls from "node:tls";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 const ALLOWED_HOST = "allowed.strale-test.example";
+/** The same site with `www.`, which has a certificate of its own. */
+const WWW_HOST = `www.${ALLOWED_HOST}`;
 
 vi.mock("../lib/url-validator.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/url-validator.js")>();
@@ -23,7 +25,7 @@ vi.mock("../lib/url-validator.js", async (importOriginal) => {
     ...actual,
     isBlockedIp: (addr: string) => (addr === "127.0.0.1" ? false : actual.isBlockedIp(addr)),
     validateHost: async (host: string) =>
-      host === "127.0.0.1" || host === ALLOWED_HOST ? undefined : actual.validateHost(host),
+      ["127.0.0.1", ALLOWED_HOST, WWW_HOST].includes(host) ? undefined : actual.validateHost(host),
   };
 });
 
@@ -87,6 +89,7 @@ beforeAll(async () => {
 
     sock.end();
   });
+  tlsServer.addContext(WWW_HOST, selfSignedCert(WWW_HOST));
   tlsServer.on("tlsClientError", () => {});
   await new Promise<void>((r) => tlsServer.listen(0, "127.0.0.1", r));
   tlsPort = (tlsServer.address() as net.AddressInfo).port;
@@ -177,6 +180,16 @@ describe("the raw-socket capabilities still answer for an allowed host", () => {
     expect(result.output.domain).toBe(ALLOWED_HOST);
     expect(result.output.valid).toBe(false); // self-signed
     expect(result.output.is_expired).toBe(false);
+  });
+
+  it.each([
+    [WWW_HOST, WWW_HOST],
+    [`https://${WWW_HOST.toUpperCase()}/a`, WWW_HOST],
+    [ALLOWED_HOST, ALLOWED_HOST],
+  ])("ssl-check reads the certificate of the host it was given: %s", async (domain, host) => {
+    resolveAllowedHostToLoopback();
+    const { output } = (await exec("ssl-check")({ domain, port: tlsPort })) as { output: Record<string, unknown> };
+    expect(output).toMatchObject({ domain: host, subject: host });
   });
 
   it("ssl-certificate-chain returns its full output shape from a real handshake", async () => {

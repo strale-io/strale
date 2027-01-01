@@ -1,6 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import sharp, { type Metadata } from "sharp";
-import { safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import {
   IMAGE_FORMATS,
   FIT_MODES,
@@ -76,7 +76,10 @@ registerCapability("image-resize", async (input: CapabilityInput) => {
       signal: AbortSignal.timeout(15000),
       headers: { "User-Agent": "Strale/1.0 (image processor; admin@strale.io)" },
     });
-    if (!response.ok) throw new Error(`Failed to fetch image: HTTP ${response.status}`);
+    if (!response.ok) {
+      await discardBody(response, "image-resize: non-2xx");
+      throw new Error(`Failed to fetch image: HTTP ${response.status}`);
+    }
     // Streamed with a cap rather than arrayBuffer(). Without this the URL path
     // is the cheaper way in: it is not covered by the rail body limit at all,
     // so it would set the real ceiling and the base64 cap above would be

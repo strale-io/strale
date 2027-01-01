@@ -3,7 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { extractJsonObject } from "./lib/llm-json.js";
 import type Anthropic from "@anthropic-ai/sdk";
-import { safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import {
   MAX_DECODED_IMAGE_BYTES,
   checkedBase64,
@@ -42,7 +42,10 @@ registerCapability("receipt-categorize", async (input: CapabilityInput) => {
   } else if (imageUrl) {
     // F-0-006: safeFetch guards SSRF when fetching a user-supplied image URL.
     const res = await safeFetch(imageUrl, { signal: AbortSignal.timeout(10000) });
-    if (!res.ok) throw new Error(`Failed to fetch image: HTTP ${res.status}`);
+    if (!res.ok) {
+      await discardBody(res, "receipt-categorize: non-2xx");
+      throw new Error(`Failed to fetch image: HTTP ${res.status}`);
+    }
     // #412: streamed with a cap, not arrayBuffer() — a post-buffer length
     // check bounds nothing because the bytes are already resident. The refusal
     // names the field the caller actually used.

@@ -11,7 +11,7 @@ import { versionMiddleware } from "./lib/versioning.js";
 import { apiError } from "./lib/errors.js";
 import { rateLimitByIp, rateLimitX402Rail } from "./lib/rate-limit.js";
 import { clientIpOrNull } from "./lib/client-ip.js";
-import { rateLimitByIpDb } from "./lib/db-rate-limit.js";
+import { limitSignupAttempts } from "./lib/signup-limit.js";
 import { adminOnly } from "./lib/admin-auth.js";
 import { fireAndForget } from "./lib/fire-and-forget.js";
 import { requestContext } from "./middleware/request-context.js";
@@ -61,6 +61,7 @@ import {
 import { aiCatalogRoute } from "./routes/ai-catalog.js";
 import { logError, describeError } from "./lib/log.js";
 import { skillRoute } from "./routes/skill.js";
+import { noRouteBody } from "./lib/route-hints.js";
 import { llmsTxtRoute } from "./routes/llms-txt.js";
 import { recordDiscoveryHit } from "./lib/attribution.js";
 import { platformFactsRoute } from "./routes/platform-facts.js";
@@ -248,13 +249,7 @@ app.onError((err, c) => {
 
 // 404 handler for unmatched routes
 app.notFound((c) => {
-  return c.json(
-    {
-      error_code: "not_found" as const,
-      message: `No route matches ${c.req.method} ${c.req.path}`,
-    },
-    404,
-  );
+  return c.json(noRouteBody(c.req.method, c.req.path), 404);
 });
 
 // F-0-018: hono/logger removed. The structured logger in
@@ -591,14 +586,10 @@ app.route("/v1", monitorsRoute);
 app.route("/v1/auth", authRoute);
 app.route("/v1/api-keys", apiKeysRoute);
 app.route("/v1/account", accountRoute);
-// F-0-002: DB-backed 1/day limit (survives Railway restarts; in-memory
-// would reset on every redeploy, letting an attacker re-signup by timing
-// their burst around a deploy).
-app.post(
-  "/v1/signup",
-  rateLimitByIpDb({ windowSeconds: 86_400, max: 1, scope: "signup" }),
-  agentSignupHandler,
-);
+// Attempts are counted here; the one account a day is taken in the handler, in
+// the transaction that creates it. Both in lib/signup-limit.ts, in the database
+// (F-0-002: an in-memory count would start again on every deploy).
+app.post("/v1/signup", limitSignupAttempts, agentSignupHandler);
 app.route("/v1/demand-signals", demandSignalsRoute);
 app.route("/v1/admin", adminRoute);
 app.route("/v1/ops-read", opsReadRoute);

@@ -24,19 +24,15 @@ that is the correct outcome rather than a gap: the last completed ISO week is
 still 08-24, so the pack returns the same figures Sunday's run reported. The
 next genuine reading is the 08-31 week's close.
 
-What *is* new and is safe to state, because it is an absolute daily rate for one
-identified payer and not a ratio over a partial window: **the largest buyer has
-not paused.** €28.00 of the week-in-progress's €28.54 is theirs across roughly
-2.25 elapsed days — about €12/day against the €8–9/day they ran in the two
-completed weeks. After the 2026-08-22 settlement-volume scare, "is the one buyer
+What *is* new and is safe to state, because it is not a ratio over a partial window: **the largest buyer has
+not paused.** After the 2026-08-22 settlement-volume scare, "is the one buyer
 still buying" is the question worth answering daily, and today it answers yes.
 
 Second-sourced by the dashboard's rolling 7d (€79.05 / 16 buyers / 100%
 attribution) — a different window on the same canonical population, agreeing on
 direction and attribution.
 
-**Deliberately not written down:** the week-in-progress top share of 98.1%, and
-the €0.54 from non-largest payers in it. Both are partial-window artefacts of
+**Deliberately not written down:** the week-in-progress top share and the revenue from non-largest payers in it. Both are partial-window artefacts of
 exactly the kind `Concentration.comparable` exists to refuse, and the 08-28
 "absolute euros can only understate" argument cuts the other way here — a low
 partial figure is what a partial window looks like, not evidence of anything.

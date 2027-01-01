@@ -107,7 +107,8 @@
     ],
     "capabilities": [
       "fda-safety-search",
-      "us-medical-device-check"
+      "us-medical-device-check",
+      "us-drug-label-lookup"
     ],
     "resale": "permitted",
     "terms_url": "https://open.fda.gov/terms/",
@@ -115,10 +116,11 @@
     "how_read": "Read the whole Terms of Service page at open.fda.gov/terms/, including the GMDN notice at its end.",
     "deciding_quote": "You can copy, modify, distribute, and perform the work, even for commercial purposes, all without asking permission.",
     "findings": [
-      "The data is dedicated to the public domain under CC0 1.0 \"unless otherwise noted\"; works that are not carry a warning in their documentation. No such warning was seen on the drug, device and food enforcement reports, the 510(k) data or the registration and listing data.",
-      "Credit is asked for, not required: \"Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)\". fda-safety-search names openFDA and the FDA as the source; us-medical-device-check returns the credit line as attribution.",
-      "\"If FDA reasonably believes that you have attempted to exceed or circumvent these limits, your ability to use openFDA may be temporarily or permanently restricted.\" Without a key: 240 requests a minute and 1,000 a day per IP address, shared by both tools. Stop on 429; never spread calls over addresses or keys.",
-      "GMDN terms on the site belong to The GMDN Agency and need its licence for commercial services built on them. Neither tool returns GMDN terms or a contact person; us-medical-device-check also drops the US agent and official correspondent, which are personal data."
+      "The data is dedicated to the public domain under CC0 1.0 \"unless otherwise noted\"; works that are not carry a warning in their documentation. No such warning was seen on the drug, device and food enforcement reports, the 510(k) data, the registration and listing data or the drug label data (read 2026-12-24). The terms do say that some data \"may not be public domain, such as copies of copyrightable works made available to the FDA by private entities\", and label text is written by the companies.",
+      "On works that may not be in the public domain the terms say: \"FDA may make these works available under the fair use provision of the Copyright Act or as a result of regulatory directives. Therefore, your rights to use those works may be similarly limited. Works where CC0 do not apply will be clearly marked by a warning in the relevant documentation (for example: \u201cThis data is not in the public domain. Third party copy rights may apply.\u201d).\"",
+      "Credit is asked for, not required: \"Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)\". fda-safety-search names openFDA and the FDA as the source; us-medical-device-check and us-drug-label-lookup return the credit line as attribution.",
+      "\"If FDA reasonably believes that you have attempted to exceed or circumvent these limits, your ability to use openFDA may be temporarily or permanently restricted.\" Without a key: 240 requests a minute and 1,000 a day per IP address, shared by the three tools. Stop on 429; never spread calls over addresses or keys.",
+      "GMDN terms on the site belong to The GMDN Agency and need its licence for commercial services built on them. No tool returns GMDN terms or a contact person; us-medical-device-check also drops the US agent and official correspondent, which are personal data."
     ],
     "decision_ref": "DEC-20261023-A; docs/research/2026-12-23-unsold-tools.md",
     "basis": "published_terms"
@@ -280,6 +282,7 @@
       "google-search",
       "keyword-rank-batch",
       "keyword-rank-check",
+      "search-and-read",
       "serp-analyze",
       "serp-related-questions"
     ],
@@ -293,7 +296,8 @@
       "Condition: reselling API access without added value is not permitted — every executor must return processed results in Strale's own schema, one search per request (keyword-rank-batch: up to 12 per paid call, Petter 2026-12-23, DQ-39), never Serper's response passed through as-is.",
       "No separate reseller or partner agreement; standard prepaid tiers apply.",
       "The permission does not grant third-party rights; Serper points to Google's terms (the search-data case DEC-20261023-A already allows for in the vendor lane).",
-      "The published terms were read again on 2026-12-23 and are still silent on resale, so the written reply remains the basis."
+      "The published terms were read again on 2026-12-23 and are still silent on resale, so the written reply remains the basis.",
+      "Read again on 2026-12-24 for search-and-read, which adds the text of result pages it reads itself: unchanged (\"Updated on May 29, 2024\"). They forbid mirroring the material \"as-is with no-value-added\" and misstating its source, and leave third parties' rights with their owners; they say nothing against reading the pages found. One search per request in Strale's own schema stays within the written permission. The page text does not come from Serper, so this record gives no right to it."
     ],
     "decision_ref": "docs/company/DECISION-QUEUE.md DQ-39 (accepted by Petter 2026-10-28)",
     "basis": "written_permission",
@@ -1357,6 +1361,28 @@
     "decision_ref": "DEC-20261023-A never lane (use not covered by the source's terms); Petter 2026-12-23 'Pause the three crypto-data tools? - yes, see if we can find replacements' (docs/strategy/2026-12-23-founder-approvals.md)"
   },
   {
+    "vendor": "Hong Kong Companies Registry open data (DATA.GOV.HK)",
+    "hosts": [
+      "data.cr.gov.hk"
+    ],
+    "capabilities": [
+      "hong-kong-company-data"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://data.gov.hk/en/terms-and-conditions",
+    "accessed": "2026-12-24",
+    "how_read": "Fetched the terms page on 2026-12-24 (HTTP 200; it states version 1.2, last updated 26 May 2025) and read it in full, with the dataset page https://data.gov.hk/en-data/dataset/hk-cr-crdata-list-addr and its data dictionary; the quoted words are copied from the page.",
+    "deciding_quote": "You are allowed to browse, download, distribute, reproduce, hyperlink to, and print the Data for both commercial and non-commercial purposes on a free-of-charge basis on condition that:- you shall comply with the Terms of Use; you shall identify clearly the source of the Data and acknowledge the Government and the Relevant Organisations' ownership of the intellectual property rights in the Data",
+    "findings": [
+      "Conditions: name the source, acknowledge that the Government and the Relevant Organisations own the intellectual property rights in the data, and give proper attribution to the Government, the Relevant Organisations and DATA.GOV.HK. Every answer carries that credit in its attribution field.",
+      "Liability clause without an upper limit: \"you shall indemnify the Government and the Relevant Organisations against any allegations or claims of infringement of the rights of any person and all costs, losses, damages and liabilities incurred by the Government and the Relevant Organisations, which in any case arise directly or indirectly in relation to your use, reproduction and/or distribution of the Data\". Petter accepted it on 2026-12-24, for Hong Kong only (docs/strategy/2026-12-24-hong-kong-register-approval.md).",
+      "The data is provided as it is, without warranty, and can be suspended or changed at any time. The terms can change without notice, and using the data counts as accepting them. Hong Kong law and courts apply.",
+      "The dataset page and its data dictionary state a daily update. No key is needed. The pages read state no rate limit."
+    ],
+    "decision_ref": "DEC-20261023-A preferred lane (official open data); Petter 2026-12-24 'yes' to the uncapped liability clause, Hong Kong only (docs/strategy/2026-12-24-hong-kong-register-approval.md)"
+  },
+  {
     "vendor": "FDIC BankFind (Federal Deposit Insurance Corporation)",
     "hosts": [
       "api.fdic.gov"
@@ -1616,5 +1642,76 @@
       "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
     ],
     "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "Contracts Finder (UK government)",
+    "hosts": [
+      "www.contractsfinder.service.gov.uk"
+    ],
+    "capabilities": [
+      "uk-tender-search"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://www.contractsfinder.service.gov.uk/Home/TermsAndConditions",
+    "accessed": "2026-12-23",
+    "how_read": "Terms page, API documentation and the Open Government Licence v3.0 page, read in full over HTTPS. The host has no robots.txt (404).",
+    "findings": [
+      "\"Most content on Contracts Finder and Find a Tender is subject to Crown copyright protection and is published under the Open Government Licence (OGL).\" The licence lets users \"exploit the Information commercially and non-commercially for example, by combining it with other Information, or by including it in your own product or application\", with attribution, which every answer carries. It does not cover personal data.",
+      "Permission is needed to \"charge your website’s users to click on a link to any page on Contracts Finder and Find a Tender\" or to \"say your website is associated with or endorsed by\" them. Answers carry notice references and no link, and say there is no endorsement.",
+      "\"We make most of the content on Contracts Finder and Find a Tender available through feeds for other websites and applications to use.\" The search API is documented and needs no key.",
+      "Buyers write contact names, phone numbers and emails into the description, so it is searched but never returned. Emails and phone numbers in the usual ways of writing are taken out before the list is kept, which is in memory only and for 60 minutes at most each time; while the tool is active there is always one. A person's name in it can still be matched.",
+      "The \"Acceptable Use\" section of the same page says: \"Provision of access to the Service is subject to business need.\" It forbids \"Monitoring or crawling of a System that impairs or disrupts the System being monitored or crawled\", \"Inundating a target with communications requests so the target either cannot respond to legitimate traffic or responds so slowly that it becomes ineffective\" and \"Using manual or electronic means to avoid any use limitations placed on a System, such as access and storage restrictions\". While the tool is active, each running instance reads the list of open notices about every 30 minutes, 48 requests a day, never two at a time, and answers every caller from it. More callers do not mean more requests. After a failed read it waits a minute before a caller can start another, and its own schedule waits 5 minutes, then longer each time, up to an hour.",
+      "The API answers 403 when asked too often and asks for five minutes without requests; the tool sends nothing for that long. The limit itself is not published.",
+      "Find a Tender is under the same terms but is not read: its API has no keyword search."
+    ],
+    "deciding_quote": "You can reproduce content published on Contracts Finder and Find a Tender under the OGL as long as you follow the licence’s conditions.",
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"
+  },
+  {
+    "vendor": "Chrome UX Report (Google), monthly copy",
+    "hosts": [
+      "raw.githubusercontent.com"
+    ],
+    "url_prefixes": [
+      "https://raw.githubusercontent.com/zakird/crux-top-lists/"
+    ],
+    "capabilities": [
+      "website-popularity"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://developer.chrome.com/docs/crux/methodology",
+    "accessed": "2027-01-01",
+    "how_read": "Read Google's methodology, metrics and BigQuery pages for the Chrome UX Report, and the README of github.com/zakird/crux-top-lists.",
+    "deciding_quote": "CrUX datasets by Google are licensed under a Creative Commons Attribution 4.0 International License.",
+    "findings": [
+      "Google itself gives out the popularity rank only through BigQuery, and its guide says \"a credit card must be provided for the Google Cloud project\". The file read is therefore a copy kept by someone else, whose README calls it \"a cached CSV version of the Chrome top sites, queried from the public CrUX data in Google BigQuery\". The repository has no licence file of its own; the licence relied on is Google's, which allows copies and changes with credit.",
+      "Credit required: name the Chrome UX Report and Google, link the report and CC BY 4.0 and say what was changed. It is in the answer's sources with the address of the copy, and the change is that addresses are grouped by website.",
+      "Google describes the rank as \"a relative measure of site popularity within the CrUX dataset, measured by the total number of navigations on the origin\", in steps. The tool gives the steps and no visitor numbers.",
+      "One file a month, asked for at most once a day by each running server. If the copy stops, the answer stops once its newest month is more than four months old."
+    ],
+    "decision_ref": "DEC-20261023-A; DEC-20261223-A"
+  },
+  {
+    "vendor": "Majestic Million",
+    "hosts": [
+      "downloads.majestic.com"
+    ],
+    "capabilities": [
+      "website-popularity"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://majestic.com/reports/majestic-million",
+    "accessed": "2027-01-01",
+    "how_read": "Read the Majestic Million page, which carries the licence and the download link, and robots.txt: majestic.com does not bar the page, and the download host has none (404).",
+    "deciding_quote": "Licensed under a Creative Commons Attribution 3.0 Unported License",
+    "findings": [
+      "Credit required: name Majestic, link CC BY 3.0 and say what was changed. It is in the answer's sources, and the change is that the bands were added and that a name listed with and without www. gets the better of its two ranks.",
+      "Domains are ranked by the number of subnets that link to them, so it measures links and not visits. The answer says so.",
+      "The file is renewed daily and read about once a week by each running server. The tool uses this file only, and no other Majestic product or API."
+    ],
+    "decision_ref": "DEC-20261023-A; DEC-20261223-A"
   }
 ]

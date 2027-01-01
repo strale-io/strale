@@ -16,11 +16,11 @@ Proactivity level 5. Batch worktree `strale-wt-checkin-1106` on `chore/checkin-2
 
 ## Business (commercial-brief, about 21:11Z)
 
-- Last complete week (10-26): **€175.27**, 12 payers, 4,787 calls, largest payer **70.5%** (€123.65 vs €51.62). Prior week €72.61, 7 payers, 79.8%. Verdict "rising".
-- Week in progress (11-02, day 5, near its end at run time): **€72.21**, 11 payers, largest **90.4%** (€65.25 vs €6.96).
+- Last complete week (10-26): **€175.27**, 12 payers, 4,787 calls, largest payer **70.5%**. Prior week €72.61, 7 payers, 79.8%. Verdict "rising".
+- Week in progress (11-02, day 5, near its end at run time): **€72.21**, 11 payers, largest **90.4%**.
 - Second source, `payerFacts` per UTC day (scratchpad script through `lib/metrics/commercial.ts`): week 10-26 days 431+817+749+4368+6651+1682+2829 = 17,527 cents = €175.27 exact; this week 274+1696+2111+1886+1254 = 7,221 = €72.21 exact.
-- Reading: the top payer has settled into **€15.55–18.38 a day** (11-03 to 11-05; 11-06 €12.39 to 21:00Z), about €110–125 a week — steadier than ever. Everyone else collapsed from €51.62 to €6.96: last week's others were two bulk days (10-29 €20.79 and 10-30 €19.42 from one second wallet each day). So the week will close near €85–90, below the record but above the four weeks before it, and concentration is at its worst. First milestone's 60% limit is further away.
-- 4 buyers other than the largest bought on more than one day last week; 16 quiet payers (floor), largest €6.66 37 days ago.
+- Reading: the top payer is steadier than ever. Everyone else collapsed: last week's others were mostly two bulk days. So the week will close near €85–90, below the record but above the four weeks before it, and concentration is at its worst. First milestone's 60% limit is further away.
+- 4 buyers other than the largest bought on more than one day last week; 16 quiet payers (floor).
 - Margin still unreadable for the best sellers (`mx-lookup`, `weather-lookup`, `fear-greed-index`, `domain-age-check`, `forex-history`, `exchange-rate`: unknown-cost share 1). Next step unchanged from 11-01: declare keyless/free upstreams zero-cost.
 - Dashboard regenerated (`ceo-dashboard.html` is untracked output; not committed): revenue observed €117.44, spend estimate €4.29.
 

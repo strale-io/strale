@@ -65,7 +65,8 @@ describe("/v1/ops-read is invisible without the token", () => {
     const app = await loadApp();
     const res = await app.request("/v1/ops-read/build", { headers });
     expect(res.status).toBe(404);
-    expect(await res.json()).toEqual({ error_code: "not_found", message: "No route matches GET /v1/ops-read/build" });
+    const unknown = (await (await app.request("/v1/nope-route")).json()) as { message: string };
+    expect(await res.json()).toEqual({ ...unknown, message: unknown.message.replace("/v1/nope-route", "/v1/ops-read/build") });
     expect(txConfigs).toHaveLength(0);
   });
 

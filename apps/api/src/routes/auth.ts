@@ -8,9 +8,20 @@ import { generateApiKey, hashApiKey, getKeyPrefix } from "../lib/auth.js";
 import { apiError } from "../lib/errors.js";
 import { requirePrimaryKey, authMiddleware, getClientIp, hashIp } from "../lib/middleware.js";
 import { rateLimitByIpDb } from "../lib/db-rate-limit.js";
+import {
+  DailySignupUsedError,
+  dailySignupRefusal,
+  reportDailySignupTaken,
+  SignupLimitUnavailableError,
+  signupUnavailable,
+  takeDailySignup,
+} from "../lib/signup-limit.js";
 import { sendWebhook } from "../lib/webhook.js";
 import { sendWelcomeEmail, sendRecoveryEmail } from "../lib/welcome-email.js";
 import { getFreeTierSlugs } from "../lib/free-tier.js";
+import { firstCallFor, getFirstCall } from "../lib/first-call.js";
+import { getUpgradePrices, pricedExamples } from "../lib/do/upgrade.js";
+import { MIN_TOPUP_CENTS } from "../lib/pricing-constants.js";
 import { fireAndForget } from "../lib/fire-and-forget.js";
 import {
   createAccount,
@@ -42,6 +53,15 @@ export { TRIAL_CREDITS_CENTS };
 // differs from the date the public Terms page shows (LAST_UPDATED), so a
 // Terms change cannot ship while signups are stamped with the old version.
 export const CURRENT_TOS_VERSION = STATIC_FACTS.tos_version_current;
+
+/**
+ * Paid calls the registration answer suggests. No price here: the answer shows
+ * the live one (getUpgradePrices) and leaves out a tool that is not listed.
+ */
+const SIGNUP_PAID_EXAMPLES = [
+  { slug: "sanctions-check", description: "Screen against sanctions lists", inputs: { name: "John Smith" } },
+  { slug: "package-security-audit", description: "Audit an npm package for vulnerabilities", inputs: { name: "express" } },
+];
 
 export const authRoute = new Hono<AppEnv>();
 
@@ -172,6 +192,10 @@ authRoute.post(
     { label: "welcome-email-send", context: { userId: user.id } },
   );
 
+  // Never throws: without a price list the answer has no paid examples.
+  const paidExamples = pricedExamples(SIGNUP_PAID_EXAMPLES, await getUpgradePrices());
+  const firstCall = await getFirstCall(db, apiKey);
+
   return c.json(
     {
       user_id: user.id,
@@ -203,20 +227,12 @@ authRoute.post(
         : {}),
       getting_started: {
         message: "Try your first call now — paste any of these into a terminal.",
-        try_free: {
-          description: "Validate a German IBAN (free, no credits used)",
-          curl: `curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '{"capability_slug":"iban-validate","inputs":{"iban":"DE89370400440532013000"},"max_price_cents":100}'`,
-        },
-        try_paid: [
-          {
-            description: "Screen against sanctions lists (€0.02)",
-            curl: `curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '{"capability_slug":"sanctions-check","inputs":{"name":"John Smith"},"max_price_cents":100}'`,
-          },
-          {
-            description: "Audit an npm package for vulnerabilities (€0.15)",
-            curl: `curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '{"capability_slug":"package-security-audit","inputs":{"name":"express"},"max_price_cents":100}'`,
-          },
-        ],
+        ...(firstCall ? { try_free: { description: firstCall.description, curl: firstCall.curl } } : {}),
+        try_paid: paidExamples.map((e) => ({
+          description: `${e.description} (${e.price})`,
+          price_cents: e.price_cents,
+          curl: `curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '${JSON.stringify({ capability_slug: e.slug, inputs: e.inputs, max_price_cents: 100 })}'`,
+        })),
         browse_capabilities: "https://api.strale.io/v1/capabilities",
         docs: "https://strale.io/docs",
       },
@@ -453,7 +469,7 @@ authRoute.post("/api-key", authMiddleware, requirePrimaryKey, async (c) => {
 
 // ── Agent self-signup (DEC-20260410-A) ────────────────────────────────────────
 // POST /v1/signup — autonomous agent signup. Returns API key + €2 instantly.
-// Mounted at /v1/signup in app.ts (not under /v1/auth).
+// Mounted at /v1/signup in app.ts (not under /v1/auth), behind limitSignupAttempts.
 
 export async function agentSignupHandler(c: Context) {
   const body = await c.req.json().catch(() => null);
@@ -520,20 +536,18 @@ export async function agentSignupHandler(c: Context) {
       // call the platform would refuse. A gate whose instructions cannot be
       // followed is worse than no gate.
       const freeSlugs = await getFreeTierSlugs(db);
-      // Preference, not an assertion: if the friendliest example is not
-      // servable right now we name whatever is, and if nothing is we say
-      // nothing rather than naming a capability that would refuse.
-      const suggested =
-        ["email-validate", "dns-lookup"].find((s) => freeSlugs.includes(s)) ??
-        freeSlugs[0] ??
-        null;
+      // The example call when one is on offer, else whatever free tool is
+      // servable, and if nothing is we name nothing rather than naming a
+      // capability that would refuse.
+      const firstCall = firstCallFor(freeSlugs);
+      const suggested = firstCall?.body.capability_slug ?? freeSlugs[0] ?? null;
       return c.json(
         apiError(
           "unauthorized",
           suggested
             ? `Make at least one free-tier API call before signing up. Try: POST /v1/do with capability_slug '${suggested}'.`
             : "Make at least one free-tier API call before signing up.",
-          { free_capabilities: freeSlugs, fix: suggested ? `Make a free-tier POST /v1/do call with 'capability_slug' set to '${suggested}' and its required 'inputs', then retry signup.` : "Choose a free tool from GET /v1/capabilities, execute it with POST /v1/do, then retry signup." },
+          { free_capabilities: freeSlugs, ...(firstCall ? { first_call: firstCall } : {}), fix: suggested ? `Make a free-tier POST /v1/do call with 'capability_slug' set to '${suggested}' and its required 'inputs', then retry signup.` : "Choose a free tool from GET /v1/capabilities, execute it with POST /v1/do, then retry signup." },
         ),
         403,
       );
@@ -585,8 +599,12 @@ export async function agentSignupHandler(c: Context) {
       channel: "agent_signup",
       tosVersion: CURRENT_TOS_VERSION,
       signupSrc: resolveSignupSource(c.req, body),
+      // One account per IP address per day, saved with the account or not at all.
+      reserve: (tx) => takeDailySignup(tx, ipHash),
     });
   } catch (err) {
+    if (err instanceof DailySignupUsedError) return dailySignupRefusal(c);
+    if (err instanceof SignupLimitUnavailableError) return signupUnavailable(c, err);
     if (err instanceof EmailAlreadyRegisteredError) {
       return c.json(
         apiError("invalid_request", "An account with this email already exists. Use POST /v1/auth/recover to get a new API key.", { fix: "Request a new API key for this email with POST /v1/auth/recover." }),
@@ -596,6 +614,7 @@ export async function agentSignupHandler(c: Context) {
     throw err;
   }
 
+  reportDailySignupTaken(c);
   const apiKey = account.apiKey;
   const user = { id: account.userId, email: account.email };
 
@@ -628,6 +647,8 @@ export async function agentSignupHandler(c: Context) {
     "agent-signup",
   );
 
+  const firstCall = await getFirstCall(db, apiKey);
+
   return c.json({
     api_key: apiKey,
     // WP11: the amount actually granted, read from the account transaction —
@@ -651,7 +672,9 @@ export async function agentSignupHandler(c: Context) {
           },
         }
       : {}),
+    // Ready to send as it is: a free tool, working inputs and the new key.
+    ...(firstCall ? { first_call: firstCall } : {}),
     next_step: `Add "Authorization: Bearer ${apiKey}" to your requests to access paid tools.`,
-    top_up: "POST /v1/wallet/topup with amount_cents (min 1000) to add more credits.",
+    top_up: `POST /v1/wallet/topup with amount_cents (min ${MIN_TOPUP_CENTS}) to add more credits.`,
   }, 201);
 }

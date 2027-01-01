@@ -38,6 +38,7 @@
 
 import { defaultTreeAdapter, parse, type DefaultTreeAdapterMap, type TreeAdapter } from "parse5";
 import { ResourceLimitError } from "../../lib/resource-limits.js";
+import { shortReferences } from "./character-reference.js";
 
 export const HTML_PARSE_LIMITS = {
   /**
@@ -1024,7 +1025,8 @@ export function assertParseWithinBounds(html: string, limits: HtmlParseLimits = 
 
 /** Both layers: the markup to hand to jsdom, or a thrown HtmlTooComplexError. */
 export function prepareHtmlForParse(html: string, limits: HtmlParseLimits = HTML_PARSE_LIMITS): string {
-  const bounded = boundHtmlForParse(html, limits);
-  assertParseWithinBounds(bounded.html, limits);
-  return bounded.html;
+  // Shortened last: a tag dropped by the bound can join "&#x" to the digits after it.
+  const bounded = shortReferences(boundHtmlForParse(html, limits).html);
+  assertParseWithinBounds(bounded, limits);
+  return bounded;
 }

@@ -175,6 +175,7 @@ export async function fetchLiveLayerZeroConfig(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         chain: viemChain as any,
         transport: http(url, { timeout: 5000 }),
+        ccipRead: false, // getConfig answers onchain
       });
       const raw = (await client.call({
         to: endpoint.toLowerCase() as `0x${string}`,

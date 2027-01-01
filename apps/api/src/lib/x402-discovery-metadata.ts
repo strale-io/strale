@@ -243,6 +243,29 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
     value: { current_prompt: "Summarize this article in three bullet points." },
     reason: "A generic instruction with no person, place or contact in it. The value screen reads any two words as a possible personal name.",
   },
+  // The two rows below were added on 2026-12-31, when these tools were labelled
+  // as handling personal data (startup block 0210). The label is about what the
+  // answers can contain; these inputs name no one.
+  "company-news": {
+    value: { company_name: "Apple Inc" },
+    reason: "A listed company, not a person. The label is there because news headlines can name people.",
+  },
+  "pypi-package-info": {
+    value: { package: "requests" },
+    reason: "The name of a public software package. The label is there because the answer can carry its author's name and email.",
+  },
+  "hong-kong-company-data": {
+    value: { business_registration_number: "21318567" },
+    reason: "The public business registration number of CLP Holdings Limited, a company listed in Hong Kong. It names no private person.",
+  },
+  "fda-safety-search": {
+    value: { query: "aspirin", domain: "drug", limit: 1 },
+    reason: "The name of a common medicine. The tool is labelled for personal data because a few recalling firms are named after a person; the sample names no firm and no person.",
+  },
+  "us-drug-label-lookup": {
+    value: { ndc: "0003-0894", limit: 1 },
+    reason: "A public product code (Eliquis), already quoted in the input schema description. The tool is labelled for personal data because a few manufacturers are named after a person; the code names no one.",
+  },
 };
 
 const PLACEHOLDER_VALUE = /^\s*(?:test|string|example|foo|xxx|value|placeholder)\s*$/i;

@@ -1,0 +1,1955 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "7de28862a6afa4c588af1acad0911058eef29302"
+  },
+  "at": "2026-12-31T10:31:54.604Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r2after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 26,
+    "numPassedTestSuites": 26,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 158,
+    "numPassedTests": 158,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798713016049,
+    "success": true
+  },
+  "topic": "storable-inputs-round2-after",
+  "raw": {
+    "numTotalTestSuites": 26,
+    "numPassedTestSuites": 26,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 158,
+    "numPassedTests": 158,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798713016049,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 4650.702509000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 655.4397299999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 588.9920679999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 598.7831560000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 492.6727529999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 687.9702780000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' an input nested too deep is refused before anything is claimed, run or paid",
+            "status": "passed",
+            "title": "an input nested too deep is refused before anything is claimed, run or paid",
+            "duration": 580.2211530000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "status": "passed",
+            "title": "an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "duration": 654.3655529999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do'"
+            ],
+            "fullName": "'POST /v1/do' the deepest answer that is taken is paid for and recorded",
+            "status": "passed",
+            "title": "the deepest answer that is taken is paid for and recorded",
+            "duration": 633.1946630000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 545.0394689999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 690.744055000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 762.3497829999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 637.6428689999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 752.8017229999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 964.1548640000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' an input nested too deep is refused before anything is claimed, run or paid",
+            "status": "passed",
+            "title": "an input nested too deep is refused before anything is claimed, run or paid",
+            "duration": 659.3548630000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "status": "passed",
+            "title": "an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "duration": 637.5354650000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, with an accou…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, with an accou…' the deepest answer that is taken is paid for and recorded",
+            "status": "passed",
+            "title": "the deepest answer that is taken is paid for and recorded",
+            "duration": 634.3427310000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 672.6772219999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 622.378520000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 638.1025740000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 553.44542,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 497.6614120000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 632.7682810000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' an input nested too deep is refused before anything is claimed, run or paid",
+            "status": "passed",
+            "title": "an input nested too deep is refused before anything is claimed, run or paid",
+            "duration": 733.0791309999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "status": "passed",
+            "title": "an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "duration": 668.8423450000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, free tool, without an ac…'"
+            ],
+            "fullName": "'POST /v1/do, free tool, without an ac…' the deepest answer that is taken is paid for and recorded",
+            "status": "passed",
+            "title": "the deepest answer that is taken is paid for and recorded",
+            "duration": 622.225391,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 706.1954179999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 550.425736000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 666.4176860000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 703.3549889999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 538.5108040000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 585.3747580000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' an input nested too deep is refused before anything is claimed, run or paid",
+            "status": "passed",
+            "title": "an input nested too deep is refused before anything is claimed, run or paid",
+            "duration": 594.5621309999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "status": "passed",
+            "title": "an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "duration": 767.6525570000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, slow tool'"
+            ],
+            "fullName": "'POST /v1/do, slow tool' the deepest answer that is taken is paid for and recorded",
+            "status": "passed",
+            "title": "the deepest answer that is taken is paid for and recorded",
+            "duration": 632.2237569999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 519.3988710000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 714.160441,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 637.5046719999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 535.7817829999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 543.5748660000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 599.7295549999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' an input nested too deep is refused before anything is claimed, run or paid",
+            "status": "passed",
+            "title": "an input nested too deep is refused before anything is claimed, run or paid",
+            "duration": 574.6104299999934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "status": "passed",
+            "title": "an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "duration": 753.8686589999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle'"
+            ],
+            "fullName": "'POST /v1/do, a bundle' the deepest answer that is taken is paid for and recorded",
+            "status": "passed",
+            "title": "the deepest answer that is taken is paid for and recorded",
+            "duration": 609.3644879999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 550.9141900000031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 558.227982000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 804.6536520000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 655.6280729999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 694.2729929999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 687.3247249999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' an input nested too deep is refused before anything is claimed, run or paid",
+            "status": "passed",
+            "title": "an input nested too deep is refused before anything is claimed, run or paid",
+            "duration": 547.546030000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "status": "passed",
+            "title": "an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "duration": 594.261559999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call'"
+            ],
+            "fullName": "'POST /v1/do, paid per call' the deepest answer that is taken is paid for and recorded",
+            "status": "passed",
+            "title": "the deepest answer that is taken is paid for and recorded",
+            "duration": 619.6605619999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 645.6971510000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 681.1948330000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 810.7358840000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 656.4545859999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 755.7553019999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 762.9684109999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' an input nested too deep is refused before anything is claimed, run or paid",
+            "status": "passed",
+            "title": "an input nested too deep is refused before anything is claimed, run or paid",
+            "duration": 656.6941950000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "status": "passed",
+            "title": "an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "duration": 718.9478880000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do/batch'"
+            ],
+            "fullName": "'POST /v1/do/batch' the deepest answer that is taken is paid for and recorded",
+            "status": "passed",
+            "title": "the deepest answer that is taken is paid for and recorded",
+            "duration": 766.9623060000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 849.5546530000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 787.2417239999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 658.2540369999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 700.9005990000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 721.8064830000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 703.745640000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' an input nested too deep is refused before anything is claimed, run or paid",
+            "status": "passed",
+            "title": "an input nested too deep is refused before anything is claimed, run or paid",
+            "duration": 600.6571260000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "status": "passed",
+            "title": "an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "duration": 734.3539579999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute'"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute' the deepest answer that is taken is paid for and recorded",
+            "status": "passed",
+            "title": "the deepest answer that is taken is paid for and recorded",
+            "duration": 742.9270749999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 1258.887155999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 687.0077700000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 622.8805500000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 566.6981229999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 432.85839999999735,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 446.599847999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' an input nested too deep is refused before anything is claimed, run or paid",
+            "status": "passed",
+            "title": "an input nested too deep is refused before anything is claimed, run or paid",
+            "duration": 407.55068400000164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "status": "passed",
+            "title": "an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "duration": 399.81260000000475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/:slug' the deepest answer that is taken is paid for and recorded",
+            "status": "passed",
+            "title": "the deepest answer that is taken is paid for and recorded",
+            "duration": 438.5975019999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 396.5149109999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 410.5637149999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 394.6608550000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 497.09730399999535,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 397.26423399999476,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 391.8648780000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' an input nested too deep is refused before anything is claimed, run or paid",
+            "status": "passed",
+            "title": "an input nested too deep is refused before anything is claimed, run or paid",
+            "duration": 615.7863279999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "status": "passed",
+            "title": "an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "duration": 726.3667579999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug'"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug' the deepest answer that is taken is paid for and recorded",
+            "status": "passed",
+            "title": "the deepest answer that is taken is paid for and recorded",
+            "duration": 370.58033499999874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug, free tool'"
+            ],
+            "fullName": "'POST /x402/v2/:slug, free tool' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 431.60388899999816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug, free tool'"
+            ],
+            "fullName": "'POST /x402/v2/:slug, free tool' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 410.62697599999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug, free tool'"
+            ],
+            "fullName": "'POST /x402/v2/:slug, free tool' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 428.88896399999794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug, free tool'"
+            ],
+            "fullName": "'POST /x402/v2/:slug, free tool' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 423.6752969999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug, free tool'"
+            ],
+            "fullName": "'POST /x402/v2/:slug, free tool' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 368.85592400000314,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug, free tool'"
+            ],
+            "fullName": "'POST /x402/v2/:slug, free tool' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 401.97909100000106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug, free tool'"
+            ],
+            "fullName": "'POST /x402/v2/:slug, free tool' an input nested too deep is refused before anything is claimed, run or paid",
+            "status": "passed",
+            "title": "an input nested too deep is refused before anything is claimed, run or paid",
+            "duration": 371.4918139999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug, free tool'"
+            ],
+            "fullName": "'POST /x402/v2/:slug, free tool' an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "status": "passed",
+            "title": "an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "duration": 355.6138280000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug, free tool'"
+            ],
+            "fullName": "'POST /x402/v2/:slug, free tool' the deepest answer that is taken is paid for and recorded",
+            "status": "passed",
+            "title": "the deepest answer that is taken is paid for and recorded",
+            "duration": 513.0302809999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 528.898755999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 515.2933550000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 386.29069100000197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 405.6379359999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 491.6502360000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 395.6710749999911,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' an input nested too deep is refused before anything is claimed, run or paid",
+            "status": "passed",
+            "title": "an input nested too deep is refused before anything is claimed, run or paid",
+            "duration": 387.5748729999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "status": "passed",
+            "title": "an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "duration": 443.656891000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'A2A'"
+            ],
+            "fullName": "'A2A' the deepest answer that is taken is paid for and recorded",
+            "status": "passed",
+            "title": "the deepest answer that is taken is paid for and recorded",
+            "duration": 385.0059110000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 500.44870100000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 413.779469000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 508.36610899999505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 490.12112699999125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 437.2626259999961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 518.1585220000125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' an input nested too deep is refused before anything is claimed, run or paid",
+            "status": "passed",
+            "title": "an input nested too deep is refused before anything is claimed, run or paid",
+            "duration": 631.7378250000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "status": "passed",
+            "title": "an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "duration": 420.62970599999244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP'"
+            ],
+            "fullName": "'MCP' the deepest answer that is taken is paid for and recorded",
+            "status": "passed",
+            "title": "the deepest answer that is taken is paid for and recorded",
+            "duration": 402.99569599999813,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "an ordinary name: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 484.93243000000075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "half an emoji: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 441.11425999998755,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "status": "passed",
+            "title": "a null character: the tool gets it as sent, and the call is charged once, recorded and repeatable",
+            "duration": 421.882362999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' an ordinary name: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "an ordinary name: a run that fails is recorded too, and costs nothing",
+            "duration": 437.5092710000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' half an emoji: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "half an emoji: a run that fails is recorded too, and costs nothing",
+            "duration": 380.4396570000099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' a null character: a run that fails is recorded too, and costs nothing",
+            "status": "passed",
+            "title": "a null character: a run that fails is recorded too, and costs nothing",
+            "duration": 435.8958500000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' an input nested too deep is refused before anything is claimed, run or paid",
+            "status": "passed",
+            "title": "an input nested too deep is refused before anything is claimed, run or paid",
+            "duration": 603.453932999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "status": "passed",
+            "title": "an answer nested too deep to be recorded is a failure of ours, and costs nothing",
+            "duration": 582.0602720000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'MCP, a batch'"
+            ],
+            "fullName": "'MCP, a batch' the deepest answer that is taken is paid for and recorded",
+            "status": "passed",
+            "title": "the deepest answer that is taken is paid for and recorded",
+            "duration": 642.7786210000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call': the payment is looked at first"
+            ],
+            "fullName": "'POST /v1/do, paid per call': the payment is looked at first a payment that does not verify gets its 402, whatever the input",
+            "status": "passed",
+            "title": "a payment that does not verify gets its 402, whatever the input",
+            "duration": 474.45454799999425,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, paid per call': the payment is looked at first"
+            ],
+            "fullName": "'POST /v1/do, paid per call': the payment is looked at first one that verifies is checked, and then the input is refused",
+            "status": "passed",
+            "title": "one that verifies is checked, and then the input is refused",
+            "duration": 468.6787619999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug': the payment is looked at first"
+            ],
+            "fullName": "'POST /x402/v2/:slug': the payment is looked at first a payment that does not verify gets its 402, whatever the input",
+            "status": "passed",
+            "title": "a payment that does not verify gets its 402, whatever the input",
+            "duration": 412.1706869999907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/:slug': the payment is looked at first"
+            ],
+            "fullName": "'POST /x402/v2/:slug': the payment is looked at first one that verifies is checked, and then the input is refused",
+            "status": "passed",
+            "title": "one that verifies is checked, and then the input is refused",
+            "duration": 533.5723169999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug': the payment is looked at first"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug': the payment is looked at first a payment that does not verify gets its 402, whatever the input",
+            "status": "passed",
+            "title": "a payment that does not verify gets its 402, whatever the input",
+            "duration": 481.0024540000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug': the payment is looked at first"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug': the payment is looked at first one that verifies is checked, and then the input is refused",
+            "status": "passed",
+            "title": "one that verifies is checked, and then the input is refused",
+            "duration": 576.1766019999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "/x402/v2/probe: the body is not read before the payment verifies",
+            "status": "passed",
+            "title": "/x402/v2/probe: the body is not read before the payment verifies",
+            "duration": 486.66297699999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "/x402/v2/solutions/probe-bundle: the body is not read before the payment verifies",
+            "status": "passed",
+            "title": "/x402/v2/solutions/probe-bundle: the body is not read before the payment verifies",
+            "duration": 646.1431969999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "diff-json over /x402/v2/diff-json, which hands its input back"
+            ],
+            "fullName": "diff-json over /x402/v2/diff-json, which hands its input back an input at the limit is paid for, recorded and repeatable",
+            "status": "passed",
+            "title": "an input at the limit is paid for, recorded and repeatable",
+            "duration": 543.4263930000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "diff-json over /x402/v2/diff-json, which hands its input back"
+            ],
+            "fullName": "diff-json over /x402/v2/diff-json, which hands its input back 200 levels in all is refused, and nothing is paid",
+            "status": "passed",
+            "title": "200 levels in all is refused, and nothing is paid",
+            "duration": 499.1649199999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "diff-json over /x402/v2/diff-json, which hands its input back"
+            ],
+            "fullName": "diff-json over /x402/v2/diff-json, which hands its input back JSON sent as text, 250 levels deep, is an answer that cannot be kept: not paid, and recorded as failed",
+            "status": "passed",
+            "title": "JSON sent as text, 250 levels deep, is an answer that cannot be kept: not paid, and recorded as failed",
+            "duration": 632.0756350000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "diff-json over /v1/do, which hands its input back"
+            ],
+            "fullName": "diff-json over /v1/do, which hands its input back an input at the limit is paid for, recorded and repeatable",
+            "status": "passed",
+            "title": "an input at the limit is paid for, recorded and repeatable",
+            "duration": 523.2896679999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "diff-json over /v1/do, which hands its input back"
+            ],
+            "fullName": "diff-json over /v1/do, which hands its input back 200 levels in all is refused, and nothing is paid",
+            "status": "passed",
+            "title": "200 levels in all is refused, and nothing is paid",
+            "duration": 405.93250900000567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "diff-json over /v1/do, which hands its input back"
+            ],
+            "fullName": "diff-json over /v1/do, which hands its input back JSON sent as text, 250 levels deep, is an answer that cannot be kept: not paid, and recorded as failed",
+            "status": "passed",
+            "title": "JSON sent as text, 250 levels deep, is an answer that cannot be kept: not paid, and recorded as failed",
+            "duration": 582.2209119999898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/do, a bundle', of two tools"
+            ],
+            "fullName": "'POST /v1/do, a bundle', of two tools one answer that cannot be recorded: nothing is charged, though the other tool answered",
+            "status": "passed",
+            "title": "one answer that cannot be recorded: nothing is charged, though the other tool answered",
+            "duration": 703.146041999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /v1/solutions/:slug/execute', of two tools"
+            ],
+            "fullName": "'POST /v1/solutions/:slug/execute', of two tools one answer that cannot be recorded: nothing is charged, though the other tool answered",
+            "status": "passed",
+            "title": "one answer that cannot be recorded: nothing is charged, though the other tool answered",
+            "duration": 571.9108960000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "'POST /x402/v2/solutions/:slug', of two tools"
+            ],
+            "fullName": "'POST /x402/v2/solutions/:slug', of two tools one answer that cannot be recorded: nothing is charged, though the other tool answered",
+            "status": "passed",
+            "title": "one answer that cannot be recorded: nothing is charged, though the other tool answered",
+            "duration": 572.7867649999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a free bundle over x402 has the same limit for its input",
+            "status": "passed",
+            "title": "a free bundle over x402 has the same limit for its input",
+            "duration": 599.424589000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a settled call whose record could not be written"
+            ],
+            "fullName": "a settled call whose record could not be written is kept for us to settle by hand, with an answer 1 levels deep",
+            "status": "passed",
+            "title": "is kept for us to settle by hand, with an answer 1 levels deep",
+            "duration": 457.88289000000805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a settled call whose record could not be written"
+            ],
+            "fullName": "a settled call whose record could not be written is kept for us to settle by hand, with an answer 150 levels deep",
+            "status": "passed",
+            "title": "is kept for us to settle by hand, with an answer 150 levels deep",
+            "duration": 460.9899069999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a settled call whose record could not be written"
+            ],
+            "fullName": "a settled call whose record could not be written is kept for us to settle by hand, with an answer 201 levels deep",
+            "status": "passed",
+            "title": "is kept for us to settle by hand, with an answer 201 levels deep",
+            "duration": 498.4432070000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a settled call whose record could not be written"
+            ],
+            "fullName": "a settled call whose record could not be written is kept for us to settle by hand, with an answer 300 levels deep",
+            "status": "passed",
+            "title": "is kept for us to settle by hand, with an answer 300 levels deep",
+            "duration": 463.96043399999326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a settled call whose record could not be written"
+            ],
+            "fullName": "a settled call whose record could not be written is kept for us to settle by hand, with an answer 20000 levels deep",
+            "status": "passed",
+            "title": "is kept for us to settle by hand, with an answer 20000 levels deep",
+            "duration": 448.8815570000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the caller's own tag in the address"
+            ],
+            "fullName": "the caller's own tag in the address a null character: the paid call is recorded",
+            "status": "passed",
+            "title": "a null character: the paid call is recorded",
+            "duration": 709.1534649999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the caller's own tag in the address"
+            ],
+            "fullName": "the caller's own tag in the address an emoji where it is cut off: the paid call is recorded",
+            "status": "passed",
+            "title": "an emoji where it is cut off: the paid call is recorded",
+            "duration": 593.1776300000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one idempotency key"
+            ],
+            "fullName": "one idempotency key 'POST /v1/do': the input without the character is another request",
+            "status": "passed",
+            "title": "'POST /v1/do': the input without the character is another request",
+            "duration": 601.4633879999892,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one idempotency key"
+            ],
+            "fullName": "one idempotency key 'POST /v1/do, free tool, with an accou…': the input without the character is another request",
+            "status": "passed",
+            "title": "'POST /v1/do, free tool, with an accou…': the input without the character is another request",
+            "duration": 542.9180130000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one idempotency key"
+            ],
+            "fullName": "one idempotency key 'POST /v1/do, slow tool': the input without the character is another request",
+            "status": "passed",
+            "title": "'POST /v1/do, slow tool': the input without the character is another request",
+            "duration": 657.8307369999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one idempotency key"
+            ],
+            "fullName": "one idempotency key 'POST /v1/do, a bundle': the input without the character is another request",
+            "status": "passed",
+            "title": "'POST /v1/do, a bundle': the input without the character is another request",
+            "duration": 567.8117580000107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one idempotency key"
+            ],
+            "fullName": "one idempotency key 'POST /v1/do/batch': the input without the character is another request",
+            "status": "passed",
+            "title": "'POST /v1/do/batch': the input without the character is another request",
+            "duration": 554.7991519999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one idempotency key"
+            ],
+            "fullName": "one idempotency key 'POST /v1/solutions/:slug/execute': the input without the character is another request",
+            "status": "passed",
+            "title": "'POST /v1/solutions/:slug/execute': the input without the character is another request",
+            "duration": 523.5986439999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one idempotency key"
+            ],
+            "fullName": "one idempotency key 'A2A': the input without the character is another request",
+            "status": "passed",
+            "title": "'A2A': the input without the character is another request",
+            "duration": 566.4677979999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798713019673,
+        "endTime": 1798713114272.4678,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/storable-inputs.pglite.test.ts"
+      }
+    ]
+  }
+}

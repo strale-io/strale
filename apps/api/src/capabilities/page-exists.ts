@@ -237,6 +237,7 @@ registerCapability("page-exists", async (input: CapabilityInput) => {
 
   // ── Hard 404 / 410: unambiguous, no content inspection needed. ──
   if (statusCode === 404 || statusCode === 410) {
+    await discardBody(response, "page-exists: hard 404");
     return result({ ...common, exists: false, confidence: "high", reason: "hard_404" });
   }
 

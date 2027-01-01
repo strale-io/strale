@@ -114,7 +114,8 @@ interface AuditRecord {
   steps: AuditStep[];
   // CRIT-2 + frontend §5 Data Governance: was hardcoded "No — public
   // company and infrastructure data only" in AuditRecord.tsx. Now derived
-  // from capabilities.processes_personal_data (manifest-declared per
+  // from the label the call stored when it ran, else from
+  // capabilities.processes_personal_data (manifest-declared per
   // SA.2b.d migration 0050; NOT NULL across all 307 capabilities).
   personal_data_processed: boolean;
   personal_data_categories: string[];
@@ -260,6 +261,24 @@ export function extractStoredStepStatuses(auditTrail: unknown): Map<string, Step
     out.set(s.capabilitySlug, status);
   }
   return out;
+}
+
+/**
+ * The personal-data label a single-tool call stored when it ran, or null when
+ * the row stores none (bundle runs, rows older than the field, redacted rows).
+ * While a row stores its label, labelling the tool later does not change the
+ * record. A row emptied after 90 days falls back to the tool's label of today.
+ */
+export function extractStoredPersonalData(
+  auditTrail: unknown,
+): { processed: boolean; categories: string[] } | null {
+  const stored = (auditTrail as { compliance?: Record<string, unknown> } | null | undefined)?.compliance;
+  if (typeof stored?.personal_data_processed !== "boolean") return null;
+  const categories = stored.personal_data_categories;
+  return {
+    processed: stored.personal_data_processed,
+    categories: Array.isArray(categories) ? categories.filter((c): c is string => typeof c === "string") : [],
+  };
 }
 
 function composeAuditRecord(args: {
@@ -627,8 +646,9 @@ auditRoute.get("/:transactionId", async (c) => {
       .limit(1);
     if (cap) {
       profile = await getCapabilityProfile(cap.slug);
-      personalDataProcessed = cap.processesPersonalData;
-      personalDataCategories = cap.personalDataCategories ?? [];
+      const stored = extractStoredPersonalData(txn.auditTrail);
+      personalDataProcessed = stored?.processed ?? cap.processesPersonalData;
+      personalDataCategories = stored?.categories ?? cap.personalDataCategories ?? [];
     }
   }
 

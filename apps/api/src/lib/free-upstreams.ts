@@ -44,6 +44,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "gleif-l2-children-lookup": "GLEIF",
   "gleif-l2-ubo-lookup": "GLEIF",
   "greek-company-data": "GEMI open data (free key)",
+  "hong-kong-company-data": "Hong Kong Companies Registry open data (data.cr.gov.hk)",
   "insolvency-check": "Companies House API (free key)",
   "irish-company-data": "CRO open data",
   "japanese-company-data": "National Tax Agency corporate number API (free app ID)",
@@ -66,6 +67,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "us-bank-check": "FDIC BankFind",
   "us-carrier-check": "FMCSA open data (data.transportation.gov)",
   "us-company-data": "SEC EDGAR",
+  "us-drug-label-lookup": "openFDA",
   "us-medical-device-check": "openFDA",
   "company-fundamentals": "SEC EDGAR",
   "sec-edgar-filings": "SEC EDGAR",
@@ -101,6 +103,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "paper-details": "OpenAlex",
   "pubmed-search": "NCBI E-utilities",
   "ted-procurement": "TED",
+  "uk-tender-search": "Contracts Finder",
   "us-product-recall-search": "CPSC",
   "usgs-earthquake-search": "USGS",
   // Package registries and code hosting.
@@ -143,6 +146,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "email-validate": "DNS",
   "email-validate-bulk": "DNS",
   "mx-lookup": "DNS",
+  "website-popularity": "Chrome UX Report copy on GitHub and Majestic Million (open data)",
   "whois-lookup": "WHOIS/RDAP",
   // Bundled data held by Strale.
   "license-compatibility-check": "bundled SPDX data",

@@ -20,6 +20,7 @@ import artBalance from "../assets/illustrations/pay-balance.webp";
 import artWallet from "../assets/illustrations/pay-wallet.webp";
 import artRibbons from "../assets/illustrations/cta-ribbons.webp";
 import { getSiteData, tools as allTools, coverage, API_BASE } from "../lib/site-data";
+import { shellArg } from "../lib/snippets";
 import { formatEur, formatUsd, json, plural } from "../lib/format";
 import { executorSource } from "../lib/code-facts";
 import { JOB_GROUPS } from "../content/jobs";
@@ -47,7 +48,7 @@ const demo = ["iban-validate", "email-validate", "dns-lookup"].map((s) => bySlug
 const demoInput = demo ? data.manifests.get(demo.slug)?.example_input ?? {} : {};
 const demoOutput = (demo?.output_schema?.example ?? {}) as Record<string, unknown>;
 const demoRequest = demo
-  ? `curl -X POST ${API_BASE}/v1/do \\\n  -H 'Content-Type: application/json' \\\n  -d '${JSON.stringify({ capability_slug: demo.slug, inputs: demoInput }, null, 2).replace(/\n/g, "\n  ")}'`
+  ? `curl -X POST ${API_BASE}/v1/do \\\n  -H 'Content-Type: application/json' \\\n  -d ${shellArg(JSON.stringify({ capability_slug: demo.slug, inputs: demoInput }, null, 2).replace(/\n/g, "\n  "))}`
   : "";
 const shortOutput = Object.fromEntries(Object.entries(demoOutput).filter(([, v]) => v !== null).slice(0, 4));
 const demoResponse = demo
@@ -165,7 +166,7 @@ const WAYS = [
           <div class="coverage-region">
             <h3 class="region-title">{r.region}</h3>
             <ul class="country-row" role="list">
-              {r.list.map((c) => <li><a class="country" href={`/company-data/${c.path}`}><abbr title={c.name}>{c.iso}</abbr>{c.name}</a></li>)}
+              {r.list.map((c) => <li><a class="country" href={`/company-data/${c.path}`}><abbr title={c.name}>{c.iso}</abbr> {c.name}</a></li>)}
             </ul>
           </div>
         ))}
@@ -207,9 +208,9 @@ const WAYS = [
           <p class="t-compact muted">Your agent pays each request in USDC on {network} over x402. {plural(x402Tools, "tool")} take it today.</p>
           {quoteTool?.x402 && (
             <ol class="flow" role="list">
-              <li><span class="flow-n">1</span><span><strong>Call the tool</strong>, with no key</span></li>
-              <li><span class="flow-n">2</span><span><strong>Get a quote</strong>: {quoteTool.name}, {formatUsd(quoteTool.x402.price_usd)}</span></li>
-              <li><span class="flow-n">3</span><span><strong>Pay and get the answer</strong>, in one retry</span></li>
+              <li><span class="flow-n" aria-hidden="true">1</span><span><strong>Call the tool</strong>, with no key</span></li>
+              <li><span class="flow-n" aria-hidden="true">2</span><span><strong>Get a quote</strong>: {quoteTool.name}, {formatUsd(quoteTool.x402.price_usd)}</span></li>
+              <li><span class="flow-n" aria-hidden="true">3</span><span><strong>Pay and get the answer</strong>, in one retry</span></li>
             </ol>
           )}
         </article>

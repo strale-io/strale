@@ -18,6 +18,11 @@
   },
   "dependencies": {
     "astro": "5.18.2",
+    "hast-util-from-html": "2.0.3",
+    "hast-util-to-mdast": "10.1.2",
+    "mdast-util-gfm-strikethrough": "2.0.1",
+    "mdast-util-gfm-table": "2.0.0",
+    "mdast-util-to-markdown": "2.2.0",
     "yaml": "2.9.1"
   },
   "devDependencies": {

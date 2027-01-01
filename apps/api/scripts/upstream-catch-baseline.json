@@ -153,18 +153,6 @@
     },
     {
       "file": "apps/api/src/capabilities/email-finder.ts",
-      "fingerprint": "3d4b25845f2acfa8ede7a6fb81f7392eb10344c7d6f40d721014a76771163bce",
-      "count": 1,
-      "line": 319
-    },
-    {
-      "file": "apps/api/src/capabilities/email-finder.ts",
-      "fingerprint": "9dd6d19f54bbfcc26dbda5476c52434355055f9b28d286119aa1296685760408",
-      "count": 1,
-      "line": 288
-    },
-    {
-      "file": "apps/api/src/capabilities/email-finder.ts",
       "fingerprint": "dc7c346c5b41a697adc3eb77a46ae3da480819c262852c7665e453a79e652e82",
       "count": 1,
       "line": 212
@@ -198,12 +186,6 @@
       "fingerprint": "33c87946c40ded0884085f1e2cf677e67af60b8495364ed1c474903fa2a0609b",
       "count": 1,
       "line": 636
-    },
-    {
-      "file": "apps/api/src/capabilities/fda-safety-search.ts",
-      "fingerprint": "d13f5c542b878ce12dc4f8d5e1510fabe5a2d9f688b2d17b9e45cb3bbc508b63",
-      "count": 1,
-      "line": 107
     },
     {
       "file": "apps/api/src/capabilities/forex-history.ts",

@@ -29,6 +29,7 @@ import { useTestDatabase } from "../test-support/integration-db.js";
 import {
   apiKeyRecoveryTokens,
   autoTopupSettings,
+  capabilities,
   disputeRequests,
   failedRequests,
   monitorRuns,
@@ -323,6 +324,47 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
     expect(grants[0]!.channel).toBe("register");
   });
 
+  it("shows the paid examples at the live price and leaves out a tool that is not listed", async () => {
+    // The answer said €0.02 and €0.15 for tools sold at €0.20 and €0.05.
+    const { resetUpgradePricesForTest } = await import("../lib/do/upgrade.js");
+    const slugs = ["sanctions-check", "package-security-audit"];
+    const before = await db.select().from(capabilities).where(inArray(capabilities.slug, slugs));
+    const missing = slugs.filter((s) => !before.some((r) => r.slug === s));
+    for (const slug of missing) {
+      await db.insert(capabilities).values({
+        slug, name: slug, description: "d", category: "validation", inputSchema: {}, outputSchema: {}, priceCents: 1,
+      });
+    }
+    try {
+      await db.update(capabilities).set({ priceCents: 37, isActive: true, visible: true }).where(eq(capabilities.slug, "sanctions-check"));
+      await db.update(capabilities).set({ isActive: false, visible: false }).where(eq(capabilities.slug, "package-security-audit"));
+      resetUpgradePricesForTest();
+      const res = await register({ email: emailFor("examples") });
+      expect(res.status).toBe(201);
+      const { getting_started: started } = (await res.json()) as {
+        getting_started: { try_paid: Array<{ description: string; price_cents: number; curl: string }> };
+      };
+      expect(started.try_paid).toHaveLength(1);
+      expect(started.try_paid[0]).toMatchObject({
+        description: "Screen against sanctions lists (€0.37)",
+        price_cents: 37,
+        curl: expect.stringContaining(`-d '{"capability_slug":"sanctions-check","inputs":{"name":"John Smith"},"max_price_cents":100}'`),
+      });
+    } finally {
+      for (const r of before) {
+        await db.update(capabilities).set({ priceCents: r.priceCents, isActive: r.isActive, visible: r.visible }).where(eq(capabilities.id, r.id));
+      }
+      if (missing.length > 0) await db.delete(capabilities).where(inArray(capabilities.slug, missing));
+      resetUpgradePricesForTest();
+    }
+  });
+
+  it("writes no amount by hand in the sign-up answers", async () => {
+    const { readFileSync } = await import("node:fs");
+    const code = readFileSync(new URL("./auth.ts", import.meta.url), "utf8").replace(/^\s*(\/\/|\*).*$/gm, "");
+    expect(code.match(/(€|EUR )\d[\d.]*|\bmin \d+/g)).toBeNull();
+  });
+
   it("leaves no user row behind when the wallet write fails", async () => {
     // The defect stated as a test. Pre-WP11 the users INSERT was its own
     // commit, so a failure in the wallet step left an account that owned its
@@ -462,11 +504,10 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
   });
 
   it("grants up to the per-IP cap and withholds beyond it", async () => {
-    // Production evidence for this one: eight accounts share signup IP hash
-    // d5ab85828d59fa6f, created over 44 hours in May 2026, each granted
-    // EUR 2.00 — all through the register path, which ran no gate at all.
-    // Neither domain involved is on the disposable list, so this cap is the
-    // gate that would have stopped it.
+    // Production evidence for this one: several accounts shared one signup
+    // IP hash, all through the register path, which ran no gate at all. Their
+    // domains were not on the disposable list, so this cap is the gate that
+    // would have stopped it.
     //
     // The prior grants are seeded rather than registered, because `/register`
     // is separately limited to 3/min/IP. Driving the trial cap through the
@@ -532,8 +573,8 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
     const { hashEmail } = await import("../lib/trial-eligibility.js");
     const { hashIp } = await import("../lib/middleware.js");
     const email = emailFor("agent-spent");
-    // /v1/signup is limited to 1 per DAY per IP, so a repeated address is a
-    // 429 tomorrow as well as today. Drawn from the run-unique namespace.
+    // /v1/signup creates 1 account per DAY per IP, so a repeated address is a
+    // 429 for the rest of the day. Drawn from the run-unique namespace.
     const ip = freshIp();
 
     await db.insert(trialGrants).values({
@@ -985,6 +1026,8 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
     const { issueRecoveryToken } = await import("../lib/key-recovery.js");
     await issueRecoveryToken(db, { userId: user_id, ipHash: hashIp("203.0.113.9") });
 
+    await db.update(users).set({ signupSrc: "github" }).where(eq(users.id, user_id));
+
     const [txn] = await db
       .insert(transactions)
       .values({
@@ -1040,6 +1083,12 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
 
     const { countRemainingLinkage, countUnclearedColumns, clearedColumnsByTable } =
       await import("../lib/account-closure.js");
+
+    // The account row itself, and where its sign-up came from.
+    const [account] = await db
+      .select({ name: users.name, signupIpHash: users.signupIpHash, signupSrc: users.signupSrc })
+      .from(users).where(eq(users.id, user_id));
+    expect(account).toEqual({ name: null, signupIpHash: null, signupSrc: null });
 
     // Nothing still points at the account, in any table the plan says it
     // clears. Derived from CLOSURE_PLAN, so a rule added there is checked
@@ -1124,6 +1173,7 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
       };
     };
     expect(receipt.summary.anonymized.join(" ")).toContain("client_meta");
+    expect(receipt.summary.anonymized.join(" ")).toContain("signup_src");
     expect(receipt.summary.anonymized.join(" ")).toContain("failed_requests");
     expect(receipt.summary.anonymized.join(" ")).toContain("dispute_requests");
     expect(receipt.summary.deleted.join(" ")).toContain("api_key_recovery_tokens");

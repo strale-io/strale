@@ -10,6 +10,8 @@ import { SHORT_DESCRIPTION } from "../content/positioning";
 import { formatDate } from "../lib/format";
 import { liveHead } from "../lib/analytics";
 import { canonicalPath } from "../lib/sitemap";
+import { textVersionUrl } from "../lib/text-version.mjs";
+import { TITLE_SUFFIX } from "../lib/search-text.ts";
 
 interface Props {
   title: string;
@@ -28,7 +30,7 @@ const data = await getSiteData();
 const ogImage = new URL("/og-image.png", Astro.site).href;
 const head = liveHead(data.mode, Astro.site!, noindex);
 const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site).href;
-const fullTitle = Astro.url.pathname === "/" ? title : `${title} · Strale`;
+const fullTitle = Astro.url.pathname === "/" ? title : `${title}${TITLE_SUFFIX}`;
 ---
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -53,6 +55,7 @@ const fullTitle = Astro.url.pathname === "/" ? title : `${title} · Strale`;
   <meta name="twitter:image" content={ogImage} />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="alternate" type="text/plain" title="llms.txt" href="https://api.strale.io/llms.txt" />
+  {!noindex && <link rel="alternate" type="text/markdown" href={textVersionUrl(canonical)} />}
   {head.analytics && <meta name="strale-analytics" data-src={head.analytics.src} data-website-id={head.analytics.websiteId} data-domains={head.analytics.domains} data-exclude-search={head.analytics.excludeSearch} />}
   {head.verification && <meta name="google-site-verification" content={head.verification} />}
   {head.noindex && <meta name="robots" content="noindex" />}

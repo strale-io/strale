@@ -3,7 +3,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { extractJsonObject } from "./lib/llm-json.js";
 import type Anthropic from "@anthropic-ai/sdk";
-import { safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import {
   MAX_DECODED_DOCUMENT_BYTES,
   checkedBase64,
@@ -53,7 +53,10 @@ registerCapability("contract-extract", async (input: CapabilityInput) => {
   } else if (pdfUrl) {
     // F-0-006: safeFetch validates + refuses DNS-rebinding and redirect-to-private.
     const res = await safeFetch(pdfUrl, { signal: AbortSignal.timeout(15000) });
-    if (!res.ok) throw new Error(`Failed to fetch document: HTTP ${res.status}`);
+    if (!res.ok) {
+      await discardBody(res, "contract-extract: non-2xx");
+      throw new Error(`Failed to fetch document: HTTP ${res.status}`);
+    }
     // #412: streamed with a cap, not arrayBuffer() — a post-buffer length
     // check bounds nothing because the bytes are already resident. The refusal
     // names the field the caller actually used.

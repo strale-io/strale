@@ -469,7 +469,7 @@ export const openApiSpec = {
         parameters: [{ name: "slug", in: "path" as const, required: true, schema: { type: "string" as const }, example: "iban-validate" }],
         responses: {
           "200": { description: "Capability details", content: { "application/json": { schema: { $ref: "#/components/schemas/Capability" } } } },
-          "404": errorResponse("not_found", "Capability not found."),
+          "404": errorResponse("not_found", "Capability not found. The closest listed slugs are in details.did_you_mean."),
         },
       },
     },
@@ -790,6 +790,10 @@ export const openApiSpec = {
                         },
                         message: { type: "string" as const },
                       },
+                    },
+                    getting_started: {
+                      type: "object" as const,
+                      description: "First calls with the new key filled in. `try_free` is a call to a free tool, ready to paste into a terminal; it may be absent. `try_paid` lists calls that cost money, with their price.",
                     },
                   },
                 },
