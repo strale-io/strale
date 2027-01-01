@@ -1691,7 +1691,7 @@
       "No credit is required. The answer names the source all the same and says that Wikimedia does not endorse the service.",
       "Callers must name themselves in the User-Agent and \"wait for each request to finish before sending another request\". A named client without an account may send 200 requests a minute and must follow Retry-After. All requests of the process stand in one line, at most 170 a minute, and stop for as long as a 429 or 503 says, or at least five seconds (apps/api/src/capabilities/lib/wikimedia.ts). Replies are kept for an hour, so the same question is not asked twice.",
       "Figures start on 2015-07-01 and count views by title. Views of a redirect are not added to its target.",
-      "The figures count readers and hold nothing about any one of them."
+      "The figures count readers and hold nothing about any one of them. Automated traffic that does not name itself is left out only since about May 2020, and the answer says so."
     ],
     "decision_ref": "DEC-20261023-A; DEC-20261223-A"
   },

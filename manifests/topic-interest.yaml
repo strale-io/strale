@@ -87,7 +87,8 @@ output_schema:
           - { date: "2024-10", views: 85355 }
           - { date: "2024-11", views: 78575 }
           - { date: "2024-12", views: 98760 }
-    source: "Wikimedia page view data, CC0 1.0. Views by people; known bots and automated traffic are left out. Wikimedia does not endorse this service."
+    note: null
+    source: "Wikimedia page view data, CC0 1.0. Known bots are left out, and since May 2020 other automated traffic as well. Wikimedia does not endorse this service."
     licence_url: https://creativecommons.org/publicdomain/zero/1.0/
   properties:
     summary: { type: string, description: "The most read topic, its views and its change, in one sentence." }
@@ -119,6 +120,7 @@ output_schema:
           change_from_year_before_percent: { type: [number, "null"] }
           peak: { type: [object, "null"], description: "The day or month with most views: date and views." }
           views: { type: array, items: { type: object }, description: "Every day or month: date and views." }
+    note: { type: [string, "null"], description: "Set when the period or the year before it reaches back before May 2020, when more automated traffic was counted. Otherwise null." }
     source: { type: string }
     licence_url: { type: string }
 data_source: "Wikimedia page view data (CC0 1.0) and the Wikipedia API"
@@ -155,6 +157,7 @@ output_field_reliability:
   start: guaranteed
   data_through: guaranteed
   topics: guaranteed
+  note: rare
   source: guaranteed
   licence_url: guaranteed
 limitations:
@@ -162,6 +165,13 @@ limitations:
     text: >-
       The figures count how often people opened a topic's Wikipedia article. They are not searches, sales or visits to a
       brand's own site, and a news story can move them for a few days.
+    category: accuracy
+    severity: warning
+  - title: Figures before May 2020 count more robots
+    text: >-
+      Known bots are always left out. Other automated traffic is left out only since about May 2020, so older figures can
+      be too high, and a fall across that month can be the filter and not the readers. The answer's note says when this
+      applies.
     category: accuracy
     severity: warning
   - title: One article for each topic

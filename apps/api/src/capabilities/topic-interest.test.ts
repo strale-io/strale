@@ -170,8 +170,54 @@ describe("topic-interest", () => {
   });
 
   it("[not-found] does not call the figures late when nobody read the article in the older days either", async () => {
-    intercept = (url) => (url.hostname === "wikimedia.org" ? json({ items: [{ article: "Coffee", granularity: "daily", timestamp: "2025120100", views: 8 }] }) : undefined);
+    // The question about the newest days gets its usual answer.
+    intercept = (url) => (url.hostname === "wikimedia.org" && !url.pathname.includes("/2026121800/") ? json({ items: [{ article: "Coffee", granularity: "daily", timestamp: "2025120100", views: 8 }] }) : undefined);
     expect((await failure({ topic: "Coffee", start_date: "2026-11-01" })).error.details.field).toBe("start_date");
+  });
+
+  it("counts the last month of a little-read article that nobody opened on its last day", async () => {
+    vi.setSystemTime(new Date("2027-01-04T12:00:00Z"));
+    daily.Rarely = [["2026110300", 2], ["2026122000", 5]];
+    intercept = (url) => (url.searchParams.has("titles") ? json({ query: { pages: [{ ns: 0, title: "Rarely" }] } }) : undefined);
+    const { output } = await run({ topic: "Rarely", granularity: "monthly", start_date: "2026-11" });
+    expect(output.data_through).toBe("2026-12");
+    expect(output.topics[0].views).toEqual([{ date: "2026-11", views: 2 }, { date: "2026-12", views: 5 }]);
+    // By day as well: days without readers are none, not late.
+    expect((await run({ topic: "Rarely", start_date: "2026-12-18", end_date: "2026-12-31" })).output.data_through).toBe("2026-12-31");
+  });
+
+  it("[not-found] does not tell the caller to try again tomorrow when the days are in and nobody read the article", async () => {
+    daily.Rarely = [["2026122000", 5]];
+    intercept = (url) => (url.searchParams.has("titles") ? json({ query: { pages: [{ ns: 0, title: "Rarely" }] } }) : undefined);
+    expect((await failure({ topic: "Rarely", start_date: "2026-12-28" })).error.details.field).toBe("start_date");
+  });
+
+  it("does not count days as empty from a reply kept since before they came in", async () => {
+    const input = { start_date: "2026-12-20" };
+    intercept = lateAfter("2026122900");
+    await run({ ...input, topic: "Coffee" });
+    vi.setSystemTime(new Date("2027-01-01T12:30:00Z"));
+    expect((await run({ ...input, topic: "IKEA" })).output.data_through).toBe("2026-12-29");
+    intercept = null;
+    vi.setSystemTime(new Date("2027-01-01T13:01:00Z"));
+    const { output } = await run({ ...input, topic: "IKEA" });
+    expect(output.data_through).toBe("2026-12-31");
+    expect(output.topics[0].views.at(-1).views).toBeGreaterThan(0);
+  });
+
+  it("does not pass off Wikimedia's filter of May 2020 as a loss of readers", async () => {
+    const months = (from: string, to: string) => run({ topic: "Coffee", granularity: "monthly", start_date: from, end_date: to });
+    intercept = (url) => (url.hostname === "wikimedia.org" ? json({ items: ["20190100", "20200300", "20200400", "20200500", "20200600", "20210100", "20240100"].map((t, i) => ({ article: "Coffee", granularity: "monthly", timestamp: `${t.slice(0, 6)}0100`, views: 900 - i * 100 })) }) : undefined);
+    const across = (await months("2020-03", "2020-06")).output;
+    expect(across.note).toMatch(/May 2020.*automated/);
+    expect(across.summary).toMatch(/Part of that change can be a filter .* May 2020/);
+    // The year it is compared with is the one before the filter.
+    const after = (await months("2021-01", "2021-03")).output;
+    expect(after.note).toBe(across.note);
+    expect(after.summary).not.toContain("filter");
+    const today = (await months("2024-01", "2024-03")).output;
+    expect(today.note).toBeNull();
+    for (const o of [across, today]) expect(o.source).toContain("since May 2020 other automated traffic");
   });
 
   it("leaves off a month whose last day is not in yet, instead of adding up part of it", async () => {
@@ -243,6 +289,21 @@ describe("topic-interest", () => {
     await run({ topic: "Coffee", start_date: "2026-12-25" });
   });
 
+  it("waits five seconds even when Wikimedia says one", async () => {
+    intercept = () => json({}, 429, { "retry-after": "1" });
+    await failure({ topic: "Coffee" });
+    vi.setSystemTime(new Date("2027-01-01T12:00:04Z"));
+    expect((await failure({ topic: "Coffee" })).error).toMatchObject({ ownBudget: true });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("asks once for the same thing wanted by several calls at the same time", async () => {
+    const input = { topic: "Coffee", start_date: "2026-12-01", end_date: "2026-12-10" };
+    const answers = await Promise.all([run(input), run(input), run(input)]);
+    expect(calls).toHaveLength(2);
+    expect(answers[2].output).toEqual(answers[0].output);
+  });
+
   it("waits as long as a 503 says", async () => {
     intercept = () => json({}, 503, { "retry-after": "40" });
     await failure({ topic: "Coffee" });
@@ -257,15 +318,16 @@ describe("topic-interest", () => {
     await failure(input);
     intercept = null;
     const first = await run(input);
-    expect(calls).toHaveLength(3);
+    // The title; how far the figures go, twice; the figures.
+    expect(calls).toHaveLength(4);
     vi.setSystemTime(new Date("2027-01-01T12:50:00Z"));
     const again = await run(input);
-    expect(calls).toHaveLength(3);
+    expect(calls).toHaveLength(4);
     expect(again).toEqual(first);
     expect(again.provenance.fetched_at).toMatch(/^2027-01-01T12:00/);
     vi.setSystemTime(new Date("2027-01-01T13:01:00Z"));
     await run(input);
-    expect(calls).toHaveLength(5);
+    expect(calls).toHaveLength(7);
   });
 
   it("names itself, and asks one question at a time however many calls there are", async () => {
@@ -277,7 +339,7 @@ describe("topic-interest", () => {
       await new Promise((r) => setTimeout(r, 5));
       return answer(...args).finally(() => open--);
     });
-    await Promise.all([run({ topic: "Coffee", start_date: "2026-12-25", end_date: "2026-12-26" }), run({ topic: "IKEA", start_date: "2026-12-25", end_date: "2026-12-26" })]);
+    await Promise.all([run({ topic: "Coffee", start_date: "2026-12-01", end_date: "2026-12-02" }), run({ topic: "IKEA", start_date: "2026-12-01", end_date: "2026-12-02" })]);
     expect(calls).toHaveLength(4);
     for (let i = 1; i < 4; i++) expect(calls[i].at - calls[i - 1].at).toBeGreaterThan(GAP_MS * 0.9);
     expect(calls.every((c) => c.agent === "Strale/1.0 (+https://strale.io)")).toBe(true);
