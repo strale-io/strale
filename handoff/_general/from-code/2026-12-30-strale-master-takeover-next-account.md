@@ -2,6 +2,19 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+## Status 1 January 22:40
+
+Newest first: where this section and an older one differ, this one is right.
+
+- **Live since 22:05:** #1542 and #1540 (answers made of other people's posts are not kept; the Hacker News page says so
+  since a website rebuild at 22:32). A changed limitation reaches the tool page only after the deploy AND a website rebuild
+  (`web-daily-rebuild.yml`).
+- **In the merge queue:** #1515 (page speed) at c20e96a0. After the deploy: compare `execution-failed` for
+  `page-speed-test` with the 5 of 1 January before it, and look for `page-speed-address-mismatch` and
+  `page-speed-browser-not-ended`. Then #1538 (daily mail check) at 36279b49, alone.
+- **In review:** #1544 at 213f4e0e (input fields that allow two types; one would stop the installed LangChain and CrewAI
+  packages from loading any Strale tool). It must be live before `us-bank-check` can pass its tests.
+
 ## Status 1 January 22:05
 
 Newest first: where this section and an older one differ, this one is right.
