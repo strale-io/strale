@@ -40,6 +40,7 @@ import { bundleStepOutput } from "./bundle-step-fields.js";
 import { executeWithTransientRetry } from "./retry.js";
 import { assertNoFilesOffAsyncPath, FileOutputError } from "./jobs/files.js";
 import { logWarn } from "./log.js";
+import { runAsBundleStep } from "./bundle-step.js";
 import { bundleProvenance, type BundleProvenance } from "./source-notices.js";
 
 /**
@@ -819,9 +820,9 @@ export async function executeSolution(
         }
 
         phase = "executor";
-        const answer = await executeWithTransientRetry(executor, stepInput, {
+        const answer = await runAsBundleStep(() => executeWithTransientRetry(executor, stepInput, {
           slug: step.capabilitySlug, capabilityType: fresh?.capabilityType,
-        });
+        }));
         const result = { ...answer, output: bundleStepOutput(step.capabilitySlug, answer.output as Record<string, unknown>) };
         // Google round-2 report 07: a step that returns files cannot deliver
         // them inside a bundle (sync path, no job to attach them to). Same

@@ -16,8 +16,11 @@ input_schema:
   properties:
     tech_stack:
       type: string
+      maxLength: 1000
+      description: Up to 1,000 characters.
     project_name:
       type: string
+      maxLength: 200
     project_description:
       type: string
 output_schema:

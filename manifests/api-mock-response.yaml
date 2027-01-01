@@ -16,8 +16,10 @@ input_schema:
   properties:
     url:
       type: string
+      maxLength: 2048
     method:
       type: string
+      maxLength: 20
     status_code:
       type: integer
     response_schema:

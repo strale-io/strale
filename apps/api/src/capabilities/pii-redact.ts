@@ -3,7 +3,18 @@ import { MODELS } from "../lib/models.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { buildSystemPrompt } from "./lib/llm-structured.js";
 import { wholeText } from "./lib/whole-text.js";
+import { affordableOutputTokens, estimateTokens } from "./lib/ai-budget.js";
+import { inBundleStep } from "../lib/bundle-step.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+
+/** Longest text in one call, by what the call is sold for (ai-input-cost.test.ts checks it against the manifest price). */
+export const PII_REDACT_MAX_CHARS = 8_000;
+const PRICE_CENTS = 3;
+/** As a step of a bundle, which has a higher price of its own. */
+const BUNDLE_MAX_CHARS = 20_000;
+const MAX_OUTPUT_TOKENS = 4_000;
 
 const REDACTION_PROMPT = `You are a PII (Personally Identifiable Information) redaction system.
 
@@ -55,15 +66,29 @@ registerCapability("pii-redact", async (input: CapabilityInput) => {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required for pii-redact.");
 
-  // Bounded to prevent abuse (100k chars); a longer text is refused, never cut.
-  const whole = wholeText(text, 100000, "text", "the text");
+  const bundled = inBundleStep();
+  const whole = wholeText(text, bundled ? BUNDLE_MAX_CHARS : PII_REDACT_MAX_CHARS, "text", "the text");
+  const prompt = `${REDACTION_PROMPT}\n\n--- TEXT TO REDACT ---\n${whole}\n--- END TEXT ---`;
+
+  // The answer repeats the whole text, so a text whose copy cannot fit in the
+  // answer we can pay for is refused before the call instead of failing after it.
+  const maxTokens = bundled
+    ? MAX_OUTPUT_TOKENS
+    : Math.min(MAX_OUTPUT_TOKENS, affordableOutputTokens(buildSystemPrompt() + prompt, PRICE_CENTS, "capability_default"));
+  if (!bundled && estimateTokens(whole) * 0.8 + 250 > maxTokens) {
+    throw inputRefusal(
+      `'text' must be shorter than the ${whole.trim().length} characters sent: in non-Latin scripts such as Chinese, Japanese or Korean, and in text made up mostly of numbers or symbols, a call takes less than ${PII_REDACT_MAX_CHARS} characters. Send it in parts of at most 2000 characters.`,
+      "text",
+      "Send 'text' in parts of at most 2000 characters.",
+    );
+  }
 
   const client = createAnthropicClient({ apiKey });
   const parsed = await extractJsonWithLlm({
     client,
     model: MODELS.capability_default.id,
-    maxTokens: 4000,
-    prompt: `${REDACTION_PROMPT}\n\n--- TEXT TO REDACT ---\n${whole}\n--- END TEXT ---`,
+    maxTokens,
+    prompt,
     truncationGuidance: "Provide a shorter text excerpt per call.",
     parseFailureError: (responseText) =>
       new Error(`Failed to parse redaction result as JSON. Raw: ${responseText.slice(0, 300)}`),

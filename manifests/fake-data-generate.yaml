@@ -19,6 +19,7 @@ input_schema:
       description: Array of {name, type}
     locale:
       type: string
+      maxLength: 200
     schema:
       type: object
       description: JSON Schema

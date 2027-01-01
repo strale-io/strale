@@ -18,6 +18,8 @@ input_schema:
       type: string
     title:
       type: string
+      maxLength: 500
+      description: Up to 500 characters.
 output_schema:
   type: object
   example:
