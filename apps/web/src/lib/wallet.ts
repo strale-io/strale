@@ -169,7 +169,7 @@ export function registerBody(email: string, name: string): { email: string; name
 
 /** What the signup form says for a failed registration, by status and the API's `details.reason`. */
 export function registerErrorMessage(status: number, support: string, reason?: unknown): string {
-  if (status === 409) return `An account with this email already exists. We sent your first key in your welcome email. If you cannot find it, or it no longer works, email ${support}.`;
+  if (status === 409) return "An account with this email already exists. We sent your first key in your welcome email.";
   if (status === 400 && reason === "no_mail_exchanger") return "This address cannot receive email. Check the part after the @.";
   if (status === 400 && reason === "disposable_domain") return "Temporary email addresses do not work here. Please use your own.";
   if (status === 400) return "Please enter a valid email address.";

@@ -1,0 +1,4469 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "fb722490adc6d56d777c871636970d59c18a7ab6"
+  },
+  "at": "2026-12-31T03:42:16.387Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/webtools/fu2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 57,
+    "numPassedTestSuites": 57,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 358,
+    "numPassedTests": 358,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798688426945,
+    "success": true
+  },
+  "topic": "character-references-bounded",
+  "raw": {
+    "numTotalTestSuites": 57,
+    "numPassedTestSuites": 57,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 358,
+    "numPassedTests": 358,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798688426945,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "[success] what is broken"
+            ],
+            "fullName": "[success] what is broken returns the broken links with text, status, cause and place",
+            "status": "passed",
+            "title": "returns the broken links with text, status, cause and place",
+            "duration": 110.39444200000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[success] what is broken"
+            ],
+            "fullName": "[success] what is broken fails when a link was not judged, and never leaves it out of a finished answer",
+            "status": "passed",
+            "title": "fails when a link was not judged, and never leaves it out of a finished answer",
+            "duration": 14.850077000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[success] what is broken"
+            ],
+            "fullName": "[success] what is broken a host name that does not exist, asked twice",
+            "status": "passed",
+            "title": "a host name that does not exist, asked twice",
+            "duration": 313.32797400000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[success] what is broken"
+            ],
+            "fullName": "[success] what is broken follows redirects and says where a broken one ended",
+            "status": "passed",
+            "title": "follows redirects and says where a broken one ended",
+            "duration": 26.577491999999893,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[success] what is broken"
+            ],
+            "fullName": "[success] what is broken a redirect loop, also one to itself",
+            "status": "passed",
+            "title": "a redirect loop, also one to itself",
+            "duration": 21.90963499999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[success] what is broken"
+            ],
+            "fullName": "[success] what is broken an address no browser can open",
+            "status": "passed",
+            "title": "an address no browser can open",
+            "duration": 23.75073199999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[success] what is broken"
+            ],
+            "fullName": "[success] what is broken reads addresses against the redirected page and its <base>",
+            "status": "passed",
+            "title": "reads addresses against the redirected page and its <base>",
+            "duration": 18.10698100000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[success] what is broken"
+            ],
+            "fullName": "[success] what is broken checks only the links the filter names",
+            "status": "passed",
+            "title": "checks only the links the filter names",
+            "duration": 20.988822999999684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a server that gives 404 to HEAD and serves the page to GET",
+            "status": "passed",
+            "title": "a server that gives 404 to HEAD and serves the page to GET",
+            "duration": 11.033348999999816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a server that gives 405 to HEAD and serves the page to GET",
+            "status": "passed",
+            "title": "a server that gives 405 to HEAD and serves the page to GET",
+            "duration": 7.12954499999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a server that gives 500 to HEAD and serves the page to GET",
+            "status": "passed",
+            "title": "a server that gives 500 to HEAD and serves the page to GET",
+            "duration": 315.10772700000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a server that gives no answer to HEAD and serves the page to GET",
+            "status": "passed",
+            "title": "a server that gives no answer to HEAD and serves the page to GET",
+            "duration": 321.30878200000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a connection that drops once is tried again, a site that is always down is not checked",
+            "status": "passed",
+            "title": "a connection that drops once is tried again, a site that is always down is not checked",
+            "duration": 623.5471790000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken HTTP 401 is not checked: access_refused",
+            "status": "passed",
+            "title": "HTTP 401 is not checked: access_refused",
+            "duration": 13.49456599999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken HTTP 403 is not checked: access_refused",
+            "status": "passed",
+            "title": "HTTP 403 is not checked: access_refused",
+            "duration": 9.309807999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken HTTP 429 is not checked: rate_limited",
+            "status": "passed",
+            "title": "HTTP 429 is not checked: rate_limited",
+            "duration": 10.875540999999885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken HTTP 500 is not checked: server_error",
+            "status": "passed",
+            "title": "HTTP 500 is not checked: server_error",
+            "duration": 306.9016770000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken HTTP 503 is not checked: server_error",
+            "status": "passed",
+            "title": "HTTP 503 is not checked: server_error",
+            "duration": 314.1729300000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken HTTP 400 is not checked: unclear_answer",
+            "status": "passed",
+            "title": "HTTP 400 is not checked: unclear_answer",
+            "duration": 8.594449000000168,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken HTTP 406 is not checked: unclear_answer",
+            "status": "passed",
+            "title": "HTTP 406 is not checked: unclear_answer",
+            "duration": 8.608031000000665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken HTTP 451 is not checked: unclear_answer",
+            "status": "passed",
+            "title": "HTTP 451 is not checked: unclear_answer",
+            "duration": 6.059081000000333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken HTTP 999 is not checked: unclear_answer",
+            "status": "passed",
+            "title": "HTTP 999 is not checked: unclear_answer",
+            "duration": 6.023768000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a refusal to HEAD ends it: the block is not tried again with GET",
+            "status": "passed",
+            "title": "a refusal to HEAD ends it: the block is not tried again with GET",
+            "duration": 7.542188000000351,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a challenge page is not checked, even with status 404",
+            "status": "passed",
+            "title": "a challenge page is not checked, even with status 404",
+            "duration": 22.54536300000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken robots.txt: a disallowed address is never requested, an unreadable file stops the host",
+            "status": "passed",
+            "title": "robots.txt: a disallowed address is never requested, an unreadable file stops the host",
+            "duration": 315.98447899999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a robots.txt answered with HTTP 204 allows the host, here and for the tools that ask after this one",
+            "status": "passed",
+            "title": "a robots.txt answered with HTTP 204 allows the host, here and for the tools that ask after this one",
+            "duration": 11.271132000000762,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a robots.txt answered with HTTP 205 allows the host, here and for the tools that ask after this one",
+            "status": "passed",
+            "title": "a robots.txt answered with HTTP 205 allows the host, here and for the tools that ask after this one",
+            "duration": 8.792239999999765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a robots.txt answered with HTTP 206 allows the host, here and for the tools that ask after this one",
+            "status": "passed",
+            "title": "a robots.txt answered with HTTP 206 allows the host, here and for the tools that ask after this one",
+            "duration": 23.424278999999842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken robots.txt is read for the host a redirect leads to as well",
+            "status": "passed",
+            "title": "robots.txt is read for the host a redirect leads to as well",
+            "duration": 8.13293000000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a blocklisted host is never contacted, directly or through a redirect",
+            "status": "passed",
+            "title": "a blocklisted host is never contacted, directly or through a redirect",
+            "duration": 8.89165899999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a private address is not requested",
+            "status": "passed",
+            "title": "a private address is not requested",
+            "duration": 4.09446299999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a resolver that fails for now is not a missing host",
+            "status": "passed",
+            "title": "a resolver that fails for now is not a missing host",
+            "duration": 305.74940699999934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a host with only an IPv6 address, or whose lookup is not answered, is not a missing host",
+            "status": "passed",
+            "title": "a host with only an IPv6 address, or whose lookup is not answered, is not a missing host",
+            "duration": 614.5658000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a redirect address in raw UTF-8 or Latin-1 bytes is followed as a browser does",
+            "status": "passed",
+            "title": "a redirect address in raw UTF-8 or Latin-1 bytes is followed as a browser does",
+            "duration": 6.404799999999341,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a page that is not UTF-8, as the header says, is read in its own character set",
+            "status": "passed",
+            "title": "a page that is not UTF-8, as the header says, is read in its own character set",
+            "duration": 4.311725000000479,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a page that is not UTF-8, as a meta tag says, is read in its own character set",
+            "status": "passed",
+            "title": "a page that is not UTF-8, as a meta tag says, is read in its own character set",
+            "duration": 4.46166600000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a page that is not UTF-8, as an http-equiv meta tag says, is read in its own character set",
+            "status": "passed",
+            "title": "a page that is not UTF-8, as an http-equiv meta tag says, is read in its own character set",
+            "duration": 3.937016999999287,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a page that is not UTF-8, as a quoted header says, is read in its own character set",
+            "status": "passed",
+            "title": "a page that is not UTF-8, as a quoted header says, is read in its own character set",
+            "duration": 3.7715659999994386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a page that is not UTF-8, as a meta tag without quotes says, is read in its own character set",
+            "status": "passed",
+            "title": "a page that is not UTF-8, as a meta tag without quotes says, is read in its own character set",
+            "duration": 4.608143999999811,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a page that is not UTF-8, as the meta tag after one in a comment and one about something else says, is read in its own character set",
+            "status": "passed",
+            "title": "a page that is not UTF-8, as the meta tag after one in a comment and one about something else says, is read in its own character set",
+            "duration": 4.228371000000152,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a page that is not UTF-8, as an XML declaration says, is read in its own character set",
+            "status": "passed",
+            "title": "a page that is not UTF-8, as an XML declaration says, is read in its own character set",
+            "duration": 12.906844999999521,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken an address with a character lost in decoding is not requested, in the path or the query",
+            "status": "passed",
+            "title": "an address with a character lost in decoding is not requested, in the path or the query",
+            "duration": 16.426017000000684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a mail address that Cloudflare hides is ignored, like mailto",
+            "status": "passed",
+            "title": "a mail address that Cloudflare hides is ignored, like mailto",
+            "duration": 3.5752259999999296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken an address ending in a no-break space is asked as written, as a browser does",
+            "status": "passed",
+            "title": "an address ending in a no-break space is asked as written, as a browser does",
+            "duration": 2.9595319999998537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken scripts and data in an address are ignored, also with braces in them or when long",
+            "status": "passed",
+            "title": "scripts and data in an address are ignored, also with braces in them or when long",
+            "duration": 3.0357089999997697,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a long path in another script is asked; an impossibly long host name is not even converted",
+            "status": "passed",
+            "title": "a long path in another script is asked; an impossibly long host name is not even converted",
+            "duration": 345.83594300000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a redirect to a host name that cannot exist is not converted either",
+            "status": "passed",
+            "title": "a redirect to a host name that cannot exist is not converted either",
+            "duration": 313.2916720000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken 5,000 long international host names are read without holding the process",
+            "status": "passed",
+            "title": "5,000 long international host names are read without holding the process",
+            "duration": 3088.67075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a link that cannot be read is internal when it names no other host, so the filter does not hide it",
+            "status": "passed",
+            "title": "a link that cannot be read is internal when it names no other host, so the filter does not hide it",
+            "duration": 15.128554999999324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken relative links under <base href=\"/{{lang}}/\"> that cannot be read are internal",
+            "status": "passed",
+            "title": "relative links under <base href=\"/{{lang}}/\"> that cannot be read are internal",
+            "duration": 10.22350600000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken relative links under <base href=\"https://other.test/{{lang}}/\"> that cannot be read are external",
+            "status": "passed",
+            "title": "relative links under <base href=\"https://other.test/{{lang}}/\"> that cannot be read are external",
+            "duration": 5.734763999998904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken relative links under <base href=\"https://other.test/\"> that cannot be read are external",
+            "status": "passed",
+            "title": "relative links under <base href=\"https://other.test/\"> that cannot be read are external",
+            "duration": 6.700909000001047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken relative links are not checked when the page's <base> is a template",
+            "status": "passed",
+            "title": "relative links are not checked when the page's <base> is a template",
+            "duration": 3.512789000000339,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a loop that a cookie would end, a long chain, and a redirect into an app",
+            "status": "passed",
+            "title": "a loop that a cookie would end, a long chain, and a redirect into an app",
+            "duration": 13.744901000000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken an unfilled template and an address with a login in it are not requested, and the login is not repeated",
+            "status": "passed",
+            "title": "an unfilled template and an address with a login in it are not requested, and the login is not repeated",
+            "duration": 3.5149379999984376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken a login in an address that cannot be opened is not repeated either",
+            "status": "passed",
+            "title": "a login in an address that cannot be opened is not repeated either",
+            "duration": 3.19050900000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken one early refusal does not stop the site the page itself came from",
+            "status": "passed",
+            "title": "one early refusal does not stop the site the page itself came from",
+            "duration": 177.81189900000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken gives no status for a link that was never requested",
+            "status": "passed",
+            "title": "gives no status for a link that was never requested",
+            "duration": 11.550637000000279,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a working link is never called broken"
+            ],
+            "fullName": "a working link is never called broken one members-only page does not stop the rest of a site that answers; repeated refusals do",
+            "status": "passed",
+            "title": "one members-only page does not stop the rest of a site that answers; repeated refusals do",
+            "duration": 16.316350999999486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits asks one other site for at most 15 links, a few at a time, whatever its subdomains",
+            "status": "passed",
+            "title": "asks one other site for at most 15 links, a few at a time, whatever its subdomains",
+            "duration": 143.77100299999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits the robots.txt of many hosts sent to one site is inside that site's limit when it fails, so that it is read twice",
+            "status": "passed",
+            "title": "the robots.txt of many hosts sent to one site is inside that site's limit when it fails, so that it is read twice",
+            "duration": 926.3214369999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits the robots.txt of many hosts sent to one site is inside that site's limit when it can be read",
+            "status": "passed",
+            "title": "the robots.txt of many hosts sent to one site is inside that site's limit when it can be read",
+            "duration": 128.2405460000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits the robots.txt of many hosts sent to one site is inside that site's limit when it redirects on and on",
+            "status": "passed",
+            "title": "the robots.txt of many hosts sent to one site is inside that site's limit when it redirects on and on",
+            "duration": 348.2421610000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits a robots.txt that was not read because of a limit does not count as the site's failure",
+            "status": "passed",
+            "title": "a robots.txt that was not read because of a limit does not count as the site's failure",
+            "duration": 181.6746490000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits a redirector on the caller's own site does not get around the other site's limit",
+            "status": "passed",
+            "title": "a redirector on the caller's own site does not get around the other site's limit",
+            "duration": 104.32577499999934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits checks at most 100 links and never sends more than the call's limit",
+            "status": "passed",
+            "title": "checks at most 100 links and never sends more than the call's limit",
+            "duration": 151.6746179999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits one site gets a bounded number of requests a minute over all calls",
+            "status": "passed",
+            "title": "one site gets a bounded number of requests a minute over all calls",
+            "duration": 157.53469699999914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits many sites on one server share its limits (shared)",
+            "status": "passed",
+            "title": "many sites on one server share its limits (shared)",
+            "duration": 125.57988599999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits many sites on one server share its limits (both)",
+            "status": "passed",
+            "title": "many sites on one server share its limits (both)",
+            "duration": 135.11006799999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits a page with 45 working links to different sites on one shared server is checked in full",
+            "status": "passed",
+            "title": "a page with 45 working links to different sites on one shared server is checked in full",
+            "duration": 97.05939600000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits one server gets a bounded number of requests a minute, and at once, over all calls",
+            "status": "passed",
+            "title": "one server gets a bounded number of requests a minute, and at once, over all calls",
+            "duration": 484.74132400000053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits lists at most 200 broken links and says that there are more; the count covers all",
+            "status": "passed",
+            "title": "lists at most 200 broken links and says that there are more; the count covers all",
+            "duration": 6.783085000000938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits answers within the time limit when linked sites hang, and says so",
+            "status": "passed",
+            "title": "answers within the time limit when linked sites hang, and says so",
+            "duration": 12003.064961999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits sends our honest user agent and nothing of the caller's",
+            "status": "passed",
+            "title": "sends our honest user agent and nothing of the caller's",
+            "duration": 6.922907000000123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a call that gives nothing is not charged"
+            ],
+            "fullName": "a call that gives nothing is not charged [not-found] a page that does not exist is the caller's address",
+            "status": "passed",
+            "title": "[not-found] a page that does not exist is the caller's address",
+            "duration": 1.955416000000696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a call that gives nothing is not charged"
+            ],
+            "fullName": "a call that gives nothing is not charged [upstream-failure] a page's site that is down, refuses or hangs is not our fault",
+            "status": "passed",
+            "title": "[upstream-failure] a page's site that is down, refuses or hangs is not our fault",
+            "duration": 8309.394375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a call that gives nothing is not charged"
+            ],
+            "fullName": "a call that gives nothing is not charged a page its robots.txt closes is not read",
+            "status": "passed",
+            "title": "a page its robots.txt closes is not read",
+            "duration": 5.23188300000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a call that gives nothing is not charged"
+            ],
+            "fullName": "a call that gives nothing is not charged no url is refused before any request",
+            "status": "passed",
+            "title": "no url is refused before any request",
+            "duration": 4.063802000004216,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a call that gives nothing is not charged"
+            ],
+            "fullName": "a call that gives nothing is not charged an unknown filter is refused before any request",
+            "status": "passed",
+            "title": "an unknown filter is refused before any request",
+            "duration": 1.7481919999991078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a call that gives nothing is not charged"
+            ],
+            "fullName": "a call that gives nothing is not charged an address that is none is refused before any request",
+            "status": "passed",
+            "title": "an address that is none is refused before any request",
+            "duration": 0.2561379999970086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a call that gives nothing is not charged"
+            ],
+            "fullName": "a call that gives nothing is not charged a page without links, a file that is no page, and a page none of whose links could be checked",
+            "status": "passed",
+            "title": "a page without links, a file that is no page, and a page none of whose links could be checked",
+            "duration": 5.369035999996413,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[success] answers recorded live from rfc-editor.org"
+            ],
+            "fullName": "[success] answers recorded live from rfc-editor.org meets the manifest's known answer and its declared fields",
+            "status": "passed",
+            "title": "meets the manifest's known answer and its declared fields",
+            "duration": 4.375397999996494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[success] answers recorded live from rfc-editor.org"
+            ],
+            "fullName": "[success] answers recorded live from rfc-editor.org the known answer fails when a linked page is gone",
+            "status": "passed",
+            "title": "the known answer fails when a linked page is gone",
+            "duration": 3.815870000005816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798688480353,
+        "endTime": 1798688511634.816,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/capabilities/broken-link-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "company-enrich renderer failures"
+            ],
+            "fullName": "company-enrich renderer failures throws an upstream error on a Browserless 502, not 'Verify the domain is correct'",
+            "status": "passed",
+            "title": "throws an upstream error on a Browserless 502, not 'Verify the domain is correct'",
+            "duration": 4.201264000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-enrich renderer failures"
+            ],
+            "fullName": "company-enrich renderer failures throws an upstream error when Browserless cannot be reached",
+            "status": "passed",
+            "title": "throws an upstream error when Browserless cannot be reached",
+            "duration": 1.180746999999883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798688536052,
+        "endTime": 1798688536057.1807,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/capabilities/company-enrich.renderer.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "hasSubstance — rejects"
+            ],
+            "fullName": "hasSubstance — rejects the all-null shape the openai.com call produced",
+            "status": "passed",
+            "title": "the all-null shape the openai.com call produced",
+            "duration": 1.5293730000000778,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hasSubstance — rejects"
+            ],
+            "fullName": "hasSubstance — rejects an object carrying only fields we fill in ourselves",
+            "status": "passed",
+            "title": "an object carrying only fields we fill in ourselves",
+            "duration": 0.26362700000004224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hasSubstance — rejects"
+            ],
+            "fullName": "hasSubstance — rejects empty and whitespace-only strings",
+            "status": "passed",
+            "title": "empty and whitespace-only strings",
+            "duration": 0.18463900000006106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hasSubstance — rejects"
+            ],
+            "fullName": "hasSubstance — rejects an empty tech_stack array",
+            "status": "passed",
+            "title": "an empty tech_stack array",
+            "duration": 0.21923900000001595,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hasSubstance — rejects"
+            ],
+            "fullName": "hasSubstance — rejects undefined fields and a wholly empty object",
+            "status": "passed",
+            "title": "undefined fields and a wholly empty object",
+            "duration": 0.1358700000000681,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hasSubstance — accepts"
+            ],
+            "fullName": "hasSubstance — accepts any single populated substantive field",
+            "status": "passed",
+            "title": "any single populated substantive field",
+            "duration": 0.2551029999999628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hasSubstance — accepts"
+            ],
+            "fullName": "hasSubstance — accepts a non-empty employee_estimate that is not a string",
+            "status": "passed",
+            "title": "a non-empty employee_estimate that is not a string",
+            "duration": 0.18791000000010172,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hasSubstance — accepts"
+            ],
+            "fullName": "hasSubstance — accepts a fully populated result",
+            "status": "passed",
+            "title": "a fully populated result",
+            "duration": 0.12573399999996582,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured metadata merge"
+            ],
+            "fullName": "structured metadata merge keeps publisher metadata when Claude returns conflicting values",
+            "status": "passed",
+            "title": "keeps publisher metadata when Claude returns conflicting values",
+            "duration": 101.17637600000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured metadata merge"
+            ],
+            "fullName": "structured metadata merge does not bill a default nginx title when Claude finds nothing",
+            "status": "passed",
+            "title": "does not bill a default nginx title when Claude finds nothing",
+            "duration": 28.955846000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured metadata merge"
+            ],
+            "fullName": "structured metadata merge keeps Claude's clean name for a title-only page and passes the title as a hint",
+            "status": "passed",
+            "title": "keeps Claude's clean name for a title-only page and passes the title as a hint",
+            "duration": 15.2110160000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured metadata merge"
+            ],
+            "fullName": "structured metadata merge keeps og:site_name over Claude",
+            "status": "passed",
+            "title": "keeps og:site_name over Claude",
+            "duration": 15.174735000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured metadata merge"
+            ],
+            "fullName": "structured metadata merge does not call Claude for an empty page",
+            "status": "passed",
+            "title": "does not call Claude for an empty page",
+            "duration": 15.286293999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured metadata merge"
+            ],
+            "fullName": "structured metadata merge sends about-page content and bounds specialties in the prompt and output",
+            "status": "passed",
+            "title": "sends about-page content and bounds specialties in the prompt and output",
+            "duration": 12.576403999999911,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured metadata merge"
+            ],
+            "fullName": "structured metadata merge uses Claude for ordinary gaps but never for invented contact or address fields",
+            "status": "passed",
+            "title": "uses Claude for ordinary gaps but never for invented contact or address fields",
+            "duration": 14.142933999999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured metadata merge"
+            ],
+            "fullName": "structured metadata merge linearly drops the remainder after an unclosed script in a bounded page prefix",
+            "status": "passed",
+            "title": "linearly drops the remainder after an unclosed script in a bounded page prefix",
+            "duration": 4.21020899999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured metadata merge"
+            ],
+            "fullName": "structured metadata merge keeps script content out of the text on a page with İ before the script",
+            "status": "passed",
+            "title": "keeps script content out of the text on a page with İ before the script",
+            "duration": 0.3155189999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured metadata merge"
+            ],
+            "fullName": "structured metadata merge does not turn sparse image metadata into a substantive paid result",
+            "status": "passed",
+            "title": "does not turn sparse image metadata into a substantive paid result",
+            "duration": 26.572341999999935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured metadata merge"
+            ],
+            "fullName": "structured metadata merge attributes only the fields actually supplied by site metadata",
+            "status": "passed",
+            "title": "attributes only the fields actually supplied by site metadata",
+            "duration": 14.368680999999924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798688532285,
+        "endTime": 1798688532537.3687,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/capabilities/company-enrich.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "og-image-check"
+            ],
+            "fullName": "og-image-check keeps the other quote inside a value, reads unquoted values and decodes entities",
+            "status": "passed",
+            "title": "keeps the other quote inside a value, reads unquoted values and decodes entities",
+            "duration": 25.609159999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "link-extract"
+            ],
+            "fullName": "link-extract keeps links with a fragment, and leaves out links that stay inside the page",
+            "status": "passed",
+            "title": "keeps links with a fragment, and leaves out links that stay inside the page",
+            "duration": 4.480862000000116,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "accessibility-audit"
+            ],
+            "fullName": "accessibility-audit asks only for a missing alt",
+            "status": "passed",
+            "title": "asks only for a missing alt",
+            "duration": 2.235881999999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "accessibility-audit"
+            ],
+            "fullName": "accessibility-audit reads unquoted labels, roles and the viewport",
+            "status": "passed",
+            "title": "reads unquoted labels, roles and the viewport",
+            "duration": 0.9484209999998257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit"
+            ],
+            "fullName": "seo-audit reads the head, images and links as a browser does",
+            "status": "passed",
+            "title": "reads the head, images and links as a browser does",
+            "duration": 3.787360000000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-tech-stack"
+            ],
+            "fullName": "company-tech-stack reads unquoted addresses and leaves commented-out tags",
+            "status": "passed",
+            "title": "reads unquoted addresses and leaves commented-out tags",
+            "duration": 15.862612000000126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-tech-stack: deferred addresses"
+            ],
+            "fullName": "company-tech-stack: deferred addresses keeps data-src and data-href, and prefers the plain attribute",
+            "status": "passed",
+            "title": "keeps data-src and data-href, and prefers the plain attribute",
+            "duration": 10.585553000000118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: which link it follows"
+            ],
+            "fullName": "terms-of-service-extract: which link it follows follows an unquoted link",
+            "status": "passed",
+            "title": "follows an unquoted link",
+            "duration": 3.404788000000053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: which link it follows"
+            ],
+            "fullName": "terms-of-service-extract: which link it follows takes the site's own page over a third party's notice",
+            "status": "passed",
+            "title": "takes the site's own page over a third party's notice",
+            "duration": 1.1602520000001277,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: which link it follows"
+            ],
+            "fullName": "terms-of-service-extract: which link it follows does not take a third party's notice for the site's own",
+            "status": "passed",
+            "title": "does not take a third party's notice for the site's own",
+            "duration": 0.984864000000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: which link it follows"
+            ],
+            "fullName": "terms-of-service-extract: which link it follows takes a policy hosted elsewhere when the site has none of its own",
+            "status": "passed",
+            "title": "takes a policy hosted elsewhere when the site has none of its own",
+            "duration": 0.8993490000000293,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: which link it follows"
+            ],
+            "fullName": "privacy-policy-analyze: which link it follows follows an unquoted link",
+            "status": "passed",
+            "title": "follows an unquoted link",
+            "duration": 1.1947989999998754,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: which link it follows"
+            ],
+            "fullName": "privacy-policy-analyze: which link it follows takes the site's own page over a third party's notice",
+            "status": "passed",
+            "title": "takes the site's own page over a third party's notice",
+            "duration": 0.6292940000000726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: which link it follows"
+            ],
+            "fullName": "privacy-policy-analyze: which link it follows does not take a third party's notice for the site's own",
+            "status": "passed",
+            "title": "does not take a third party's notice for the site's own",
+            "duration": 1.8812880000000405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: which link it follows"
+            ],
+            "fullName": "privacy-policy-analyze: which link it follows takes a policy hosted elsewhere when the site has none of its own",
+            "status": "passed",
+            "title": "takes a policy hosted elsewhere when the site has none of its own",
+            "duration": 0.4563180000000102,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract"
+            ],
+            "fullName": "terms-of-service-extract is not led to photos, custos or /protos/, and goes by the link's text",
+            "status": "passed",
+            "title": "is not led to photos, custos or /protos/, and goes by the link's text",
+            "duration": 3.946666999999934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site whose own domain carries the word"
+            ],
+            "fullName": "a site whose own domain carries the word privacy-policy-analyze on privacy.test reads the policy, not the first link",
+            "status": "passed",
+            "title": "privacy-policy-analyze on privacy.test reads the policy, not the first link",
+            "duration": 0.6341930000000957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site whose own domain carries the word"
+            ],
+            "fullName": "a site whose own domain carries the word terms-of-service-extract on terms.test reads the policy, not the first link",
+            "status": "passed",
+            "title": "terms-of-service-extract on terms.test reads the policy, not the first link",
+            "duration": 0.5436290000000099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: links it must still follow"
+            ],
+            "fullName": "terms-of-service-extract: links it must still follow /index.php?page=terms",
+            "status": "passed",
+            "title": "/index.php?page=terms",
+            "duration": 0.5533070000001317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: links it must still follow"
+            ],
+            "fullName": "terms-of-service-extract: links it must still follow https://terms.site.test/",
+            "status": "passed",
+            "title": "https://terms.site.test/",
+            "duration": 0.3974279999999908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: links it must still follow"
+            ],
+            "fullName": "terms-of-service-extract: links it must still follow /termsconditions",
+            "status": "passed",
+            "title": "/termsconditions",
+            "duration": 0.5909289999999601,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: links it must still follow"
+            ],
+            "fullName": "terms-of-service-extract: links it must still follow /generalterms.html",
+            "status": "passed",
+            "title": "/generalterms.html",
+            "duration": 0.4359580000000278,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: links it must still follow"
+            ],
+            "fullName": "terms-of-service-extract: links it must still follow /mentions-legales",
+            "status": "passed",
+            "title": "/mentions-legales",
+            "duration": 0.4793680000000222,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: links it must still follow"
+            ],
+            "fullName": "terms-of-service-extract: links it must still follow /legalnotice",
+            "status": "passed",
+            "title": "/legalnotice",
+            "duration": 0.5135230000000774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: links it must still follow"
+            ],
+            "fullName": "terms-of-service-extract: links it must still follow not /determstrings",
+            "status": "passed",
+            "title": "not /determstrings",
+            "duration": 0.5979950000000827,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: links it must still follow"
+            ],
+            "fullName": "terms-of-service-extract: links it must still follow not /midterms-results",
+            "status": "passed",
+            "title": "not /midterms-results",
+            "duration": 0.3715190000000348,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: links it must still follow"
+            ],
+            "fullName": "terms-of-service-extract: links it must still follow not /photos",
+            "status": "passed",
+            "title": "not /photos",
+            "duration": 0.43941899999981615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: the address before the link's text"
+            ],
+            "fullName": "terms-of-service-extract: the address before the link's text takes the footer's link over /blog/db",
+            "status": "passed",
+            "title": "takes the footer's link over /blog/db",
+            "duration": 0.5094799999999395,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: the address before the link's text"
+            ],
+            "fullName": "terms-of-service-extract: the address before the link's text takes the footer's link over /solutions/law-firms",
+            "status": "passed",
+            "title": "takes the footer's link over /solutions/law-firms",
+            "duration": 0.5383950000000368,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: the address before the link's text"
+            ],
+            "fullName": "terms-of-service-extract: the address before the link's text takes the footer's link over /customers/acme",
+            "status": "passed",
+            "title": "takes the footer's link over /customers/acme",
+            "duration": 0.3721600000001217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: the address before the link's text"
+            ],
+            "fullName": "terms-of-service-extract: the address before the link's text takes the footer's link over /loans",
+            "status": "passed",
+            "title": "takes the footer's link over /loans",
+            "duration": 0.4097750000000815,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: the address before the link's text"
+            ],
+            "fullName": "terms-of-service-extract: the address before the link's text does not go by a long link text when no address matches",
+            "status": "passed",
+            "title": "does not go by a long link text when no address matches",
+            "duration": 0.42623500000013337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: the address before the link's text"
+            ],
+            "fullName": "terms-of-service-extract: the address before the link's text with the link text \"For legal teams\" alone reads https://site.test/terms",
+            "status": "passed",
+            "title": "with the link text \"For legal teams\" alone reads https://site.test/terms",
+            "duration": 0.43210799999997107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: the address before the link's text"
+            ],
+            "fullName": "terms-of-service-extract: the address before the link's text with the link text \"Legal\" alone reads https://site.test/p/17",
+            "status": "passed",
+            "title": "with the link text \"Legal\" alone reads https://site.test/p/17",
+            "duration": 0.4120270000000801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: the address before the link's text"
+            ],
+            "fullName": "terms-of-service-extract: the address before the link's text with the link text \"Legal notice\" alone reads https://site.test/p/17",
+            "status": "passed",
+            "title": "with the link text \"Legal notice\" alone reads https://site.test/p/17",
+            "duration": 5.065068999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: the address before the link's text"
+            ],
+            "fullName": "terms-of-service-extract: the address before the link's text takes the site's own link, found by text, over a partner's address",
+            "status": "passed",
+            "title": "takes the site's own link, found by text, over a partner's address",
+            "duration": 0.5741939999998067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: page order"
+            ],
+            "fullName": "privacy-policy-analyze: page order takes /privacy-notice over the later /careers/candidate-privacy-policy",
+            "status": "passed",
+            "title": "takes /privacy-notice over the later /careers/candidate-privacy-policy",
+            "duration": 0.5155230000000302,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: page order"
+            ],
+            "fullName": "privacy-policy-analyze: page order takes /privacy-statement over the later /applicant-privacy-policy",
+            "status": "passed",
+            "title": "takes /privacy-statement over the later /applicant-privacy-policy",
+            "duration": 0.31883200000015677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: page order"
+            ],
+            "fullName": "privacy-policy-analyze: page order takes /datenschutzerklaerung over the later /karriere/datenschutz",
+            "status": "passed",
+            "title": "takes /datenschutzerklaerung over the later /karriere/datenschutz",
+            "duration": 0.3601980000000822,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: page order"
+            ],
+            "fullName": "privacy-policy-analyze: page order takes /privacy-notice over the later /blog/new-privacy-policy-rules",
+            "status": "passed",
+            "title": "takes /privacy-notice over the later /blog/new-privacy-policy-rules",
+            "duration": 0.3753389999999399,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-contact-extract"
+            ],
+            "fullName": "domain-contact-extract reads unquoted tel links, microdata and the contact link",
+            "status": "passed",
+            "title": "reads unquoted tel links, microdata and the contact link",
+            "duration": 4.164056000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract ends a value at its own quote and reads unquoted values",
+            "status": "passed",
+            "title": "ends a value at its own quote and reads unquoted values",
+            "duration": 19.581592,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a page with more elements than can be read"
+            ],
+            "fullName": "a page with more elements than can be read is refused, not answered from part of it",
+            "status": "passed",
+            "title": "is refused, not answered from part of it",
+            "duration": 199.69805499999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "markup that used to be read in quadratic time"
+            ],
+            "fullName": "markup that used to be read in quadratic time <a href=x> repeated over 1 MiB is read quickly",
+            "status": "passed",
+            "title": "<a href=x> repeated over 1 MiB is read quickly",
+            "duration": 906.040528,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "markup that used to be read in quadratic time"
+            ],
+            "fullName": "markup that used to be read in quadratic time <h1> repeated over 1 MiB is read quickly",
+            "status": "passed",
+            "title": "<h1> repeated over 1 MiB is read quickly",
+            "duration": 1163.643313,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "markup that used to be read in quadratic time"
+            ],
+            "fullName": "markup that used to be read in quadratic time <meta content=\" repeated over 1 MiB is read quickly",
+            "status": "passed",
+            "title": "<meta content=\" repeated over 1 MiB is read quickly",
+            "duration": 163.38305300000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "markup that used to be read in quadratic time"
+            ],
+            "fullName": "markup that used to be read in quadratic time <img  repeated over 1 MiB is read quickly",
+            "status": "passed",
+            "title": "<img  repeated over 1 MiB is read quickly",
+            "duration": 116.25336200000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798688525240,
+        "endTime": 1798688527910.2534,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/capabilities/html-attributes.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "url-to-markdown keeps the event loop free (R1)"
+            ],
+            "fullName": "url-to-markdown keeps the event loop free (R1) sends a client-rendered page with a large inline state script to the renderer",
+            "status": "passed",
+            "title": "sends a client-rendered page with a large inline state script to the renderer",
+            "duration": 34.595829000000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown keeps the event loop free (R1)"
+            ],
+            "fullName": "url-to-markdown keeps the event loop free (R1) converts 16 MiB of ordinary text without blocking, and keeps its words",
+            "status": "passed",
+            "title": "converts 16 MiB of ordinary text without blocking, and keeps its words",
+            "duration": 1049.358989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown keeps the event loop free (R1)"
+            ],
+            "fullName": "url-to-markdown keeps the event loop free (R1) strips links from a flood of '[' without blocking",
+            "status": "passed",
+            "title": "strips links from a flood of '[' without blocking",
+            "duration": 2251.320551,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown caller cooldown preflight"
+            ],
+            "fullName": "url-to-markdown caller cooldown preflight refuses before either fetch path is reached",
+            "status": "passed",
+            "title": "refuses before either fetch path is reached",
+            "duration": 2.706017000000429,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown on hostile pages"
+            ],
+            "fullName": "url-to-markdown on hostile pages converts a deeply nested page quickly and keeps its text",
+            "status": "passed",
+            "title": "converts a deeply nested page quickly and keeps its text",
+            "duration": 222.07141299999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown on hostile pages"
+            ],
+            "fullName": "url-to-markdown on hostile pages refuses a page with too much markup, without trying Browserless",
+            "status": "passed",
+            "title": "refuses a page with too much markup, without trying Browserless",
+            "duration": 77.67901400000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown on hostile pages"
+            ],
+            "fullName": "url-to-markdown on hostile pages refuses nesting crafted to defeat the pre-pass, rather than returning empty Markdown",
+            "status": "passed",
+            "title": "refuses nesting crafted to defeat the pre-pass, rather than returning empty Markdown",
+            "duration": 30.31991300000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown on hostile pages"
+            ],
+            "fullName": "url-to-markdown on hostile pages checks for a JavaScript shell in linear time",
+            "status": "passed",
+            "title": "checks for a JavaScript shell in linear time",
+            "duration": 42.87141299999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798688517199,
+        "endTime": 1798688520911.8713,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/capabilities/url-to-markdown-parse-bound.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader)"
+            ],
+            "fullName": "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader) matches the baseline",
+            "status": "passed",
+            "title": "matches the baseline",
+            "duration": 1204.983237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader)"
+            ],
+            "fullName": "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader) counts a planted pattern: const a = /<a[^>]*href=[\"']([^\"']+)/gi;",
+            "status": "passed",
+            "title": "counts a planted pattern: const a = /<a[^>]*href=[\"']([^\"']+)/gi;",
+            "duration": 0.4600249999998596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader)"
+            ],
+            "fullName": "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader) counts a planted pattern: const a = /<meta[^>]*content=\"([^\"]*)\"/;",
+            "status": "passed",
+            "title": "counts a planted pattern: const a = /<meta[^>]*content=\"([^\"]*)\"/;",
+            "duration": 0.19261999999980617,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader)"
+            ],
+            "fullName": "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader) counts a planted pattern: const a = /lang\\s*=\\s*[\"'][^\"']+/i;",
+            "status": "passed",
+            "title": "counts a planted pattern: const a = /lang\\s*=\\s*[\"'][^\"']+/i;",
+            "duration": 0.1780750000000353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader)"
+            ],
+            "fullName": "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader) counts a planted pattern: const a = /for=\"([^\"]*)\"/g;",
+            "status": "passed",
+            "title": "counts a planted pattern: const a = /for=\"([^\"]*)\"/g;",
+            "duration": 0.2852900000000318,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader)"
+            ],
+            "fullName": "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader) counts a planted pattern: const a = new RegExp(`<meta[^>]*${attr}=[\"']x[\"']`, \"i\");",
+            "status": "passed",
+            "title": "counts a planted pattern: const a = new RegExp(`<meta[^>]*${attr}=[\"']x[\"']`, \"i\");",
+            "duration": 0.21150600000009945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader)"
+            ],
+            "fullName": "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader) counts a planted pattern: const a = RegExp(\"src=[\\\"']([^\\\"']+)\");",
+            "status": "passed",
+            "title": "counts a planted pattern: const a = RegExp(\"src=[\\\"']([^\\\"']+)\");",
+            "duration": 0.15096500000004198,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader)"
+            ],
+            "fullName": "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader) counts a planted pattern: const a = /href=(?:\"([^\"]*)\"|'([^']*)')/;",
+            "status": "passed",
+            "title": "counts a planted pattern: const a = /href=(?:\"([^\"]*)\"|'([^']*)')/;",
+            "duration": 0.10296100000005026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader)"
+            ],
+            "fullName": "patterns that read HTML attributes only ever go down (capabilities/lib/html-tags.ts is the reader) does not count other patterns, strings or comments",
+            "status": "passed",
+            "title": "does not count other patterns, strings or comments",
+            "duration": 0.5317609999999604,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798688528552,
+        "endTime": 1798688529759.5317,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/lib/html-attribute-ratchet.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "runTests — classification reads the raw execution error"
+            ],
+            "fullName": "runTests — classification reads the raw execution error an HTML maintenance page parsed as JSON is upstream_transient, and the stored reason stays sanitized",
+            "status": "passed",
+            "title": "an HTML maintenance page parsed as JSON is upstream_transient, and the stored reason stays sanitized",
+            "duration": 45.876082,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "runTests — classification reads the raw execution error"
+            ],
+            "fullName": "runTests — classification reads the raw execution error a code error with no markup is still capability_bug",
+            "status": "passed",
+            "title": "a code error with no markup is still capability_bug",
+            "duration": 2.994324000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "runTests — classification reads the raw execution error"
+            ],
+            "fullName": "runTests — classification reads the raw execution error the regression path classifies the same page as upstream_transient",
+            "status": "passed",
+            "title": "the regression path classifies the same page as upstream_transient",
+            "duration": 1.7418069999998806,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "runTests — classification reads the raw execution error"
+            ],
+            "fullName": "runTests — classification reads the raw execution error a deterministic capability serving the same error is still capability_bug",
+            "status": "passed",
+            "title": "a deterministic capability serving the same error is still capability_bug",
+            "duration": 1.938574000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798688534855,
+        "endTime": 1798688534907.9385,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/lib/test-runner.html-parse-classification.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "shortReferences"
+            ],
+            "fullName": "shortReferences is needed: parse5 throws on a reference with very many digits",
+            "status": "passed",
+            "title": "is needed: parse5 throws on a reference with very many digits",
+            "duration": 2.9637639999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shortReferences"
+            ],
+            "fullName": "shortReferences keeps the meaning (0)",
+            "status": "passed",
+            "title": "keeps the meaning (0)",
+            "duration": 0.9500940000000071,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shortReferences"
+            ],
+            "fullName": "shortReferences keeps the meaning (1)",
+            "status": "passed",
+            "title": "keeps the meaning (1)",
+            "duration": 0.2789229999999918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shortReferences"
+            ],
+            "fullName": "shortReferences keeps the meaning (2)",
+            "status": "passed",
+            "title": "keeps the meaning (2)",
+            "duration": 0.250598999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shortReferences"
+            ],
+            "fullName": "shortReferences keeps the meaning (3)",
+            "status": "passed",
+            "title": "keeps the meaning (3)",
+            "duration": 0.22286300000001802,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shortReferences"
+            ],
+            "fullName": "shortReferences keeps the meaning (4)",
+            "status": "passed",
+            "title": "keeps the meaning (4)",
+            "duration": 1.2963080000000105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shortReferences"
+            ],
+            "fullName": "shortReferences keeps the meaning (5)",
+            "status": "passed",
+            "title": "keeps the meaning (5)",
+            "duration": 0.2516920000000198,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shortReferences"
+            ],
+            "fullName": "shortReferences keeps the meaning (6)",
+            "status": "passed",
+            "title": "keeps the meaning (6)",
+            "duration": 0.26986800000000244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shortReferences"
+            ],
+            "fullName": "shortReferences keeps the meaning (7)",
+            "status": "passed",
+            "title": "keeps the meaning (7)",
+            "duration": 0.5097030000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shortReferences"
+            ],
+            "fullName": "shortReferences keeps the meaning (8)",
+            "status": "passed",
+            "title": "keeps the meaning (8)",
+            "duration": 0.3099599999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shortReferences"
+            ],
+            "fullName": "shortReferences keeps the meaning (9)",
+            "status": "passed",
+            "title": "keeps the meaning (9)",
+            "duration": 0.40607800000000793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shortReferences"
+            ],
+            "fullName": "shortReferences keeps the meaning (10)",
+            "status": "passed",
+            "title": "keeps the meaning (10)",
+            "duration": 0.1144779999999912,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shortReferences"
+            ],
+            "fullName": "shortReferences agrees with parse5 where parse5 can read the reference, and leaves the rest of the HTML alone",
+            "status": "passed",
+            "title": "agrees with parse5 where parse5 can read the reference, and leaves the rest of the HTML alone",
+            "duration": 1.5433160000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798688531109,
+        "endTime": 1798688531118.5432,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/capabilities/lib/character-reference.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown on adversarial markup"
+            ],
+            "fullName": "htmlToCleanMarkdown on adversarial markup nested <div>, 16 KB finishes under 2 s or refuses",
+            "status": "passed",
+            "title": "nested <div>, 16 KB finishes under 2 s or refuses",
+            "duration": 353.18212199999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown on adversarial markup"
+            ],
+            "fullName": "htmlToCleanMarkdown on adversarial markup nested <div>, 32 KB finishes under 2 s or refuses",
+            "status": "passed",
+            "title": "nested <div>, 32 KB finishes under 2 s or refuses",
+            "duration": 176.4305519999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown on adversarial markup"
+            ],
+            "fullName": "htmlToCleanMarkdown on adversarial markup nested <div>, 64 KB finishes under 2 s or refuses",
+            "status": "passed",
+            "title": "nested <div>, 64 KB finishes under 2 s or refuses",
+            "duration": 205.05801900000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown on adversarial markup"
+            ],
+            "fullName": "htmlToCleanMarkdown on adversarial markup nested formatting tags, 16 KB finishes under 2 s or refuses",
+            "status": "passed",
+            "title": "nested formatting tags, 16 KB finishes under 2 s or refuses",
+            "duration": 13.92469200000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown on adversarial markup"
+            ],
+            "fullName": "htmlToCleanMarkdown on adversarial markup nested formatting tags, 32 KB finishes under 2 s or refuses",
+            "status": "passed",
+            "title": "nested formatting tags, 32 KB finishes under 2 s or refuses",
+            "duration": 15.505267000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown on adversarial markup"
+            ],
+            "fullName": "htmlToCleanMarkdown on adversarial markup 1 MB attribute flood on one tag finishes under 2 s or refuses",
+            "status": "passed",
+            "title": "1 MB attribute flood on one tag finishes under 2 s or refuses",
+            "duration": 48.53247299999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown on adversarial markup"
+            ],
+            "fullName": "htmlToCleanMarkdown on adversarial markup 1 MB attribute value finishes under 2 s or refuses",
+            "status": "passed",
+            "title": "1 MB attribute value finishes under 2 s or refuses",
+            "duration": 36.44559400000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown on adversarial markup"
+            ],
+            "fullName": "htmlToCleanMarkdown on adversarial markup 16 MB of flat <p>x is refused before jsdom, without exhausting the heap",
+            "status": "passed",
+            "title": "16 MB of flat <p>x is refused before jsdom, without exhausting the heap",
+            "duration": 47.64064399999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown on adversarial markup"
+            ],
+            "fullName": "htmlToCleanMarkdown on adversarial markup a refusal is a ResourceLimitError, so the call is not billed and not a source failure",
+            "status": "passed",
+            "title": "a refusal is a ResourceLimitError, so the call is not billed and not a source failure",
+            "duration": 15.523423999999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown on adversarial markup"
+            ],
+            "fullName": "htmlToCleanMarkdown on adversarial markup deep nesting keeps the text: tags past the depth limit are dropped, not their content",
+            "status": "passed",
+            "title": "deep nesting keeps the text: tags past the depth limit are dropped, not their content",
+            "duration": 445.048859,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary pages reach jsdom unchanged"
+            ],
+            "fullName": "ordinary pages reach jsdom unchanged a 200 KB article",
+            "status": "passed",
+            "title": "a 200 KB article",
+            "duration": 65.5948870000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary pages reach jsdom unchanged"
+            ],
+            "fullName": "ordinary pages reach jsdom unchanged a 500 KB article",
+            "status": "passed",
+            "title": "a 500 KB article",
+            "duration": 70.61916900000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary pages reach jsdom unchanged"
+            ],
+            "fullName": "ordinary pages reach jsdom unchanged a sloppy page",
+            "status": "passed",
+            "title": "a sloppy page",
+            "duration": 8.036539000000175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary pages reach jsdom unchanged"
+            ],
+            "fullName": "ordinary pages reach jsdom unchanged a long sloppy page (300 sections)",
+            "status": "passed",
+            "title": "a long sloppy page (300 sections)",
+            "duration": 185.96965599999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary pages reach jsdom unchanged"
+            ],
+            "fullName": "ordinary pages reach jsdom unchanged the MiCA register fixture",
+            "status": "passed",
+            "title": "the MiCA register fixture",
+            "duration": 0.7424569999998312,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary pages reach jsdom unchanged"
+            ],
+            "fullName": "ordinary pages reach jsdom unchanged an inline 60 KB data: image",
+            "status": "passed",
+            "title": "an inline 60 KB data: image",
+            "duration": 1.7420459999998457,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary pages reach jsdom unchanged"
+            ],
+            "fullName": "ordinary pages reach jsdom unchanged 64 attributes on one tag",
+            "status": "passed",
+            "title": "64 attributes on one tag",
+            "duration": 0.35730899999998655,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary pages reach jsdom unchanged"
+            ],
+            "fullName": "ordinary pages reach jsdom unchanged depth exactly at the limit",
+            "status": "passed",
+            "title": "depth exactly at the limit",
+            "duration": 0.4292760000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary pages reach jsdom unchanged"
+            ],
+            "fullName": "ordinary pages reach jsdom unchanged an ordinary article converts to the same Markdown as an unbounded parse would give",
+            "status": "passed",
+            "title": "an ordinary article converts to the same Markdown as an unbounded parse would give",
+            "duration": 662.1296660000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "boundHtmlForParse"
+            ],
+            "fullName": "boundHtmlForParse drops opening tags past the depth limit and their matching end tags",
+            "status": "passed",
+            "title": "drops opening tags past the depth limit and their matching end tags",
+            "duration": 0.5928709999998318,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "boundHtmlForParse"
+            ],
+            "fullName": "boundHtmlForParse closed siblings never accumulate depth",
+            "status": "passed",
+            "title": "closed siblings never accumulate depth",
+            "duration": 13.950030999999854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "boundHtmlForParse"
+            ],
+            "fullName": "boundHtmlForParse keeps the first 64 attributes of a tag",
+            "status": "passed",
+            "title": "keeps the first 64 attributes of a tag",
+            "duration": 0.4397879999996803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "boundHtmlForParse"
+            ],
+            "fullName": "boundHtmlForParse keeps a self-closing flag when cutting attributes",
+            "status": "passed",
+            "title": "keeps a self-closing flag when cutting attributes",
+            "duration": 0.23134900000013658,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "boundHtmlForParse"
+            ],
+            "fullName": "boundHtmlForParse cuts an attribute value at the limit, keeping its quotes",
+            "status": "passed",
+            "title": "cuts an attribute value at the limit, keeping its quotes",
+            "duration": 0.1447800000000825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "boundHtmlForParse"
+            ],
+            "fullName": "boundHtmlForParse does not count markup inside comments, scripts, styles, textareas or titles",
+            "status": "passed",
+            "title": "does not count markup inside comments, scripts, styles, textareas or titles",
+            "duration": 0.3573750000000473,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "boundHtmlForParse"
+            ],
+            "fullName": "boundHtmlForParse follows a script's double-escaped state: an inner </script> does not end it",
+            "status": "passed",
+            "title": "follows a script's double-escaped state: an inner </script> does not end it",
+            "duration": 0.8228159999998752,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "boundHtmlForParse"
+            ],
+            "fullName": "boundHtmlForParse ends a comment at \"--!>\", as the tokenizer does, so markup after it counts",
+            "status": "passed",
+            "title": "ends a comment at \"--!>\", as the tokenizer does, so markup after it counts",
+            "duration": 0.7701970000002802,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "boundHtmlForParse"
+            ],
+            "fullName": "boundHtmlForParse does not count self-closing SVG elements as open, but does count HTML ones",
+            "status": "passed",
+            "title": "does not count self-closing SVG elements as open, but does count HTML ones",
+            "duration": 2.067008999999871,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "boundHtmlForParse"
+            ],
+            "fullName": "boundHtmlForParse refuses a page with more elements or tags than the budget, in one linear pass",
+            "status": "passed",
+            "title": "refuses a page with more elements or tags than the budget, in one linear pass",
+            "duration": 40.87677100000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "boundHtmlForParse"
+            ],
+            "fullName": "boundHtmlForParse is linear on 16 MB of text with few tags",
+            "status": "passed",
+            "title": "is linear on 16 MB of text with few tags",
+            "duration": 6.431023999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "boundHtmlForParse"
+            ],
+            "fullName": "boundHtmlForParse is linear on unterminated constructs",
+            "status": "passed",
+            "title": "is linear on unterminated constructs",
+            "duration": 134.27233999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertParseWithinBounds (the exact backstop)"
+            ],
+            "fullName": "assertParseWithinBounds (the exact backstop) throws on markup the pre-pass model under-counts, before the parse gets expensive",
+            "status": "passed",
+            "title": "throws on markup the pre-pass model under-counts, before the parse gets expensive",
+            "duration": 8.48186799999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertParseWithinBounds (the exact backstop)"
+            ],
+            "fullName": "assertParseWithinBounds (the exact backstop) throws on deep nesting it is handed directly",
+            "status": "passed",
+            "title": "throws on deep nesting it is handed directly",
+            "duration": 2.6102280000000064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertParseWithinBounds (the exact backstop)"
+            ],
+            "fullName": "assertParseWithinBounds (the exact backstop) counts nesting inside <template>, whose content starts a new fragment",
+            "status": "passed",
+            "title": "counts nesting inside <template>, whose content starts a new fragment",
+            "duration": 0.9276569999997264,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertParseWithinBounds (the exact backstop)"
+            ],
+            "fullName": "assertParseWithinBounds (the exact backstop) parses <noscript> content as markup, as jsdom does with scripting disabled",
+            "status": "passed",
+            "title": "parses <noscript> content as markup, as jsdom does with scripting disabled",
+            "duration": 2.6723040000001674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798688512820,
+        "endTime": 1798688515392.6724,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/capabilities/lib/html-parse-bound.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a character reference of hundreds of digits"
+            ],
+            "fullName": "a character reference of hundreds of digits in an attribute read by html-tags",
+            "status": "passed",
+            "title": "in an attribute read by html-tags",
+            "duration": 5.188008000000082,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a character reference of hundreds of digits"
+            ],
+            "fullName": "a character reference of hundreds of digits in an address and in a link's text",
+            "status": "passed",
+            "title": "in an address and in a link's text",
+            "duration": 2.8751749999998992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a character reference of hundreds of digits"
+            ],
+            "fullName": "a character reference of hundreds of digits in a page turned into Markdown",
+            "status": "passed",
+            "title": "in a page turned into Markdown",
+            "duration": 111.71999400000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a character reference of hundreds of digits"
+            ],
+            "fullName": "a character reference of hundreds of digits made by the bound itself, when it drops the tag between \"&#x\" and the digits",
+            "status": "passed",
+            "title": "made by the bound itself, when it drops the tag between \"&#x\" and the digits",
+            "duration": 25.98439499999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a character reference of hundreds of digits"
+            ],
+            "fullName": "a character reference of hundreds of digits in a company's JSON-LD, where it is plain text and stays as written",
+            "status": "passed",
+            "title": "in a company's JSON-LD, where it is plain text and stays as written",
+            "duration": 19.064657000000125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a character reference of hundreds of digits"
+            ],
+            "fullName": "a character reference of hundreds of digits in a company's own page details",
+            "status": "passed",
+            "title": "in a company's own page details",
+            "duration": 13.275551000000178,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798688533633,
+        "endTime": 1798688533811.2756,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/capabilities/lib/long-character-references.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would quoted, single-quoted and unquoted",
+            "status": "passed",
+            "title": "quoted, single-quoted and unquoted",
+            "duration": 5.597263999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would character references",
+            "status": "passed",
+            "title": "character references",
+            "duration": 2.3508959999999774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would references without a semicolon, unknown, numeric or inside a query",
+            "status": "passed",
+            "title": "references without a semicolon, unknown, numeric or inside a query",
+            "duration": 1.5222839999999849,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would other attributes around it, one holding a >",
+            "status": "passed",
+            "title": "other attributes around it, one holding a >",
+            "duration": 0.34831200000002127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would a fragment inside the address",
+            "status": "passed",
+            "title": "a fragment inside the address",
+            "duration": 0.29398999999997955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would comments, also odd ones",
+            "status": "passed",
+            "title": "comments, also odd ones",
+            "duration": 1.7502149999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would script, style, title and textarea",
+            "status": "passed",
+            "title": "script, style, title and textarea",
+            "duration": 1.343170999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would template contents",
+            "status": "passed",
+            "title": "template contents",
+            "duration": 0.7339949999999931,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would noscript",
+            "status": "passed",
+            "title": "noscript",
+            "duration": 0.9237479999999891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would a self-closed script inside svg",
+            "status": "passed",
+            "title": "a self-closed script inside svg",
+            "duration": 1.0081030000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would an image map",
+            "status": "passed",
+            "title": "an image map",
+            "duration": 0.4404399999999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would an unclosed link",
+            "status": "passed",
+            "title": "an unclosed link",
+            "duration": 0.2919200000000046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would a page cut inside a tag",
+            "status": "passed",
+            "title": "a page cut inside a tag",
+            "duration": 0.20352499999998486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would a bare < and an empty end tag",
+            "status": "passed",
+            "title": "a bare < and an empty end tag",
+            "duration": 0.38401700000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would slashes and equals signs in odd places",
+            "status": "passed",
+            "title": "slashes and equals signs in odd places",
+            "duration": 0.2915260000000046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reads the links a browser would"
+            ],
+            "fullName": "reads the links a browser would agrees with parse5 on 3,000 pages made of random pieces",
+            "status": "passed",
+            "title": "agrees with parse5 on 3,000 pages made of random pieces",
+            "duration": 249.273636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "anchor text and base"
+            ],
+            "fullName": "anchor text and base keeps the visible text, without markup, decoded and on one line",
+            "status": "passed",
+            "title": "keeps the visible text, without markup, decoded and on one line",
+            "duration": 0.27180900000001884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "anchor text and base"
+            ],
+            "fullName": "anchor text and base cuts long text to 200 characters",
+            "status": "passed",
+            "title": "cuts long text to 200 characters",
+            "duration": 0.8428829999999721,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "anchor text and base"
+            ],
+            "fullName": "anchor text and base takes the first base only",
+            "status": "passed",
+            "title": "takes the first base only",
+            "duration": 0.25629899999995587,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile page cannot hold the process"
+            ],
+            "fullName": "a hostile page cannot hold the process one tag with two million attributes",
+            "status": "passed",
+            "title": "one tag with two million attributes",
+            "duration": 152.366469,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile page cannot hold the process"
+            ],
+            "fullName": "a hostile page cannot hold the process a million opened comments and quotes",
+            "status": "passed",
+            "title": "a million opened comments and quotes",
+            "duration": 23.227743000000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile page cannot hold the process"
+            ],
+            "fullName": "a hostile page cannot hold the process a million unclosed links",
+            "status": "passed",
+            "title": "a million unclosed links",
+            "duration": 8.13739499999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile page cannot hold the process"
+            ],
+            "fullName": "a hostile page cannot hold the process an address of megabytes is not decoded, only its start is kept",
+            "status": "passed",
+            "title": "an address of megabytes is not decoded, only its start is kept",
+            "duration": 4.967652000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile page cannot hold the process"
+            ],
+            "fullName": "a hostile page cannot hold the process addresses and text full of &",
+            "status": "passed",
+            "title": "addresses and text full of &",
+            "duration": 46.87829399999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile page cannot hold the process"
+            ],
+            "fullName": "a hostile page cannot hold the process addresses and text full of quotes",
+            "status": "passed",
+            "title": "addresses and text full of quotes",
+            "duration": 23.066696999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile page cannot hold the process"
+            ],
+            "fullName": "a hostile page cannot hold the process addresses and text full of &lt;",
+            "status": "passed",
+            "title": "addresses and text full of &lt;",
+            "duration": 61.36358699999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile page cannot hold the process"
+            ],
+            "fullName": "a hostile page cannot hold the process addresses and text full of &a",
+            "status": "passed",
+            "title": "addresses and text full of &a",
+            "duration": 51.91473600000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile page cannot hold the process"
+            ],
+            "fullName": "a hostile page cannot hold the process addresses and text full of &#1;",
+            "status": "passed",
+            "title": "addresses and text full of &#1;",
+            "duration": 56.68126900000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile page cannot hold the process"
+            ],
+            "fullName": "a hostile page cannot hold the process addresses and text full of &amp;=",
+            "status": "passed",
+            "title": "addresses and text full of &amp;=",
+            "duration": 57.37412600000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile page cannot hold the process"
+            ],
+            "fullName": "a hostile page cannot hold the process millions of different references: what is over the page's budget is not decoded",
+            "status": "passed",
+            "title": "millions of different references: what is over the page's budget is not decoded",
+            "duration": 271.523648,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a hostile page cannot hold the process"
+            ],
+            "fullName": "a hostile page cannot hold the process a base address that is not decoded is reported",
+            "status": "passed",
+            "title": "a base address that is not decoded is reported",
+            "duration": 0.8847450000000663,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798688529935,
+        "endTime": 1798688530964.8848,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/capabilities/lib/page-links.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker serves five pages from one caller exactly as the global queue did",
+            "status": "passed",
+            "title": "serves five pages from one caller exactly as the global queue did",
+            "duration": 38.17453699999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker evicts A's newest queued page and dispatches B next when A filled the queue",
+            "status": "passed",
+            "title": "evicts A's newest queued page and dispatches B next when A filled the queue",
+            "duration": 12.467101999999613,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker dispatches queued caller buckets A, B, C, A in round-robin order",
+            "status": "passed",
+            "title": "dispatches queued caller buckets A, B, C, A in round-robin order",
+            "duration": 7.180532999999741,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker unkeyed pages neither evict nor are evicted",
+            "status": "passed",
+            "title": "unkeyed pages neither evict nor are evicted",
+            "duration": 4.090925000000425,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker clears an evicted page's queue timer so it rejects only once",
+            "status": "passed",
+            "title": "clears an evicted page's queue timer so it rejects only once",
+            "duration": 7.490358999999444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker cools down only after the production-duration timer expires",
+            "status": "passed",
+            "title": "cools down only after the production-duration timer expires",
+            "duration": 10.237145000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker a quick tooComplex worker reply does not cool down its caller",
+            "status": "passed",
+            "title": "a quick tooComplex worker reply does not cool down its caller",
+            "duration": 2.0661190000000715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker releases a keyed caller after every completion path except worker out-of-memory",
+            "status": "passed",
+            "title": "releases a keyed caller after every completion path except worker out-of-memory",
+            "duration": 9.411927000000105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker derives busy refusal retry seconds from the converter limit",
+            "status": "passed",
+            "title": "derives busy refusal retry seconds from the converter limit",
+            "duration": 1.1257830000004105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker bounds caller cooldown bookkeeping at 10,000 entries",
+            "status": "passed",
+            "title": "bounds caller cooldown bookkeeping at 10,000 entries",
+            "duration": 1091.544605,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker returns exactly what the in-process conversion returns",
+            "status": "passed",
+            "title": "returns exactly what the in-process conversion returns",
+            "duration": 2841.5837840000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker keeps the event loop responsive on a slow page and refuses it at the time limit",
+            "status": "passed",
+            "title": "keeps the event loop responsive on a slow page and refuses it at the time limit",
+            "duration": 4124.208182,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker recovers after terminating a worker: the next page converts",
+            "status": "passed",
+            "title": "recovers after terminating a worker: the next page converts",
+            "duration": 6160.849996000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker refuses at once when the queue is full, and never bills it",
+            "status": "passed",
+            "title": "refuses at once when the queue is full, and never bills it",
+            "duration": 5228.094260000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker the gap helper sees a block that ends as the work settles",
+            "status": "passed",
+            "title": "the gap helper sees a block that ends as the work settles",
+            "duration": 445.2587170000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker strips links and images in the worker, with the same result as in-process",
+            "status": "passed",
+            "title": "strips links and images in the worker, with the same result as in-process",
+            "duration": 2587.1828800000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker keeps the event loop free while stripping links from a flood of '['",
+            "status": "passed",
+            "title": "keeps the event loop free while stripping links from a flood of '['",
+            "duration": 5744.041299,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker cuts input past maxInputChars at a tag boundary",
+            "status": "passed",
+            "title": "cuts input past maxInputChars at a tag boundary",
+            "duration": 0.4890679999953136,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker cuts a long run of text at the limit rather than at a much earlier tag",
+            "status": "passed",
+            "title": "cuts a long run of text at the limit rather than at a much earlier tag",
+            "duration": 0.751313000000664,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker never splits a surrogate pair at the cut",
+            "status": "passed",
+            "title": "never splits a surrogate pair at the cut",
+            "duration": 0.2701809999998659,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker a worker that cannot start fails its job with a plain message, and the next job works",
+            "status": "passed",
+            "title": "a worker that cannot start fails its job with a plain message, and the next job works",
+            "duration": 2141.050228,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker the memory budget: one conversion at a time, heap sized for a 1 GB box",
+            "status": "passed",
+            "title": "the memory budget: one conversion at a time, heap sized for a 1 GB box",
+            "duration": 0.6754700000019511,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker starts the next page only after a timed-out worker has exited",
+            "status": "passed",
+            "title": "starts the next page only after a timed-out worker has exited",
+            "duration": 1002.3910709999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker frees the slot if a stopped worker never reports its exit",
+            "status": "passed",
+            "title": "frees the slot if a stopped worker never reports its exit",
+            "duration": 5406.753799999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker gives the caller a plain message when the worker fails, and keeps the detail in the log",
+            "status": "passed",
+            "title": "gives the caller a plain message when the worker fails, and keeps the detail in the log",
+            "duration": 1.3081529999981285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker refuses a page that waits in the queue past maxQueueWaitMs",
+            "status": "passed",
+            "title": "refuses a page that waits in the queue past maxQueueWaitMs",
+            "duration": 4807.3367359999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "htmlToCleanMarkdown in a worker"
+            ],
+            "fullName": "htmlToCleanMarkdown in a worker passes a markup refusal from the worker back as HtmlTooComplexError",
+            "status": "passed",
+            "title": "passes a markup refusal from the worker back as HtmlTooComplexError",
+            "duration": 1465.3858519999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped never stops a worker before it is ready, at the time limit or in stopConversionWorkers",
+            "status": "passed",
+            "title": "never stops a worker before it is ready, at the time limit or in stopConversionWorkers",
+            "duration": 2.675979000006919,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped refuses the page as busy at the limit, and stops the worker only once it is ready",
+            "status": "passed",
+            "title": "refuses the page as busy at the limit, and stops the worker only once it is ready",
+            "duration": 4.847679000005883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped starts the exit watchdog when the worker is stopped, not when the page is refused",
+            "status": "passed",
+            "title": "starts the exit watchdog when the worker is stopped, not when the page is refused",
+            "duration": 3.114841999995406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stops a loaded worker at the limit, as before",
+            "status": "passed",
+            "title": "stops a loaded worker at the limit, as before",
+            "duration": 0.8169049999996787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stops a worker that never loads after loadWaitMs, and says so in the log",
+            "status": "passed",
+            "title": "stops a worker that never loads after loadWaitMs, and says so in the log",
+            "duration": 0.9616750000059255,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped leaves a worker that fails while loading to exit by itself",
+            "status": "passed",
+            "title": "leaves a worker that fails while loading to exit by itself",
+            "duration": 1.225629000000481,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped frees the slot when a worker that failed while loading never exits",
+            "status": "passed",
+            "title": "frees the slot when a worker that failed while loading never exits",
+            "duration": 0.938772000001336,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped frees the slot when the worker exits while loading",
+            "status": "passed",
+            "title": "frees the slot when the worker exits while loading",
+            "duration": 0.8879499999966356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped refuses queued and arriving pages at once while it waits for the worker to load",
+            "status": "passed",
+            "title": "refuses queued and arriving pages at once while it waits for the worker to load",
+            "duration": 1.1064909999986412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stopConversionWorkers waits for a loading worker before stopping it",
+            "status": "passed",
+            "title": "stopConversionWorkers waits for a loading worker before stopping it",
+            "duration": 0.5640740000017104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stopConversionWorkers during such a wait stops the worker once, when it is ready",
+            "status": "passed",
+            "title": "stopConversionWorkers during such a wait stops the worker once, when it is ready",
+            "duration": 2.749415999998746,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stopConversionWorkers ends even if the worker never loads or exits",
+            "status": "passed",
+            "title": "stopConversionWorkers ends even if the worker never loads or exits",
+            "duration": 1.4041910000014468,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped stopConversionWorkers returns when a loading worker fails by itself",
+            "status": "passed",
+            "title": "stopConversionWorkers returns when a loading worker fails by itself",
+            "duration": 0.618451999995159,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped keeps the process up while it waits for a worker to load, but not for its exit",
+            "status": "passed",
+            "title": "keeps the process up while it waits for a worker to load, but not for its exit",
+            "duration": 1.2293360000039684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped the real worker has loaded everything a conversion needs when it says it is ready",
+            "status": "passed",
+            "title": "the real worker has loaded everything a conversion needs when it says it is ready",
+            "duration": 1413.803807999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a worker that is still loading is not stopped"
+            ],
+            "fullName": "a worker that is still loading is not stopped the real worker says it is ready before it is stopped",
+            "status": "passed",
+            "title": "the real worker says it is ready before it is stopped",
+            "duration": 1477.605349000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798688432375,
+        "endTime": 1798688478432.6055,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/capabilities/lib/readability-convert.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "extractStructuredCompanyMetadata"
+            ],
+            "fullName": "extractStructuredCompanyMetadata reads an Organization and PostalAddress from JSON-LD",
+            "status": "passed",
+            "title": "reads an Organization and PostalAddress from JSON-LD",
+            "duration": 103.86208699999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStructuredCompanyMetadata"
+            ],
+            "fullName": "extractStructuredCompanyMetadata reads Open Graph metadata without JSON-LD",
+            "status": "passed",
+            "title": "reads Open Graph metadata without JSON-LD",
+            "duration": 12.05264299999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStructuredCompanyMetadata"
+            ],
+            "fullName": "extractStructuredCompanyMetadata gives explicit JSON-LD values precedence over conflicting Open Graph values",
+            "status": "passed",
+            "title": "gives explicit JSON-LD values precedence over conflicting Open Graph values",
+            "duration": 9.523245000000088,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStructuredCompanyMetadata"
+            ],
+            "fullName": "extractStructuredCompanyMetadata resolves a relative icon as the logo and rejects non-http images",
+            "status": "passed",
+            "title": "resolves a relative icon as the logo and rejects non-http images",
+            "duration": 17.09864499999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStructuredCompanyMetadata"
+            ],
+            "fullName": "extractStructuredCompanyMetadata drops an off-domain email",
+            "status": "passed",
+            "title": "drops an off-domain email",
+            "duration": 8.090771000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStructuredCompanyMetadata"
+            ],
+            "fullName": "extractStructuredCompanyMetadata keeps an apex-domain email when the homepage is on a subdomain",
+            "status": "passed",
+            "title": "keeps an apex-domain email when the homepage is on a subdomain",
+            "duration": 7.715019999999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStructuredCompanyMetadata"
+            ],
+            "fullName": "extractStructuredCompanyMetadata rejects a sibling on the shared vercel.app private suffix",
+            "status": "passed",
+            "title": "rejects a sibling on the shared vercel.app private suffix",
+            "duration": 7.82377699999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStructuredCompanyMetadata"
+            ],
+            "fullName": "extractStructuredCompanyMetadata rejects a sibling on the shared github.io private suffix",
+            "status": "passed",
+            "title": "rejects a sibling on the shared github.io private suffix",
+            "duration": 14.653859000000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStructuredCompanyMetadata"
+            ],
+            "fullName": "extractStructuredCompanyMetadata returns the complete nullable shape for an empty page",
+            "status": "passed",
+            "title": "returns the complete nullable shape for an empty page",
+            "duration": 8.823237000000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStructuredCompanyMetadata"
+            ],
+            "fullName": "extractStructuredCompanyMetadata uses titles only as hints and rejects lookalike social hosts",
+            "status": "passed",
+            "title": "uses titles only as hints and rejects lookalike social hosts",
+            "duration": 9.850826999999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStructuredCompanyMetadata"
+            ],
+            "fullName": "extractStructuredCompanyMetadata bounds jsdom input while finding JSON-LD late in a large page",
+            "status": "passed",
+            "title": "bounds jsdom input while finding JSON-LD late in a large page",
+            "duration": 11.315913000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStructuredCompanyMetadata"
+            ],
+            "fullName": "extractStructuredCompanyMetadata reads metadata from the first METADATA_SCAN_LIMIT of the page only (stated limitation)",
+            "status": "passed",
+            "title": "reads metadata from the first METADATA_SCAN_LIMIT of the page only (stated limitation)",
+            "duration": 18.978200000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStructuredCompanyMetadata"
+            ],
+            "fullName": "extractStructuredCompanyMetadata accepts organization variants, prefers the site-matching node, and normalizes address forms",
+            "status": "passed",
+            "title": "accepts organization variants, prefers the site-matching node, and normalizes address forms",
+            "duration": 8.285839999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml keeps at most eight bounded icon tags outside the head",
+            "status": "passed",
+            "title": "keeps at most eight bounded icon tags outside the head",
+            "duration": 12.741292000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml drops a single icon tag over four kilobytes",
+            "status": "passed",
+            "title": "drops a single icon tag over four kilobytes",
+            "duration": 11.98778900000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml limits a missing-close head to 128 KB",
+            "status": "passed",
+            "title": "limits a missing-close head to 128 KB",
+            "duration": 8.573036000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml stops after the first unclosed script (with a leading JSON-LD opener)",
+            "status": "passed",
+            "title": "stops after the first unclosed script (with a leading JSON-LD opener)",
+            "duration": 19.025827999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml stops after the first unclosed script (with no JSON-LD opener)",
+            "status": "passed",
+            "title": "stops after the first unclosed script (with no JSON-LD opener)",
+            "duration": 16.294141999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml keeps body JSON-LD when a long head is full of inline CSS",
+            "status": "passed",
+            "title": "keeps body JSON-LD when a long head is full of inline CSS",
+            "duration": 10.591603999999961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml keeps positions aligned on a page with characters that lowercase to two code units",
+            "status": "passed",
+            "title": "keeps positions aligned on a page with characters that lowercase to two code units",
+            "duration": 9.544906000000083,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml a data-URI SVG favicon in the head does not hide the JSON-LD",
+            "status": "passed",
+            "title": "a data-URI SVG favicon in the head does not hide the JSON-LD",
+            "duration": 7.978362000000061,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml a data-URI SVG favicon in the body does not hide the JSON-LD",
+            "status": "passed",
+            "title": "a data-URI SVG favicon in the body does not hide the JSON-LD",
+            "duration": 7.850729000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml strips <style></style> repeated with a bounded number of searches (style blocks only)",
+            "status": "passed",
+            "title": "strips <style></style> repeated with a bounded number of searches (style blocks only)",
+            "duration": 28.886526000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml strips <script></script> repeated with a bounded number of searches (script blocks only)",
+            "status": "passed",
+            "title": "strips <script></script> repeated with a bounded number of searches (script blocks only)",
+            "duration": 18.31148200000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml still finds an icon that sits beyond the head's kept slice",
+            "status": "passed",
+            "title": "still finds an icon that sits beyond the head's kept slice",
+            "duration": 9.509710999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml a malformed body icon with a stray quote does not hide the JSON-LD",
+            "status": "passed",
+            "title": "a malformed body icon with a stray quote does not hide the JSON-LD",
+            "duration": 13.837283999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml a JSON-LD value containing \"</scrİpt>\" does not end the block early",
+            "status": "passed",
+            "title": "a JSON-LD value containing \"</scrİpt>\" does not end the block early",
+            "duration": 6.5384019999999055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml keeps an &amp; in a head icon URL as one ampersand",
+            "status": "passed",
+            "title": "keeps an &amp; in a head icon URL as one ampersand",
+            "duration": 7.435942000000068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml keeps an &amp; in a body icon URL as one ampersand",
+            "status": "passed",
+            "title": "keeps an &amp; in a body icon URL as one ampersand",
+            "duration": 10.107769999999846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml reads href, not xml:href, from an icon link",
+            "status": "passed",
+            "title": "reads href, not xml:href, from an icon link",
+            "duration": 12.35514500000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml bounds the work on 4 KB icon tags full of a letter run",
+            "status": "passed",
+            "title": "bounds the work on 4 KB icon tags full of a letter run",
+            "duration": 20.4791459999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml bounds the work on 4 KB icon tags full of a dash run",
+            "status": "passed",
+            "title": "bounds the work on 4 KB icon tags full of a dash run",
+            "duration": 19.209520999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml parses no publisher markup: nested <div> in the head",
+            "status": "passed",
+            "title": "parses no publisher markup: nested <div> in the head",
+            "duration": 8.13721099999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml parses no publisher markup: nested formatting tags in the head",
+            "status": "passed",
+            "title": "parses no publisher markup: nested formatting tags in the head",
+            "duration": 8.100270000000137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml parses no publisher markup: nested <div> with no head tag",
+            "status": "passed",
+            "title": "parses no publisher markup: nested <div> with no head tag",
+            "duration": 11.540976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml parses no publisher markup: a meta tag with thousands of distinct attributes",
+            "status": "passed",
+            "title": "parses no publisher markup: a meta tag with thousands of distinct attributes",
+            "duration": 7.881889000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml parses no publisher markup: a JSON-LD opening tag with thousands of attributes",
+            "status": "passed",
+            "title": "parses no publisher markup: a JSON-LD opening tag with thousands of attributes",
+            "duration": 7.108778000000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml a JSON-LD script closed early with </script x> cannot inject markup",
+            "status": "passed",
+            "title": "a JSON-LD script closed early with </script x> cannot inject markup",
+            "duration": 6.9152540000000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml reads meta tags beyond the first 128 KB of a long head, and one with > in its value",
+            "status": "passed",
+            "title": "reads meta tags beyond the first 128 KB of a long head, and one with > in its value",
+            "duration": 9.248284999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml a quote inside an unquoted meta value does not pair attributes across tags",
+            "status": "passed",
+            "title": "a quote inside an unquoted meta value does not pair attributes across tags",
+            "duration": 12.498370000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml reads a meta tag that carries both property and name",
+            "status": "passed",
+            "title": "reads a meta tag that carries both property and name",
+            "duration": 7.563327000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml a > inside the title tag's own attribute does not leak into the title hint",
+            "status": "passed",
+            "title": "a > inside the title tag's own attribute does not leak into the title hint",
+            "duration": 7.0728690000000825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml <!--<script> inside one JSON-LD value does not hide the blocks after it",
+            "status": "passed",
+            "title": "<!--<script> inside one JSON-LD value does not hide the blocks after it",
+            "duration": 6.7087249999999585,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml keeps a JSON-LD string with < in it intact",
+            "status": "passed",
+            "title": "keeps a JSON-LD string with < in it intact",
+            "duration": 6.883632000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml lowercases a page made of millions of İ quickly",
+            "status": "passed",
+            "title": "lowercases a page made of millions of İ quickly",
+            "duration": 218.23953699999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml ignores a commented-out meta tag and a commented-out JSON-LD block",
+            "status": "passed",
+            "title": "ignores a commented-out meta tag and a commented-out JSON-LD block",
+            "duration": 6.16355099999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml a <!-- inside a script is not a comment that hides the JSON-LD after it",
+            "status": "passed",
+            "title": "a <!-- inside a script is not a comment that hides the JSON-LD after it",
+            "duration": 7.082065000000057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml handles empty and unclosed comments as a browser does",
+            "status": "passed",
+            "title": "handles empty and unclosed comments as a browser does",
+            "duration": 27.308363999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml an = inside an unquoted value does not open a quote across tags",
+            "status": "passed",
+            "title": "an = inside an unquoted value does not open a quote across tags",
+            "duration": 5.996812999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml reads attribute names with digits and punctuation as names",
+            "status": "passed",
+            "title": "reads attribute names with digits and punctuation as names",
+            "duration": 11.414869999999837,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml skips an oversized JSON-LD block and still reads a later Organization",
+            "status": "passed",
+            "title": "skips an oversized JSON-LD block and still reads a later Organization",
+            "duration": 216.81387900000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml strips comments linearly: unclosed comment openers",
+            "status": "passed",
+            "title": "strips comments linearly: unclosed comment openers",
+            "duration": 69.51042599999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml strips comments linearly: empty comments",
+            "status": "passed",
+            "title": "strips comments linearly: empty comments",
+            "duration": 262.6514299999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml strips comments linearly: comments and scripts interleaved",
+            "status": "passed",
+            "title": "strips comments linearly: comments and scripts interleaved",
+            "duration": 242.65887199999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml strips comments linearly: comment opener inside unclosed script",
+            "status": "passed",
+            "title": "strips comments linearly: comment opener inside unclosed script",
+            "duration": 45.58912599999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml keeps a quote inside an unquoted value, as a browser does",
+            "status": "passed",
+            "title": "keeps a quote inside an unquoted value, as a browser does",
+            "duration": 6.642916000000241,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml finishes the worst known 16 MB page well under a second",
+            "status": "passed",
+            "title": "finishes the worst known 16 MB page well under a second",
+            "duration": 334.48614299999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildBoundedMetadataHtml"
+            ],
+            "fullName": "buildBoundedMetadataHtml does not take <header> for <head> on a page that omits the head tag",
+            "status": "passed",
+            "title": "does not take <header> for <head> on a page that omits the head tag",
+            "duration": 7.029351000000133,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798688521649,
+        "endTime": 1798688523703.0293,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-af03823e84ca9468b/apps/api/src/lib/company-enrich/structured-metadata.test.ts"
+      }
+    ]
+  }
+}

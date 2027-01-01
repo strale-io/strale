@@ -49,6 +49,8 @@ import {
   CapabilityNotClassifiedError,
   CapabilityInvocationRefusedError,
   BudgetExhaustedError,
+  PaidCheckBudgetError,
+  describeAllowMatrix,
   type CapabilityCostMeta,
   type InvocationContext,
 } from "./guarded-executor.js";
@@ -130,6 +132,20 @@ describe("ALLOW_MATRIX", () => {
     await expect(guardedExecute("x", {}, probeCtx(), "harness")).rejects.toBeInstanceOf(
       CapabilityInvocationRefusedError,
     );
+  });
+
+  it("paid_check spends on paid_prepaid only, and only from its budget", () => {
+    expect(describeAllowMatrix("paid_check")).toEqual({
+      free_unlimited: "refuse", free_quota: "refuse", paid_with_free_tier: "refuse",
+      paid_prepaid: "budget_check", paid_subscription: "refuse", "(unclassified)": "refuse",
+    });
+  });
+
+  it("paid_check does not run the executor when the day's budget gives no slot", async () => {
+    stubMeta({ slug: "x", cost_class: "paid_prepaid" });
+    mockDbExecute.mockImplementationOnce(async () => []); // The conditional upsert returned no row.
+    await expect(guardedExecute("x", {}, { kind: "paid_check", runId: "r1", costCents: 1 }, "onboarding")).rejects.toBeInstanceOf(PaidCheckBudgetError);
+    expect(mockExecutor).not.toHaveBeenCalled();
   });
 
   it("paid_subscription × health_probe → allow (subs absorb probes)", async () => {
