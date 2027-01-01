@@ -70,7 +70,7 @@ curl "${API_BASE}/v1/lists/LIST_ID/file" -H "Authorization: Bearer $STRALE_API_K
           {checks.map((c, i) => (
             <label class="choice">
               <input type="radio" name="check" value={c.value} checked={i === 0} />
-              <span><strong>{c.name}</strong>, {price(c.slug)} each{c.group && `, or ${price(c.group)} per ${LIST_GROUP_SIZE} when that costs less`} <span class="t-small muted tells">{c.tells}</span></span>
+              <span><strong>{c.name}</strong>, {price(c.slug)} each{c.group && `, or ${price(c.group)} per group of up to ${LIST_GROUP_SIZE} when that costs less`} <span class="t-small muted tells">{c.tells}</span></span>
             </label>
           ))}
         </fieldset>

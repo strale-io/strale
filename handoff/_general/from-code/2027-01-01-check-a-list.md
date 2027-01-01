@@ -12,7 +12,7 @@ Intent: let someone with a spreadsheet, or an agent with one API call, check up 
 - **Deletion:** the file and answers go 7 days after upload, unstarted files after 24 hours (`lib/lists/purge.ts`), whatever the
   switch says and whatever the calls are doing. An upload's `Idempotency-Key` leaves a hash for 90 days, so a late repeat is refused.
 - **DNS:** when the caller's domain does not answer but Strale's resolver does, the failure no longer counts towards closing the tool
-  for everyone (`dnsFailure` in `lib/upstream-result.ts`). A null MX (RFC 7505) now reads as "accepts no email" in both email tools;
+  for everyone (`dnsFailure` in `capabilities/lib/bounded-dns.ts`). A null MX (RFC 7505) now reads as "accepts no email" in both email tools;
   `mx-lookup`, `domain-reputation`, `email-deliverability-check` and `email-auth-check` still count it as a mail server.
 - **Left out:** VAT numbers. No terms on file say that the EU's VIES service may be used in bulk. Domain age: registries limit automated volume.
 - **Open for Petter:** email lists at the bulk price, 7 days, the sentences.

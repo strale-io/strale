@@ -1,7 +1,7 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { resolveMx } from "node:dns/promises";
-import { dnsOrEmpty } from "../lib/upstream-result.js";
+import { dnsOrEmpty } from "./lib/bounded-dns.js";
 
 // Comprehensive email regex (RFC 5322 simplified)
 // Exported so email-validate-bulk can pre-extract domains for MX caching

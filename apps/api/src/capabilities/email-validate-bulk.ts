@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { nameserversSilent, resolverIsUp, UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { nameserversSilent, resolverIsUp } from "./lib/bounded-dns.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { EMAIL_RE, checkMx, validateOneEmail, type EmailValidationResult, type MxResult } from "./email-validate.js";
 
 // Batch email validation. Reuses email-validate's validateOneEmail() for the

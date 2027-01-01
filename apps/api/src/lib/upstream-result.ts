@@ -23,10 +23,6 @@
  * as the caller's fault. `upstream-result.test.ts` pins that.
  */
 
-import { randomBytes } from "node:crypto";
-import { Resolver } from "node:dns/promises";
-import { remainingCallMs } from "./call-cost.js";
-
 export class UpstreamUnavailableError extends Error {
   /** The upstream that failed, in words an operator recognises ("DNS MX query", "ESMA MiCA CASP register"). */
   readonly upstream: string;
@@ -114,94 +110,6 @@ export function dnsUnavailable(err: unknown, label: string): Error {
     `the resolver gave no answer (${code}). This says nothing about the domain's records; retry shortly.`,
     { code, cause: err },
   );
-}
-
-/** Codes that a domain's dead or broken nameservers produce at a healthy resolver. */
-const NAMESERVER_CODES = new Set(["ETIMEOUT", "ESERVFAIL"]);
-export const isNameserverFailure = (err: unknown): boolean => NAMESERVER_CODES.has(errorCode(err) ?? "");
-
-/** The circuit breaker and the failure taxonomy recognise this phrase; keep the three in step. */
-const NAMESERVERS_SILENT = "the domain's own nameservers gave no answer";
-const CONTROL_MS = 2_500;
-
-/**
- * The control query: a new random label directly under .com, one per check.
- * Nobody has asked for it before, so no cache holds it, and a resolver that has
- * lost its upstream must fail it. The normal answer is NXDOMAIN, which counts.
- *
- * Why .com. Its name servers are among the most dependable there are, and a
- * resolver may not make up the NXDOMAIN itself. In a signed zone it may, from a
- * cached NSEC or NSEC3 range that covers the name (RFC 8198), and random labels
- * under the root or a small zone would soon fall in such a range. .com signs
- * with NSEC3 opt-out (flag 1, seen in its answers 2026-12-23): an opt-out range
- * may hide unsigned delegations, so it does not prove that a name is absent and
- * RFC 8198 does not let a resolver answer from it. The label sits directly
- * under the zone, so no cached NXDOMAIN of a parent covers it either (RFC 8020).
- */
-const controlName = (): string => `${randomBytes(12).toString("hex")}.com`;
-
-async function askControl(): Promise<boolean> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    const resolver = new Resolver({ timeout: 2000, tries: 2 });
-    timer = setTimeout(() => resolver.cancel(), remainingCallMs(CONTROL_MS));
-    await resolver.resolveNs(controlName());
-    return true;
-  } catch (err) {
-    // degraded-ok: NXDOMAIN and NODATA are answers; anything else, or no time left to ask, shows
-    // nothing about our resolver, so the failure counts as ours.
-    return isDnsNegative(err);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-/** One control query at a time: a batch of names that fail together asks once. */
-let control: Promise<boolean> | null = null;
-
-/** Does our own resolver answer? A timeout, SERVFAIL or anything but an answer is no. */
-export function resolverIsUp(): Promise<boolean> {
-  return control ??= askControl().finally(() => { control = null; });
-}
-
-/** The caller's own domain does not answer, and our resolver does: unbilled, and no fault of the tool or of any other caller's domain. */
-export function nameserversSilent(label: string, code: string, cause?: unknown): UpstreamUnavailableError {
-  return new UpstreamUnavailableError(
-    label,
-    `${NAMESERVERS_SILENT} (${code}). This says nothing about which records the domain has; retry later.`,
-    { code, cause, targetFault: true },
-  );
-}
-
-/** Whose failure a lookup of a name the caller chose is. For a name of ours or a supplier's, use `dnsUnavailable`. */
-export async function dnsFailure(err: unknown, label: string): Promise<Error> {
-  return isNameserverFailure(err) && (await resolverIsUp()) ? nameserversSilent(label, errorCode(err)!, err) : dnsUnavailable(err, label);
-}
-
-/**
- * Run a DNS query; a negative answer becomes `[]`, any other failure throws.
- *
- * Use it wherever an executor used to write `try { await dns.resolveX(d) }
- * catch { return [] }`. `whose`: a name the caller chose, unless the query goes
- * to a source of ours such as a blocklist, whose silence counts against the tool.
- */
-export async function dnsOrEmpty<T>(fn: () => Promise<T[]>, label = "DNS query", whose: "caller" | "ours" = "caller"): Promise<T[]> {
-  try {
-    return await fn();
-  } catch (err) {
-    if (isDnsNegative(err)) return [];
-    throw whose === "caller" ? await dnsFailure(err, label) : dnsUnavailable(err, label);
-  }
-}
-
-/** `dnsOrEmpty` for the record types that resolve to one object (SOA). */
-export async function dnsOrNull<T>(fn: () => Promise<T>, label = "DNS query"): Promise<T | null> {
-  try {
-    return await fn();
-  } catch (err) {
-    if (isDnsNegative(err)) return null;
-    throw await dnsFailure(err, label);
-  }
 }
 
 /**

@@ -2,7 +2,8 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import dns from "node:dns/promises";
 import { DISPOSABLE_DOMAINS } from "../lib/disposable-domains.js";
-import { dnsOrEmpty, dnsFailure, isDnsNegative } from "../lib/upstream-result.js";
+import { dnsOrEmpty, dnsFailure } from "./lib/bounded-dns.js";
+import { isDnsNegative } from "../lib/upstream-result.js";
 
 // Known disposable services that the shared community list does not have.
 const ALSO_DISPOSABLE = [
