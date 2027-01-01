@@ -13,6 +13,7 @@ const report = (job) => ({
   audits: {},
 });
 let note = null;
+let notEnded = false;
 const answers = new Map();
 let next = 1;
 const ask = (url, navigation) => new Promise((resolve) => {
@@ -23,6 +24,7 @@ const ask = (url, navigation) => new Promise((resolve) => {
 process.on("message", async (message) => {
   if (message.type === "answer") return answers.get(message.id)?.(message.allowed);
   if (message.type === "stop") {
+    if (notEnded) return process.send({ type: "failed", stage: "end", message: "no answer" }, () => process.exit(0));
     if (!note) return; // does not stop: it has to be killed
     writeFileSync(note, "asked to stop");
     return process.send({ type: "failed", stage: "run", message: "Target closed" }, () => process.exit(0));
@@ -42,6 +44,11 @@ process.on("message", async (message) => {
   if (path === "/crash") process.exit(7);
   if (path === "/connect") return process.send({ type: "failed", stage: "connect", message: "socket hang up ws://browser?token=secret-value&x=1" });
   if (path === "/run-error") return process.send({ type: "failed", stage: "run", message: "Protocol error" });
+  if (path === "/not-ended") return process.send({ type: "failed", stage: "end", message: "no answer ws://browser?token=secret-value" });
+  if (path === "/refused-not-ended") {
+    notEnded = true;
+    return ask("http://10.0.0.1/", true);
+  }
   if (path === "/stop") {
     note = new URL(job.url).searchParams.get("note");
     return ask("http://10.0.0.1/", true);

@@ -11,8 +11,12 @@ Intent: page-speed-test also checks the address each part of a measured page was
   only after that, so the page asks for nothing more once a run is over. Requests still waiting
   when the load wait ends are called off. The caller always gets the first error.
 - The browser is ended with `Browser.crash`. Closing it let the page go on for a few
-  milliseconds. Where core files are switched on, a crash writes one (about 45 MB on disk in a
-  local test). Check `ulimit -c` in the browser service: it should be 0. If not, set it to 0 there.
+  milliseconds. Where core files are switched on, a crash writes one (48 MB on disk in a
+  local run of the service). **Before this is deployed**, give the browser service the start
+  command in `apps/api/railway-config.md` ("Start command"), which switches them off.
+- If the browser refuses that command or has not ended after 3 seconds, the run fails, not
+  charged, and the API logs `page-speed-browser-not-ended`. A run that had already failed keeps
+  its own error and is logged too. Three in a row suspend the tool, like any failure on our side.
 - The measuring process gets 10 seconds to do this when a run ends without a report. One that is
   busy with a recording for longer is stopped as before, and the browser then ends by itself.
 - Pages cannot start a service worker while they are measured. WebSocket connections follow the

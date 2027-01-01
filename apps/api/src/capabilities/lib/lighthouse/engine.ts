@@ -15,7 +15,8 @@
  *    busy, unbilled. Waiting never shortens the page's load wait;
  *  - one deadline per measurement. At it, or at a refusal, the child ends the
  *    browser and then itself, and is killed if it has not within STOP_MS. A
- *    report is only sent once the browser has ended;
+ *    report is only sent once the browser has ended, and a browser that does
+ *    not end in time fails the run;
  *  - the child's heap is capped at WORKER_HEAP_MB, apart from the API's own;
  *  - the child gets a fixed minimal environment (none of the API's secrets)
  *    and, when the API runs as root, the unprivileged user document-ocr uses;
@@ -231,6 +232,12 @@ function runWorker(options: MeasureOptions): Promise<LighthouseReport> {
       if (child.connected) child.send(message, () => undefined);
     };
     child.on("message", (message: WorkerMessage) => {
+      if (message.type === "failed" && message.stage === "end") {
+        // Logged for every run, also one that has already failed for another reason.
+        logWarn("page-speed-browser-not-ended", "the browser of a finished page speed run did not end in time", { detail: stripToken(message.message).slice(0, 300) });
+        fail(stoppedByUs("browser_not_ended", "the browser did not stop when the measurement was over."));
+        return;
+      }
       if (settled) return;
       switch (message.type) {
         case "check":

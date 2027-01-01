@@ -141,10 +141,10 @@ describe("one measurement", () => {
     await vi.advanceTimersByTimeAsync(MIN_RUN_MS + 400);
     const noStart = await stuck;
     vi.useRealTimers();
-    const failures = [noStart, await failure(measure("/crash")), await failure(measure("/run-error")), await failure(measure("/connect"))];
-    expect(failures.map((err) => err.code)).toEqual(["browser_no_start", "worker_stopped", "browser_run", "browser_connect"]);
-    expect(await Promise.all(failures.map(countsAgainstUs))).toEqual([true, true, true, true]);
-    expect(failures.map((err) => err.retryable)).toEqual([false, false, false, true]);
+    const failures = [noStart, await failure(measure("/crash")), await failure(measure("/run-error")), await failure(measure("/connect")), await failure(measure("/not-ended"))];
+    expect(failures.map((err) => err.code)).toEqual(["browser_no_start", "worker_stopped", "browser_run", "browser_connect", "browser_not_ended"]);
+    expect(await Promise.all(failures.map(countsAgainstUs))).toEqual([true, true, true, true, true]);
+    expect(failures.map((err) => err.retryable)).toEqual([false, false, false, true, false]);
   }, 60_000);
 
   it("a browser that cannot be reached is retryable, and its token stays out of the error and the log", async () => {
@@ -159,6 +159,16 @@ describe("one measurement", () => {
 describe("addresses the page asks for", () => {
   const refusal = new Error("private address");
   const checkRequest = async (url: string) => { if (url.includes("10.0.0.1")) throw refusal; };
+
+  it("a browser that does not end is logged, also when the run had already failed for another reason", async () => {
+    const logged = ["page-speed-browser-not-ended", expect.any(String), { detail: expect.stringContaining("no answer") }];
+    await failure(measure("/not-ended"));
+    expect(logWarnMock.mock.calls).toEqual([logged]);
+    expect(JSON.stringify(logWarnMock.mock.calls)).not.toContain("secret-value");
+    logWarnMock.mockClear();
+    expect(await failure(measure("/refused-not-ended", { checkRequest }))).toBe(refusal);
+    await vi.waitFor(() => expect(logWarnMock.mock.calls).toEqual([logged]), { timeout: 5_000 });
+  });
 
   it("a refused redirect ends the measurement with that refusal", async () => {
     expect(await failure(measure("/redirect", { checkRequest }))).toBe(refusal);

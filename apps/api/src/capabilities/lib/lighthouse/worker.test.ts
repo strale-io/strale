@@ -8,10 +8,16 @@
 import { existsSync } from "node:fs";
 import http from "node:http";
 import net, { type AddressInfo } from "node:net";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import puppeteer, { type Browser } from "puppeteer-core";
 import { buildBrowserlessSocketUrl } from "../../../lib/browserless-launch.js";
 import { MIN_RUN_MS, measureWithLighthouse } from "./engine.js";
+
+const { logWarnMock } = vi.hoisted(() => ({ logWarnMock: vi.fn() }));
+vi.mock("../../../lib/log.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../lib/log.js")>()),
+  logWarn: logWarnMock,
+}));
 
 const CHROME = ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
   .find((path) => existsSync(path));
@@ -108,8 +114,11 @@ afterAll(() => {
 const FAR_MS = 500;
 const ENDING = /^Browser\.(close|crash)$/;
 
+/** What can become of the command that ends the browser, other than the browser ending. */
+type Crash = "refused" | "unanswered";
+
 /** Passes the connection to the browser on, and notes the commands sent over it. */
-async function listenIn(endpoint: string, commands: string[]): Promise<{ url: string; close: () => void; ended: () => boolean }> {
+async function listenIn(endpoint: string, commands: string[], crash?: Crash): Promise<{ url: string; close: () => void; ended: () => boolean }> {
   let ended = false;
   const target = new URL(endpoint);
   const browserPort = Number(target.port);
@@ -117,6 +126,7 @@ async function listenIn(endpoint: string, commands: string[]): Promise<{ url: st
     const browser = net.connect(browserPort, "127.0.0.1");
     let sent = Buffer.alloc(0);
     let greeted = false;
+    let crashCommand: { id: number; sessionId?: string } | null = null;
     const note = (chunk: Buffer) => {
       sent = Buffer.concat([sent, chunk]);
       if (!greeted) {
@@ -134,13 +144,22 @@ async function listenIn(endpoint: string, commands: string[]): Promise<{ url: st
         if (sent.length < head + 4 + size) return;
         const mask = sent.subarray(head, head + 4);
         const body = Buffer.from(sent.subarray(head + 4, head + 4 + size)).map((byte, i) => byte ^ mask[i % 4]!);
-        const method = /"method":"([\w.]+)"/.exec(Buffer.from(body).toString())?.[1];
+        const command = Buffer.from(body).toString();
+        const method = /"method":"([\w.]+)"/.exec(command)?.[1];
         if (method) commands.push(method);
+        if (method === "Browser.crash") crashCommand = JSON.parse(command) as typeof crashCommand;
         sent = sent.subarray(head + 4 + size);
       }
     };
     client.on("data", (chunk) => {
       note(chunk);
+      if (crash && crashCommand) { // the browser never hears of it
+        const { id, sessionId } = crashCommand;
+        crashCommand = null;
+        const reply = Buffer.from(JSON.stringify({ id, sessionId, error: { code: -32000, message: "Not allowed" } }));
+        if (crash === "refused") client.write(Buffer.concat([Buffer.from([0x81, reply.length]), reply]));
+        return;
+      }
       if (commands.some((method) => ENDING.test(method))) setTimeout(() => browser.write(chunk), FAR_MS);
       else browser.write(chunk);
     });
@@ -157,10 +176,10 @@ async function listenIn(endpoint: string, commands: string[]): Promise<{ url: st
 
 const reached: string[] = [];
 
-async function measure(path: string, loadWaitMs: number, over: { commands?: string[]; refusedHost?: string; allowedMs?: number } = {}) {
+async function measure(path: string, loadWaitMs: number, over: { commands?: string[]; refusedHost?: string; allowedMs?: number; crash?: Crash } = {}) {
   const browser = await launch();
   let reportedAt = Infinity;
-  const connection = over.commands ? await listenIn(browser.wsEndpoint(), over.commands) : { url: browser.wsEndpoint(), close: () => {}, ended: () => true };
+  const connection = over.commands ? await listenIn(browser.wsEndpoint(), over.commands, over.crash) : { url: browser.wsEndpoint(), close: () => {}, ended: () => true };
   try {
     const report = await measureWithLighthouse({
       browserWSEndpoint: connection.url,
@@ -268,6 +287,19 @@ it("a page that never stops asking is over once its report is in", async () => {
   const ticks = asked.filter((r) => r.url.endsWith("-tick"));
   expect([...new Set(ticks.map((r) => `${r.host} ${r.url}`))].sort()).toEqual(["other.test /worker-tick", "site.test /page-tick", "site.test /worker-tick"]); // and none of refused.test
 }, TEST_MS);
+
+it("a run whose browser does not end in time fails, uncharged, and is logged", async () => {
+  for (const [crash, problem] of [["refused", "Not allowed"], ["unanswered", "no answer"]] as const) {
+    logWarnMock.mockClear();
+    const commands: string[] = [];
+    await expect(measure("/tireless", 2_500, { commands, crash }), crash).rejects.toMatchObject({
+      code: "browser_not_ended",
+      message: expect.stringContaining("not charged"),
+    });
+    expect(logWarnMock.mock.calls, crash).toEqual([["page-speed-browser-not-ended", expect.any(String), { detail: expect.stringContaining(problem) }]]);
+    expect(commands.filter((method) => ENDING.test(method)), crash).toEqual(["Browser.crash", "Browser.close"]);
+  }
+}, 2 * TEST_MS);
 
 it("a page's service worker is not started, in the page or in a frame of another site", async () => {
   asked.length = 0;

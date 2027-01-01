@@ -101,4 +101,5 @@ export type WorkerMessage =
   | ReachedRequest
   | DocumentSeen
   | { type: "report"; report: LighthouseReport }
-  | { type: "failed"; stage: "connect" | "run"; message: string };
+  /** `end`: the run is over but its browser did not end in time. Sent after any other failure too. */
+  | { type: "failed"; stage: "connect" | "run" | "end"; message: string };

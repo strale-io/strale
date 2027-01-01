@@ -334,13 +334,36 @@ async function measure(browser: Browser, control: CDPSession, job: RunRequest): 
   };
 }
 
-/** How long ending the browser may hold up a report. It takes a fraction of a second. */
+/** How long the browser has to end. It takes a fraction of a second. */
 const END_MS = 3_000;
+/** What a busy machine may still have to tell this process once that time is up. */
+const LAST_WORD_MS = 100;
+const wait = (ms: number) => new Promise<void>((resolve) => { setTimeout(resolve, ms); });
+/** Ends the browser of a run that is over, once; true when it has ended. */
+let endBrowser = async (): Promise<boolean> => true;
+
 /**
- * Ends the browser of a run that is over. A browser that is closed, or loses
- * its connection, goes on with the page for a moment; one that crashes does not.
+ * A browser that is closed, or loses its connection, goes on with the page for
+ * a moment; one that crashes does not. So one that had to be closed has not
+ * ended in time, and the API is told.
  */
-let endBrowser = async (): Promise<void> => {};
+async function end(browser: Browser, control: CDPSession): Promise<boolean> {
+  const gone = new Promise<string>((resolve) => { browser.once("disconnected", () => resolve("")); });
+  if (!browser.connected) return true;
+  // A crash drops the connection; a refusal means that the browser is still there.
+  const answered = control.send("Browser.crash").then(
+    () => gone,
+    (err: Error) => (browser.connected ? `refused: ${err.message}` : ""),
+  );
+  const late = wait(END_MS).then(() => wait(LAST_WORD_MS)).then(() => "no answer");
+  const problem = await Promise.race([gone, answered, late]);
+  if (!problem) return true;
+  await send({ type: "failed", stage: "end", message: problem });
+  await Promise.race([gone, wait(END_MS), browser.close().catch(() => {
+    // degraded-ok: nothing more is asked of this browser; the browser service ends the session when the connection drops anyway.
+  })]);
+  return false;
+}
 
 async function run(job: RunRequest): Promise<void> {
   let browser: Browser;
@@ -355,21 +378,13 @@ async function run(job: RunRequest): Promise<void> {
     await send({ type: "failed", stage: "connect", message: (err as Error).message });
     return;
   }
-  const close = () => browser.close().catch(() => {
-    // degraded-ok: nothing more is asked of this browser; the browser service ends the session when the connection drops anyway.
-  });
   try {
     const control = await browser.target().createCDPSession();
-    const end = async () => {
-      await control.send("Browser.crash").catch(() => {
-        // degraded-ok: a crash drops the connection, so this is how it succeeds; a browser still there is closed below.
-      });
-      if (browser.connected) await close();
-    };
-    endBrowser = () => Promise.race([end(), new Promise<void>((resolve) => { setTimeout(resolve, END_MS); })]);
+    let ending: Promise<boolean> | undefined;
+    endBrowser = () => (ending ??= end(browser, control));
     const report = await measure(browser, control, job);
-    await endBrowser(); // first: the engine stops this process as soon as it has the report
-    await send({ type: "report", report });
+    // First: the engine stops this process as soon as it has the report.
+    if (await endBrowser()) await send({ type: "report", report });
   } catch (err) {
     // degraded-ok: nothing is swallowed; the engine logs this message and throws.
     await send({ type: "failed", stage: "run", message: (err as Error).message });
