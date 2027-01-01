@@ -44,7 +44,7 @@ describe("google-search requests", () => {
     for (const odd of [0, -1, "many", null]) expect(await sent({ query: "crm", num_results: odd })).toEqual({ q: "crm", num: 10 });
   });
 
-  it.each([["example.com"], ["https://Example.com/pricing?x=1"], [" example.com "]])("searches within the site %j", async (site) => {
+  it.each([["example.com"], ["https://Example.com/"], [" example.com "]])("searches within the site %j", async (site) => {
     expect(await sent({ query: "crm", site })).toEqual({ q: "crm site:example.com", num: 10 });
   });
 
@@ -53,7 +53,7 @@ describe("google-search requests", () => {
   });
 
   it.each([
-    { site: "example" }, { site: "a.com OR b.com" }, { site: "site:a.com" }, { site: 5 }, { site: "127.0.0.1" },
+    { site: "example" }, { site: "example.com/blog" }, { site: "https://example.com/?x=1" }, { site: "example.com:8080" }, { site: "a.com OR b.com" }, { site: "site:a.com" }, { site: 5 }, { site: "127.0.0.1" },
     { time_range: "decade" }, { time_range: "constructor" }, { time_range: 7 },
   ])("refuses %j before the paid search", async (input) => {
     await expect(search({ query: "crm", ...input })).rejects.toBeInstanceOf(CapabilityRefusalError);

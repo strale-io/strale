@@ -1,3 +1,4 @@
+import { isAscii, isUtf8 } from "node:buffer";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { toFetchUrl } from "../lib/target-input.js";
 import { assertNotBlockStatus } from "../lib/site-access.js";
@@ -6,6 +7,7 @@ import { MAX_FETCHED_HTML_BYTES, readBodyWithLimit } from "../lib/resource-limit
 import { validateUrl } from "../lib/url-validator.js";
 import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { targetUnavailable } from "../lib/upstream-result.js";
+import { isFeed, readFeedText, rootName } from "./lib/feed-text.js";
 import { decodePage } from "./lib/page-charset.js";
 import { CLOSED_REFERENCE, decode, plainText, readPageText } from "./lib/page-text.js";
 import { readPdfText } from "./lib/pdf-text.js";
@@ -39,6 +41,13 @@ const MAX_TEXT_CHARS = 50_000;
 const FORMATS = ["text", "main_text", "markdown"] as const;
 type Format = (typeof FORMATS)[number];
 
+/**
+ * The largest page main_text and markdown are made from. The page is read on
+ * the API's own thread: markup written to be slow takes about as long at this
+ * size as the whole text of a page of MAX_FETCHED_HTML_BYTES does.
+ */
+const MAX_FORMATTED_CHARS = 4 * 1024 * 1024;
+
 function formatOf(value: unknown): Format {
   if (value === undefined || value === null || value === "") return "text";
   const wanted = typeof value === "string" ? value.trim().toLowerCase() : "";
@@ -52,7 +61,7 @@ function formatOf(value: unknown): Format {
 }
 
 function startOf(value: unknown): number {
-  if (value === undefined || value === null || value === "") return 0;
+  if (value === undefined || value === null || (typeof value === "string" && value.trim() === "")) return 0;
   const start = typeof value === "number" || typeof value === "string" ? Number(value) : NaN;
   if (Number.isSafeInteger(start) && start >= 0) return start;
   throw inputRefusal(
@@ -77,6 +86,13 @@ function partOf(text: string, start: number) {
   const truncated = end < text.length;
   return { text: storable(text.slice(start, end)), truncated, total_characters: text.length, next_start: truncated ? end : null };
 }
+
+/**
+ * Main content with less than this share of the page's text is not trusted:
+ * the page marks its own content as hidden or as a menu. Of 20 large sites'
+ * pages read on 2027-01-01, none kept less than 36%.
+ */
+const MIN_MAIN_SHARE = 0.2;
 
 /** Is this body a web page, and not JSON, Markdown or another text file? Servers leave the type out or get it wrong, so the body counts too. */
 const isMarkup = (contentType: string, body: string) =>
@@ -149,7 +165,7 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
     }
     return pdfResult(body, fullUrl);
   }
-  const raw = decodePage(body, response.headers.get("content-type") ?? "").html;
+  const raw = pageOf(body, response.headers.get("content-type") ?? "");
   // U+0000 is valid in a JS string and not storable in a Postgres text or
   // jsonb value: one NUL in the output fails the write for the whole call.
   const withoutNuls = raw.replaceAll("\u0000", "");
@@ -171,7 +187,15 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
 
   const language = htmlLang(html)?.trim() ?? null;
 
-  const part = partOf(format === "text" ? wholeText(html) : mainText(html, contentType, format, response.url || fullUrl), start);
+  const content = contentOf(html, contentType, format, response.url || fullUrl);
+  if (content.text === "") {
+    throw inputRefusal(
+      "'url' must be a page with text; this page has none as the server sends it.",
+      "url",
+      "Send 'url' as a page that holds its text without JavaScript, or use url-to-markdown, which runs the page's scripts.",
+    );
+  }
+  const part = partOf(content.text, start);
 
   return {
     output: {
@@ -179,6 +203,7 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
       truncated: part.truncated,
       total_characters: part.total_characters,
       next_start: part.next_start,
+      format: content.format,
       title: storable(title),
       meta_description: metaDescription === null ? null : storable(metaDescription),
       language,
@@ -197,10 +222,34 @@ function wholeText(html: string): string {
   return tidy(decodeEntities(text));
 }
 
-/** The page's main content. A body that is not a web page is its own main content, as it stands. */
-function mainText(body: string, contentType: string, format: Format, address: string): string {
-  if (!isMarkup(contentType, body)) return plainText(body).text;
-  return readPageText(body, { whole: true, ...(format === "markdown" ? { markdownFrom: address } : {}) }).text;
+/** The body as text. Servers name the wrong character set, so bytes that are UTF-8 are read as UTF-8 whatever it says. */
+function pageOf(body: Buffer, contentType: string): string {
+  return !isAscii(body) && isUtf8(body) ? body.toString("utf8") : decodePage(body, contentType).html;
+}
+
+/** How much of a Markdown text is words: the addresses of its links are not. */
+const wordChars = (text: string) => text.replace(/\]\([^)\s]*|<https?:[^>\s]*/g, "").length;
+
+/** The page in the format asked for, and the format it came out in. */
+function contentOf(body: string, contentType: string, format: Format, address: string): { text: string; format: Format } {
+  if (format === "text") return { text: wholeText(body), format };
+  // A body that is not a web page is its own main content, as it stands.
+  if (!isMarkup(contentType, body)) return { text: plainText(body).text, format };
+  if (body.length > MAX_FORMATTED_CHARS) {
+    throw inputRefusal(
+      "'format' must be text for a page this large: main_text and markdown read pages of at most 4 MiB.",
+      "format",
+      "Send 'format' as text, or leave it out, to get all the text of this page.",
+    );
+  }
+  const markdownFrom = format === "markdown" ? address : undefined;
+  const root = rootName(body);
+  const isXml = root !== "html" && ((/xml/i.test(contentType) && !/html/i.test(contentType)) || /^\s*<\?xml/i.test(body));
+  const main = isFeed(root) ? readFeedText(body, markdownFrom) ?? ""
+    : isXml ? "" : readPageText(body, { whole: true, ...(markdownFrom === undefined ? {} : { markdownFrom }) }).text;
+  const whole = wholeText(body);
+  const isLost = main === "" || (!isFeed(root) && wordChars(main) < whole.length * MIN_MAIN_SHARE);
+  return isLost ? { text: whole, format: "text" } : { text: main, format };
 }
 
 /** The text layer of a PDF, with how much of the document it covers. */

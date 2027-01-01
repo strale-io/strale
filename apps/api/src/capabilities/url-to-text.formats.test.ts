@@ -34,7 +34,7 @@ describe("url-to-text formats", () => {
     const whole = await read();
     expect(whole).toEqual({
       text: "T \n Home \nlater\nHead\nSee this .", title: "T", meta_description: null, language: "en", url: "https://example.com/a/b",
-      truncated: false, total_characters: 31, next_start: null,
+      truncated: false, total_characters: 31, next_start: null, format: "text",
     });
     expect(await read({ format: "text", start: 0 })).toEqual(whole);
     expect(await read({ format: "", start: null })).toEqual(whole);
@@ -53,6 +53,60 @@ describe("url-to-text formats", () => {
     expect((await read({ format: "markdown" })).text).toBe("# Title\n\n<b>a</b> < b &amp; c");
   });
 
+  // Charged as empty answers until the first review of this change (2027-01-01).
+  it.each(["main_text", "markdown"])("gives the whole page, and says so, when a page hides its own content, as %s", async (format) => {
+    serve('<div style="visibility:hidden"><h1>Price</h1><p>All of it</p></div>');
+    expect(await read({ format })).toMatchObject({ text: "Price\nAll of it", format: "text" });
+    serve(`<p>We use cookies</p><div style="visibility:hidden"><h1>Price</h1><p>${"All of it. ".repeat(20)}</p></div>`);
+    const answer = await read({ format });
+    expect(answer.format).toBe("text");
+    expect(answer.text).toContain("All of it. All of it.");
+    serve(`<p>A page</p><div hidden>later</div>`);
+    expect(await read({ format })).toMatchObject({ text: "A page", format });
+  });
+
+  it.each(["text", "main_text", "markdown"])("refuses a page without text, uncharged, as %s", async (format) => {
+    for (const [body, type] of [["<div id=root></div><script>go()</script>", "text/html"], [" \n", "text/plain"], ["", ""]]) {
+      serve(body, type);
+      await expect(read({ format })).rejects.toThrow(/has none as the server sends it/);
+    }
+  });
+
+  it("reads the entries of a feed", async () => {
+    serve(`<?xml version="1.0"?><!-- <html> --><rss version="2.0"><channel><title>News &amp;amp; more</title><link>https://example.com/</link><image><title>Logo</title></image>
+      <item><title>Feed Rates cut</title><link>https://example.com/1?a=1&amp;b=2</link><pubDate>Fri, 01 Jan 2027</pubDate><description>&lt;p&gt;Body &lt;a href="/x"&gt;one&lt;/a&gt;&lt;script&gt;</description></item>
+      <item><title><![CDATA[Storm <now>]]></title><guid>7</guid><description><![CDATA[<p>Two</p>]]></description><content:encoded><![CDATA[<p>All of two</p>]]></content:encoded></item></channel></rss>`, "application/rss+xml");
+    expect(await read({ format: "main_text" })).toMatchObject({
+      format: "main_text", text: "News & more\nhttps://example.com/\n\nFeed Rates cut\nhttps://example.com/1?a=1&b=2\nFri, 01 Jan 2027\nBody one\n\nStorm <now>\nAll of two",
+    });
+    expect((await read({ format: "markdown" })).text).toBe([
+      "# [News & more](https://example.com/)", "## [Feed Rates cut](https://example.com/1?a=1&b=2)", "Fri, 01 Jan 2027", "Body [one](https://example.com/x)", "## Storm <now>", "All of two",
+    ].join("\n\n"));
+    serve('<feed xmlns="http://www.w3.org/2005/Atom"><title>F</title><entry><title type="html">A &lt;b&gt;b&lt;/b&gt;</title><link rel="self" href="/s"/><link href="/a"/><updated>2027-01-01</updated><content type="xhtml"><div>Hi</div></content></entry></feed>', "text/xml");
+    expect((await read({ format: "markdown" })).text).toBe("# F\n\n## [A b](https://example.com/a)\n\n2027-01-01\n\nHi");
+  });
+
+  it("gives all the text of any other XML document, and says so", async () => {
+    serve("<?xml version='1.0'?><order><title>First</title><total>5</total></order>", "application/xml");
+    expect(await read({ format: "markdown" })).toMatchObject({ text: "First 5", format: "text" });
+  });
+
+  it("makes main content only of a page it can read quickly, and refuses a larger one uncharged", async () => {
+    serve(`<p>a</p>${" ".repeat(4 * 1024 * 1024)}`);
+    await expect(read({ format: "markdown" })).rejects.toThrow(/at most 4 MiB/);
+    expect((await read()).text).toBe("a");
+  });
+
+  it("is not held up by a hostile page of the largest size", async () => {
+    const unit = "<a href=/a><h1>x";
+    serve(unit.repeat(1024 * 1024));
+    const started = process.cpuUsage().user;
+    await read({ format: "markdown" }).catch(() => undefined);
+    serve(unit.repeat(256 * 1024));
+    await read({ format: "markdown" });
+    expect((process.cpuUsage().user - started) / 1e6).toBeLessThan(4);
+  }, 60_000);
+
   it.each([{ format: "pdf" }, { format: 1 }, { start: -1 }, { start: 1.5 }, { start: "x" }])("refuses %j before it reads the page", async (input) => {
     await expect(read(input)).rejects.toBeInstanceOf(CapabilityRefusalError);
     expect(safeFetchMock).not.toHaveBeenCalled();
@@ -68,6 +122,11 @@ describe("url-to-text in parts", () => {
     expect(parts.map((p) => p.text).join("")).toBe(long);
     expect(parts.map((p) => [p.truncated, p.next_start])).toEqual([[true, 49_999], [true, 99_999], [false, null]]);
     expect(parts[0].total_characters).toBe(110_001);
+  });
+
+  it("reads a blank start as none", async () => {
+    serve(PAGE);
+    expect((await read({ start: " " })).next_start).toBeNull();
   });
 
   it("refuses a start past the end, and any start for a PDF", async () => {
@@ -91,5 +150,12 @@ describe("url-to-text characters", () => {
     expect((await read()).text).toBe("Malmö");
     serve(Buffer.from('<meta charset="windows-1252"><p>Malm\xf6 \x96 5</p>', "latin1"), "text/html");
     expect((await read()).text).toBe("Malmö – 5");
+  });
+
+  it("reads UTF-8 as UTF-8 whatever the header or the page says", async () => {
+    serve("<p>hé</p>", "text/html; charset=iso-8859-1");
+    expect((await read()).text).toBe("hé");
+    serve('<meta charset="windows-1252"><p>hé</p>', "text/html");
+    expect((await read()).text).toBe("hé");
   });
 });

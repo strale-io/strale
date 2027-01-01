@@ -515,6 +515,7 @@ describe("requests to MET", () => {
     expect(await at({ hours: 48 })).toHaveLength(48);
     expect(await at({ hours: "6" })).toHaveLength(6);
     expect(await at({ hours: 0 })).toEqual([]);
+    expect(await at({ hours: " " })).toHaveLength(24);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 

@@ -159,9 +159,31 @@ if (a) {
       .toBe("## [News](https://example.com/a)\n\n### Card\n\nWords\n\n<https://example.com/b>");
   });
 
-  it("separates table cells, and leaves no mark for an empty last one", () => {
-    expect(md("<table><tr><th>Name</th><th>Price</th></tr><tr><td>A </td><td></td><td>2</td></tr><tr><td>B</td><td></td></tr></table>"))
-      .toBe("Name | Price\nA | | 2\nB");
+  it("keeps a place for every table cell, so that no value moves under another heading", () => {
+    expect(md("<table><tr><th></th><th>Price</th><th>Stock</th></tr><tr><td>A </td><td></td><td>2</td></tr><tr><td></td><td>5<td></tr><tr><td><p>B|b</p></td><td><div>6</div><div>7</div></td><td><a href='/c'>c</a></td></tr></table>"))
+      .toBe("| | Price | Stock |\n| A | | 2 |\n| | 5 | |\n| B\\|b | 6 7 | [c](https://example.com/c) |");
+  });
+
+  it("keeps the columns of a table whose cells cover several rows or columns, or are not shown", () => {
+    expect(md("<table><tr><td rowspan=2>A</td><td>1</td><td rowspan=3>x</td></tr><tr><td>2</td></tr><tr><td colspan=2>B</td></tr><tr><td hidden>no</td><td>C</td><td>3</td></tr></table>"))
+      .toBe("| A | 1 | x |\n| | 2 | |\nB\n| C | 3 |");
+  });
+
+  it("writes the cells of a layout table one below the other", () => {
+    expect(md("<table><tr><td>Menu</td><td><h1>Head</h1><p>Text</p><table><tr><td>a</td><td></td><td>b</td></tr></table></td></tr></table>"))
+      .toBe("Menu\n\n# Head\n\nText\n\n| a | | b |");
+    expect(md(`<table><tr><td>a</td><td>${"word ".repeat(300)}</td></tr></table>`)).toBe(`a\n${"word ".repeat(300).trim()}`);
+  });
+
+  it("does not let a few bytes ask for millions of cells", () => {
+    expect(md(`<table>${"<tr><td colspan=1000 rowspan=1000>x<td rowspan=1000>y".repeat(5_000)}</table>`).length).toBeLessThan(200_000);
+  });
+
+  it("reads links against the page's first <base>", () => {
+    const link = '<p><a href="a?x=1&amp;y=2">a</a></p>';
+    expect(md(`<base target="_blank"><base href="/other/?p&amp;q"><base href="/second/">${link}`)).toBe("[a](https://example.com/other/a?x=1&y=2)");
+    expect(md(`<base href="https://cdn.example.org/v1/">${link}`)).toBe("[a](https://cdn.example.org/v1/a?x=1&y=2)");
+    expect(md(`<base href="javascript:x">${link}`)).toBe("[a](https://example.com/docs/a?x=1&y=2)");
   });
 
   it("keeps a list number that is the page's own text", () => {
@@ -171,7 +193,7 @@ if (a) {
   it("is not held up by hostile markup", () => {
     const started = performance.now();
     md(`<a href=x><pre>${" ".repeat(500_000)}x</pre></a>`);
-    for (const unit of ["<a href=x>", "<li><a hreflang=x href=x>", "<ul>", "<pre>", "<a href=x><h1>", "<td>", "<code>", "</a>", "&a;"]) {
+    for (const unit of ["<a href=x>", "<li><a hreflang=x href=x>", "<ul>", "<pre>", "<a href=x><h1>", "<td>", "<table><tr><td>", "<tr><td>x<td>", "<table><tr><td rowspan=99>x<td>", "<code>", "</a>", "&a;"]) {
       md(unit.repeat(100_000));
     }
     expect(performance.now() - started).toBeLessThan(15_000);

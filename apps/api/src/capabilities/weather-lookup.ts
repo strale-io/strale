@@ -506,7 +506,7 @@ const DEFAULT_FORECAST_HOURS = 24;
 
 /** How many hours of the hourly forecast to return. */
 function forecastHours(value: unknown): number {
-  if (value === undefined || value === null || value === "") return DEFAULT_FORECAST_HOURS;
+  if (value === undefined || value === null || (typeof value === "string" && value.trim() === "")) return DEFAULT_FORECAST_HOURS;
   const hours = typeof value === "number" || typeof value === "string" ? Number(value) : NaN;
   if (!Number.isInteger(hours) || hours < 0 || hours > MAX_FORECAST_HOURS) {
     throw inputRefusal(

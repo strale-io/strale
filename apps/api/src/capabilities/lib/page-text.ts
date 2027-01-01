@@ -74,7 +74,7 @@ export const asksNotToBeCopied = (rule: string | null) => rule !== null && OPT_O
 const isSpace = (c: number) => c === 0x20 || c === 0x0a || c === 0x09 || c === 0x0d || c === 0x0c;
 const isLetter = (c: number) => (c >= 0x41 && c <= 0x5a) || (c >= 0x61 && c <= 0x7a);
 const GT = 0x3e, SLASH = 0x2f, EQUALS = 0x3d;
-const WANTED = new Set(["type", "name", "property", "content", "itemtype", "typeof", "itemprop", "href", "role", "hidden", "style", "hreflang"]);
+const WANTED = new Set(["type", "name", "property", "content", "itemtype", "typeof", "itemprop", "href", "role", "hidden", "style", "hreflang", "colspan", "rowspan"]);
 const MAX_VALUE_CHARS = 500;
 
 /** Does this "<" begin a tag or a comment? One that does not is text. */
@@ -195,6 +195,19 @@ const SPACED = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "pre", "blockqu
 /** A reference with its semicolon. Without one, "&copy=" in an address or a line of code is not a reference. */
 export const CLOSED_REFERENCE = /&(?:#(?:x[\da-f]+|\d+)|[a-z][a-z\d]{1,30});/gi;
 
+/** A table row whose cells are longer than this, or hold a heading, code or another table, is layout: its cells are written one below the other. */
+const MAX_CELL_CHARS = 1_000;
+/** Cells joined over columns or rows that are counted in one page, so a few bytes cannot ask for millions of empty cells. */
+const MAX_SPANNED_CELLS = 20_000;
+
+/** A table being written as Markdown. Places are numbers of pieces. */
+interface Table {
+  at: number;
+  /** For each column, how many rows to come a cell above still covers. */
+  covered: number[];
+  row: { at: number; before: string | undefined; layout: boolean; cells: { at: number; across: number; down: number }[] } | null;
+}
+
 /** What a heading's link to itself shows. */
 const ANCHOR_SIGN = /^[¶#§]$/;
 
@@ -202,9 +215,9 @@ const ANCHOR_SIGN = /^[¶#§]$/;
 function linkTarget(href: string | undefined, base: string): string | null {
   const target = href ? decode(href, CLOSED_REFERENCE).trim() : "";
   if (target.startsWith("#")) return "";
-  if (target === "" || target.length >= MAX_VALUE_CHARS || !URL.canParse(target, base)) return null;
-  const url = new URL(target, base);
-  return /^(?:https?|mailto):$/.test(url.protocol) ? url.href.replaceAll("(", "%28").replaceAll(")", "%29").replaceAll("&", "&amp;") : null;
+  if (target === "" || target.length >= MAX_VALUE_CHARS) return null;
+  const url = URL.parse(target, base);
+  return url && /^(?:https?|mailto):$/.test(url.protocol) ? url.href.replaceAll("(", "%28").replaceAll(")", "%29").replaceAll("&", "&amp;") : null;
 }
 
 export function readPageText(html: string, options: ReadOptions = {}): PageText {
@@ -225,9 +238,16 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
   /** Markdown only: where the last heading or list mark was written. What follows stays on its line. */
   let markAt = -2;
   let inLink = false;
+  /** Markdown only: what relative links are read against. */
+  let address = options.markdownFrom ?? "";
+  let based = false;
   const push = (text: string) => { pieces.push(text); linked.push(inLink); };
+  const tables: Table[] = [];
   const cutTo = (length: number) => {
     if (length < pieces.length) pieces.length = linked.length = length;
+    while (tables.length > 0 && tables[tables.length - 1]!.at > pieces.length) tables.pop();
+    const table = tables[tables.length - 1];
+    if (table?.row && table.row.at > pieces.length) table.row = null;
     if (markAt >= pieces.length) markAt = -2;
   };
 
@@ -250,10 +270,8 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     if (text) push(text);
   };
   const newLine = (spaced = false) => {
-    // An empty last cell, or a heading or list mark that nothing followed.
-    if (markdown && pre === 0 && (pieces[pieces.length - 1] === " | " || markAt === pieces.length - 1)) {
-      cutTo(pieces.length - 1);
-    }
+    // A heading or list mark that nothing followed.
+    if (markdown && pre === 0 && markAt === pieces.length - 1) cutTo(pieces.length - 1);
     const last = pieces[pieces.length - 1];
     if (last === undefined || last === "\n\n") return;
     if (last !== "\n") push(spaced ? "\n\n" : "\n");
@@ -297,12 +315,71 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
       else if (closing && item.from !== -1 && item.to === -1) item.to = pieces.length;
     }
   };
+  let spanned = 0;
+  const span = (value: string | undefined) => {
+    const count = value && /^\s*\d{1,4}(?!\d)/.test(value) ? parseInt(value, 10) : 1;
+    if (count <= 1 || spanned >= MAX_SPANNED_CELLS) return 1;
+    return Math.min(count, 1_000);
+  };
+  /** Write the open row on one line, with a place for every column: an empty cell left out would move the next value under the wrong heading. */
+  const endRow = (table: Table | undefined) => {
+    const row = table?.row;
+    if (!table || !row) return;
+    table.row = null;
+    if (link && link.at >= row.at) closeLink();
+    let layout = row.layout || headingAt >= row.at || mainFrom >= row.at;
+    const columns: string[] = [];
+    const passCovered = () => {
+      while (table.covered[columns.length]! > 0) { table.covered[columns.length]!--; columns.push(""); }
+    };
+    let linkChars = 0, chars = 0;
+    row.cells.forEach((cell, i) => {
+      passCovered();
+      const end = row.cells[i + 1]?.at ?? pieces.length;
+      let text = "";
+      for (let p = cell.at; p < end && !layout; p++) {
+        text += pieces[p];
+        chars += pieces[p]!.length;
+        if (linked[p]) linkChars += pieces[p]!.length;
+        layout = text.length > MAX_CELL_CHARS || pieces[p] === "```" || /^#{1,6} $/.test(pieces[p]!);
+      }
+      const across = spanned + cell.across * cell.down > MAX_SPANNED_CELLS ? 1 : cell.across;
+      const down = across * cell.down + spanned > MAX_SPANNED_CELLS ? 1 : cell.down;
+      if (across * down > 1) spanned += across * down;
+      for (let n = 0; n < across; n++) {
+        if (down > 1) table.covered[columns.length] = down - 1;
+        columns.push(n === 0 ? text.replace(/\s+/g, " ").trim().replace(/\||&(?:#124|#x7c|vert|verbar|VerticalLine);/gi, "\\|") : "");
+      }
+    });
+    const { covered } = table;
+    while (covered.length > 0 && !(covered[covered.length - 1]! > 0)) covered.pop();
+    spanned += Math.max(0, covered.length - columns.length);
+    if (spanned > MAX_SPANNED_CELLS) table.covered = [];
+    else while (columns.length < covered.length) { if (covered[columns.length]! > 0) passCovered(); else columns.push(""); }
+    if (layout || (row.cells.length === 1 && columns[0] !== "" && columns.slice(1).every(column => column === ""))) return;
+    if (item && item.at >= row.at) item = null;
+    cutTo(row.at);
+    if (row.before !== undefined) pieces[row.at - 1] = row.before;
+    if (columns.every(column => column === "")) return;
+    pieces.push(`|${columns.map(column => (column ? ` ${column} |` : " |")).join("")}`);
+    linked.push(linkChars > chars / 2);
+  };
   /** The Markdown that stands for this tag. True when the tag also decided its own line. */
   const writeMark = (tag: Tag, closing: boolean): boolean => {
     const { name } = tag;
+    if (name === "base") {
+      // Links are read from the page's first <base>, as a browser does.
+      const href = based ? undefined : tag.attrs.get("href");
+      if (href !== undefined) {
+        based = true;
+        const target = linkTarget(href, address);
+        if (target) address = target.replaceAll("&amp;", "&");
+      }
+      return true;
+    }
     if (name === "a") {
       closeLink();
-      const target = closing || pre > 0 ? null : linkTarget(tag.attrs.get("href"), options.markdownFrom!);
+      const target = closing || pre > 0 ? null : linkTarget(tag.attrs.get("href"), address);
       if (target !== null) link = { at: pieces.length, target };
       return false;
     }
@@ -322,6 +399,22 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
       newLine(closing);
       return true;
     }
+    const table = tables[tables.length - 1];
+    if (name === "table") {
+      if (closing) { endRow(tables.pop()); return false; }
+      if (table?.row) table.row.layout = true;
+      const onMark = markAt === pieces.length - 1;
+      if (!onMark) newLine(lists.length === 0);
+      tables.push({ at: pieces.length, covered: [], row: null });
+      return true;
+    }
+    if (name === "tr" && table) {
+      endRow(table);
+      if (markAt !== pieces.length - 1) newLine();
+      if (!closing) table.row = { at: pieces.length, before: pieces[pieces.length - 1], layout: false, cells: [] };
+      return true;
+    }
+    if ((name === "thead" || name === "tbody" || name === "tfoot") && table) { endRow(table); table.covered = []; return false; }
     if (closing) return false;
     if (HEADING.test(name)) { newLine(true); pushMark(`${"#".repeat(Number(name[1]))} `); return true; }
     if (name === "li") {
@@ -331,11 +424,11 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
       pushMark(`${"  ".repeat(Math.min(Math.max(lists.length - 1, 0), 10))}${list?.ordered ? `${list.item}.` : "-"} `);
       return true;
     }
-    if (name === "td" || name === "th") {
-      const last = pieces[pieces.length - 1];
-      if (last === undefined || last.endsWith("\n")) return true;
-      pieces[pieces.length - 1] = last.trimEnd();
-      push(" | ");
+    if ((name === "td" || name === "th") && table) {
+      table.row ??= { at: pieces.length, before: pieces[pieces.length - 1], layout: false, cells: [] };
+      if (link && link.at >= table.row.at) closeLink();
+      if (table.row.cells.length > 0 && !pieces[pieces.length - 1]?.endsWith("\n")) push("\n");
+      table.row.cells.push({ at: pieces.length, across: span(tag.attrs.get("colspan")), down: span(tag.attrs.get("rowspan")) });
       return true;
     }
     // A paragraph right after a mark belongs to its line.
@@ -406,6 +499,8 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
           || (CONTAINERS.has(tag.name) && DROPPED_ROLE.test(attrs.get("role")?.trim() ?? ""))
           || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(attrs.get("style") ?? "");
         enter(tag.name, drop ? pieces.length : -1);
+        // A cell that is not shown has no column.
+        if (drop && (tag.name === "td" || tag.name === "th")) tables[tables.length - 1]?.row?.cells.pop();
       }
     }
     if (closing) continue;
@@ -456,6 +551,7 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     }
     return tidy(pieces.slice(from, to).join(""));
   };
+  endRow(tables.pop());
   const main = mainTo === -1 ? "" : between(mainFrom, mainTo);
   page.text = main.length >= MIN_MAIN_CHARS ? main : between(0, pieces.length);
   return page;

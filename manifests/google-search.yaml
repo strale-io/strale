@@ -19,25 +19,20 @@ input_schema:
       description: Search query
     country:
       type: string
-      description: >-
-        Country to scope results to, as an ISO 3166-1 alpha-2 code (MX), alpha-3 code (MEX), numeric code (484), or
-        exact country name (Mexico). "UK" is accepted as an alias for GB. Unrecognised values are rejected before the
-        search runs rather than silently ignored. Omit for unscoped global results.
+      description: ISO 3166-1 code (MX, MEX or 484) or exact country name
     language:
       type: string
-      description: >-
-        Language for results, as an ISO 639-1 code ("en"), optionally with a region ("pt-BR"). Validated for shape and
-        rejected before the search runs if malformed, rather than silently ignored. Omit for Google's default.
+      description: Such as en or pt-BR
     num_results:
       type: integer
-      description: Number of results to ask for (default 10, max 20; a higher number gives 20). Google can return fewer.
+      description: Default 10, max 20. max_results, limit, num and count work too.
     site:
       type: string
-      description: Search within one website only, such as example.com.
+      description: One website only, such as example.com
     time_range:
       type: string
       enum: [hour, day, week, month, year]
-      description: Only results from the past hour, day, week, month or year. Omit to search all time.
+      description: How recent results must be
 output_schema:
   type: object
   # Illustrates the shape; not a recorded answer.
@@ -45,11 +40,11 @@ output_schema:
     query: what is stripe
     results:
       - position: 1
-        title: Stripe | Financial Infrastructure to Grow Your Revenue
+        title: Stripe | Financial Infrastructure
         url: https://stripe.com/
         domain: stripe.com
         url_unresolved: false
-        snippet: Stripe is a financial services platform that helps all types of businesses accept payments.
+        snippet: Stripe helps businesses accept payments.
         date: null
         sitelinks: null
     result_count: 1
@@ -57,8 +52,8 @@ output_schema:
     answer_box: null
     people_also_ask:
       - question: Is Stripe a bank?
-        snippet: Stripe is a payment service provider, not a bank.
-        link: https://example.com/is-stripe-a-bank
+        snippet: No, a payment service provider.
+        link: https://example.com/a
     related_searches:
       - stripe pricing
     unresolved_url_count: 0
@@ -73,50 +68,22 @@ output_schema:
       type: string
     results:
       type: array
-      items:
-        type: object
-        properties:
-          position:
-            type: integer
-          title:
-            type: string
-          url:
-            type: [string, "null"]
-            description: Null, with url_unresolved true, when Google's redirect could not be turned into the result's own address.
-          domain:
-            type: [string, "null"]
-            description: The website of the result, without "www."
-          url_unresolved:
-            type: boolean
-          snippet:
-            type: string
-          date:
-            type: [string, "null"]
-            description: As Google shows it, when it does
-          sitelinks:
-            type: [array, "null"]
     result_count:
       type: integer
     knowledge_graph:
       type: [object, "null"]
-      description: Google's panel about a person, company or thing, when the search shows one
     answer_box:
       type: [object, "null"]
-      description: Google's direct answer, when the search shows one
     people_also_ask:
       type: array
-      description: Related questions with a short answer and its source
     related_searches:
       type: array
-      items:
-        type: string
     unresolved_url_count:
       type: number
     link_resolution_attempted:
       type: boolean
     search_parameters:
       type: object
-      description: The language, country, site and time range the search used
 data_source: Serper.dev API (Google Search results)
 data_source_type: api
 transparency_tag: algorithmic
@@ -165,6 +132,18 @@ output_field_reliability:
   link_resolution_attempted: guaranteed
 
 limitations:
+  - title: A few result addresses can be missing
+    text: >-
+      Google hides some addresses behind a redirect. One that could not be turned into the result's own
+      address comes back as null with url_unresolved set to true, and unresolved_url_count counts them.
+    category: coverage
+    severity: info
+  - title: One website at a time, without a path
+    text: >-
+      The site input takes one domain, such as example.com. An address with a path is refused and not
+      charged.
+    category: coverage
+    severity: info
   - title: Private and paywalled content is not accessible
     text: >-
       Results from Serper.dev API — limited to Google's index; paywalled, login-required, or deep web content is not

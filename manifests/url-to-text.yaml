@@ -16,20 +16,15 @@ input_schema:
   properties:
     url:
       type: string
-      description: URL of the web page, text document or PDF to extract text from
+      description: URL of the web page, text document or PDF
     format:
       type: string
       enum: [text, main_text, markdown]
-      description: >-
-        "text" (default) is all the text of the page, menus included. "main_text" is the main content only, as plain
-        text. "markdown" is the main content with its headings, lists, links, code blocks and table rows. A PDF always
-        comes as plain text.
+      description: "text (default): the whole page. main_text: its main content. markdown: that with headings, links and tables."
     start:
       type: integer
       minimum: 0
-      description: >-
-        Character to start from, for a page longer than the 50,000 characters one call returns. Send the next_start of
-        the answer before. Not for a PDF.
+      description: For more of a long page, the next_start of the last answer
 output_schema:
   type: object
   example:
@@ -41,19 +36,21 @@ output_schema:
     truncated: false
     total_characters: 172
     next_start: null
+    format: text
   properties:
     text:
       type: string
       description: At most 50,000 characters
+    format:
+      type: string
+      description: text, the whole page, if no main content was found
     url:
       type: string
-      description: The address that was read
     total_characters:
       type: integer
-      description: Characters in the whole text of the web page. Left out for a PDF.
     next_start:
       type: [integer, "null"]
-      description: Send this as 'start' to get the next part; null when there is none. Left out for a PDF.
+      description: Send as start for the next part
     title:
       type: string
     language:
@@ -62,22 +59,16 @@ output_schema:
       type: [string, "null"]
     source_type:
       type: string
-      description: '"pdf" when the URL returned a PDF. This and the page counts below are left out for a web page.'
     page_count:
       type: integer
-      description: Pages in the PDF
     pages_read:
       type: integer
-      description: Pages read, from the first
     pages_without_text:
       type: integer
-      description: Pages read that hold no text, for example scanned pages
     pages_incomplete:
       type: integer
-      description: Pages read on which some or all of the text is known to be missing, undecodable or out of order
     truncated:
       type: boolean
-      description: True when there is more text than this. For a web page, next_start gets the rest. For a PDF, the limits or an incomplete page left some out.
 data_source: HTTP fetch, then HTML to plain text or the text layer of a PDF
 data_source_type: api
 transparency_tag: algorithmic
@@ -142,20 +133,30 @@ output_field_reliability:
   truncated: guaranteed
   total_characters: common
   next_start: common
+  format: common
 limitations:
   - title: The default format includes menus and other page boilerplate
     text: >-
       Without a format, all the text of the page is returned, menus and repeated parts included. The
       formats main_text and markdown leave out what the page marks as navigation, footer, buttons or
       hidden, and keep to its main part when it names one. A page that marks none of this keeps some
-      of it, and a part a page marks wrongly can be missing.
+      of it, and a part a page marks wrongly can be missing. When less than a fifth of the page's
+      text would be left, the whole text is returned instead and the answer's format is "text". The
+      same goes for XML other than a web page or a feed.
     category: coverage
     severity: info
     workaround: Send format as main_text or markdown, or use url-to-markdown, which also renders pages built with JavaScript
+  - title: Of a news feed, the entries are read
+    text: >-
+      From an RSS or Atom feed, main_text and markdown give the title, link, date and text of each
+      entry. Other fields, such as authors, categories and media files, are left out.
+    category: coverage
+    severity: info
   - title: JavaScript is not run
     text: >-
       The page is read as the server sends it. Text that a script adds afterwards is missing, and a
-      page built entirely by JavaScript gives little or no text.
+      page built entirely by JavaScript gives little or no text. A page without any text is refused and
+      not charged.
     category: coverage
     severity: info
     workaround: Use url-to-markdown, which renders such pages in a browser
@@ -169,13 +170,16 @@ limitations:
     text: >-
       Pages with more than 16 MiB of HTML are refused with a caller_input error naming the input
       field. The call is not charged, and the page is not retried through another fetch or rendering
-      route.
+      route. The formats main_text and markdown read pages of up to 4 MiB; a larger one is refused,
+      uncharged, and can be read without a format.
     category: coverage
     severity: info
   - title: Only the text layer of a PDF is read
     text: >-
       A PDF, whatever content type the server sends, is read for the text stored in it: at most the
       first 100 pages and 50,000 characters, with truncated set to true when that is not all of it.
+      It comes as plain text whatever format is asked for. The answer then has source_type "pdf" and
+      counts of its pages instead of format, total_characters and next_start.
       The values of filled text and choice fields and the text of free-text notes follow the text of
       their page. Check boxes, password fields, stamps, comments and text in images are not read. Tables and columns
       come out as plain lines. A scan that carries a few printed words, such as a scanner's stamp or

@@ -16,6 +16,7 @@ import yaml from "js-yaml";
 import { ResourceInfoSchema, PaymentPayloadV2Schema } from "@x402/core/schemas";
 import { LISTING_NAMES, listingName, listingServiceName, VOCABULARY } from "./x402-listing-words.js";
 import { discoveryTags, MAX_DISCOVERY_TAGS, MAX_DISCOVERY_TAG_LENGTH } from "./x402-discovery-metadata.js";
+import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
 import { SOLUTIONS, DELISTED_SOLUTIONS } from "../db/solution-catalogue.js";
 import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 
@@ -74,6 +75,10 @@ describe("discoveryTags keeps only tags the SDK accepts", () => {
 
   it("drops a category the SDK would refuse and keeps the vocabulary", () => {
     expect(discoveryTags("sanctions-check", "a category name that is far longer than thirty-two")).toEqual(["sanctions screening"]);
+  });
+
+  it("has no words for a tool that is switched off", () => {
+    expect(Object.keys(VOCABULARY).filter(slug => getDeactivatedCapabilities().has(slug))).toEqual([]);
   });
 
   it("emits at most 5 tags", () => {

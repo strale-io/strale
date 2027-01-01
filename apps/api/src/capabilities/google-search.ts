@@ -16,7 +16,7 @@ const MAX_RESULTS = 20;
 /** Google's filter for how recent a result is. */
 const TIME_RANGES: Readonly<Record<string, string>> = { hour: "qdr:h", day: "qdr:d", week: "qdr:w", month: "qdr:m", year: "qdr:y" };
 
-const given = (value: unknown) => value !== undefined && value !== null && value !== "";
+const given = (value: unknown) => value !== undefined && value !== null && !(typeof value === "string" && value.trim() === "");
 
 /** The name for how many results, as other search tools call it too. Anything that is not a count gives the default. */
 function resultCount(input: CapabilityInput): number {
@@ -32,14 +32,15 @@ function timeFilter(value: unknown): string | undefined {
   throw inputRefusal(`'time_range' must be one of: ${names}.`, "time_range", "Send 'time_range' as hour, day, week, month or year, or leave it out to search all time.");
 }
 
-/** The website to search within, as Google's site: filter takes it. A full address counts as its host. */
+/** The website to search within, as Google's site: filter takes it. Anything more than a website, such as a path, is refused: dropped, it would widen the search. */
 function siteFilter(value: unknown): string | undefined {
   if (!given(value)) return undefined;
   const text = typeof value === "string" ? value.trim() : "";
   const address = /^https?:\/\//i.test(text) ? text : `https://${text}`;
-  const host = URL.canParse(address) && !/\s/.test(text) ? new URL(address).hostname : "";
+  const url = /\s/.test(text) ? null : URL.parse(address);
+  const host = url && url.pathname === "/" && !url.search && !url.hash && !url.port && !url.username ? url.hostname : "";
   if (/^(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+[a-z][a-z\d-]*[a-z\d]$/.test(host)) return host;
-  throw inputRefusal("'site' must be a domain such as example.com.", "site", "Send 'site' as one domain such as example.com, or leave it out to search the whole web.");
+  throw inputRefusal("'site' must be a domain such as example.com, without a path.", "site", "Send 'site' as one domain such as example.com, or leave it out to search the whole web.");
 }
 
 /** The result's website, without "www.". Null when the address could not be read. */

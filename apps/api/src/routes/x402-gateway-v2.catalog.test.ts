@@ -491,6 +491,14 @@ describe("D2 offline CDP/Bazaar discovery gate", () => {
     expect(Buffer.byteLength(encodeBudgetedPaymentRequiredHeader(body, slug))).toBeLessThanOrEqual(8192);
     if (version === 2) expect(validateOfflineDiscovery(body)).toEqual([]);
   });
+  // Longer schema texts pushed url-to-text's sample answer out of the header (review of 2027-01-01).
+  it.each(["url-to-text", "google-search"].flatMap(slug => [[slug, "GET"], [slug, "POST"]]))("shows the sample answer of %s in a %s quote", (slug, method) => {
+    const manifest = discoveryManifests.find(item => item.slug === slug)!;
+    const { outputExample } = metadataFromManifest(manifest);
+    expect(outputExample).toBeDefined();
+    const { body } = build402(manifest.name, manifest.description, .054, `https://api.strale.io/x402/v2/${slug}`, manifest.input_schema, method, manifest.output_schema, 2, { kind: "capability", slug });
+    expect((body.extensions.bazaar as any).info.output.example).toEqual(outputExample);
+  });
   it("never drops a published input sample to fit the header", () => {
     const lost: string[] = [];
     for (const manifest of discoveryManifests) {
