@@ -169,8 +169,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["brazilian-company-data", "Currently unavailable. Look up a Brazilian company by its 14-digit CNPJ. Returns name, trade name, status, address, activity codes and partners."],
   // 2026-12-23: us-company-data-cobalt relisted; the description now says an unclear name match is charged.
   ["us-company-data-cobalt", "Look up a US company in one state's Secretary of State records by ID or name. A no-match or ambiguous answer is a completed search and is charged."],
-  // 2026-12-23: weather-lookup moved from Open-Meteo to MET Norway.
-  ["weather-lookup", "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute."],
+  // 2027-01-01: weather-lookup also gives an hourly forecast.
+  ["weather-lookup", "Get the weather now, an hourly forecast for up to 48 hours and a 7-day daily forecast for a city or coordinates, worldwide, from MET Norway."],
   // 2027-01-01: iban-to-bank never returns a branch; the claim went, and its coverage (major EU banks) is in the text.
   ["iban-to-bank", "Identify the bank behind an IBAN: bank name, BIC/SWIFT code and country, for major EU banks."],
   // 2026-12-23: page-speed-test runs Lighthouse itself instead of asking Google PageSpeed.
@@ -179,8 +179,10 @@ const NARROWED_AFTER_0124 = new Map([
   ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
   // 2026-12-24: whois-lookup asks RDAP first and returns no registrant details from it.
   ["whois-lookup", "Look up a domain's WHOIS record: registrar, creation and expiry dates, name servers, status and the raw record."],
-  // 2026-12-24: url-to-text also reads the text layer of a PDF.
-  ["url-to-text", "Get the text of a web page or a PDF quickly, without rendering JavaScript. Suits most content sites. A scanned PDF is refused."],
+  // 2027-01-01: url-to-text can give the main content, as text or Markdown.
+  ["url-to-text", "Read a web page or PDF as text, or a page's main content as clean text or Markdown. Fast: no browser, so text added by JavaScript is not seen."],
+  // 2027-01-01: google-search filters by site and time, and says how many results it gives.
+  ["google-search", "Search the web with Google: up to 20 results with title, link, snippet and date, plus related questions. Filter by country, language, site or time."],
   // 2026-12-23: country-economic-indicators names the figures as people search for them; "US CPI" and "US unemployment rate" did not find it.
   ["country-economic-indicators", "Get a country's GDP, growth, CPI inflation, unemployment rate and population from the World Bank, for judging a counterparty's jurisdiction."],
 ]);
@@ -1619,6 +1621,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0209_fdaSafetySearchPersonalData",
       "runMigration0210_personalDataLabels",
       "runMigration0212_listUsOpenFdaTools",
+      "runMigration0219_startupToolCounts",
     ]);
   });
 });
@@ -2583,7 +2586,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(212);
+    expect(Math.max(...numbers)).toBe(219);
   });
 });
 

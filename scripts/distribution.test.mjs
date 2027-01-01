@@ -7,7 +7,7 @@
 // not authoritative until the founder-gated M4 cutover.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync, cpSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, cpSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import {
@@ -16,6 +16,7 @@ import {
   checkUniqueIds,
   checkEvidenceExists,
   checkStatusDateNotFuture,
+  checkWatch,
   repoNativeDistributionSurfaces,
   compareDistributionSurfaces,
   repoRootFrom,
@@ -52,6 +53,7 @@ function writeCleanFixture(dir) {
   const yamlText = [
     "schema_version: 1",
     "authority_active: false",
+    "refused_sites: [refused.example]",
     "surfaces:",
     "  - id: example-one",
     "    surface: Example One",
@@ -60,6 +62,7 @@ function writeCleanFixture(dir) {
     "    status: open",
     "    status_date: 2026-01-01",
     "    evidence: some/evidence.md",
+    "    watch: { read: none, why: The pull request is not merged. }",
   ].join("\n");
   writeFiles(dir, { [REGISTER_PATH]: yamlText });
 }
@@ -88,6 +91,7 @@ test("checkSchema: fails when authority_active is not false", () => {
       [REGISTER_PATH]: [
         "schema_version: 1",
         "authority_active: true",
+        "refused_sites: []",
         "surfaces: []",
       ].join("\n"),
     });
@@ -107,6 +111,7 @@ test("checkSchema: fails when a surface is missing a required field", () => {
       [REGISTER_PATH]: [
         "schema_version: 1",
         "authority_active: false",
+        "refused_sites: []",
         "surfaces:",
         "  - id: missing-target",
         "    surface: Missing Target",
@@ -114,11 +119,13 @@ test("checkSchema: fails when a surface is missing a required field", () => {
         "    status: open",
         "    status_date: 2026-01-01",
         "    evidence: some/evidence.md",
+        "    watch: { read: none, why: Nothing is shown. }",
       ].join("\n"),
     });
     const { findings, valid } = checkSchema(dir);
     assert.equal(valid, false);
-    assert.ok(findings.some((f) => f.code === "SCHEMA_INVALID"));
+    assert.equal(findings.length, 1);
+    assert.match(findings[0].detail, /target/);
   } finally {
     cleanup(dir);
   }
@@ -198,6 +205,51 @@ test("checkStatusDateNotFuture: passes for today and the past", () => {
   };
   const findings = checkStatusDateNotFuture(register, { now: new Date("2026-06-01") });
   assert.deepEqual(findings, []);
+});
+
+// ── Planted failures: a place that is not watched ───────────────────────
+
+const watched = { read: "page", address: "https://example.com/strale", shows: ["counts"], fix: "person", how: "Sign in." };
+const watchCodes = (watch, status = "listed") =>
+  checkWatch(realRoot, { refused_sites: ["refused.example"], surfaces: [{ id: "place", status, watch }] }).map((f) => f.code);
+
+test("checkWatch: a full row passes, and so does one that is not live and says why", () => {
+  assert.deepEqual(watchCodes(watched), []);
+  assert.deepEqual(watchCodes({ read: "none", why: "Not merged." }, "open"), []);
+});
+
+test("checkWatch: refuses a row without the address, the facts it shows or the way to fix it", () => {
+  const without = (...fields) => Object.fromEntries(Object.entries(watched).filter(([key]) => !fields.includes(key)));
+  assert.deepEqual(watchCodes(without("address")), ["WATCH_ADDRESS_MISSING"]);
+  assert.deepEqual(watchCodes(without("shows")), ["WATCH_FACTS_MISSING"]);
+  assert.deepEqual(watchCodes(without("fix")), ["WATCH_FIX_MISSING"]);
+  assert.deepEqual(watchCodes(without("how")), ["WATCH_FIX_MISSING"]);
+  assert.deepEqual(watchCodes({ ...watched, read: "person" }), ["WATCH_WHY_MISSING"]);
+  assert.deepEqual(watchCodes({ ...without("address", "shows", "fix"), read: "person", why: "Sign-in only." }), ["WATCH_ADDRESS_MISSING", "WATCH_FACTS_MISSING", "WATCH_FIX_MISSING"]);
+});
+
+test("checkWatch: a live place cannot opt out, and a site that refused us cannot be automatic", () => {
+  for (const status of ["listed", "published", "merged"]) assert.deepEqual(watchCodes({ read: "none", why: "Later." }, status), ["WATCH_LIVE_UNWATCHED"]);
+  assert.deepEqual(watchCodes({ ...watched, address: "https://www.refused.example/strale" }), ["WATCH_REFUSED_SITE"]);
+});
+
+test("checkWatch: our own text and version need a file that exists", () => {
+  assert.deepEqual(watchCodes({ ...watched, shows: ["own_text", "version"] }), ["WATCH_FILE_MISSING", "WATCH_FILE_MISSING"]);
+  assert.deepEqual(watchCodes({ ...watched, own_text: "no/such/file.json" }), ["WATCH_FILE_MISSING"]);
+});
+
+test("checkSchema: a row without `watch` is refused", () => {
+  const dir = makeFixture();
+  try {
+    writeCleanFixture(dir);
+    const file = join(dir, REGISTER_PATH);
+    writeFileSync(file, readFileSync(file, "utf8").replace(/^ +watch:.*$/m, ""));
+    const { findings } = checkSchema(dir);
+    assert.equal(findings.length, 1);
+    assert.match(findings[0].detail, /watch/);
+  } finally {
+    cleanup(dir);
+  }
 });
 
 // ── compareDistributionSurfaces: data only, case-insensitive/trimmed match ─

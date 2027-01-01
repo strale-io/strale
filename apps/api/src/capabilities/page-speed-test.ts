@@ -213,7 +213,7 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
 
   let report!: LighthouseReport;
   // One browser session, counted like every other Browserless call.
-  await browserlessFetch(browserUrl, {}, 1, async () => {
+  await browserlessFetch(socketUrl, {}, 1, async () => {
     report = await measureWithLighthouse({
       browserWSEndpoint: socketUrl,
       url,

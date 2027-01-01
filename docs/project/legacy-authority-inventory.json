@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "88cd32063c30d89268a7ea52dd7cc9cee26debc222d0c52d500344934eada15d",
+      "sha256": "b28a9e22530573688d27c25c4cf8c23d2a6ef9688c4374b9ccb7cbd2b6f29e1d",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -230,7 +230,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "bc71e928762cd660c048da50a9b2b07739a4e3918d91aa1289abbfbb714ecd0a",
+      "sha256": "fbf91f883528867f2300ace4d1771eabe359534691ae6ff30ccc6e8ac42bdf90",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -259,11 +259,9 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "17055507c58e0a87ea0e9af2940ab17454ed761e2359b5c66cd98364a3d38a0b",
+      "sha256": "a5068b60419a6accdc174c10e611b023e480ad3650f827b318ea1ec710af2d4c",
       "detected_references": [
-        ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
-        ".claude/skills/onboard-capability/SKILL.md",
         ".github/workflows/ci.yml",
         ".github/workflows/m3-digest-shadow.yml",
         ".gitignore",
@@ -358,6 +356,7 @@
         "docs/strategy/2026-12-23-new-tools-standing-approval.md",
         "docs/strategy/2026-12-30-shipping-cost-estimate-approval.md",
         "docs/strategy/2026-12-31-personal-data-labels-approval.md",
+        "docs/strategy/2027-01-01-standing-permissions.md",
         "packages/zapier-strale/test/app.test.js",
         "scripts/agent-instructions.test.mjs",
         "scripts/check-claims.mjs",
@@ -374,6 +373,7 @@
         "scripts/handoff/orient.mjs",
         "scripts/handoff/recurring.mjs",
         "scripts/handoff/recurring.test.mjs",
+        "scripts/listings/compare.mjs",
         "scripts/m2-closure-register-lib.mjs",
         "scripts/m2-quote-fidelity.test.mjs",
         "scripts/production-watch/watch.test.mjs",
@@ -386,8 +386,10 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "d940b99850e5af1caaa04d03deb43ada89c006fecc2fd726354adff7c5c639a9",
+      "sha256": "9375249fa4755d01692ff7c01c7d5ceba78f3f6359c6bcbfc2f3acad5c35281f",
       "detected_references": [
+        ".agents/skills/onboard-capability/SKILL.md",
+        ".claude/skills/onboard-capability/SKILL.md",
         "AGENTS.md",
         "REVIEW.md",
         "apps/api/scripts/attribution-rollup.ts",

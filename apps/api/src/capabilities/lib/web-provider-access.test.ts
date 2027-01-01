@@ -8,7 +8,7 @@
  * "is not sent to Browserless" assertion below fails against that code.
  */
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const safeFetchMock = vi.fn();
 const browserlessFetchMock = vi.fn();
@@ -22,10 +22,11 @@ vi.mock("../../lib/metered-vendor-fetch.js", () => ({
   meteredVendorFetch: (...args: unknown[]) => browserlessFetchMock(...args),
   vendorReachabilityFetch: (...args: unknown[]) => browserlessFetchMock(...args),
 }));
-vi.mock("../../lib/url-validator.js", () => ({ validateUrl: vi.fn(async () => {}) }));
+vi.mock("../../lib/url-validator.js", async (original) => ({ ...(await original<object>()), validateUrl: vi.fn(async () => {}) }));
 
 import { __resetWebProviderCacheForTests, assertPlainPreflightAllowed, assertRenderedTargetAllowed, fetchCompanyPage, fetchPage } from "./web-provider.js";
 import { __resetRobotsCacheForTests } from "../../lib/robots-txt.js";
+import { UrlValidationError, validateUrl } from "../../lib/url-validator.js";
 import { STRALE_USER_AGENT, SiteAccessRefusedError, SourceBlockedError } from "../../lib/site-access.js";
 import { isCapabilityRefusal } from "../../lib/capability-refusal.js";
 import { isUserInputError } from "../../lib/circuit-breaker.js";
@@ -434,6 +435,42 @@ describe("a Browserless redirect is held to the blocklist", () => {
   it("an ordinary final URL passes", async () => {
     const res = html(REAL_PAGE, 200, { "x-response-code": "200", "x-response-url": PAGE });
     await expect(assertRenderedTargetAllowed(PAGE, res)).resolves.toBeUndefined();
+  });
+});
+
+describe("a rendered page is held to the address it came from", () => {
+  it.each(["10.0.0.7", "[fd12::7]"])("X-Response-IP %s is refused", async (address) => {
+    const res = html(REAL_PAGE, 200, { "x-response-code": "200", "x-response-url": PAGE, "x-response-ip": address });
+    await expect(assertRenderedTargetAllowed(PAGE, res)).rejects.toThrow("This URL targets a restricted address.");
+  });
+
+  it.each(["93.184.216.34", "[2606:2800:220:1::1]"])("X-Response-IP %s passes", async (address) => {
+    const res = html(REAL_PAGE, 200, { "x-response-code": "200", "x-response-url": PAGE, "x-response-ip": address });
+    await expect(assertRenderedTargetAllowed(PAGE, res)).resolves.toBeUndefined();
+  });
+});
+
+describe("a rendered page's hosts are looked at once more", () => {
+  const LANDED = "https://landed.example/";
+  const rendered = () => html(REAL_PAGE, 200, { "x-response-code": "200", "x-response-url": LANDED, "x-response-ip": "93.184.216.34" });
+  const now = (host: string, what: () => Promise<void>) =>
+    vi.mocked(validateUrl).mockImplementation((url) => (new URL(url).hostname === host ? what() : Promise.resolve()));
+  const refusal = async () => { throw new UrlValidationError("This URL resolves to a restricted address."); };
+  afterEach(() => { vi.useRealTimers(); vi.mocked(validateUrl).mockReset(); });
+
+  it.each([["asked for", new URL(PAGE).hostname], ["landed on", "landed.example"]])("the one %s, when refused now, is refused", async (_which, host) => {
+    now(host, refusal);
+    await expect(assertRenderedTargetAllowed(PAGE, rendered())).rejects.toThrow("This URL targets a restricted address.");
+  });
+
+  it("a failed or slow look does not refuse a page", async () => {
+    now("landed.example", async () => { throw new Error("queryA ETIMEOUT"); });
+    await expect(assertRenderedTargetAllowed(PAGE, rendered())).resolves.toBeUndefined();
+    vi.useFakeTimers();
+    now("landed.example", () => new Promise(() => {}));
+    const slow = assertRenderedTargetAllowed(PAGE, rendered());
+    await vi.advanceTimersByTimeAsync(2_000);
+    await expect(slow).resolves.toBeUndefined();
   });
 });
 

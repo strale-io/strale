@@ -279,9 +279,9 @@ describe("url-to-text reads the text layer of a PDF", () => {
     expect((output.text as string).length).toBeLessThanOrEqual(PDF_TEXT_LIMITS.maxChars);
   });
 
-  it("leaves a web page's answer as it was", async () => {
+  it("adds no PDF fields to a web page's answer", async () => {
     serve("<html lang='en'><title>A page</title><body><p>Text</p></body></html>", "text/html");
-    expect(Object.keys((await run()).output)).toEqual(["text", "title", "meta_description", "language", "url"]);
+    expect(Object.keys((await run()).output)).toEqual(["text", "truncated", "total_characters", "next_start", "format", "title", "meta_description", "language", "url"]);
   });
 });
 

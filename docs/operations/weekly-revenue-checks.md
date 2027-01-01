@@ -38,7 +38,7 @@ A tag not in `KNOWN_VENUES`, `PUBLISHED_SOURCE_TAGS` or the narrow MCP servers' 
 
 ## Listings
 
-Read the distribution track register and the latest listings audit. Check authoritative current package metadata and the current official MCP registry entry, then Smithery (both known records), Glama server and connector, mcp.so, Context7, 402 Index, PulseMCP and Docker. Check known external submission PRs separately. Use honest identification when fetching public pages and respect source restrictions.
+`.github/workflows/weekly-listings.yml` does the reading every Monday and keeps the issue "Listings to correct" up to date; the places are the rows in `docs/operations/distribution-registry.yaml`. What is left for somebody is to correct what the issue names, to look at the places only a person can read, and to check known external submission PRs. The rest of this section is for that work.
 
 For each, save the URL, UTC observation time, response status, version where applicable, and visible stale description/domain claims. Paginate API results and filter to the actual Strale hostname before counting; search results can include other providers. Distinguish a prepared change, an open submission, a live listing, and verified ownership. A 404 on one guessed catalogue URL does not establish that Strale is absent everywhere. Authenticated application status without a receipt remains unverified.
 
