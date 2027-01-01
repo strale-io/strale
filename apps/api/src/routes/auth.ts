@@ -19,6 +19,7 @@ import {
 import { sendWebhook } from "../lib/webhook.js";
 import { sendWelcomeEmail, sendRecoveryEmail } from "../lib/welcome-email.js";
 import { getFreeTierSlugs } from "../lib/free-tier.js";
+import { firstCallFor, getFirstCall } from "../lib/first-call.js";
 import { getUpgradePrices, pricedExamples } from "../lib/do/upgrade.js";
 import { MIN_TOPUP_CENTS } from "../lib/pricing-constants.js";
 import { fireAndForget } from "../lib/fire-and-forget.js";
@@ -193,6 +194,7 @@ authRoute.post(
 
   // Never throws: without a price list the answer has no paid examples.
   const paidExamples = pricedExamples(SIGNUP_PAID_EXAMPLES, await getUpgradePrices());
+  const firstCall = await getFirstCall(db, apiKey);
 
   return c.json(
     {
@@ -225,10 +227,7 @@ authRoute.post(
         : {}),
       getting_started: {
         message: "Try your first call now — paste any of these into a terminal.",
-        try_free: {
-          description: "Validate a German IBAN (free, no credits used)",
-          curl: `curl -X POST https://api.strale.io/v1/do -H "Authorization: Bearer ${apiKey}" -H "Content-Type: application/json" -d '{"capability_slug":"iban-validate","inputs":{"iban":"DE89370400440532013000"},"max_price_cents":100}'`,
-        },
+        ...(firstCall ? { try_free: { description: firstCall.description, curl: firstCall.curl } } : {}),
         try_paid: paidExamples.map((e) => ({
           description: `${e.description} (${e.price})`,
           price_cents: e.price_cents,
@@ -537,20 +536,18 @@ export async function agentSignupHandler(c: Context) {
       // call the platform would refuse. A gate whose instructions cannot be
       // followed is worse than no gate.
       const freeSlugs = await getFreeTierSlugs(db);
-      // Preference, not an assertion: if the friendliest example is not
-      // servable right now we name whatever is, and if nothing is we say
-      // nothing rather than naming a capability that would refuse.
-      const suggested =
-        ["email-validate", "dns-lookup"].find((s) => freeSlugs.includes(s)) ??
-        freeSlugs[0] ??
-        null;
+      // The example call when one is on offer, else whatever free tool is
+      // servable, and if nothing is we name nothing rather than naming a
+      // capability that would refuse.
+      const firstCall = firstCallFor(freeSlugs);
+      const suggested = firstCall?.body.capability_slug ?? freeSlugs[0] ?? null;
       return c.json(
         apiError(
           "unauthorized",
           suggested
             ? `Make at least one free-tier API call before signing up. Try: POST /v1/do with capability_slug '${suggested}'.`
             : "Make at least one free-tier API call before signing up.",
-          { free_capabilities: freeSlugs, fix: suggested ? `Make a free-tier POST /v1/do call with 'capability_slug' set to '${suggested}' and its required 'inputs', then retry signup.` : "Choose a free tool from GET /v1/capabilities, execute it with POST /v1/do, then retry signup." },
+          { free_capabilities: freeSlugs, ...(firstCall ? { first_call: firstCall } : {}), fix: suggested ? `Make a free-tier POST /v1/do call with 'capability_slug' set to '${suggested}' and its required 'inputs', then retry signup.` : "Choose a free tool from GET /v1/capabilities, execute it with POST /v1/do, then retry signup." },
         ),
         403,
       );
@@ -650,6 +647,8 @@ export async function agentSignupHandler(c: Context) {
     "agent-signup",
   );
 
+  const firstCall = await getFirstCall(db, apiKey);
+
   return c.json({
     api_key: apiKey,
     // WP11: the amount actually granted, read from the account transaction —
@@ -673,6 +672,8 @@ export async function agentSignupHandler(c: Context) {
           },
         }
       : {}),
+    // Ready to send as it is: a free tool, working inputs and the new key.
+    ...(firstCall ? { first_call: firstCall } : {}),
     next_step: `Add "Authorization: Bearer ${apiKey}" to your requests to access paid tools.`,
     top_up: `POST /v1/wallet/topup with amount_cents (min ${MIN_TOPUP_CENTS}) to add more credits.`,
   }, 201);

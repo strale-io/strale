@@ -59,7 +59,7 @@ portuguese-company-data pr-description-generate price-compare pricing-page-extra
 product-search prompt-compress prompt-optimize readme-generate receipt-categorize regex-explain regex-generate release-notes-generate
 resume-parse return-policy-extract risk-narrative-generate:6 romanian-company-data salary-benchmark schema-migration-generate
 sentiment-analyze singapore-company-data slovenian-company-data social-post-generate solana-address-validate spanish-company-data
-sql-explain sql-generate sql-optimize ssl-certificate-chain ssl-check summarize terms-of-service-extract test-case-generate translate
+sql-explain sql-generate sql-optimize ssl-certificate-chain ssl-check summarize terms-of-service-extract test-case-generate
 trustpilot-score uk-company-data us-company-data-cobalt us-company-data vat-rate-lookup vat-validate:4 weather-lookup webhook-test-payload
 whois-lookup xrp-address-validate youtube-summarize
 `.trim().split(/\s+/);
