@@ -38,6 +38,10 @@ refused_sites:
   - make.com
   - g2.com
   - mcp-index.tensorblock.co
+  - mcpservers.org
+  - mcpmarket.com
+  - npmjs.com
+  - pypi.org/project
 
 surfaces:
   # -- Root discovery manifests (one row each, per the design) --
@@ -1066,12 +1070,13 @@ surfaces:
     status_date: 2027-01-01
     evidence: https://mcpservers.org/servers/strale-io/strale
     notes: >
-      Listed at https://mcpservers.org/servers/strale-io/strale and readable on
-      2027-01-01. It shows our README under an old introduction. Previously:
-      403 to automated reads, as of 2026-12-23.
+      Listed at https://mcpservers.org/servers/strale-io/strale, with our README
+      under an old introduction (seen on 2027-01-01). It answered 403 to an
+      automated read on 2026-12-23, so it is not read automatically.
     watch:
-      read: page
+      read: person
       address: https://mcpservers.org/servers/strale-io/strale
+      why: "This site has refused automatic reading, so a person or its own interface must read this."
       shows: [counts, sentences, prices, tool_names, links]
       fix: person
       how: "\"Request update\" on the page."

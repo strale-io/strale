@@ -31,7 +31,7 @@ anyone with the repository can run the same check with `npm run listings`.
 | right | It was read, and nothing it shows is out of date |
 | wrong | The issue quotes the old words and names the right fact |
 | gone | The page or the entry no longer exists |
-| could not be read | With the reason. Never counted as right; after three weeks in a row it asks for a person |
+| could not be read | With the reason. Never counted as right; after three weeks in a row it asks for a person, and after a refusal at once |
 | a person must read it | The place needs a sign-in, or has refused automatic reading (`refused_sites`) |
 
 When a place was last read is kept in the issue. For a place only a person can read, it is the
@@ -58,7 +58,8 @@ refuses a row without an address, the facts it shows, or the way to correct it:
 
 Then try it: `npm run listings -- --only example-directory`. If the site's own words are taken for
 ours, name them under `ignore`. A site that refuses goes on `refused_sites`, and its rows become
-`read: person`; never look for a way around it.
+`read: person`; never look for a way around it. A page counts as read only when it has real text about
+Strale: a name, a sign-in page or a page that needs its scripts is "could not be read".
 
 To correct a place: `npm run listings -- --text <id>` prints the text we own for it, and
 `npm run listings:regenerate` writes the published tool catalogue again from the live one. The

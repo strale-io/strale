@@ -5,6 +5,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { limited } from './read.mjs';
 
 const API = 'https://api.strale.io';
 const SAYS_LIMIT = 180;
@@ -154,7 +155,11 @@ function ownTextFinding(listing, file, own) {
 
 /** Every mention of the old domain, in the text or behind a link, told once. */
 function oldDomainFinding(listing) {
-  const old = new Set([...[...listing.lines, ...listing.links].join('\n').matchAll(/(?:https?:\/\/)?(?:[\w-]+\.)*strale\.dev(?:\/[\w./-]*)?/gi)].map((m) => m[0].replace(/^https?:\/\//, '').replace(/[./]+$/, '')));
+  const text = [...listing.lines, ...listing.links].join('\n');
+  const old = new Set([...text.matchAll(/strale\.dev(?![\w-])(?:\/[\w./-]{0,200})?/gi)].map((m) => {
+    const before = /(?:[\w-]{1,30}\.){0,3}$/.exec(text.slice(Math.max(0, m.index - 60), m.index))[0];
+    return `${before}${m[0]}`.replace(/[./]{1,200}$/, '');
+  }));
   return old.size ? [{ says: [...old].slice(0, 4).join(', '), truth: 'the address is strale.io' }] : [];
 }
 
@@ -187,6 +192,19 @@ async function linkFindings(listing, reader) {
  * links on it that could not be followed.
  */
 export async function compare(listing, place, { root, truth, reader }) {
+  const findings = limited(() => textFindings(listing, place, root, truth));
+  const links = place.watch.shows.includes('links') ? await linkFindings(listing, reader) : { findings: [], unfollowed: 0 };
+  findings.push(...links.findings);
+  const seen = new Set();
+  const once = findings.filter(({ says }) => !seen.has(says) && seen.add(says));
+  // A short list shows the first few, so every different fault comes before a second line with the same one.
+  const faults = new Set();
+  const repeats = new Set(once.filter(({ truth: fact }) => faults.size === faults.add(fact).size));
+  return { findings: [...once.filter((f) => !repeats.has(f)), ...repeats], unfollowed: links.unfollowed };
+}
+
+/** Every difference that can be told without asking another page. */
+function textFindings(listing, place, root, truth) {
   const { shows, own_text: ownFile, version_file: versionFile, complete } = place.watch;
   const skip = (place.watch.ignore ?? []).map((text) => text.toLowerCase());
   const lines = listing.lines.filter((line) => !skip.some((text) => line.toLowerCase().includes(text)));
@@ -215,12 +233,5 @@ export async function compare(listing, place, { root, truth, reader }) {
   }
   if (shows.includes('own_text')) findings.push(...ownTextFinding(listing, ownFile, own));
   if (shows.includes('sentences')) findings.push(...oldDomainFinding({ ...listing, lines }));
-  const links = shows.includes('links') ? await linkFindings(listing, reader) : { findings: [], unfollowed: 0 };
-  findings.push(...links.findings);
-  const seen = new Set();
-  const once = findings.filter(({ says }) => !seen.has(says) && seen.add(says));
-  // A short list shows the first few, so every different fault comes before a second line with the same one.
-  const faults = new Set();
-  const repeats = new Set(once.filter(({ truth: fact }) => faults.size === faults.add(fact).size));
-  return { findings: [...once.filter((f) => !repeats.has(f)), ...repeats], unfollowed: links.unfollowed };
+  return findings;
 }

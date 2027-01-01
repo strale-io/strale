@@ -9,12 +9,15 @@ correct". How results are named and how a place is added: `docs/operations/distr
 
 **What makes sure it runs.** A failed run says so in the issue. `scripts/production-watch/watch.mjs`
 opens its own issue when no run has succeeded for eight days, which also covers a workflow that
-somebody switched off.
+somebody switched off. Each place has five minutes, and its result is saved at once, so one slow
+place cannot lose the others.
 
 **What it does not check.**
 - The README on PyPI: PyPI's robots.txt closes the address that gives it. Version and one-line description are checked.
 - Prices of solutions: the two live addresses it reads give prices for tools only.
 - Pictures, and the words on a page that only appear after its scripts have run.
+- Sites that refused before, mcpservers.org and mcpmarket.com among them, are on `refused_sites` and are
+  never asked.
 - Places marked `read: person`. The issue lists them with the date somebody last looked.
 
 **After merging.** Start "Weekly listings" by hand once in Actions and read the issue it opens. Until
