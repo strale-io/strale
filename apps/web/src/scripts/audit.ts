@@ -77,7 +77,7 @@ if (root) {
       const badge = root!.querySelector<HTMLElement>('[data-f="step_badge"]')!;
       const llm = step.transparency === "llm_assisted";
       badge.className = `tag ${llm ? "badge-warning" : "badge-success"}`;
-      badge.textContent = llm ? "LLM" : "Deterministic";
+      badge.textContent = llm ? "AI" : "Deterministic";
       fill("step_classification", step.classification);
       fill("step_latency", latency(step));
       fill("step_schema", step.schema_valid ? "Valid" : "Not validated");
@@ -106,7 +106,7 @@ if (root) {
             src.textContent = step.data_source;
           }
           cell(tr, "classification").textContent = step.classification;
-          if (step.transparency === "llm_assisted") cell(tr, "ai").append(tag("LLM", "badge-warning"));
+          if (step.transparency === "llm_assisted") cell(tr, "ai").append(tag("AI", "badge-warning"));
           else cell(tr, "ai").append(icon("#i-minus", "icon icon-sm muted"));
           cell(tr, "latency").textContent = latency(step);
           // Branches on the real field: a failed schema shows a cross, not a tick (cert-audit RED-3).
@@ -124,7 +124,7 @@ if (root) {
     root!.querySelector<HTMLElement>("[data-ai-single]")!.hidden = !isCapability;
     root!.querySelector<HTMLElement>("[data-ai-multi]")!.hidden = isCapability;
     if (isCapability) {
-      fill("ai_single_title", aiStepCount > 0 ? "This capability uses AI (LLM-assisted)" : "This capability is fully deterministic");
+      fill("ai_single_title", aiStepCount > 0 ? "This capability uses AI" : "This capability is fully deterministic");
       fill("ai_single_desc", audit.steps[0].transparency_description);
     } else {
       root!.querySelector<HTMLElement>("[data-ratio-ai]")!.style.flexGrow = String(aiStepCount);

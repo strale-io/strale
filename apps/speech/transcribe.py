@@ -38,6 +38,22 @@ GRACE_S = 10
 CONTAINERS = "mp3,wav,w64,flac,ogg,mov,matroska,aac,aiff,caf,asf,avi,mpegts,mpeg,amr,au,flv,ac3,eac3"
 PIECE_S = 30
 GAP_S = 1.0
+# Sound as the models take it, on the file's own clock: where the file holds no
+# sound (a paused recording, a video whose sound starts late) there is silence,
+# so a second of sound is always a second of the file.
+ON_CLOCK = (f"aformat=sample_fmts=s16:sample_rates={RATE}:channel_layouts=mono,"
+            "aresample=async=1:first_pts=0")
+
+# How sure the language check must be of a language that is not read, before it
+# overrules the one the caller named. Measured on FLEURS, 18 clips of about ten
+# seconds per language: one of 396 in the 25 languages would be refused wrongly,
+# and none of 132 files of three clips. In Norwegian 16 of 18 and 5 of 6 are
+# refused, the others get a note.
+SURE = 0.6
+# Heard for each other by the check. Maltese is always heard as Arabic.
+ALIKE = {"hr": {"bs", "sr"}, "mt": {"ar"}}
+# The check hears Latin in unclear speech. Nobody speaks it.
+NOT_SPOKEN = {"la"}
 
 
 class Refusal(Exception):
@@ -53,16 +69,28 @@ def _limits():
 
 
 def _tool(args, **kw):
-    return subprocess.run(args, stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=_limits,
+    done = subprocess.run(args, stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=_limits,
                           env={"PATH": os.environ.get("PATH", "")}, **kw)
+    if done.returncode < 0:
+        # Out of time or memory, or crashed: what it wrote may be a part, and looks like the whole.
+        raise Refusal("failed")
+    return done
 
 
 SAFE = ["-protocol_whitelist", "file,pipe", "-format_whitelist", CONTAINERS]
 
 
+def seconds_of(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def probe(path):
-    """The length the file gives for itself (None when it gives none)."""
-    out = _tool(["ffprobe", "-v", "error", *SAFE, "-show_entries", "format=duration:stream=codec_type",
+    """(the length the file gives for itself, or None; how late its sound starts, for a broadcast file, or None)."""
+    out = _tool(["ffprobe", "-v", "error", *SAFE, "-show_entries",
+                 "format=duration,start_time,format_name:stream=codec_type,start_time",
                  "-of", "json", path], stdout=subprocess.PIPE)
     try:
         info = json.loads(out.stdout)
@@ -73,20 +101,34 @@ def probe(path):
         raise Refusal("unreadable")
     if "audio" not in streams:
         raise Refusal("no_audio_track")
-    try:
-        stated = float(info["format"]["duration"])
-    except (KeyError, TypeError, ValueError):
-        return None
-    return stated if 0 < stated < 1e7 else None
+    form = info.get("format", {})
+    stated = seconds_of(form.get("duration"))
+    late = None
+    if form.get("format_name") in ("mpegts", "mpeg"):
+        first = next(s for s in info["streams"] if s.get("codec_type") == "audio")
+        late = max(0.0, (seconds_of(first.get("start_time")) or 0) - (seconds_of(form.get("start_time")) or 0))
+    return stated if stated and 0 < stated < 1e7 else None, late
 
 
-def decode(path, start, seconds):
-    """At most `seconds` of sound from `start`, as floats. Measured by decoding, never taken from the header."""
+def decode(path, start, seconds, late=None):
+    """(at most `seconds` of sound from `start`, as floats; whether ffmpeg read it without complaint).
+
+    Measured by decoding, never taken from the header. A broadcast file (MPEG
+    TS or PS; `late` is given) is read from its beginning and cut afterwards:
+    in those, ffmpeg's own jump to `start` lands seconds away from the same
+    place when the sound starts late or has a gap. Its clock may also start
+    again halfway, so a jump back, or one of over an hour, is joined up.
+    """
     want = int(seconds * RATE) * 2
-    args = ["ffmpeg", "-nostdin", "-v", "error", *SAFE, "-ss", str(start), "-i", path, "-map", "0:a:0",
-            "-vn", "-sn", "-dn", "-t", str(seconds), "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"]
-    raw = _tool(args, stdout=subprocess.PIPE).stdout[:want]
-    return np.frombuffer(raw[: len(raw) // 2 * 2], np.int16).astype(np.float32) / 32768
+    if late is None:
+        source, sound = ["-ss", str(start), "-i", path], ON_CLOCK
+    else:
+        source = ["-dts_delta_threshold", "3600", "-i", path]
+        sound = f"asetpts=PTS+{late}/TB,{ON_CLOCK},atrim=start={start},asetpts=PTS-STARTPTS"
+    done = _tool(["ffmpeg", "-nostdin", "-v", "error", *SAFE, *source, "-map", "0:a:0", "-vn", "-sn", "-dn",
+                  "-af", sound, "-t", str(seconds), "-f", "s16le", "-"], stdout=subprocess.PIPE)
+    raw = done.stdout[:want]
+    return np.frombuffer(raw[: len(raw) // 2 * 2], np.int16).astype(np.float32) / 32768, done.returncode == 0
 
 
 def find_speech(audio):
@@ -114,7 +156,7 @@ def join_pieces(speech):
 
 
 def spoken_language(audio, pieces):
-    """The language of the file, from its three longest pieces (Whisper base, MIT).
+    """(language, how sure from 0 to 1) of the file, from its three longest pieces (Whisper base, MIT).
 
     A smaller listening model took Norwegian for Swedish, and the main model
     writes Norwegian down as something close to Swedish without a doubt, so
@@ -131,7 +173,21 @@ def spoken_language(audio, pieces):
     for lang, p in (found for piece in heard for found in piece):
         lang = "no" if lang == "nn" else lang
         total[lang] = total.get(lang, 0) + p
-    return max(total, key=total.get)
+    top = max(total, key=total.get)
+    return top, total[top] / len(heard)
+
+
+def check_language(asked, heard, sure):
+    """The language to read in, and whether to tell the caller that it sounds like another."""
+    if asked is None:
+        if heard not in LANGUAGES:
+            raise Refusal("unsupported_language", heard=heard)
+        return heard, False
+    if heard == asked or heard in ALIKE.get(asked, ()) or heard in NOT_SPOKEN:
+        return asked, False
+    if heard not in LANGUAGES and sure >= SURE:
+        raise Refusal("unsupported_language", heard=heard, asked=asked)
+    return asked, True
 
 
 def split_sentences(tokens, times, offset, end):
@@ -208,12 +264,14 @@ class Swedish:
 
 
 def transcribe(path, start=None, max_seconds=900, language=None):
-    stated = probe(path)
+    stated, late = probe(path)
     window = max_seconds + GRACE_S
-    audio = decode(path, start or 0, window + 1)
+    audio, clean = decode(path, start or 0, window + 1, late)
     length = len(audio) / RATE
     if length < 0.1:
-        if start and decode(path, 0, 1).size:
+        if start and stated and start < stated:
+            raise Refusal("no_speech", checked_seconds=0)  # the picture goes on, the sound does not
+        if start and decode(path, 0, 1, late)[0].size:
             raise Refusal("start_past_end", total_seconds=round(stated, 1) if stated else None)
         raise Refusal("unreadable")
     more = length > window
@@ -233,15 +291,14 @@ def transcribe(path, start=None, max_seconds=900, language=None):
         cut = min(int(cut or limit), len(audio))
         speech = [(a, min(b, cut)) for a, b in speech if a < cut]
         covered_to = cut / RATE
+    next_start = round(offset + covered_to, 2) if more else None
     speech_s = sum(b - a for a, b in speech) / RATE
     if speech_s < 0.5:
-        raise Refusal("no_speech", checked_seconds=round(covered_to, 1))
+        raise Refusal("no_speech", checked_seconds=round(covered_to, 1), next_start_seconds=next_start)
     pieces = join_pieces(speech)
 
-    if language is None:
-        language = spoken_language(audio, pieces)
-        if language not in LANGUAGES:
-            raise Refusal("unsupported_language", heard=language)
+    heard, sure = spoken_language(audio, pieces)
+    language, doubt = check_language(language, heard, sure)
     reader = Swedish() if language == "sv" else Main()
     segments, probs = [], []
     with ThreadPoolExecutor(THREADS) as pool:
@@ -252,23 +309,28 @@ def transcribe(path, start=None, max_seconds=900, language=None):
     for this, following in zip(segments, segments[1:]):
         this["end"] = max(this["start"], min(this["end"], following["start"]))
     if not segments:
-        raise Refusal("no_speech", checked_seconds=round(covered_to, 1))
+        raise Refusal("no_speech", checked_seconds=round(covered_to, 1), next_start_seconds=next_start)
     confidence = float(np.exp(np.mean(probs))) if probs else 0.0
     if confidence < reader.enough:
-        raise Refusal("not_understood", heard=language)
+        raise Refusal("not_understood", next_start_seconds=next_start)
     notes = []
     expected = (stated or 0) - offset
     if not more and expected - length > max(5, 0.02 * expected):
         notes.append("file_ends_early")
+    if not clean:
+        notes.append("partly_unreadable")
+    if doubt:
+        notes.append("other_language")
     return {
         "language": language,
+        "heard_language": heard,
         "segments": segments,
         "confidence": round(confidence, 3),
         "start_seconds": offset,
         "covered_seconds": round(covered_to, 1),
         "speech_seconds": round(speech_s, 1),
         "total_seconds": round(offset + length, 1) if not more else (round(stated, 1) if stated else None),
-        "next_start_seconds": round(offset + covered_to, 2) if more else None,
+        "next_start_seconds": next_start,
         "notes": notes,
     }
 

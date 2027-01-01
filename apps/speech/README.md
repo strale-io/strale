@@ -5,11 +5,12 @@ sends it the caller's file over Railway's private network. It is a service of it
 own so that a long file can never slow the API. It is not deployed: a running
 service is a monthly cost, which the founder decides.
 
-- `server.py`: takes the file, one at a time, and deletes it when the answer is sent. One more file may wait; the next is told "busy".
+- `server.py`: takes the file, one at a time, and deletes it when the answer is sent. One more file may wait and six may be on their way in; the next is told "busy". As root it starts only when the user `speech` exists, and reads files as that user.
 - `transcribe.py`: reads one file in a process of its own, which ends with the file and gives its memory back. Idle, the service holds about 20 MB.
+  Times follow the file's own clock: where the file holds no sound there is silence. The language is always checked, also when the caller names one.
 - `fetch_models.py`, `models.json`: the models, pinned by commit and sha256, fetched when the image is built. Nothing is fetched at run time.
 
-It writes no sound and no text to its logs, only sizes, times and outcomes.
+It writes no sound and no text to its logs, only sizes, times and outcomes. The API keeps the text and the address, without its query part, for 90 days as it does for every call.
 
 ## Run and test
 

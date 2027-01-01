@@ -164,6 +164,15 @@ describe("sourceTermsFor", () => {
     expect(sourceTermsFor("t", lane, register)).toBe(expected);
   });
 
+  it("holds speech-to-text, however green, until the founder's yes names it", () => {
+    // Its manifest's lane, and no vendor-terms record: the same as every tool that fetches a caller's file.
+    const sourceTerms = sourceTermsFor("speech-to-text", "allowed_with_checks");
+    expect(sourceTerms).toBe("unrecorded");
+    const d = only([cap({ slug: "speech-to-text", sourceTerms, runsAsync: true })]);
+    expect(d.action).toBe("none");
+    expect(d.reason).toContain("APPROVED_CALLER_PAGE_TOOLS");
+  });
+
   it("a page reader the founder approved by name needs no record, but a record that refuses still wins", () => {
     const slug = "broken-link-check";
     expect(sourceTermsFor(slug, "allowed_with_checks", [])).toBe("caller_page");

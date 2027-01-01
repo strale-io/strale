@@ -57,6 +57,15 @@ while reading and 21 MB idle, because each file is read in a process that ends.
 - Parakeet writes Norwegian down as something like Swedish, with high certainty. The language is
   therefore checked first with Whisper base (MIT), which told Norwegian from Swedish in 10 of 10 clips.
   Whisper tiny took 7 of 10 for Swedish.
+- The language check is not sure on short clips. On 18 clips per language (FLEURS, about ten seconds each) it named
+  another language for 34 of 396 clips in the 25 languages, and for 2 of 132 when three clips were taken together. It never
+  recognises Maltese, which it takes for Arabic. So a language the caller names is overruled only when the check is at least 60%
+  sure of one that is not read: 1 of 396 clips and none of the 132 would be refused wrongly, and 16 of 18 Norwegian
+  clips are refused. Below that the caller gets a note. Of the relatives tried, Welsh and Catalan are refused about half the time
+  or more; Icelandic, Afrikaans, Galician, Bosnian, Serbian, Macedonian and Belarusian mostly are not.
+- A file can hold no sound for a while (a paused recording, a video whose sound starts late). ffmpeg then hands over less sound
+  than the time that passed, so silence is put in its place. In MPEG TS and PS files ffmpeg's own jump to a time was 1.4 to
+  3.4 seconds off, so those are read from their beginning.
 - Silence, noise, tones and three pieces of instrumental music gave no text: a voice detector
   (Silero, MIT) decides what is speech before any model hears it.
 

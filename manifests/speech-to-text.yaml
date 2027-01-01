@@ -1,6 +1,6 @@
 slug: speech-to-text
 name: "Speech to Text"
-description: "Send an audio or video file and get what is said as text, with the time of every sentence. Reads 25 languages, up to 15 minutes per call."
+description: "Send an audio or video file and get what is said as text, with the time of each sentence or phrase. Reads 25 languages, up to 15 minutes per call."
 search_tags:
   - speech to text
   - transcribe audio
@@ -28,11 +28,11 @@ input_schema:
       description: "Direct https link to your own audio or video file, up to 100 MB (MP3, M4A, WAV, FLAC, OGG, WebM, MP4, MOV and other common formats). Links to YouTube and similar platforms are refused, free."
     audio_base64:
       type: string
-      description: "The file itself, base64-encoded, instead of url. The request body limit of 1 MB applies, so use url for larger files. It is never stored."
+      description: "The file itself, base64-encoded, instead of url. The request body limit of 1 MB applies, so use url for larger files. The file is never stored."
     language:
       type: string
       enum: [bg, cs, da, de, el, en, es, et, fi, fr, hr, hu, it, lt, lv, mt, nl, pl, pt, ro, ru, sk, sl, sv, uk]
-      description: "Language spoken in the file. Leave it out to have it worked out from the sound."
+      description: "Language spoken in the file. Leave it out to have it worked out from the sound. Needed for Maltese, which the language check does not know."
     start_seconds:
       type: number
       description: "Where in the file to start. Needed only for a file over 15 minutes: send 0 first, then next_start_seconds from each answer. Each call is charged."
@@ -74,7 +74,7 @@ output_schema:
       description: True when nothing is left to read after this part.
     notes:
       type: array
-      description: Anything to know about the file, such as that it seems to be cut off.
+      description: Anything to know about the file or the text, such as that the file seems to be cut off, or that it may be in another language than the one you named.
 data_source: Parakeet TDT 0.6B v3 by NVIDIA (CC BY 4.0) and KB-Whisper by the National Library of Sweden (Apache-2.0), run by Strale
 data_source_type: computed
 transparency_tag: ai_generated
@@ -86,7 +86,7 @@ processes_personal_data: true
 personal_data_categories:
   - name
 geography: global
-upstream_note: "The file the caller names is fetched once; the reading runs in Strale's own service. A tool that fetches a caller's file is outside the standing approval: the founder approved it in principle on 2026-12-21, and its launch, personal-data label and running cost are still to be decided."
+upstream_note: "The file the caller names is fetched once; the reading runs in Strale's own service. A tool that fetches a caller's file is outside the standing approval: the founder approved it in principle on 2026-12-21, and its launch, personal-data label and running cost are still to be decided. Until then the promotion job cannot list it: it has no entry in APPROVED_CALLER_PAGE_TOOLS (apps/api/src/lib/vendor-terms.ts), so evaluatePromotion holds it. The founder's yes is what adds it there."
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
   lane: allowed_with_checks
@@ -137,12 +137,12 @@ limitations:
     category: accuracy
     severity: warning
   - title: 15 minutes per call
-    text: One call reads up to 15 minutes and costs €0.05 however short the file is. A longer file is refused free, with its length and the number of calls it takes, unless start_seconds is sent. A part ends at the first pause after 15 minutes, so that no sentence is cut.
+    text: One call reads up to 15 minutes and costs €0.05 however short the file is. A longer file is refused free, with its length and the number of calls it takes, unless start_seconds is sent. A part normally ends at a pause just after the 15 minutes. When nobody pauses, it ends in the middle of a sentence.
     category: scope
     severity: info
     workaround: Send start_seconds 0, then next_start_seconds from each answer until complete is true.
   - title: One language per file, 25 languages
-    text: The file is read in one language. A recording that switches language is read as the main one, and the other parts come out badly. Other languages, Norwegian included, are refused and not charged.
+    text: The file is read in one language. A recording that switches language is read as the main one, and the other parts come out badly. The language is checked also when you name one. A recording that clearly sounds like a language outside the 25, such as Norwegian, is refused and not charged. Close relatives of the 25 can slip through and come out badly. When the recording may be in another language than the one you named, it is read as you asked and a note says so. Maltese is read only when you name it.
     category: coverage
     severity: info
   - title: No speaker names
@@ -159,6 +159,10 @@ limitations:
     severity: info
     workaround: Put the file in your own storage and send a direct or signed link to it.
   - title: The answer comes when you ask for it
-    text: The call returns a job to poll; a full 15 minutes can take a few minutes. When other files are being read the call may be refused as busy, and is not charged.
+    text: The call returns a job to poll; a full 15 minutes can take a few minutes. Each account can have one file read at a time. A second one, or a file sent when the service is busy with others, is refused and not charged.
     category: performance
+    severity: info
+  - title: What is kept
+    text: Your file is never stored and is deleted when the call ends. The link, without the part after the question mark, and the text that was read are kept with the record of the call for 90 days, like the input and output of every call. For a file sent in the call itself, its SHA-256 is kept and not the file.
+    category: privacy
     severity: info

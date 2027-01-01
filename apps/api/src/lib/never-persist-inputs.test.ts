@@ -51,6 +51,30 @@ describe("inputForPersistence", () => {
   });
 });
 
+describe("an address that may carry a key", () => {
+  const stored = (url: unknown) => (inputForPersistence("speech-to-text", { url, language: "en" }) as { url: unknown }).url;
+
+  it("is stored without its query, its fragment or a password", () => {
+    expect(stored("https://files.example/a/talk.mp3?X-Amz-Signature=abc&x=1#t=3")).toBe("https://files.example/a/talk.mp3?[not stored]");
+    expect(stored("https://files.example/talk.mp3#token=abc")).toBe("https://files.example/talk.mp3?[not stored]");
+    expect(stored(" HTTPS://me:word@files.example/talk.mp3")).toBe(" HTTPS://files.example/talk.mp3");
+    expect(stored("https://files.example/@me/talk.mp3")).toBe("https://files.example/@me/talk.mp3");
+    expect(stored(7)).toBe(7);
+  });
+
+  it("is left alone for the tool itself and for other tools", () => {
+    const input = { url: "https://files.example/talk.mp3?key=abc" };
+    inputForPersistence("speech-to-text", input);
+    expect(input.url).toContain("key=abc");
+    expect(inputForPersistence("url-to-text", input)).toBe(input);
+  });
+
+  it("still tells two files apart when a request is repeated", () => {
+    const print = (q: string) => JSON.stringify(inputForFingerprint("speech-to-text", { url: `https://files.example/get?file=${q}` }));
+    expect(print("1")).not.toBe(print("2"));
+  });
+});
+
 describe("an input with a character PostgreSQL refuses", () => {
   const input = { company_name: "Wrong \u0000 Co", list: ["half \ud83d"] };
 

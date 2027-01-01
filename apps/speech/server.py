@@ -27,6 +27,11 @@ MAX_BYTES = 100 * 1024 * 1024
 MAX_SECONDS = 900
 MAX_WAITING = 1
 READ_TIMEOUT_S = 60
+# A refused sender is read for this long first. Answering while the file still
+# comes in resets the connection, and the sender sees a break, not the reason.
+DRAIN_S = 5
+# A file that took longer than this to arrive is what left its reading short of time.
+SLOW_LINK_S = 30
 WORK = pathlib.Path(getenv("SPEECH_WORK", "/tmp/speech"))
 CHILD_USER = "speech"
 HERE = pathlib.Path(__file__).resolve().parent
@@ -38,7 +43,7 @@ receiving = threading.BoundedSemaphore(6)
 
 
 def read_secret():
-    s = getenv("SPEECH_SERVICE_SECRET", "")
+    s = getenv("SPEECH_SERVICE_SECRET", "").strip()
     if len(s) < 32:
         sys.exit("SPEECH_SERVICE_SECRET must be at least 32 characters")
     return s.encode()
@@ -48,14 +53,15 @@ def child_user():
     """The unprivileged user the file is read as, when the service itself is root.
 
     The child reads a stranger's file with ffmpeg. As another user it cannot
-    read the service's own memory or settings, where the secret is.
+    read the service's own memory or settings, where the secret is. Without
+    that user the service does not start.
     """
     if geteuid() != 0:
         return {}
     try:
         u = pwd.getpwnam(CHILD_USER)
     except KeyError:
-        return {}
+        sys.exit(f"the user '{CHILD_USER}' is missing; files may not be read as root")
     return {"user": u.pw_uid, "group": u.pw_gid, "extra_groups": []}
 
 
@@ -141,15 +147,33 @@ class Handler(http.server.BaseHTTPRequestHandler):
         while self.rfile.readline(1024).strip():
             pass
 
-    def read_in_turn(self, path, options, deadline):
+    def drain(self):
+        """Reads on for a moment, keeping nothing, so the sender gets the answer that follows."""
+        until = time.monotonic() + DRAIN_S
+        self.connection.settimeout(DRAIN_S)
+        try:
+            for _ in self.body_blocks():
+                if time.monotonic() > until:
+                    return
+        except (OSError, ValueError):
+            pass
+
+    def read_in_turn(self, path, options, deadline, arrival_s):
         busy = 429, {"error": {"code": "busy"}}
         if not admitted.acquire(blocking=False):
             return busy
         try:
-            if not reading.acquire(timeout=max(0.0, deadline - time.monotonic())):
+            queued = time.monotonic()
+            if not reading.acquire(timeout=max(0.0, deadline - queued)):
                 return busy
             try:
-                return run_child(path, options, max(1.0, deadline - time.monotonic()))
+                waited_s = time.monotonic() - queued
+                status, body = run_child(path, options, max(1.0, deadline - time.monotonic()))
+                if status == 504 and waited_s > 1:
+                    return busy  # the time went to the file before this one
+                if status == 504 and arrival_s > SLOW_LINK_S:
+                    return 504, {"error": {"code": "slow_link"}}
+                return status, body
             finally:
                 reading.release()
         finally:
@@ -161,7 +185,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not self.allowed():
             return self.refuse(401, "unauthorised")
         if self.path == "/ready":
-            return self.answer(200, {"free": admitted._value > 0})
+            return self.answer(200, {"free": admitted._value > 0 and receiving._value > 0})
         return self.refuse(404, "not_found")
 
     def do_POST(self):
@@ -182,6 +206,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except ValueError:
             return self.refuse(400, "bad_request")
         if not receiving.acquire(blocking=False):
+            self.drain()
             return self.refuse(429, "busy")
         size, folder = 0, None
         status, body = 500, {"error": {"code": "failed"}}
@@ -199,7 +224,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if size > MAX_BYTES:
                 status, body = 413, {"error": {"code": "too_large"}}
             else:
-                status, body = self.read_in_turn(path, options, deadline)
+                status, body = self.read_in_turn(path, options, deadline, time.monotonic() - began)
         except (OSError, ValueError) as e:
             log("request_failed", type=type(e).__name__)
         finally:
@@ -239,6 +264,7 @@ def listen(port):
 
 def make_server(port):
     secret = read_secret()
+    child_user()
     # A file left by a crash is deleted before anything new is taken in.
     shutil.rmtree(WORK, ignore_errors=True)
     WORK.mkdir(parents=True)

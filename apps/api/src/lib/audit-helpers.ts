@@ -3,8 +3,12 @@ const OWN_MODEL: Record<string, string> = {
   "speech-to-text": "Speech recognition model run by Strale; no LLM and no outside AI provider involved",
 };
 
+export const ownModelDescription = (slug: string): string | undefined =>
+  Object.hasOwn(OWN_MODEL, slug) ? OWN_MODEL[slug] : undefined;
+
 export function getAiDescription(slug: string, marker: string): string {
-  if (Object.hasOwn(OWN_MODEL, slug)) return OWN_MODEL[slug];
+  const own = ownModelDescription(slug);
+  if (own) return own;
   if (marker === "algorithmic") return "Purely algorithmic — no AI/LLM involved in processing";
   if (marker === "ai_generated") return "LLM (Claude API) used for data extraction and normalization";
   if (marker === "mixed" || marker === "hybrid") return "Mixed — combines LLM extraction with algorithmic validation";

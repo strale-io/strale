@@ -133,6 +133,28 @@ describe("extractStoredStepLatencies — CCO #1 + #2", () => {
   });
 });
 
+describe("what the record says about AI", () => {
+  const profile = (over: Record<string, unknown>) => ({
+    entity_slug: "summarize", ai_involvement: "fully_ai" as const, ai_steps_count: 1, total_steps: 1, data_sources: [{ slug: "summarize" }], ...over,
+  });
+
+  it("names Strale's own speech model, and never calls it an LLM's output", async () => {
+    const { aiInvolvementLabel, transparencyDescription } = await import("./audit.js");
+    const own = "Speech recognition model run by Strale; no LLM and no outside AI provider involved";
+    expect(transparencyDescription("speech-to-text", "ai_generated")).toBe(own);
+    expect(aiInvolvementLabel(profile({ entity_slug: "speech-to-text", data_sources: [{ slug: "speech-to-text" }] }))).toBe(own);
+    expect(aiInvolvementLabel(profile({ entity_slug: "bundle", ai_involvement: "mixed", total_steps: 2, data_sources: [{ slug: "speech-to-text" }, { slug: "vat-validate" }] })))
+      .toBe("Mixed — 1/2 steps uses AI");
+  });
+
+  it("says the same as before for every other tool", async () => {
+    const { aiInvolvementLabel, transparencyDescription } = await import("./audit.js");
+    expect(transparencyDescription("summarize", "ai_generated")).toBe("LLM generates or transforms the output");
+    expect(aiInvolvementLabel(profile({}))).toBe("Fully AI — every step uses an LLM");
+    expect(aiInvolvementLabel(profile({ ai_involvement: "none" }))).toBe("None — fully algorithmic");
+  });
+});
+
 describe("extractStoredPersonalData", () => {
   let stored: typeof import("./audit.js")["extractStoredPersonalData"];
   beforeAll(async () => { stored = (await import("./audit.js")).extractStoredPersonalData; });

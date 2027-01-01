@@ -35,6 +35,7 @@ import {
   getSolutionProfile,
   type ComplianceProfile,
 } from "../lib/compliance-profile.js";
+import { ownModelDescription } from "../lib/audit-helpers.js";
 import { isTransactionId } from "../lib/transaction-id.js";
 import { isRowRedacted, redactionReasonText } from "./verify.js";
 import type { AppEnv } from "../types.js";
@@ -174,13 +175,22 @@ interface StoredSolutionStep {
   error: string | null;
 }
 
-function aiInvolvementLabel(level: "none" | "mixed" | "fully_ai", aiSteps: number, total: number): string {
+export function aiInvolvementLabel(
+  profile: Pick<ComplianceProfile, "entity_slug" | "ai_involvement" | "ai_steps_count" | "total_steps"> & { data_sources: { slug: string }[] },
+): string {
+  const { ai_involvement: level, ai_steps_count: aiSteps, total_steps: total } = profile;
+  const own = ownModelDescription(profile.entity_slug);
+  if (own) return own;
   if (level === "none") return "None — fully algorithmic";
-  if (level === "fully_ai") return "Fully AI — every step uses an LLM";
-  return `Mixed — ${aiSteps}/${total} step${total === 1 ? "" : "s"} use${aiSteps === 1 ? "s" : ""} an LLM`;
+  // A bundle with a step that runs Strale's own model cannot say that every AI step is an LLM.
+  const what = profile.data_sources.some((s) => ownModelDescription(s.slug)) ? "AI" : "an LLM";
+  if (level === "fully_ai") return `Fully AI — every step uses ${what}`;
+  return `Mixed — ${aiSteps}/${total} step${total === 1 ? "" : "s"} use${aiSteps === 1 ? "s" : ""} ${what}`;
 }
 
-function transparencyDescription(t: "algorithmic" | "ai_generated" | "mixed"): string {
+export function transparencyDescription(slug: string, t: "algorithmic" | "ai_generated" | "mixed"): string {
+  const own = ownModelDescription(slug);
+  if (own) return own;
   if (t === "ai_generated") return "LLM generates or transforms the output";
   if (t === "mixed") return "LLM-assisted with algorithmic validation";
   return "Deterministic computation; no AI involved";
@@ -339,7 +349,7 @@ function composeAuditRecord(args: {
         src.type === "computed" ? "Deterministic computation" :
         "Public API",
       transparency: src.transparency === "algorithmic" ? "algorithmic" : "llm_assisted",
-      transparency_description: transparencyDescription(src.transparency),
+      transparency_description: transparencyDescription(src.slug, src.transparency),
       schema_valid:
         status === "completed" && src.schema_validated && (!isBundle || stepStatus === "completed"),
     };
@@ -384,7 +394,7 @@ function composeAuditRecord(args: {
     timestamp_end: completed.toISOString(),
     latency_s: latencyS,
     sources_checked: isBundle ? stepsCompleted : profile.total_steps,
-    ai_involvement: aiInvolvementLabel(profile.ai_involvement, profile.ai_steps_count, profile.total_steps),
+    ai_involvement: aiInvolvementLabel(profile),
     ai_steps_count: profile.ai_steps_count,
     total_steps: profile.total_steps,
     steps_recorded: stepStatuses?.size ?? null,

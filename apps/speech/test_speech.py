@@ -8,7 +8,10 @@ import http.client
 import json
 import os
 import pathlib
+import pwd
 import shutil
+import signal
+import subprocess
 import tempfile
 import threading
 import time
@@ -18,6 +21,8 @@ WORK = tempfile.mkdtemp()
 os.environ["SPEECH_WORK"] = WORK + "/work"
 os.environ["SPEECH_SERVICE_SECRET"] = SECRET = "t" * 40
 
+import numpy as np
+
 import server
 import transcribe
 
@@ -25,6 +30,22 @@ FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures"
 MODELS = pathlib.Path(transcribe.MODELS, "main", "encoder.int8.onnx").exists() and shutil.which("ffmpeg")
 if os.environ.get("SPEECH_TESTS_REQUIRE_MODELS") and not MODELS:
     raise SystemExit("the models or ffmpeg are missing")
+
+
+def has_user():
+    try:
+        return bool(pwd.getpwnam(server.CHILD_USER))
+    except KeyError:
+        return False
+
+
+# In the image the user exists and the files are read as it. On a developer's
+# own machine, as root and without that user, the service would refuse to start.
+CHILD_USER = server.child_user
+if os.geteuid() == 0 and not has_user():
+    if os.environ.get("SPEECH_TESTS_REQUIRE_MODELS"):
+        raise SystemExit("the user the files are read as is missing")
+    server.child_user = lambda: {}
 
 
 class Pieces(unittest.TestCase):
@@ -43,6 +64,64 @@ class Pieces(unittest.TestCase):
         self.assertEqual([s["text"] for s in got], ["One two.", "Three four", "five"])
         self.assertEqual([s["start"] for s in got], [10.0, 11.0, 14.0])
         self.assertEqual(got[-1]["end"], 14.1)
+
+
+class Language(unittest.TestCase):
+    """What is done with the language heard, next to the one the caller named."""
+
+    def refused(self, *args):
+        with self.assertRaises(transcribe.Refusal) as e:
+            transcribe.check_language(*args)
+        return e.exception.body["error"]
+
+    def test_without_a_named_language_the_one_heard_is_used(self):
+        self.assertEqual(transcribe.check_language(None, "de", 0.4), ("de", False))
+        self.assertEqual(self.refused(None, "no", 0.4)["heard"], "no")
+
+    def test_a_named_language_does_not_open_the_door_to_others(self):
+        self.assertEqual(self.refused("en", "no", 0.9), {"code": "unsupported_language", "heard": "no", "asked": "en"})
+        self.assertEqual(self.refused("sv", "no", 0.6)["heard"], "no")
+
+    def test_a_mismatch_that_may_be_the_checks_own_is_a_note(self):
+        self.assertEqual(transcribe.check_language("sv", "no", 0.55), ("sv", True))
+        self.assertEqual(transcribe.check_language("en", "de", 0.99), ("en", True))
+        self.assertEqual(transcribe.check_language("en", "en", 0.3), ("en", False))
+
+    def test_languages_the_check_mixes_up_are_left_to_the_caller(self):
+        for asked, heard in (("mt", "ar"), ("hr", "bs"), ("hr", "sr"), ("et", "la"), ("fi", "fi")):
+            self.assertEqual(transcribe.check_language(asked, heard, 0.95), (asked, False))
+
+
+class Tools(unittest.TestCase):
+    def test_a_killed_tool_is_a_failure_not_a_short_file(self):
+        with self.assertRaises(transcribe.Refusal) as e:
+            transcribe._tool(["sh", "-c", "echo part; kill -KILL $$"], stdout=subprocess.PIPE)
+        self.assertEqual(e.exception.body["error"]["code"], "failed")
+        self.assertEqual(transcribe._tool(["sh", "-c", "exit 3"]).returncode, 3)
+
+
+class Start(unittest.TestCase):
+    """What the service needs before it takes a file."""
+
+    def test_spaces_around_the_secret_are_not_part_of_it(self):
+        was = os.environ["SPEECH_SERVICE_SECRET"]
+        try:
+            os.environ["SPEECH_SERVICE_SECRET"] = f" {SECRET}\n"
+            self.assertEqual(server.read_secret(), SECRET.encode())
+            os.environ["SPEECH_SERVICE_SECRET"] = " " * 40
+            self.assertRaises(SystemExit, server.read_secret)
+        finally:
+            os.environ["SPEECH_SERVICE_SECRET"] = was
+
+    def test_root_without_the_other_user_does_not_start(self):
+        was = server.CHILD_USER, server.geteuid
+        try:
+            server.CHILD_USER, server.geteuid = "no-such-user-here", lambda: 0
+            self.assertRaises(SystemExit, CHILD_USER)
+            server.geteuid = lambda: 1000
+            self.assertEqual(CHILD_USER(), {})
+        finally:
+            server.CHILD_USER, server.geteuid = was
 
 
 class Service(unittest.TestCase):
@@ -125,6 +204,49 @@ class Service(unittest.TestCase):
             t.join()
         self.assertEqual(answers, [200, 200])
 
+    def ready(self):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        c.request("GET", "/ready", headers={"Authorization": f"Bearer {SECRET}"})
+        return json.loads(c.getresponse().read())["free"]
+
+    def test_places_taken_by_slow_senders_count_as_busy(self):
+        server.run_child = lambda *a: self.fail("read a file there was no room for")
+        self.assertTrue(self.ready())
+        for _ in range(6):
+            self.assertTrue(server.receiving.acquire(blocking=False))
+        try:
+            self.assertFalse(self.ready())
+            # Large enough to still be on its way: the sender must get the answer, not a broken line.
+            self.assertEqual(self.post(b"x" * 30_000_000), (429, {"error": {"code": "busy"}}))
+            self.assertEqual(self.post(b"x" * 3_000_000, chunked=True), (429, {"error": {"code": "busy"}}))
+        finally:
+            for _ in range(6):
+                server.receiving.release()
+        self.assertTrue(self.ready())
+
+    def test_says_what_the_time_went_to(self):
+        late = 504, {"error": {"code": "out_of_time"}}
+        began = threading.Event()
+
+        def fake(*a):
+            began.set()
+            time.sleep(1.5)
+            return late
+
+        server.run_child = fake
+        answers = []
+        first = threading.Thread(target=lambda: answers.append(self.post(b"x")))
+        first.start()
+        began.wait(10)
+        self.assertEqual(self.post(b"x"), (429, {"error": {"code": "busy"}}))  # waited for the first
+        first.join()
+        self.assertEqual(answers, [late])
+        was, server.SLOW_LINK_S = server.SLOW_LINK_S, -1
+        try:
+            self.assertEqual(self.post(b"x"), (504, {"error": {"code": "slow_link"}}))
+        finally:
+            server.SLOW_LINK_S = was
+
     def test_refuses_a_file_over_the_limit(self):
         server.run_child = lambda *a: self.fail("read a file over the limit")
         was, server.MAX_BYTES = server.MAX_BYTES, 1000
@@ -172,6 +294,15 @@ class Reading(unittest.TestCase):
     def test_norwegian_is_refused_not_rewritten_as_swedish(self):
         self.assertEqual(self.refusal(FIXTURES / "norwegian.ogg"), {"code": "unsupported_language", "heard": "no"})
 
+    def test_norwegian_is_refused_also_when_called_something_else(self):
+        for asked in ("en", "sv"):
+            self.assertEqual(self.refusal(FIXTURES / "norwegian.ogg", language=asked),
+                             {"code": "unsupported_language", "heard": "no", "asked": asked})
+
+    def test_a_wrongly_named_language_is_said(self):
+        got = transcribe.transcribe(str(FIXTURES / "english.ogg"), language="de")
+        self.assertEqual((got["language"], got["heard_language"], got["notes"]), ("de", "en", ["other_language"]))
+
     def test_silence_noise_and_tones_give_no_text(self):
         for source in ("anullsrc=r=16000:cl=mono", "anoisesrc=color=pink:amplitude=0.2:r=16000"):
             self.assertEqual(self.refusal(self.made("-f", "lavfi", "-i", source, "-t", 8))["code"], "no_speech")
@@ -214,6 +345,100 @@ class Reading(unittest.TestCase):
             start, calls = got["next_start_seconds"], calls + 1
         self.assertEqual((said, calls), (10, 3))
         self.assertEqual(self.refusal(long, start=100)["code"], "start_past_end")
+
+    CLIP_S = 4.32
+
+    def gapped(self, name, gap):
+        """The English clip, `gap` seconds the file holds no sound for, and the clip again."""
+        return self.made(
+            "-stream_loop", 1, "-i", FIXTURES / "english.ogg", "-af",
+            f"aresample=48000,asetnsamples=480,asetpts='if(gt(T,{self.CLIP_S}),PTS+{gap}/TB,PTS)'",
+            "-c:a", {"mka": "flac", "mpg": "mp2"}.get(name[2:], "aac"), name=name)
+
+    def late(self, name, seconds):
+        """A video whose sound, the English clip, starts `seconds` after the picture."""
+        return self.made(
+            "-f", "lavfi", "-i", "color=c=black:s=64x64:r=25:d=14", "-itsoffset", seconds, "-i", FIXTURES / "english.ogg",
+            "-map", 0, "-map", 1, "-c:v", "mpeg2video" if name.endswith("mpg") else "mpeg4",
+            "-c:a", "mp2" if name.endswith("mpg") else "aac", name=name)
+
+    def found_at(self, path, start=0, after=0):
+        """Where in the file the clip is heard, by its sound: after `after` seconds of the part from `start`."""
+        stated, late = transcribe.probe(str(path))
+        audio, clean = transcribe.decode(str(path), start, 120, late)
+        self.assertTrue(clean)
+        clip, _ = transcribe.decode(str(FIXTURES / "english.ogg"), 0, 10)
+        part = audio[int(after * transcribe.RATE):]
+        size = len(part) + len(clip)
+        match = np.fft.irfft(np.fft.rfft(part, size) * np.conj(np.fft.rfft(clip, size)), size)[: len(part)]
+        return start + after + match.argmax() / transcribe.RATE, start + len(audio) / transcribe.RATE
+
+    def test_times_hold_after_a_gap(self):
+        for name in ("a.mka", "a.mp4", "a.mkv", "a.ts", "a.mpg"):
+            for gap in (0.05, 0.5, 2, 30, 90):
+                with self.subTest(name=name, gap=gap):
+                    path = self.gapped(name, gap)
+                    second = self.CLIP_S + gap
+                    at, end = self.found_at(path, after=second - 0.5)
+                    self.assertAlmostEqual(at, second, delta=0.15)
+                    self.assertAlmostEqual(end, second + self.CLIP_S, delta=0.3)
+                    for start in (self.CLIP_S + gap / 2, 1):
+                        self.assertAlmostEqual(self.found_at(path, start, max(0, second - 0.5 - start))[0], second, delta=0.15)
+
+    def test_times_hold_when_the_sound_starts_late(self):
+        for name in ("a.mp4", "a.mkv", "a.ts", "a.mpg"):
+            for seconds in (0.05, 2, 8):
+                with self.subTest(name=name, seconds=seconds):
+                    path = self.late(name, seconds)
+                    self.assertAlmostEqual(self.found_at(path)[0], seconds, delta=0.15)
+                    if seconds > 1:
+                        self.assertAlmostEqual(self.found_at(path, seconds - 1)[0], seconds, delta=0.15)
+
+    def test_a_gap_hides_nothing_after_it(self):
+        for name in ("a.mka", "a.mp4", "a.ts"):
+            with self.subTest(name=name):
+                path = self.gapped(name, 60)
+                refused = self.refusal(path, max_seconds=15)
+                self.assertEqual(refused["code"], "too_long")
+                # Each part ends at the limit here, and the quiet ones say where the next starts.
+                start, times, quiet = 0, [], 0
+                while start is not None:
+                    try:
+                        got = transcribe.transcribe(str(path), start=start, max_seconds=15, language="en")
+                        times += [x["start"] for x in got["segments"] if "dinosaurs" in x["text"].lower()]
+                        start = got["next_start_seconds"]
+                    except transcribe.Refusal as e:
+                        self.assertEqual(e.body["error"]["code"], "no_speech")
+                        quiet, start = quiet + 1, e.body["error"]["next_start_seconds"]
+                self.assertEqual(len(times), 2)
+                self.assertAlmostEqual(times[1] - times[0], self.CLIP_S + 60, delta=0.5)
+                self.assertGreaterEqual(quiet, 2)
+
+    def test_past_the_sound_of_a_video_is_silence_not_the_end(self):
+        self.assertEqual(self.refusal(self.late("a.mp4", 0), start=9), {"code": "no_speech", "checked_seconds": 0})
+
+    def test_a_reader_that_stops_halfway_is_said_or_fails(self):
+        real = transcribe._tool
+
+        def ends_with(code):
+            def tool(args, **kw):
+                done = real(args, **kw)
+                if args[0] == "ffmpeg":
+                    done.returncode = code
+                return done
+            return tool
+
+        try:
+            transcribe._tool = ends_with(69)
+            got = transcribe.transcribe(str(FIXTURES / "english.ogg"), language="en")
+            self.assertEqual(got["notes"], ["partly_unreadable"])
+        finally:
+            transcribe._tool = real
+        was, transcribe._limits = transcribe._limits, lambda: signal.setitimer(signal.ITIMER_REAL, 0.001)
+        try:
+            self.assertEqual(self.refusal(FIXTURES / "english.ogg")["code"], "failed")
+        finally:
+            transcribe._limits = was
 
     def test_a_cut_off_file_says_so(self):
         whole = self.made("-stream_loop", 9, "-i", FIXTURES / "english.ogg")

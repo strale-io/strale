@@ -9,8 +9,13 @@ Intent: build `speech-to-text`, approved in principle on 21 December: an audio o
 - A job's stored error keeps no separate `fix`, so the way out of a refusal has to be in the message itself.
 - An inline file is never stored: the record holds its SHA-256, so a reused `Idempotency-Key` with another file is still a conflict.
 
+- A link is stored without its query part, which in a signed link is the key to the file. The text is stored for 90 days like any output.
+- One file at a time per account (counted in the API process), so slow links from one caller cannot fill the service. "Busy" never counts against the tool.
+- The language is checked also when the caller names one; `transcribe.py` and the research note hold the measured thresholds.
+- **The promotion job cannot list it by itself.** It has no vendor-terms record and is not in `APPROVED_CALLER_PAGE_TOOLS` (`apps/api/src/lib/vendor-terms.ts`), so `evaluatePromotion` holds it, tests green or not. The founder's yes is what adds it there; do not add it before.
+
 ## Left, in this order
 
 1. The founder: the running service and its cost, launching a tool that fetches a caller's file, the personal-data label, the price.
 2. Create the Railway service from `apps/speech` (same region as the API, at least 2.5 GB memory, no public address), set the secret on both services.
-3. Onboard it hidden, and time a full 15-minute file in English and Swedish on Railway before it goes on sale.
+3. Onboard it hidden (after the yes, add it to `APPROVED_CALLER_PAGE_TOOLS` with its date), and time a full 15-minute file in English and Swedish on Railway before it goes on sale.

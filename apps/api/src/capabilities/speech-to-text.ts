@@ -12,13 +12,14 @@
  * and the number of calls it takes, unless the caller asked for one part of it
  * with `start_seconds`.
  */
+import { currentCallerKey } from "../lib/caller-scope.js";
 import { CapabilityRefusalError, inputRefusal } from "../lib/capability-refusal.js";
 import { MAX_DECODED_DOCUMENT_BYTES, MAX_MEDIA_FILE_BYTES, checkedBase64, readJsonWithLimit, streamWithLimit, MAX_FETCHED_API_RESPONSE_BYTES } from "../lib/resource-limits.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { assertNotBlockStatus } from "../lib/site-access.js";
-import { SPEECH_SERVICE as SERVICE, callSpeechService } from "../lib/speech-service.js";
+import { SPEECH_SERVICE as SERVICE, callSpeechService, speechServiceBusy } from "../lib/speech-service.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
-import { registerCapability, type CapabilityInput } from "./index.js";
+import { registerCapability, type CapabilityInput, type CapabilityResult } from "./index.js";
 
 export const MAX_MINUTES = 15;
 /** Kept in step with LANGUAGES in apps/speech/transcribe.py (speech-to-text.test.ts reads both). */
@@ -81,9 +82,10 @@ function parseStart(v: unknown): number | undefined {
   return n;
 }
 
-interface Refusal { code: string; total_seconds?: number | null; checked_seconds?: number; heard?: string }
+interface Refusal { code: string; total_seconds?: number | null; next_start_seconds?: number | null; heard?: string; asked?: string }
 interface Reading {
   language: string;
+  heard_language: string;
   segments: { start: number; end: number; text: string }[];
   confidence: number;
   start_seconds: number;
@@ -106,6 +108,8 @@ const unusable = (field: string, message: string, fix: string) =>
 
 /** The service's reason, in words the caller can act on. */
 function refusalFor(r: Refusal, field: string): Error {
+  // A part with nothing in it is not the end of the file: say where the next one starts.
+  const skip = r.next_start_seconds ? ` The file goes on: send 'start_seconds' ${r.next_start_seconds} for the next part.` : "";
   switch (r.code) {
     case "too_long": {
       const calls = r.total_seconds ? Math.ceil(r.total_seconds / (MAX_MINUTES * 60)) : null;
@@ -122,18 +126,21 @@ function refusalFor(r: Refusal, field: string): Error {
     case "no_audio_track":
       return unusable(field, "a file with sound; this video has no audio track.", "as a file that has an audio track.");
     case "no_speech":
-      return unusable(field, "a recording of someone speaking; no speech was found in it.", "as a file with audible speech. Silence, music and noise give no text.");
+      return unusable(field, `a recording of someone speaking; no speech was found in ${skip ? "this part of " : ""}it.${skip}`, "as a file with audible speech. Silence, music and noise give no text.");
     case "unsupported_language":
-      return unusable(field, `in a language this tool reads; this recording sounds like ${languageName(r.heard ?? "")}. If that is wrong, send 'language'.`,
-        `in one of: ${LANGUAGES.join(", ")}. If the language was heard wrongly, send 'language'.`);
+      return unusable(field,
+        `in a language this tool reads; this recording sounds like ${languageName(r.heard ?? "")}${r.asked ? `, not ${languageName(r.asked)}` : ". If that is wrong, send 'language'"}.`,
+        `in one of: ${LANGUAGES.join(", ")}.${r.asked ? "" : " If the language was heard wrongly, send 'language'."}`);
     case "not_understood":
-      return unusable(field, "clear enough to read; the words could not be made out well enough to give you a text.", "as a clearer recording, or with 'language' if you know it.");
+      return unusable(field, `clear enough to read; the words could not be made out well enough to give you a text.${skip}`, "as a clearer recording, or with 'language' if you know it.");
     case "too_large":
       return unusable(field, `${MAX_MEDIA_FILE_BYTES / 1024 / 1024} MB or less.`, "with only the sound, for example as MP3 or M4A.");
     case "unreadable":
       return unusable(field, "an audio or video file that can be opened; this one is damaged or of another kind.", "as MP3, M4A, WAV, FLAC, OGG, WebM, MP4, MOV or another common format.");
     case "busy":
-      return new UpstreamUnavailableError(SERVICE, "it is busy with other files. Try again in a few minutes. Nothing was charged.", { retryable: false, ownBudget: true });
+      return speechServiceBusy();
+    case "slow_link":
+      return new UpstreamUnavailableError("the file's address", "the file arrived so slowly that there was no time left to read it. Nothing was charged.", { targetFault: true, retryable: false });
     case "out_of_time":
       return new UpstreamUnavailableError(SERVICE, "the file took too long to read. Nothing was charged.", { retryable: false });
     default:
@@ -141,8 +148,10 @@ function refusalFor(r: Refusal, field: string): Error {
   }
 }
 
-const NOTES: Record<string, string> = {
-  file_ends_early: "The file ends earlier than it says it should. It may be cut off; the text covers the part that could be read.",
+const NOTES: Record<string, (r: Reading) => string> = {
+  file_ends_early: () => "The file ends earlier than it says it should. It may be cut off; the text covers the part that could be read.",
+  partly_unreadable: () => "Parts of the file are damaged and could not be read. Words may be missing there.",
+  other_language: (r) => `The recording may be in ${languageName(r.heard_language)} and not in ${languageName(r.language)}. It was read as ${languageName(r.language)}, as you asked. If that is wrong, do not use this text.`,
 };
 
 /** The file as something to send on, and what broke if it broke while being sent. */
@@ -152,7 +161,12 @@ async function openFile(url: string | null, inline: string | null): Promise<{ bo
     if (data.length === 0) throw inputRefusal("'audio_base64' must be an encoded audio or video file.", "audio_base64", "Send 'audio_base64' as the bytes of the file in base64.");
     return { body: data, failure: () => undefined };
   }
-  const resp = await safeFetch(url, { acquisitionMethod: "customer_directed_fetch", signal: AbortSignal.timeout(DOWNLOAD_MS), headers: { Accept: "audio/*,video/*;q=0.9,*/*;q=0.5" } });
+  const resp = await safeFetch(url, { acquisitionMethod: "customer_directed_fetch", signal: AbortSignal.timeout(DOWNLOAD_MS), headers: { Accept: "audio/*,video/*;q=0.9,*/*;q=0.5" } })
+    .catch((err: unknown) => {
+      // A failure is stored with the call, and the query of a signed link is the key to the file.
+      if (err instanceof Error) err.message = err.message.replaceAll(url, new URL(url).origin);
+      throw err;
+    });
   const page = /^(text\/html|application\/xhtml)/i.test(resp.headers.get("content-type") ?? "");
   const movedTo = resp.url && platformOf(resp.url);
   if (!resp.ok || page || movedTo) await discardBody(resp, "speech-to-text: not a file");
@@ -164,7 +178,27 @@ async function openFile(url: string | null, inline: string | null): Promise<{ bo
   return { body: stream, failure };
 }
 
+/**
+ * Accounts with a file being read. One each, so that one caller, with slow
+ * links for instance, cannot take every place in the service. Our own tests
+ * and monitors have no caller and are not counted.
+ */
+const withAFile = new Set<string>();
+
 registerCapability("speech-to-text", async (input: CapabilityInput) => {
+  const caller = currentCallerKey();
+  if (caller && withAFile.has(caller)) {
+    throw new UpstreamUnavailableError(SERVICE, "another file of yours is being read, and it takes one at a time for each account. Send this one when that is done. Nothing was charged.", { code: "busy", retryable: false, ownBudget: true });
+  }
+  if (caller) withAFile.add(caller);
+  try {
+    return await transcribe(input);
+  } finally {
+    if (caller) withAFile.delete(caller);
+  }
+});
+
+async function transcribe(input: CapabilityInput): Promise<CapabilityResult> {
   const began = Date.now();
   const url = typeof input.url === "string" && input.url.trim() ? input.url.trim() : null;
   const inline = typeof input.audio_base64 === "string" && input.audio_base64.trim() ? input.audio_base64 : null;
@@ -212,7 +246,7 @@ registerCapability("speech-to-text", async (input: CapabilityInput) => {
       total_seconds: body.total_seconds,
       next_start_seconds: body.next_start_seconds,
       complete: body.next_start_seconds === null,
-      notes: body.notes.map((n) => NOTES[n] ?? n),
+      notes: body.notes.map((n) => NOTES[n]?.(body) ?? n),
     },
     provenance: {
       source: body.language === "sv" ? "KB-Whisper small, National Library of Sweden (run by Strale)" : "Parakeet TDT 0.6B v3, NVIDIA, CC BY 4.0 (run by Strale)",
@@ -220,4 +254,4 @@ registerCapability("speech-to-text", async (input: CapabilityInput) => {
       input: url ? `url:${new URL(url).hostname}` : "audio_base64",
     },
   };
-});
+}

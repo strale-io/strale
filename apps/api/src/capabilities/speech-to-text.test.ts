@@ -9,6 +9,8 @@ import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getAiDescription } from "../lib/audit-helpers.js";
+import { runAsCaller } from "../lib/caller-scope.js";
+import { shouldCountAgainstCapability } from "../lib/execution-outcome.js";
 import { inputForPersistence } from "../lib/never-persist-inputs.js";
 
 const safeFetch = vi.fn();
@@ -24,19 +26,21 @@ const SECRET = "s".repeat(40);
 const LINK = "https://files.example/talk.mp3";
 const SOUND = Buffer.from("not really sound, but the service here does not listen");
 const READING = {
-  language: "en", confidence: 0.95, start_seconds: 0, covered_seconds: 12.34, speech_seconds: 10, total_seconds: 12.3, next_start_seconds: null, notes: [],
+  language: "en", heard_language: "en", confidence: 0.95, start_seconds: 0, covered_seconds: 12.34, speech_seconds: 10, total_seconds: 12.3, next_start_seconds: null, notes: [],
   segments: [{ start: 0.2, end: 4, text: "Hello there." }, { start: 5, end: 9, text: "How are you?" }],
 };
 
 let server: Server;
 let asked: { path: string; auth?: string; body: Buffer }[] = [];
 let free = true;
+let hangUp = false;
 let reply: { status: number; body: unknown } = { status: 200, body: READING };
 
 beforeAll(async () => {
   server = createServer((req, res) => {
     const chunks: Buffer[] = [];
     req.on("error", () => undefined);
+    if (hangUp && req.url !== "/ready") return void req.once("data", () => req.socket.resetAndDestroy());
     req.on("data", (c: Buffer) => chunks.push(c));
     req.on("end", () => {
       asked.push({ path: req.url!, auth: req.headers.authorization, body: Buffer.concat(chunks) });
@@ -52,7 +56,7 @@ afterAll(async () => {
   await new Promise((r) => server.close(r));
 });
 beforeEach(() => {
-  asked = []; free = true; reply = { status: 200, body: READING };
+  asked = []; free = true; hangUp = false; reply = { status: 200, body: READING };
   vi.stubEnv("SPEECH_SERVICE_URL", `http://127.0.0.1:${(server.address() as AddressInfo).port}/`);
   vi.stubEnv("SPEECH_SERVICE_SECRET", SECRET);
   safeFetch.mockReset().mockImplementation(async () => new Response(SOUND, { headers: { "content-type": "audio/mpeg" } }));
@@ -137,7 +141,10 @@ describe("speech-to-text", () => {
       ["no_audio_track", {}, /no audio track/],
       ["no_speech", { checked_seconds: 30 }, /no speech was found/],
       ["unsupported_language", { heard: "ja" }, /sounds like Japanese/],
-      ["not_understood", { heard: "en" }, /could not be made out/],
+      ["unsupported_language", { heard: "no", asked: "en" }, /in a language this tool reads; this recording sounds like Norwegian, not English\.$/],
+      ["no_speech", { checked_seconds: 900, next_start_seconds: 1800 }, /no speech was found in this part of it\. The file goes on: send 'start_seconds' 1800 for the next part\.$/],
+      ["not_understood", {}, /could not be made out/],
+      ["not_understood", { next_start_seconds: 900.5 }, /send 'start_seconds' 900\.5/],
       ["unreadable", {}, /damaged or of another kind/],
       ["too_large", {}, /100 MB or less/],
     ] as const) {
@@ -156,6 +163,55 @@ describe("speech-to-text", () => {
     vi.stubEnv("SPEECH_SERVICE_URL", "");
     await expect(exec({ url: LINK })).rejects.toThrow(/not running\. Nothing was charged/);
     expect(safeFetch).not.toHaveBeenCalled();
+  });
+
+  it("[success] says it when the recording sounds like another language, or is partly damaged", async () => {
+    reply.body = { ...READING, language: "de", notes: ["partly_unreadable", "other_language"] };
+    const notes = (await exec({ url: LINK, language: "de" })).output.notes as string[];
+    expect(notes[0]).toMatch(/damaged and could not be read/);
+    expect(notes[1]).toBe("The recording may be in English and not in German. It was read as German, as you asked. If that is wrong, do not use this text.");
+  });
+
+  it("[upstream-failure] a service without room never counts against the tool, a lost one does", async () => {
+    const counted = async (input: Record<string, unknown>) => { const e = await caught(input); return [e.message, shouldCountAgainstCapability(e)]; };
+    free = false;
+    expect(await counted({ url: LINK })).toEqual([expect.stringMatching(/busy with other files/), false]);
+    free = true;
+    reply = { status: 429, body: { error: { code: "busy" } } };
+    expect(await counted({ url: LINK })).toEqual([expect.stringMatching(/busy with other files/), false]);
+    hangUp = true;
+    safeFetch.mockImplementation(async () => new Response(Buffer.alloc(3_000_000)));
+    expect(await counted({ url: LINK })).toEqual([expect.stringMatching(/busy with other files/), false]);
+    hangUp = false;
+    reply = { status: 504, body: { error: { code: "slow_link" } } };
+    expect(await counted({ url: LINK })).toEqual([expect.stringMatching(/the file arrived so slowly/), false]);
+    vi.stubEnv("SPEECH_SERVICE_URL", "http://127.0.0.1:9");
+    expect(await counted({ url: LINK })).toEqual([expect.stringMatching(/could not be reached/), true]);
+  });
+
+  it("[upstream-failure] takes one file at a time from each account", async () => {
+    let arrive = (_: Response) => {};
+    safeFetch.mockImplementationOnce(() => new Promise<Response>((r) => { arrive = r; }));
+    const first = runAsCaller("acct:one", () => exec({ url: LINK }));
+    await vi.waitFor(() => expect(safeFetch).toHaveBeenCalledTimes(1));
+    const second = await runAsCaller("acct:one", () => caught({ url: LINK }));
+    expect(second.message).toMatch(/another file of yours is being read.*Nothing was charged/);
+    expect(shouldCountAgainstCapability(second)).toBe(false);
+    await expect(runAsCaller("acct:two", () => exec({ url: LINK }))).resolves.toBeTruthy();
+    await expect(exec({ url: LINK })).resolves.toBeTruthy();
+    arrive(new Response(SOUND));
+    await expect(first).resolves.toBeTruthy();
+    await expect(runAsCaller("acct:one", () => exec({ url: LINK }))).resolves.toBeTruthy();
+    refused("unreadable");
+    await runAsCaller("acct:one", () => caught({ url: LINK }));
+    expect((await runAsCaller("acct:one", () => caught({ url: LINK }))).message).toMatch(/damaged/);
+  });
+
+  it("keeps the key in a signed link out of what is stored about a failure", async () => {
+    const signed = `${LINK}?signature=abc123`;
+    safeFetch.mockRejectedValue(new Error(`Too many redirects. Starting URL: ${signed}.`));
+    const err = await caught({ url: signed });
+    expect(err.message).toBe("Too many redirects. Starting URL: https://files.example.");
   });
 
   it("[upstream-failure] tells a slow or broken reading from a broken download", async () => {
