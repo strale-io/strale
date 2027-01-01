@@ -9,6 +9,16 @@ config:
   place: country
   period: month
   fixed: {accomunit: BEDRM, unit: PC}
+limitations:
+  - title: Bedrooms that are not available, and establishments that countries can exclude
+    text: The rate is obtained by dividing the bedrooms used by the bedrooms available in the period. Bedrooms that are not available are not in the figure. EU countries can exclude establishments having less than ten bedplaces, or less than twenty in countries accounting for less than 1% of nights spent in the EU. To a certain extent, the thresholds jeopardize the comparability of the data.
+    category: coverage
+    severity: warning
+    source_says:
+      - Net occupancy of bedrooms The net occupancy rate of bedrooms in reference period is obtained by dividing the total number of bedrooms used during the reference period (i.e. the sum of the bedrooms in use per day) by the total number of bedrooms available for the reference period (i.e. the sum of bedrooms available per day).
+      - Member States can opt to exclude from the scope of observation those establishments having less than ten bedplaces (Member States accounting for less than 1% of nights spent in the EU can increase this threshold to twenty bedplaces).
+      - Completeness Due to the thresholds that a number of Member States apply (see §3.6), the data are not always representative for the totality of collective tourist accommodation establishments.
+      - Comparability - geographical To a certain extent, the application of national thresholds for data collection jeopardizes the comparability of the data.
 known_answers:
   - input: {country: SE, month: 2026-09}
     expect: {value: 67, unit: percent, period: 2026-09, place_name: Sweden, note: null}

@@ -126,13 +126,19 @@ test("the card shows each quote whole, with the page it is from", () => {
 
 test("a quote is a whole sentence of a saved page", () => {
   const page = `<h3>Who is counted</h3><p>The survey, i.e. The Big One, does not\u00a0cover <b>small</b> businesses. It asks &quot;why&quot;.</p>
-    <p>These are left out:</p><p>Small firms with staff.</p><p>Not counted are</p><ul><li>Firms with no staff at all.</li><li>Farms.</li></ul><table><td>No</td><td>Farms are counted too.</td></table>`;
-  assert.deepEqual([...sentencesOf(page)], ["The survey, i.e. The Big One, does not cover small businesses.", 'It asks "why".', "These are left out: Small firms with staff."]);
+    <p>These are left out:</p><p>Small firms with staff.</p><p>Not covered are</p><p>Farms with staff.</p><p>It follows Reg. Two of 1999, see para. Nine of it.</p><p>Not counted are</p><ul><li>Firms with no staff at all.</li><li>Farms.</li></ul><table><td>No</td><td>Farms are counted too.</td></table>`;
+  assert.deepEqual([...sentencesOf(page)], ["Who is counted The survey, i.e. The Big One, does not cover small businesses.", 'It asks "why".', "These are left out: Small firms with staff.", "Not covered are Farms with staff.", "It follows Reg. Two of 1999, see para. Nine of it."]);
 });
 
 test("the engine may not quote what the page does not say either", async () => {
   const quoting = tool => ({ ...tool, wording: { ...tool.wording, quotes: ["The net occupancy rate of bedrooms counts beds."] } });
   assert.match(await refusal({ of: HOTEL, tool: quoting }), /FREE_TEXT: the engine quotes "The net occupancy rate of bedrooms counts beds\.", which is not a whole sentence/);
+});
+
+test("the engine's words for what an amount is per must be in a sentence it quotes", async () => {
+  const quoting = quotes => tool => ({ ...tool, wording: { ...tool.wording, quotes } });
+  const hourly = 'The data covered in the LCI collection relate to total average hourly labour costs and to the labour cost categories "wages and salaries" and "employers\' social security contributions plus taxes paid minus subsidies received by the employer".';
+  for (const quotes of [[hourly], []]) assert.match(await refusal({ of: LABOUR, tool: quoting(quotes) }), /^FREE_TEXT: the engine says "hour worked", and none of the sentences it quotes does$/);
 });
 
 test("wrong unit", async () => {

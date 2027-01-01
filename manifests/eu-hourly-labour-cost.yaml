@@ -3,7 +3,7 @@
 slug: eu-hourly-labour-cost
 family: eurostat
 engine: eurostat@2
-settings_fingerprint: 7b7c575495d3dde0
+settings_fingerprint: 861b29dd4cd6a115
 name: EU Hourly Labour Cost
 description: >-
   Labour costs. Yearly, EUR per hour worked, by country and activity (default industry, construction and services except
@@ -282,3 +282,9 @@ limitations:
       cover small businesses.
     category: coverage
     severity: warning
+  - title: The figure does not include vocational training or recruitment costs
+    text: >-
+      The labour costs include employee compensation, but not vocational training costs or other expenditure such as
+      recruitment costs and spending on working clothes.
+    category: coverage
+    severity: info

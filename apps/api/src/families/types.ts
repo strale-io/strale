@@ -40,6 +40,8 @@ export interface Wording {
   page?: string;
   /** Whole sentences from that page that our wording rests on, for the reader and for the gate to look up. */
   quotes: string[];
+  /** Words we use that are not in the names, such as "hour worked". One of the quotes must hold them. */
+  quoted?: string;
 }
 
 /** C: the tool's settings for this engine. F: what the source calls everything those settings chose. */

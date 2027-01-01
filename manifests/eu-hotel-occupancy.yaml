@@ -3,7 +3,7 @@
 slug: eu-hotel-occupancy
 family: eurostat
 engine: eurostat@2
-settings_fingerprint: a1cca3936a752eab
+settings_fingerprint: 7e883dc111b438c3
 name: EU Hotel Room Occupancy
 description: 'Net occupancy rate of bedrooms in hotels and similar accommodation. Monthly, percent, by country. Source: Eurostat.'
 search_tags:
@@ -250,3 +250,11 @@ limitations:
       figure is reported as not found and is not charged.
     category: coverage
     severity: info
+  - title: Bedrooms that are not available, and establishments that countries can exclude
+    text: >-
+      The rate is obtained by dividing the bedrooms used by the bedrooms available in the period. Bedrooms that are not
+      available are not in the figure. EU countries can exclude establishments having less than ten bedplaces, or less
+      than twenty in countries accounting for less than 1% of nights spent in the EU. To a certain extent, the
+      thresholds jeopardize the comparability of the data.
+    category: coverage
+    severity: warning

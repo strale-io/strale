@@ -174,11 +174,14 @@ describe("what a tool is called comes from Eurostat's recorded names", () => {
   it("names only the one of two things in the title that the tool gives", () => {
     const { choice: _, ...rest } = CONFIG;
     const settings = { ...rest, fixed: { unit: "PC", accomunit: "BEDRM" } };
-    const rooms = (title: string) => wording(settings, facts({ title, dimensions: { unit: "Unit of measure", accomunit: "Accommodation unit" }, labels: { unit: { PC: "Percentage" }, accomunit: { BEDRM: "Bedrooms" } } })).description;
+    const rooms = (title: string, label = "Bedrooms") => wording(settings, facts({ title, dimensions: { unit: "Unit of measure", accomunit: "Accommodation unit" }, labels: { unit: { PC: "Percentage" }, accomunit: { BEDRM: label } } })).description;
     expect(rooms("Net occupancy rate of bed-places and bedrooms in hotels")).toMatch(/^Net occupancy rate of bedrooms in hotels\. /);
-    expect(rooms("Bedrooms and bed-places in hotels")).toMatch(/^bedrooms in hotels\. /i);
+    // Two words on either side would be cut in half, so a pair that is not listed stays as it is.
+    expect(rooms("Net occupancy rate of bedrooms and bed places")).toMatch(/^Net occupancy rate of bedrooms and bed places: bedrooms\. /);
+    expect(rooms("Stock of motor vehicles and trailers", "Trailers")).toMatch(/^Stock of motor vehicles and trailers: trailers\. /);
     // A longer list, or a word that only contains the name, is left as Eurostat wrote it, with what the tool gives after it.
     expect(rooms("Number of establishments, bed-places and bedrooms in hotels")).toMatch(/^Number of establishments, bed-places and bedrooms in hotels: bedrooms\. /);
+    expect(rooms("Bed-places and bedrooms and halls")).toMatch(/^Bed-places and bedrooms and halls: bedrooms\. /);
     expect(rooms("Use of halls and bedrooms-to-let")).toMatch(/^Use of halls and bedrooms-to-let: bedrooms\. /);
   });
 

@@ -22,8 +22,15 @@ limitations:
     source_says:
       - The labour cost levels are based on the latest Labour Cost Survey (currently 2016) and an extrapolation based on the quarterly Labour Cost Index (LCI).
       - The Labour Cost Survey is a four-yearly survey that collects levels of labour costs at a very detailed level.
-      - The statistical unit can be the enterprise or the local unit, with 10 or more employees.
+      - Statistical unit The statistical unit can be the enterprise or the local unit, with 10 or more employees.
       - Although the labour cost indices cover all units in the NACE sections considered, the basis from the labour cost survey does not cover small businesses.
+  - title: The figure does not include vocational training or recruitment costs
+    text: The labour costs include employee compensation, but not vocational training costs or other expenditure such as recruitment costs and spending on working clothes.
+    category: coverage
+    severity: info
+    source_says:
+      - Statistical concepts and definitions In the context of the Labour Cost Index, Labour Costs are defined as core expenditure borne by employers for the purpose of employing staff.
+      - They include employee compensation, with wages and salaries in cash and in kind, employers' social security contributions and employment taxes regarded as labour costs minus any subsidies received, but not vocational training costs or other expenditure such as recruitment costs and spending on working clothes (by contrast with multiannual and annual labour cost data).
 known_answers:
   - input: {country: SE, year: 2025}
     expect: {value: 43.1, unit: EUR per hour worked, period: "2025", place_name: Sweden, note: null}

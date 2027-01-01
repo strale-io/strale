@@ -27,18 +27,18 @@ const UNIT_TEXT: Record<string, { label: string; text: string; currency?: true }
 
 /**
  * What an amount of money is per, where Eurostat says so only on the table's
- * explanatory page.
+ * explanatory page. The gate refuses it unless a sentence in EXPLAINED says it.
  */
 const MONEY_PER: Record<string, string> = { lc_lci_lev: "hour worked" };
 
 /**
  * Sentences on a table's explanatory page that our wording rests on, word for
- * word. The gate looks them up in the copy kept in
+ * word, with the heading above it where that has no full stop. The gate looks them up in the copy kept in
  * capabilities/__fixtures__/eurostat, and the card shows them.
  */
 const EXPLAINED: Record<string, string[]> = {
-  lc_lci_lev: ['The data covered in the LCI collection relate to total average hourly labour costs and to the labour cost categories "wages and salaries" and "employers\' social security contributions plus taxes paid minus subsidies received by the employer".'],
-  tour_occ_mnor: ["The net occupancy rate of bedrooms in reference period is obtained by dividing the total number of bedrooms used during the reference period (i.e. the sum of the bedrooms in use per day) by the total number of bedrooms available for the reference period (i.e. the sum of bedrooms available per day)."],
+  lc_lci_lev: ['The quarterly Labour Cost Index measures short-term trends in "average hourly labour costs", defined as (total) labour costs divided by the corresponding number of hours worked in the quarter in question (see paragraphs 11.26 to 11.31 of Annex A, Chapter 11, to Council Regulation (EC) No 2223/1996 of 25 June 1996 on the European system of national and regional accounts in the Community for the definition of hours worked).'],
+  tour_occ_mnor: ["Net occupancy of bedrooms The net occupancy rate of bedrooms in reference period is obtained by dividing the total number of bedrooms used during the reference period (i.e. the sum of the bedrooms in use per day) by the total number of bedrooms available for the reference period (i.e. the sum of bedrooms available per day)."],
 };
 
 /**
@@ -199,14 +199,21 @@ function titleSplits(config: Config, facts: Facts): { title: string; fixed: Map<
 }
 
 /**
- * A title that speaks of two things, "bed-places and bedrooms", for a tool that
- * fixed one of them: only that one. A longer list stays, with the fixed one
- * named after it. Gives undefined when there is nothing to shorten.
+ * Two things Eurostat puts in one title. Listed, because a program cannot tell
+ * that "motor vehicles and trailers" is not "motor" followed by a pair.
+ */
+const PAIRS = ["bed-places and bedrooms"];
+
+/**
+ * A title with one of those pairs, for a tool that fixed one of the two: only
+ * that one. Any other title stays, with the fixed one named after it. Gives
+ * undefined when there is nothing to shorten.
  */
 function onlyOne(title: string, label: string): string | undefined {
-  const one = label.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const pair = new RegExp(`(?<![\\w-]|, )(?:[\\w-]+ and ${one}|${one} and [\\w-]+)(?![\\w-])`, "i");
-  return pair.test(title) ? title.replace(pair, inSentence(label)) : undefined;
+  const pair = PAIRS.find((p) => p.split(" and ").includes(label.toLowerCase()));
+  // Not when the pair is the end or the start of a longer list.
+  const alone = new RegExp(`(?<![\\w-]|, | and )${pair}(?![\\w-]|,| and )`, "i");
+  return pair && alone.test(title) ? title.replace(alone, inSentence(label)) : undefined;
 }
 
 export function wording(config: Config, facts: Facts): Wording {
@@ -248,5 +255,6 @@ export function wording(config: Config, facts: Facts): Wording {
     ],
     page: facts.page || undefined,
     quotes: EXPLAINED[config.dataset] ?? [],
+    quoted: MONEY_PER[config.dataset],
   };
 }
