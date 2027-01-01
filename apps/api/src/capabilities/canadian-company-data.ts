@@ -391,6 +391,9 @@ registerCapability("canadian-company-data", async (input: CapabilityInput) => {
       fetched_at: new Date().toISOString(),
       acquisition_method: "direct_api" as const,
       primary_source_reference: recordUrl,
+      attribution: "Corporations Canada. Contains information licensed under the Open Government Licence – Canada.",
+      license: "Open Government Licence – Canada",
+      license_url: "https://open.canada.ca/en/open-government-licence-canada",
       ...(nameResolution
         ? {
             source_note:

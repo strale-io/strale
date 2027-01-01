@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const { safeFetchMock } = vi.hoisted(() => ({ safeFetchMock: vi.fn() }));
 vi.mock("../safe-fetch.js", () => ({ safeFetch: safeFetchMock, discardBody: vi.fn(async () => undefined) }));
 
-import { __resetFxRateCachesForTests, getEcbReferenceRates, getFrankfurterCurrencies, getFrankfurterRate, getFrankfurterSeries } from "./rates.js";
+import { __resetEcbCacheForTests, getEcbReferenceRates } from "./ecb.js";
+import { __resetFrankfurterCachesForTests, getFrankfurterCurrencies, getFrankfurterRate, getFrankfurterSeries } from "./rates.js";
 import { classifyFailure } from "../failure-classifier.js";
 import { classifyTransactionFailure } from "../transaction-failure-taxonomy.js";
 
@@ -16,7 +17,8 @@ const expectUpstream = async (promise: Promise<unknown>) => {
 };
 
 beforeEach(() => {
-  __resetFxRateCachesForTests();
+  __resetEcbCacheForTests();
+  __resetFrankfurterCachesForTests();
   safeFetchMock.mockReset();
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-11-06T16:30:00Z"));

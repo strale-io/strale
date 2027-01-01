@@ -51,7 +51,7 @@ version: 1
 datasets:
   - id: ecb-euro-reference-currency-codes
     harm: B
-    file: apps/api/src/lib/fx/rates.ts
+    file: apps/api/src/lib/fx/ecb.ts
     symbol: ECB_REFERENCE_CURRENCIES
     tools:
       - exchange-rate

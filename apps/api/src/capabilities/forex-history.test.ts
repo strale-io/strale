@@ -3,7 +3,7 @@ const { safeFetchMock } = vi.hoisted(() => ({ safeFetchMock: vi.fn() }));
 vi.mock("../lib/safe-fetch.js", () => ({ safeFetch: safeFetchMock, discardBody: vi.fn(async () => undefined) }));
 import { getDirectExecutor, getExecutor } from "./index.js";
 import "./forex-history.js";
-import { __resetFxRateCachesForTests } from "../lib/fx/rates.js";
+import { __resetFrankfurterCachesForTests } from "../lib/fx/rates.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { __resetDataAccessForTests, registerDataAccess } from "../lib/data-access.js";
 
@@ -12,7 +12,7 @@ const run = (input: Record<string, unknown>, stamped = false) => (stamped ? getE
 
 beforeEach(() => {
   safeFetchMock.mockReset();
-  __resetFxRateCachesForTests();
+  __resetFrankfurterCachesForTests();
   __resetDataAccessForTests();
   vi.stubGlobal("fetch", vi.fn(() => { throw new Error("global fetch must not be called"); }));
 });

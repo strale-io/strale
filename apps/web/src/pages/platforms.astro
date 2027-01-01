@@ -1,0 +1,112 @@
+---
+// For platforms (SITE-STRUCTURE.md page 14): may I offer these tools inside my product, and which
+// ones do I leave out? The quoted paragraph is section 5 of the Terms, word for word, approved by
+// Petter on 2027-01-01; test/platforms.test.ts keeps the two the same. The list is worked out from
+// apps/api/src/lib/platform-resale.data.json (lib/platforms.ts), never typed here.
+import Base from "../layouts/Base.astro";
+import { getSiteData, tools as allTools, API_BASE } from "../lib/site-data.ts";
+import { plural } from "../lib/format.ts";
+import { LIST_DATE, bundlePlatformResale, platformExceptions } from "../lib/platforms.ts";
+
+const data = await getSiteData();
+const tools = allTools(data);
+const groups = platformExceptions(tools);
+const listed = groups.reduce((n, g) => n + g.tools.length, 0);
+const listedBundles = data.solutions.filter((s) => !bundlePlatformResale(s.capabilities)).length;
+const contact = data.facts.static.controller?.contact_email;
+---
+<Base title="For platforms" description="You may offer Strale’s tools to your own customers inside your product, at your own price. This page says how, and lists the tools to leave out.">
+  <section class="page-head">
+    <div class="container stack">
+      <p class="label">For platforms</p>
+      <h1 class="t-campaign">Offer Strale’s tools in your product</h1>
+      <p class="t-lead">Your customers can use our tools inside your product, at a price you set. Some tools have to be left out, and this page lists them.</p>
+    </div>
+  </section>
+
+  <section class="section section-sunken" aria-labelledby="may-title">
+    <div class="container split">
+      <h2 id="may-title" class="t-section">What you may do</h2>
+      <div class="stack prose">
+        <blockquote class="terms-quote" id="terms-paragraph">
+          <p class="t-body">
+            <strong>Offering Strale in your product.</strong> You may offer
+            Strale&rsquo;s tools to your own customers inside your product, and set
+            your own price. Say that the tools come from Strale, keep your API key
+            private, and leave out the tools on{" "}
+            <a class="link" href="#exceptions">our exceptions list</a>. You are
+            responsible for your customers&rsquo; use under these terms. We may ask
+            you to stop offering a tool, for example if its data source objects.
+            If you already offered Strale&rsquo;s tools in your product before this
+            paragraph was added, its conditions apply to you only after we have
+            emailed you at least 30 days ahead.
+          </p>
+        </blockquote>
+        <p class="t-body">That is from section 5 of our <a class="link" href="/terms#acceptable-use">Terms</a>, which apply in full.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-title">
+    <div class="container split">
+      <h2 id="how-title" class="t-section">How to set it up</h2>
+      <div class="stack prose">
+        <p class="t-body"><strong>Call us from your server.</strong> Use one Strale account for your product, so your key stays with you. Or pay per call from your own wallet with <a class="link" href="/docs/x402">x402</a>, on the tools that take it.</p>
+        <p class="t-body"><strong>Read the catalogue from the API.</strong> <a class="link" href={`${API_BASE}/v1/capabilities`}><code>/v1/capabilities</code></a> has every tool with its inputs, outputs and price. <code>platform_resale</code> is <code>true</code> when you may offer the tool and <code>false</code> when it is on the list below. Bundled checks have the same field in <a class="link" href={`${API_BASE}/v1/solutions`}><code>/v1/solutions</code></a>.</p>
+        <p class="t-body"><strong>Show where the data comes from.</strong> Many sources ask to be named. When an answer names its source or carries a credit line, in <code>provenance</code> or beside the data, keep it with the answer your customer sees.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-sunken" id="exceptions" aria-labelledby="exceptions-title">
+    <div class="container split">
+      <div class="stack">
+        <h2 id="exceptions-title" class="t-section">Tools to leave out</h2>
+        <p class="small muted">List dated {LIST_DATE}</p>
+      </div>
+      <div class="stack-loose">
+        <div class="stack prose">
+          <p class="t-body">{listed} of our {plural(tools.length, "tool")} {listed === 1 ? "is" : "are"} on this list. Leave out a <a class="link" href="/tools#bundled">bundled check</a> too if one of its steps is here{listedBundles > 0 && `: that is ${listedBundles} of our ${plural(data.solutions.length, "bundled check")}`}.</p>
+          <p class="t-body">Did you already offer our tools before that paragraph was added to our Terms? You don’t need to leave these out yet. That applies to you only after we’ve emailed you at least 30 days ahead.</p>
+        </div>
+        {groups.map((g, i) => (
+          <section class="stack" aria-labelledby={`reason-${i}`}>
+            <h3 id={`reason-${i}`} class="t-subhead">{g.reason}</h3>
+            <ul class="exceptions" role="list">
+              {g.tools.map((t) => <li data-slug={t.slug}><a class="link" href={`/tools/${t.slug}`}>{t.name}</a><code>{t.slug}</code></li>)}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="changes-title">
+    <div class="container split">
+      <h2 id="changes-title" class="t-section">When the list changes</h2>
+      <div class="stack prose">
+        <p class="t-body">We change the list and its date on this page, and <code>platform_resale</code> changes with it. A tool leaves the list when its source’s terms allow it, and joins it if they stop allowing it. A new tool can be on the list from the day it goes on sale.</p>
+        <p class="t-body">So check the field before you offer a tool, and read the catalogue again from time to time.</p>
+        {contact && <a class="link-standalone" href={`mailto:${contact}?subject=${encodeURIComponent("Offering Strale in our product")}`}>Ask us about offering Strale <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow" /></svg></a>}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-head { padding-block: var(--_page-head-top) var(--_page-head-bottom); }
+  .page-head .t-lead { max-width: var(--measure-body); }
+  .section { padding-block: var(--_page-section-space); }
+  .section-sunken { background: var(--surface-sunken); }
+  .split { display: grid; gap: var(--space-24); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1024px) {
+    .split { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-64); align-items: start; }
+  }
+  .prose { max-width: var(--measure-body); }
+  .prose .t-body { margin-bottom: 0; }
+  .terms-quote { margin: 0; padding: var(--space-24); background: var(--surface); border: var(--border-width) solid var(--border); border-radius: var(--radius-card); }
+  .exceptions { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; border-top: var(--border-width) solid var(--border); }
+  @media (min-width: 768px) { .exceptions { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-32); } }
+  .exceptions li { display: grid; align-content: start; gap: var(--space-4); padding-block: var(--space-12); border-bottom: var(--border-width) solid var(--border); }
+  .exceptions code { justify-self: start; color: var(--text-muted); font-size: var(--type-small-size); overflow-wrap: anywhere; }
+</style>
