@@ -12,15 +12,17 @@
  *
  * Only facts about a job leave this file. The advert text, the application
  * form, the recruiter mailbox Recruitee sends along and every other field stay
- * behind, and an email address or phone number typed into a title, team or
- * place is taken out.
+ * behind. An email address and most phone numbers typed into a title, team or
+ * place are taken out; a person's name typed there is not recognised.
  */
 import { readJsonWithLimit, ResourceLimitError } from "../../lib/resource-limits.js";
+import { noSecondRun } from "../../lib/retry.js";
 import { discardBody } from "../../lib/safe-fetch.js";
 import { fetchUnavailable, httpUnavailable, UpstreamUnavailableError } from "../../lib/upstream-result.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../../lib/user-agent.js";
 import { resolveCountryAlpha2 } from "./iso-3166.js";
 import { countriesIn } from "./job-places.js";
+import { ORDINARY_WORDS } from "./ordinary-words.js";
 
 export const SYSTEMS = ["greenhouse", "ashby", "recruitee"] as const;
 export type System = (typeof SYSTEMS)[number];
@@ -43,12 +45,15 @@ export interface Job {
   updated_at: string | null;
   url: string;
 }
+/** `share`: adverts that write the name with its capital. `ordinaryWord`: the name is also a word any advert can use. */
+export interface Mentions { share: number; ordinaryWord: boolean }
+const NO_MENTIONS: Mentions = { share: 0, ordinaryWord: false };
 export interface Board extends BoardAddress {
   /** The company's name as the board gives it. Ashby gives none. */
   companyName: string | null;
   jobs: Job[];
-  /** Share of adverts whose text names the given company. Only for a board that gives no company name. */
-  mentions: (name: string) => number;
+  /** What the adverts say about the given company name. Only for a board that gives no company name. */
+  mentions: (name: string) => Mentions;
 }
 
 /** Adverts come with their full text, so a board of several hundred jobs is large. */
@@ -140,9 +145,13 @@ const EMAIL = /[^\s@<>()]+@[^\s@<>()]+\.[a-z]{2,}/gi;
 /** A plus sign or ten digits: "2026-2027" and a requisition number stay. */
 const PHONE = /(?:\+\d|\b\d)(?:[\s().-]{0,2}\d){9,14}\b|\+\d(?:[\s().-]{0,2}\d){6,8}\b/g;
 
+/** Dates and months, kept apart so that "01.09.2026-31.08.2027" is not read as a phone number. */
+const DATE = /((?<!\d)(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:19|20)\d{2}(?!\d)|(?<!\d)(?:19|20)\d{2}[./-](?:0?[1-9]|1[0-2])(?:[./-](?:0?[1-9]|[12]\d|3[01]))?(?!\d)|(?<!\d)(?:0?[1-9]|1[0-2])[./-](?:19|20)\d{2}(?!\d))/;
+
 function text(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  const clean = value.replace(EMAIL, "[contact removed]").replace(PHONE, "[contact removed]").replace(/\s+/g, " ").trim();
+  const withoutPhones = value.replace(EMAIL, "[contact removed]").split(DATE).map((part, i) => (i % 2 ? part : part.replace(PHONE, "[contact removed]"))).join("");
+  const clean = withoutPhones.replace(/\s+/g, " ").trim();
   return clean ? clean.slice(0, 300) : null;
 }
 
@@ -176,7 +185,9 @@ async function readJson(url: string, label: string, signal: AbortSignal): Promis
   }
   if (!response.ok) {
     await discardBody(response, "company-open-jobs: board not served");
-    throw httpUnavailable(label, response.status);
+    const failure = httpUnavailable(label, response.status);
+    // Asked to slow down: the rail does not run the tool again either.
+    throw isRateLimit(failure) ? noSecondRun(failure) : failure;
   }
   try {
     const body = await readJsonWithLimit<unknown>(response, MAX_BOARD_BYTES, "company", "a company whose job board is");
@@ -187,6 +198,8 @@ async function readJson(url: string, label: string, signal: AbortSignal): Promis
   }
   throw unreadable(label);
 }
+
+export const isRateLimit = (err: unknown): boolean => err instanceof UpstreamUnavailableError && err.code === "HTTP 429";
 
 const unreadable = (label: string) =>
   new UpstreamUnavailableError(label, "the answer had an unexpected shape, so no jobs were read from it.", { code: "unexpected shape", retryable: false });
@@ -236,7 +249,7 @@ async function greenhouse(token: string, signal: AbortSignal): Promise<Board | n
       } : null);
     }
   }
-  return { system: "greenhouse", token, companyName, jobs: complete([...jobs.values()], label), mentions: () => 0 };
+  return { system: "greenhouse", token, companyName, jobs: complete([...jobs.values()], label), mentions: () => NO_MENTIONS };
 }
 
 const ASHBY_TYPES: Record<string, string> = { FullTime: "full_time", PartTime: "part_time", Intern: "internship", Contract: "contract", Temporary: "temporary" };
@@ -281,19 +294,39 @@ async function ashby(token: string, signal: AbortSignal): Promise<Board | null> 
       published_at: moment(row.publishedAt), updated_at: null, url,
     };
   });
-  const adverts = listed.map((row) => (typeof row.descriptionPlain === "string" ? row.descriptionPlain.toLowerCase() : ""));
+  const adverts = listed.map((row) => (typeof row.descriptionPlain === "string" ? row.descriptionPlain : ""));
   return {
     system: "ashby", token, companyName: null, jobs: complete(jobs, label),
-    mentions: (name) => (adverts.length ? adverts.filter((advert) => hasWords(advert, name.toLowerCase())).length / adverts.length : 0),
+    mentions: (name) => mentionsIn(adverts, name),
   };
 }
 
-/** `words` in `advert` with no letter or digit against either end. */
-function hasWords(advert: string, words: string): boolean {
-  for (let at = advert.indexOf(words); at >= 0; at = advert.indexOf(words, at + 1)) {
-    if (!/[\p{L}\p{N}]/u.test(advert[at - 1] ?? " ") && !/[\p{L}\p{N}]/u.test(advert[at + words.length] ?? " ")) return true;
+/** A word starts with a capital, or holds one or a digit, as "iRobot" and "n8n" do. */
+const isNameLike = (word: string) => /[\p{Lu}\p{N}]/u.test(word);
+
+/**
+ * How adverts write a name. Ashby gives no company name, so this is the only
+ * evidence, and "Scale", "Remote" or "Ramp" is in many companies' adverts. A
+ * name counts where its first and last word look like a name. One that is an
+ * ordinary word, by the list or because these adverts also write it without a
+ * capital, proves nothing.
+ */
+export function mentionsIn(adverts: string[], name: string): Mentions {
+  const words = name.split(/\s+/).filter(Boolean);
+  if (!adverts.length || !words.length) return NO_MENTIONS;
+  // Not inside a longer word, an address or a handle: "figma" in www.figma.com is no lower-case use.
+  const pattern = new RegExp(`(?<![\\p{L}\\p{N}@/_.-])${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+")}(?![\\p{L}\\p{N}@/_]|[.-][\\p{L}\\p{N}])`, "giu");
+  let named = 0, lowerCase = false;
+  for (const advert of adverts) {
+    let inThis = false;
+    for (const [written] of advert.matchAll(pattern)) {
+      const parts = written.split(/\s+/);
+      if (isNameLike(parts[0]!) && isNameLike(parts.at(-1)!)) inThis = true;
+      else if (parts.every((part) => !isNameLike(part))) lowerCase = true;
+    }
+    if (inThis) named++;
   }
-  return false;
+  return { share: named / adverts.length, ordinaryWord: lowerCase || (words.length === 1 && ORDINARY_WORDS.has(words[0]!.toLowerCase())) };
 }
 
 function recruiteeType(code: unknown): string | null {
@@ -336,7 +369,7 @@ async function recruitee(token: string, signal: AbortSignal): Promise<Board | nu
       published_at: moment(row.published_at), updated_at: moment(row.updated_at), url,
     };
   });
-  return { system: "recruitee", token, companyName: text(offers[0]?.company_name), jobs: complete(jobs, label), mentions: () => 0 };
+  return { system: "recruitee", token, companyName: text(offers[0]?.company_name), jobs: complete(jobs, label), mentions: () => NO_MENTIONS };
 }
 
 const READERS = { greenhouse, ashby, recruitee };

@@ -1685,7 +1685,7 @@
       "Documentation (https://developers.greenhouse.io/job-board.html): \"With our Job Board API, you will have easy access to a simple JSON representation of your company's offices, departments, and published jobs.\" Only sending an application needs a key; reading needs none.",
       "API overview (https://support.greenhouse.io/hc/en-us/articles/10568627186203-Greenhouse-API-overview): \"Job Board API is designed to export information about your public job boards and job posts so your web developers can build custom career and application sites.\" It speaks to the company whose jobs they are.",
       "Not settled: no term was found that is addressed to anyone else who reads the public address, and nothing on commercial use, resale, caching or credit. The Master Subscription Agreement, 4(c), says \"Customer will not, and will not permit any third party to\" \"sell, resell, rent, lend, sublicense, assign, distribute, publish\" the services; it binds Greenhouse's customers.",
-      "On limits: \"Requests may be rate limited for security and traffic reasons.\" A call makes one request for a board address and at most two for a name."
+      "On limits: \"Requests may be rate limited for security and traffic reasons.\" A call makes one request for a board address or a domain and at most two for a name. After a timeout or server error the whole call may run once more, which doubles that. After a 429 it does not."
     ],
     "decision_ref": "docs/company/DECISION-QUEUE.md DQ-57 (open); DEC-20261023-A, allowed with checks, checks pending"
   },

@@ -22,10 +22,16 @@ Nothing in the code calls them. An address on one of them gets a free refusal th
 
 20 well-known companies, by domain: seven found (Figma, Linear, Notion, OpenAI, Cloudflare, Ramp, N26). Six more by name: Stripe, Airbnb, Databricks, Datadog, Discord, Coinbase. GitLab's site leads to a board that holds only a talent pool, which is a free failure. Spotify, Microsoft, IKEA, Netflix, Klarna and Reddit were not found by domain and not tried by name.
 
+The board can be another company's: a site can name one, or a domain can lead to a new owner's site. Articles and portfolio pages are skipped, and the answer names the page and asks the caller to check. On Ashby a name that is an ordinary word is refused, because its adverts are the only evidence there (`apps/api/src/capabilities/lib/ordinary-words.ts`).
+
+## Requests per call
+
+One to a job-board system for a board address or a domain, at most six for a name (two spellings on three systems). For a domain also at most four pages of the company's site, each with up to three redirects, and the robots.txt of each host. The shared retry can run the call once more after a timeout or server error. It does not after a 429 from a job board, which also stops the other systems.
+
 Greenhouse also has job pages on `job-boards.eu.greenhouse.io`. The one tried there (2027-01-01) is not in the public service the tool reads, so it is a free failure.
 
 ## After a yes
 
-1. Set `data_access.checks: recorded`, and record the founder's acceptance in the three terms records the way `vendor-terms.ts` asks.
+1. DQ-57 also asks which personal-data label the tool gets, because a name typed into a job title stays. Set `processes_personal_data` to the answer. Then set `data_access.checks: recorded`, and record the founder's acceptance in the three terms records the way `vendor-terms.ts` asks.
 2. Onboard it hidden through the normal pipeline, run the known answer in production, and call it once by name, by domain and by board address.
 3. Add the three systems to the weekly source checks if it starts to sell.

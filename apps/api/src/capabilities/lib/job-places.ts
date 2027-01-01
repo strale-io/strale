@@ -43,6 +43,10 @@ const CITIES: Record<string, string> = {
   UA: "lviv",
   VN: "ho chi minh city",
   PK: "karachi|lahore",
+  MA: "casablanca|marrakesh|marrakech|tangier",
+  TN: "sfax|sousse",
+  ID: "bandung|surabaya|denpasar|yogyakarta",
+  MT: "sliema|st julian's|gzira|birkirkara",
 };
 
 /** Capitals that share their name with well-known places elsewhere. */
@@ -76,8 +80,9 @@ function countryOfPlace(place: string): string | null {
 
   if (/^[A-Z]{2}$/.test(last) && !CITY_COUNTRY.has(fold(last))) {
     if (parts.length > 1 && last in US_STATES) {
-      if (!STATE_OR_COUNTRY.has(last)) return "US";
+      // "Chisinau, MD" is Moldova and "Baltimore, MD" is Maryland.
       if (city === last) return last;
+      if (!STATE_OR_COUNTRY.has(last)) return "US";
       return city === "US" || USUALLY_STATE.has(last) ? "US" : null;
     }
     // On its own CA is as often California as Canada.
@@ -100,9 +105,32 @@ const WORK_MODE = /\b(?:fully\s+)?(?:remote|hybrid|on-?site|in-?office|anywhere)
 
 const KNOWN = (part: string) => CITY_COUNTRY.get(fold(part)) ?? (/^georgia$/i.test(part) ? null : resolveCountryName(part));
 
+const NOT_ONLY_A_COUNTRY = (code: string) => code in US_STATES || code.toLowerCase() in PROVINCES;
+
+/**
+ * "US, Canada" and "London, UK, Germany" name several countries. A code that
+ * is also a state ("DE, FR") counts only beside two clear countries, or where
+ * the entry starts with a code, which no city does.
+ */
+function listedCountries(parts: string[]): string[] {
+  const clear = new Set<string>(), unsure = new Set<string>();
+  for (const part of parts) {
+    const isCode = /^(?:[A-Z]{2}|USA)$/.test(part);
+    const country = isCode ? resolveCountryAlpha2(part) : resolveCountryName(part);
+    if (country) ((isCode && NOT_ONLY_A_COUNTRY(part)) || /^georgia$/i.test(part) ? unsure : clear).add(country);
+  }
+  const startsWithCode = /^[A-Z]{2}$/.test(parts[0]!) && [...clear].some((country) => country !== "US");
+  const all = clear.size > 1 || startsWithCode ? new Set([...clear, ...unsure]) : clear;
+  return all.size > 1 ? [...all] : [];
+}
+
 /** The countries of one entry, which is a place ("Paris, France") or a list ("Seattle, Toronto, London"). */
 function countriesOfEntry(entry: string): string[] {
-  const parts = entry.split(",").map((p) => p.trim()).filter(Boolean);
+  const parts = entry.split(",").map((p) => p.replace(/^[\s–—-]+|[\s–—-]+$/g, "")).filter(Boolean);
+  if (parts.length > 1) {
+    const listed = listedCountries(parts);
+    if (listed.length) return listed;
+  }
   // "Paris, Texas" has one known city; two or more make a list, whose unknown parts stay open.
   const cityLast = parts.length === 2 && CITY_COUNTRY.has(fold(parts[1]!)) && !resolveCountryName(parts[1]!);
   if (parts.length > 1 && (cityLast || parts.filter((part) => CITY_COUNTRY.has(fold(part))).length > 1)) {

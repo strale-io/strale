@@ -92,6 +92,7 @@ output_schema:
         updated_at: "2026-12-21T14:00:00.000Z"
         url: https://boards.greenhouse.io/examplerobotics/jobs/102
     notes:
+      - "The board was found on https://example.com/careers. A company's page can also name another company's board, so check that this one is the company's own."
       - "Only this job board was read. Jobs the company publishes elsewhere are not included."
       - "Greenhouse does not give the employment type or the salary in its job list, so both are null here. The advert may state them."
     attribution: "Jobs published by the company on its own job board, hosted by Greenhouse. Each job links to the original advert. Strale is not affiliated with either."
@@ -155,8 +156,9 @@ data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
-# Facts about jobs, not people. The advert text, recruiter mailboxes and application forms are not passed on, and an
-# email address or phone number typed into a title, team or place is taken out.
+# Facts about jobs. The advert text, recruiter mailboxes and application forms are not passed on, and an email address
+# and most phone numbers typed into a title, team or place are taken out. A person's name typed there is not recognised
+# and stays, so this label is an open question in DQ-57.
 processes_personal_data: false
 geography: global
 gdpr_art_22_classification: data_lookup
@@ -210,15 +212,25 @@ limitations:
   - title: The board is not always found
     text: >-
       From a domain, up to four pages of the company's own website are read for a link to its board. Links added by
-      JavaScript are not seen, and a site that does not allow robots is not read. Among 20 well-known technology and
-      consumer companies tried on 1 January 2027, seven boards were found this way, and six more by company name.
+      JavaScript are not seen, and a site that does not allow robots is not read. Of 20 well-known technology and
+      consumer companies tried by domain on 1 January 2027, seven boards were found. Six of the other 13 were found when
+      asked by name. Another six were not tried by name, and one site led to a board with only a talent pool.
     category: coverage
     severity: warning
     workaround: Send the company's name, or the address of its job board.
+  - title: A website can lead to another company's board
+    text: >-
+      From a domain, the board is the one the company's careers pages lead to. Articles and portfolio pages are skipped,
+      but a page can still name another company's board. A domain that now leads to another site, for example after a
+      takeover, gives the jobs listed there. The answer then says so and names the page.
+    category: accuracy
+    severity: warning
+    workaround: Check board.url and board.found_on, or send the address of the job board.
   - title: Two companies can share a name
     text: >-
       From a name, a board is used only when the board gives that company name, or on Ashby when at least half of its
-      adverts mention it. That does not rule out another company with the same name.
+      adverts write it with a capital letter. That does not rule out another company with the same name. An Ashby board
+      for a name that is also an ordinary word, such as Ramp or Notion, is refused and not charged.
     category: accuracy
     severity: warning
     workaround: Check board.url, or send the company's domain.
@@ -235,15 +247,16 @@ limitations:
       counted in country_unknown_count, and a country filter leaves that job out.
     category: accuracy
     severity: info
-  - title: No advert text and no contact details
+  - title: No advert text or contact fields
     text: >-
-      The answer holds facts about each job and a link to the original advert. The advert's text, recruiter names,
-      email addresses and phone numbers are not returned.
+      The answer holds facts about each job and a link to the original advert. The advert's text and the board's contact
+      fields are not returned. Email addresses and most phone numbers typed into a title, team or place are removed. A
+      person's name typed there stays.
     category: coverage
     severity: info
 
 # For the reviewer (scripts/check-new-tools.mjs): requests to addresses that are not in the code.
-upstream_note: "Two addresses are made at run time. {company}.recruitee.com: every Recruitee board has a host name of its own, covered by the Recruitee record. The company's own website, when the caller sends a domain: at most four pages, through safeFetch. A tool that opens an address the caller names needs the founder's yes by name, and this one does not have it yet."
+upstream_note: "Two addresses are made at run time. {company}.recruitee.com: every Recruitee board has a host name of its own, covered by the Recruitee record. The company's own website, when the caller sends a domain: at most four pages, each with up to three redirects, through safeFetch. A tool that opens an address the caller names needs the founder's yes by name, and this one does not have it yet."
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
@@ -251,4 +264,4 @@ data_access:
   acquisition_method: vendor_api
   upstream_vendor: "Greenhouse, Ashby or Recruitee"
   checks: pending
-  checks_note: "Pending (2027-01-01): each system documents a public address for a company's published jobs, without a key, and none says whether a paid service may pass the answers on (apps/api/src/lib/vendor-terms.ts). Per call at most one read per system and spelling of the name, no crawling and nothing kept. A refusal or rate limit ends the call. For a domain, at most four pages of the company's own website are read through safeFetch as customer_directed_fetch: honest user agent, robots.txt, the blocklist, stop at a block."
+  checks_note: "Pending (2027-01-01): each system documents a public address for a company's published jobs, without a key, and none says whether a paid service may pass the answers on (apps/api/src/lib/vendor-terms.ts). A call makes one board request for a board address, one for a domain, and at most six for a name (two spellings on three systems). After a timeout or server error the platform may run the whole call once more, so these can double. A rate limit from a job board ends the call, stops the other systems and is not tried again. No crawling and nothing kept. For a domain, at most four pages of the company's own website are read, each with up to three redirects, through safeFetch as customer_directed_fetch: honest user agent, robots.txt, the blocklist, stop at a block. A redirect to a job board is not opened."

@@ -6,7 +6,7 @@ import { parse } from "tldts";
 import { findBoardOnSite } from "./lib/careers-page.js";
 import { resolveCountryOrThrow } from "./lib/iso-3166.js";
 import {
-  boardUrl, otherSystem, parseBoardAddress, readBoard, SYSTEM_NAMES, SYSTEMS,
+  boardUrl, isRateLimit, otherSystem, parseBoardAddress, readBoard, SYSTEM_NAMES, SYSTEMS,
   type Board, type BoardAddress, type Job, type Workplace,
 } from "./lib/job-boards.js";
 
@@ -41,7 +41,11 @@ const SEND_ADDRESS = "Send the company's name instead, or its job-board address:
  * Entries that ask people to leave their details and are not a job: "Join our
  * sales talent pool", "Open application". They are counted apart.
  */
-const OPEN_APPLICATION = /\btalent (?:pool|community|network|pipeline)\b|\b(?:open|general|spontaneous|unsolicited|speculative) applications?\b|\bexpressions? of interest\b|\binitiativbewerbung\b|\bspontanans[oö]kan\b|\bcandidature spontan[ée]e\b|\bopen sollicitatie\b|\bdon['’]t see (?:a|the|your|what)\b/i;
+const ROLE = "(?:manager|lead(?:er)?|head|director|specialist|engineer|developer|architect|analyst|scientist|designer|partner|coordinator|recruiter|sourcer|associate|assistant|executive|officer|consultant|strategist|administrator|advisor|adviser|representative|technician|owner|president|expert|intern|marketer|editor|producer|operator|buyer|planner|trainer|nurse|counsel|accountant)s?";
+/** "Talent Community Manager" and "General Application Security Engineer" are jobs: a role follows, with no sign or preposition between. */
+const NOT_A_ROLE = `(?!(?:\\s+(?!(?:for|in|to|as|at|from|of)\\b)[\\p{L}&/]+){0,3}?\\s+${ROLE}\\b)`;
+const LEADS_IT = "(?<!\\b(?:head|director|manager|lead|vp|president) of (?:[\\p{L}&]+ ){0,3})";
+const OPEN_APPLICATION = new RegExp(`${LEADS_IT}\\btalent (?:pool|community|network|pipeline)\\b${NOT_A_ROLE}|\\b(?:open|general|spontaneous|unsolicited|speculative) applications?\\b${NOT_A_ROLE}|${/\bexpressions? of interest\b|\binitiativbewerbung\b|\bspontanans[oö]kan\b|\bcandidature spontan[ée]e\b|\bopen sollicitatie\b|\bdon['’]t see (?:a|the|your|what)\b/.source}`, "iu");
 const isJob = (job: Job) => !OPEN_APPLICATION.test(job.title);
 
 type FoundBy = "address_given" | "company_website" | "company_name";
@@ -153,8 +157,11 @@ async function byWebsite(address: string, signal: AbortSignal): Promise<Found> {
   if (search.boards.length === 0) {
     if (search.otherSystem) throw unsupported(search.otherSystem, host);
     if (search.failure) throw search.failure;
+    const pages = search.pagesRead === 0 ? `${host} did not answer with a web page`
+      : search.pagesRead === 1 ? `the one page read at ${host} does not lead to one on ${SUPPORTED}`
+      : `none of the ${search.pagesRead} pages read at ${host} leads to one on ${SUPPORTED}`;
     throw notFound(
-      `none of the ${search.pagesRead} pages read at ${host} leads to one on ${SUPPORTED}. This does not mean the company has no open jobs`,
+      `${pages}. This does not mean the company has no open jobs`,
       SEND_ADDRESS,
     );
   }
@@ -165,16 +172,26 @@ async function byWebsite(address: string, signal: AbortSignal): Promise<Found> {
   if (board.jobs.length > 0 && !board.jobs.some(isJob)) {
     throw notFound(`${search.foundOn} leads to ${boardUrl(board)}, which holds only talent pools or open applications. The company's open jobs may be on another board`, SEND_ADDRESS);
   }
-  return { board, foundBy: "company_website", foundOn: search.foundOn, note: null };
+  const foundSite = new URL(search.foundOn!).hostname;
+  return {
+    board, foundBy: "company_website", foundOn: search.foundOn,
+    note: search.otherSite
+      ? `${host} leads to another site, ${foundSite}, and the board was found there, on ${search.foundOn}. These may be the jobs of a parent company or a new owner. Check that the board is the one you mean.`
+      : `The board was found on ${search.foundOn}. A company's page can also name another company's board, so check that this one is the company's own.`,
+  };
 }
 
 const LEGAL_FORM = /[\s,]+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|llc|llp|plc|gmbh|ag|se|ab|as|asa|a\/s|aps|oy|oyj|bv|nv|sa|sas|sarl|srl|spa|sl|pty|pbc)\.?$/i;
 
+function withoutLegalForm(name: string): string {
+  let plain = name.trim();
+  for (let shorter = plain.replace(LEGAL_FORM, ""); shorter && shorter !== plain; shorter = plain.replace(LEGAL_FORM, "")) plain = shorter;
+  return plain;
+}
+
 /** A company name for comparing: no legal form, accents, case or punctuation. */
 export function plainName(name: string): string {
-  let plain = name.replace(/\b([a-z])\.(?=[a-z]\b)/gi, "$1").trim();
-  for (let shorter = plain.replace(LEGAL_FORM, ""); shorter && shorter !== plain; shorter = plain.replace(LEGAL_FORM, "")) plain = shorter;
-  return plain.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/&/g, " and ").replace(/['’.]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  return withoutLegalForm(name.replace(/\b([a-z])\.(?=[a-z]\b)/gi, "$1")).normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/&/g, " and ").replace(/['’.]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
 async function byName(name: string, signal: AbortSignal): Promise<Found> {
@@ -184,11 +201,29 @@ async function byName(name: string, signal: AbortSignal): Promise<Found> {
   if (!tokens.length) throw inputRefusal("'company' must be a company name in Latin letters, a domain or a job-board address.", "company", "Send 'company' as the company's domain, such as example.com.");
 
   const asked = SYSTEMS.flatMap((system) => tokens.map((token): BoardAddress => ({ system, token })));
-  const answers = await Promise.allSettled(asked.map((address) => readBoard(address, signal)));
+  // A system that asks us to slow down ends the whole call: what is still under way is dropped.
+  const stop = new AbortController();
+  const answers = await Promise.allSettled(asked.map((address) => readBoard(address, AbortSignal.any([signal, stop.signal])).catch((err: unknown) => {
+    if (!stop.signal.aborted && isRateLimit(err)) stop.abort(err);
+    throw err;
+  })));
+  if (stop.signal.aborted) throw stop.signal.reason;
   const boards = answers.flatMap((a) => (a.status === "fulfilled" && a.value ? [a.value] : []));
   const failed = answers.flatMap((a, i) => (a.status === "rejected" ? [{ system: asked[i]!.system, reason: a.reason as unknown }] : []));
-  const named = boards.filter((b) => b.jobs.some(isJob) && (b.companyName ? plainName(b.companyName) === plain : b.mentions(name.replace(LEGAL_FORM, "")) >= MIN_MENTIONS));
+  const spelled = withoutLegalForm(name);
+  const withJobs = boards.filter((b) => b.jobs.some(isJob));
+  const evidence = new Map(withJobs.map((b) => [b, b.companyName ? null : b.mentions(spelled)]));
+  const named = withJobs.filter((b) => (b.companyName ? plainName(b.companyName) === plain : !evidence.get(b)!.ordinaryWord && evidence.get(b)!.share >= MIN_MENTIONS));
+  // Its adverts use the word all the time, whoever's board it is.
+  const unclear = withJobs.filter((b) => evidence.get(b)?.ordinaryWord);
 
+  if (unclear.length) {
+    if (named.length) throw several(`more than one job board could belong to a company called ${name}.`, [...named, ...unclear]);
+    throw notFound(
+      `${boardUrl(unclear[0]!)} exists, but ${name} is also an ordinary word, so its adverts cannot confirm whose board it is`,
+      "If that is the right board, send its address as 'company'. Otherwise send the company's domain.",
+    );
+  }
   if (named.length > 1) throw several(`more than one job board belongs to a company called ${name}.`, named);
   if (named.length === 1) {
     const silent = [...new Set(failed.map((f) => SYSTEM_NAMES[f.system]))];

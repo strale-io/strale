@@ -17,11 +17,13 @@ fill the expanded panel.
 **DQ-57** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **a new tool lists the jobs a company has open from its public job board; the three job-board systems publish an address for this but do not say whether a paid service may use it, and the tool opens the company's own website; decide whether it may be sold**
 
 *What is established (2027-01-01):*
-- `company-open-jobs` is built and not on sale. It costs the customer €0.05 and us nothing per call. It returns facts and links: title, team, place, type, salary if published, dates. No advert text and no contact details.
+- `company-open-jobs` is built and not on sale. It costs the customer €0.05 and us nothing per call. It returns facts and links: title, team, place, type, salary if published, dates. The advert text and the contact fields are left out. Email addresses and most phone numbers typed into a job title are removed, but a person's name typed into a title stays.
 - It reads Greenhouse, Ashby and Recruitee. Each documents a public address for a company's published jobs, without a key. The documentation is written for the company itself, for example to fill its own careers page. Recruitee's terms add that a careers site is meant "to provide the public with a list of job opportunities".
 - No term was found that speaks to others who read these addresses: nothing on commercial use, resale, caching or credit. The bans on reselling in their contracts bind their own customers. The quotes are in `apps/api/src/lib/vendor-terms.data.json`.
 - SmartRecruiters and Teamtailor are left out because their rules do not allow it. Personio and Workable are left out because they refused our reader, and Lever because it refused earlier.
-- When the customer sends a domain, the tool reads up to four pages of that company's own website to find the board, with our own name and following robots.txt. Of 20 well-known companies tried, seven boards were found this way and six more by company name. A tool that opens an address the customer names needs your yes by name.
+- When the customer sends a domain, the tool reads up to four pages of that company's own website to find the board, with our own name and following robots.txt. Of 20 well-known companies tried by domain, seven boards were found. Six of the other 13 were found when asked by name, another six were not tried by name, and one led to a board with only a talent pool. A tool that opens an address the customer names needs your yes by name.
+- A company's website can lead to another company's board, for example after a takeover. Articles and portfolio pages are skipped, and every answer found through a website names the page and asks the customer to check the board.
+- The personal-data label is now "no". You set the company news tool to "yes" because a headline can name a person (`docs/strategy/2026-12-31-personal-data-labels-approval.md`). A name typed into a job title is the same case, but rarer. Please say which label this tool gets; by that precedent it is "yes", for names.
 
 *The options:*
 1. Accept the reading and sell the tool, including the part that opens the company's website. No cost.
@@ -29,7 +31,7 @@ fill the expanded panel.
 3. Ask the three in writing first; a session drafts it and you send it. The tool stays off until they answer.
 4. Do not sell it.
 
-*My recommendation:* option 1. The addresses are public and need no key, though none of the three says outsiders may use them. Every job links back to the company's own advert, and a call makes a handful of requests.
+*My recommendation:* option 1. The addresses are public and need no key, though none of the three says outsiders may use them. Every job links back to the company's own advert, and a call asks a job-board system at most twice, or four times if it has to be run again after a fault. It stops when a system asks it to slow down.
 
 *Consequence:* with option 1 the tool can be onboarded and listed without a written confirmation, and one of the three may object later; that system is then switched off in the tool. With option 3 it waits for replies that may not come.
 

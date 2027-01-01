@@ -29,7 +29,9 @@ import { judgeKnownAnswer, loadManifest } from "../test-helpers/known-answer-con
 import { createReplayFetch, type UpstreamRecording } from "../test-helpers/upstream-replay.js";
 import { plainName } from "./company-open-jobs.js";
 import { getDirectExecutor } from "./index.js";
-import { boardsInSource, parseBoardAddress } from "./lib/job-boards.js";
+import { executeWithTransientRetry } from "../lib/retry.js";
+import { findBoardOnSite } from "./lib/careers-page.js";
+import { boardsInSource, mentionsIn, parseBoardAddress } from "./lib/job-boards.js";
 import { countriesIn } from "./lib/job-places.js";
 
 interface OutJob { title: string; team: string | null; sub_team: string | null; locations: string[]; countries: string[]; workplace: string; employment_type: string | null; salary: { min: number | null; max: number | null; currency: string | null; period: string | null } | null; published_at: string | null; updated_at: string | null; url: string }
@@ -51,6 +53,7 @@ let asked: string[];
 
 const json = (body: unknown, status = 200): Answer => () => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 const html = (body: string, status = 200): Answer => () => new Response(`<html><body>${body}</body></html>`, { status, headers: { "content-type": "text/html" } });
+const redirect = (location: string): Answer => () => new Response(null, { status: 302, headers: { location } });
 const on = (url: string, answer: Answer) => answers.set(url, answer);
 const pagesAsked = () => asked.filter((url) => !/robots\.txt$|greenhouse\.io|ashbyhq\.com|recruitee\.com/.test(url));
 const boardsAsked = () => asked.filter((url) => /greenhouse\.io|ashbyhq\.com|recruitee\.com/.test(url));
@@ -174,6 +177,28 @@ describe("[success] reading a board", () => {
     expect(await run({ company: "https://boards.greenhouse.io/examplerobotics" })).toMatchObject({ open_jobs: 1, open_applications: 2, matching_jobs: 1 });
   });
 
+  it.each([
+    ["Talent Community Manager", true], ["Talent Pipeline Specialist", true], ["General Application Security Engineer", true], ["Open Application Developer", true],
+    ["Head of Talent Community", true], ["Senior Talent Network Program Manager", true],
+    ["Join our talent community", false], ["Talent Pool - Engineers", false], ["Open Application: Software Engineer", false], ["Open application for engineers", false],
+    ["General Application", false], ["Initiativbewerbung", false], ["Don't see a role that fits?", false],
+  ])("%s is a job: %s", async (title, job) => {
+    on(GREENHOUSE("examplerobotics"), json(ghBoard({ Engineering: [ghJob(title, "Berlin"), ghJob("Robot Engineer", "Berlin")] })));
+    expect(await run({ company: "https://boards.greenhouse.io/examplerobotics" })).toMatchObject({ open_jobs: job ? 2 : 1, open_applications: job ? 0 : 1 });
+  });
+
+  it.each([
+    ["Werkstudent 01.09.2026-31.08.2027", "Werkstudent 01.09.2026-31.08.2027"],
+    ["Trainee 2026-09 - 2027-08", "Trainee 2026-09 - 2027-08"],
+    ["Trainee 09.2026 - 08.2027", "Trainee 09.2026 - 08.2027"],
+    ["Intern 2026-09-01/2027-08-31, call 020 123 45 678", "Intern 2026-09-01/2027-08-31, call [contact removed]"],
+    ["Driver +46 70 123 45 67", "Driver [contact removed]"],
+    ["Cook, ask Anna at anna@example.com", "Cook, ask Anna at [contact removed]"],
+  ])("the title %s is returned as %s", async (title, shown) => {
+    on(GREENHOUSE("examplerobotics"), json(ghBoard({ Engineering: [ghJob(title, "Berlin")] })));
+    expect((await run({ company: "https://boards.greenhouse.io/examplerobotics" })).jobs[0]!.title).toBe(shown);
+  });
+
   it("answers zero jobs for a board the caller named", async () => {
     on(GREENHOUSE("examplerobotics"), json(ghBoard({ Engineering: [] })));
     expect(await run({ company: "https://boards.greenhouse.io/examplerobotics" })).toMatchObject({ open_jobs: 0, jobs: [], summary: "examplerobotics lists no open jobs on its Greenhouse job board right now." });
@@ -194,6 +219,43 @@ describe("[success] finding the board by name", () => {
     expect((await run({ company: "Example Robotics" })).board.system).toBe("Ashby");
     on(ASHBY("examplerobotics"), json({ jobs: [ashbyJob("Engineer", { descriptionPlain: "Examplerobotic Ltd sells cheese." })] }));
     expect((await failure({ company: "Example Robotics" })).message).toContain("its adverts do not name this company");
+  });
+
+  it("needs half of an Ashby board's adverts to name the company", async () => {
+    const other = { descriptionPlain: "We sell cheese." };
+    on(ASHBY("examplerobotics"), json({ jobs: [ashbyJob("One"), ashbyJob("Two", other), ashbyJob("Three", other)] }));
+    expect((await failure({ company: "Example Robotics" })).message).toContain("its adverts do not name this company");
+    on(ASHBY("examplerobotics"), json({ jobs: [ashbyJob("One"), ashbyJob("Two", other)] }));
+    expect((await run({ company: "example robotics" })).board.system).toBe("Ashby");
+  });
+
+  it.each(["Scale", "Remote", "Ramp", "Notion", "Linear", "ramp, Inc."])("refuses %s on Ashby: an ordinary word in an advert is no name", async (name) => {
+    const token = plainName(name);
+    const word = `${token[0]!.toUpperCase()}${token.slice(1)}`;
+    on(ASHBY(token), json({ jobs: [ashbyJob("Engineer", { descriptionPlain: `${word} your career with Cheese Ltd.` })] }));
+    const err = await failure({ company: name });
+    expect(isCapabilityRefusal(err)).toBe(true);
+    expect(err.message).toContain("is also an ordinary word, so its adverts cannot confirm whose board it is");
+    expect(isUserInputError(err.message)).toBe(true);
+  });
+
+  it("does not pick one of two boards when the other's owner cannot be confirmed", async () => {
+    on(GREENHOUSE("ramp"), json(ghBoard({ Engineering: [ghJob("Engineer", "Berlin", { company_name: "Ramp" })] })));
+    on(ASHBY("ramp"), json({ jobs: [ashbyJob("Engineer", { descriptionPlain: "Ramp saves companies money." })] }));
+    expect((await failure({ company: "Ramp" })).message).toMatch(/^Ambiguous company: .*greenhouse\.io\/ramp, https:\/\/jobs\.ashbyhq\.com\/ramp/);
+  });
+
+  it("stops the other systems when one asks us to slow down, and is not run again", async () => {
+    let dropped = 0;
+    vi.stubGlobal("fetch", async (target: string, init: RequestInit) => {
+      asked.push(String(target));
+      if (String(target).includes("ashbyhq")) return new Response("{}", { status: 429 });
+      return new Promise((_, reject) => init.signal!.addEventListener("abort", () => { dropped++; reject(init.signal!.reason); }));
+    });
+    const call = executeWithTransientRetry(getDirectExecutor("company-open-jobs")!, { company: "Example Robotics" }, { slug: "company-open-jobs", capabilityType: "api" });
+    await expect(call).rejects.toMatchObject({ code: "HTTP 429" });
+    expect(dropped).toBe(4);
+    expect(asked).toHaveLength(6);
   });
 
   it("says so when a system that could hold another board of that name did not answer", async () => {
@@ -230,6 +292,110 @@ describe("[success] finding the board on the company's website", () => {
     expect(pagesAsked()).toEqual(["https://example.com", "https://example.com/careers", "https://example.com/jobs"]);
   });
 
+  it("always asks the caller to check whose board a page led to", async () => {
+    on("https://example.com", html(`<a href="/careers">Careers</a>`));
+    on("https://example.com/careers", html(`<a href="https://boards.greenhouse.io/examplerobotics">Open roles</a>`));
+    on(GREENHOUSE("examplerobotics"), json(ONE));
+    expect((await run({ company: "example.com" })).notes[0]).toBe("The board was found on https://example.com/careers. A company's page can also name another company's board, so check that this one is the company's own.");
+  });
+
+  it("names the other site when the domain leads to one, and follows the careers link there", async () => {
+    on("https://acquired.example.com", redirect("https://www.parent.example.org/"));
+    on("https://www.parent.example.org/", html(`<a href="/company/careers">Careers</a>`));
+    on("https://www.parent.example.org/company/careers", html(`<a href="https://boards.greenhouse.io/examplerobotics">Open roles</a>`));
+    on(GREENHOUSE("examplerobotics"), json(ONE));
+    const out = await run({ company: "acquired.example.com" });
+    expect(out.board.found_on).toBe("https://www.parent.example.org/company/careers");
+    expect(out.notes[0]).toContain("acquired.example.com leads to another site, www.parent.example.org,");
+    expect(out.notes[0]).toContain("a parent company or a new owner");
+    expect(asked).toContain("https://www.parent.example.org/robots.txt");
+  });
+
+  const SOMEONE_ELSE = `<script src="https://boards.greenhouse.io/embed/job_board/js?for=someoneelse"></script><a href="https://jobs.ashbyhq.com/someoneelse">View jobs</a>`;
+  it.each([
+    ["a portfolio page", `<a href="/portfolio-jobs">Portfolio jobs</a>`, "/portfolio-jobs"],
+    ["a portfolio page under a plain address", `<a href="/jobs-board">Jobs in our portfolio</a>`, "/jobs-board"],
+    ["an article whose address mentions jobs", `<a href="/how-steve-jobs-built-apple">Read</a>`, "/how-steve-jobs-built-apple"],
+    ["an article under a long address", `<a href="/what-the-jobs-report-means-for-us">Read</a>`, "/what-the-jobs-report-means-for-us"],
+    ["an article in a blog folder", `<a href="/blog/our-jobs">Jobs report</a>`, "/blog/our-jobs"],
+    ["a page about Steve Jobs", `<a href="/steve-jobs">Steve Jobs</a>`, "/steve-jobs"],
+  ])("does not open %s", async (_name, link, path) => {
+    on("https://example.com", html(link));
+    on(`https://example.com${path}`, html(SOMEONE_ELSE));
+    on(GREENHOUSE("someoneelse"), json(ONE));
+    expect((await failure({ company: "example.com" })).message).toContain("No confident job board match");
+    expect(pagesAsked()).not.toContain(`https://example.com${path}`);
+    expect(boardsAsked()).toEqual([]);
+  });
+
+  it("does not take a board from the source of a page reached through a long link text, or titled as a portfolio page", async () => {
+    const source = `<script src="https://boards.greenhouse.io/embed/job_board/js?for=someoneelse"></script>`;
+    on(GREENHOUSE("someoneelse"), json(ONE));
+    on("https://example.com", html(`<a href="/a">What the founder of our largest customer says about jobs</a>`));
+    on("https://example.com/a", html(source));
+    expect((await failure({ company: "example.com" })).message).toContain("No confident job board match");
+    expect(pagesAsked()).toContain("https://example.com/a");
+    on("https://example.com", html(`<a href="/jobs">Jobs</a>`));
+    on("https://example.com/jobs", html(`<title>Portfolio careers</title>${source}`));
+    expect((await failure({ company: "example.com" })).message).toContain("No confident job board match");
+    expect(boardsAsked()).toEqual([]);
+  });
+
+  it("does not read the home page as a careers page when /careers leads back to it", async () => {
+    on("https://example.com", html(`<script>{"customer":"https://jobs.ashbyhq.com/someoneelse"}</script>`));
+    on("https://example.com/careers", redirect("/"));
+    on("https://example.com/", html(`<script>{"customer":"https://jobs.ashbyhq.com/someoneelse"}</script>`));
+    expect((await failure({ company: "example.com" })).message).toContain("the one page read at example.com does not lead to one");
+    expect(boardsAsked()).toEqual([]);
+  });
+
+  it("takes the board a careers link redirects to, without opening the board's page", async () => {
+    on("https://example.com", html(`<a href="/careers">Careers</a>`));
+    on("https://example.com/careers", redirect("https://boards.greenhouse.io/examplerobotics"));
+    on(GREENHOUSE("examplerobotics"), json(ONE));
+    expect((await run({ company: "example.com" })).board).toMatchObject({ url: "https://boards.greenhouse.io/examplerobotics", found_on: "https://example.com/careers" });
+    expect(boardsAsked()).toEqual([GREENHOUSE("examplerobotics")]);
+  });
+
+  it.each([["https://jobs.lever.co/example", "Lever"], ["https://apply.workable.com/example/", "Workable"]])("stops before a redirect to %s", async (address, system) => {
+    on("https://example.com", html(`<a href="/careers">Careers</a>`));
+    on("https://example.com/careers", redirect("/en/careers"));
+    on("https://example.com/en/careers", redirect(address));
+    const err = await failure({ company: "example.com" });
+    expect(isCapabilityRefusal(err)).toBe(true);
+    expect(err.message).toContain(`example.com publishes its jobs on ${system}, which this tool does not read`);
+    expect(asked.filter((url) => /lever\.co|workable\.com/.test(url))).toEqual([]);
+  });
+
+  it("gives up on a page that keeps redirecting, after three steps", async () => {
+    for (let i = 0; i < 9; i++) on(`https://example.com${i ? `/${i}` : ""}`, redirect(`/${i + 1}`));
+    expect(await failure({ company: "example.com" })).toMatchObject({ code: "redirect loop", retryable: false });
+    expect(pagesAsked()).toHaveLength(4);
+  });
+
+  it("opens four pages at most, however many careers links there are", async () => {
+    on("https://example.com", html(`<a href="/careers/0">Careers</a>`));
+    for (let i = 0; i < 12; i++) on(`https://example.com/careers/${i}`, html(`<a href="/careers/${i + 1}">Open roles</a>`));
+    expect((await failure({ company: "example.com" })).message).toContain("none of the 4 pages read");
+    expect(pagesAsked()).toHaveLength(4);
+  });
+
+  it("gives a website nine seconds, also when its robots.txt hangs", async () => {
+    const limits: number[] = [];
+    const controller = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+      limits.push(ms);
+      if (ms !== 9_000) return new AbortController().signal;
+      setTimeout(() => controller.abort(new DOMException("timed out", "TimeoutError")), 30);
+      return controller.signal;
+    });
+    try {
+      on("https://example.com/robots.txt", () => new Promise<Response>(() => {}));
+      await expect(findBoardOnSite("https://example.com", new AbortController().signal)).rejects.toBeInstanceOf(UpstreamUnavailableError);
+      expect(limits).toContain(9_000);
+    } finally { timeout.mockRestore(); }
+  }, 2_000);
+
   it("never follows a careers link to another site", async () => {
     on("https://example.com", html(`<a href="https://example.org/careers">Careers</a>`));
     expect((await failure({ company: "example.com" })).message).toContain("No confident job board match");
@@ -264,6 +430,9 @@ describe("[not-found] a board that cannot be found is a free failure, never zero
     const err = await failure({ company: "example.com" });
     isFree(err);
     expect(err.message).toContain("none of the 2 pages read at example.com");
+    // Guessed addresses that are not there are not pages.
+    on("https://example.org", html("<p>Hello</p>"));
+    expect((await failure({ company: "example.org" })).message).toContain("the one page read at example.org does not lead to one on Greenhouse, Ashby or Recruitee");
   });
 
   it("for a website that uses a system this tool does not read, by name", async () => {
@@ -382,8 +551,25 @@ describe("addresses, names and places", () => {
 
   it.each([
     ["Berlin", ["DE"]], ["San Francisco, CA", ["US"]], ["Toronto, ON", ["CA"]], ["Remote - US", ["US"]], ["Dublin or London", ["GB", "IE"]], ["Leipzig, DE", ["DE"]], ["Paris, Texas", ["US"]],
+    ["US, Canada", ["CA", "US"]], ["Germany, France", ["DE", "FR"]], ["Remote - US, Canada", ["CA", "US"]], ["Remote (US, UK)", ["GB", "US"]], ["DE, FR", ["DE", "FR"]], ["US - Remote, Canada", ["CA", "US"]],
+    ["London, UK, Germany", ["DE", "GB"]], ["Georgia, US", ["US"]], ["Cuba, MO", ["US"]], ["Lebanon, NH", ["US"]], ["Los Angeles, CA, US", ["US"]], ["Singapore, Singapore", ["SG"]],
+    ["Chisinau, MD", ["MD"]], ["Tirana, AL", ["AL"]], ["Podgorica, ME", ["ME"]], ["Tunis, TN", ["TN"]], ["Casablanca, MA", ["MA"]], ["Jakarta, ID", ["ID"]],
+    ["Baltimore, MD", ["US"]], ["Boston, MA", ["US"]], ["Nashville, TN", ["US"]], ["Athens, GA", ["US"]], ["Boise, ID", ["US"]],
     ["Springfield, DE", []], ["Georgia", []], ["CA", []], ["N/A", []], ["EMEA", []], ["", []],
   ])("%s lies in %j", (place, countries) => expect(countriesIn(place).sort()).toEqual(countries));
+});
+
+describe("a company name in adverts", () => {
+  it.each([
+    ["Figment", "Figment builds tools. Visit www.figment.com or careers@figment.com.", 1, false],
+    ["figment", "At Figment we draw.", 1, false],
+    ["Figment", "It was a figment of the mind.", 0, true],
+    ["OpenFig", "Join OpenFig", 1, false],
+    ["n8n", "n8n is a tool", 1, false],
+    ["Bank of Example", "Bank of Example hires", 1, false],
+    ["Ramp", "Ramp up fast", 1, true],
+    ["Figment", "Figments and Figment2 are others", 0, false],
+  ])("%s in %j", (name, advert, share, ordinaryWord) => expect(mentionsIn([advert], name)).toEqual({ share, ordinaryWord }));
 });
 
 describe("[success] an answer Greenhouse gave on 2027-01-01", () => {
