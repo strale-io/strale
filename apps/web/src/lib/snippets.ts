@@ -25,6 +25,8 @@ export const PACKAGES = {
 export interface Snippet { label: string; lang: "shell" | "json" | "plain"; code: string }
 
 const indent = (text: string, by: string) => text.replace(/\n/g, `\n${by}`);
+/** One shell argument, whatever it holds: inside single quotes only the single quote itself is special. */
+const shellArg = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
 /** A Python literal for JSON-shaped data (strings keep their JSON escaping, which Python accepts). */
 export function pyValue(v: unknown, depth = 0): string {
   const pad = "    ".repeat(depth + 1), end = "    ".repeat(depth);
@@ -76,6 +78,49 @@ export function toolSnippets(opts: { slug: string; inputs: Record<string, unknow
   ];
   if (x402) out.push(x402Snippet(x402, inputs));
   return out;
+}
+
+/**
+ * The first call after sign-up, one per route, each complete as it stands: it carries the key and
+ * prints the answer. `key` is a placeholder in the built page (lib/first-call.ts). No shell comments:
+ * zsh, the default on a Mac, does not accept them at the prompt.
+ */
+export function firstCallWithKeySnippets(opts: { slug: string; inputs: Record<string, unknown>; maxPriceCents: number; key: string }): Snippet[] {
+  const { slug, inputs, maxPriceCents, key } = opts;
+  const body = { capability_slug: slug, inputs, max_price_cents: maxPriceCents };
+  const ask = `Use Strale to run ${slug} with ${Object.entries(inputs).map(([k, v]) => `${k} ${typeof v === "string" ? v : JSON.stringify(v)}`).join(" and ")}`;
+  return [
+    {
+      label: "curl",
+      lang: "shell",
+      code: [
+        `curl -X POST ${API_BASE}/v1/do \\`,
+        `  -H "Authorization: Bearer ${key}" \\`,
+        `  -H "Content-Type: application/json" \\`,
+        `  -d ${shellArg(JSON.stringify(body))}`,
+      ].join("\n"),
+    },
+    {
+      label: "Python",
+      lang: "plain",
+      code: `# pip install ${PACKAGES.python}\nfrom ${PACKAGES.python} import Strale, DoRequest\n\nstrale = Strale(api_key="${key}")\nresult = strale.do(DoRequest(\n    capability_slug="${slug}",\n    inputs=${indent(pyValue(inputs), "    ")},\n    max_price_cents=${maxPriceCents},\n))\nprint(result.output)`,
+    },
+    {
+      label: "JavaScript",
+      lang: "plain",
+      code: `// Save as first-call.mjs, then run: node first-call.mjs\nconst res = await fetch("${API_BASE}/v1/do", {\n  method: "POST",\n  headers: {\n    "Authorization": "Bearer ${key}",\n    "Content-Type": "application/json",\n  },\n  body: JSON.stringify(${indent(JSON.stringify(body, null, 2), "  ")}),\n});\nconsole.log(await res.json());`,
+    },
+    {
+      label: "Claude Code",
+      lang: "shell",
+      code: `claude mcp add --transport http strale ${API_BASE}/mcp --header "Authorization: Bearer ${key}"\nclaude ${shellArg(ask)}`,
+    },
+    {
+      label: "MCP",
+      lang: "json",
+      code: JSON.stringify({ mcpServers: { strale: { type: "streamableHttp", url: `${API_BASE}/mcp`, headers: { Authorization: `Bearer ${key}` } } } }, null, 2),
+    },
+  ];
 }
 
 export function solutionSnippets(opts: { slug: string; inputs: Record<string, unknown>; priceCents: number; x402: X402Item | null }): Snippet[] {
