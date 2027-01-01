@@ -135,7 +135,7 @@ def read(data, start=0, name="file"):
         audio, real, clean = transcribe.read_sound(str(path), start, 900, kind, walk, holds, info)
     except transcribe.Refusal as r:
         raise Refused(r.body["error"]["code"]) from None
-    return audio, {**transcribe.to_tell(walk, info, holds, audio, real, start, True, clean), "total": holds.total}
+    return audio, {**transcribe.to_tell(walk, info, holds, audio, real, start, True, clean), "total": holds.total, "clock": info["clock"]}
 
 
 def unsaid(lost, held, told):
@@ -144,7 +144,11 @@ def unsaid(lost, held, told):
     notes, lacks = told["notes"], told["unheard"] or {"start": 0, "end": 0, "between": 0, "unplaced": 0, "places": []}
     if "no_length" in notes:
         return []
-    early = sum(b - a for a, b in lacks["places"] if a < 0.1)
+    # What is left between two gaps can be too short for its tone to be found, so gaps before the first tone count with the start.
+    before = [b - a for a, b in lacks["places"] if a + told["clock"] < found[0]]
+    early = lacks["between"] if len(before) == len(lacks["places"]) else sum(before)
+    if not any(s in found for s in held):
+        early += lacks["end"]
     left = []
     for named, unsure, seconds in (
             (lacks["start"] + early, "odd_clock" in notes, [s for s in lost if s < found[0]]),
