@@ -137,7 +137,9 @@ describe("local-business-search", () => {
     const { box } = queryBusinesses.mock.calls[0][0];
     expect((box.north - box.south) * 111.32).toBeCloseTo(0.81 + 0.4, 1);
     expect((box.east - box.west) * 82.9).toBeCloseTo(1.05 + 0.4, 1);
-    expect(output.notes[0]).toMatch(/^Vatican City is small\. .* 200 metres more on each side, so some of these businesses are outside it/);
+    expect(output.notes[0]).toMatch(/^Vatican City is small\. .* 200 metres more on each side, so many of these businesses, sometimes all, are outside it/);
+    // The made-up row is in Sweden.
+    expect(output.notes[1]).toBe("1 of the 1 businesses on this page have an address in another country: SE.");
   });
 
   it("says so when it searched the surroundings of a place whose edges nobody gave", async () => {

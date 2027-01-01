@@ -104,7 +104,7 @@ export function areaOf(place: GeoHit): { box: GeoBox; extent: Extent } {
 /** What the answer says about the area, so that nobody takes a business next door for one in the place. */
 const AREA_NOTE: Record<Extent, (name: string) => string> = {
   whole: (name) => `The search covers a rectangle around ${name}, so it can include places just outside it.`,
-  small: (name) => `${name} is small. The search covers a rectangle around it and ${SMALL_MARGIN_KM * 1000} metres more on each side, so some of these businesses are outside it. Check the addresses.`,
+  small: (name) => `${name} is small. The search covers a rectangle around it and ${SMALL_MARGIN_KM * 1000} metres more on each side, so many of these businesses, sometimes all, are outside it. Check the addresses.`,
   middle: (name) => `${name} is larger than one search covers, so only the middle ${MAX_SIDE_KM} by ${MAX_SIDE_KM} km was searched. Use coordinates for the rest.`,
   around: (name) => `We know where ${name} is but not its edges, so ${DEFAULT_SIDE_KM} by ${DEFAULT_SIDE_KM} km around it was searched. Some of these businesses can be in other places. Use coordinates and radius_m for a smaller area.`,
 };
@@ -187,6 +187,7 @@ registerCapability("local-business-search", async (input: CapabilityInput) => {
   const location = firstText(input.location, input.city, input.place);
   const latitudeIn = input.latitude ?? input.lat;
   const longitudeIn = input.longitude ?? input.lon ?? input.lng;
+  let countryCode: string | undefined;
   let circle: BusinessQuery["circle"] = null;
   let box: GeoBox;
   let area: Record<string, unknown>;
@@ -219,6 +220,7 @@ registerCapability("local-business-search", async (input: CapabilityInput) => {
     }
     const place = await findLocation(location);
     const found = areaOf(place);
+    countryCode = place.country_code?.toUpperCase();
     box = found.box;
     const { name, region, country } = matchedPlace(place);
     area = { kind: "place", name, region, country, box: roundedBox(box), only_the_middle: found.extent === "middle" };
@@ -244,6 +246,7 @@ registerCapability("local-business-search", async (input: CapabilityInput) => {
 
   const businesses = result.rows.map(toBusiness);
   const emailsLeftOut = result.rows.filter((row, i) => row.emails.length > 0 && businesses[i].email === null).length;
+  const abroad = countryCode ? businesses.filter((b) => b.address.country && b.address.country !== countryCode) : [];
   const overtureCredits = [...new Set(businesses.flatMap((b) => b.sources.map((s) => attributionLine(s.dataset, s.license))))];
   const attribution = circle ? overtureCredits : [...overtureCredits, `Search area: ${GEOAPIFY_ATTRIBUTION}`];
   const licenses = [...new Set(businesses.flatMap((b) => b.sources.map((s) => s.license)))].sort().map((id) => ({
@@ -271,6 +274,7 @@ registerCapability("local-business-search", async (input: CapabilityInput) => {
       withheld_unknown_license: result.withheld_unknown_license,
       notes: [
         ...areaNotes,
+        ...(abroad.length ? [`${abroad.length} of the ${businesses.length} businesses on this page have an address in another country: ${[...new Set(abroad.map((b) => b.address.country))].join(", ")}.`] : []),
         ...(box.west < -180 || box.east > 180 ? ["The area crosses longitude 180. Only the part on one side of it was searched."] : []),
         ...(allPages > pages ? [`Only the first ${MAX_PAGE} pages can be read. Use a higher limit or a smaller area for the rest.`] : []),
         ...(pages > 1 ? ["The data is renewed once a month. If overture_release is not the same on every page, start again from page 1, or businesses can be missed or repeated."] : []),
