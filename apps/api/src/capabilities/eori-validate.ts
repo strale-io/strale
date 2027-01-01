@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
+import { decodeXmlText } from "../lib/xml-text.js";
 
 // EORI (Economic Operators Registration and Identification) validation
 // Uses the EU EORI validation service SOAP/REST endpoint
@@ -73,16 +74,18 @@ async function validateEori(eoriNumber: string): Promise<Record<string, unknown>
   // the service's real replies the two agree (0 with "Valid", 1 with "Not valid").
   const valid = statusCode !== undefined ? statusCode === "0" : validMarker;
 
+  const text = (match: RegExpMatchArray | null) => decodeXmlText(match?.[1] ?? "").trim() || null;
+
   return {
     valid,
     eori_number: eoriNumber,
     country_code: eoriNumber.slice(0, 2),
-    trader_name: nameMatch?.[1]?.trim() || null,
-    trader_address: addressMatch?.[1]?.trim() || null,
-    street: streetMatch?.[1]?.trim() || null,
-    city: cityMatch?.[1]?.trim() || null,
-    postal_code: postalMatch?.[1]?.trim() || null,
-    country: countryMatch?.[1]?.trim() || null,
+    trader_name: text(nameMatch),
+    trader_address: text(addressMatch),
+    street: text(streetMatch),
+    city: text(cityMatch),
+    postal_code: text(postalMatch),
+    country: text(countryMatch),
   };
 }
 
