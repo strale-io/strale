@@ -259,7 +259,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "bf12c5051e2feec3a7f21adf28ead92be1fd20f4cd6887ca6252416d5d3f714a",
+      "sha256": "a5068b60419a6accdc174c10e611b023e480ad3650f827b318ea1ec710af2d4c",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -373,6 +373,7 @@
         "scripts/handoff/orient.mjs",
         "scripts/handoff/recurring.mjs",
         "scripts/handoff/recurring.test.mjs",
+        "scripts/listings/compare.mjs",
         "scripts/m2-closure-register-lib.mjs",
         "scripts/m2-quote-fidelity.test.mjs",
         "scripts/production-watch/watch.test.mjs",
