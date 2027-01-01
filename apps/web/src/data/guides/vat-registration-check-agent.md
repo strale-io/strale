@@ -1,6 +1,6 @@
 ---
 slug: vat-registration-check-agent
-title: "How do I check whether a company's VAT registration is valid in an AI agent?"
+title: "VAT registration check in Python: VIES lookup with CrewAI"
 description: "Check a VAT number against the EU VIES register from a CrewAI agent with the Strale VAT validation tool. Code included."
 group: companies
 framework: "CrewAI"

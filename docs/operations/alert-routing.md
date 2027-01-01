@@ -88,6 +88,9 @@ row with a `bus_posted_at` marker, so a retry reuses it and a second tick does
 not post again. A bus failure never blocks, changes or duplicates the email; it
 is retried on the next hourly tick until it lands or the day ends.
 
+The weekly table of paying buyers by source is in the email only, never on the bus
+(`docs/operations/weekly-revenue-checks.md`).
+
 ## Held for the bus
 
 While the bus is not set up, bus-only signals (`busOnly`) have nowhere to go.

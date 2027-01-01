@@ -1,6 +1,6 @@
 ---
 slug: tech-stack-detection-agent
-title: "How do I detect the technology behind a website in an AI agent?"
+title: "Website tech stack detection in Python"
 description: "Identify the frameworks, CMS, analytics and hosting behind a URL from a LangChain agent. Code included."
 group: web
 framework: "LangChain"

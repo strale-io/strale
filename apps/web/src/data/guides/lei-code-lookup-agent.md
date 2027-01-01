@@ -1,6 +1,6 @@
 ---
 slug: lei-code-lookup-agent
-title: "How do I look up LEI codes for legal entities in an AI agent?"
+title: "LEI code lookup in Python: find a legal entity at GLEIF"
 description: "Look up a Legal Entity Identifier at GLEIF from a LangChain agent with the Strale LEI lookup tool. Code included."
 group: companies
 framework: "LangChain"

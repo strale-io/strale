@@ -1,6 +1,6 @@
 ---
 slug: mcp-server-cursor-setup
-title: "How do I connect the Strale MCP server to Cursor?"
+title: "Add the Strale MCP server to Cursor"
 description: "Add a .cursor/mcp.json file and Cursor's assistant can search and call Strale tools."
 group: agents
 framework: "MCP"

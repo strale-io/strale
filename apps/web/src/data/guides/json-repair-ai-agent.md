@@ -1,6 +1,6 @@
 ---
 slug: json-repair-ai-agent
-title: "How do I automatically repair malformed JSON in an AI agent?"
+title: "Repair malformed JSON from an AI model in Python"
 description: "Fix trailing commas, single quotes and unquoted keys in model output with the Strale JSON repair tool. Code included."
 group: web
 framework: "Python SDK"

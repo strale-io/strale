@@ -5,7 +5,7 @@
 import DocsNav from "../../components/DocsNav.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
 import { getSiteData, tools as allTools, API_BASE } from "../../lib/site-data.ts";
-import { solutionSnippets, toolSnippets, pyValue } from "../../lib/snippets.ts";
+import { shellArg, solutionSnippets, toolSnippets, pyValue } from "../../lib/snippets.ts";
 import { formatEur, json } from "../../lib/format.ts";
 import { FREE_CALLS_START, FREE_TIER_MONTHLY_LIMIT, MIN_TOPUP_CENTS } from "../../lib/code-facts.ts";
 import { firstCallTool, KEY_REQUESTS_PER_SECOND } from "../../content/docs-facts.ts";
@@ -16,7 +16,7 @@ const { tool, inputs } = firstCallTool(data);
 const curl = [
   `curl -X POST ${API_BASE}/v1/do \\`,
   `  -H 'Content-Type: application/json' \\`,
-  `  -d '${json({ capability_slug: tool.slug, inputs, max_price_cents: 1 }).replace(/\n/g, "\n  ")}'`,
+  `  -d ${shellArg(json({ capability_slug: tool.slug, inputs, max_price_cents: 1 }).replace(/\n/g, "\n  "))}`,
 ].join("\n");
 const js = [
   `const res = await fetch("${API_BASE}/v1/do", {`,
@@ -54,7 +54,7 @@ const withKey = [
   `curl -X POST ${API_BASE}/v1/do \\`,
   `  -H "Authorization: Bearer $STRALE_API_KEY" \\`,
   `  -H 'Content-Type: application/json' \\`,
-  `  -d '${json({ capability_slug: tool.slug, inputs, max_price_cents: 1 }).replace(/\n/g, "\n  ")}'`,
+  `  -d ${shellArg(json({ capability_slug: tool.slug, inputs, max_price_cents: 1 }).replace(/\n/g, "\n  "))}`,
 ].join("\n");
 
 // The cheapest paid tool that has an example input, for the paid-call example.
@@ -123,6 +123,7 @@ const toc = [
       <li>A key may send {KEY_REQUESTS_PER_SECOND} requests a second. Past that, calls return <code>rate_limited</code> with a <code>Retry-After</code> header.</li>
       <li><code>GET {API_BASE}/v1/wallet/balance</code> returns <code>balance_cents</code> and <code>currency</code>.</li>
       <li><code>POST {API_BASE}/v1/auth/api-key</code>, called with your account’s primary key, issues a new key and ends the old one.</li>
+      <li>Lost your key? <a class="link" href="/new-key">Get a new one</a>.</li>
     </ul>
     <h3 class="t-subhead">Add to your balance</h3>
     <p class="t-body">Top up with a card. The call returns a <code>checkout_url</code>; open it to pay. The minimum is {formatEur(MIN_TOPUP_CENTS)}.</p>
