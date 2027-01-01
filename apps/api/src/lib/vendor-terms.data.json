@@ -1667,5 +1667,51 @@
     ],
     "deciding_quote": "You can reproduce content published on Contracts Finder and Find a Tender under the OGL as long as you follow the licence’s conditions.",
     "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"
+  },
+  {
+    "vendor": "Chrome UX Report (Google), monthly copy",
+    "hosts": [
+      "raw.githubusercontent.com"
+    ],
+    "url_prefixes": [
+      "https://raw.githubusercontent.com/zakird/crux-top-lists/"
+    ],
+    "capabilities": [
+      "website-popularity"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://developer.chrome.com/docs/crux/methodology",
+    "accessed": "2027-01-01",
+    "how_read": "Read Google's methodology, metrics and BigQuery pages for the Chrome UX Report, and the README of github.com/zakird/crux-top-lists.",
+    "deciding_quote": "CrUX datasets by Google are licensed under a Creative Commons Attribution 4.0 International License.",
+    "findings": [
+      "Google itself gives out the popularity rank only through BigQuery, and its guide says \"a credit card must be provided for the Google Cloud project\". The file read is therefore a copy kept by someone else, whose README calls it \"a cached CSV version of the Chrome top sites, queried from the public CrUX data in Google BigQuery\". The repository has no licence file of its own; the licence relied on is Google's, which allows copies and changes with credit.",
+      "Credit required: name the Chrome UX Report and Google, link the report and CC BY 4.0 and say what was changed. It is in the answer's sources with the address of the copy, and the change is that addresses are grouped by website.",
+      "Google describes the rank as \"a relative measure of site popularity within the CrUX dataset, measured by the total number of navigations on the origin\", in steps. The tool gives the steps and no visitor numbers.",
+      "One file a month, asked for at most once a day by each running server. If the copy stops, the answer stops once its newest month is more than four months old."
+    ],
+    "decision_ref": "DEC-20261023-A; DEC-20261223-A"
+  },
+  {
+    "vendor": "Majestic Million",
+    "hosts": [
+      "downloads.majestic.com"
+    ],
+    "capabilities": [
+      "website-popularity"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://majestic.com/reports/majestic-million",
+    "accessed": "2027-01-01",
+    "how_read": "Read the Majestic Million page, which carries the licence and the download link, and robots.txt: majestic.com does not bar the page, and the download host has none (404).",
+    "deciding_quote": "Licensed under a Creative Commons Attribution 3.0 Unported License",
+    "findings": [
+      "Credit required: name Majestic, link CC BY 3.0 and say what was changed. It is in the answer's sources, and the change is that the bands were added and that a name listed with and without www. gets the better of its two ranks.",
+      "Domains are ranked by the number of subnets that link to them, so it measures links and not visits. The answer says so.",
+      "The file is renewed daily and read about once a week by each running server. The tool uses this file only, and no other Majestic product or API."
+    ],
+    "decision_ref": "DEC-20261023-A; DEC-20261223-A"
   }
 ]
