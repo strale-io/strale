@@ -6,6 +6,7 @@
  * caller has no say in it. Unset means the service does not run, and the tool
  * says so without charging.
  */
+import { ReadableStream as WebStream } from "node:stream/web";
 import { UpstreamUnavailableError } from "./upstream-result.js";
 
 export const SPEECH_SERVICE = "Strale's speech service";
@@ -35,7 +36,7 @@ export async function callSpeechService(path: string, timeoutMs: number, init: R
     }
     sent = true;
   };
-  const body = init.body ? ReadableStream.from(pieces(new Response(init.body).body!)) : undefined;
+  const body = init.body ? (WebStream.from(pieces(new Response(init.body).body!)) as unknown as BodyInit) : undefined;
   try {
     return await fetch(`${base}${path}`, { ...init, ...(body && { body, duplex: "half" }), headers: { Authorization: `Bearer ${secret}` }, redirect: "error", signal: AbortSignal.timeout(timeoutMs) });
   } catch (err) {
