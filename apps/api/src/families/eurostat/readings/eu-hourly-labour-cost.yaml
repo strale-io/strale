@@ -1,9 +1,11 @@
-fingerprint: 2736775aa1e0c8ba
-read_by: independent second reader, 1 January 2027
+fingerprint: 53867e4b44cf63d1
+read_by: agent a2ea1f8d9476e6915
 read_at: 2027-01-01
-says: "The average cost in euro to employers of one hour actually worked during
-  a calendar year: pay plus employers' social contributions and employment
-  taxes, minus subsidies. Without a choice it covers industry, construction and
-  services except public administration; the caller can pick manufacturing or
-  construction instead. Eurostat carries forward a survey of units with 10 or
-  more employees using its labour cost index."
+says: "For someone comparing what staff cost employers between European
+  countries: the average cost in euro of one hour worked in a calendar year, pay
+  plus employers' contributions and taxes minus subsidies. Without a choice it
+  covers industry, construction and services but not public administration;
+  manufacturing or construction can be picked. The level comes from a survey of
+  units with 10 or more employees, moved forward with the labour cost index.
+  Compared with the recorded Eurostat names and answers and the saved
+  explanatory page, not with the live pages."
