@@ -376,3 +376,16 @@ def test_an_error_that_repeats_the_headers_is_shown_without_the_key(api, as_json
     status, body = client.request("POST", "/v1/anything", auth=True)
     assert status == 401 and body["message"] == "Bad header Bearer [API key]"
     assert KEY not in json.dumps(body)
+
+
+@pytest.mark.parametrize("answer", [
+    sends(502, {"code": 502}),
+    sends(409, {"error_code": "request_in_progress", "message": "Still running."}),
+    sends(202, {"result": {"transaction_id": "t-9", "status": "executing"}, "meta": {}}),
+])
+def test_only_a_tool_whose_posts_are_not_kept_says_so(api, answer):
+    url, _ = api(answer)
+    client = client_of(toolkit(url))
+    exception = "without a second charge. Exception: the posts this tool returns are sent once and not kept"
+    assert exception in json.dumps(client.execute("hacker-news-search", inputs={"query": "q"}))
+    assert "posts" not in json.dumps(client.execute("vat-validate", inputs={"vat_number": "SE1"}))

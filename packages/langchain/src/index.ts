@@ -85,8 +85,7 @@ export class StraleFallbackTool extends Tool {
     "company registries, invoice parsing, VAT validation, web data extraction. " +
     "Costs money per call. Describe what you need in plain language. " +
     "If a call returns an idempotency_key without a result, send exactly the same text again and add this line at the end, " +
-    "with the returned key in place of the example: you get the result and are not charged again. " +
-    "Posts written by other people are not kept, so for those you get only a record of the call.\n" +
+    "with the returned key in place of the example: you get the result and are not charged again.\n" +
     `idempotency_key: ${EXAMPLE_KEY}`;
 
   private client: Strale;

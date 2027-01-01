@@ -55,7 +55,7 @@ for(const [name,answer] of Object.entries(broken)){
     const res=await execute(opts);
     assert.equal(res.isError,true,res.content[0].text);
     const body=read(res);
-    assert.match(body.error,/The call may still have completed and been charged\. Call strale_execute again with the same inputs and this idempotency_key to collect the result without a second charge\. Exception: posts written by other people \(e\.g\. from hacker-news-search\) are sent once and not kept, so a retry returns only a record of the call\.$/);
+    assert.match(body.error,/The call may still have completed and been charged\. Call strale_execute again with the same inputs and this idempotency_key to collect the result without a second charge\.$/);
     assert.ok(body.idempotency_key);
     assert.equal(calls.length,1);
     assert.equal(calls[0].headers['idempotency-key'],body.idempotency_key);
@@ -117,7 +117,7 @@ test('a slow tool is paid for once and its result collected with the returned ke
   const accepted=read(await run(args));
   assert.equal(accepted.status,'executing');
   assert.equal(accepted.transaction_id,'t-9');
-  assert.equal(accepted.message,'The call is still running and is already paid for. Call strale_execute again with the same inputs and this idempotency_key in a few seconds to collect the result without a second charge. Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, so a retry returns only a record of the call.');
+  assert.equal(accepted.message,'The call is still running and is already paid for. Call strale_execute again with the same inputs and this idempotency_key in a few seconds to collect the result without a second charge.');
   const running=read(await run({...args,idempotency_key:accepted.idempotency_key}));
   assert.equal(running.error_code,'request_in_progress');
   assert.match(running.error,/^The call with this idempotency_key is still running\. Call strale_execute again/);
@@ -343,6 +343,31 @@ test('every tool that runs a capability takes an idempotency_key, and it never r
   }
   await narrow['vat-validate'].call({vat_number:'SE1',idempotency_key:'k-1'});
   assert.deepEqual(calls[0].body.inputs,{vat_number:'SE1'});
+});
+
+test('only a tool whose posts are not kept says so, in its errors and never in a tool list',async t=>{
+  const answers={
+    lost:(_q,res)=>json(res,502,{status:'error',code:502}),
+    slow:(_q,res)=>json(res,202,{result:{transaction_id:'t-9',status:'executing'},meta:{}}),
+    running:(_q,res)=>json(res,409,{error_code:'request_in_progress',message:'Still running.'}),
+    reused:(_q,res)=>json(res,409,{error_code:'idempotency_key_reused',message:'Use a new key.'}),
+  };
+  for(const [name,answer] of Object.entries(answers)){
+    const {opts}=await api(t,answer);
+    const said=async slug=>[
+      (await executeCapability(slug,{query:'q'},opts,caps,{idempotencyKey:'k-1'})).content[0].text,
+      name==='slow'?'':(await batch(opts,{slug,idempotency_key:'k-1'})).content[0].text,
+    ];
+    const [one,many]=await said('hacker-news-search');
+    assert.match(one,/(without a second charge|collect its result)\. Exception: the posts this tool returns are sent once and not kept/,name);
+    if(name!=='slow')assert.match(many,/Exception: the posts this tool returns are sent once and not kept/,name);
+    assert.doesNotMatch((await said('vat-validate')).join(),/posts/,name);
+  }
+  const {opts}=await api(t,(_q,res)=>json(res,200,{}));
+  for(const [name,{description,inputSchema}] of Object.entries({...broadTools(opts,[bundle]),...entryTools(opts)})){
+    const shape=inputSchema?.shape??inputSchema??{};
+    assert.doesNotMatch([description,...Object.values(shape).map(f=>f.description??'')].join(),/hacker|written by other people/i,name);
+  }
 });
 
 test('every package keeps the same charge-safety file',()=>{

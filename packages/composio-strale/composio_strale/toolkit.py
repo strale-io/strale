@@ -43,19 +43,28 @@ def _client_version() -> str:
         return "unknown"
 
 
-# Strale keeps no posts written by other people, so a retry cannot return them.
-_POSTS_NOT_KEPT = (
-    "Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, "
-    "so a retry returns only a record of the call."
-)
+# Tools whose answer holds posts written by other people. Strale keeps none, so a
+# retry cannot return them. The same slugs as in apps/api/src/lib/not-kept-outputs.ts,
+# whose test compares the lists.
+_ANSWERS_NOT_KEPT = ("hacker-news-search",)
 
 
-def _no_clear_answer(what: str, key: str) -> dict:
+def _not_kept(slug: Optional[str]) -> str:
+    """Follows a promise of the result, for a tool that cannot keep it. Empty for every other or unknown tool."""
+    if slug not in _ANSWERS_NOT_KEPT:
+        return ""
+    return (
+        " Exception: the posts this tool returns are sent once and not kept, so a retry returns only a record of "
+        "the call."
+    )
+
+
+def _no_clear_answer(what: str, key: str, slug: str) -> dict:
     """The request may have reached the server, so only a retry with the same key is safe."""
     return {
         "error": (
             f"{what} The call may still have completed and been charged. Call strale_execute again with the "
-            f"same inputs and this idempotency_key to collect the result without a second charge. {_POSTS_NOT_KEPT}"
+            f"same inputs and this idempotency_key to collect the result without a second charge.{_not_kept(slug)}"
         ),
         "idempotency_key": key,
     }
@@ -74,19 +83,19 @@ def _not_sent(why: str, earlier_key: Optional[str]) -> dict:
     }
 
 
-def _still_running(body: dict, what: str, key: str) -> dict:
+def _still_running(body: dict, what: str, key: str, slug: str) -> dict:
     """No result yet, and only the same key collects it without paying again."""
     return {
         **body,
         "message": (
             f"{what} Call strale_execute again with the same inputs and this idempotency_key in a few seconds "
-            f"to collect the result without a second charge. {_POSTS_NOT_KEPT}"
+            f"to collect the result without a second charge.{_not_kept(slug)}"
         ),
         "idempotency_key": key,
     }
 
 
-def _error_on_retry(data: dict, key: str) -> dict:
+def _error_on_retry(data: dict, key: str, slug: str) -> dict:
     """Strale's own error on a call that repeats an earlier key: that key must not get lost."""
     code = data["error_code"]
     if code in _RAN_AND_NOT_CHARGED:
@@ -98,7 +107,7 @@ def _error_on_retry(data: dict, key: str) -> dict:
             "error": (
                 "This idempotency_key belongs to an earlier call with other inputs, which may already have been "
                 "charged. Call strale_execute again with the original inputs and this idempotency_key to collect "
-                f"its result. {_POSTS_NOT_KEPT} A call with a new key is a new paid call."
+                f"its result.{_not_kept(slug)} A call with a new key is a new paid call."
             ),
             "idempotency_key": key,
         }
@@ -184,7 +193,7 @@ class StraleExecuteInput(BaseModel):
         max_length=255,
         description=(
             "Leave out for a new call. After an answer that returned an idempotency_key, send it with the same "
-            f"inputs to collect the result without a second charge. {_POSTS_NOT_KEPT}"
+            "inputs to collect the result without a second charge."
         ),
     )
 
@@ -293,6 +302,7 @@ class StraleToolkit:
                         )
                     }
             key = earlier_key or str(uuid.uuid4())
+            slug = request.capability_slug
             try:
                 body = json.dumps(
                     {
@@ -320,20 +330,20 @@ class StraleToolkit:
             except _NOT_SENT as exc:
                 return _not_sent(f"Could not reach Strale ({type(exc).__name__}).", earlier_key)
             except httpx.TimeoutException:
-                return _no_clear_answer(f"No answer within {_EXECUTE_TIMEOUT_SECONDS} seconds.", key)
+                return _no_clear_answer(f"No answer within {_EXECUTE_TIMEOUT_SECONDS} seconds.", key, slug)
             except Exception as exc:  # whatever it is, the request may have arrived
-                return _no_clear_answer(f"The answer from Strale was lost ({type(exc).__name__}).", key)
+                return _no_clear_answer(f"The answer from Strale was lost ({type(exc).__name__}).", key, slug)
             try:
                 data = resp.json()
             except (ValueError, RecursionError):
                 data = None
             if not _says_what_happened(resp.status_code, data):
-                return _no_clear_answer(f"HTTP {resp.status_code} came back without a result from Strale.", key)
+                return _no_clear_answer(f"HTTP {resp.status_code} came back without a result from Strale.", key, slug)
             if data.get("error_code") == "request_in_progress":
                 # Also possible for a new call: something on the way can send it twice.
-                return _still_running(data, "The call with this idempotency_key is still running.", key)
+                return _still_running(data, "The call with this idempotency_key is still running.", key, slug)
             if isinstance(data.get("error_code"), str):
-                return data if earlier_key is None else _error_on_retry(data, key)
+                return data if earlier_key is None else _error_on_retry(data, key, slug)
             # The key belongs to a call that already failed: sending it again
             # only repeats that failure. Failed calls are never charged.
             meta = data.get("meta")
@@ -351,7 +361,7 @@ class StraleToolkit:
                 data = flat
             # Slow tools are charged up front and finish after this answer.
             if data.get("status") == "executing":
-                return _still_running(data, "The call is still running and is already paid for.", key)
+                return _still_running(data, "The call is still running and is already paid for.", key, slug)
             return data
 
         @tool(preload=True)

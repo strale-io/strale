@@ -59,12 +59,31 @@ for (const [name, [status, answer]] of Object.entries(broken)) {
       assert.equal(calls.length, 1);
       assert.equal(calls[0].headers['idempotency-key'], key);
       assert.ok(err.message.endsWith(
-        `The call may still have completed and been charged. Call again with the same inputs and this idempotency_key to collect the result without a second charge. Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, so a retry returns only a record of the call. idempotency_key: ${key}`,
+        `The call may still have completed and been charged. Call again with the same inputs and this idempotency_key to collect the result without a second charge. idempotency_key: ${key}`,
       ), err.message);
       assert.equal(err.retryable, true);
     });
   }
 }
+
+test('only a tool whose posts are not kept says so', async (t) => {
+  const slow = (req, res) => req.method === 'POST'
+    ? json(res, 202, { result: { transaction_id: 't-9', status: 'executing' }, meta: {} })
+    : json(res, 502, { code: 502 });
+  const answers = [
+    (_q, res) => json(res, 502, { code: 502 }),
+    (_q, res) => json(res, 409, { error_code: 'request_in_progress', message: 'Still running.' }),
+    slow,
+  ];
+  for (const answer of answers) {
+    const { client } = await api(t, answer);
+    for (const [method, call] of answer === slow ? [['do', CALL]] : [['do', CALL], ['doBatch', BATCH]]) {
+      assert.match((await caught(client[method]({ ...call, capability_slug: 'hacker-news-search' }))).message, /without a second charge\. Exception: the posts this tool returns are sent once and not kept/);
+      assert.doesNotMatch((await caught(client[method](call))).message, /posts/);
+    }
+    assert.doesNotMatch((await caught(client.do({ task: 'find posts about x', max_price_cents: 10 }))).message, /not kept/);
+  }
+});
 
 test('a timeout carries the key, before the answer and in the middle of it', async (t) => {
   for (const answer of [() => {}, (_q, res) => { res.writeHead(200); res.write('{"result":'); }]) {

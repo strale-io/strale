@@ -244,9 +244,7 @@ def test_a_slow_tool_is_paid_for_once_and_its_result_collected(run, slow_tool):
     assert accepted["idempotency_key"] == key
     assert accepted["message"] == (
         "The call is still running and is already paid for. Call strale_execute again with the same inputs and "
-        "this idempotency_key in a few seconds to collect the result without a second charge. "
-        "Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, "
-        "so a retry returns only a record of the call."
+        "this idempotency_key in a few seconds to collect the result without a second charge."
     )
 
     running = run("STRALE_EXECUTE", {**request, "idempotency_key": accepted["idempotency_key"]})
@@ -266,9 +264,7 @@ def test_a_new_call_that_is_already_running_hands_back_the_key(execute):
         "error_code": "request_in_progress",
         "message": (
             "The call with this idempotency_key is still running. Call strale_execute again with the same inputs "
-            "and this idempotency_key in a few seconds to collect the result without a second charge. "
-            "Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, "
-            "so a retry returns only a record of the call."
+            "and this idempotency_key in a few seconds to collect the result without a second charge."
         ),
         "idempotency_key": _key(sent),
     }
@@ -383,3 +379,15 @@ def test_a_timeout_and_a_retry_charge_once(session_with, paid_request):
 
     assert len(charged) == 1, "the retry was charged a second time"
     assert second["transaction_id"] == "txn_1"
+
+
+@pytest.mark.parametrize("answer", [
+    (502, {}, b"{}"),
+    (409, {}, b'{"error_code": "request_in_progress", "message": "Still running."}'),
+    (202, {}, b'{"result": {"transaction_id": "t-9", "status": "executing"}, "meta": {}}'),
+])
+def test_only_a_tool_whose_posts_are_not_kept_says_so(run, server, answer):
+    server.answers["/v1/do"] = lambda _: answer
+    posts = run("STRALE_EXECUTE", _request(capability_slug="hacker-news-search", inputs={"query": "q"}))
+    assert "without a second charge. Exception: the posts this tool returns are sent once and not kept" in json.dumps(posts)
+    assert "posts" not in json.dumps(run("STRALE_EXECUTE", _request()))

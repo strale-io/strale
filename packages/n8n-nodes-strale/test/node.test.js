@@ -551,7 +551,6 @@ test('a network error that n8n wrapped in its own error is still a lost answer',
 	});
 	const error = await failure(ctx);
 	assert.match(error.description, /ECONNRESET.*may still have completed and been charged/);
-	assert.doesNotMatch(error.description, /posts/, 'no check of this node returns posts');
 	assert.ok(keyIn(error.description));
 	assert.ok(!JSON.stringify([error, error.message, error.description, error.messages]).includes(API_KEY));
 });
