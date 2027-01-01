@@ -62,6 +62,11 @@ export const LINK_ONLY: Record<string, { hosts: string[] | "all"; why: string }>
   "lib/nta-corporate.ts": { hosts: ["www.houjin-bangou.nta.go.jp"], why: "link to the register" },
 };
 
+/** Files that import another tool's executor without asking its source, as "importer < executor file". */
+export const BORROWED_HELPERS: Record<string, string> = {
+  "capabilities/paper-details.ts < capabilities/academic-paper-search.ts": "takes a function that puts an abstract's words back in order; it makes no request",
+};
+
 export function explained(file: string, host: string): boolean {
   if (REFERENCE_HOSTS.includes(host) || Object.hasOwn(SHARED_CODE, file)) return true;
   const links = Object.hasOwn(LINK_ONLY, file) ? LINK_ONLY[file] : undefined;

@@ -8,7 +8,11 @@
  * guess, and a guess is how a source is missed. platform-resale.test.ts then asks that each address
  * is covered by a recorded source or explained in executor-hosts.explained.ts.
  *
- * It cannot see an address built from a bare host name, or data shipped inside a package.
+ * Another tool's executor file is not followed. It is reported instead, so the test can ask whether
+ * a tool off the list borrows from one that is on it.
+ *
+ * It cannot see an address built from a bare host name, data shipped inside a package, or a real
+ * call to a host that executor-hosts.explained.ts explains as only a link in that file.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -25,6 +29,15 @@ export interface ReachedAddress {
   host: string;
   /** Path below apps/api/src of the file that names it. */
   file: string;
+}
+
+/** Another tool's executor file that a tool's code imports. */
+export interface BorrowedExecutor {
+  /** Both paths are below apps/api/src. */
+  importer: string;
+  file: string;
+  /** The tools that file registers. */
+  tools: string[];
 }
 
 interface Parsed { imports: string[]; urls: string[]; slugs: string[]; chainSlugs: string[]; isRegistry: boolean }
@@ -88,8 +101,8 @@ function importsOf(path: string): string[] {
     .filter((p) => p.endsWith(".ts") && existsSync(p));
 }
 
-/** Every address in the code a tool can run, by tool. */
-export function reachedAddresses(): Map<string, ReachedAddress[]> {
+/** Every address in the code a tool can run, and every other tool's executor it imports, by tool. */
+export function reachedCode(): { addresses: Map<string, ReachedAddress[]>; borrowed: Map<string, BorrowedExecutor[]> } {
   const starts = new Map<string, string[]>();
   for (const path of walk(CAPS)) {
     const p = parsed(path);
@@ -106,6 +119,8 @@ export function reachedAddresses(): Map<string, ReachedAddress[]> {
     }
   }
   const out = new Map<string, ReachedAddress[]>();
+  const borrowed = new Map<string, BorrowedExecutor[]>();
+  const isOtherExecutor = (path: string, paths: string[]) => !paths.includes(path) && parsed(path).slugs.length > 0;
   for (const [slug, paths] of starts) {
     const seen = new Set<string>();
     const queue = [...paths];
@@ -116,12 +131,17 @@ export function reachedAddresses(): Map<string, ReachedAddress[]> {
       seen.add(path);
       const p = parsed(path);
       // The registry itself, and another tool's executor, are not this tool's own code.
-      if (p.isRegistry || (!paths.includes(path) && p.slugs.length > 0)) continue;
+      if (p.isRegistry || isOtherExecutor(path, paths)) continue;
       for (const url of p.urls) found.set(`${url} ${path}`, { url, host: new URL(url).hostname.toLowerCase(), file: rel(path) });
-      queue.push(...importsOf(path));
+      for (const next of importsOf(path)) {
+        queue.push(next);
+        if (!parsed(next).isRegistry && isOtherExecutor(next, paths)) {
+          borrowed.set(slug, [...(borrowed.get(slug) ?? []), { importer: rel(path), file: rel(next), tools: parsed(next).slugs }]);
+        }
+      }
     }
     const own = settings.get(slug);
     out.set(slug, own ? [own, ...found.values()] : [...found.values()]);
   }
-  return out;
+  return { addresses: out, borrowed };
 }

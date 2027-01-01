@@ -1,6 +1,6 @@
 {
   "as_of": "2027-01-01",
-  "list_digest": "88d3f5575cbfe4eb",
+  "list_digest": "5b39aeb1eb3d5c6c",
   "tools": {
     "academic-paper-search": "checking",
     "accessibility-audit": "caller_source",
@@ -15,7 +15,7 @@
     "api-health-check": "caller_source",
     "api-mock-response": "no_source",
     "arxiv-search": "checking",
-    "au-company-data": "open_terms",
+    "au-company-data": "checking",
     "austrian-company-data": "open_terms",
     "backlink-check": "limited",
     "bank-bic-lookup": "no_source",

@@ -2176,7 +2176,8 @@
     "deciding_quote": "the Licensor grants to You a worldwide, royalty-free, non-exclusive, perpetual (for the duration of the applicable copyright) licence to exercise the following rights: […] Distribute and publicly perform the Work",
     "findings": [
       "The catalogue entry gives the rights as 'Creative Commons Attribution 3.0 Australia' and says the services 'allow you to integrate ABN Lookup validation and data into your own applications'.",
-      "Asks for credit and a link to the licence; the answer carries both."
+      "Asks for credit and a link to the licence; the answer carries both.",
+      "Our key comes under ABN Lookup's own Web Services Agreement (https://abr.business.gov.au/Tools/WebServicesAgreement). It has not been read: on 2027-01-01 the page showed only a maintenance notice. Until it is read, the tool stays on the platform exceptions list."
     ],
     "url_prefixes": [
       "https://abr.business.gov.au/abrxmlsearch/"

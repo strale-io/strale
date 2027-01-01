@@ -8,8 +8,8 @@ import { describe, expect, it } from "vitest";
 import yaml from "js-yaml";
 import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
 import data from "./platform-resale.data.json" with { type: "json" };
-import { LINK_ONLY, SHARED_CODE, explained } from "./executor-hosts.explained.js";
-import { parseSource, reachedAddresses } from "./executor-hosts.test-support.js";
+import { BORROWED_HELPERS, LINK_ONLY, SHARED_CODE, explained } from "./executor-hosts.explained.js";
+import { type BorrowedExecutor, parseSource, reachedCode } from "./executor-hosts.test-support.js";
 import { PLATFORM_DECISIONS, PLATFORM_LIST_DATE, bundlePlatformResale, listedDecision, platformResale } from "./platform-resale.js";
 import { VENDOR_TERMS_RECORDS } from "./vendor-terms.js";
 
@@ -50,7 +50,12 @@ function unrecordedAddresses(slug: string, reached: { url: string; host: string;
   return reached.filter((a) => !covered(a) && !explained(a.file, a.host)).map((a) => `${slug}: ${a.url} in ${a.file}`);
 }
 
-const reached = reachedAddresses();
+const { addresses: reached, borrowed } = reachedCode();
+
+/** Executor files of listed tools that a tool's code imports and no one has explained. */
+const borrowedFromListed = (slug: string, from: BorrowedExecutor[]): string[] => from
+  .filter((b) => b.tools.some((t) => !platformResale(t)) && !Object.hasOwn(BORROWED_HELPERS, `${b.importer} < ${b.file}`))
+  .map((b) => `${slug}: ${b.file} in ${b.importer}`);
 
 describe("which tools a platform may offer", () => {
   it("has a decision for every registered tool, and none for a tool that is gone", () => {
@@ -103,6 +108,18 @@ describe("which tools a platform may offer", () => {
     ]);
     const cut = parseSource("x.ts", 'registerCapability("x", f); import "./y.js"; fetch(`https://api.example.org/v1/${id}`);');
     expect(cut).toMatchObject({ slugs: ["x"], imports: ["./y.js"], urls: ["https://api.example.org/v1/"] });
+  });
+
+  it("lets no tool off the list while its code imports a listed tool's executor", () => {
+    const open = Object.keys(PLATFORM_DECISIONS).filter(platformResale);
+    expect(
+      open.flatMap((s) => borrowedFromListed(s, borrowed.get(s) ?? [])),
+      "Put the tool on the list, or explain in BORROWED_HELPERS (executor-hosts.explained.ts) why the import asks the listed tool's source nothing.",
+    ).toEqual([]);
+    const vat = { importer: "capabilities/iban-validate.ts", file: "capabilities/vat-validate.ts", tools: ["vat-validate"] };
+    expect(borrowedFromListed("iban-validate", [vat])).toEqual(["iban-validate: capabilities/vat-validate.ts in capabilities/iban-validate.ts"]);
+    const found = new Set([...borrowed.values()].flat().map((b) => `${b.importer} < ${b.file}`));
+    expect(Object.keys(BORROWED_HELPERS).filter((k) => !found.has(k)), "no longer in the code").toEqual([]);
   });
 
   it("explains only addresses that are still in the code", () => {
