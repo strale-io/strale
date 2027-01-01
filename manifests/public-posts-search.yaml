@@ -10,13 +10,15 @@ search_tags:
   - brand hashtag posts
   - organisation social posts
 category: data-extraction
-# Both networks are free and need no account. 20 requests a minute to Mastodon is the lower of the two paces the code keeps.
+# Both networks are free and need no account. Mastodon publishes 300 calls in 5 minutes; Bluesky gives no number for this
+# address. The code keeps to 20 a minute for Mastodon and 30 for Bluesky, and the cap is one hour at 20.
 cost_class: free_quota
 quota_window: daily
-quota_cap: 28800
+quota_cap: 1200
 known_rate_limit:
-  value: 20
+  value: 60
   unit: per_minute
+  source_url: https://docs.joinmastodon.org/api/rate-limits/
 price_cents: 3
 external_cost_cents: 0
 is_free_tier: false
@@ -183,7 +185,9 @@ limitations:
 data_access:
   lane: allowed_with_checks
   acquisition_method: direct_api
-  checks: recorded
+  upstream_vendor: Mastodon (mastodon.social) and Bluesky
+  # pending until DQ-61 settles resale; the two website lists the tool also reads do permit it.
+  checks: pending
   checks_note: >-
     One request per call to an open network's documented public endpoint, without an account: the hashtag timeline of
     mastodon.social or the author feed of public.api.bsky.app. Both operators' terms, API pages and robots.txt were read

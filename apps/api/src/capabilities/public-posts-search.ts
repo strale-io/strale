@@ -1,6 +1,6 @@
 import { getDomain, getPublicSuffix } from "tldts";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { CapabilityRefusalError, inputRefusal } from "../lib/capability-refusal.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { readBoundedInt } from "../lib/capability-input.js";
 import { readJsonWithLimit } from "../lib/resource-limits.js";
 import { discardBody } from "../lib/safe-fetch.js";
@@ -81,19 +81,21 @@ function takeTurn(source: typeof MASTODON | typeof BLUESKY): void {
 
 const PERSON_TOPIC = "'topic' must be an organisation, a story or a subject, not a person. This tool does not look up private people.";
 
+const topicRefusal = (message: string) =>
+  inputRefusal(message, "topic", 'Send \'topic\' as one hashtag or a short name, such as "spotify" or "climate change".');
+
 /** The hashtag for a topic, or a refusal. */
 export async function topicTag(raw: string): Promise<string> {
   const topic = raw.trim().replace(/^#/, "");
-  const refuse = (message: string, fix = "Send 'topic' as one hashtag or a short name, such as 'spotify' or 'climate change'.") => inputRefusal(message, "topic", fix);
-  if (topic.includes("@")) throw refuse(`${PERSON_TOPIC} Handles and email addresses are refused.`);
-  if (/[/\\]/.test(topic) || /^\S+\.\p{L}{2,}$/u.test(topic)) throw refuse("'topic' must be plain words, not a web address or a handle.");
-  if (/\p{L}\s*:/u.test(topic)) throw refuse("'topic' must be plain words: search operators such as from: are refused.");
-  if (!/\p{L}/u.test(topic)) throw refuse("'topic' must be words. Numbers alone, phone numbers included, are refused.");
+  if (topic.includes("@")) throw topicRefusal(`${PERSON_TOPIC} Handles and email addresses are refused.`);
+  if (/[/\\]/.test(topic) || /^\S+\.\p{L}{2,}$/u.test(topic)) throw topicRefusal("'topic' must be plain words, not a web address or a handle.");
+  if (/\p{L}\s*:/u.test(topic)) throw topicRefusal("'topic' must be plain words: search operators such as from: are refused.");
+  if (!/\p{L}/u.test(topic)) throw topicRefusal("'topic' must be words. Numbers alone, phone numbers included, are refused.");
   // A hashtag has no spaces or punctuation: "climate change" is #climatechange.
   const tag = topic.replace(/[^\p{L}\p{M}\p{N}_]/gu, "");
-  if (tag.length < 2 || tag.length > 60 || topic.split(/\s+/).length > 5) throw refuse("'topic' must be 2 to 60 characters and at most 5 words, because it is read as one hashtag.");
+  if (tag.length < 2 || tag.length > 60 || topic.split(/\s+/).length > 5) throw topicRefusal("'topic' must be 2 to 60 characters and at most 5 words, because it is read as one hashtag.");
   if (looksLikePersonName(topic) && !(await isKnownWebsite(`${tag.toLowerCase()}.com`))) {
-    throw refuse(`${PERSON_TOPIC} '${topic}' reads as a person's name.`, "Send 'topic' as the organisation, story or subject the posts are about.");
+    throw inputRefusal(`${PERSON_TOPIC} '${topic}' reads as a person's name.`, "topic", "Send 'topic' as the organisation, story or subject the posts are about.");
   }
   return tag;
 }
@@ -109,20 +111,20 @@ async function isKnownWebsite(domain: string): Promise<boolean> {
   return chrome.table.get(domain) !== 0 || majestic.table.get(domain) !== 0;
 }
 
-const ACCOUNT_FIX = "Send 'account' as an organisation's Bluesky handle that is its own website address, such as 'nytimes.com'.";
+const accountRefusal = (message: string) =>
+  inputRefusal(message, "account", 'Send \'account\' as an organisation\'s Bluesky handle that is its own website address, such as "nytimes.com".');
 
 /** The handle of an organisation's account, or a refusal. */
 export async function organisationHandle(raw: string): Promise<string> {
-  const refuse = (message: string) => inputRefusal(message, "account", ACCOUNT_FIX);
   const handle = raw.trim().replace(/^(?:https?:\/\/)?bsky\.app\/profile\//i, "").replace(/^@/, "").replace(/\/$/, "").toLowerCase();
   const domain = handle.length <= 253 && /^(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*$/.test(handle) ? getDomain(handle) : null;
-  if (!domain) throw refuse("'account' must be a Bluesky handle that is a website address.");
-  if (domain === "bsky.social") throw refuse("'account' must be an organisation's own website address. Anyone can get a handle under Bluesky's own address, so it does not show who is behind it.");
-  if (domain !== handle) throw refuse("'account' must be the organisation's main address. A name under a website's address is often one person's account.");
+  if (!domain) throw accountRefusal("'account' must be a Bluesky handle that is a website address.");
+  if (domain === "bsky.social") throw accountRefusal("'account' must be an organisation's own website address. Anyone can get a handle under Bluesky's own address, so it does not show who is behind it.");
+  if (domain !== handle) throw accountRefusal("'account' must be the organisation's main address. A name under a website's address is often one person's account.");
   const ending = getPublicSuffix(handle) ?? "";
   if (PUBLIC_BODY_ENDING.test(ending)) return handle;
   if (PERSONAL_ENDING.test(ending) || !(await isKnownWebsite(handle))) {
-    throw refuse("'account' must be an organisation's, and that could not be shown for this one. Its website is not in either of the two lists of a million known websites that Strale checks, or has an ending meant for people.");
+    throw accountRefusal("'account' must be an organisation's, and that could not be shown for this one. Its website is not in either of the two lists of a million known websites that Strale checks, or has an ending meant for people.");
   }
   return handle;
 }
@@ -288,7 +290,7 @@ async function blueskyPosts(handle: string, started: number): Promise<unknown[]>
   if (response.status === 400) {
     const reply = object(await readJson(BLUESKY, response));
     if (/not found|deactivated|taken ?down|suspended/i.test(`${text(reply.error)} ${text(reply.message)}`)) {
-      throw inputRefusal("'account' must be an active public Bluesky account; there is none with this handle.", "account", ACCOUNT_FIX);
+      throw accountRefusal("'account' must be an active public Bluesky account; there is none with this handle.");
     }
     throw httpUnavailable(BLUESKY, 400);
   }
@@ -300,7 +302,7 @@ async function blueskyPosts(handle: string, started: number): Promise<unknown[]>
   if (!Array.isArray(feed)) throw unreadable(BLUESKY);
   const name = feed.map(entry => object(object(object(entry).post).author)).find(author => text(author.handle).toLowerCase() === handle)?.displayName;
   if (looksLikePersonName(text(name))) {
-    throw inputRefusal("'account' must be an organisation's, and the name shown on this one reads as a person's.", "account", ACCOUNT_FIX);
+    throw accountRefusal("'account' must be an organisation's, and the name shown on this one reads as a person's.");
   }
   return feed;
 }
@@ -339,12 +341,10 @@ registerCapability("public-posts-search", async (input: CapabilityInput) => {
   if (kept.length === 0) {
     const field = tag !== null ? "topic" : "account";
     const asked = tag !== null ? `the hashtag #${tag} on Mastodon` : "this Bluesky account";
-    throw new CapabilityRefusalError(
-      judged.length === 0
-        ? `'${field}' must be one with recent posts; there are none for ${asked}.`
-        : `'${field}' must be one with recent posts that may be returned. For ${asked}, none of the ${judged.length} that were read may be: ${left.not_allowed_by_author} from authors who do not allow it, ${left.marked_sensitive} marked as sensitive, ${left.not_public_or_unusable} not public or not usable.`,
-      { field, fix: tag !== null ? "Send 'topic' as a more common hashtag, or one word of it." : ACCOUNT_FIX },
-    );
+    const why = judged.length === 0
+      ? `'${field}' must be one with recent posts; there are none for ${asked}.`
+      : `'${field}' must be one with recent posts that may be returned. For ${asked}, none of the ${judged.length} that were read may be: ${left.not_allowed_by_author} from authors who do not allow it, ${left.marked_sensitive} marked as sensitive, ${left.not_public_or_unusable} not public or not usable.`;
+    throw tag !== null ? inputRefusal(why, "topic", "Send 'topic' as a more common hashtag, or one word of it.") : accountRefusal(why);
   }
 
   const returned = kept.slice(0, limit);
