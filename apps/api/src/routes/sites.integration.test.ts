@@ -18,9 +18,9 @@ import { apiKeys, careAlerts, careDays, careSites, planInvoices, users, wallets,
 import { generateApiKey, getKeyPrefix, hashApiKey } from "../lib/auth.js";
 import { useTestDatabase } from "../test-support/integration-db.js";
 
-const url = useTestDatabase();
-const describeMaybe = url ? describe : describe.skip;
-if (url) process.env.AUDIT_HMAC_SECRET ??= "sites-integration-secret-at-least-32-chars";
+const DATABASE_URL_TEST = useTestDatabase();
+const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
+if (DATABASE_URL_TEST) process.env.AUDIT_HMAC_SECRET ??= "sites-integration-secret-at-least-32-chars";
 const TOOLS = ["uptime-check", "ssl-certificate-chain", "header-security-check", "broken-link-check"];
 const DAY_MS = 86_400_000;
 
@@ -62,7 +62,7 @@ describeMaybe("looking after websites against a real database", () => {
   const tick = (more: object = {}) => care.runSiteCareTick({ db: db as never, run, online: async () => online, sendMail, ...more });
 
   beforeAll(async () => {
-    client = postgres(url!, { max: 6 });
+    client = postgres(DATABASE_URL_TEST!, { max: 6 });
     db = drizzle(client);
     app = (await import("../app.js")).app;
     care = await import("../lib/site-care/checks.js");
