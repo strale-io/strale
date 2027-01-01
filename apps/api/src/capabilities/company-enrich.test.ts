@@ -1,7 +1,7 @@
 /**
  * Tests for company-enrich's `hasSubstance` billing guard.
  *
- * This is the half of the 2026-08-14 fix that decides whether €0.50 is
+ * This is the half of the 2026-08-14 fix that decides whether the call is
  * charged. Making the JSON parser tolerant (see lib/llm-json.test.ts) means
  * an all-null extraction now parses cleanly, so without this guard the
  * openai.com call would have started *succeeding* — returning an object of
@@ -13,7 +13,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { enrichCompanyHtml, hasSubstance, mergeCompanyEnrichment, pageHtmlToText, siteMetadataFields } from "./company-enrich.js";
+import { SITE_TEXT_BYTES, enrichCompanyHtml, hasSubstance, mergeCompanyEnrichment, pageHtmlToText, siteMetadataFields } from "./company-enrich.js";
 import { extractStructuredCompanyMetadata } from "../lib/company-enrich/structured-metadata.js";
 
 const ALL_NULL = {
@@ -209,5 +209,37 @@ describe("structured metadata merge", () => {
       <script type="application/ld+json">{"@type":"Organization","address":{"addressCountry":"SE"}}</script>
     `, "https://example.com");
     expect(siteMetadataFields(structured)).toEqual(["company_name", "address.country"]);
+  });
+});
+
+describe("what one call sends to the AI", () => {
+  const sent = async (text: string) => {
+    let prompt = "";
+    const html = `<html><head><title>${text.slice(0, 3_000)}</title></head><body><p>${text}</p></body></html>`;
+    await enrichCompanyHtml(html, "https://example.com", "example.com", async (p) => {
+      prompt = p;
+      return { company_name: "Example" };
+    }, html);
+    return prompt;
+  };
+
+  it.each([
+    ["English", "We make tools for people who build houses. "],
+    ["Chinese", "我们为建造房屋的人制造工具。"],
+    ["emoji", "🏠🔧"],
+  ])("has the same ceiling in bytes for a very long site in %s", async (_, sentence) => {
+    const prompt = await sent(sentence.repeat(20_000));
+    const instructions = Buffer.byteLength(await sent("x")) + 100;
+    expect(Buffer.byteLength(prompt)).toBeLessThanOrEqual(SITE_TEXT_BYTES + instructions);
+    expect(prompt).not.toContain("\uFFFD");
+    // Even at one token a byte, plus the longest answer, a call costs under two
+    // thirds of the price: $1 and $5 per million tokens, 1.05 dollars a euro.
+    const worstEur = ((SITE_TEXT_BYTES + instructions) * 1 + 2_000 * 5) / 1e6 / 1.05;
+    expect(worstEur).toBeLessThan((0.15 * 2) / 3);
+  });
+
+  it("still reads 50,000 characters of an English home page and 30,000 of its about page", async () => {
+    const prompt = await sent("We make tools for people who build houses. ".repeat(20_000));
+    expect(prompt.length).toBeGreaterThan(80_000);
   });
 });

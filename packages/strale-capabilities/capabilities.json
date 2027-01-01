@@ -733,7 +733,7 @@
       "name": "Google Search",
       "description": "Search Google and get structured results: title, link, snippet and position for each.",
       "category": "web-scraping",
-      "price_cents": 10,
+      "price_cents": 3,
       "input_schema": {
         "type": "object",
         "required": [
@@ -885,7 +885,7 @@
       "name": "Backlink Check",
       "description": "Find possible backlinks to a domain from Google search results. Returns linking pages and available link details.",
       "category": "data-extraction",
-      "price_cents": 15,
+      "price_cents": 5,
       "input_schema": {
         "type": "object",
         "required": [
@@ -979,7 +979,7 @@
       "name": "Web Page Screenshot",
       "description": "Take a full-page or visible-area screenshot of a URL. Handles cookie banners, lazy loading and single-page apps. Returns a base64 PNG.",
       "category": "web-scraping",
-      "price_cents": 5,
+      "price_cents": 2,
       "input_schema": {
         "type": "object",
         "required": [
@@ -1798,7 +1798,7 @@
       "name": "Keyword Rank Check",
       "description": "Find a domain in the top Google results for a keyword, scanning 10 results by default and up to 100. Lower-ranked domains can be missed.",
       "category": "data-extraction",
-      "price_cents": 15,
+      "price_cents": 5,
       "input_schema": {
         "type": "object",
         "required": [
@@ -1834,7 +1834,7 @@
       "name": "EU Tender Search",
       "description": "Search EU public tenders on TED by keyword, country and CPV code: title, contracting authority, value, deadline and link.",
       "category": "data-extraction",
-      "price_cents": 50,
+      "price_cents": 10,
       "input_schema": {
         "type": "object",
         "required": [
@@ -3816,7 +3816,7 @@
       "name": "Japanese Company Data",
       "description": "Look up a Japanese company in the National Tax Agency's corporate number system by its 13-digit number or name.",
       "category": "data-extraction",
-      "price_cents": 80,
+      "price_cents": 10,
       "input_schema": {
         "type": "object",
         "anyOf": [
@@ -3887,7 +3887,7 @@
       "name": "Canadian Company Data",
       "description": "Look up a Canadian federal corporation at Corporations Canada by corporation number or name.",
       "category": "data-extraction",
-      "price_cents": 80,
+      "price_cents": 10,
       "input_schema": {
         "type": "object",
         "anyOf": [
@@ -5036,7 +5036,7 @@
       "name": "WHOIS Lookup",
       "description": "Look up a domain's WHOIS record: registrar, creation and expiry dates, name servers, registrant details and the raw record.",
       "category": "web-intelligence",
-      "price_cents": 5,
+      "price_cents": 2,
       "input_schema": {
         "type": "object",
         "required": [
@@ -5082,7 +5082,7 @@
       "name": "Company Enrichment",
       "description": "Build a company profile from a domain, email or name, read from its website: industry, size estimate, headquarters, description, social links and tech stack.",
       "category": "data-extraction",
-      "price_cents": 50,
+      "price_cents": 15,
       "input_schema": {
         "type": "object",
         "required": [

@@ -7,7 +7,7 @@ description: "Search Google and get structured results: title, link, snippet and
 category: web-scraping
 cost_class: paid_prepaid
 quota_window: none
-price_cents: 10
+price_cents: 3
 is_free_tier: false
 input_schema:
   type: object
