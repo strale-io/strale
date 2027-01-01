@@ -7,12 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BusinessQuery, BusinessResult, BusinessRow } from "./lib/overture-places/shared.js";
 
 const queryBusinesses = vi.fn<(q: BusinessQuery) => Promise<BusinessResult>>();
-vi.mock("./lib/overture-places/client.js", () => ({ queryBusinesses: (q: BusinessQuery) => queryBusinesses(q) }));
+vi.mock("./lib/overture-places/client.js", async (orig) => ({ ...(await orig<typeof import("./lib/overture-places/client.js")>()), queryBusinesses: (q: BusinessQuery) => queryBusinesses(q) }));
 
 const { getDirectExecutor } = await import("./index.js");
 const { areaOf } = await import("./local-business-search.js");
 const { clearPlaceCacheForTest } = await import("./lib/place-resolver.js");
 const { defaultTimeoutSeconds, x402CallBudgetMs } = await import("../lib/do/timeout.js");
+const { setCostDeadline, withCallCost } = await import("../lib/call-cost.js");
+const { shouldCountAgainstCapability } = await import("../lib/execution-outcome.js");
 const { CapabilityRefusalError } = await import("../lib/capability-refusal.js");
 const run = getDirectExecutor("local-business-search")!;
 type Out = Record<string, any>;
@@ -119,6 +121,32 @@ describe("local-business-search", () => {
     expect(x402CallBudgetMs("local-business-search")).toBe(50_000);
   });
 
+  it.each([{ location: "Gothenburg, Sweden" }, centre])("refuses a call with 5 seconds before it asks the geocoder or searches, and does not count it against the tool: %j", async (where) => {
+    const err = await withCallCost(async () => { setCostDeadline(5_000); return ask({ business_type: "dentist", ...where }); }, 1).catch((e) => e);
+    expect(err).toBeInstanceOf(CapabilityRefusalError);
+    expect(err.details.field).toBe("timeout_seconds");
+    expect(shouldCountAgainstCapability(err)).toBe(false);
+    expect(geocoder).not.toHaveBeenCalled();
+    expect(queryBusinesses).not.toHaveBeenCalled();
+  });
+
+  it("searches a place under a kilometre across by its own edges, and says that some results are outside it", async () => {
+    places({ ...GOTHENBURG, name: "Vatican City", city: "Vatican City", state: undefined, country: "Vatican City", country_code: "va", lat: 41.9034, lon: 12.4529, bbox: { lon1: 12.4457, lat1: 41.9002, lon2: 12.4584, lat2: 41.9075 } });
+    queryBusinesses.mockResolvedValue(found([row()]));
+    const { output } = await ask({ business_type: "hotel", location: "Vatican City" });
+    const { box } = queryBusinesses.mock.calls[0][0];
+    expect((box.north - box.south) * 111.32).toBeCloseTo(0.81 + 0.4, 1);
+    expect((box.east - box.west) * 82.9).toBeCloseTo(1.05 + 0.4, 1);
+    expect(output.notes[0]).toMatch(/^Vatican City is small\. .* 200 metres more on each side, so some of these businesses are outside it/);
+  });
+
+  it("says so when it searched the surroundings of a place whose edges nobody gave", async () => {
+    places({ ...GOTHENBURG, bbox: undefined });
+    queryBusinesses.mockResolvedValue(found([row()]));
+    const { output } = await ask({ business_type: "hotel", location: "Gothenburg" });
+    expect(output.notes[0]).toMatch(/not its edges, so 10 by 10 km around it was searched\. Some of these businesses can be in other places/);
+  });
+
   it("[success] leaves out an email and a profile that could be a person's, and says how many emails", async () => {
     queryBusinesses.mockResolvedValue(found([
       row({ emails: ["anna.berg@gmail.com"], socials: ["https://www.linkedin.com/in/anna-berg", "https://www.facebook.com/profile.php?id=1", "https://www.facebook.com/people/Anna/1", "https://x.com/", "https://www.instagram.com/nordtand"] }),
@@ -194,11 +222,14 @@ describe("areaOf", () => {
   const place = (box: unknown, level = "city") => ({ name: "X", latitude: 50, longitude: 10, level, box }) as unknown as Parameters<typeof areaOf>[0];
   const sides = ({ box }: ReturnType<typeof areaOf>) => [(box.north - box.south) * 111.32, (box.east - box.west) * 111.32 * Math.cos((50 * Math.PI) / 180)].map(Math.round);
 
-  it("takes a town whole, the middle of a large city, and 10 km around a place without a box", () => {
+  it("takes a town whole, a small place with 200 m around it, the middle of a large city, and 10 km around a point", () => {
     const town = { south: 49.9, north: 50.1, west: 9.9, east: 10.1 };
-    expect(areaOf(place(town))).toEqual({ box: town, clipped: false });
+    expect(areaOf(place(town))).toEqual({ box: town, extent: "whole" });
+    const quarter = areaOf(place({ south: 49.996, north: 50.004, west: 9.99, east: 10.01 }));
+    expect(quarter.extent).toBe("small");
+    expect((quarter.box.north - quarter.box.south) * 111.32).toBeCloseTo(0.89 + 0.4, 1);
     const city = areaOf(place({ south: 49.5, north: 50.5, west: 9, east: 11 }));
-    expect(city.clipped).toBe(true);
+    expect(city.extent).toBe("middle");
     expect(sides(city)).toEqual([40, 40]);
     expect(sides(areaOf(place(undefined)))).toEqual([10, 10]);
     expect(sides(areaOf(place({ south: 50, north: 50, west: 10, east: 10 })))).toEqual([10, 10]);
@@ -206,7 +237,7 @@ describe("areaOf", () => {
 
   it("refuses a country, state or county over 100 km wide, and takes the middle of one the size of a city", () => {
     expect(() => areaOf(place({ south: 49, north: 51, west: 9, east: 11 }, "state"))).toThrow(/too large for one search/);
-    expect(areaOf(place({ south: 49.7, north: 50.3, west: 9.7, east: 10.3 }, "country")).clipped).toBe(true);
+    expect(areaOf(place({ south: 49.7, north: 50.3, west: 9.7, east: 10.3 }, "country")).extent).toBe("middle");
     // Fiji: its box runs across longitude 180.
     expect(() => areaOf(place({ south: -21, north: -12, west: 177, east: -178 }, "country"))).toThrow(/too large for one search/);
   });

@@ -30,9 +30,10 @@ vi.mock("./shared.js", async (orig) => ({
   resolvePlacesRelease: async () => ({ release: "2026-10-21.0", files: ["s3://x"] }),
 }));
 
-const { MAX_BUSINESS_WAITING, queryBusinesses, queryPlaces, stopPlacesWorker } = await import("./client.js");
+const { MAX_BUSINESS_WAITING, queryBusinesses, queryPlaces, requireSearchTime, stopPlacesWorker } = await import("./client.js");
 const { runAsCaller } = await import("../../../lib/caller-scope.js");
 const { setCostDeadline, withCallCost } = await import("../../../lib/call-cost.js");
+const { shouldCountAgainstCapability } = await import("../../../lib/execution-outcome.js");
 const q = { latitude: 59, longitude: 18, radius_m: 100, query: null, category: null, limit: 1 };
 const ok = (req: WorkerRequest, retire = false): WorkerResponse =>
   ({ id: req.id, ok: true, result: { release: req.release.release, files_scanned: 1, rows: [] }, retire });
@@ -153,6 +154,33 @@ describe("local-business-search beside places-search", () => {
     expect(second.state).toMatch(/other searches are running/);
     respond = businessOnly((req) => ok(req));
     await expect(search("a")).resolves.toBeDefined();
+  });
+
+  // Dispatch does not count its own timeout against a tool. This tool stops a search just before that, so its own must not count either.
+  it.each([
+    [20, false],
+    [30, false],
+    [40, false],
+    [50, true], // the whole default time, two to five times what the largest areas take
+    [60, true],
+  ])("with %i seconds for the call, a search that times out counts against the tool: %s", async (seconds, counts) => {
+    respond = businessOnly(() => null);
+    const failed = search("a", seconds).catch((err: unknown) => err);
+    await passes(seconds * 1000);
+    const err = await failed;
+    expect((err as Error).message).toMatch(/timeout: .*not charged/);
+    expect(shouldCountAgainstCapability(err)).toBe(counts);
+  });
+
+  it.each([5, 10, 15, 18.9])("refuses a call given %s seconds before it asks anyone, as the caller's to change and not counted", async (seconds) => {
+    const err = await withCallCost(async () => { setCostDeadline(seconds * 1000); return requireSearchTime(); }, 1).catch((e: unknown) => e);
+    expect((err as Error).message).toMatch(/^'timeout_seconds' must be at least 20 .*Nothing was searched/);
+    expect((err as { details: unknown }).details).toMatchObject({ field: "timeout_seconds", fix: expect.stringMatching(/^Send 'timeout_seconds' between 20 and 60/), retryable: false });
+    expect(shouldCountAgainstCapability(err)).toBe(false);
+  });
+
+  it.each([20, 50, 60, null])("lets a call with %s seconds search", async (seconds) => {
+    await expect(withCallCost(async () => { if (seconds) setCostDeadline(seconds * 1000); return requireSearchTime(); }, 1)).resolves.toBeUndefined();
   });
 });
 

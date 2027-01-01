@@ -5,9 +5,18 @@
  * mailbox (an address at Gmail, or anna.berg@ at the firm's own domain). A
  * person's address must never be the default outcome, so this is an allowlist
  * and not a name detector, as in domain-contact-extract: an address passes
- * only when every part of what stands before the @ is shown to be about the
- * business. Anything else is left out and counted. The rule is the same for
- * free mail and for a business's own domain.
+ * only when every part of what stands before the @ is one of
+ *
+ *   - a listed word for a mailbox ("info") or for a kind of firm ("hotel"), or
+ *   - the firm's own name, once that says it is a firm ("harbourhotel").
+ *
+ * At a mail service anyone can use, the firm's own name has to be there:
+ * support@gmail.com is nobody's that we can tell. Anything else is left out and
+ * counted. What remains: a firm named after its owner ("Anna Berg Clinic") keeps
+ * the address that spells that whole name, trade included.
+ *
+ * Words count only as listed, never by how they begin: Escolano, Parkington and
+ * Hotelling are people.
  */
 
 /** Words for a mailbox or department, in the languages the data has most of. */
@@ -17,7 +26,7 @@ const ROLE_WORDS = new Set(
   buero buro careers central cita citas cliente clientes comercial commercial communication comms compras concierge contabilidade
   contact contacto contactus contador contato contatos contatti contactanos customer customercare customerservice
   delivery desk direccion direction director email empfang enquire enquiries enquiry ekonomi events eventos export
-  faktura feedback finance financeiro frontdesk frontoffice general gerencia gerente group hallo hej hei hej hello help helpdesk hi
+  faktura feedback finance financeiro frontdesk frontoffice general gerencia gerente group hallo hej hei hello help helpdesk hi
   hola hr info infos information informacion informacoes informatie inbox inquiries inquiry international invoice invoices
   jobs kansli kasse kontakt kontor kundservice kundtjanst kundenservice legal mail mailbox management manager marketing
   media newsletter office offices oficina online operations order orders ordini parts pedidos post postmaster praxis
@@ -31,67 +40,76 @@ const ROLE_WORDS = new Set(
 /** Joining words that are nobody's name ("Le", "Van", "Das" and "My" are). */
 const GLUE = new Set(["and", "for", "our", "the", "your"]);
 
-/** Stems long and plain enough to mean a kind of business wherever they stand. */
-const TRADE_STEMS =
-  `academia academy accountan advocac advogad abogad agency anwalt apartment apotek apothek architect assessoria
-  attorney autohaus automotive autoservice backpacker bakery banquet barbearia barbershop bedandbreakfast beauty
-  boulangerie brasserie brewery builders cafe cafeteri carpentry carrepair carwash catering center centre centro
-  childcare chiropract churrasc cleaning clinic clinique coffee confeitaria construct consult cosmetic cuisine daycare
-  dental dentaire dentist denture design drainage electric elektriker eletric escuela escola estetica estudio fashion
-  fisioterap fitness flooring florist friseur frisor furniture garage grooming guesthouse hairdress handyman heating
-  hospital hostal hostel hotel immobilien imobiliaria insurance interior jeweller jewelry kindergarten klinik kosmetik
-  landscap lanchonete laundry lavanderia locksmith logistic massage mecanica medical medicina museum nutrition odonto
-  optician orthodont osteopat padaria panaderia parfum parking pasteleria patisserie peluqueria perfumaria
-  pharma photography physio pilates pizza plumbing plumber pousada preschool printing properties property realestate
-  rechtsanw refrigera remodel removals repair residence resort restauran ristorante roofing skincare sorveteria steak
-  steuerberat supermarket supermercado takeaway tandhals tandklinik tandlak tandvard tattoo tecnolog therap tourism
-  training transport trattoria tutoring upholster veterin wellness workshop zahnarzt zahnpraxis zahnmed`.split(/\s+/);
+/**
+ * Words that say a name is a firm's. Each form is listed, and two kinds are kept
+ * out on purpose: words that are also surnames (Coffee, Hospital, Medicina,
+ * Pousada, Anwalt, Abogado, Pilates, Center, Pizza, Escola, Salon), and words for
+ * one person's profession (dentist, advogado, Friseur), which make "Anna Berg,
+ * dentist" no less a person.
+ */
+const FIRM_WORDS = new Set(
+  `abogados advocacia advogados anwaltskanzlei apartamentos apartments assessoria attorneys autohaus bakery barbearia barbershop
+  boulangerie brasserie brewery cafe cafeteria carwash catering childcare chiropractic churrascaria cleaning clinic clinica clinicas
+  clinics clinique confeitaria construction consultancy consulting consultoria consultorio cosmetics cosmeticos daycare dental
+  dentallabor dentistry electrical estetica fisioterapia fitness fitnessstudio flooring friseursalon frisorsalong furniture guesthouse
+  hairdressing handyman heating hospitality hostel hotel hoteles hotell hotels imobiliaria immobilien insurance kindergarten klinik
+  kosmetikstudio lanchonete landscaping lavanderia logistics odontologia odontologica orthodontics osteopathy padaria panaderia
+  pasteleria patisserie peluqueria peluquerias perfumaria pharmacy photography physiotherapie physiotherapy pizzaria pizzeria pizzerias
+  plumbing preschool rechtsanwalte rechtsanwaltskanzlei refrigeracao remodeling removals restaurang restaurangen restaurant restaurante
+  restaurantes restaurants ristorante roofing skincare sorveteria steakhouse steuerberatung supermarket supermercado takeaway
+  tandklinik tandkliniken tandlakarna tandvard tandvarden trattoria upholstery zahnarzte zahnarztpraxis zahnmedizin`.split(/\s+/),
+);
 
-/** Stems that also start names (Cafer, Pizzarro, Centrella): only the word itself counts, or its plural. */
-const WHOLE_WORD = new Set(["cafe", "center", "centre", "centro", "hostel", "hotel", "pizza", "steak"]);
+/**
+ * Mail services with an address for anyone, by a label of the domain, so that
+ * gmail.com.br, austin.rr.com and the common misspellings count. An own domain
+ * that happens to have such a label loses only its general mailboxes.
+ */
+const SHARED_MAIL = new Set(
+  `gmail gamil gmai gmail1 gmal gmial gmil gnail googlemail hotmail hotmai hotmial homail outlook outlok live msn passport yahoo yaho ymail
+  rocketmail icloud me mac aol aim gmx web mail email freenet arcor online t-online posteo mailbox proton protonmail pm tutanota tuta
+  zoho yandex qq 163 126 sina naver daum hanmail rediff rediffmail sify uol bol terra ig globo globomail r7 zipmail oi oabsp oab aasp icam
+  telefonica movistar ono orange wanadoo free laposte sfr neuf libero virgilio tiscali alice tin telia bredband bredbandsbolaget comhem
+  spray tele2 telenor online passagen glocalnet swipnet home ownit btinternet btopenworld btconnect sky virginmedia virgin talktalk ntlworld blueyonder
+  plusnet tesco fsnet freeserve supanet rr att sbcglobal bellsouth comcast verizon cox charter earthlink juno netzero optonline roadrunner
+  swbell pacbell ameritech shaw rogers bell sympatico telus bigpond optusnet xtra ziggo kpnmail planet hetnet casema upcmail chello skynet telenet bluewin
+  safaricom airtel africaonline wananchi kenyaweb accesskenya inboxbear getimel mail2world hushmail fastmail`.split(/\s+/),
+);
 
 const plain = (s: string): string =>
   s.toLowerCase().replace(/ß/g, "ss").replace(/ø/g, "o").replace(/æ/g, "ae").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]+/g, " ").trim();
 
 const SYNTAX = /^[a-z0-9][a-z0-9._%-]{0,62}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
 
-const isTrade = (word: string): boolean => TRADE_STEMS.some((stem) => word === stem || word === `${stem}s`);
-/** A word of the business's name: stems are cut short there ("fisioterapia"). */
-const isTradeInName = (word: string): boolean => isTrade(word) || TRADE_STEMS.some((stem) => !WHOLE_WORD.has(stem) && word.startsWith(stem));
-
 /**
- * The business's name, or its beginning once that says what it does ("Hotel
- * Anna" of "Hotel Anna Berlin"), written as one word. "Anna" alone is not one.
+ * The business's name, or its beginning once that says it is a firm ("Hotel
+ * Anna" of "Hotel Anna Berlin"), written as one word. Neither "Anna" nor
+ * "Hotel" alone is one.
  */
 function namesOfFirm(name: string): Set<string> {
   const words = plain(name).split(" ").filter(Boolean);
-  const runs = new Set<string>();
-  let trade = false;
-  for (let i = 0; i < words.length; i++) {
-    trade ||= isTradeInName(words[i]);
-    if (trade) runs.add(words.slice(0, i + 1).join(""));
-  }
-  return runs;
+  const beginnings = words.map((_, i) => words.slice(0, i + 1));
+  return new Set(beginnings.filter((run) => run.some((w) => FIRM_WORDS.has(w)) && !run.every((w) => FIRM_WORDS.has(w))).map((run) => run.join("")));
 }
 
 /** The address in lower case when it is shown to be the business's own, otherwise null. */
 export function businessEmail(raw: string, businessName: string): string | null {
   const email = raw.trim().replace(/^mailto:/i, "").toLowerCase();
   if (email.length > 254 || !SYNTAX.test(email)) return null;
-  const parts = email.slice(0, email.indexOf("@")).split(/[^a-z]+/).filter(Boolean);
+  const [local, domain] = email.split("@");
+  const parts = local.split(/[^a-z]+/).filter(Boolean);
   const nameWords = new Set(plain(businessName).split(" "));
   const firm = namesOfFirm(businessName);
   // "sales" is a mailbox, and also a surname: in the business's name it is the name.
-  const role = (word: string) => ROLE_WORDS.has(word) && !nameWords.has(word);
-  const aboutFirm = (part: string) => {
-    if (role(part) || firm.has(part) || isTrade(part)) return true;
-    // Two words in one: "infohotel", "gbgdental", "kontakttandvard". What stands beside
-    // the trade word is a mailbox, a joining word, or initials: three letters without a vowel.
-    const beside = (word: string) => role(word) || GLUE.has(word);
-    return [...Array(part.length).keys()].slice(1).some((i) => {
-      const before = part.slice(0, i), after = part.slice(i);
-      return ((isTrade(after) || firm.has(after)) && beside(before)) || (isTrade(after) && /^[^aeiouy]{2,3}$/.test(before)) || (isTrade(before) && beside(after));
-    });
-  };
-  return parts.length > 0 && parts.every(aboutFirm) ? email : null;
+  const beside = (word: string) => GLUE.has(word) || (ROLE_WORDS.has(word) && !nameWords.has(word));
+  const general = (word: string) => FIRM_WORDS.has(word) || (ROLE_WORDS.has(word) && !nameWords.has(word));
+  /** Two words in one: "infohotel", "theharbourhotel". */
+  const split = (part: string, test: (before: string, after: string) => boolean) =>
+    [...part].some((_, i) => i > 0 && test(part.slice(0, i), part.slice(i)));
+  const isFirm = (part: string) => firm.has(part) || split(part, (before, after) => (beside(before) && firm.has(after)) || (firm.has(before) && beside(after)));
+  const isGeneral = (part: string) =>
+    general(part) || split(part, (before, after) => (FIRM_WORDS.has(after) && (beside(before) || FIRM_WORDS.has(before))) || (FIRM_WORDS.has(before) && beside(after)));
+  const shared = domain.split(".").slice(0, -1).some((label) => SHARED_MAIL.has(label));
+  const named = parts.some(isFirm);
+  return parts.length > 0 && parts.every((part) => isFirm(part) || isGeneral(part)) && (named || !shared) ? email : null;
 }

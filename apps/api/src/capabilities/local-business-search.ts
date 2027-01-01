@@ -9,7 +9,7 @@ import {
   OVERTURE_ATTRIBUTION_URL,
   attributionLine,
 } from "./lib/overture-places/attribution.js";
-import { queryBusinesses } from "./lib/overture-places/client.js";
+import { queryBusinesses, requireSearchTime } from "./lib/overture-places/client.js";
 import type { BusinessQuery, BusinessRow, GeoBox } from "./lib/overture-places/shared.js";
 import { matchedPlace, resolvePlace, type GeoHit } from "./lib/place-resolver.js";
 
@@ -27,8 +27,13 @@ const MAX_RADIUS_M = 20_000;
 const MAX_SIDE_KM = 40;
 /** A country, state or county wider than this is refused; its middle would not be what was asked for. */
 const MAX_REGION_KM = 100;
-/** Around a place the geocoder gives no usable box for, each way. */
+/** Around a place the geocoder gives no edges for, each way. */
 const DEFAULT_SIDE_KM = 10;
+/** A box smaller than this each way is a point on the map, not the edges of a place. */
+const POINT_KM = 0.1;
+/** Added on each side of a place less than SMALL_KM across, such as Vatican City, whose edges the geocoder rounds. */
+const SMALL_KM = 1;
+const SMALL_MARGIN_KM = 0.2;
 const KM_PER_DEGREE = 111.32;
 
 const text = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.replace(/\s+/g, " ").trim() : null);
@@ -62,14 +67,22 @@ const roundedBox = (box: GeoBox): GeoBox => ({
   west: Number(box.west.toFixed(4)), east: Number(box.east.toFixed(4)),
 });
 
-/** The box to search for a place the caller named, and whether it is only the middle of a larger one. */
-export function areaOf(place: GeoHit): { box: GeoBox; clipped: boolean } {
+/** What of a named place is searched: all of it, all of a small one with a margin, the middle of a large one, or the surroundings of a point. */
+type Extent = "whole" | "small" | "middle" | "around";
+
+/** The box to search for a place the caller named. */
+export function areaOf(place: GeoHit): { box: GeoBox; extent: Extent } {
   const { latitude, longitude } = place;
   // Across longitude 180 the west side is the higher number.
   const box = place.box && (place.box.west > place.box.east ? { ...place.box, east: place.box.east + 360 } : place.box);
   const sides = box && [(box.north - box.south) * KM_PER_DEGREE, (box.east - box.west) * kmPerLonDegree(latitude)];
-  if (!box || !sides || Math.min(...sides) < 1) return { box: boxAround(latitude, longitude, DEFAULT_SIDE_KM / 2), clipped: false };
-  if (Math.max(...sides) <= MAX_SIDE_KM) return { box, clipped: false };
+  if (!box || !sides || Math.max(...sides) < POINT_KM) return { box: boxAround(latitude, longitude, DEFAULT_SIDE_KM / 2), extent: "around" };
+  if (Math.max(...sides) <= MAX_SIDE_KM) {
+    if (Math.min(...sides) >= SMALL_KM) return { box, extent: "whole" };
+    const lat = SMALL_MARGIN_KM / KM_PER_DEGREE;
+    const lon = SMALL_MARGIN_KM / kmPerLonDegree(latitude);
+    return { box: { south: box.south - lat, north: box.north + lat, west: box.west - lon, east: box.east + lon }, extent: "small" };
+  }
   // Smaller ones are cities of their own, such as Singapore.
   if (["country", "state", "county"].includes(place.level ?? "") && Math.max(...sides) > MAX_REGION_KM) {
     throw inputRefusal(
@@ -84,9 +97,17 @@ export function areaOf(place: GeoHit): { box: GeoBox; clipped: boolean } {
       south: Math.max(box.south, middle.south), north: Math.min(box.north, middle.north),
       west: Math.max(box.west, middle.west), east: Math.min(box.east, middle.east),
     },
-    clipped: true,
+    extent: "middle",
   };
 }
+
+/** What the answer says about the area, so that nobody takes a business next door for one in the place. */
+const AREA_NOTE: Record<Extent, (name: string) => string> = {
+  whole: (name) => `The search covers a rectangle around ${name}, so it can include places just outside it.`,
+  small: (name) => `${name} is small. The search covers a rectangle around it and ${SMALL_MARGIN_KM * 1000} metres more on each side, so some of these businesses are outside it. Check the addresses.`,
+  middle: (name) => `${name} is larger than one search covers, so only the middle ${MAX_SIDE_KM} by ${MAX_SIDE_KM} km was searched. Use coordinates for the rest.`,
+  around: (name) => `We know where ${name} is but not its edges, so ${DEFAULT_SIDE_KM} by ${DEFAULT_SIDE_KM} km around it was searched. Some of these businesses can be in other places. Use coordinates and radius_m for a smaller area.`,
+};
 
 async function findLocation(location: string): Promise<GeoHit> {
   try {
@@ -162,6 +183,7 @@ registerCapability("local-business-search", async (input: CapabilityInput) => {
   const page = wholeNumber(input.page, 1, MAX_PAGE);
   if (page === null) throw inputRefusal("'page' must be a whole number from 1 to 1000.", "page", "Send 'page' as a whole number from 1 to 1000, or leave it out for 1.");
 
+  requireSearchTime();
   const location = firstText(input.location, input.city, input.place);
   const latitudeIn = input.latitude ?? input.lat;
   const longitudeIn = input.longitude ?? input.lon ?? input.lng;
@@ -199,11 +221,9 @@ registerCapability("local-business-search", async (input: CapabilityInput) => {
     const found = areaOf(place);
     box = found.box;
     const { name, region, country } = matchedPlace(place);
-    area = { kind: "place", name, region, country, box: roundedBox(box), only_the_middle: found.clipped };
+    area = { kind: "place", name, region, country, box: roundedBox(box), only_the_middle: found.extent === "middle" };
     where = `in ${[name, country].filter(Boolean).join(", ")}`;
-    areaNotes.push(found.clipped
-      ? `${name} is larger than one search covers, so only the middle ${MAX_SIDE_KM} by ${MAX_SIDE_KM} km was searched. Use coordinates for the rest.`
-      : `The search covers a rectangle around ${name}, so it can include places just outside it.`);
+    areaNotes.push(AREA_NOTE[found.extent](name));
   }
 
   const result = await queryBusinesses({
@@ -255,7 +275,7 @@ registerCapability("local-business-search", async (input: CapabilityInput) => {
         ...(allPages > pages ? [`Only the first ${MAX_PAGE} pages can be read. Use a higher limit or a smaller area for the rest.`] : []),
         ...(pages > 1 ? ["The data is renewed once a month. If overture_release is not the same on every page, start again from page 1, or businesses can be missed or repeated."] : []),
         "This is open place data, not a complete register: some businesses are missing, and some listed may have moved or closed. An empty field means the source has nothing there.",
-        ...(emailsLeftOut ? [`${emailsLeftOut} email address(es) on this page could belong to a person rather than the business, so they were left out.`] : []),
+        ...(emailsLeftOut ? [`${emailsLeftOut} email address(es) on this page could belong to a person, so they were left out.`] : []),
       ],
       overture_release: result.release,
       attribution,

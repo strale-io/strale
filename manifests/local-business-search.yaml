@@ -135,7 +135,7 @@ output_schema:
           distance_m: { type: [number, "null"], description: "From the coordinates given; null for a named place." }
           phone: { type: [string, "null"] }
           website: { type: [string, "null"] }
-          email: { type: [string, "null"], description: "Only an address that is clearly the business's own, such as info@ or booking@." }
+          email: { type: [string, "null"], description: "A general mailbox, such as info@ or booking@, or the business's own name. A business named after its owner can have that name in it." }
           social_links: { type: array, description: "The business's own pages, most often on Facebook." }
           brand: { type: [string, "null"], description: "The chain it belongs to, when the source says so." }
           confidence: { type: [number, "null"], description: "How sure the source is that the place exists, 0 to 1." }
@@ -220,15 +220,16 @@ output_field_reliability:
 limitations:
   - title: Not every business has every detail
     text: >-
-      In 127,850 places in eight cities (release 2026-12-16.0), 86% had a phone number, 50% a website, 66% a social link and 10%
-      an email we return. It varies by country and trade. filled_on_this_page gives the counts for your page.
+      In 127,850 dentists, plumbers, restaurants, hotels, hair salons and gyms in eight cities (release 2026-12-16.0), 86% had a
+      phone number, 50% a website, 66% a social link and 9% an email we return. It varies by country and trade. filled_on_this_page gives the counts for your page.
     category: coverage
     severity: warning
     workaround: To look for an email on a business's own site, pass its website to domain-contact-extract.
   - title: Emails that could be a person's are left out
     text: >-
-      An email is returned only when it is clearly the business's own, such as info@ or booking@. An address with a
-      person's name, or one we cannot place, is left out and counted in emails_left_out. That was two thirds of them.
+      An email is returned only when it is a general mailbox, such as info@ or booking@, or spells the business's own name
+      with its trade, such as harbourhotel@. Anything else may be a person's, so it is left out and counted in
+      emails_left_out. That was 70% of them. A business named after its owner can still have the owner's name in its address.
     category: coverage
     severity: info
   - title: A monthly snapshot, not a live list
@@ -273,8 +274,8 @@ limitations:
   - title: One search at a time
     text: >-
       A town takes about 2 to 6 seconds and a very large city 10 to 20. Searches run one after another, and one per caller,
-      so send the next page when the last one has answered. A call that cannot be started in time is refused as busy and is
-      not charged.
+      so send the next page when the last one has answered. A call that cannot be started in time is refused as busy, and
+      one with a timeout_seconds under 20 is refused at once. Neither is charged.
     category: performance
     severity: info
   - title: Licence and credit duties pass to you

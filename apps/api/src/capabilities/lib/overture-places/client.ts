@@ -10,6 +10,7 @@ import type { ChildProcess } from "node:child_process";
 import { constants, setPriority } from "node:os";
 import { remainingCallMs } from "../../../lib/call-cost.js";
 import { currentCallerKey } from "../../../lib/caller-scope.js";
+import { CapabilityRefusalError } from "../../../lib/capability-refusal.js";
 import { LOCAL_BUSINESS_DEFAULT_TIMEOUT_SECONDS, LOCAL_BUSINESS_MIN_TIMEOUT_SECONDS } from "../../../lib/do/timeout.js";
 import { UpstreamUnavailableError } from "../../../lib/upstream-result.js";
 import {
@@ -155,8 +156,10 @@ export function queryPlaces(query: PlacesQuery): Promise<PlacesResult> {
 
 /** Searches waiting behind the one running; beyond this a call is refused at once. */
 export const MAX_BUSINESS_WAITING = 2;
-/** Left at the end of a call's time for writing the answer. */
+/** Left at the end of a call's time for writing the answer, and milliseconds pass between the platform's clock and this one. */
 const ANSWER_MARGIN_MS = 1_000;
+/** A search stopped after less than this had too little time. After this much, the source or the tool is at fault: the largest areas take 10 to 20 s. */
+const FULL_SEARCH_MS = 40_000;
 
 // Below the API and the places-search worker, which answer shorter questions.
 const businessWorker = new PlacesWorker(({ pid }) => {
@@ -173,6 +176,24 @@ let busy = false;
 /** ownBudget: nothing was sent and nothing failed, so a burst must not count against the tool. */
 const refusedAsBusy = (why: string) =>
   new UpstreamUnavailableError("Local business search", `${why} You were not charged; try again in a few seconds.`, { code: "busy", retryable: false, ownBudget: true });
+
+/**
+ * Refuse a call that was given too little time, before anything is asked of
+ * anyone. Such a search would end as a timeout of this tool, and a few of those
+ * in a row suspend it for every caller.
+ */
+export function requireSearchTime(): void {
+  const left = remainingCallMs(LOCAL_BUSINESS_DEFAULT_TIMEOUT_SECONDS * 1000);
+  if (left + ANSWER_MARGIN_MS >= LOCAL_BUSINESS_MIN_TIMEOUT_SECONDS * 1000) return;
+  throw new CapabilityRefusalError(
+    `'timeout_seconds' must be at least ${LOCAL_BUSINESS_MIN_TIMEOUT_SECONDS} for this search, and this call had ${Math.round(left / 1000)} seconds left. Nothing was searched.`,
+    {
+      field: "timeout_seconds",
+      fix: `Send 'timeout_seconds' between ${LOCAL_BUSINESS_MIN_TIMEOUT_SECONDS} and 60, or leave it out. On POST /v1/do/batch it is per item, and later items also share the batch's time.`,
+      retryable: false,
+    },
+  );
+}
 
 /** Wait for the worker, but never past the point where a whole search no longer fits. */
 async function takeTurn(deadline: number): Promise<void> {
@@ -212,8 +233,10 @@ export async function queryBusinesses(query: BusinessQuery): Promise<BusinessRes
     await takeTurn(deadline);
     try {
       const placesRelease = await currentRelease();
-      return await businessWorker.run<BusinessResult>(placesRelease, { kind: "businesses", query }, Math.max(1, deadline - Date.now()), () =>
-        new UpstreamUnavailableError("Local business search", "timeout: the search did not finish in the time this call had. You were not charged. Try a smaller area.", { code: "timeout", retryable: false }));
+      const time = Math.max(1, deadline - Date.now());
+      return await businessWorker.run<BusinessResult>(placesRelease, { kind: "businesses", query }, time, () =>
+        new UpstreamUnavailableError("Local business search", "timeout: the search did not finish in the time this call had. You were not charged. Try a smaller area.",
+          { code: "timeout", retryable: false, ownBudget: time < FULL_SEARCH_MS }));
     } finally {
       endTurn();
     }

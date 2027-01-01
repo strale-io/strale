@@ -24,31 +24,37 @@ some businesses only.
 
 ## How often each detail is filled in
 
-Overture Maps places, release 2026-12-16.0: every place in a 10 by 10 km
-square in the middle of eight cities, 127,850 in all. Percent of places with
-at least one value. "Any" is at least one of the four. "Email returned" is
+Overture Maps places, release 2026-12-16.0: every dentist, plumber,
+restaurant, hotel, hair salon and gym in a 20 by 20 km square in the middle of
+eight cities, 127,850 in all. Percent of places with at least one value. "Any" is at least one of the four. "Email returned" is
 what is left after the filter in `lib/local-business/business-email.ts`.
 
 | | Phone | Website | Social | Email in the data | Email returned | Any |
 |---|---|---|---|---|---|---|
-| **All** | 86.4 | 50.4 | 65.6 | 30.7 | 9.6 | 94.3 |
-| Dentist | 94.5 | 53.4 | 63.1 | 41.8 | 14.1 | 97.3 |
-| Plumber | 96.1 | 57.3 | 23.0 | 20.0 | 9.3 | 97.5 |
-| Restaurant | 85.0 | 47.8 | 66.4 | 25.6 | 7.2 | 93.1 |
-| Hotel | 78.5 | 56.6 | 75.6 | 28.9 | 13.5 | 95.1 |
-| Hair salon | 93.3 | 41.7 | 53.7 | 29.1 | 6.3 | 95.4 |
-| Gym | 82.3 | 61.0 | 72.3 | 43.4 | 15.4 | 95.2 |
-| Gothenburg | 82.7 | 62.3 | 62.9 | 33.3 | 15.6 | 95.0 |
-| Manchester | 87.6 | 60.7 | 48.1 | 23.5 | 8.5 | 95.3 |
-| Munich | 88.6 | 69.4 | 37.2 | 26.4 | 16.4 | 93.3 |
+| **All** | 86.4 | 50.4 | 65.6 | 30.7 | 9.3 | 94.3 |
+| Dentist | 94.5 | 53.4 | 63.1 | 41.8 | 13.6 | 97.3 |
+| Plumber | 96.1 | 57.3 | 23.0 | 20.0 | 9.1 | 97.5 |
+| Restaurant | 85.0 | 47.8 | 66.4 | 25.6 | 7.3 | 93.1 |
+| Hotel | 78.5 | 56.6 | 75.6 | 28.9 | 13.3 | 95.1 |
+| Hair salon | 93.3 | 41.7 | 53.7 | 29.1 | 6.0 | 95.4 |
+| Gym | 82.3 | 61.0 | 72.3 | 43.4 | 13.8 | 95.2 |
+| Gothenburg | 82.7 | 62.3 | 62.9 | 33.3 | 15.7 | 95.0 |
+| Manchester | 87.6 | 60.7 | 48.1 | 23.5 | 8.3 | 95.3 |
+| Munich | 88.6 | 69.4 | 37.2 | 26.4 | 16.3 | 93.3 |
 | Madrid | 87.0 | 52.5 | 41.2 | 20.7 | 7.3 | 91.6 |
-| Austin | 81.4 | 70.3 | 57.2 | 30.3 | 10.5 | 92.1 |
-| São Paulo | 87.0 | 40.6 | 88.0 | 37.6 | 8.4 | 95.1 |
-| Mumbai | 85.0 | 37.4 | 86.2 | 35.1 | 7.0 | 97.4 |
-| Nairobi | 82.1 | 35.5 | 96.8 | 47.2 | 18.5 | 99.5 |
+| Austin | 81.4 | 70.3 | 57.2 | 30.3 | 10.1 | 92.1 |
+| São Paulo | 87.0 | 40.6 | 88.0 | 37.6 | 7.8 | 95.1 |
+| Mumbai | 85.0 | 37.4 | 86.2 | 35.1 | 6.5 | 97.4 |
+| Nairobi | 82.1 | 35.5 | 96.8 | 47.2 | 18.2 | 99.5 |
 
-- 51% of the addresses are at a free mail service. The filter keeps 7% of
-  those and 62% of the others, 34% in all.
+- 58% of the addresses are at a mail service anyone can use. The filter keeps
+  6% of those and 64% of the others, 30% in all.
+- The filter lists whole words and never matches by how a word begins. None of
+  its words for a firm is among 148,602 surnames and first names (US census
+  lists and the Faker name lists of all its languages), and no address made of
+  one of those names, alone or after "jose", passes for a firm that carries it.
+- What remains: a firm named after its owner ("Anna Berg Clinic") keeps the
+  address that spells its whole name.
 - For a named town the tool lists the businesses with the most contact details
   first, so a first page is fuller than these averages.
 
@@ -66,7 +72,7 @@ worker process held, page 2 included.
 | 25 by 25 km of New York with 2 threads and 256 MB for the database | 31 s | 489 MB |
 | The index of a new monthly release, once | 5.8 s | |
 
-A first search of a 10 by 10 km square reads 8 to 44 MiB; the bucket is free to
+A first search of a 20 by 20 km square reads 8 to 44 MiB; the bucket is free to
 read. Time goes to fetching, one part of a file per thread, and not to the
 processor (5 to 9 s). Two threads over the largest cities would not leave room
 for a second search within one call's 50 s. Half the database's memory limit

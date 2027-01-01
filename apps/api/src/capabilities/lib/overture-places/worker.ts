@@ -21,6 +21,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
 import { commonFields, queryBusinessRows } from "./rows.js";
+import { spillFolder } from "./spill.js";
 import {
   PLACE_FILE_URL,
   type BusinessQuery,
@@ -46,7 +47,7 @@ async function connection(): Promise<DuckDBConnection> {
   const db = await DuckDBInstance.create(":memory:", {
     memory_limit: "256MB",
     threads: "2",
-    temp_directory: join(tmpdir(), "strale-overture-places-spill"),
+    temp_directory: spillFolder(),
   });
   const c = await db.connect();
   // Anonymous reads: blank keys stop DuckDB picking up any AWS_* credentials

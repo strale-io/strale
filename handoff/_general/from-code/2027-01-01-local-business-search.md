@@ -6,13 +6,14 @@ Intent: build one new paid tool, `local-business-search` (€0.05), up to a draf
 - **Shared code:** `places-search` keeps its query and answers. Its worker file got a second query (`lib/overture-places/rows.ts`),
   which runs in a process and a queue of its own, so neither tool waits for the other.
   The place-name lookup moved from `weather-lookup.ts` to `lib/place-resolver.ts`, otherwise unchanged.
-- **Emails** pass only when they are clearly the business's own (`lib/local-business/business-email.ts`). The rest are counted, not shown.
+- **Emails** pass only when they are a general mailbox (info@) or spell the business's own name with its trade (`lib/local-business/business-email.ts`).
+  The rest are counted, not shown. What remains: a business named after its owner can have the owner's name in its address.
 - **The new-tools check changed:** it refused every file that starts a program. One small file, `overture-places/start-worker.ts`, may now
   start our own `worker.ts`, as long as its text is exactly the one a reviewer read (a hash in `OWN_WORKERS`,
   `scripts/new-tool-upstreams.mjs`). The check reads that worker for hosts too.
 
 Waiting for the founder: the personal-data label (proposed: yes; name, address, phone, email; the phones and addresses of
-one-person firms are returned), and the launch.
+one-person firms are returned, and an email can spell the name of a firm named after its owner), and the launch.
 
 With the launch: name its 50-second default beside the other tools' in `apps/web/src/pages/docs/index.astro`.
 

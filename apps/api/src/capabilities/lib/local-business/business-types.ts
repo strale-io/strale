@@ -66,7 +66,6 @@ const WORDS_FOR = `
   security_service: security company, security guard, security firm
   security_systems: alarm company, burglar alarm
   shoe_repair: cobbler
-  swimming_pool: pool
   nursery_and_gardening_store: plant nursery, garden centre, garden center, garden shop, garden store
   pet_groomer: dog groomer, dog grooming, pet grooming
   pet_boarding: kennel, dog boarding, cattery
@@ -155,7 +154,7 @@ const WORDS_FOR = `
   shopping_mall: shopping centre, shopping center, mall
   liquor_store beer_wine_spirits_store: wine shop, off licence, liquor shop, wine store
   convenience_store: corner shop
-  printing_service: print shop, printing, printer, printing company
+  printing_service: print shop, printing, printing company
   sign_making: sign shop, sign maker
   public_relations: pr agency
   it_service_and_computer_repair information_technology_company: it company, it services
@@ -215,6 +214,8 @@ const AMBIGUOUS: ReadonlyMap<string, readonly string[]> = new Map([
   ["nursery", ["child_care_and_day_care", "nursery_and_gardening_store"]],
   ["dog", ["pet_groomer", "dog_walker", "dog_trainer", "pet_boarding"]],
   ["glass", ["glass_and_mirror_sales_service", "auto_glass_service", "eyewear_store"]],
+  ["pool", ["swimming_pool", "pool_and_hot_tub_service", "pool_cleaning", "hot_tub_and_pool_store", "pool_hall"]],
+  ["printer", ["printing_service", "commercial_printer", "printing_equipment_supplier", "computer_store"]],
 ]);
 
 /** At most this many kinds are suggested. */
