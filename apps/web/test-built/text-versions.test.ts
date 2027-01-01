@@ -74,6 +74,7 @@ const wordsOf = (md: string) => {
 const LEFT_OUT: [RegExp, string[]][] = [
   [/^index\.html$/, ["Find a tool for a job"]],
   [/^signup\.html$/, ["Email", "Name (optional)"]],
+  [/^new-key\.html$/, ["Email"]],
   [/^topup\.html$/, ["Strale API key"]],
   [/^tools\.html$/, ["Search tools", "Job", "Access", "Free to try", "Pay by wallet (x402)", "Company records for"]],
   [/^tools\/[^/]+\.html$/, ["Inputs (JSON)", "Edit the values, then run."]],

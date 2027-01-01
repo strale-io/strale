@@ -1,6 +1,6 @@
 ---
 slug: german-company-data-agent
-title: "How do I fetch German company registration data in an AI agent?"
+title: "German company data in Python: look up registration details"
 description: "Look up a German company by name or register number from a LangChain agent with the Strale German company data tool. Code included."
 group: companies
 framework: "LangChain"

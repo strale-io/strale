@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "web-page-to-markdown",
+  "title": "Web Page to Markdown: clean text for AI and notes",
+  "description": "Turns a list of web pages into clean Markdown: the article or main text with its headings, lists, links and code, without menus, banners and footers. Made for AI prompts, search indexes and notes. One row per page.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "dockerfile": "../../../Dockerfile",
+  "dockerContextDir": "../../../..",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "defaultMemoryMbytes": 2048,
+  "minMemoryMbytes": 2048,
+  "maxMemoryMbytes": 8192
+}

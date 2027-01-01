@@ -3,20 +3,20 @@ on:
   workflow_dispatch:
     inputs:
       slug:
-        description: Slugs separated by commas (max 50; limitations max 1000 or all)
+        description: Slugs separated by commas (max 50; limitations max 1000 or all; check takes one)
         required: true
         type: string
       mode:
-        description: Create, backfill, or sync only limitation text
+        description: Create, backfill, sync only limitation text, or check a hidden paid tool (costs a few cents)
         type: choice
-        options: [onboard, backfill, limitations]
+        options: [onboard, backfill, limitations, check]
         default: onboard
       discover:
-        description: Discover fixtures from live output (ignored in limitations mode)
+        description: Discover fixtures from live output (ignored in limitations and check mode)
         type: boolean
         default: true
       fix:
-        description: Correct high-confidence fixture mismatches (ignored in limitations mode)
+        description: Correct high-confidence fixture mismatches (ignored in limitations and check mode)
         type: boolean
         default: false
 permissions:

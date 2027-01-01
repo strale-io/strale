@@ -1,6 +1,6 @@
 ---
 slug: eori-number-validation-agent
-title: "How do I validate EU EORI numbers in an AI agent?"
+title: "EORI number validation in Python: check EU EORI numbers"
 description: "Check an EORI number against the European Commission's EORI system with the Strale Python SDK. Code included."
 group: payments
 framework: "Python SDK"
