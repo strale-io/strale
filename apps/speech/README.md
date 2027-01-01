@@ -8,20 +8,40 @@ service is a monthly cost, which the founder decides.
 - `server.py`: takes the file, one at a time, and deletes it when the answer is sent. One more file may wait and six may be on their way in; the next is told "busy". As root it starts only when the user `speech` exists, and reads files as that user.
 - `transcribe.py`: reads one file in a process of its own, which ends with the file and gives its memory back. Idle, the service holds about 20 MB.
   Times follow the file's own clock: where the file holds no sound there is silence. The language is always checked, also when the caller names one.
-  It lists the file's packets to know how much sound the file holds and compares that with the sound it read. When they differ by more than about a second, it refuses the file (`not_whole`): ffmpeg passes over damaged places, and the later ones of several recordings in one file, without a word.
+- `whole.py`: shows from the file's bytes whether its sound is all there, because ffmpeg passes over damaged places, and over the later ones of several recordings in one file, without a word. Every byte must be sound or picture, or a part the format knows. See below.
 - `fetch_models.py`, `models.json`: the models, pinned by commit and sha256, fetched when the image is built. Nothing is fetched at run time.
 
 It writes no sound and no text to its logs, only sizes, times and outcomes. The API keeps the text and the address, without its query part, for 90 days as it does for every call.
+
+## Which files are read, and how each is proven whole
+
+Only these. A file of another kind is refused (`format`), a byte without a place too (`not_whole`). Both are free.
+
+| Kind | Proof |
+|---|---|
+| MP3 | Each frame says how long it is, so the next begins exactly there; only tags and zeros may stand between or after them. The number of frames is compared with the count in the file, for each recording when several are joined. |
+| MP4, M4A, MOV (AAC, ALAC) | The boxes fill the file, its tables give a place to every packet, and the packets fill the data. ffmpeg must list as many packets. |
+| WAV (PCM, float, A-law, µ-law) | The parts fill the file, and the sound is as long as its head says. Sound has no checksum here, so data that does not look like sound is searched for. |
+| Ogg (Opus, Vorbis) | Checksum and number of every page, and one recording from first page to last. |
+| WebM, MKV (Opus, Vorbis, AAC, MP3) | Every element ends where the one around it ends, one recording, as many packets as ffmpeg lists, and a length that fits. |
+| FLAC | The MD5 sum in its head, over all the decoded sound. |
+
+What is then decoded must be as long as the packets say. A file that is cut off, silent in places, or does not say where it ends is read, with a note.
+No note can be given for less than about a second lost, for sound replaced by other sound that fits, or for a piece cut out before the file was saved.
+
+To accept another kind, write a walk for it in `whole.py` and add it to `WAYS` in `test_whole.py`. That test joins, cuts, zeroes and
+overwrites files in which every second has a tone of its own, at places a seeded generator picks. CI runs a small fixed set; run more with
+`CASES=40 SEED=7 python -m unittest test_whole.Damage`.
 
 ## Run and test
 
 ```sh
 docker build -t speech apps/speech
-docker run --rm --network none -e SPEECH_TESTS_REQUIRE_MODELS=1 speech python -m unittest -v test_speech
+docker run --rm --network none -e SPEECH_TESTS_REQUIRE_MODELS=1 speech python -m unittest -v test_speech test_whole
 ```
 
 Without Docker: Python 3.12, `requirements.txt`, ffmpeg, `python fetch_models.py models`, then
-`SPEECH_MODELS=models python -m unittest test_speech`. Tests that need the models are skipped without them.
+`SPEECH_MODELS=models python -m unittest test_speech test_whole`. Tests that need the models are skipped without them.
 
 ## Settings
 

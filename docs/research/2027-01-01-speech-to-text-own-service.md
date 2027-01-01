@@ -66,12 +66,11 @@ each file is read in a process that ends.
   or more; Icelandic, Afrikaans, Galician, Bosnian, Serbian, Macedonian and Belarusian mostly are not.
 - A file can hold no sound for a while (a paused recording, a video whose sound starts late). ffmpeg then hands over less sound
   than the time that passed, so silence is put in its place. In MPEG TS and PS files ffmpeg's own jump to a time was 1.4 to
-  3.4 seconds off, so those are read from their beginning.
+  3.4 seconds off; those kinds are no longer read.
 - ffmpeg passes over damaged places, and over some of several recordings put in one file, without a word: of two joined Ogg
-  files the service once read only the first and called the file finished. ffprobe lists the packets of a file, with their times and
-  bytes, without decoding them, so what was read is now compared with what is there. Whole files of 23 kinds differ by at most
-  0.1 s. A file that differs by more than about a second is refused. This cannot see a piece cut out cleanly before the file was
-  sent, or damage in MPEG TS and PS files, which looks like a pause. Listing ten hours of sound takes about 10 seconds.
+  files the service once read only the first and called the file finished. Checks made for one format after the other kept missing
+  the next one, so only six kinds of file are read now (MP3, MP4/M4A/MOV, WAV, Ogg, WebM/MKV, FLAC), and in each every byte must
+  have a place. `apps/speech/README.md` says how each is proven, and what no check can see.
 - Silence, noise, tones and three pieces of instrumental music gave no text: a voice detector
   (Silero, MIT) decides what is speech before any model hears it.
 

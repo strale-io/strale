@@ -19,7 +19,7 @@ RUN python fetch_models.py /models && chmod -R a+rX /models
 COPY requirements.txt ./
 RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 
-COPY server.py transcribe.py test_speech.py ./
+COPY server.py transcribe.py whole.py test_speech.py test_whole.py ./
 COPY fixtures/ fixtures/
 
 ENV PYTHONDONTWRITEBYTECODE=1 SPEECH_MODELS=/models SPEECH_THREADS=4

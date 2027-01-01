@@ -94,7 +94,13 @@ interface Reading {
   total_seconds: number | null;
   next_start_seconds: number | null;
   notes: string[];
+  missing_seconds?: number | null;
+  hidden_seconds?: number | null;
+  silent?: [number, number][];
 }
+
+/** The kinds the service can prove whole (KINDS in apps/speech/transcribe.py). */
+const FORMATS = "MP3, M4A, MP4, MOV, WAV, FLAC, OGG (Opus or Vorbis), WebM or MKV";
 
 const minutes = (s: number) => {
   const m = Math.ceil(s / 60);
@@ -136,10 +142,12 @@ function refusalFor(r: Refusal, field: string): Error {
     case "too_large":
       return unusable(field, `${MAX_MEDIA_FILE_BYTES / 1024 / 1024} MB or less.`, "with only the sound, for example as MP3 or M4A.");
     case "not_whole":
-      // Several recordings in one file, or a damaged one: text with a hole in it would look like all of it.
-      return unusable(field, `a file that can be read from beginning to end; ${skip ? "this part of " : ""}this one is damaged, or is made of several files in a way that hides some of them, and sound would be missing from the text. Save it again as one new file, for example as MP3, and check that it plays to the end.${skip}`, "as one new file that plays to the end.");
+      // Text with a hole in it would look like all of it.
+      return unusable(field, `a file whose sound is all there; ${skip ? "this part of " : ""}this one is damaged, or was made by putting several files after each other, so words could be missing from the text. Save it again as one new file, for example as MP3, and check that it plays to the end.${skip}`, "as one new file that plays to the end.");
+    case "format":
+      return unusable(field, `a file in one of these formats: ${FORMATS}. This one is in another format, or has its sound stored in a less common way. Save it as MP3, for example, and send that.`, `as ${FORMATS}.`);
     case "unreadable":
-      return unusable(field, "an audio or video file that can be opened; this one is damaged or of another kind.", "as MP3, M4A, WAV, FLAC, OGG, WebM, MP4, MOV or another common format.");
+      return unusable(field, `an audio or video file that can be opened; this one is damaged. The formats read are ${FORMATS}.`, "as a file that plays from beginning to end.");
     case "busy":
       return speechServiceBusy();
     case "slow_link":
@@ -152,8 +160,18 @@ function refusalFor(r: Refusal, field: string): Error {
 }
 
 const NOTES: Record<string, (r: Reading) => string> = {
-  file_ends_early: () => "The file ends earlier than it says it should. It may be cut off; the text covers the part that could be read.",
-  partly_unreadable: () => "Parts of the file are damaged and could not be read. Words may be missing there.",
+  sound_missing: (r) => r.missing_seconds
+    ? `The file holds ${r.missing_seconds} seconds less sound than it says. They are missing at its end, or somewhere in the middle, and so are any words in them.`
+    : "The file is cut off: its end is missing, and so are any words in it.",
+  no_end_mark: () => "The file does not say how long it should be. If its end was cut off, nothing in it shows that.",
+  trimmed: (r) => `The file says that ${r.hidden_seconds} seconds of its sound are to be left out, as after trimming on a phone. They are not in the text.`,
+  silent_parts: (r) => {
+    const parts = r.silent ?? [];
+    const more = parts.length > 5 ? ` and in ${parts.length - 5} more place${parts.length > 6 ? "s" : ""}` : "";
+    return `There is no sound at all at ${parts.slice(0, 5).map(([a, b]) => `${a} to ${b}`).join(", ")} seconds${more}. The recording was muted or paused there, or that sound is lost.`;
+  },
+  partly_unreadable: () => "Very short parts of the sound are damaged. A word may be missing or wrong there.",
+  more_tracks: () => "The file has more than one sound track. Only the first was read.",
   other_language: (r) => `The recording may be in ${languageName(r.heard_language)} and not in ${languageName(r.language)}. It was read as ${languageName(r.language)}, as you asked. If that is wrong, do not use this text.`,
 };
 

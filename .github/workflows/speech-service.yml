@@ -18,7 +18,7 @@ jobs:
       - name: Build
         run: docker build -t speech apps/speech
       - name: Test with the image's own models, without a network
-        run: docker run --rm --network none -e SPEECH_TESTS_REQUIRE_MODELS=1 speech python -m unittest -v test_speech
+        run: docker run --rm --network none -e SPEECH_TESTS_REQUIRE_MODELS=1 speech python -m unittest -v test_speech test_whole
       - name: Starts, answers, and refuses a caller without the secret
         run: |
           set -euo pipefail

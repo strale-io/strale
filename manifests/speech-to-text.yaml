@@ -25,7 +25,7 @@ input_schema:
   properties:
     url:
       type: string
-      description: "Direct https link to your own audio or video file, up to 100 MB (MP3, M4A, WAV, FLAC, OGG, WebM, MP4, MOV and other common formats). Links to YouTube and similar platforms are refused, free."
+      description: "Direct https link to your own audio or video file, up to 100 MB (MP3, M4A, MP4, MOV, WAV, FLAC, OGG, WebM or MKV; others are refused, free). Links to YouTube and similar platforms are refused, free."
     audio_base64:
       type: string
       description: "The file itself, base64-encoded, instead of url. The request body limit of 1 MB applies, so use url for larger files. The file is never stored."
@@ -65,16 +65,16 @@ output_schema:
       description: How much of the part read holds speech.
     total_seconds:
       type: number
-      description: Length of the whole file, measured from the sound in it.
+      description: Length of the sound in the file. If the file is cut off, this is the part that is left and a note says so.
     next_start_seconds:
       type: number
       description: Where the next call should start, or null when the file is finished.
     complete:
       type: boolean
-      description: True when nothing is left to read after this part.
+      description: True when nothing in the file is left to read after this part. Whether the file itself lacks sound is in notes.
     notes:
       type: array
-      description: Anything to know about the file or the text, such as that the file seems to be cut off, or that it may be in another language than the one you named.
+      description: Anything to know about the file or the text, such as that sound is missing from the file, where it is completely silent, or that it may be in another language than the one you named.
 data_source: Parakeet TDT 0.6B v3 by NVIDIA (CC BY 4.0) and KB-Whisper by the National Library of Sweden (Apache-2.0), run by Strale
 data_source_type: computed
 transparency_tag: ai_generated
@@ -141,11 +141,11 @@ limitations:
     category: scope
     severity: info
     workaround: Send start_seconds 0, then next_start_seconds from each answer until complete is true.
-  - title: Damaged files and files joined together
-    text: The sound that was read is compared with the sound the file holds. When more than a moment of it is missing, the call is refused and not charged. This happens with damaged files and with some files made by putting several recordings after each other. Others of that kind, such as joined MP3 or Ogg files, are read as one. A file from which a piece was removed before it was sent can look whole, and then nothing says so.
+  - title: Formats and damaged files
+    text: "Only MP3, M4A, MP4, MOV, WAV, FLAC, OGG (Opus or Vorbis), WebM and MKV files are read, because in these we can check that the sound is all there. Other formats, most damaged files and most recordings joined into one file are refused and not charged. Joined MP3 files are read as one. A file that is cut off is refused, or read as far as it goes with a note that says so. A note also names places with no sound at all. Some damage leaves no trace: less than about a second lost, sound replaced by other sound, or a piece cut out before the file was saved."
     category: accuracy
     severity: info
-    workaround: Open the file in an audio program, save it as one new file, for example as MP3, and send that.
+    workaround: Save the file as one new MP3, check that it plays to the end, and send that.
   - title: One language per file, 25 languages
     text: The file is read in one language. A recording that switches language is read as the main one, and the other parts come out badly. The language is checked also when you name one. A recording that clearly sounds like a language outside the 25, such as Norwegian, is refused and not charged. Close relatives of the 25 can slip through and come out badly. When the recording may be in another language than the one you named, it is read as you asked and a note says so. Maltese is read only when you name it.
     category: coverage

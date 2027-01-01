@@ -5,11 +5,11 @@ It prints one JSON object. A child per file means a job can be stopped at its
 deadline, a crash in a decoder cannot take the service down, and the models'
 memory (1.5 to 3.1 GB) is given back as soon as the file is done.
 
-The steps: the file's packets are listed to know how much sound it holds, ffmpeg
-decodes it to 16 kHz mono and the two are compared, a voice detector keeps only the parts
-where someone speaks (speech models invent sentences when fed silence or
-music), the language is worked out, and the speech is read in pieces of up to
-30 seconds. Nothing here logs what was said.
+The steps: a walk through the file's bytes shows whether anything is missing
+(whole.py), ffmpeg decodes it to 16 kHz mono and is held to what the walk found,
+a voice detector keeps only the parts where someone speaks (speech models invent
+sentences when fed silence or music), the language is worked out, and the speech
+is read in pieces of up to 30 seconds. Nothing here logs what was said.
 """
 import json
 import os
@@ -20,6 +20,9 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # the child runs with -I, which leaves it out
+import whole
 
 RATE = 16_000
 MODELS = os.environ.get("SPEECH_MODELS", "/models")
@@ -34,32 +37,38 @@ LANGUAGES = "bg cs da de el en es et fi fr hr hu it lt lv mt nl pl pt ro ru sk s
 # A file may run this much past the limit, so a few extra seconds never cost a
 # second call and a part can end where the speaker pauses.
 GRACE_S = 10
-# ffmpeg may open only these, and only from the local file: a playlist could
-# otherwise name other files or addresses.
-CONTAINERS = "mp3,wav,w64,flac,ogg,mov,matroska,aac,aiff,caf,asf,avi,mpegts,mpeg,amr,au,flv,ac3,eac3"
+# The kinds of file that are read, each with a walk in whole.py, the name ffmpeg
+# has for it, and the ways of writing sound in it that were tested. ffmpeg may
+# open only these, and only from the local file: a playlist could otherwise name
+# other files or addresses.
+KINDS = {
+    "mp3": ("mp3", {"mp3"}),
+    "mov": ("mov", {"aac", "alac"}),
+    "wav": ("wav", {"pcm_u8", "pcm_s16le", "pcm_s24le", "pcm_s32le", "pcm_f32le", "pcm_f64le", "pcm_alaw", "pcm_mulaw"}),
+    "ogg": ("ogg", {"opus", "vorbis"}),
+    "matroska": ("matroska", {"opus", "vorbis", "aac", "mp3"}),
+    "flac": ("flac", {"flac"}),
+}
 PIECE_S = 30
 GAP_S = 1.0
-# What was read is checked against what the file holds. One stretch longer than
-# GONE_S that did not come back is enough to refuse the file, and so are
-# MISSING_S (or MISSING_PART of the sound) in small pieces. Whole files of 23
-# kinds differ by 0.07 s at most; files joined end to end lose up to 0.03 s at
-# each join, which JOIN_S allows for.
+# What was decoded is checked against what the file holds. One stretch longer
+# than GONE_S that did not come back is enough to refuse the file, and so are
+# MISSING_S (or MISSING_PART of the sound) in small pieces.
 GONE_S = 0.6
 MISSING_S = 1.0
 MISSING_PART = 0.03
-JOIN_S = 0.04
-# A clock that jumps back by more than this starts again: another recording
-# begins there. Less is rounding.
+# ffmpeg says two or three lines of each packet it cannot decode, a fiftieth of
+# a second of sound. One such packet is told to the caller, more refuse the file.
+FEW = 4
+# A clock that jumps back by more than this has started again. Less is rounding.
 JUMP_S = 0.1
-# In these ffmpeg's jump to a place in the file lands elsewhere, or stops where
-# the first of several recordings ends, so they are read from their beginning.
-FROM_THE_START = {"ogg", "mpegts", "mpeg"}
-# Here sound follows sound, so bytes that are in no packet were passed over.
-# The other kinds have a table of their packets, or stuffing between them.
-BARE = {"mp3", "aac", "ac3", "eac3", "flac", "amr"}
-CLOSE_PACKED = BARE | {"ogg", "matroska,webm"}
-# What a file of a kind that says where it ends begins with. See files_after().
-BEGINNINGS = {b"RIFF", b"RF64", b"riff", b"FORM", b"caff", b"\x30\x26\xb2\x75", b"\x1a\x45\xdf\xa3"}
+# A stretch this long without any sound at all is named to the caller: a muted
+# microphone, a pause, or a part that was lost look the same.
+SILENT_S = 0.7
+# Packets of AAC last this many samples, or twice as many (HE-AAC).
+AAC_SAMPLES = (480, 512, 960, 1024, 1920, 2048)
+# MP3 frames lean on the ones before them.
+LEAD_FRAMES = 12
 
 # How sure the language check must be of a language that is not read, before it
 # overrules the one the caller named. Measured on FLEURS, 18 clips of about ten
@@ -86,7 +95,7 @@ def _limits():
 
 
 def _tool(args, **kw):
-    done = subprocess.run(args, stdin=subprocess.DEVNULL, preexec_fn=_limits,
+    done = subprocess.run(args, stdin=subprocess.DEVNULL, preexec_fn=_limits, pass_fds=kw.pop("pass_fds", ()),
                           env={"PATH": os.environ.get("PATH", "")}, **{"stderr": subprocess.DEVNULL, **kw})
     if done.returncode < 0:
         # Out of time or memory, or crashed: what it wrote may be a part, and looks like the whole.
@@ -94,7 +103,10 @@ def _tool(args, **kw):
     return done
 
 
-SAFE = ["-protocol_whitelist", "file,pipe", "-format_whitelist", CONTAINERS]
+def safe(kind):
+    return ["-protocol_whitelist", "file,pipe", "-format_whitelist", KINDS[kind][0], "-f", KINDS[kind][0]]
+
+
 # How far ffprobe looks for the first sound of a video, 5 seconds if it is not told. Without it the packets have no length.
 LOOK = ["-analyzeduration", "3600M", "-probesize", "100M"]
 
@@ -106,11 +118,11 @@ def seconds_of(value):
         return None
 
 
-def probe(path):
-    """(the length the file gives for itself, or None; when its clock starts; its kind; its first sound track)."""
-    out = _tool(["ffprobe", "-v", "warning", *SAFE, "-show_entries",
-                 "format=duration,start_time,format_name:stream=index,codec_type", "-of", "json", path],
-                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+def probe(path, kind):
+    """What ffprobe says of the first sound track."""
+    out = _tool(["ffprobe", "-v", "error", *safe(kind), "-show_entries",
+                 "format=duration,start_time:stream=index,codec_type,codec_name,sample_rate", "-of", "json", path],
+                stdout=subprocess.PIPE)
     try:
         info = json.loads(out.stdout)
     except ValueError:
@@ -118,23 +130,23 @@ def probe(path):
     streams = info.get("streams", [])
     if out.returncode != 0 or not streams:
         raise Refusal("unreadable")
-    track = next((s["index"] for s in streams if s.get("codec_type") == "audio"), None)
-    if track is None:
+    sound = [s for s in streams if s.get("codec_type") == "audio"]
+    if not sound:
         raise Refusal("no_audio_track")
-    form = info.get("format", {})
-    stated = seconds_of(form.get("duration"))
-    # Worked out from the size and the first seconds: not something the file says.
-    guessed = b"Estimating duration from bitrate" in out.stderr
-    stated = stated if stated and 0 < stated < 1e7 and not guessed else None
-    return stated, seconds_of(form.get("start_time")) or 0.0, form.get("format_name"), track
+    if sound[0].get("codec_name") not in KINDS[kind][1]:
+        raise Refusal("format")
+    return {"track": sound[0]["index"], "tracks": len(sound), "codec": sound[0]["codec_name"],
+            "others": {s.get("codec_name", "") for s in streams if s.get("codec_type") != "audio"},
+            "rate": seconds_of(sound[0].get("sample_rate")) or 0,
+            "clock": seconds_of(info.get("format", {}).get("start_time")) or 0.0,
+            "stated": seconds_of(info.get("format", {}).get("duration")) or 0.0}
 
 
 class Held:
     """The sound a file holds, from the times of its packets, without decoding any of it.
 
     The measure for what the decoder gives back. A part with no packets is a
-    part with no sound, and a clock that starts again is another recording,
-    which comes after the one before it.
+    part with no sound.
     """
 
     def __init__(self, at, lasts):
@@ -143,11 +155,11 @@ class Held:
         # A packet without a time follows the one before it.
         run = np.concatenate(([0.0], np.cumsum(lasts)[:-1]))
         timed = np.maximum.accumulate(np.where(np.isnan(at), -1, np.arange(len(at))))
-        at = np.where(timed < 0, run, at[timed] + run - run[timed])
-        back = at[:-1] + lasts[:-1] - at[1:]
-        self.recordings = 1 + int((back > JUMP_S).sum())
-        self.longest_gap = float(-back.min()) if back.size else 0.0
-        self.at = at + np.concatenate(([0.0], np.cumsum(np.where(back > JUMP_S, back, 0))))
+        self.at = np.where(timed < 0, run, at[timed] + run - run[timed])
+        # How far the clock jumps back: packets on top of each other, or another recording.
+        back = self.at[:-1] + lasts[:-1] - self.at[1:]
+        self.back = float(back.max()) if back.size else 0.0
+        self.overlap = float(np.clip(back, 0, None).sum())
         # Some files round a packet's length down to whole milliseconds, its time not.
         step = np.append(np.diff(self.at), lasts[-1])
         self.until = self.at + np.where((step > 0) & (step < lasts + 0.003), step, lasts)
@@ -166,252 +178,159 @@ class Held:
         return np.cumsum(edges)[:n] > 0
 
 
-def files_after(path, end):
-    """Whether whole files follow the sound, which ffmpeg passes over without a word.
-
-    Files of some kinds say where they end, so when several are put after each
-    other only the first is read (of WebM the first two), and nothing in its
-    packets shows it. Looks for another beginning of the same kind after the last
-    packet.
-    """
-    with open(path, "rb") as f:
-        first = f.read(12)
-        sign, kind = (first[4:8], b"") if first[4:8] == b"ftyp" else (first[:4], first[8:12])
-        if sign != b"ftyp" and sign not in BEGINNINGS:
-            return False
-        if sign not in (b"RIFF", b"FORM"):
-            kind = b""
-        f.seek(end)
-        rest = f.read()
-    at = rest.find(sign)
-    while at >= 0 and rest[at + 8 : at + 8 + len(kind)] != kind:
-        at = rest.find(sign, at + 1)
-    return at >= 0
-
-
-def several_films(path):
-    """Whether an MP4 or QuickTime file has more than one description of its sound (`moov`).
-
-    Of several such files after each other ffmpeg reads the first, or mixes up
-    the times of their pieces and leaves some out.
-    """
-    descriptions, at, size = 0, 0, os.path.getsize(path)
-    with open(path, "rb") as f:
-        while at + 8 <= size:
-            f.seek(at)
-            head = f.read(16)
-            long = int.from_bytes(head[:4])
-            descriptions += head[4:8] == b"moov"
-            if long == 1:
-                long = int.from_bytes(head[8:])
-            if long < 8:
-                break  # to the end of the file, or not a box at all
-            at += long
-    return descriptions > 1
-
-
-def same_number_twice(path):
-    """Whether two recordings in an Ogg file have the same serial number, as a file joined to itself has.
-
-    ffmpeg takes them for one, and the beginning of the second for a second of sound.
-    """
-    with open(path, "rb") as f:
-        numbers = re.findall(rb"OggS\x00[\x02\x03].{8}(.{4})", f.read(), re.S)
-    return len(numbers) > len(dict.fromkeys(numbers))
-
-
-def element(data, at):
-    """What stands in a Matroska element whose length begins at `at`."""
-    first = data[at]
-    more = 8 - first.bit_length()
-    size = int.from_bytes(data[at : at + 1 + more]) - (1 << 7 * (more + 1))
-    return data[at + 1 + more : at + 1 + more + size]
-
-
-def other_settings(path):
-    """Whether the recordings in a WebM or Matroska file need the decoder set up differently.
-
-    ffmpeg sets it up once, for the first, and turns the sound of the others into noise.
-    """
-    with open(path, "rb") as f:
-        data = f.read()
-    found = set()
-    for begin in re.finditer(rb"\x1a\x45\xdf\xa3", data):
-        # As far as the first sound.
-        head = data[begin.start() : begin.start() + 100_000].partition(b"\x1f\x43\xb6\x75")[0]
-        codec = re.search(rb"A_[A-Z][A-Z0-9_/]*", head)
-        if codec:
-            # These two cannot be read without what stands here (CodecPrivate); the others carry it in each packet.
-            needs = codec[0] in (b"A_VORBIS", b"A_AAC")
-            found.add((codec[0], element(head, head.find(b"\x63\xa2") + 2) if needs else b""))
-    return len(found) > 1
-
-
-def tags(path):
-    """(first byte, bytes) of the titles and pictures written between or after the sound (ID3 and APE tags)."""
-    with open(path, "rb") as f:
-        data = f.read()
-    found = []
-    for m in re.finditer(rb"ID3[\x02-\x04]\x00.([\x00-\x7f]{4})", data, re.S):
-        a, b, c, d = m[1]
-        found.append((m.start(), 10 + (a << 21 | b << 14 | c << 7 | d)))
-    for m in re.finditer(rb"APETAGEX.{4}(.{4})", data, re.S):
-        found.append((m.start(), 32 + int.from_bytes(m[1], "little")))
-    return found
-
-
-def passed_over(path, kind, places, seconds):
-    """Whether bytes worth more than GONE_S of sound lie between the packets, or after them.
-
-    ffmpeg looks for the next packet it can read after a damaged place and says
-    nothing, and the times it gives then run on as if nothing were missing.
-    `places` are (first byte, bytes) of every packet in the file.
-    """
-    if kind not in CLOSE_PACKED or not places or not seconds:
-        return False
-    limit = max(1500, GONE_S * sum(size for _, size in places) / seconds)
-    if kind in BARE:
-        places = places + tags(path)
-    places = sorted(places)
-    if kind != "matroska,webm":  # which may end with an index and attachments
-        places.append((os.path.getsize(path), 0))
-    end = places[0][0]
-    with open(path, "rb") as f:
-        for first, size in places:
-            if first - end > limit:
-                f.seek(end)
-                # In WebM the next of several recordings may begin there.
-                if kind != "matroska,webm" or b"\x1a\x45\xdf\xa3" not in f.read(first - end):
-                    return True
-            # All packets of an Ogg page give the place of the page.
-            end = max(end, first) + size
-    return False
-
-
-def held(path, clock, kind, track):
-    """What the sound track holds, by its packets. `clock` is the file's own time at its beginning."""
-    out = _tool(["ffprobe", "-v", "error", *SAFE, *LOOK, "-show_entries",
-                 "packet=stream_index,pts_time,duration_time,size,pos,flags", "-of", "csv=p=0", path],
-                stdout=subprocess.PIPE).stdout
-    at, lasts, others, own, track = [], [], [], [], str(track).encode()
+def held(path, kind, walk, info):
+    """What the sound track holds, by its packets, once ffmpeg's list of them is the same as the walk's."""
+    if walk.frames is not None:
+        return Held(np.arange(walk.packets) * walk.frame_s, np.full(walk.packets, walk.frame_s))
+    out = _tool(["ffprobe", "-v", "error", *safe(kind), *LOOK, "-select_streams", str(info["track"]), "-show_entries",
+                 "packet=pts_time,duration_time,pos,flags", "-of", "csv=p=0", path], stdout=subprocess.PIPE).stdout
+    at, lasts, packets, last = [], [], 0, 0
     for line in out.splitlines():
-        stream, pts, duration, size, pos, flags = line.split(b",")[:6]
+        pts, duration, pos, flags = line.split(b",")[:4]
+        packets += 1
         if pos != b"N/A":
-            (own if stream == track else others).append((int(pos), int(size)))
+            last = max(last, int(pos))
         # D: cut away by the file's own edit list, or the encoder's run-up.
-        if stream == track and b"D" not in flags:
-            at.append(np.nan if pts == b"N/A" else float(pts) - clock)
+        if b"D" not in flags:
+            at.append(np.nan if pts == b"N/A" else float(pts) - info["clock"])
             lasts.append(np.nan if duration == b"N/A" else float(duration))
     if not at:
-        raise Refusal("unreadable")
+        raise Refusal("not_whole")
     at, lasts = np.array(at), np.array(lasts)
-    if kind.startswith("mov,") and not np.isnan(lasts).all():
+    if kind == "mov":
         # MP4 writes a pause as a longer last packet before it.
-        usual = np.nanpercentile(lasts, 95)
+        usual = np.nanpercentile(lasts, 95) if not np.isnan(lasts).all() else 0
         lasts[lasts > 2 * usual] = usual
     holds = Held(at, lasts)
-    if kind == "flac" and (holds.recordings > 1 or holds.longest_gap > GONE_S):
-        # It has no pauses, so a gap is a damaged place. Where one follows another, up to 0.3 s is lost at the join.
+    if holds.back > JUMP_S or holds.overlap > MISSING_S:
         raise Refusal("not_whole")
-    end = max((first + size for first, size in own + others), default=0)
-    if kind in BARE - {"flac"} and own:
-        # What cannot be read is at times handed on as part of the packet before it.
-        usual = 3 * int(np.percentile([size for _, size in own], 95))
-        own = [(first, min(size, usual)) for first, size in own]
-    if kind.startswith("mov,") and several_films(path) or kind == "ogg" and same_number_twice(path):
-        raise Refusal("not_whole")
-    if files_after(path, end) or passed_over(path, kind, own + others, holds.sound):
-        raise Refusal("not_whole")
-    if holds.recordings > 1 and kind == "matroska,webm" and other_settings(path):
-        raise Refusal("not_whole")
-    if holds.recordings > 1 and abs(clock_total(path, holds) - holds.total) > allowed(holds):
+    if info["codec"] == "aac" and info["rate"]:
+        samples = float(np.nanmedian(lasts)) * info["rate"]
+        if not any(abs(samples - n) < 0.05 * n for n in AAC_SAMPLES):
+            raise Refusal("not_whole")
+    if kind in ("wav", "flac"):
+        if abs(holds.total - walk.seconds) > JUMP_S:
+            raise Refusal("not_whole")
+        if kind == "flac":
+            with open(path, "rb") as f:
+                f.seek(last)
+                if not whole.flac_ends(f.read()):
+                    raise Refusal("not_whole")
+        return holds
+    fewer = walk.packets - packets
+    # The last packet may be half there when the file is cut off.
+    fits = 0 <= fewer <= walk.cut
+    if kind == "mov":
+        gone = (walk.missing or 0) + walk.hidden if walk.cut or walk.hidden else 0
+        fits = fewer == 0 or fewer > 0 and gone and fewer * walk.seconds / walk.packets < gone + MISSING_S
+    if not fits:
         raise Refusal("not_whole")
     return holds
 
 
-def allowed(holds):
-    return MISSING_S + JOIN_S * (holds.recordings - 1)
-
-
-def one_clock(late):
-    """A filter that keeps the file's clock running on where it starts again.
-
-    st(0) is how far the clock was put forward, st(1) where the last piece ended.
-    With `late` the first sound is put `late` seconds in, whatever ffmpeg says.
-    """
-    first = "0" if late is None else f"{late}/TB-PTS"
-    return (f"asetpts='st(0,if(eq(N,0),{first},ld(0)+if(lt(PTS+ld(0),ld(1)-{JUMP_S}/TB),ld(1)-PTS-ld(0),0)));"
-            "st(1,PTS+ld(0)+NB_SAMPLES/SR/TB);PTS+ld(0)'")
+def flac_is_whole(path, walk):
+    """Whether all of a FLAC file decodes to exactly the sound its MD5 sum was made of."""
+    bits = {8: "s8", 16: "s16le", 24: "s24le"}.get(walk.bits)
+    if not bits or not int(walk.md5, 16):
+        raise Refusal("format")
+    out = _tool(["ffmpeg", "-nostdin", "-v", "error", *safe("flac"), "-i", path, "-map", "0:a:0", "-c:a", f"pcm_{bits}",
+                 "-f", "md5", "-"], stdout=subprocess.PIPE).stdout
+    return out.strip() == b"MD5=" + walk.md5.encode()
 
 
 def first_sound(holds):
     return max(0.0, float(holds.at[0]))
 
 
-def clock_total(path, holds):
-    """The length of a file of several recordings when all of it is decoded, which shows one that cannot be."""
-    out = _tool(["ffmpeg", "-nostdin", "-v", "error", "-nostats", "-progress", "pipe:1", *SAFE,
-                 "-dts_delta_threshold", "3600", "-i", path, "-map", "0:a:0", "-vn", "-sn", "-dn",
-                 "-af", one_clock(first_sound(holds)), "-f", "null", "-"], stdout=subprocess.PIPE).stdout
-    ends = re.findall(rb"out_time_us=(\d+)", out)
-    return int(ends[-1]) / 1e6 if ends else 0.0
+def complaints(said, others):
+    """How often ffmpeg complained of anything but the picture, which it looks at too."""
+    picture = re.compile(rb"\[[^]]*(" + b"|".join(re.escape(o.encode()) for o in others | {"libdav1d"} if o) + rb")\b[^]]*\]")
+    return sum(1 for line in said.splitlines() if line.strip() and not picture.match(line))
 
 
-def decode(path, start, seconds, late=None):
-    """(at most `seconds` of sound from `start`, as floats; for each sample, whether it was in the file; whether
-    ffmpeg read it without complaint).
+def decode(path, start, seconds, kind, others, late=None):
+    """(at most `seconds` of sound from `start`; for each sample, whether it was in the file; how often
+    ffmpeg complained).
 
     On the file's own clock: where it holds no sound (a paused recording, a
     video whose sound starts late) there is silence, so a second of sound is
-    always a second of the file. Where the clock starts again, the next
-    recording follows the one before it. With `late` the file is read from its
-    beginning and cut afterwards, and its sound starts `late` seconds in.
+    always a second of the file. With `late` the file is read from its
+    beginning and cut afterwards, and its sound starts `late` seconds in;
+    without it ffmpeg jumps to `start`.
     """
     source = ["-ss", str(start)] if late is None else ["-dts_delta_threshold", "3600"]
     begin = 0 if late is None else start
+    clock = "" if late is None else f"asetpts=PTS-STARTPTS+{late}/TB,"
     # The second channel is the mark of sound that was in the file: the silence
     # that aresample puts in the gaps does not have it.
-    sound = (f"{one_clock(late)},atrim=start={begin},asetpts=PTS-{begin}/TB,"
+    sound = (f"{clock}atrim=start={begin},asetpts=PTS-{begin}/TB,"
              f"aformat=sample_fmts=s16:sample_rates={RATE}:channel_layouts=mono,aeval=val(0)|0.5:c=stereo,aformat=sample_fmts=s16,"
              "aresample=async=1:first_pts=0")
-    done = _tool(["ffmpeg", "-nostdin", "-v", "error", *SAFE, *source, "-i", path, "-map", "0:a:0", "-vn", "-sn", "-dn",
-                  "-af", sound, "-t", str(seconds), "-f", "s16le", "-"], stdout=subprocess.PIPE)
+    done = _tool(["ffmpeg", "-nostdin", "-v", "error", *safe(kind), *source, "-i", path, "-map", "0:a:0", "-vn", "-sn", "-dn",
+                  "-af", sound, "-t", str(seconds), "-f", "s16le", "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     both = np.frombuffer(done.stdout[: len(done.stdout) // 4 * 4], np.int16).reshape(-1, 2)[: int(seconds * RATE)]
     audio = both[:, 0].astype(np.float32) / 32768
-    return audio, both[:, 1] > 8192, done.returncode == 0
+    return audio, both[:, 1] > 8192, complaints(done.stderr, others) + (done.returncode != 0)
 
 
-def longest(marks):
-    """The length of the longest run of True."""
+def runs(marks):
+    """(first, last) of each run of True."""
     edges = np.flatnonzero(np.diff(np.concatenate(([0], marks.astype(np.int8), [0]))))
-    return int((edges[1::2] - edges[::2]).max()) if edges.size else 0
+    return list(zip(edges[::2].tolist(), edges[1::2].tolist()))
 
 
-def read_sound(path, start, seconds, kind, holds):
-    """(the sound from `start`, whether ffmpeg complained), or a refusal when it is not all there."""
-    if kind not in FROM_THE_START and holds.recordings == 1:
+def silent(audio, start):
+    """[[from, to]] in seconds of the file where there is no sound at all, not even noise: zeros, or one value repeated."""
+    still = np.append(np.diff(audio) == 0, False) | (np.abs(audio) < 2.5 / 32768)
+    return [[round(start + a / RATE, 1), round(start + b / RATE, 1)] for a, b in runs(still) if b - a >= SILENT_S * RATE]
+
+
+def decode_frames(path, start, seconds, walk):
+    """The same for MP3, from its frames alone: what stands between them cannot disturb, and no place has to be searched for."""
+    begin = max(0, int(start / walk.frame_s) - LEAD_FRAMES)
+    last = min(walk.packets, int((start + seconds) / walk.frame_s) + 2)
+    first, ends = walk.frames[begin:last], walk.frames[begin:last] + walk.sizes[begin:last]
+    breaks = np.flatnonzero(first[1:] != ends[:-1]) + 1
+    fd = os.memfd_create("frames")
+    with os.fdopen(fd, "wb") as out, open(path, "rb") as f:
+        for a, b in zip([0, *breaks], [*breaks, len(first)]):
+            f.seek(int(first[a]))
+            out.write(f.read(int(ends[b - 1] - first[a])))
+        out.flush()
+        done = _tool(["ffmpeg", "-nostdin", "-v", "error", *safe("mp3"), "-i", f"/proc/self/fd/{fd}", "-map", "0:a:0", "-vn",
+                      "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, pass_fds=(fd,))
+    audio = np.frombuffer(done.stdout[: len(done.stdout) // 2 * 2], np.int16).astype(np.float32) / 32768
+    bad = complaints(done.stderr, set()) + (done.returncode != 0)
+    if abs(len(audio) / RATE - len(first) * walk.frame_s) > GONE_S:
+        raise Refusal("not_whole")
+    lead = round((start - begin * walk.frame_s) * RATE)
+    return audio[lead:][: int(seconds * RATE)], bad == 0
+
+
+def read_sound(path, start, seconds, kind, walk, holds, info):
+    """The sound from `start`, or a refusal when it is not all there."""
+    if walk.frames is not None:
+        return decode_frames(path, start, seconds, walk)
+    if kind != "ogg" and start:
         try:
-            return read_checked(path, start, seconds, holds, None)
+            return read_checked(path, start, seconds, kind, walk, holds, info, None)
         except Refusal:
-            if not start:
-                raise
-        # The jump to `start` went wrong: some WAV files give a false number of bytes per second.
-    return read_checked(path, start, seconds, holds, first_sound(holds))
+            pass  # the jump to `start` went wrong: read from the beginning
+    return read_checked(path, start, seconds, kind, walk, holds, info, first_sound(holds))
 
 
-def read_checked(path, start, seconds, holds, late):
+def read_checked(path, start, seconds, kind, walk, holds, info, late):
     length = min(seconds, holds.total - start)
     expected = holds.between(start, start + length)
-    audio, real, clean = decode(path, start, seconds, late)
-    if not audio.size and expected > MISSING_S:
-        raise Refusal("unreadable")
+    audio, real, bad = decode(path, start, seconds, kind, info["others"], late)
     there = real[:: RATE // 100]
-    gone = longest(holds.marks(start, len(there)) & ~there) / 100
+    gone = max((b - a for a, b in runs(holds.marks(start, len(there)) & ~there)), default=0) / 100
     missing = expected - int(real.sum()) / RATE
-    if (gone > GONE_S or missing > max(allowed(holds), MISSING_PART * expected)
-            or abs(length - len(audio) / RATE) > allowed(holds)):
+    if bad > FEW or gone > GONE_S or (missing > max(MISSING_S, MISSING_PART * expected)
+            or abs(length - len(audio) / RATE) > MISSING_S):
         raise Refusal("not_whole")
-    return audio, not clean
+    # In a file that is cut off the last packet may be half there, and the caller is told of the cut.
+    return audio, bad == 0 or walk.cut
 
 
 def find_speech(audio):
@@ -546,20 +465,61 @@ class Swedish:
         return out, probs
 
 
+def proven(path):
+    """(walk, what ffprobe says, packets, kind) of a file whose every byte has a place, or a refusal."""
+    with open(path, "rb") as f:
+        data = f.read()
+    try:
+        kind = whole.kind_of(data)
+    except whole.NotWhole:
+        raise Refusal("not_whole") from None
+    if not kind:
+        raise Refusal("format")
+    info = probe(path, kind)
+    try:
+        walk = whole.walk(data, kind)
+    except whole.NotWhole:
+        raise Refusal("not_whole") from None
+    except whole.Unproven:
+        raise Refusal("format") from None
+    if kind == "flac" and not flac_is_whole(path, walk):
+        raise Refusal("not_whole")
+    return walk, info, held(path, kind, walk, info), kind
+
+
+def to_tell(walk, info, audio, start, clean):
+    """What the caller must know about a file that is read but may not be all there."""
+    notes = []
+    if walk.cut:
+        notes.append("sound_missing")
+    elif not walk.ends:
+        notes.append("no_end_mark")
+    if walk.hidden:
+        notes.append("trimmed")
+    quiet = silent(audio, start)
+    if quiet:
+        notes.append("silent_parts")
+    if not clean:
+        notes.append("partly_unreadable")
+    if info["tracks"] > 1:
+        notes.append("more_tracks")
+    return {"notes": notes, "silent": quiet, "missing_seconds": round(walk.missing, 1) if walk.missing else None,
+            "hidden_seconds": round(walk.hidden, 1) or None}
+
+
 def transcribe(path, start=None, max_seconds=900, language=None):
-    stated, clock, kind, track = probe(path)
-    holds = held(path, clock, kind, track)
+    walk, info, holds, kind = proven(path)
     window = max_seconds + GRACE_S
     offset = start or 0
     if offset >= holds.total:
-        if stated and offset < stated:
+        if offset < info["stated"] - 0.1:
             raise Refusal("no_speech", checked_seconds=0)  # the picture goes on, the sound does not
         raise Refusal("start_past_end", total_seconds=round(holds.total, 1))
     more = holds.total - offset > window
     if more and start is None:
         raise Refusal("too_long", total_seconds=round(holds.total, 1))
     try:
-        audio, damaged = read_sound(path, offset, window + 1, kind, holds)
+        audio, clean = read_sound(path, offset, window + 1, kind, walk, holds, info)
     except Refusal as r:
         if more and start is not None:
             r.body["error"]["next_start_seconds"] = offset + max_seconds
@@ -599,15 +559,9 @@ def transcribe(path, start=None, max_seconds=900, language=None):
     confidence = float(np.exp(np.mean(probs))) if probs else 0.0
     if confidence < reader.enough:
         raise Refusal("not_understood", next_start_seconds=next_start)
-    notes = []
-    # Packets are counted to the last one that is there; a file that is cut off still gives its full length.
-    left = (stated or 0) - offset
-    if not more and stated and stated - holds.total > max(5, 0.02 * left):
-        notes.append("file_ends_early")
-    if damaged:
-        notes.append("partly_unreadable")
+    told = to_tell(walk, info, audio[: int(covered_to * RATE)], offset, clean)
     if doubt:
-        notes.append("other_language")
+        told["notes"].append("other_language")
     return {
         "language": language,
         "heard_language": heard,
@@ -618,7 +572,7 @@ def transcribe(path, start=None, max_seconds=900, language=None):
         "speech_seconds": round(speech_s, 1),
         "total_seconds": round(holds.total, 1),
         "next_start_seconds": next_start,
-        "notes": notes,
+        **told,
     }
 
 
