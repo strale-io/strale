@@ -791,6 +791,10 @@ export const openApiSpec = {
                         message: { type: "string" as const },
                       },
                     },
+                    getting_started: {
+                      type: "object" as const,
+                      description: "First calls with the new key filled in. `try_free` is a call to a free tool, ready to paste into a terminal; it is absent when no free tool is available. `try_paid` lists calls that cost money, with their price.",
+                    },
                   },
                 },
               },

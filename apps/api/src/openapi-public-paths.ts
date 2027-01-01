@@ -62,4 +62,4 @@ const signup = additionalPublicPaths["/v1/signup"].post as Record<string, unknow
 signup.requestBody = { required: true, content: { "application/json": { schema: {
   type: "object", required: ["email"], properties: { email: { type: "string", format: "email" }, name: { type: "string" } },
 } } } };
-signup.responses = { "201": { description: "Agent account created" }, default: { description: "Standard error response" } };
+signup.responses = { "201": { description: "Agent account created. Returns `api_key` (shown once), `balance_cents` and `first_call`: a call to a free tool with the new key filled in, as `method`, `url`, `headers` and `body`, and as `curl`. `first_call` is absent when no free tool is available." }, default: { description: "Standard error response" } };

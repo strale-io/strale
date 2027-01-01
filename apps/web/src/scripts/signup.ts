@@ -3,6 +3,7 @@
 import { openingBalance, registerBody, registerErrorMessage, type RegisterResponse } from "../lib/wallet.ts";
 import { campaignFromUrl } from "../lib/campaign";
 import { track } from "./analytics";
+import { setUpFirstCall } from "./first-call";
 import { signupContinuation, type SignupTool } from "../lib/signup-continuation";
 
 const root = document.querySelector<HTMLElement>("[data-signup]");
@@ -73,8 +74,8 @@ if (root) {
         body: JSON.stringify({ ...registerBody(email.value, name.value), ...signupSource() }),
       });
       if (!res.ok) {
-        await res.json().catch(() => null);
-        showError(registerErrorMessage(res.status, support));
+        const refusal = (await res.json().catch(() => null)) as { details?: { reason?: unknown } } | null;
+        showError(registerErrorMessage(res.status, support, refusal?.details?.reason));
         setSubmitting(false);
         return;
       }
@@ -91,9 +92,11 @@ if (root) {
         withheld.querySelector("p")!.textContent = data.trial_credits.message;
         withheld.hidden = false;
       }
+      setUpFirstCall(root, { api, support, apiKey });
       formView.hidden = true;
       done.hidden = false;
-      done.focus();
+      done.focus({ preventScroll: true });
+      root.scrollIntoView({ block: "start" }); // On a phone the key and the first call are in view.
     } catch {
       showError("Could not reach the server. Please try again.");
       setSubmitting(false);

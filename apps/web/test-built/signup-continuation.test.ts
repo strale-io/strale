@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const dist = resolve(import.meta.dirname, "../dist");
@@ -38,4 +38,21 @@ test("built signup states the Terms and Privacy notice inside the form, before t
   assert.match(p, /By creating an account, you agree to the/);
   assert.match(p, /href="\/terms"[^>]*>Terms of Service<\/a>/);
   assert.match(p, /href="\/privacy"[^>]*>Privacy Policy<\/a>/);
+});
+
+test("built signup offers a free first call, a copy of it with a place for the key, and only tools on sale", () => {
+  const html = readFileSync(resolve(dist, "signup.html"), "utf8");
+  const slug = html.match(/data-first-call[^>]*data-slug="([^"]+)"/)?.[1];
+  assert.ok(slug, "the first call names its tool");
+  // The tool page says what the tool costs: the first call must be one of the free ones.
+  const tool = readFileSync(resolve(dist, `tools/${slug}.html`), "utf8");
+  assert.match(tool, /See the API call/, `${slug} is a free tool`);
+  assert.match(html, /YOUR_API_KEY/);
+  const next = html.match(/data-signup-general-steps[\s\S]*?<\/ul>/)?.[0] ?? "";
+  const links = [...next.matchAll(/<a[^>]*href="\/tools\/([^"#]+)#call-title"[^>]*>/g)];
+  assert.ok(links.length >= 3, "at least three tools to try next");
+  for (const [tag, next] of links) {
+    assert.ok(existsSync(resolve(dist, `tools/${next}.html`)), `${next} has a page`);
+    assert.match(tag, /target="_blank"/, "the key is shown once, so links keep this page open");
+  }
 });

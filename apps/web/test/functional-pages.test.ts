@@ -118,8 +118,12 @@ test("errors prefer the API's message, then its code", () => {
 test("registration sends the name only when given, and maps errors by status", () => {
   assert.deepEqual(registerBody("a@b.co", ""), { email: "a@b.co" });
   assert.deepEqual(registerBody("a@b.co", "Jane"), { email: "a@b.co", name: "Jane" });
-  assert.equal(registerErrorMessage(409, "s@x"), "An account with this email already exists.");
+  assert.equal(registerErrorMessage(409, "s@x"), "An account with this email already exists. Your key is in your welcome email. If you cannot find it, email s@x.");
   assert.equal(registerErrorMessage(400, "s@x"), "Please enter a valid email address.");
+  // A well-formed address the API refuses is not told to be "valid": the reason is what the person can act on.
+  assert.match(registerErrorMessage(400, "s@x", "no_mail_exchanger"), /cannot receive email/);
+  assert.match(registerErrorMessage(400, "s@x", "disposable_domain"), /Temporary email/);
+  assert.equal(registerErrorMessage(400, "s@x", "malformed_address"), "Please enter a valid email address.");
   assert.equal(registerErrorMessage(429, "s@x"), "Too many attempts. Please wait a moment.");
   assert.match(registerErrorMessage(500, "s@x"), /contact support at s@x\.$/);
 });
