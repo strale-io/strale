@@ -48,6 +48,7 @@ test("built signup offers a free first call, a copy of it with a place for the k
   const tool = readFileSync(resolve(dist, `tools/${slug}.html`), "utf8");
   assert.match(tool, /See the API call/, `${slug} is a free tool`);
   assert.match(html, /YOUR_API_KEY/);
+  assert.match(html, /data-signup-before/, "the other ways to get a key can be put away after sign-up");
   const next = html.match(/data-signup-general-steps[\s\S]*?<\/ul>/)?.[0] ?? "";
   const links = [...next.matchAll(/<a[^>]*href="\/tools\/([^"#]+)#call-title"[^>]*>/g)];
   assert.ok(links.length >= 3, "at least three tools to try next");

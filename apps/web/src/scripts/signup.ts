@@ -95,6 +95,8 @@ if (root) {
       setUpFirstCall(root, { api, support, apiKey });
       formView.hidden = true;
       done.hidden = false;
+      // Other ways to get a key are of no use to someone who has just got one.
+      for (const el of document.querySelectorAll<HTMLElement>("[data-signup-before]")) el.hidden = true;
       done.focus({ preventScroll: true });
       root.scrollIntoView({ block: "start" }); // On a phone the key and the first call are in view.
     } catch {

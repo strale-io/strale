@@ -122,6 +122,7 @@ const response = JSON.stringify({ user_id: "…", email: "you@example.com", api_
         </div>
       </div>
 
+      <div class="stack-loose" data-signup-before>
       <div class="card panel stack">
         <h2 class="t-subhead">Not ready to sign up?</h2>
         <p class="t-compact">
@@ -148,6 +149,7 @@ const response = JSON.stringify({ user_id: "…", email: "you@example.com", api_
       </div>
 
       <p class="t-compact">Already have a key? <a class="link" href="/docs">Read the quickstart</a>.</p>
+      </div>
     </div>
   </section>
 </Base>
@@ -166,7 +168,6 @@ const response = JSON.stringify({ user_id: "…", email: "you@example.com", api_
   .key-row { display: flex; gap: var(--space-8); align-items: center; }
   .key { flex: 1; min-width: 0; padding: var(--space-12) var(--space-16); background: var(--surface-sunken); border-radius: var(--radius-control); overflow-wrap: anywhere; word-break: break-all; }
   .after { padding-top: var(--space-24); border-top: var(--border-width) solid var(--border); }
-  [data-signup] { scroll-margin-top: calc(var(--nav-h) + var(--space-16)); }
   .next-tools { display: grid; gap: var(--space-8); }
   .next-tools li { display: flex; gap: var(--space-12); justify-content: space-between; align-items: baseline; }
 </style>
