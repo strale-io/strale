@@ -2,6 +2,18 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+## Status 1 January 22:55
+
+- **Live:** 1515 (page speed, 22:39 CET) and 1538 (daily mail check, 22:47 CET, main 8dda3422). Health, 290 tools and
+  33 jobs checked; `mail-check-watch` shows not ok until its first hourly run.
+- **Railway service `strale-mail-check` created 22:50 CET, switched off.** Dockerfile build, schedule `10 5,6,7 * * *`,
+  restart never, watch paths, nine variables (`MAIL_CHECK_ENABLED` is `false`). Missing: `MAIL_CHECK_CLIENT_ID` and
+  `MAIL_CHECK_KEY`. The key must not pass through a session: the founder types a long random one in Railway.
+- **Before it is switched on:** new Privacy page text (asked 22:55 CET), the phone steps, and the by-hand
+  checks in `docs/operations/daily-mail-check.md`. SPF, DKIM and DMARC records are in place; the headers of a
+  recent mail are still to be read.
+- **1544** has a GO and waits for its author to merge main, then a short confirmation read.
+
 ## Status 1 January 22:40
 
 Newest first: where this section and an older one differ, this one is right.
