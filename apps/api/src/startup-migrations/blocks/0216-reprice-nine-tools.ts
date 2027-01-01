@@ -31,8 +31,7 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * To go back: a copy of this block under a new number with every from and to
  * swapped. The steps are in handoff/_general/from-code/2027-01-01-price-review.md.
  *
- * Authority: the founder's standing yes for prices within EUR 0.02-1.00
- * (AGENTS.md rule 2, docs/company/CHARTER.md, DEC-20260815-A).
+ * Authority: prices within EUR 0.02-1.00 (DEC-20260815-A).
  */
 
 export const REPRICES_0216 = [
