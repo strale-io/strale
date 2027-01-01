@@ -32,6 +32,7 @@ import { sellerRevenueBySlug, rankBySales } from "../lib/seller-rank.js";
 import type { AppEnv } from "../types.js";
 import { FREE_ONLY_MAX_PRICE_CENTS } from "strale-mcp/tools";
 import { clientIpOrNull } from "../lib/client-ip.js";
+import { answerIsNotKept } from "../lib/not-kept-outputs.js";
 import { bundleSlugRefusal } from "./do.js";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
@@ -834,7 +835,9 @@ async function handleMessageSend(
               retryable: false,
               outcome: "unknown",
               next_step: (keyed
-                ? "Repeat the same message with the same Idempotency-Key to collect the result: it never runs or charges twice. Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, so a repeat returns only a record of the call. A different key is a new purchase."
+                ? "Repeat the same message with the same Idempotency-Key to collect the result: it never runs or charges twice. " +
+                  (answerIsNotKept(skillId) ? "Exception: the posts this tool returns are sent once and not kept, so a repeat returns only a record of the call. " : "") +
+                  "A different key is a new purchase."
                 : "Do not repeat the message before you have checked: without an Idempotency-Key, a repeat is a new purchase.") +
                 ` GET ${PUBLIC_API_BASE}/v1/transactions lists the run, its status and its price.`,
             },

@@ -620,7 +620,7 @@ export const IDEMPOTENCY_KEY_INPUT = z
   .max(255)
   .optional()
   .describe(
-    "Only for a retry: the idempotency_key that an earlier call returned. With the same inputs, within 90 days, it returns that call's result without a second charge. Leave it out for a new call.",
+    "Only for a retry: the idempotency_key that an earlier call returned. With the same inputs, within 90 days, it returns what was recorded of that call, without a second charge. Leave it out for a new call.",
   );
 
 /**
@@ -1400,7 +1400,7 @@ export function registerStraleTools(
             .string()
             .max(255)
             .optional()
-            .describe("Optional. Resending the same batch with the same key returns the recorded results without charging again."),
+            .describe("Optional. Resending the same batch with the same key returns what was recorded, without charging again."),
           dry_run: z.boolean().optional().describe("Validate and quote without reserving or charging anything."),
         }),
       },

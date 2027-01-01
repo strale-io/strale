@@ -1,6 +1,8 @@
 Intent: say in every customer text about repeating a call that posts written by other people are sent once and not kept.
 
-PR #1546 follows #1540. It changes the REST API and SDK pages, the A2A error, the package READMEs and the error messages of the client packages. What a call costs or returns does not change. An error message names the exception only when the tool that was called is one whose posts are not kept; other tools keep their old text, and so do the general tool descriptions.
+PR #1546 follows #1540. It changes the REST API and SDK pages, the A2A error, the package READMEs and the error messages of the client packages. What a call costs or returns does not change. An error message names the exception only when the tool that was called is one whose posts are not kept; other tools keep their old text. The A2A error works the same way.
+
+The two sentences #1540 had added to `packages/mcp-server/src/tools.ts`, about `idempotency_key` for one call and for a batch, are changed here. Every agent gets those texts with every request, so they no longer name the exception: they say that a repeat "returns what was recorded", which is true for every tool.
 
 Left to do: nothing was published. npm and PyPI keep the old sentences until the next release of `strale-mcp`, `straleio` (both), `strale-cli`, `ai-sdk-strale`, `straleio-langchain`, `langchain-strale`, `crewai-strale` and `composio-strale`. Releases are Petter's. `n8n-nodes-strale` and `zapier-strale` say the same as before: they run only checks that return no posts, so they pass no tool name.
 

@@ -391,3 +391,11 @@ def test_only_a_tool_whose_posts_are_not_kept_says_so(run, server, answer):
     posts = run("STRALE_EXECUTE", _request(capability_slug="hacker-news-search", inputs={"query": "q"}))
     assert "without a second charge. Exception: the posts this tool returns are sent once and not kept" in json.dumps(posts)
     assert "posts" not in json.dumps(run("STRALE_EXECUTE", _request()))
+
+
+def test_a_key_sent_with_other_inputs_names_the_exception_only_for_posts(run, server):
+    server.answers["/v1/do"] = lambda _: (409, {}, b'{"error_code": "idempotency_key_reused", "message": "Other inputs."}')
+    posts = _request(capability_slug="hacker-news-search", inputs={"query": "q"}, idempotency_key="order-7")
+    assert "to collect its result. Exception: the posts this tool returns are sent once and not kept" in json.dumps(run("STRALE_EXECUTE", posts))
+    other = json.dumps(run("STRALE_EXECUTE", _request(idempotency_key="order-7")))
+    assert "to collect its result. A call with a new key" in other and "posts" not in other
