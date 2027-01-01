@@ -18,8 +18,9 @@ Every result stays in the list with `read: false` and a reason.
   - It can miss a small publisher with an ordinary address and no marks.
   - It leaves out too much on purpose: company press pages under `/news/`, blogs that mark posts as news, all of Substack and Medium.
 - **People:** social networks, people search, contact databases, and pages marked as a profile. No excerpt. An ordinary page about a person is read.
-- **Blocklisted sites (LinkedIn, Facebook, X, Instagram, Reddit and others), known company databases, and copies of pages** in web archives, caches, translators and paywall removers. No excerpt.
-  - The database and archive lists are in `search-page-rules.ts` and hold for this tool only. `lib/tos-blocklist.ts` stops every tool, and an addition there needs a decision of its own.
+- **Blocklisted sites (LinkedIn, Facebook, X, Instagram, Reddit and others), known company databases, Hacker News, and copies of pages** in web archives, caches, translators and paywall removers. No excerpt.
+  - Hacker News (`ycombinator.com` with its subdomains, and `hn.algolia.com`) was added on 2027-01-01: the site's terms restrict automated collection. `hacker-news-search` is another tool and is not changed by this.
+  - The database, terms and archive lists are in `search-page-rules.ts` and hold for this tool only. `lib/tos-blocklist.ts` stops every tool, and an addition there needs a decision of its own.
   - `name.*` in those lists matches the name under every country's domain. Short names and ordinary words are listed by exact domain, because other companies use them elsewhere (elle, wired, bild, dnb, newyorker, kompass). No list is complete.
 - **Refusals:** robots.txt, 401, 403, 407, 429, anti-bot pages, logins, paywalls. A site that refused, or did not answer in time, is not asked again in the call. The refusal is kept for the site that gave it, also after a redirect. Refusals sent as an ordinary page are recognised by common English wordings, on short pages only.
 - **Pages that ask not to be copied:** `noai`, `nosnippet`, `noarchive` or `none` in a robots or googlebot tag or a header, or a text-mining reservation. This goes further than the rule requires.

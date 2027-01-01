@@ -2,7 +2,8 @@
  * Which search results search-and-read does not open, decided from the address
  * alone (DEC-20261023-A, never lane): news and magazines, because their
  * articles are not ours to sell as content; social networks and people search,
- * because they hold data about people; known company databases; archives and
+ * because they hold data about people; known company databases; sites whose
+ * terms restrict automated collection, as far as they are listed; archives and
  * other services that hand out copies of pages, because a copy would get
  * around the original site's own rules.
  *
@@ -108,6 +109,14 @@ const COMPANY_DATABASE_HOSTS = hosts(`
 `);
 /** Sites of lib/tos-blocklist.ts, which names one domain of each, under their other countries' domains. */
 const BLOCKLISTED_BRANDS = hosts("allabolag.* facebook.* glassdoor.* instagram.* linkedin.* reddit.* trustpilot.* twitter.*");
+/**
+ * Hacker News: the site's terms restrict automated collection. They cover
+ * ycombinator.com with all its subdomains. The "hn" search on algolia.com shows
+ * the same posts. It is matched by its parts, because vendor-terms.test.ts takes
+ * a supplier's full host name in code for a call to it, and nothing is called here.
+ */
+const TERMS_HOSTS = hosts("ycombinator.com");
+const isHackerNewsSearch = (host: string, brand: string | null) => brand === "algolia" && host.startsWith("hn.");
 
 /**
  * Archives, paywall removers, caches and translators: they hold copies of
@@ -144,8 +153,8 @@ export function skipReason(address: string): SkipReason | null {
   const path = url.pathname.toLowerCase();
   const brand = getDomainWithoutSuffix(host);
   if (listed(host, brand, SOCIAL_AND_PEOPLE_HOSTS)) return "social_or_people_page";
-  if (findProhibitedTarget(address) || isCopyPath(host, brand, path)
-    || [BLOCKLISTED_BRANDS, COMPANY_DATABASE_HOSTS, COPY_HOSTS].some(list => listed(host, brand, list))) return "site_not_allowed";
+  if (findProhibitedTarget(address) || isCopyPath(host, brand, path) || isHackerNewsSearch(host, brand)
+    || [BLOCKLISTED_BRANDS, TERMS_HOSTS, COMPANY_DATABASE_HOSTS, COPY_HOSTS].some(list => listed(host, brand, list))) return "site_not_allowed";
   // The last label is the country or domain type; "co" and "com" before it never match.
   if (listed(host, brand, NEWS_HOSTS) || host.endsWith(".news") || host.split(".").slice(0, -1).some(label => NEWS_NAME.test(label)) || NEWS_PATH.test(path)) return "news_or_magazine";
   if (LOGIN_PATH.test(path) || url.username || url.password) return "login_or_paywall";
