@@ -58,3 +58,10 @@ tools:
     needs: [strale-capabilities]
   - slug: website-popularity
     needs: [strale-capabilities]
+  # Not new tools: their descriptions changed on 2027-01-01.
+  - slug: google-search
+    needs: [strale-capabilities]
+  - slug: url-to-text
+    needs: [strale-capabilities]
+  - slug: weather-lookup
+    needs: [strale-capabilities]

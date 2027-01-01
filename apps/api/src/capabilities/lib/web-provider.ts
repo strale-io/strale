@@ -92,7 +92,8 @@
  * re-thrown the same way.
  */
 
-import { buildBrowserlessRequestUrl } from "../../lib/browserless-launch.js";
+import { buildBrowserlessRequestUrl, HOST_NOT_FOUND_RE } from "../../lib/browserless-launch.js";
+import { isBlockedIp, UrlValidationError, validateUrl } from "../../lib/url-validator.js";
 import { browserlessFetch } from "../../lib/metered-vendor-fetch.js";
 import { discardBody, safeFetch } from "../../lib/safe-fetch.js";
 import { assertTargetAllowed } from "../../lib/tos-blocklist.js";
@@ -340,7 +341,7 @@ function isPermanentNetError(bodyText: string): boolean {
   // body that merely *mentions* a bare token in prose should not suppress a
   // retry; real Chrome navigation failures always surface as `net::ERR_*`.
   return (
-    /net::ERR_NAME_NOT_RESOLVED/.test(bodyText) ||
+    HOST_NOT_FOUND_RE.test(bodyText) ||
     /net::ERR_CONNECTION_REFUSED/.test(bodyText) ||
     /net::ERR_CERT_[A-Z_]+/.test(bodyText)
   );
@@ -357,10 +358,11 @@ function isPermanentNetError(bodyText: string): boolean {
  * body-controlled — `net::ERR_CERT_FAKE_SECRET` would have been echoed
  * verbatim); the cert branch is now a fixed string like every other branch.
  */
-function netErrorMessage(bodyText: string, domain: string): string | null {
+export function netErrorMessage(bodyText: string, domain: string): string | null {
   if (!isPermanentNetError(bodyText)) return null;
-  if (/net::ERR_NAME_NOT_RESOLVED/.test(bodyText)) {
-    return `The domain${domain} does not resolve. This is a permanent failure — retrying will not help.`;
+  if (HOST_NOT_FOUND_RE.test(bodyText)) {
+    // Chrome names the caller's address also when a redirect is what failed.
+    return `The page${domain} did not open: its address, or one it redirects to, does not resolve or is one we do not open. This is a permanent failure — retrying will not help.`;
   }
   if (/net::ERR_CONNECTION_REFUSED/.test(bodyText)) {
     return `The connection to the target site${domain} was refused. This is a permanent failure — retrying will not help.`;
@@ -508,7 +510,6 @@ async function fetchPageOnce(
   assertTargetAllowed(targetUrl);
 
   // SSRF protection — validate URL before fetching
-  const { validateUrl } = await import("../../lib/url-validator.js");
   await validateUrl(targetUrl);
 
   // Check cache first (before acquiring browser slot)
@@ -823,22 +824,56 @@ async function fetchPageOnce(
   });
 }
 
+/** How long the look at a rendered page's hosts may take; without an answer the page passes. */
+const HOSTS_AGAIN_TIMEOUT_MS = 2_000;
+
+/** Whether url-validator.ts refuses any of `urls` now, after the page was rendered. */
+async function nowRestricted(urls: string[]): Promise<boolean> {
+  const looks = [...new Set(urls)].map(async (url) => {
+    // Any other final address (about:blank, a PDF viewer) has no host to look at.
+    if (!/^https?:/i.test(url)) return false;
+    try {
+      await validateUrl(url);
+      return false;
+    } catch (err) {
+      // degraded-ok: only a refusal counts here; the page itself was already read.
+      return err instanceof UrlValidationError;
+    }
+  });
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<boolean>((done) => { timer = setTimeout(done, HOSTS_AGAIN_TIMEOUT_MS, false); });
+  try {
+    return await Promise.race([Promise.all(looks).then((found) => found.includes(true)), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * Apply the data-access rule to a Browserless response for `targetUrl`, on any
  * route (/content, /screenshot, /pdf). Browserless answers 200 whatever the
  * target said and reports the target's own status in `X-Response-Code` and
  * its final URL in `X-Response-URL` (browserless/chrome 1.61.1, the
  * production image, and v2 alike). A block status is a site-access refusal;
- * a redirect to a URL robots.txt disallows is one too. The body is released
- * before throwing. A missing header passes: there is nothing to read.
+ * a redirect to a URL robots.txt disallows is one too. A page whose own
+ * document came from an address url-validator.ts refuses (`X-Response-IP`) is
+ * not returned, nor one whose host has such an address once it is rendered.
+ * The body is released before throwing. A missing header passes: there is
+ * nothing to read.
  */
 export async function assertRenderedTargetAllowed(targetUrl: string, response: Response): Promise<void> {
+  // Chrome writes an IPv6 address in brackets.
+  const address = response.headers.get("x-response-ip")?.replace(/^\[|\]$/g, "");
+  const finalUrl = response.headers.get("x-response-url");
+  if ((address && isBlockedIp(address)) || await nowRestricted([targetUrl, finalUrl ?? targetUrl])) {
+    await discardBody(response, "browserless target address refused");
+    throw new UrlValidationError("This URL targets a restricted address.");
+  }
   const targetStatus = Number(response.headers.get("x-response-code"));
   if (isBlockStatus(targetStatus)) {
     await discardBody(response, `browserless target HTTP ${targetStatus} (site block)`);
     throw siteAccessRefusal(targetUrl, { kind: "http", status: targetStatus });
   }
-  const finalUrl = response.headers.get("x-response-url");
   try {
     // Chrome followed the redirects itself, so the blocklist safeFetch applies
     // to every hop has not seen where it landed.

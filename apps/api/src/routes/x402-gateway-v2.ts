@@ -54,6 +54,7 @@ import {
   type X402VerifiedPayment,
 } from "../lib/x402-gateway.js";
 import { declareDiscoveryExtension } from "@x402/extensions/bazaar";
+import { listingName, listingServiceName } from "../lib/x402-listing-words.js";
 import { discoverySchema, exampleFailure, getDiscoveryMetadata, metadataFromSolution, publishedInputExample, setSolutionDiscoveryMetadata, type DiscoveryMetadata, type DiscoverySolutionComponent } from "../lib/x402-discovery-metadata.js";
 import { sellerRevenueBySlug, rankBySales } from "../lib/seller-rank.js";
 import { encodePaymentRequiredHeader } from "@x402/core/http";
@@ -708,14 +709,16 @@ export function build402(
   };
 
   const error = `Payment required. ${name} costs $${priceUsd.toFixed(4)} USDC per call.`;
+  // Lists match a buyer's words against these fields, so they name the job (lib/x402-listing-words.ts).
+  const listedAs = identity?.kind === "capability" ? listingName(identity.slug, metadata?.name ?? name) : metadata?.name ?? name;
   const resourceInfo = {
     url: resourceUrl,
     mimeType: "application/json",
-    serviceName: "Strale",
+    serviceName: listingServiceName(listedAs),
     tags: metadata?.tags ?? [],
     iconUrl: "https://strale.io/favicon-32x32.png",
-    // Tool name belongs in the description; serviceName identifies the provider.
-    ...(metadata ? { description: `${metadata.name}: ${metadata.description}` } : { description: `${name}: ${finalDescription}` }),
+    // Coinbase asks for the provider's name in the description, and a long tool name leaves no room for it above.
+    description: `${listedAs} by Strale: ${metadata ? metadata.description : finalDescription}`,
   };
 
   // Challenge body. The /x402/v2/* alias paths always get the v2 shape
