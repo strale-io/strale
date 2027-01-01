@@ -3,9 +3,9 @@
  *
  * The API drives a browser service over the network (the file this one stands
  * in for). Here Chrome runs inside the Actor: a fresh one per address, with an
- * empty profile, ended afterwards. The worker that runs Lighthouse, the checks
- * on every request the page makes and the rules that keep Chrome off private
- * addresses are the API's own.
+ * empty profile, ended afterwards, whose only way out is ../page-proxy.ts. The
+ * worker that runs Lighthouse, the checks on every request the page makes and
+ * the function that opens every connection are the API's own.
  */
 import { fork, spawn, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -18,6 +18,7 @@ import type {
   CheckAnswer, DocumentSeen, LighthouseReport, RunRequest, Strategy, WorkerMessage,
 } from "../../../apps/api/src/capabilities/lib/lighthouse/shared.js";
 import { Failure } from "../failures.js";
+import { startPageProxy } from "../page-proxy.js";
 import { logWarn } from "./log.js";
 
 export interface MeasureOptions {
@@ -28,6 +29,8 @@ export interface MeasureOptions {
   userAgent: string;
   deadline: number;
   checkRequest: (url: string, navigation: boolean) => Promise<void>;
+  /** Not used: behind the proxy Chrome only ever names the proxy's address, and the proxy has judged the site's. */
+  checkReached?: (url: string, address: string) => Promise<void>;
   checkDocument: (seen: DocumentSeen) => void;
 }
 
@@ -37,8 +40,10 @@ const CHROME_START_MS = 15_000;
 const CHILD_ENV = { PATH: "/usr/local/bin:/usr/bin:/bin", HOME: tmpdir(), LANG: "C.UTF-8" };
 const CHROME_PATHS = ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser"];
 
+/** The API's flags, without its list of hosts: the proxy's flags let Chrome look up no name at all. */
 const chromeFlags = (endpoint: string): string[] =>
-  (JSON.parse(Buffer.from(new URL(endpoint).searchParams.get("launch")!, "base64").toString()) as { args: string[] }).args;
+  (JSON.parse(Buffer.from(new URL(endpoint).searchParams.get("launch")!, "base64").toString()) as { args: string[] }).args
+    .filter((flag) => !flag.startsWith("--host-resolver-rules="));
 
 function chromePath(): string {
   const path = [process.env.APIFY_CHROME_EXECUTABLE_PATH, process.env.CHROME_PATH, ...CHROME_PATHS]
@@ -49,35 +54,52 @@ function chromePath(): string {
 
 interface Chrome { endpoint: string; stop(): Promise<void> }
 
-/** Whether Chrome's sandbox works on this machine; null until the first start has shown it. */
+/** Chrome ended by itself before it was ready, as it does where its sandbox is not allowed. */
+class EndedWhileStarting extends Error {}
+class StartedTooSlowly extends Error {}
+
+/** Whether Chrome's sandbox works on this machine; null until a start has shown it. */
 let sandboxed: boolean | null = null;
 
 /**
  * The API's flags switch Chrome's sandbox off, because its browser service
  * needs that. Here the page's processes share a container with the run, so the
  * sandbox stays on wherever the machine allows it. Many containers do not, and
- * then Chrome ends while starting. Only the first start decides, before any
- * page is open: no page can bring about a start without the sandbox.
+ * then Chrome ends while starting. Only that is a reason to go without it: a
+ * Chrome that is merely slow to start gets one more try, as it was. This is
+ * decided before any page is open, so no page can bring about a start without
+ * the sandbox.
  */
 async function startChrome(flags: string[]): Promise<Chrome> {
   const safer = flags.filter((flag) => flag !== "--no-sandbox");
-  if (sandboxed === null) {
+  if (sandboxed !== false) {
     try {
-      const chrome = await launch(safer);
+      const chrome = await launchPatiently(safer);
       sandboxed = true;
       return chrome;
-    } catch {
-      // degraded-ok: started without the sandbox below, as the API does.
+    } catch (err) {
+      if (sandboxed || !(err instanceof EndedWhileStarting)) throw err;
       sandboxed = false;
       console.error("Chrome's own sandbox cannot be used on this machine, so Chrome runs without it.");
     }
   }
-  return launch(sandboxed ? safer : flags);
+  return launchPatiently(flags);
+}
+
+/** A busy machine can make one start too slow; the second usually is not. */
+async function launchPatiently(flags: string[]): Promise<Chrome> {
+  try {
+    return await launch(flags);
+  } catch (err) {
+    if (!(err instanceof StartedTooSlowly)) throw err;
+    return launch(flags);
+  }
 }
 
 async function launch(flags: string[]): Promise<Chrome> {
+  const path = chromePath(); // before anything is made that would have to be cleaned up
   const profile = await mkdtemp(join(tmpdir(), "chrome-"));
-  const child = spawn(chromePath(), [
+  const child = spawn(path, [
     ...flags,
     "--headless=new",
     "--remote-debugging-port=0",
@@ -120,9 +142,10 @@ function killGroup(child: ChildProcess): void {
 function debuggerAddress(child: ChildProcess): Promise<string> {
   return new Promise((resolve, reject) => {
     let said = "";
-    const timer = setTimeout(() => reject(new Error("Chrome did not start in time.")), CHROME_START_MS);
+    const timer = setTimeout(() => reject(new StartedTooSlowly("Chrome did not start in time.")), CHROME_START_MS);
+    child.once("close", () => clearTimeout(timer));
     child.once("error", reject);
-    child.once("exit", (code, signal) => reject(new Error(`Chrome ended while starting (${code ?? signal}).`)));
+    child.once("exit", (code, signal) => reject(new EndedWhileStarting(`Chrome ended while starting (${code ?? signal}).`)));
     child.stderr!.on("data", (chunk: Buffer) => {
       said = (said + chunk.toString()).slice(-10_000);
       const match = /DevTools listening on (ws:\/\/\S+)/.exec(said);
@@ -169,7 +192,7 @@ function runWorker(endpoint: string, options: MeasureOptions): Promise<Lighthous
       else gaveUp(`exit ${code ?? signal}`);
     });
     const answer = (message: CheckAnswer) => { if (child.connected) child.send(message, () => undefined); };
-    child.on("message", (message: WorkerMessage) => {
+    child.on("message", (message: WorkerMessage | { type: "reached"; id: number }) => {
       if (settled) return;
       switch (message.type) {
         case "check":
@@ -178,6 +201,9 @@ function runWorker(endpoint: string, options: MeasureOptions): Promise<Lighthous
             () => answer({ type: "answer", id: message.id, allowed: true }),
             (err: unknown) => (message.navigation ? fail(err) : answer({ type: "answer", id: message.id, allowed: false })),
           );
+          return;
+        case "reached": // see checkReached above
+          answer({ type: "answer", id: message.id, allowed: true });
           return;
         case "document":
           try {
@@ -208,10 +234,15 @@ function runWorker(endpoint: string, options: MeasureOptions): Promise<Lighthous
 }
 
 export async function measureWithLighthouse(options: MeasureOptions): Promise<LighthouseReport> {
-  const chrome = await startChrome(chromeFlags(options.browserWSEndpoint));
+  const proxy = await startPageProxy();
   try {
-    return await runWorker(chrome.endpoint, options);
+    const chrome = await startChrome([...chromeFlags(options.browserWSEndpoint), ...proxy.flags]);
+    try {
+      return await runWorker(chrome.endpoint, options);
+    } finally {
+      await chrome.stop();
+    }
   } finally {
-    await chrome.stop();
+    proxy.stop();
   }
 }

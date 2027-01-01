@@ -7,9 +7,11 @@ They follow Apify's documentation as it was on 1 January 2027 and have not been 
 ## Once
 
 1. **Open an account** and choose its public name. It becomes part of every tool's address in the store and is hard to change later.
-2. **Accept the Store publishing terms** when Apify asks.
+2. **Read the Store publishing terms.** If Apify asks, accept them here; otherwise the click in step 9 below accepts them.
 3. **Fill in billing and payment details.** Without them the prices in step 7 below cannot be set.
 4. **Do Apify's identity check.** Tools can be published without it, but no money is paid out before it, and money that has waited twelve months is lost.
+
+Builds and test runs use computing time on our own account. They can use up its prepaid usage, and then Apify pauses everything in the account. Look at **Billing** before and after the first tool.
 
 A new account can publish **5 tools in 30 days**. So these five use up the first month.
 
@@ -63,7 +65,7 @@ Click **Publishing → Monetization → Set up monetization** and choose **Pay p
 |---|---|
 | **Pricing** | Part of the price decision below: one price for all, or discounts for bigger plans. |
 | **Primary event** | Choose an event of your own, with the name `address-checked` and the title `Address checked`. If that is not possible yet, go on and come back to this after **Additional events**. |
-| **Default events** | **Remove both.** `apify-default-dataset-item` would charge for every row, failed ones too. `apify-actor-start` would charge for a run in which every address failed. |
+| **Default events** | **Remove both.** `apify-default-dataset-item` would charge for every row, failed ones too. `apify-actor-start` would charge for a run in which every address failed. Removing it gives up the first five seconds of computing time that Apify otherwise pays for in each run. |
 | **Additional events** | Add `address-checked` with the title `Address checked`, if it is not there yet. |
 | **Summary** | You see one event only, `address-checked`, and it is the primary event. Click **Finish monetization setup**. |
 
@@ -71,13 +73,13 @@ Click **Publishing → Monetization → Set up monetization** and choose **Pay p
 
 ### 8. Try the price
 
-- Click **Start** with the three addresses from step 5. On the run's page you see one `address-checked` for each `ok` row, and none for a failed one. If the run fails at once, its message says which event is wrong: go back to step 7.
+- Click **Start** with the three addresses from step 5. On the run's page you see one `address-checked` for each `ok` row, and none for a failed one. If the run fails at once, its message says which event is wrong. If that happens, or if you see any event other than `address-checked`, go back to step 7.
 - Now a run with a small spending limit. Put the two example addresses in the form, open **Run options**, set **Maximum cost per run** to the price of one address and click **Start**. You see one `ok` row and one `address-checked`, never two. The run may say **Aborted**, which is fine.
 - Write down whether the other address has a row that says `not_started`, and tell whoever looks after the code. If Apify has no such field before publishing, do this right after step 9.
 
 ### 9. Publish
 
-- Click **Publish on Store**.
+- Click **Publish on Store**. That click is itself agreement to Apify's publishing terms, so it is for the person who may agree to them on the company's behalf.
 - In a private browser window, open `https://apify.com/` followed by the account's name, `/` and the tool's unique name. You see the tool's page.
 - Within three working days the column **Publishing** under **My Actors** says **Listed**. If it says **Not listed**, open the tab **Publishing** and click **See what to fix**.
 

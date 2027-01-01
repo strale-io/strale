@@ -11,6 +11,7 @@ Seen on the way, not changed:
 - `robots-txt.ts` loses the reason when a site cannot be reached, so an expired certificate reads as "robots.txt could not be read". The tools look up the real reason themselves.
 
 - Chrome's sandbox stays on in the speed tool where the machine allows it, and the run's log says so where it does not. Whether Apify allows it is not known. Without it, a page that breaks out of Chrome could read the run's access token, which reaches only that run's limited permissions.
+- The speed tool's Chrome has one way out, `apify/core/page-proxy.ts`, which opens every connection with the API's own function. Chrome goes without its sandbox only when it ended while starting; a slow start is tried once more with it.
 - A spending limit: Apify ends a run that reaches it, so the rows for addresses not started are written in one request. Whether they arrive in time is for the first run on Apify to show; the store texts do not promise them.
 - The CI job `apify` is not part of the required `check`, like `packages` and `web`.
 
