@@ -131,11 +131,10 @@ export async function deliverDueAlerts(db: Db = getDb(), opts: DeliverOptions = 
 
   await expireOldAlerts(db);
   while (attempted < limit && now() - started < budget) {
+    // Picked in a CTE, which runs once. As a subquery in FROM it can run again for
+    // every row of the join, and each run skips the row already locked and takes the next.
     const [a] = rowsOf<ClaimedAlert>(await db.execute(sql`
-      UPDATE monitor_runs r
-      SET alert_attempts = r.alert_attempts + 1,
-          alert_next_attempt_at = now() + make_interval(secs => ${CLAIM_LEASE_SECONDS})
-      FROM (
+      WITH due AS MATERIALIZED (
         SELECT r2.id, m.webhook_url, m.capability_slug, m.pause_reason
         FROM monitor_runs r2 JOIN monitors m ON m.id = r2.monitor_id
         WHERE r2.alert_state = 'pending' AND r2.alert_next_attempt_at <= now()
@@ -143,7 +142,11 @@ export async function deliverDueAlerts(db: Db = getDb(), opts: DeliverOptions = 
         ORDER BY r2.alert_next_attempt_at
         LIMIT 1
         FOR UPDATE OF r2 SKIP LOCKED
-      ) AS due
+      )
+      UPDATE monitor_runs r
+      SET alert_attempts = r.alert_attempts + 1,
+          alert_next_attempt_at = now() + make_interval(secs => ${CLAIM_LEASE_SECONDS})
+      FROM due
       WHERE r.id = due.id
       RETURNING r.id AS run_id, r.monitor_id, r.user_id, due.webhook_url AS url, r.alert_attempts AS attempts,
                 r.alert_event AS event, due.capability_slug, due.pause_reason,
