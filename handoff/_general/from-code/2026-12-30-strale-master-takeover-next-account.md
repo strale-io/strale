@@ -11,11 +11,14 @@ Newest first: where this section and an older one differ, this one is right.
   every 5 minutes, with nothing sold before the founder has seen the Terms text, the alert mails and the VAT question;
   speech to text at 0.05 euros once its review and the 15-minute recordings on the real server pass; the mail text on
   the Privacy page, and then the daily mail check.
-- **Asked 23:56 CET, once:** replace the five-day hidden period with a same-day launch (every test passed three times in
-  a row, one real customer call, taken off after two failures in a row), and looser notice wording in Privacy sections
-  4 and 9. Same-day launch supersedes that part of DEC-20260812-A, so nothing changes before the answer.
+- **Approved 2 January 00:03 CET ("yes"):** (1) same-day launches: a new tool goes on sale after every test has passed
+  three times in a row and one real call has worked, and is hidden when the same test fails twice in a row. Builder on
+  `claude/same-day-launch`, decision id B of 2027-01-02, superseding only the "first green week" part of
+  DEC-20260812-A. The 15 waiting tools go on sale as they pass, after the review and the merge. (2) Looser notice
+  wording in Privacy sections 4 and 9, without mailing customers: id A, in the Privacy pull request.
+- **US recall tool:** its copy is lost at each update; builder on `claude/recall-copy-kept`.
 - **Live:** 1544 (the US bank check passes its tests), 1546 (texts for repeated calls). **1545** (late calls, stalled
-  payments) is merged as beba5f12; its deploy still has to be confirmed.
+  payments) is live as beba5f12.
 - **Builders running:** Privacy text; monthly plans 1524 and 1529; 1531 (refused at 28481ec0, being fixed); 1541
   (refused in round 3, being fixed; held for DQ-61); 1483 (one more site to skip, then a review of the change);
   `claude/lost-commit-wording` (a bundle must never say "not charged" when the outcome is unknown; payment path, so it
