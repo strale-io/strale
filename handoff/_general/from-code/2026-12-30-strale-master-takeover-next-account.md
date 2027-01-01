@@ -2,6 +2,26 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+## Status 2 January 00:10: resume here after an account switch
+
+This account is nearly out of its weekly allowance. Every builder pushes after each step and keeps a "Resume" section in
+its pull request or note. In this order:
+
+1. `claude/privacy-mail-text` (approved texts; decisions F, G, H of 1 January and A of 2 January): review, merge, rebuild
+   the website, read the page. Then send the founder the phone steps in `docs/operations/daily-mail-check.md`.
+2. `claude/same-day-launch` (decision B of 2 January): a fresh review that asks first whether a tool taken off on purpose
+   can come back. Merge, then watch the 15 waiting tools go on sale. Without it, the old rule still holds.
+3. 1483 search-and-read at 04f319de, checks green: review of the change since 70fbdb40, then the launch steps in its body.
+4. `claude/lost-commit-wording`: payment path, needs a fresh review. The logs of the last 30 days show no payment record
+   that failed to save.
+5. `claude/recall-copy-kept`: review and merge.
+6. 1531 speech to text: fresh short review, then the two 15-minute recordings on the real server, then launch.
+7. 1524 and 1529 monthly plans: show the founder the Terms text, the alert mails and the VAT question before any sale.
+8. 1541 public posts: short read, then ask the founder DQ-61 and DQ-60 together, once.
+
+No question to the founder is open. The health check and the launch reminders are tied to this account: recreate them
+after a switch. Sale days under the old rule: 3, 4 and 7 January.
+
 ## Status 1 January 23:59
 
 Newest first: where this section and an older one differ, this one is right.
