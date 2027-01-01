@@ -44,7 +44,9 @@ output_schema:
     articles:
       type: array
 # SA.2b: per-capability PII classification (F-A-003, F-A-009)
-processes_personal_data: false
+processes_personal_data: true
+personal_data_categories:
+  - name
 geography: global
 test_fixtures:
   known_answer:

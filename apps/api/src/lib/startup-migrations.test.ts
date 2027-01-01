@@ -1615,6 +1615,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0205_hrScreenNameGate",
       "runMigration0206_hongKongRowForOnboarding",
       "runMigration0209_fdaSafetySearchPersonalData",
+      "runMigration0210_personalDataLabels",
       "runMigration0212_listUsOpenFdaTools",
     ]);
   });

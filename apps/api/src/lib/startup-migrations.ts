@@ -184,6 +184,7 @@ import { runMigration0201_pauseShippingCostEstimate } from "../startup-migration
 import { runMigration0205_hrScreenNameGate } from "../startup-migrations/blocks/0205-hr-screen-name-gate.js";
 import { runMigration0206_hongKongRowForOnboarding } from "../startup-migrations/blocks/0206-hong-kong-row-for-onboarding.js";
 import { runMigration0209_fdaSafetySearchPersonalData } from "../startup-migrations/blocks/0209-fda-safety-search-personal-data.js";
+import { runMigration0210_personalDataLabels } from "../startup-migrations/blocks/0210-personal-data-labels.js";
 import { runMigration0212_listUsOpenFdaTools } from "../startup-migrations/blocks/0212-list-us-openfda-tools.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
@@ -326,6 +327,7 @@ export * from "../startup-migrations/blocks/0201-pause-shipping-cost-estimate.js
 export * from "../startup-migrations/blocks/0205-hr-screen-name-gate.js";
 export * from "../startup-migrations/blocks/0206-hong-kong-row-for-onboarding.js";
 export * from "../startup-migrations/blocks/0209-fda-safety-search-personal-data.js";
+export * from "../startup-migrations/blocks/0210-personal-data-labels.js";
 export * from "../startup-migrations/blocks/0212-list-us-openfda-tools.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
@@ -471,6 +473,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0205_hrScreenNameGate,
   runMigration0206_hongKongRowForOnboarding,
   runMigration0209_fdaSafetySearchPersonalData,
+  runMigration0210_personalDataLabels,
   runMigration0212_listUsOpenFdaTools,
 ];
 

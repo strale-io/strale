@@ -6,7 +6,7 @@
  * audit link answered 500. Only a real database can catch that.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { randomUUID } from "node:crypto";
@@ -180,5 +180,29 @@ describeMaybe("GET /v1/audit/:id for a bundle run", () => {
     const { body } = await openAuditLink(withPersonalData);
     expect(body.audit).toMatchObject({ steps_recorded: null, steps_completed: null, sources_checked: null, schema_steps_passed: 0, schema_validated: false, source: "hybrid" });
     expect(body.audit.steps.every((s: { status?: string }) => s.status === undefined)).toBe(true);
+  });
+
+  it("keeps the personal-data label a tool call stored, and reads the tool's label when none is stored", async () => {
+    // The tool is labelled today; the call ran before it was.
+    const open = async (auditTrail: unknown) => {
+      const [{ id: capabilityId }] = await db.select({ id: capabilities.id }).from(capabilities).where(eq(capabilities.slug, cap.email));
+      const [txn] = await db.insert(transactions).values({
+        capabilityId, status: "completed", input: {}, priceCents: 10, latencyMs: 12, completedAt: new Date(),
+        transparencyMarker: "algorithmic", complianceHashState: "complete", dataJurisdiction: "EU", auditTrail,
+      }).returning({ id: transactions.id });
+      try {
+        const { token, expiresAt } = generateAuditToken(txn.id);
+        const res = await app.request(`/v1/audit/${txn.id}?token=${token}&expires_at=${expiresAt}`);
+        expect(res.status).toBe(200);
+        return (await res.json()).audit;
+      } finally {
+        await db.delete(transactions).where(eq(transactions.id, txn.id));
+      }
+    };
+    expect(await open({ latency_ms: 12, compliance: { personal_data_processed: false, personal_data_categories: [] } }))
+      .toMatchObject({ personal_data_processed: false, personal_data_categories: [] });
+    expect(await open({ latency_ms: 12, compliance: { personal_data_processed: true, personal_data_categories: ["name"] } }))
+      .toMatchObject({ personal_data_processed: true, personal_data_categories: ["name"] });
+    expect(await open(null)).toMatchObject({ personal_data_processed: true, personal_data_categories: ["email"] });
   });
 });
