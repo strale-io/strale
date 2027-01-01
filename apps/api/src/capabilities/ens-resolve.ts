@@ -37,7 +37,7 @@ function makeClient(rpcUrl: string, gateway: EnsGateway) {
     // to three times, hanging a 429 for minutes. The call fails unbilled
     // instead, and the next endpoint, if any, is tried (promise-audit T1
     // wave 6; today Alchemy is the only one).
-    transport: http(rpcUrl, { retryCount: 0, timeout: 10_000 }),
+    transport: gateway.transport(http(rpcUrl, { retryCount: 0, timeout: 10_000 })),
   });
 }
 

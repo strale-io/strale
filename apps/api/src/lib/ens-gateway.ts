@@ -10,7 +10,22 @@
  * the Universal Resolver uses) and the ones of a nested lookup included.
  */
 
-import { ContractFunctionRevertedError, isHex, HttpRequestError, type CcipRequestParameters, type Hex } from "viem";
+import {
+  BaseError,
+  ContractFunctionRevertedError,
+  decodeAbiParameters,
+  decodeErrorResult,
+  decodeFunctionData,
+  decodeFunctionResult,
+  HttpRequestError,
+  isHex,
+  offchainLookupAbiItem,
+  offchainLookupSignature,
+  parseAbi,
+  type CcipRequestParameters,
+  type Hex,
+  type HttpTransport,
+} from "viem";
 import {
   ENS_OFFCHAIN_GATEWAY,
   ethRpcFailure,
@@ -63,12 +78,36 @@ function describeError(err: unknown): { names: string[]; revert: string | undefi
   return { names, revert };
 }
 
+const LOCAL_BATCH = "x-batch-gateway:true";
+const batchAbi = parseAbi([
+  "struct Query { address sender; string[] urls; bytes data; }",
+  "function query(Query[] queries) view returns (bool[] failures, bytes[] responses)",
+]);
+
+/** The contract's hand-off to a gateway, when that is what an RPC error holds. */
+function readHandOff(err: unknown): { urls: readonly string[]; callData: Hex; callback: Hex } | undefined {
+  const found = err instanceof BaseError ? (err.walk() as { data?: unknown }).data : undefined;
+  const data = typeof found === "object" ? (found as { data?: unknown } | null)?.data : found;
+  if (!isHex(data) || !data.startsWith(offchainLookupSignature)) return undefined;
+  const [, urls, callData, callback] = decodeErrorResult({ abi: [offchainLookupAbiItem], data }).args;
+  return { urls, callData, callback };
+}
+
+/** Whether any query of a batch failed, in the answer viem made for it. */
+function batchFailed(callData: Hex, answer: Hex): boolean {
+  const [queries] = decodeFunctionData({ abi: batchAbi, data: callData }).args;
+  const [failures, responses] = decodeFunctionResult({ abi: batchAbi, functionName: "query", data: answer });
+  return queries.some(({ urls, data }, i) => failures[i] || (urls.includes(LOCAL_BATCH) && batchFailed(data, responses[i])));
+}
+
 /** Make one for each run of a tool: it counts that run's requests. */
 export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS]: number } = ENS_GATEWAY_LIMITS) {
   let requests = 0;
   let deadline: number | undefined;
   let asked = false;
+  /** Of the latest hand-off: a contract may hand off again after a gateway failed. */
   let lastFailure: UpstreamUnavailableError | undefined;
+  let batch: { callData: Hex; callback: Hex } | undefined;
 
   async function ask(url: string, data: Hex, sender: string): Promise<Hex> {
     deadline ??= performance.now() + limits.totalMs;
@@ -134,6 +173,38 @@ export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS
   }
 
   /**
+   * The client's transport, with the hand-offs and their callbacks read on the
+   * way. viem answers a query of a batch itself when it does not accept it (too
+   * deep, no batch, over its limits), without calling `request`, and only the
+   * callback to the contract shows that.
+   */
+  function transport(inner: HttpTransport): HttpTransport {
+    return (options) => {
+      const made = inner(options);
+      const send = made.request as (args: { method: string; params?: unknown }, options?: unknown) => Promise<unknown>;
+      const watched: typeof send = async (args, options) => {
+        const data = args.method === "eth_call" ? (args.params as [{ data?: Hex }])[0].data : undefined;
+        if (batch && data?.startsWith(batch.callback)) {
+          const [answer] = decodeAbiParameters([{ type: "bytes" }, { type: "bytes" }], `0x${data.slice(10)}`);
+          if (batchFailed(batch.callData, answer)) lastFailure ??= gatewayUnusable();
+          batch = undefined;
+        }
+        try {
+          return await send(args, options);
+        } catch (err) {
+          const handOff = readHandOff(err);
+          if (handOff) {
+            lastFailure = undefined;
+            batch = handOff.urls.includes(LOCAL_BATCH) ? handOff : undefined;
+          }
+          throw err;
+        }
+      };
+      return { ...made, request: watched as typeof made.request };
+    };
+  }
+
+  /**
    * Run one lookup, and tell "no such record" (null) from a gateway that
    * failed or whose answer the contract rejected, which is thrown. viem answers
    * null for both, so call its ENS actions with `strict: true`. Any other error,
@@ -142,6 +213,7 @@ export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS
   async function lookup<T>(read: () => Promise<T | null>): Promise<T | null> {
     asked = false;
     lastFailure = undefined;
+    batch = undefined;
     let value: T | null;
     try {
       value = await read();
@@ -162,7 +234,7 @@ export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS
     return value;
   }
 
-  return { ccipRead: { request }, lookup };
+  return { ccipRead: { request }, transport, lookup };
 }
 
 export type EnsGateway = ReturnType<typeof createEnsGateway>;
