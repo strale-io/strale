@@ -268,8 +268,10 @@ const inWords = (err: unknown) => (err instanceof Error ? err.message : String(e
 const notSaved = (err: unknown) => logWarn("cpsc-register-not-saved", "The copy of the CPSC register could not be saved; the one in memory is used", { err: inWords(err) });
 
 async function save({ recalls, readAt }: Register, lines: Buffer[]): Promise<void> {
+  const begunIn = resets;
   try {
-    await saveSourceCopy(SAVED_AS, { format: FORMAT, readAt, records: recalls.length, data: await promisify(gzip)(Buffer.concat(lines)) });
+    const data = await promisify(gzip)(Buffer.concat(lines));
+    if (begunIn === resets) await saveSourceCopy(SAVED_AS, { format: FORMAT, readAt, records: recalls.length, data });
   } catch (err) {
     notSaved(err);
   }

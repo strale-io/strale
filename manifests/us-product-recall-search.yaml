@@ -191,8 +191,8 @@ limitations:
     text: >-
       The CPSC's register is read whole and refreshed after 12 hours in use. If the CPSC cannot be reached, the copy is
       used until it is 48 hours old, and after that the call fails uncharged. register.read_at says when it was read; a
-      recall published later is not in the answer. The first call after a restart can fail uncharged while the register
-      is being read, and works a minute later.
+      recall published later is not in the answer. The last copy is also kept through a restart of ours. Only when there is
+      none young enough can a call fail uncharged while the register is being read, and work a minute later.
     category: freshness
     severity: info
     workaround: For a recall published today, look at cpsc.gov/Recalls
