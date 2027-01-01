@@ -1155,7 +1155,7 @@
     - none
   example_value: "false"
 - name: STRALE_PLAN_PRICES
-  purpose: "The monthly plans on sale, as JSON: {\"level-1\": {\"name\": \"...\", \"monthly_cents\": n, \"credit_cents\": n}, ...} with the keys of PLAN_LEVELS in apps/api/src/lib/plans/config.ts. Empty (the default), or any entry that is wrong, sells nothing. A change applies to new sales only: a running subscription keeps its own price and credit. Prices are Petter's decision."
+  purpose: "The monthly plans on sale, as JSON: {\"sites-25\": {\"name\": \"...\", \"monthly_cents\": n, \"credit_cents\": n}, ...} with the keys of PLAN_LEVELS in apps/api/src/lib/plans/config.ts. Empty (the default), or any entry that is wrong, sells nothing. A change applies to new sales only: a running subscription keeps its own price and credit. Prices are Petter's decision."
   provider: internal
   holder: petter
   cost_class: none

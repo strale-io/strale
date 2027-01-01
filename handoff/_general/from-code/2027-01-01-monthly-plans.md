@@ -7,6 +7,10 @@ What it is:
   `GET /v1/plans/subscription`. All 404 unless `STRALE_PLANS_ENABLED` opens them.
 - Block 0220 (M159): `plan_customers`, `plan_subscriptions`, `plan_invoices`.
 
+Two levels: `sites-25` (25 websites) and `sites-100` (100 websites), both checked every 5 minutes. The key
+names what was sold, so another number of websites is another key. Neither includes wallet credit, so
+`STRALE_PLAN_PRICES` gives `credit_cents` 0 for both.
+
 Rules worth knowing:
 - A paid invoice gives its month once (primary key on the Stripe invoice id). The credit a plan includes is
   ordinary wallet credit, ledger type `plan_credit`.
@@ -19,8 +23,8 @@ Rules worth knowing:
   `STRALE_PLANS_ENABLED` off also closes the page where a customer cancels.
 
 Before it can be switched on:
-1. Petter decides names, prices, included credit, refunds and the terms text. A new decision records
-   monthly plans next to pay per call.
+1. Petter approved the two plans and their prices (DEC-20270101-F). Still his: the terms text, the texts of
+   the mails, and VAT. Checkout collects no VAT number or address today, and adds no VAT.
 2. Change the sentences that say there is no subscription: `apps/web/src/content/positioning.ts`,
    `pages/index.astro`, `pages/pricing.astro`, `pages/terms.astro`, `pages/use-cases/[slug].astro`.
 3. Give `/topup?plan=started` and `?plan=cancelled` their own message, and label `plan_credit` and
