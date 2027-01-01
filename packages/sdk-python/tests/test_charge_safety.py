@@ -107,7 +107,9 @@ def test_an_unclear_answer_gives_the_key_and_warns_of_a_charge(api, name):
     assert err.details["retryable"] is True
     assert str(err).endswith(
         "The call may still have completed and been charged. Call again with the same inputs and this "
-        f"idempotency_key to collect the result without a second charge. idempotency_key: {key}"
+        "idempotency_key to collect the result without a second charge. Exception: posts written by other people "
+        "(e.g. from hacker-news-search) are sent once and not kept, so a retry returns only a record of the call. "
+        f"idempotency_key: {key}"
     )
 
 

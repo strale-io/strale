@@ -15,7 +15,7 @@
  * packages/mcp-server/tests/charge-safety.test.mjs compares the copies.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.FAILED_BEFORE = exports.IDEMPOTENCY_KEY_REFUSED = exports.API_KEY_REFUSED = void 0;
+exports.POSTS_NOT_KEPT = exports.FAILED_BEFORE = exports.IDEMPOTENCY_KEY_REFUSED = exports.API_KEY_REFUSED = void 0;
 exports.cleanApiKey = cleanApiKey;
 exports.withoutApiKey = withoutApiKey;
 exports.idempotencyKeyFor = idempotencyKeyFor;
@@ -154,17 +154,23 @@ function lostAnswer(err, timeoutMs) {
 function strangeAnswer(status) {
     return `HTTP ${status} came back without a result from Strale.`;
 }
+/**
+ * Strale keeps no posts written by other people (apps/api/src/lib/not-kept-outputs.ts),
+ * so a retry cannot return them. Said next to every promise of a result. A package
+ * that runs only fixed checks, none of which returns posts, passes "" instead.
+ */
+exports.POSTS_NOT_KEPT = " Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, so a retry returns only a record of the call.";
 /** The call may have been charged. Give the idempotency key next to this. */
-function mayHaveBeenCharged(what, again = "Call again") {
-    return `${what} The call may still have completed and been charged. ${again} with the same inputs and this idempotency_key to collect the result without a second charge.`;
+function mayHaveBeenCharged(what, again = "Call again", exception = exports.POSTS_NOT_KEPT) {
+    return `${what} The call may still have completed and been charged. ${again} with the same inputs and this idempotency_key to collect the result without a second charge.${exception}`;
 }
 /**
  * The call was accepted and has no result yet. The API charges a slow tool up
  * front and answers before it is done; only the same key collects the result
  * without paying again.
  */
-function stillRunning(what = "The call is still running and is already paid for.", again = "Call again") {
-    return `${what} ${again} with the same inputs and this idempotency_key in a few seconds to collect the result without a second charge.`;
+function stillRunning(what = "The call is still running and is already paid for.", again = "Call again", exception = exports.POSTS_NOT_KEPT) {
+    return `${what} ${again} with the same inputs and this idempotency_key in a few seconds to collect the result without a second charge.${exception}`;
 }
 /**
  * True when Strale says that this call is running already. That can happen to
@@ -179,16 +185,16 @@ function isAlreadyRunning(code) {
  * text is not to be shown: it would advise a new key, which pays again.
  * Null when the error settles the call.
  */
-function errorOnRetry(code, details, again = "Call again") {
+function errorOnRetry(code, details, again = "Call again", exception = exports.POSTS_NOT_KEPT) {
     const transactionId = details?.transaction_id;
     if (RAN_AND_NOT_CHARGED.includes(code) && transactionId)
         return null;
     if (isAlreadyRunning(code)) {
-        return { note: stillRunning("The call with this idempotency_key is still running.", again), replaces: true };
+        return { note: stillRunning("The call with this idempotency_key is still running.", again, exception), replaces: true };
     }
     if (code === "idempotency_key_reused") {
         return {
-            note: `This idempotency_key belongs to an earlier call with other inputs, which may already have been charged. ${again} with the original inputs and this idempotency_key to collect its result. A call with a new key is a new paid call.`,
+            note: `This idempotency_key belongs to an earlier call with other inputs, which may already have been charged. ${again} with the original inputs and this idempotency_key to collect its result.${exception} A call with a new key is a new paid call.`,
             replaces: true,
         };
     }

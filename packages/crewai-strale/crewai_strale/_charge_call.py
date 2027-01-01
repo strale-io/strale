@@ -13,6 +13,7 @@ import requests
 from urllib3.exceptions import ConnectTimeoutError, NewConnectionError
 
 from ._charge_safety import (
+    POSTS_NOT_KEPT,
     FAILED_BEFORE,
     could_not_reach,
     error_on_retry,
@@ -33,7 +34,7 @@ from ._charge_safety import (
 
 KEY_DESCRIPTION = (
     "Only to repeat an earlier call: the idempotency_key it returned. Send the same inputs with it to collect "
-    "the result without a second charge."
+    f"the result without a second charge. {POSTS_NOT_KEPT}"
 )
 
 class Answer(NamedTuple):

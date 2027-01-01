@@ -834,7 +834,7 @@ async function handleMessageSend(
               retryable: false,
               outcome: "unknown",
               next_step: (keyed
-                ? "Repeat the same message with the same Idempotency-Key to collect the result: it never runs or charges twice. A different key is a new purchase."
+                ? "Repeat the same message with the same Idempotency-Key to collect the result: it never runs or charges twice. Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, so a repeat returns only a record of the call. A different key is a new purchase."
                 : "Do not repeat the message before you have checked: without an Idempotency-Key, a repeat is a new purchase.") +
                 ` GET ${PUBLIC_API_BASE}/v1/transactions lists the run, its status and its price.`,
             },

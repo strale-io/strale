@@ -43,6 +43,8 @@ const POLL_INTERVAL_MS = 1_000;
 const MAX_ATTEMPTS = 10;
 
 const AGAIN = 'Run this item again';
+// This node runs only fixed checks. None of them returns posts, so the exception about posts is left out.
+const NO_POSTS = '';
 const COLLECT = `${AGAIN} with the same inputs and this idempotency_key to use anything an earlier run already paid for.`;
 const EARLIER_CHECK_PAID = `An earlier check of this item finished and was charged. ${AGAIN} with the same inputs and this idempotency_key to use its result without a second charge.`;
 
@@ -187,7 +189,7 @@ export class PaidItem {
 		if (statusCode < 400) return body;
 
 		const code = (body as ErrorBody).error_code ?? '';
-		const retry = this.repeated || isAlreadyRunning(code) ? errorOnRetry(code, body.details, AGAIN) : null;
+		const retry = this.repeated || isAlreadyRunning(code) ? errorOnRetry(code, body.details, AGAIN, NO_POSTS) : null;
 		if (retry?.replaces) {
 			throw this.error(
 				isAlreadyRunning(code) ? 'This check is still running.' : 'This key belongs to other inputs.',
@@ -210,7 +212,7 @@ export class PaidItem {
 			await sleep(POLL_INTERVAL_MS);
 			// Running the item without its key would repeat the billed POST, so every
 			// failure to read the result carries the key.
-			const advice = mayHaveBeenCharged(`Strale transaction ${id} was accepted.`, AGAIN);
+			const advice = mayHaveBeenCharged(`Strale transaction ${id} was accepted.`, AGAIN, NO_POSTS);
 			let answer: Answer;
 			try {
 				// GET /v1/transactions/:id answers with the flat transaction record.
@@ -243,8 +245,8 @@ export class PaidItem {
 		throw this.error(
 			message,
 			id && result.status === 'executing'
-				? stillRunning(`Strale transaction ${id} is still running and is already paid for.`, AGAIN)
-				: mayHaveBeenCharged(id ? `The result of Strale transaction ${id} is missing.` : 'The result is missing.', AGAIN),
+				? stillRunning(`Strale transaction ${id} is still running and is already paid for.`, AGAIN, NO_POSTS)
+				: mayHaveBeenCharged(id ? `The result of Strale transaction ${id} is missing.` : 'The result is missing.', AGAIN, NO_POSTS),
 			{ withKey: true },
 		);
 	}
@@ -257,7 +259,7 @@ export class PaidItem {
 	private unclear(slug: string, what: string): NodeApiError {
 		return this.error(
 			`The ${slug} check ended without a result.`,
-			[mayHaveBeenCharged(what, AGAIN), this.review()].filter(Boolean).join(' '),
+			[mayHaveBeenCharged(what, AGAIN, NO_POSTS), this.review()].filter(Boolean).join(' '),
 			{ withKey: true },
 		);
 	}

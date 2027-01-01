@@ -59,7 +59,7 @@ for (const [name, [status, answer]] of Object.entries(broken)) {
       assert.equal(calls.length, 1);
       assert.equal(calls[0].headers['idempotency-key'], key);
       assert.ok(err.message.endsWith(
-        `The call may still have completed and been charged. Call again with the same inputs and this idempotency_key to collect the result without a second charge. idempotency_key: ${key}`,
+        `The call may still have completed and been charged. Call again with the same inputs and this idempotency_key to collect the result without a second charge. Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, so a retry returns only a record of the call. idempotency_key: ${key}`,
       ), err.message);
       assert.equal(err.retryable, true);
     });

@@ -144,9 +144,17 @@ export function strangeAnswer(status: number): string {
   return `HTTP ${status} came back without a result from Strale.`;
 }
 
+/**
+ * Strale keeps no posts written by other people (apps/api/src/lib/not-kept-outputs.ts),
+ * so a retry cannot return them. Said next to every promise of a result. A package
+ * that runs only fixed checks, none of which returns posts, passes "" instead.
+ */
+export const POSTS_NOT_KEPT =
+  " Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, so a retry returns only a record of the call.";
+
 /** The call may have been charged. Give the idempotency key next to this. */
-export function mayHaveBeenCharged(what: string, again = "Call again"): string {
-  return `${what} The call may still have completed and been charged. ${again} with the same inputs and this idempotency_key to collect the result without a second charge.`;
+export function mayHaveBeenCharged(what: string, again = "Call again", exception = POSTS_NOT_KEPT): string {
+  return `${what} The call may still have completed and been charged. ${again} with the same inputs and this idempotency_key to collect the result without a second charge.${exception}`;
 }
 
 /**
@@ -154,8 +162,12 @@ export function mayHaveBeenCharged(what: string, again = "Call again"): string {
  * front and answers before it is done; only the same key collects the result
  * without paying again.
  */
-export function stillRunning(what = "The call is still running and is already paid for.", again = "Call again"): string {
-  return `${what} ${again} with the same inputs and this idempotency_key in a few seconds to collect the result without a second charge.`;
+export function stillRunning(
+  what = "The call is still running and is already paid for.",
+  again = "Call again",
+  exception = POSTS_NOT_KEPT,
+): string {
+  return `${what} ${again} with the same inputs and this idempotency_key in a few seconds to collect the result without a second charge.${exception}`;
 }
 
 /**
@@ -176,15 +188,16 @@ export function errorOnRetry(
   code: string,
   details: unknown,
   again = "Call again",
+  exception = POSTS_NOT_KEPT,
 ): { note: string; replaces: boolean } | null {
   const transactionId = (details as { transaction_id?: unknown } | null | undefined)?.transaction_id;
   if (RAN_AND_NOT_CHARGED.includes(code) && transactionId) return null;
   if (isAlreadyRunning(code)) {
-    return { note: stillRunning("The call with this idempotency_key is still running.", again), replaces: true };
+    return { note: stillRunning("The call with this idempotency_key is still running.", again, exception), replaces: true };
   }
   if (code === "idempotency_key_reused") {
     return {
-      note: `This idempotency_key belongs to an earlier call with other inputs, which may already have been charged. ${again} with the original inputs and this idempotency_key to collect its result. A call with a new key is a new paid call.`,
+      note: `This idempotency_key belongs to an earlier call with other inputs, which may already have been charged. ${again} with the original inputs and this idempotency_key to collect its result.${exception} A call with a new key is a new paid call.`,
       replaces: true,
     };
   }

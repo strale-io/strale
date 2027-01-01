@@ -55,7 +55,7 @@ for(const [name,answer] of Object.entries(broken)){
     const res=await execute(opts);
     assert.equal(res.isError,true,res.content[0].text);
     const body=read(res);
-    assert.match(body.error,/The call may still have completed and been charged\. Call strale_execute again with the same inputs and this idempotency_key to collect the result without a second charge\.$/);
+    assert.match(body.error,/The call may still have completed and been charged\. Call strale_execute again with the same inputs and this idempotency_key to collect the result without a second charge\. Exception: posts written by other people \(e\.g\. from hacker-news-search\) are sent once and not kept, so a retry returns only a record of the call\.$/);
     assert.ok(body.idempotency_key);
     assert.equal(calls.length,1);
     assert.equal(calls[0].headers['idempotency-key'],body.idempotency_key);
@@ -117,7 +117,7 @@ test('a slow tool is paid for once and its result collected with the returned ke
   const accepted=read(await run(args));
   assert.equal(accepted.status,'executing');
   assert.equal(accepted.transaction_id,'t-9');
-  assert.equal(accepted.message,'The call is still running and is already paid for. Call strale_execute again with the same inputs and this idempotency_key in a few seconds to collect the result without a second charge.');
+  assert.equal(accepted.message,'The call is still running and is already paid for. Call strale_execute again with the same inputs and this idempotency_key in a few seconds to collect the result without a second charge. Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, so a retry returns only a record of the call.');
   const running=read(await run({...args,idempotency_key:accepted.idempotency_key}));
   assert.equal(running.error_code,'request_in_progress');
   assert.match(running.error,/^The call with this idempotency_key is still running\. Call strale_execute again/);

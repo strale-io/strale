@@ -17,6 +17,8 @@ const {
 
 const BASE = "https://api.strale.io";
 const AGAIN = "Run this step again";
+// This app runs only fixed checks. None of them returns posts, so the exception about posts is left out.
+const NO_POSTS = "";
 const COLLECT = `${AGAIN} with the same inputs and this idempotency_key to use anything an earlier run already paid for.`;
 const EARLIER_CHECK_PAID = `An earlier check of this run finished and was charged. ${AGAIN} with the same inputs and this idempotency_key to use its result without a second charge.`;
 // How many recorded failures of one check a repeated run steps over.
@@ -228,7 +230,7 @@ class PaidRun {
         err?.type === "request-timeout" ? { name: "TimeoutError" } : err;
       const seconds = Math.ceil(timeout / 1000);
       throw this.halt(
-        mayHaveBeenCharged(lostAnswer(lost, seconds * 1000), AGAIN)
+        mayHaveBeenCharged(lostAnswer(lost, seconds * 1000), AGAIN, NO_POSTS)
       );
     }
 
@@ -236,14 +238,14 @@ class PaidRun {
     // Strale refuses these before it runs a check.
     const refused = status === 401 || status === 429;
     if (!refused && !saysWhatHappened(status, data))
-      throw this.halt(mayHaveBeenCharged(strangeAnswer(status), AGAIN));
+      throw this.halt(mayHaveBeenCharged(strangeAnswer(status), AGAIN, NO_POSTS));
     if (status < 400) return data;
 
     const code = data?.error_code ?? "";
     if (isAlreadyRunning(code))
-      throw this.halt(errorOnRetry(code, data?.details, AGAIN).note);
+      throw this.halt(errorOnRetry(code, data?.details, AGAIN, NO_POSTS).note);
     if (this.repeated) {
-      const retry = errorOnRetry(code, data?.details, AGAIN);
+      const retry = errorOnRetry(code, data?.details, AGAIN, NO_POSTS);
       if (retry?.replaces)
         throw this.halt(
           `${retry.note} To run a new paid check, empty the idempotency_key field.`
@@ -293,7 +295,7 @@ class PaidRun {
             reason = err.message;
           }
         }
-        const message = mayHaveBeenCharged(`${reason} ${advice}`, AGAIN);
+        const message = mayHaveBeenCharged(`${reason} ${advice}`, AGAIN, NO_POSTS);
         throw expired
           ? new z.errors.ExpiredAuthError(this.withKey(message))
           : this.halt(message);
@@ -317,9 +319,10 @@ class PaidRun {
       polled && result?.status === "executing"
         ? stillRunning(
             `${what} It is still running and is already paid for.`,
-            AGAIN
+            AGAIN,
+            NO_POSTS
           )
-        : mayHaveBeenCharged(what, AGAIN)
+        : mayHaveBeenCharged(what, AGAIN, NO_POSTS)
     );
   }
 }

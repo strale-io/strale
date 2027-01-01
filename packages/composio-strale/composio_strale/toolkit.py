@@ -43,12 +43,19 @@ def _client_version() -> str:
         return "unknown"
 
 
+# Strale keeps no posts written by other people, so a retry cannot return them.
+_POSTS_NOT_KEPT = (
+    "Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, "
+    "so a retry returns only a record of the call."
+)
+
+
 def _no_clear_answer(what: str, key: str) -> dict:
     """The request may have reached the server, so only a retry with the same key is safe."""
     return {
         "error": (
             f"{what} The call may still have completed and been charged. Call strale_execute again with the "
-            "same inputs and this idempotency_key to collect the result without a second charge."
+            f"same inputs and this idempotency_key to collect the result without a second charge. {_POSTS_NOT_KEPT}"
         ),
         "idempotency_key": key,
     }
@@ -73,7 +80,7 @@ def _still_running(body: dict, what: str, key: str) -> dict:
         **body,
         "message": (
             f"{what} Call strale_execute again with the same inputs and this idempotency_key in a few seconds "
-            "to collect the result without a second charge."
+            f"to collect the result without a second charge. {_POSTS_NOT_KEPT}"
         ),
         "idempotency_key": key,
     }
@@ -91,7 +98,7 @@ def _error_on_retry(data: dict, key: str) -> dict:
             "error": (
                 "This idempotency_key belongs to an earlier call with other inputs, which may already have been "
                 "charged. Call strale_execute again with the original inputs and this idempotency_key to collect "
-                "its result. A call with a new key is a new paid call."
+                f"its result. {_POSTS_NOT_KEPT} A call with a new key is a new paid call."
             ),
             "idempotency_key": key,
         }
@@ -177,7 +184,7 @@ class StraleExecuteInput(BaseModel):
         max_length=255,
         description=(
             "Leave out for a new call. After an answer that returned an idempotency_key, send it with the same "
-            "inputs to collect the result without a second charge."
+            f"inputs to collect the result without a second charge. {_POSTS_NOT_KEPT}"
         ),
     )
 

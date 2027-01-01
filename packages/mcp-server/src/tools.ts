@@ -24,6 +24,7 @@ import {
   isFailedReplay,
   lostAnswer,
   mayHaveBeenCharged,
+  POSTS_NOT_KEPT,
   neverSent,
   notCharged,
   nothingWasSent,
@@ -620,7 +621,7 @@ export const IDEMPOTENCY_KEY_INPUT = z
   .max(255)
   .optional()
   .describe(
-    "Only for a retry: the idempotency_key that an earlier call returned. With the same inputs, within 90 days, it returns that call's result without a second charge. Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, so a retry returns only a record of the call. Leave it out for a new call.",
+    `Only for a retry: the idempotency_key that an earlier call returned. With the same inputs, within 90 days, it returns that call's result without a second charge.${POSTS_NOT_KEPT} Leave it out for a new call.`,
   );
 
 /**

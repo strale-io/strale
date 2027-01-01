@@ -115,6 +115,7 @@ describe("Zapier charge safety", () => {
     const e = await failure(run("check_eu_vat", vat));
     assert.equal(e.name, "HaltedError");
     assert.match(e.message, /ECONNRESET.*may still have completed and been charged/);
+    assert.doesNotMatch(e.message, /posts/, "no check of this app returns posts");
     assert.ok(keyIn(e));
     assert.ok(!e.message.includes(KEY));
   });

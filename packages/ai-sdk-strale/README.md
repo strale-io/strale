@@ -88,6 +88,10 @@ again with the same inputs and that key to collect the result without a second
 charge. This works for 90 days, or until you delete the transaction or close the
 account. x402 payments have no such key.
 
+Exception: posts written by other people, such as those `hacker-news-search`
+returns, are sent once and not kept, so a repeat returns only a record of the
+call.
+
 On the x402 route, the tool's output fields come back under `output` and the
 payment and provenance details under `meta`.
 

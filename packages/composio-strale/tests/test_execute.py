@@ -244,7 +244,9 @@ def test_a_slow_tool_is_paid_for_once_and_its_result_collected(run, slow_tool):
     assert accepted["idempotency_key"] == key
     assert accepted["message"] == (
         "The call is still running and is already paid for. Call strale_execute again with the same inputs and "
-        "this idempotency_key in a few seconds to collect the result without a second charge."
+        "this idempotency_key in a few seconds to collect the result without a second charge. "
+        "Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, "
+        "so a retry returns only a record of the call."
     )
 
     running = run("STRALE_EXECUTE", {**request, "idempotency_key": accepted["idempotency_key"]})
@@ -264,7 +266,9 @@ def test_a_new_call_that_is_already_running_hands_back_the_key(execute):
         "error_code": "request_in_progress",
         "message": (
             "The call with this idempotency_key is still running. Call strale_execute again with the same inputs "
-            "and this idempotency_key in a few seconds to collect the result without a second charge."
+            "and this idempotency_key in a few seconds to collect the result without a second charge. "
+            "Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, "
+            "so a retry returns only a record of the call."
         ),
         "idempotency_key": _key(sent),
     }

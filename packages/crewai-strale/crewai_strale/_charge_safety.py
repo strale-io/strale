@@ -121,11 +121,19 @@ def strange_answer(status_code: int) -> str:
     return f"HTTP {status_code} came back without a result from Strale."
 
 
+# Strale keeps no posts written by other people (apps/api/src/lib/not-kept-outputs.ts),
+# so a retry cannot return them. Said next to every promise of a result.
+POSTS_NOT_KEPT = (
+    "Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, "
+    "so a retry returns only a record of the call."
+)
+
+
 def may_have_been_charged(what: str, again: str = "Call again") -> str:
     """The call may have been charged. Give the idempotency key next to this."""
     return (
         f"{what} The call may still have completed and been charged. {again} with the same inputs and "
-        "this idempotency_key to collect the result without a second charge."
+        f"this idempotency_key to collect the result without a second charge. {POSTS_NOT_KEPT}"
     )
 
 
@@ -144,7 +152,7 @@ def still_running(
     """
     return (
         f"{what} {again} with the same inputs and this idempotency_key in a few seconds to collect the "
-        "result without a second charge."
+        f"result without a second charge. {POSTS_NOT_KEPT}"
     )
 
 
@@ -172,7 +180,7 @@ def error_on_retry(code: str, details: Any, again: str = "Call again") -> Option
         return (
             "This idempotency_key belongs to an earlier call with other inputs, which may already have been "
             f"charged. {again} with the original inputs and this idempotency_key to collect its result. "
-            "A call with a new key is a new paid call."
+            f"{POSTS_NOT_KEPT} A call with a new key is a new paid call."
         ), True
     return (
         f"The earlier call may still have been charged. Once this is solved, {again[0].lower()}{again[1:]} "

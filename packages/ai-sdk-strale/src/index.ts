@@ -13,6 +13,7 @@ import {
   neverSent,
   notCharged,
   nothingWasSent,
+  POSTS_NOT_KEPT,
   saysWhatHappened,
   stillRunning,
   strangeAnswer,
@@ -33,7 +34,8 @@ const EXECUTE_DESCRIPTION =
 
 const KEY_DESCRIPTION =
   "Only to repeat an earlier call. When a call came back without a clear answer, pass the idempotency_key it returned " +
-  "and the same inputs: you get the recorded result and are not charged again.";
+  "and the same inputs: you get the recorded result and are not charged again." +
+  POSTS_NOT_KEPT;
 
 const AGAIN = "Call strale_execute again";
 
@@ -226,7 +228,7 @@ async function runViaApi(opts: ResolvedOptions, slug: string, kind: Kind, inputs
       slug,
       status: "executing",
       transaction_id: r.transaction_id ?? null,
-      note: `${stillRunning(undefined, AGAIN)} Or fetch it from GET /v1/transactions/{transaction_id} with the same API key.`,
+      note: `${stillRunning(undefined, AGAIN)} GET /v1/transactions/{transaction_id} with the same API key returns the same.`,
       idempotency_key: key,
     };
   }
