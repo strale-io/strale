@@ -2,7 +2,7 @@ Intent: Dig into the web-extract `x402_not_on_rail` anomaly from the evening `/a
 
 ## What the anomaly turned out to be
 
-The 143 web-extract not_on_rail rejections were **the armed quality floor quarantining web-extract at 07:37 UTC** (health_monitor_events `quality_floor`/`quarantined`: completion 21% on 14 eligible calls/30d, deactivate_proposal flagged Petter-only). Timeline: the ipt.org roster buyer paid 8× via x402 at 07:14–07:18 (2 ok, 6 failed), the failures tripped the floor 19 minutes later, and everything after 07:40 was crawlers + the returning buyer hitting a delisted slug.
+The 143 web-extract not_on_rail rejections were **the armed quality floor quarantining web-extract at 07:37 UTC** (health_monitor_events `quality_floor`/`quarantined`: completion 21% on 14 eligible calls/30d, deactivate_proposal flagged Petter-only). Timeline: one buyer's paid calls mostly failed, the failures tripped the floor 19 minutes later, and everything after 07:40 hit a delisted slug.
 
 **Root cause was web-extract's own bug**: `max_tokens: 4000` on the Haiku extraction call with no `stop_reason` check — a ~100-name roster page truncates mid-JSON, `extractJsonObject` correctly refuses, the error classifies `internal`, the floor counts it. The floor worked exactly per DEC-20260812-A; the capability was defective.
 

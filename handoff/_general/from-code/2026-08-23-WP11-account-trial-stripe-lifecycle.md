@@ -45,8 +45,7 @@ redacted content unrestorable).
 
 - 60 users / 59 wallets — the one gap is the harness principal, so the
   non-atomic-signup window has not been hit by a real signup.
-- **Live trial farming:** 8 accounts, signup IP hash `d5ab85828d59fa6f`,
-  2026-05-25 → 05-27, €16.00 granted, all spent zero, all via the ungated
+- **Live trial farming:** 8 accounts behind one signup IP hash within two days, €16.00 granted, all spent zero, all via the ungated
   `/v1/auth/register`.
 - **Zero** `wallet_transactions` rows have ever carried a `stripe_session_id` —
   the Stripe defect was latent, not realised.

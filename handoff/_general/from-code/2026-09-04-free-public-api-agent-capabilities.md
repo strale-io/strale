@@ -1,8 +1,6 @@
-Intent: Add eight keyless, free-upstream capabilities that the platform's largest x402 buyer
-currently purchases from other x402 sellers (scholarly search, developer and public-record
-lookups), so that demand can be served here. Directed by Petter 2026-09-04 in session after the
-customer trace (see the same day's revenue investigation: the buyer's wallet ran dry; its
-off-platform basket was mapped from on-chain payment amounts against the Bazaar price lists).
+Intent: Add eight keyless, free-upstream capabilities that agents currently buy from
+other x402 sellers (scholarly search, developer and public-record lookups), so that
+demand can be served here. Directed by Petter 2026-09-04 in session.
 
 ## What changed
 
@@ -33,7 +31,7 @@ New executors in `apps/api/src/capabilities/` and manifests in `manifests/`:
 
 - DefiLlama protocol detail: the per-protocol payload is 10 MB per call.
 - Stack Overflow: 300 keyless requests/day, which the hourly harness alone would exhaust.
-- Google Trends (the buyer's second-largest spend): the official API is still an application-gated
+- Google Trends: the official API is still an application-gated
   alpha; every other route scrapes a Google property, forbidden under DEC-20260427-H-4. Applying to
   the alpha is a founder call (account + vendor relationship).
 - Exa-style neural search: licensed vendor, needs an account (founder call).

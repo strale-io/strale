@@ -34,9 +34,9 @@ Look for:
 
 Each draft comes from petter@strale.io and is signed "Petter Lindström, Strale". Save each as a draft only.
 
-**a. probe402** (thread "Strale quotes a price and then refuses the paid call", to Zach):
+**a. probe402** (thread "Strale quotes a price and then refuses the paid call"):
 
-> Hi Zach, thanks for the test results. For aml-risk-score and ens-resolve, our paid-call challenge carried no example input, and the error body of a rejected call suggested placeholder values such as "example_name" that those tools correctly refuse. Both now publish a real example input (vitalik.eth for ens-resolve, and a fictional company with country SE for aml-risk-score; country-tax-rates already published US), and a rejected call no longer suggests invented values. This is live since 6 November, 15:05 Swedish time, so a re-run should go through.
+> Hi, thanks for the test results. For aml-risk-score and ens-resolve, our paid-call challenge carried no example input, and the error body of a rejected call suggested placeholder values such as "example_name" that those tools correctly refuse. Both now publish a real example input (vitalik.eth for ens-resolve, and a fictional company with country SE for aml-risk-score; country-tax-rates already published US), and a rejected call no longer suggests invented values. This is live since 6 November, 15:05 Swedish time, so a re-run should go through.
 
 **b. HMRC** (thread with support ref 2026-CNS433, to softwaredevelopersupport@service.hmrc.gov.uk):
 

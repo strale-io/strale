@@ -87,7 +87,7 @@ wording only applies to new rows and old rows still verify.
 - PR 1127 merged as 8934371f; `GET /health` reported commit 8934371fb554 at 16:11:33 UTC.
 - `GET /v1/solutions`: 95 solutions, 36 with compliance coverage, none naming SOC 2 or Article 14.
 - Connector `strale_search` for "vat validate" returns `price_cents` on every result (2, 2, 2, 25, 150).
-- OUTBOX: DataCircle's remaining EUR 10 recorded (EUR 30 in total); the Composio message, sent by
+- OUTBOX: the DataCircle row updated; the Composio message, sent by
   Petter through Composio's public contact form, logged as `composio-toolkit-partnership`.
 - Next: Petter asked for growth research and a review of how Strale is presented on every
   platform; the plan is drafted in session and waits for his approval.

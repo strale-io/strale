@@ -7,15 +7,15 @@ Proactivity level 5. Batch worktree `strale-wt-checkin-20261124` on `chore/check
 ## Headline
 
 1. **Week 2026-11-23 so far: €28.65 from 5 payers, 590 calls, day 2 of 7** (commercial pack, 07:08Z). Not comparable; no conclusion drawn.
-   - Monday 11-23 UTC by payer (`payerFacts` per UTC day, aggregates only): `user:v1:fa6a0cd5` €20.20 (404 calls), largest payer `x402:v1:e9e672ef` €5.47 (130), `user:v1:20d55ce0` €0.50, `user:v1:e3c68534` €0.38, `user:v1:1cd34d36` €0.04. Sum €26.59.
+   - Monday 11-23 UTC by payer (`payerFacts` per UTC day): five payers, sum €26.59.
    - Second source: the "Strale business summary — 2026-11-24" email (previous complete day, UTC boundary) reports €26.59. Agrees to the cent.
-2. **The second buyer repeated a bulk day.** `fa6a0cd5`: €30.61 on 11-18, €28.60 on 11-19, €0.75 / €0.87 on 11-21 / 11-22, **€20.20 on 11-23**. Two bulk episodes in six days. Pattern forming, not yet a habit. Its first tool on 11-23 was `uk-companies-house-officers`; per-tool split not taken this run.
-3. **Last completed week unchanged** (11-16: €190.35, 8 payers, top share 62.4%); M1 not met. Quiet list 23 payers, largest €6.66 at 54 days. CEO dashboard trailing 7 days €162.41 (different window; consistent).
-4. Largest payer quieter: €5.14, €4.04, €11.35, €5.47 on 11-20 to 11-23, €2.04 by 07:00Z today. The "x402 volume down" alert (11-24 02:01Z) is this, read against the per-day table; it still settles daily.
+2. **The second buyer repeated a bulk day**, the second bulk episode in six days. Pattern forming, not yet a habit.
+3. **Last completed week unchanged** (11-16: €190.35, 8 payers, top share 62.4%); M1 not met. Quiet list 23 payers. CEO dashboard trailing 7 days €162.41 (different window; consistent).
+4. Largest payer quieter since 11-20. The "x402 volume down" alert (11-24 02:01Z) is this; it still settles daily.
 
 ## Defect found and fixed: address lookups refused for 16 minutes
 
-- `who-called --failing --days 2`, non-harness, paying: **`address-geocode` 294 x402 calls failed, every one `Nominatim error: HTTP 629`.** All from 11-23 10:31:56Z to 10:47:35Z, all `payment_method = x402` and **none settled** (`x402_settlement_id` null on all 294; zero payment hashes), so nothing was charged. 21 calls of the same burst completed and settled between 10:30:59Z and 10:31:43Z. The only x402 payer active that day is the largest payer.
+- `who-called --failing --days 2`, non-harness, paying: **`address-geocode` 294 x402 calls failed, every one `Nominatim error: HTTP 629`.** All from 11-23 10:31:56Z to 10:47:35Z, all `payment_method = x402` and **none settled** (`x402_settlement_id` null on all 294; zero payment hashes), so nothing was charged. 21 calls of the same burst completed and settled.
 - Recovery: production `address-validate` completed at 20:18Z (x402, settled) and harness `address-geocode` completed at 03:29Z and 03:55Z on 11-24. Second source: two different tools and caller classes after the burst.
 - **Cause: our throttle.** `nominatimThrottle` (`apps/api/src/capabilities/address-validate.ts`, shared with `address-geocode`) read the last-call time, slept, then wrote it. N concurrent callers all read the same time, slept the same amount and sent together. 30 failures in the last 32 seconds of the burst show more than one per second reached the source. Nominatim's policy is one request per second; HTTP 629 is its block response here (`unverified:` beyond the observed status).
 - **Fix (this branch):**
@@ -33,9 +33,9 @@ Small and spread: `url-to-text` 9, `weather-lookup` 9, `uptime-check` 6, `wallet
 ## A2 inbox (read-only; nothing sent)
 
 Inbox all folders since 11-23 06:00Z (9 messages) and Junk newest 10.
-- No reply on any `awaiting_reply` row. The same two follow-ups stay overdue (`datacircle-benchmark`, `probe402-refusals`, `follow_up_by` 2026-11-20), plus DataCircle's €1.15 credit request. Unchanged ask to Petter.
+- No reply on any `awaiting_reply` row. The same two follow-ups stay overdue (`datacircle-benchmark`, `probe402-refusals`, `follow_up_by` 2026-11-20), plus DataCircle's request. Unchanged ask to Petter.
 - Agent Economy Report (11-23): rates `api.strale.io` BB with 8 paying wallets in 14 days, 6 "organic"; offers a free page claim by wallet signature. A signature as the company is not a session's act; noted, no action.
-- Own alerts read against data: "A paying customer has gone quiet (19.9h)" 11-23 13:31Z (the largest payer; it paid again on 11-23 and 11-24); "x402 volume down" 11-24 02:01Z (above); data-source digest "2 had outages" (not broken out); fixture-drift warning (same two policy-refusal suites).
+- Own alerts read against data: "A paying customer has gone quiet" 11-23 (it paid again the same day); "x402 volume down" 11-24 02:01Z (above); data-source digest "2 had outages" (not broken out); fixture-drift warning (same two policy-refusal suites).
 - Ignored as sales/marketing: Calmspark follow-up, AgentMarketIndex (×2), an AI receptionist offer.
 
 ## Health
@@ -58,12 +58,12 @@ Inbox all folders since 11-23 06:00Z (9 messages) and Junk newest 10.
 - Decision queue: nothing matured; founder items unchanged.
 - GOALS.md: 11-24 read. RECURRING.yaml: `daily-run`, `inbox-and-outbox` set to 2026-11-24.
 - **Weekly rows still not run** (`weekly-review`, `weekly-free-callers`, `weekly-listings`, last 2026-11-10, now 14 days): each keeps aggregates in the private campaign workspace this run cannot reach. The commercial pack's D10 funnel was read; numbers stay out of this public file. Left overdue, not marked done.
-- Escalation test: the geocoding failure was resolvable by investigation and is fixed here. What goes to Petter is authority only: the #1105 merge, and the two overdue follow-ups with DataCircle's credit.
+- Escalation test: the geocoding failure was resolvable by investigation and is fixed here. What goes to Petter is authority only: the #1105 merge, and the two overdue follow-ups.
 
 ## Next session
 
 1. #1106 is in the merge queue (auto-merge). #1105 still needs a session whose permissions allow merging another session's PR (direct merge refused here; not retried through auto-merge, which would sidestep the refusal). After deploy, confirm `/health` carries both and that an `address-geocode` refusal of the new kind, if any, is recorded unbilled.
 2. Address tools' manifest limitation: pacing (above).
-3. Watch `fa6a0cd5`: a third bulk day makes it a recurring customer.
+3. Watch the second buyer: a third bulk day makes it a recurring customer.
 4. The three overdue weekly rows, from a session with the private workspace.
 5. Exercise #1100 in production ("TUCOWS INC", "BANK OF AMERICA CORP" as free text) from a key-holding session.
