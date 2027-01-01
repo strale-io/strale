@@ -132,3 +132,4 @@ limitations:
 data_access:
   lane: preferred
   acquisition_method: direct_api
+  upstream_vendor: US National Library of Medicine (ClinicalTrials.gov)

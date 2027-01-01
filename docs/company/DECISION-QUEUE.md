@@ -1300,6 +1300,14 @@ one I would not leave indefinitely.
 
 ## DECIDED — visible so you can reverse them
 
+**Offering Strale in your product: customers who already do** · `decided` · owner Petter · 2027-01-01
+The new paragraph in section 5 of the Terms goes live without a mass email, with one more sentence for customers who already offered our tools.
+*What was asked:* section 11 of the Terms promises 30 days' email before a material change to acceptable use. "Should we add that sentence and go live without a mass email, once the fixes pass review?"
+*The answer:* "Add the sentence" (Petter in session, 1 January 2027, about 19:20 Stockholm time). The sentence: "If you already offered Strale's tools in your product before this paragraph was added, its conditions apply to you only after we have emailed you at least 30 days ahead."
+*Why:* the paragraph opens a possibility. Its conditions, such as leaving out the tools on the list, don't bind a customer who already offered our tools until 30 days after an email to them.
+*What remains:* no email has been sent. The planned account flag that refuses listed tools must never switch itself on for an existing customer.
+*How you'd reverse it:* change section 5; a stricter text needs the 30 days' email first.
+
 **DEC-20261027-C loosened** · `decided` · owner Petter · 2026-10-28
 Petter loosened the fleet security rule in three ways. He agreed them on 2026-10-27 in the wow-core Infrastructure session (moonlighter-ab/wow-core#146, merged), and confirmed them in a Strale session on 2026-10-28: "confirm the three loosenings".
 *What changed:*

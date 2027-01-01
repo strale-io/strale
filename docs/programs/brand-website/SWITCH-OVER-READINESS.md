@@ -55,8 +55,8 @@ Cloudflare project and the domain are below.
     preservation on. Both settings are off by default.
   - Afterwards, check an audit link with `curl -I`, and file the Search Console change of
     address.
-- **Two open page decisions** from SITE-STRUCTURE: whether About names the founder, and whether
-  the Terms change so "For platforms" can be published (it stays unpublished until then).
+- **One open page decision** from SITE-STRUCTURE: whether About names the founder. "For platforms"
+  is settled: the Terms changed on 2027-01-01 and the page is published.
 - **Stale legal text:** decided 2026-11-05 (DQ-45, approved as written). The four stale sentences are corrected in `apps/web`.
 
 ## After the switch (session work)

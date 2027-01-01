@@ -11,7 +11,7 @@ import {
   summarizeDays,
 } from "./lib/met-norway.js";
 import { ResultCache } from "./lib/result-cache.js";
-import { isTimeZone, timeZoneAt } from "./lib/time-zone-at.js";
+import { TIME_ZONE_ATTRIBUTION, isTimeZone, timeZoneAt } from "./lib/time-zone-at.js";
 import { US_STATES } from "./lib/us-states.js";
 
 // Forecast: MET Norway (lib/met-norway.ts). Place names: Geoapify
@@ -472,9 +472,6 @@ async function resolvePlace(city: string): Promise<GeoHit> {
 }
 
 // ── The tool ─────────────────────────────────────────────────────────────────
-
-const TIME_ZONE_ATTRIBUTION =
-  "Time zone boundaries © OpenStreetMap contributors (https://www.openstreetmap.org/copyright)";
 
 /** A coordinate given as a number or numeric text; NaN when absent. Blank text is absent, not zero. */
 function coordinate(...candidates: unknown[]): number {
