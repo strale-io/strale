@@ -65,8 +65,23 @@ test("supplier: the same registration number written another way passes", () => 
   assert.equal(suggest({ form: { "Company registration number": "FI 12345678" } }).suggestion, "Pay");
   const czech = { "Supplier country": "Czechia", "Company registration number": "123 456", "VAT number": "CZ00123456" };
   assert.equal(suggest({ form: { ...czech, hold_if_bank_abroad: false }, vat: { vat_number: "CZ00123456" }, company: { business_id: undefined, ico: "00123456", vat_number: "CZ00123456" } }).suggestion, "Pay");
-  const french = { "Supplier country": "France", "Company registration number": "123 456 789 00012", "VAT number": "FR00123456789" };
-  assert.equal(suggest({ form: { ...french, hold_if_bank_abroad: false }, vat: { vat_number: "FR00123456789" }, company: { company_name: "EXAMPLE PUMPS (EP)", siren: "123456789", vat_number: "FR00123456789" } }).suggestion, "Pay");
+});
+
+test("supplier: a French office number passes only when the register gives that same number", () => {
+  const french = (number: string, siret: string | null = "12345678900012") => suggest({
+    form: { "Supplier country": "France", "Company registration number": number, "VAT number": "FR00123456789", hold_if_bank_abroad: false },
+    vat: { vat_number: "FR00123456789" }, company: { company_name: "EXAMPLE PUMPS (EP)", siren: "123456789", siret, vat_number: "FR00123456789" },
+  });
+  for (const number of ["123 456 789", "FR 123456789", "123 456 789 00012"]) assert.equal(french(number).suggestion, "Pay", number);
+  holdsBecause(french("123 456 789 99999"), /answer is about company 123456789 with head office 12345678900012.*type its nine digits/);
+  holdsBecause(french("123 456 789 00012", null), /but the answer is about 123456789/);
+});
+
+test("supplier: a legal form that a register leaves out is listed as not checked", () => {
+  const result = suggest({ vat: { company_name: "Example Pumps" } });
+  assert.deepEqual([result.suggestion, result.not_checked], ["Pay", ['The legal form in "Example Pumps Oy": the VAT register gives the name without one.']]);
+  assert.match(result.summary_html, /Not checked:.*legal form/);
+  assert.deepEqual(suggest().not_checked, []);
 });
 
 test("supplier: a name in the registration number field is refused before anything is checked", () => {
@@ -188,7 +203,9 @@ test("websites: an answer about another address, or about none, is not fine", ()
 });
 
 test("websites: a line that is not an address is reported, not skipped", () => {
-  assert.deepEqual(sites("site.example\n/shop"), [{ url: "https://site.example", domain: "site.example" }, { url: "/shop", domain: "/shop" }]);
+  const list = sites("site.example\n/shop");
+  assert.deepEqual(list.map((s) => s.url), ["https://site.example", ""]);
+  assert.match(report(list).message, /^\/shop\n  ! not checked: this is not a web address/);
   assert.deepEqual(sites("site.example,\n - \n").length, 1);
 });
 
@@ -223,6 +240,19 @@ test("websites: every node that calls Strale sends its calls in small groups", (
   const calls = workflow("website-check").nodes.filter((n) => n.type === "n8n-nodes-base.httpRequest");
   assert.equal(calls.length, 4);
   for (const n of calls) assert.ok(n.parameters.options.batching.batch.batchSize <= 5 && n.parameters.options.batching.batch.batchInterval >= 1000, n.name);
+});
+
+test("websites: a second address after a slash or another sign is refused, not read as a page of the first", () => {
+  for (const address of ["a.example/b.example", "a.example/?b.example", "a.example#b.example", "a.example//b.example/", "https://a.example/https://b.example", "a.example/shop/b.example", "a.example/www.b.example", "a.example/;b.example:8080", "a.example?(b.example)"]) {
+    const list = sites(address);
+    assert.deepEqual(list.map((s) => [s.url, s.domain]), [["", ""]], address);
+    const result = report(list);
+    assert.match(result.subject, /1 of 1 need a look/);
+    assert.ok(result.message.startsWith(`${address}\n  ! not checked: this looks like two addresses`), result.message);
+  }
+  for (const address of ["a.example/index.html", "a.example/shop/list.php?page=2&sort=name.asc", "a.example/v1.2/", "a.example/@name", "a.example/#top", "a.example/robots.txt"]) {
+    assert.deepEqual(sites(address).map((s) => s.url), [`https://${address}`]);
+  }
 });
 
 // ── VAT re-check ────────────────────────────────────────────────────────────
