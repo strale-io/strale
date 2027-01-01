@@ -50,7 +50,7 @@ then run `/mcp` to connect your account when a paid tool asks for it.
 | `strale_getting_started` | Lists the free tools with example inputs | No |
 | `strale_methodology` | Explains how sources are tested and what a result contains | No |
 | `strale_trust_profile` | Current test and availability signals for one tool | No |
-| `strale_transaction` | Reads the record of a past call | For paid calls, and for the inputs and results of any call |
+| `strale_transaction` | Reads the record of a past call. For a call made without an account, the record leaves out the inputs and the result | Only for calls made with your account |
 | `strale_balance` | Your wallet balance | Yes |
 | `strale_ping` | Checks the connection | No |
 
