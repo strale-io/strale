@@ -3,7 +3,7 @@
 
 slug: weather-lookup
 name: "Weather Lookup"
-description: "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute."
+description: "Get the weather now, an hourly forecast for up to 48 hours and a 7-day daily forecast for a city or coordinates, worldwide, from MET Norway."
 category: data-extraction
 cost_class: free_quota
 quota_window: daily
@@ -25,13 +25,18 @@ input_schema:
   properties:
     city:
       type: string
-      description: Town, city, region or postcode, optionally with a region or country ("Portland, Oregon"). Not looked up when coordinates are given; it is then only echoed as the location.
+      description: Town, city, region or postcode, optionally with a region or country ("Portland, Oregon"), or a position as "59.3293, 18.0686". Not looked up when coordinates are given; it is then only echoed as the location.
     latitude:
       type: number
       description: Decimal degrees, -90 to 90. Give together with longitude.
     longitude:
       type: number
       description: Decimal degrees, -180 to 180. Give together with latitude.
+    hours:
+      type: integer
+      minimum: 0
+      maximum: 48
+      description: Hours in the hourly forecast, 0 to 48, from the current hour (default 24). 0 leaves it empty.
 output_schema:
   type: object
   # Illustrates the shape; not a recorded answer. The first day is partial.
@@ -44,6 +49,27 @@ output_schema:
       humidity_percent: 97
       precipitation_mm: 0
       wind_direction_deg: 179
+      pressure_hpa: 1012.4
+      cloud_cover_percent: 99.6
+      dew_point_c: -0.2
+      uv_index_clear_sky: 1.3
+    forecast_hourly:
+      - time: "2026-03-08T12:00:00+01:00"
+        temperature_c: 0.2
+        feels_like_c: 0.2
+        precipitation_mm: 0
+        humidity_percent: 97
+        wind_speed_kmh: 4.7
+        wind_direction_deg: 179
+        condition: Cloudy
+      - time: "2026-03-08T13:00:00+01:00"
+        temperature_c: 1.1
+        feels_like_c: -0.7
+        precipitation_mm: 0
+        humidity_percent: 94.2
+        wind_speed_kmh: 5.8
+        wind_direction_deg: 184.5
+        condition: Cloudy
     location: Stockholm
     timezone: Europe/Stockholm
     matched_place:
@@ -115,7 +141,29 @@ output_schema:
   properties:
     current:
       type: object
-      description: Forecast values for the current hour. precipitation_mm is the amount expected in the coming hour. feels_like_c is computed by Strale from temperature, humidity and wind. A value the source left out is null.
+      description: Forecast values for the current hour. precipitation_mm is the amount expected in the coming hour. feels_like_c is computed by Strale from temperature, humidity and wind. uv_index_clear_sky is the UV index without clouds, which lower it. A value the source left out is null.
+    forecast_hourly:
+      type: array
+      description: One row an hour from the current hour, as many as 'hours' asks for. time is the start of the hour on the place's own clock, with its UTC offset; precipitation_mm is the amount expected in that hour.
+      items:
+        type: object
+        properties:
+          time:
+            type: string
+          temperature_c:
+            type: [number, "null"]
+          feels_like_c:
+            type: [number, "null"]
+          precipitation_mm:
+            type: [number, "null"]
+          humidity_percent:
+            type: [number, "null"]
+          wind_speed_kmh:
+            type: [number, "null"]
+          wind_direction_deg:
+            type: [number, "null"]
+          condition:
+            type: string
     location:
       type: string
     matched_place:
@@ -195,6 +243,7 @@ test_fixtures:
 output_field_reliability:
   current: guaranteed
   location: guaranteed
+  forecast_hourly: guaranteed
   forecast_7day: guaranteed
   timezone: guaranteed
   coordinates: guaranteed

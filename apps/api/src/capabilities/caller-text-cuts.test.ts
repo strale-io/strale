@@ -249,7 +249,6 @@ const CUTS: Record<string, [count: number, what: string]> = {
   "structured-scrape.ts": [1, "fetched page"],
   "terms-of-service-extract.ts": [1, "fetched page"],
   "trustpilot-score.ts": [1, "fetched page"],
-  "url-to-text.ts": [1, "fetched page"],
   "whois-lookup.ts": [2, "the registry's reply, echoed in the output"],
   "youtube-summarize.ts": [1, "fetched transcript"],
   "job-posting-analyze.ts": [2, "fetched page; the caller's own text is checked before"],

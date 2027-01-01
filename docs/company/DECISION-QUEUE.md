@@ -1731,3 +1731,11 @@ work and stays. Every deleted branch's identifier is recorded so nothing is
 unrecoverable.
 *How you'd reverse it:* any deleted branch can be restored from the identifiers
 in today's handoff.
+
+## NOTICES
+
+Changes that go live unless Petter objects within 72 hours (DEC-20270101-A). One line each,
+starting `**N-<number>**`: what changes, with the old and new text or the source's terms, and
+when the time ends. How it works: `docs/strategy/2027-01-01-standing-permissions.md`.
+
+None yet.
