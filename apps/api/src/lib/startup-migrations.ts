@@ -177,6 +177,7 @@ import { runMigration0189_pauseCryptoDataTools } from "../startup-migrations/blo
 import { runMigration0190_freeRegistryScheduledTests } from "../startup-migrations/blocks/0190-free-registry-scheduled-tests.js";
 import { runMigration0191_listUsMedicalDeviceCheck } from "../startup-migrations/blocks/0191-list-us-medical-device-check.js";
 import { runMigration0193_repricePepCheck } from "../startup-migrations/blocks/0193-reprice-pep-check.js";
+import { runMigration0194_repriceOfficerPepScreen } from "../startup-migrations/blocks/0194-reprice-officer-pep-screen.js";
 import { runMigration0195_recallSearchReadsACopy } from "../startup-migrations/blocks/0195-recall-search-reads-a-copy.js";
 import { runMigration0197_pauseSwedishBundles } from "../startup-migrations/blocks/0197-pause-swedish-bundles.js";
 import { runMigration0201_pauseShippingCostEstimate } from "../startup-migrations/blocks/0201-pause-shipping-cost-estimate.js";
@@ -317,6 +318,7 @@ export * from "../startup-migrations/blocks/0189-pause-crypto-data-tools.js";
 export * from "../startup-migrations/blocks/0190-free-registry-scheduled-tests.js";
 export * from "../startup-migrations/blocks/0191-list-us-medical-device-check.js";
 export * from "../startup-migrations/blocks/0193-reprice-pep-check.js";
+export * from "../startup-migrations/blocks/0194-reprice-officer-pep-screen.js";
 export * from "../startup-migrations/blocks/0195-recall-search-reads-a-copy.js";
 export * from "../startup-migrations/blocks/0197-pause-swedish-bundles.js";
 export * from "../startup-migrations/blocks/0201-pause-shipping-cost-estimate.js";
@@ -460,6 +462,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0190_freeRegistryScheduledTests,
   runMigration0191_listUsMedicalDeviceCheck,
   runMigration0193_repricePepCheck,
+  runMigration0194_repriceOfficerPepScreen,
   runMigration0195_recallSearchReadsACopy,
   runMigration0197_pauseSwedishBundles,
   runMigration0201_pauseShippingCostEstimate,
