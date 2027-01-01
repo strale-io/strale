@@ -20,8 +20,8 @@ reply in step 5.
 1. **The first time only:** run `openssl rand -hex 32` and save the result in
    Railway as `PUBLIC_POSTS_OBJECTION_KEY`. Do not change it later.
 2. On a computer with the Railway command line linked to the project, run this in
-   `apps/api`. It asks for the author's full address, such as
-   `@writer@mastodon.social`, and prints the new list. It changes nothing.
+   `apps/api`. It asks for the author's full address (their
+   handle and the server it is on) and prints the new list. It changes nothing.
 
    ```
    railway run --service strale npx tsx scripts/public-posts-objection.ts

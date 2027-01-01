@@ -8,6 +8,7 @@ Branch `claude/open-network-posts`, PR #1541.
 - Reading an organisation's own Bluesky account was built and taken out: the check that an account is an organisation's refused 11 of 27 famous ones in review, so the listing would have promised more than it gave. The code, tests, terms and texts are in commit `249ba0086bf2237980da526426cc9ac9995acc46` on this branch.
 - No post and no author's handle is kept in our records (`apps/api/src/lib/not-kept-outputs.ts`).
 - An author who objects is left out through two Railway variables, both empty now. The steps are in `docs/operations/public-posts-objections.md`.
+- The package sources name this tool beside `hacker-news-search`, so that their error messages say its posts are not kept. Customers get that with the next release of each package, which is Petter's.
 - The balancing note is `docs/dpia/public-posts-search.md`.
 
 Still open:
