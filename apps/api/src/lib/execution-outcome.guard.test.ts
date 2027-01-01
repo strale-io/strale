@@ -257,6 +257,10 @@ describe("no rail decides billability on its own", () => {
       // earned (type bonus_reversal). It never charges for a tool call, so
       // there is no billability question for it to answer either.
       "lib/stripe-dispute.ts",
+      // The same for a monthly plan: on a refund or dispute it debits back the
+      // credit that payment gave (type plan_credit_reversal). Never a charge
+      // for a tool call.
+      "lib/plans/take-back.ts",
     ]);
 
     const unguarded = candidates.filter(
