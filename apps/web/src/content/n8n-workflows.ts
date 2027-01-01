@@ -42,8 +42,8 @@ const WORKFLOWS: WorkflowCopy[] = [
     lead: "You copy the details from the invoice into a short form. The workflow checks them and suggests “pay” or “hold”, with the reasons. A person decides.",
     steps: [
       "Checks the length and check digits of the IBAN. If they are wrong, it stops checking there.",
-      "Checks the VAT number and compares the name with the invoice.",
-      "Looks up the company in an official register in its country and reads its status.",
+      "Checks the VAT number and compares the name in the VAT register with the invoice.",
+      "Looks up the company in an official register in its country, reads its status and compares its name and numbers with the invoice.",
       "Shows the suggestion and waits for a person to choose. It never pays anything.",
     ],
     note: "The checks do not show who owns the bank account. If the account is new or has changed, call the supplier on a number you already have.",
@@ -59,10 +59,10 @@ const WORKFLOWS: WorkflowCopy[] = [
   {
     id: "vat-recheck",
     title: "Re-check your customers’ VAT numbers every month",
-    lead: "On the first of the month the workflow checks every VAT number in your list. You get an email only when a result has changed, a new number is not valid or a check failed.",
+    lead: "On the first of the month the workflow checks every VAT number in your list. You get an email only when a result has changed, a new number is not valid, a check failed or the list is empty.",
     steps: [
       "Reads your customers from an n8n data table.",
-      "Checks each VAT number and compares the answer with last month’s.",
+      "Checks each VAT number once and compares the answer with last month’s.",
       "Emails you the numbers that changed and the ones it could not check.",
       "Saves the new results. A failed check never replaces the last known result.",
     ],

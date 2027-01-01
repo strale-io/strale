@@ -3,8 +3,8 @@
   "nodes": [
     {
       "parameters": {
-        "content": "### How it works\n\nFor anyone who approves supplier invoices. You fill in a short form with the details on the invoice, and the workflow checks them in this order:\n\n1. The IBAN: length and check digits. If it fails, the workflow stops checking here.\n2. The VAT number, in the VAT register.\n3. The company, in an official register in its country.\n\nIt then suggests \"Pay\" or \"Hold\" with the reasons, and a person decides. Anything that could not be checked counts as a reason to hold. The workflow never pays anything.\n\nIt works for suppliers in Czechia, Estonia, Finland, France, Norway, Poland and Slovakia.\n\nThe checks do not show who owns the bank account. If the account is new or has changed, call the supplier on a number you already have.\n\n### Setup\n\n1. Get an API key at strale.io/signup.\n2. Open \"Check IBAN\", create a Bearer Auth credential and paste the key as the token. Choose the same credential in the two other check nodes.\n3. Open \"Your Settings\" and set the most one check may cost, in euro cents.\n4. Run the workflow, fill in the form with an invoice you know is right, then with a wrong IBAN.\n5. Before you publish, set Authentication to Basic Auth in \"Invoice Form\". Otherwise anyone with the link can start checks that you pay for.\n\n### Customization\n\nAdd a step after \"Decision Record\" to save the decision in a sheet or send it to a colleague.",
-        "height": 760,
+        "content": "### How it works\n\nFor anyone who approves supplier invoices. You fill in a short form with the details on the invoice, and the workflow checks them in this order:\n\n1. The IBAN: length and check digits. If it fails, the workflow stops checking here.\n2. The VAT number, in the VAT register.\n3. The company, in an official register in its country.\n\nIt then suggests \"Pay\" or \"Hold\" with the reasons, and a person decides. It suggests \"Hold\" when a check fails, when a name matches only in part, or when the register answers with another registration or VAT number than the invoice. The workflow never pays anything.\n\nIt works for suppliers in Czechia, Estonia, Finland, France, Norway, Poland and Slovakia.\n\nThe checks do not show who owns the bank account. If the account is new or has changed, call the supplier on a number you already have.\n\nRunning it again makes the checks again, and you pay for them again.\n\n### Setup\n\n1. Get an API key at strale.io/signup.\n2. Open \"Check IBAN\", create a Bearer Auth credential and paste the key as the token. Choose the same credential in the two other check nodes.\n3. Open \"Your Settings\" and set the most one check may cost, in euro cents.\n4. Run the workflow, fill in the form with an invoice you know is right, then with a wrong IBAN.\n5. Before you publish, set Authentication to Basic Auth in \"Invoice Form\". Otherwise anyone with the link can start checks that you pay for.\n\n### Customization\n\nAdd a step after \"Decision Record\" to save the decision in a sheet or send it to a colleague.",
+        "height": 860,
         "width": 480,
         "color": 1
       },
@@ -35,9 +35,9 @@
     },
     {
       "parameters": {
-        "content": "## Checks\nThe VAT and company checks run only when the IBAN is right.",
-        "height": 420,
-        "width": 860,
+        "content": "## Checks\nNothing is checked without a registration number. The VAT and company checks run only when the IBAN is right.",
+        "height": 440,
+        "width": 1060,
         "color": 7
       },
       "id": "6570ffd1-4a11-46f8-8b50-3662d8408f7c",
@@ -46,7 +46,7 @@
       "typeVersion": 1,
       "position": [
         640,
-        120
+        100
       ]
     },
     {
@@ -61,7 +61,7 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1540,
+        1740,
         120
       ]
     },
@@ -171,7 +171,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Turns the form answers into the exact input each check needs.\nconst COUNTRIES = {\n  Czechia: { code: 'CZ', tool: 'cz-company-data', field: 'ico' },\n  Estonia: { code: 'EE', tool: 'estonian-company-data', field: 'registry_code' },\n  Finland: { code: 'FI', tool: 'finnish-company-data', field: 'business_id' },\n  France: { code: 'FR', tool: 'french-company-data', field: 'siren' },\n  Norway: { code: 'NO', tool: 'norwegian-company-data', field: 'org_number' },\n  Poland: { code: 'PL', tool: 'polish-company-data', field: 'krs_number' },\n  Slovakia: { code: 'SK', tool: 'slovak-company-data', field: 'ico' },\n};\n\nreturn $input.all().map((item) => {\n  const form = item.json;\n  const country = COUNTRIES[form['Supplier country']];\n  if (!country) throw new Error(`This workflow has no company check for \"${form['Supplier country']}\".`);\n  const text = (label) => String(form[label] ?? '').trim();\n  return {\n    json: {\n      invoice: text('Invoice number'),\n      supplier: text('Supplier name on the invoice'),\n      country: form['Supplier country'],\n      country_code: country.code,\n      company_tool: country.tool,\n      company_input: { [country.field]: text('Company registration number').replace(/\\s/g, '') },\n      vat_number: text('VAT number').replace(/[\\s.-]/g, '').toUpperCase(),\n      iban: text('IBAN on the invoice').replace(/[\\s-]/g, '').toUpperCase(),\n      max_price_cents: form.max_price_cents,\n      hold_if_bank_abroad: form.hold_if_bank_abroad,\n    },\n  };\n});"
+        "jsCode": "// Turns the form answers into the exact input each check needs.\nconst COUNTRIES = {\n  Czechia: { code: 'CZ', tool: 'cz-company-data', field: 'ico' },\n  Estonia: { code: 'EE', tool: 'estonian-company-data', field: 'registry_code' },\n  Finland: { code: 'FI', tool: 'finnish-company-data', field: 'business_id' },\n  France: { code: 'FR', tool: 'french-company-data', field: 'siren' },\n  Norway: { code: 'NO', tool: 'norwegian-company-data', field: 'org_number' },\n  Poland: { code: 'PL', tool: 'polish-company-data', field: 'krs_number' },\n  Slovakia: { code: 'SK', tool: 'slovak-company-data', field: 'ico' },\n};\n\nreturn $input.all().map((item) => {\n  const form = item.json;\n  const country = COUNTRIES[form['Supplier country']];\n  if (!country) throw new Error(`This workflow has no company check for \"${form['Supplier country']}\".`);\n  const text = (label) => String(form[label] ?? '').trim();\n  const number = text('Company registration number').replace(/\\s/g, '');\n  return {\n    json: {\n      invoice: text('Invoice number'),\n      supplier: text('Supplier name on the invoice'),\n      country: form['Supplier country'],\n      country_code: country.code,\n      company_tool: country.tool,\n      // A name here would make some registers look up another company with a similar name.\n      has_number: /\\d/.test(number),\n      company_input: { [country.field]: number },\n      vat_number: text('VAT number').replace(/[\\s.-]/g, '').toUpperCase(),\n      iban: text('IBAN on the invoice').replace(/[\\s-]/g, '').toUpperCase(),\n      max_price_cents: form.max_price_cents,\n      hold_if_bank_abroad: form.hold_if_bank_abroad,\n    },\n  };\n});"
       },
       "id": "9ac4cb50-8bd0-430d-80f2-f6d77bade87e",
       "name": "Prepare Supplier Details",
@@ -179,6 +179,41 @@
       "typeVersion": 2,
       "position": [
         400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5d1f7cb8-e30b-4e1b-8684-8c94c0bc2453",
+              "leftValue": "={{ $json.has_number }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "2054c7ab-5ec4-4f92-8671-97650c37442c",
+      "name": "Has a Registration Number?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
         300
       ]
     },
@@ -205,8 +240,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        680,
-        300
+        880,
+        240
       ],
       "onError": "continueRegularOutput"
     },
@@ -241,8 +276,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        880,
-        300
+        1080,
+        240
       ]
     },
     {
@@ -268,8 +303,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1100,
-        210
+        1300,
+        180
       ],
       "onError": "continueRegularOutput"
     },
@@ -296,21 +331,21 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1320,
-        210
+        1520,
+        180
       ],
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "jsCode": "// Reads the three answers and suggests \"Pay\" or \"Hold\". Anything that failed,\n// or that nobody could check, is a reason to hold.\nconst supplier = $('Prepare Supplier Details').first().json;\nconst reasons = [];\nconst passed = [];\nlet cost = 0;\n\nfunction read(nodeName) {\n  const body = $(nodeName).first().json;\n  if (body.result?.status === 'completed' && body.result.output) {\n    cost += body.result.price_cents ?? 0;\n    return { output: body.result.output };\n  }\n  const problem = body.message ?? body.error?.message ?? body.error ?? 'there was no finished answer';\n  return { problem: String(problem) };\n}\n\n// Two names match when every main word of the shorter one is in the longer one.\nconst LEGAL_FORMS = new Set(['ab', 'as', 'asa', 'oy', 'oyj', 'sa', 'sas', 'sasu', 'sarl', 'eurl', 'sro', 'ou', 'spzoo', 'sp', 'zoo', 'spolka', 'akcyjna', 'z', 'o', 's', 'r', 'a']);\nfunction words(name) {\n  return String(name ?? '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase()\n    .replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/æ/g, 'ae')\n    .split(/[^a-z0-9]+/).filter((word) => word && !LEGAL_FORMS.has(word));\n}\nfunction sameName(a, b) {\n  const [short, long] = [words(a), words(b)].sort((x, y) => x.length - y.length);\n  return short.length > 0 && short.every((word) => long.includes(word));\n}\nfunction checkName(source, name) {\n  if (!name) reasons.push(`${source} gave no company name to compare with the invoice.`);\n  else if (sameName(name, supplier.supplier)) passed.push(`${source} has the name \"${name}\".`);\n  else reasons.push(`The invoice says \"${supplier.supplier}\", but ${source} says \"${name}\".`);\n}\n\n// 1. IBAN\nconst iban = read('Check IBAN');\nif (iban.problem) reasons.push(`The IBAN could not be checked: ${iban.problem}`);\nelse if (!iban.output.valid) reasons.push(`The IBAN is not valid. ${iban.output.error ?? ''}`.trim());\nelse {\n  passed.push('The IBAN has the right length and check digits.');\n  if (supplier.hold_if_bank_abroad && iban.output.country_code !== supplier.country_code) {\n    reasons.push(`The supplier is in ${supplier.country}, but the IBAN is from ${iban.output.country_code}.`);\n  }\n}\n\n// 2 and 3. VAT number and company register. Skipped when the IBAN did not pass.\nif ($('Check VAT Number').isExecuted) {\n  const vat = read('Check VAT Number');\n  if (vat.problem) reasons.push(`The VAT number could not be checked: ${vat.problem}`);\n  else if (vat.output.valid === false) reasons.push(`VAT number ${supplier.vat_number} is not valid in the VAT register.`);\n  else if (vat.output.valid !== true) reasons.push('The VAT register gave no clear answer.');\n  else {\n    passed.push(`VAT number ${supplier.vat_number} is valid.`);\n    if (!supplier.vat_number.startsWith(supplier.country_code)) {\n      reasons.push(`The VAT number is not from ${supplier.country}.`);\n    }\n    checkName('the VAT register', vat.output.company_name);\n  }\n\n  const company = read('Look Up Company Status');\n  if (company.problem) reasons.push(`The company could not be looked up: ${company.problem}`);\n  else {\n    const status = company.output.status ?? 'unknown';\n    if (status === 'active') passed.push(`The company register lists the company as active.${supplier.country_code === 'FR' ? ' In France this does not rule out insolvency.' : ''}`);\n    else reasons.push(`The company register gives the status \"${String(status).replace(/_/g, ' ')}\".`);\n    checkName('the company register', company.output.company_name);\n  }\n} else {\n  reasons.push('The VAT number and the company were not checked, because the IBAN did not pass.');\n}\n\n// The form page shows this as HTML, so the text is made safe first.\nconst safe = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);\nconst list = (items) => `<ul>${items.map((text) => `<li>${safe(sentence(text))}</li>`).join('')}</ul>`;\nconst suggestion = reasons.length ? 'Hold' : 'Pay';\n\nreturn [{\n  json: {\n    invoice: supplier.invoice,\n    supplier: supplier.supplier,\n    suggestion,\n    reasons: reasons.map(sentence),\n    passed: passed.map(sentence),\n    cost_cents: cost,\n    summary_html: [\n      `<p><strong>Suggestion: ${suggestion}</strong></p>`,\n      `<p>${safe(supplier.supplier)}, invoice ${safe(supplier.invoice)}</p>`,\n      reasons.length ? `<p>Reasons to hold:</p>${list(reasons)}` : '',\n      passed.length ? `<p>Passed:</p>${list(passed)}` : '',\n      '<p>These checks do not show who owns the bank account. If the account is new or has changed, call the supplier on a number you already have.</p>',\n    ].join(''),\n  },\n}];"
+        "jsCode": "// Reads the three answers and suggests \"Pay\" or \"Hold\". Anything that failed,\n// or that nobody could check, is a reason to hold.\nconst supplier = $('Prepare Supplier Details').first().json;\nconst reasons = [];\nconst passed = [];\nlet cost = 0;\n\nfunction read(nodeName) {\n  const body = $(nodeName).first().json;\n  if (body.result?.status === 'completed' && body.result.output) {\n    cost += body.result.price_cents ?? 0;\n    return { output: body.result.output };\n  }\n  const problem = body.message ?? body.error?.message ?? body.error ?? 'there was no finished answer';\n  return { problem: String(problem) };\n}\n\n// Ways to write each legal form, without accents, capitals or dots.\nconst LEGAL_FORMS = {\n  sro: ['spolecnost s rucenim omezenym', 'spolocnost s rucenim obmedzenym', 'spol s r o', 's r o', 'sro'],\n  as: ['akciova spolecnost', 'akciova spolocnost', 'aktsiaselts', 'aksjeselskap', 'a s', 'as'],\n  asa: ['allmennaksjeselskap', 'asa'],\n  ou: ['osauhing', 'ou'],\n  oy: ['osakeyhtio', 'aktiebolag', 'oy ab', 'oy', 'ab'],\n  oyj: ['julkinen osakeyhtio', 'oyj abp', 'oyj', 'abp'],\n  spzoo: ['spolka z ograniczona odpowiedzialnoscia', 'spolka z o o', 'sp z o o', 'spzoo'],\n  spk: ['spolka komandytowa', 'sp k'],\n  sa: ['societe anonyme', 'spolka akcyjna', 's a', 'sa'],\n  sas: ['societe par actions simplifiee', 's a s u', 's a s', 'sasu', 'sas'],\n  sarl: ['societe a responsabilite limitee', 's a r l', 'e u r l', 'sarl', 'eurl'],\n};\nconst SPELLINGS = Object.entries(LEGAL_FORMS)\n  .flatMap(([form, list]) => list.map((text) => [text, form]))\n  .sort((a, b) => b[0].length - a[0].length);\n\n// Splits a name into its own words and its legal form, which can come first or last.\nfunction readName(name) {\n  let rest = String(name ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n    .replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/æ/g, 'ae')\n    .replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();\n  const forms = [];\n  for (let found = true; found;) {\n    const hit = SPELLINGS.find(([text]) => rest.endsWith(` ${text}`) || rest.startsWith(`${text} `));\n    found = Boolean(hit);\n    if (!hit) break;\n    rest = rest.endsWith(` ${hit[0]}`) ? rest.slice(0, -hit[0].length - 1) : rest.slice(hit[0].length + 1);\n    forms.push(hit[1]);\n  }\n  return { words: rest.split(' ').filter(Boolean), forms };\n}\n\n// The same name has the same words, in any order. The legal form may be left out, but not differ.\nfunction compareNames(a, b) {\n  const [one, two] = [readName(a), readName(b)];\n  const shared = one.words.filter((word) => two.words.includes(word));\n  if (!shared.length) return 'different';\n  if ([...one.words].sort().join(' ') !== [...two.words].sort().join(' ')) return 'part';\n  const clash = one.forms.length && two.forms.length && !one.forms.some((form) => two.forms.includes(form));\n  return clash ? 'legal form' : 'same';\n}\nfunction checkName(source, name) {\n  if (!name) {\n    reasons.push(`${source} gave no company name to compare with the invoice.`);\n    return;\n  }\n  const result = compareNames(name, supplier.supplier);\n  const names = `the invoice says \"${supplier.supplier}\", and ${source} says \"${name}\".`;\n  if (result === 'same') passed.push(`${source} has the name \"${name}\".`);\n  else if (result === 'part') reasons.push(`The names match only in part: ${names}`);\n  else if (result === 'legal form') reasons.push(`The names have different legal forms: ${names}`);\n  else reasons.push(`The names do not match: ${names}`);\n}\n\n// Registration numbers are compared by their digits, without zeros in front.\n// A French number with 14 digits is one office. The company is the first nine.\nfunction sameNumber(typed, found) {\n  const digits = (value) => String(value ?? '').replace(/\\D/g, '');\n  const wanted = supplier.country_code === 'FR' && digits(typed).length === 14 ? digits(typed).slice(0, 9) : digits(typed);\n  const bare = (value) => value.replace(/^0+/, '');\n  return bare(wanted) !== '' && bare(wanted) === bare(digits(found));\n}\nconst plainVat = (value) => String(value).toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(NO\\d+)MVA$/, '$1');\n\n// 1. IBAN. Nothing is checked when the registration number is missing.\nconst iban = supplier.has_number ? read('Check IBAN') : {};\nif (!supplier.has_number) reasons.push(`\"${Object.values(supplier.company_input)[0]}\" is not a registration number. Fill in the form again with the number of the company, not its name. Nothing was checked or charged.`);\nelse if (iban.problem) reasons.push(`The IBAN could not be checked: ${iban.problem}`);\nelse if (!iban.output.valid) reasons.push(`The IBAN is not valid. ${iban.output.error ?? ''}`.trim());\nelse {\n  // Without a known length for the country, only the check digits were checked.\n  if (iban.output.expected_length) passed.push('The IBAN has the right length and check digits.');\n  else reasons.push(`The length of the IBAN could not be checked, because \"${iban.output.country_code}\" is not in the list of IBAN countries.`);\n  if (supplier.hold_if_bank_abroad && iban.output.country_code !== supplier.country_code) {\n    reasons.push(`The supplier is in ${supplier.country}, but the IBAN is from ${iban.output.country_code}.`);\n  }\n}\n\n// 2 and 3. VAT number and company register. Skipped when the IBAN did not pass.\nif ($('Check VAT Number').isExecuted) {\n  const vat = read('Check VAT Number');\n  if (vat.problem) reasons.push(`The VAT number could not be checked: ${vat.problem}`);\n  else if (vat.output.valid === false) reasons.push(`VAT number ${supplier.vat_number} is not valid in the VAT register.`);\n  else if (vat.output.valid !== true) reasons.push('The VAT register gave no clear answer.');\n  else {\n    if (vat.output.stale) reasons.push(`The VAT register did not answer. This is its answer from ${String(vat.output.cached_at ?? 'an earlier day').slice(0, 10)}: VAT number ${supplier.vat_number} is valid.`);\n    else passed.push(`VAT number ${supplier.vat_number} is valid.`);\n    if (!supplier.vat_number.startsWith(supplier.country_code)) {\n      reasons.push(`The VAT number is not from ${supplier.country}.`);\n    }\n    checkName('the VAT register', vat.output.company_name);\n  }\n\n  const company = read('Look Up Company Status');\n  if (company.problem) reasons.push(`The company could not be looked up: ${company.problem}`);\n  else {\n    const [[field, typed]] = Object.entries(supplier.company_input);\n    const found = company.output[field];\n    if (sameNumber(typed, found)) passed.push(`The company register has the registration number ${found}.`);\n    else reasons.push(found\n      ? `You typed registration number ${typed}, but the company register answered about ${found}. That can be another company.`\n      : 'The company register gave no registration number to compare with.');\n    const ownVat = company.output.vat_number;\n    if (ownVat && plainVat(ownVat) !== plainVat(supplier.vat_number)) {\n      reasons.push(`The invoice has VAT number ${supplier.vat_number}, but the one that belongs to this company is ${ownVat}.`);\n    }\n    const status = company.output.status ?? 'unknown';\n    if (status === 'active') passed.push(`The company register lists the company as active.${supplier.country_code === 'FR' ? ' In France this does not rule out insolvency.' : ''}`);\n    else reasons.push(`The company register gives the status \"${String(status).replace(/_/g, ' ')}\".`);\n    // The French register can add a short name in brackets after the name.\n    const name = String(company.output.company_name ?? '');\n    checkName('the company register', supplier.country_code === 'FR' ? name.replace(/\\s*\\([^()]*\\)$/, '') : name);\n  }\n} else if (supplier.has_number) {\n  reasons.push('The VAT number and the company were not checked, because the IBAN did not pass.');\n}\n\n// The form page shows this as HTML, so the text is made safe first.\nconst safe = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);\nconst list = (items) => `<ul>${items.map((text) => `<li>${safe(sentence(text))}</li>`).join('')}</ul>`;\nconst suggestion = reasons.length ? 'Hold' : 'Pay';\n\nreturn [{\n  json: {\n    invoice: supplier.invoice,\n    supplier: supplier.supplier,\n    suggestion,\n    reasons: reasons.map(sentence),\n    passed: passed.map(sentence),\n    cost_cents: cost,\n    summary_html: [\n      `<p><strong>Suggestion: ${suggestion}</strong></p>`,\n      `<p>${safe(supplier.supplier)}, invoice ${safe(supplier.invoice)}</p>`,\n      reasons.length ? `<p>Reasons to hold:</p>${list(reasons)}` : '',\n      passed.length ? `<p>Passed:</p>${list(passed)}` : '',\n      '<p>These checks do not show who owns the bank account. If the account is new or has changed, call the supplier on a number you already have.</p>',\n    ].join(''),\n  },\n}];"
       },
       "id": "2f9bf96f-5d18-4df7-82ba-c9c452ac35d6",
       "name": "Suggest Pay or Hold",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1580,
+        1780,
         300
       ]
     },
@@ -358,7 +393,7 @@
       "type": "n8n-nodes-base.form",
       "typeVersion": 2.3,
       "position": [
-        1780,
+        1980,
         300
       ]
     },
@@ -429,7 +464,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1980,
+        2180,
         300
       ]
     },
@@ -445,7 +480,7 @@
       "type": "n8n-nodes-base.form",
       "typeVersion": 2.3,
       "position": [
-        2180,
+        2380,
         300
       ]
     }
@@ -477,7 +512,25 @@
       "main": [
         [
           {
+            "node": "Has a Registration Number?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has a Registration Number?": {
+      "main": [
+        [
+          {
             "node": "Check IBAN",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Suggest Pay or Hold",
             "type": "main",
             "index": 0
           }

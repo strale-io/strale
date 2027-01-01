@@ -42,11 +42,11 @@ const toc = [
 
   <section id="install" aria-labelledby="install-title">
     <h2 id="install-title" class="t-section">Install the node</h2>
-    <p class="t-body">n8n has verified the Strale node, so you can add it from inside n8n. Only the owner or an admin of the n8n instance can install it. After that, everyone on the instance can use it.</p>
+    <p class="t-body">n8n has verified the Strale node, so you can add it from inside n8n. Owner and admin accounts can install it, and all members of the n8n instance can then use it (<a class="link" href="https://docs.n8n.io/integrations/community-nodes/installation/verified-install/">n8n’s instructions</a>).</p>
     <ol class="steps">
       <li>
         <h3 class="t-subhead">Find it</h3>
-        <p class="t-body">Open a workflow, select <strong>+</strong> and search for “Strale”. It is listed under <strong>More from the community</strong>.</p>
+        <p class="t-body">Open a workflow, select <strong>+</strong> and search for “Strale”. Look for the section <strong>More from the community</strong> at the bottom of the panel.</p>
       </li>
       <li>
         <h3 class="t-subhead">Install it</h3>
@@ -61,7 +61,7 @@ const toc = [
 
   <section id="workflows" aria-labelledby="workflows-title">
     <h2 id="workflows-title" class="t-section">Ready workflows</h2>
-    <p class="t-body">Copy a workflow, open an empty workflow in n8n and paste it with Ctrl+V (⌘V on a Mac). If n8n asks whether you are pasting from an AI tool, choose <strong>Skip</strong>. The yellow note in each workflow lists the set-up, step by step. There is no key in the files: you add yours in n8n.</p>
+    <p class="t-body">Copy a workflow, open an empty workflow in n8n and paste it with Ctrl+V (⌘V on a Mac). The yellow note in each workflow lists the set-up, step by step. There is no key in the files: you add yours in n8n.</p>
     {workflows.map((w) => (
       <article class="workflow" id={w.id} aria-labelledby={`${w.id}-title`}>
         <h3 id={`${w.id}-title`} class="t-subhead">{w.title}</h3>
@@ -93,7 +93,7 @@ const toc = [
         <script is:inline type="application/json" id={`${w.id}-json`} set:html={inScript(w.json)} />
       </article>
     ))}
-    <p class="t-compact muted">You pay for a check when it gives an answer, also when the answer is “not valid” or “down”. A check that fails is not charged. With a key, your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month across the free tools, and then each call costs the tool’s normal price.</p>
+    <p class="t-compact muted">You pay for a check when it gives an answer, also when the answer is “not valid” or “down”. A check that fails is not charged. A speed test that is still running when the report is written is charged if it finishes later. Running a workflow again makes its checks again, and you pay for them again. With a key, your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month across the free tools, and then each call costs the tool’s normal price.</p>
   </section>
 
   <section id="other-tools" aria-labelledby="other-tools-title">

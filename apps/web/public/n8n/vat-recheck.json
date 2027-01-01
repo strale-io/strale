@@ -3,8 +3,8 @@
   "nodes": [
     {
       "parameters": {
-        "content": "### How it works\n\nFor anyone who sells to businesses in other countries and keeps their VAT numbers on file. On the first of every month the workflow checks each number in your list and compares the answer with the last one.\n\nYou get an email only when something needs a look: a number that changed, a number that was not valid the first time it was checked, or a number that could not be checked. A failed check never overwrites the last known result.\n\n### Setup\n\n1. Install the Strale node (n8n-nodes-strale) from the nodes panel.\n2. Create a data table named \"Customer VAT numbers\" with four text columns: customer, vat_number, last_result and last_checked. Fill in the first two. Write each VAT number with its country letters first.\n3. Get an API key at strale.io/signup and add it as the credential in \"Check VAT Number\".\n4. Fill in both email addresses in \"Your Settings\" and add your SMTP account in \"Email the Changes\".\n5. Run it once by hand. The first run saves the starting point.\n\nEU, Norwegian and Swiss numbers work. British numbers may come back as not checked.\n\n### Customization\n\nSwap the email for a Slack or Teams message, or change the day in \"First of the Month\".",
-        "height": 700,
+        "content": "### How it works\n\nFor anyone who sells to businesses in other countries and keeps their VAT numbers on file. On the first of every month the workflow checks each number in your list and compares the answer with the last one.\n\nYou get an email only when something needs a look: a number that changed, a number that was not valid the first time it was checked, a number that could not be checked, or an empty list. A failed check never overwrites the last known result.\n\nA number on several rows is checked once. Running the workflow again checks every number again, and you pay for it again.\n\n### Setup\n\n1. Install the Strale node (n8n-nodes-strale) from the nodes panel.\n2. Create a data table named \"Customer VAT numbers\" with four text columns: customer, vat_number, last_result and last_checked. Fill in the first two. Write each VAT number with its country letters first.\n3. Get an API key at strale.io/signup and add it as the credential in \"Check VAT Number\".\n4. Fill in both email addresses in \"Your Settings\" and add your SMTP account in \"Email the Changes\".\n5. Run it once by hand. The first run saves the starting point.\n\nEU, Norwegian and Swiss numbers work. British numbers may come back as not checked.\n\n### Customization\n\nSwap the email for a Slack or Teams message, or change the day in \"First of the Month\".",
+        "height": 780,
         "width": 480,
         "color": 1
       },
@@ -19,7 +19,7 @@
     },
     {
       "parameters": {
-        "content": "## Customer list\nRows without a VAT number are left out.",
+        "content": "## Customer list\nRows without a VAT number are left out. If there are none at all, you get an email that says so.",
         "height": 420,
         "width": 860,
         "color": 7
@@ -111,7 +111,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        200,
+        180,
         300
       ]
     },
@@ -130,7 +130,21 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1,
       "position": [
-        400,
+        360,
+        300
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per VAT number. A number on several rows is checked and paid for once.\nconst numbers = new Map();\nfor (const { json: row } of $input.all()) {\n  const number = String(row.vat_number ?? '').replace(/[\\s.-]/g, '').toUpperCase();\n  if (!number) continue;\n  if (!numbers.has(number)) numbers.set(number, []);\n  numbers.get(number).push({ id: row.id, customer: row.customer, last_result: row.last_result });\n}\n\nif (!numbers.size) {\n  return [{ json: {\n    has_number: false,\n    subject: 'VAT numbers: the list is empty',\n    message: 'No VAT number was checked, because the table \"Customer VAT numbers\" has none.',\n  } }];\n}\nreturn [...numbers].map(([vat_number, rows]) => ({ json: { has_number: true, vat_number, rows } }));"
+      },
+      "id": "c7020280-c18a-4df3-8cbc-8a03b9b52942",
+      "name": "List VAT Numbers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
         300
       ]
     },
@@ -145,12 +159,12 @@
           },
           "conditions": [
             {
-              "id": "37918089-c9e1-4a9e-84ae-810b54b97575",
-              "leftValue": "={{ String($json.vat_number ?? '').trim() }}",
+              "id": "3b9e1627-4362-4d1e-83c5-e12231826020",
+              "leftValue": "={{ $json.has_number }}",
               "rightValue": "",
               "operator": {
-                "type": "string",
-                "operation": "notEmpty",
+                "type": "boolean",
+                "operation": "true",
                 "singleValue": true
               }
             }
@@ -160,12 +174,12 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "dd49fbc3-9ca8-4823-876b-4eb71a0f0c82",
-      "name": "Keep Rows With a VAT Number",
-      "type": "n8n-nodes-base.filter",
+      "id": "e0c3a8e4-43f0-4cd6-8351-33a2168e46aa",
+      "name": "Any Numbers?",
+      "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        600,
+        700,
         300
       ]
     },
@@ -173,7 +187,7 @@
       "parameters": {
         "resource": "vatNumber",
         "operation": "check",
-        "vatNumber": "={{ $json.vat_number.trim() }}"
+        "vatNumber": "={{ $json.vat_number }}"
       },
       "id": "10452d13-fb54-4aa6-89fa-4e26e69a52a4",
       "name": "Check VAT Number",
@@ -187,7 +201,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Compares each answer with the last one in the table.\n// A number that could not be checked keeps its last known result.\nconst customers = $('Keep Rows With a VAT Number').all();\nconst today = $now.toISODate();\nconst changes = [];\nconst unchecked = [];\nconst rows = [];\n\n$input.all().forEach((item, index) => {\n  const customer = customers[index].json;\n  const answer = item.json;\n  const label = `${customer.customer || 'No name'} (${customer.vat_number})`;\n\n  if (answer.error || typeof answer.valid !== 'boolean') {\n    const why = answer.error?.message ?? answer.error ?? 'the register gave no clear answer';\n    unchecked.push(`${label}: ${why}`);\n    return;\n  }\n\n  const result = answer.valid ? 'valid' : 'not valid';\n  const before = customer.last_result || '';\n  if (before && before !== result) changes.push(`${label}: was ${before}, now ${result}`);\n  // On the first check there is nothing to compare with, so only bad news counts.\n  if (!before && result === 'not valid') changes.push(`${label}: first check, not valid`);\n  rows.push({ id: customer.id, last_result: result, last_checked: today });\n});\n\nconst message = [\n  changes.length ? `Need a look:\\n${changes.map((line) => `- ${line}`).join('\\n')}` : '',\n  unchecked.length ? `Could not be checked this time (the last known result is kept):\\n${unchecked.map((line) => `- ${line}`).join('\\n')}` : '',\n].filter(Boolean).join('\\n\\n');\n\nreturn [{\n  json: {\n    checked: rows.length,\n    something_to_report: changes.length + unchecked.length > 0,\n    subject: `VAT numbers: ${changes.length} to look at, ${unchecked.length} not checked`,\n    message: `${message}\\n\\n${rows.length} of ${customers.length} numbers were checked on ${today}.`,\n    rows,\n  },\n}];"
+        "jsCode": "// Compares each answer with the last one in the table.\n// A number that could not be checked keeps its last known result.\nconst numbers = $('List VAT Numbers').all();\nconst today = $now.toISODate();\nconst changes = [];\nconst unchecked = [];\nconst save = [];\n\n$input.all().forEach(({ json: answer }, index) => {\n  const { vat_number, rows } = numbers[index].json;\n  const label = (row) => `${row.customer || 'No name'} (${vat_number})`;\n\n  let problem = '';\n  if (answer.error || typeof answer.valid !== 'boolean') problem = answer.error?.message ?? answer.error ?? 'the register gave no clear answer';\n  // The Strale node marks an old answer in \"source\".\n  else if (/stale cache/i.test(answer.source ?? '')) problem = 'the register did not answer, and an old answer is not a new check';\n  if (problem) {\n    for (const row of rows) unchecked.push(`${label(row)}: ${problem}`);\n    return;\n  }\n\n  const result = answer.valid ? 'valid' : 'not valid';\n  for (const row of rows) {\n    // Only these two words count as an earlier result, however they were typed.\n    const typed = String(row.last_result ?? '').trim().toLowerCase();\n    const before = ['valid', 'not valid'].includes(typed) ? typed : '';\n    if (before && before !== result) changes.push(`${label(row)}: was ${before}, now ${result}`);\n    // On the first check there is nothing to compare with, so only bad news counts.\n    if (!before && result === 'not valid') changes.push(`${label(row)}: first check, not valid`);\n    save.push({ id: row.id, last_result: result, last_checked: today });\n  }\n});\n\nconst customers = numbers.reduce((sum, { json }) => sum + json.rows.length, 0);\nconst message = [\n  changes.length ? `Need a look:\\n${changes.map((line) => `- ${line}`).join('\\n')}` : '',\n  unchecked.length ? `Could not be checked this time (the last known result is kept):\\n${unchecked.map((line) => `- ${line}`).join('\\n')}` : '',\n].filter(Boolean).join('\\n\\n');\n\nreturn [{\n  json: {\n    checked: save.length,\n    something_to_report: changes.length + unchecked.length > 0,\n    subject: `VAT numbers: ${changes.length} to look at, ${unchecked.length} not checked`,\n    message: `${message}\\n\\n${save.length} of ${customers} customers were checked on ${today}.`,\n    rows: save,\n  },\n}];"
       },
       "id": "7ad3b6c2-8038-4d21-895e-85117ebbc738",
       "name": "Compare With Last Time",
@@ -255,7 +269,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// One item per row that got a clear answer.\nreturn $('Compare With Last Time').first().json.rows.map((row) => ({ json: row }));"
+        "jsCode": "// One item per row that got a clear answer.\nif (!$('Compare With Last Time').isExecuted) return [];\nreturn $('Compare With Last Time').first().json.rows.map((row) => ({ json: row }));"
       },
       "id": "fdf70d2d-f9a7-4694-853e-455d703dbd4b",
       "name": "List Rows to Save",
@@ -334,18 +348,36 @@
       "main": [
         [
           {
-            "node": "Keep Rows With a VAT Number",
+            "node": "List VAT Numbers",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Keep Rows With a VAT Number": {
+    "List VAT Numbers": {
+      "main": [
+        [
+          {
+            "node": "Any Numbers?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Numbers?": {
       "main": [
         [
           {
             "node": "Check VAT Number",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email the Changes",
             "type": "main",
             "index": 0
           }
