@@ -43,7 +43,7 @@ const WORKFLOWS: WorkflowCopy[] = [
     steps: [
       "Checks the length and check digits of the IBAN. If they are wrong, it stops checking there.",
       "Checks the VAT number and compares the name in the VAT register with the invoice.",
-      "Looks up the company in an official register in its country, reads its status and compares its name and numbers with the invoice.",
+      "Looks up the company in an official register in its country, reads its status and compares its name and registration number with the invoice. Where the register gives a VAT number, it compares that too.",
       "Shows the suggestion and waits for a person to choose. It never pays anything.",
     ],
     note: "The checks do not show who owns the bank account. If the account is new or has changed, call the supplier on a number you already have.",
