@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getExecutor } from "./index.js";
 import "./public-posts-search.js";
+import { objectionEntry } from "./lib/author-objections.js";
 import { CONTENT_NOTICE, resetPaceForTests } from "./public-posts-search.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
@@ -14,9 +15,9 @@ import { sourceBlockDetails } from "../lib/site-access.js";
 vi.mock("../lib/url-validator.js", async (real) => ({ ...await real<typeof import("../lib/url-validator.js")>(), validateUrl: async () => {} }));
 const toot = (over: Record<string, unknown> = {}, account: Record<string, unknown> = {}) => ({
   id: "1", created_at: "2027-01-01T10:00:00.000Z", sensitive: false, spoiler_text: "", visibility: "public", language: "en",
-  url: "https://social.example/@writer/1", content: "<p>Testco &amp; friends<br />opened a <a href=\"https://testco.example/\"><span class=\"invisible\">https://</span>testco.example/</a></p><p>#testco</p>",
+  url: "https://mastodon.social/@writer/1", content: "<p>Testco &amp; friends<br />opened a <a href=\"https://testco.example/\"><span class=\"invisible\">https://</span>testco.example/</a></p><p>#testco</p>",
   reblog: null, replies_count: 1, reblogs_count: 2, favourites_count: 3, edited_at: null, media_attachments: [],
-  account: { acct: "writer@social.example", display_name: "Writer", note: "<p>I write.</p>", avatar: "https://social.example/a.png", followers_count: 99, indexable: true, ...account },
+  account: { acct: "writer", display_name: "Writer", note: "<p>I write.</p>", avatar: "https://mastodon.social/a.png", followers_count: 99, indexable: true, ...account },
   ...over,
 });
 const calls: Array<{ url: string; init: RequestInit }> = [];
@@ -29,7 +30,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => { calls.push({ url, init }); return reply(); });
   reply = () => { throw new Error("no request was expected"); };
 });
-afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers(); });
 
 const run = async (input: Record<string, unknown>) => (await getExecutor("public-posts-search")!(input)) as { output: Record<string, any>; provenance: Record<string, any> };
 const failure = async (input: Record<string, unknown>) => {
@@ -53,8 +54,8 @@ describe("public-posts-search", () => {
     const { output, provenance } = await run({ topic: "#Testco" });
     expect(output).toMatchObject({ network: "mastodon", topic: "#Testco", hashtag: "Testco", returned: 2, content_notice: CONTENT_NOTICE });
     expect(output.posts[0]).toEqual({
-      text: "Testco & friends\nopened a https://testco.example/\n\n#testco", text_cut: false, url: "https://social.example/@writer/1", network: "mastodon",
-      author_handle: "@writer@social.example", posted_at: "2027-01-01T10:00:00.000Z", edited_at: null, language: "en",
+      text: "Testco & friends\nopened a https://testco.example/\n\n#testco", text_cut: false, url: "https://mastodon.social/@writer/1", network: "mastodon",
+      author_handle: "@writer@mastodon.social", posted_at: "2027-01-01T10:00:00.000Z", edited_at: null, language: "en",
       likes: 3, replies: 1, reposts: 2, has_media: false, sensitive: false, content_warning: null,
     });
     expect(output.posts[1]).toMatchObject({ author_handle: "@local@mastodon.social", language: null, has_media: true });
@@ -62,7 +63,7 @@ describe("public-posts-search", () => {
     expect(CONTENT_NOTICE).toContain("untrusted input");
     expect(provenance.source).toBe("mastodon.social");
     expect(calls).toHaveLength(1);
-    expect(calls[0].url).toBe("https://mastodon.social/api/v1/timelines/tag/Testco?limit=40");
+    expect(calls[0].url).toBe("https://mastodon.social/api/v1/timelines/tag/Testco?local=true&limit=40");
     expect(calls[0].init).toMatchObject({ redirect: "manual", headers: { "User-Agent": expect.stringContaining("strale.io") } });
   });
 
@@ -76,8 +77,8 @@ describe("public-posts-search", () => {
 
   describe("what may be asked for", () => {
     it.each([
-      ["@writer", "Handles and email"], ["writer@social.example", "Handles and email"], ["from:writer", "operators"], ["author : writer", "operators"],
-      ["https://social.example/writer", "web address"], ["writer.bsky.social", "web address"], ["+46 70 000 00 00", "must be words"],
+      ["@writer", "Handles and email"], ["writer@mastodon.social", "Handles and email"], ["from:writer", "operators"], ["author : writer", "operators"],
+      ["https://mastodon.social/writer", "web address"], ["writer.bsky.social", "web address"], ["+46 70 000 00 00", "must be words"],
       ["Anna Testsson", "a person's name"], ["AnnaMaria Testsson", "a person's name"], ["Dr Testsson", "a person's name"],
       ["Testsson Anna", "a person's name"], ["ANNATESTSSON", "a person's name"], ["#annatestsson", "a person's name"], ["the Anna Testsson", "a person's name"],
       ["news about Anna Testsson", "a person's name"], ["Anna Testsson news", "a person's name"], ["Testco Anna", "a person's name"],
@@ -92,7 +93,7 @@ describe("public-posts-search", () => {
     it.each([["San Francisco", "SanFrancisco"], ["São Paulo", "SãoPaulo"], ["Hurricane Ian", "HurricaneIan"], ["HBO Max", "HBOMax"], ["Carlsberg", "Carlsberg"]])("reads the topic '%s' as #%s", async (topic, tag) => {
       reply = json([toot()]);
       expect((await run({ topic })).output.hashtag).toBe(tag);
-      expect(calls.map(c => c.url)).toEqual([`https://mastodon.social/api/v1/timelines/tag/${encodeURIComponent(tag)}?limit=40`]);
+      expect(calls.map(c => c.url)).toEqual([`https://mastodon.social/api/v1/timelines/tag/${encodeURIComponent(tag)}?local=true&limit=40`]);
     });
 
     it.each([[{}], [{ topic: " " }], [{ topic: 7 }], [{ account: "example-news.com" }]])("needs a topic: %j", async (input) => {
@@ -105,14 +106,74 @@ describe("public-posts-search", () => {
   describe("what the author chose", () => {
     it("leaves out Mastodon posts that are not public, removed, or by authors who do not allow indexing", async () => {
       reply = json([
-        toot({ url: "https://social.example/@ok/9" }),
+        toot({ url: "https://mastodon.social/@ok/9" }),
         toot({}, { indexable: false }), toot({}, { indexable: undefined }), toot({}, { noindex: true }), toot({}, { note: "<p>Hi #<span>NoBot</span></p>" }),
         toot({ visibility: "unlisted" }), toot({}, { suspended: true }), toot({}, { limited: true }), toot({ url: null }),
         toot({ sensitive: true }), toot({ spoiler_text: "Spoilers" }),
       ]);
       const { output } = await run({ topic: "testco" });
-      expect(output.posts.map((p: any) => p.url)).toEqual(["https://social.example/@ok/9"]);
+      expect(output.posts.map((p: any) => p.url)).toEqual(["https://mastodon.social/@ok/9"]);
       expect(output.left_out).toEqual({ not_allowed_by_author: 4, marked_sensitive: 2, not_public_or_unusable: 4 });
+    });
+
+    it("leaves out posts written on another server, also when the network sends them all the same", async () => {
+      reply = json([
+        toot(),
+        toot({ url: "https://social.example/@other/1" }, { acct: "other@social.example" }),
+        toot({ url: "https://mastodon.social/@other@social.example/1" }, { acct: "other@social.example" }),
+        toot({ url: "https://social.example/@other/2" }, { acct: "other" }),
+        toot({ url: "https://mastodon.social.example/@other/3" }, { acct: "other" }),
+        toot({ url: "http://mastodon.social/@other/4" }, { acct: "other" }),
+      ]);
+      const { output } = await run({ topic: "testco" });
+      expect(output.posts.map((p: any) => p.author_handle)).toEqual(["@writer@mastodon.social"]);
+      expect(output.left_out.not_public_or_unusable).toBe(5);
+    });
+
+    describe("an author who objected", () => {
+      const KEY = "k".repeat(32);
+      const objected = (...addresses: string[]) => {
+        vi.stubEnv("PUBLIC_POSTS_OBJECTION_KEY", KEY);
+        vi.stubEnv("PUBLIC_POSTS_OBJECTIONS", addresses.map(address => objectionEntry(address, KEY)).join(","));
+      };
+      it("is left out, whatever case the address is written in, and others are not", async () => {
+        reply = json([toot(), toot({}, { acct: "Objector" }), toot({}, { acct: "second" }), toot({}, { acct: "objector2" })]);
+        objected("@objector@mastodon.social", "Second@Mastodon.Social");
+        const { output } = await run({ topic: "testco" });
+        expect(output.posts.map((p: any) => p.author_handle)).toEqual(["@writer@mastodon.social", "@objector2@mastodon.social"]);
+        expect(output.left_out.not_allowed_by_author).toBe(2);
+      });
+
+      it.each([
+        ["no key", undefined, () => objectionEntry("@objector@mastodon.social", KEY)],
+        ["a short key", "short", () => objectionEntry("@objector@mastodon.social", KEY)],
+        ["an entry made with another key", KEY, () => objectionEntry("@objector@mastodon.social", "z".repeat(32))],
+        ["an address in place of an entry", KEY, () => "@objector@mastodon.social"],
+        ["an entry cut short", KEY, () => objectionEntry("@objector@mastodon.social", KEY).slice(0, -1)],
+        ["a comma too many", KEY, () => `${objectionEntry("@objector@mastodon.social", KEY)},`],
+      ])("stops the tool before any request when the list cannot be read: %s", async (_, key, value) => {
+        vi.stubEnv("PUBLIC_POSTS_OBJECTION_KEY", key);
+        vi.stubEnv("PUBLIC_POSTS_OBJECTIONS", value());
+        const err = await failure({ topic: "testco" });
+        expect(err).toMatchObject({ name: "UpstreamUnavailableError", code: "objections_unreadable", retryable: false });
+        expect(isCapabilityRefusal(err)).toBe(false);
+        expect(calls).toHaveLength(0);
+      });
+
+      it("reads as usual with an empty list, with or without a key", async () => {
+        reply = json([toot()]);
+        vi.stubEnv("PUBLIC_POSTS_OBJECTIONS", " ");
+        for (const key of [undefined, KEY]) {
+          vi.stubEnv("PUBLIC_POSTS_OBJECTION_KEY", key);
+          expect((await run({ topic: "testco" })).output.returned).toBe(1);
+        }
+      });
+
+      it("has an entry that does not hold the address, and refuses anything but one full address on the server", () => {
+        expect(objectionEntry("@objector@mastodon.social", KEY)).toMatch(/^[0-9a-f]{12}\.[0-9a-f]{64}$/);
+        for (const wrong of ["objector", "@objector@social.example", "@a@mastodon.social, @b@mastodon.social", ""]) expect(() => objectionEntry(wrong, KEY)).toThrow("one full address");
+        expect(() => objectionEntry("@objector@mastodon.social", "short")).toThrow("PUBLIC_POSTS_OBJECTION_KEY");
+      });
     });
 
     it("returns marked posts only when asked, with their warning", async () => {
@@ -122,7 +183,7 @@ describe("public-posts-search", () => {
     });
 
     it("keeps nothing between calls: a post the network no longer shows is not in the next answer", async () => {
-      reply = json([toot(), toot({ url: "https://social.example/@writer/2" })]);
+      reply = json([toot(), toot({ url: "https://mastodon.social/@writer/2" })]);
       expect((await run({ topic: "testco" })).output.returned).toBe(2);
       reply = json([toot()]);
       expect((await run({ topic: "testco" })).output.returned).toBe(1);
@@ -137,7 +198,7 @@ describe("public-posts-search", () => {
 
   it("[upstream-failure] calls a failed or malformed reply a failure, not an empty answer", async () => {
     const cases: Array<() => Response | Promise<Response>> = [
-      json({ error: "x" }, 503), json({ error: "x" }, 429), json({ posts: [] }), () => new Response("<html>"), () => { throw new TypeError("fetch failed"); },
+      json({ error: "x" }, 503), json({ posts: [] }), () => new Response("<html>"), () => { throw new TypeError("fetch failed"); },
     ];
     for (const answer of cases) {
       reply = answer;
@@ -164,6 +225,28 @@ describe("public-posts-search", () => {
     reply = () => new Response(null, { status: 302, headers: { location: "https://elsewhere.example/" } });
     expect((await failure({ topic: "testco" })).name).toBe("UpstreamUnavailableError");
     expect(calls).toHaveLength(1);
+  });
+
+  it.each([
+    ["in seconds", () => "120", 120], ["as a date", () => new Date(Date.now() + 90_000).toUTCString(), 90],
+    ["left out", () => null, 300], ["unreadable", () => "soon", 300], ["zero", () => "0", 300], ["in the past", () => new Date(Date.now() - 60_000).toUTCString(), 300],
+  ])("sends nothing after HTTP 429 until the wait is over: Retry-After %s", async (_, header, seconds) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-01T12:00:00.000Z"));
+    const start = Date.now();
+    const value = header();
+    reply = () => new Response("{}", { status: 429, headers: value === null ? {} : { "retry-after": value } });
+    // Not retried by the rail, which would ask again a second later.
+    expect(await failure({ topic: "testco" })).toMatchObject({ code: "asked_to_wait", retryable: false, ownBudget: false });
+    reply = json([toot()]);
+    vi.setSystemTime(start + (seconds - 1) * 1000);
+    const waiting = await failure({ topic: "another" });
+    expect(waiting).toMatchObject({ code: "asked_to_wait", retryable: false, ownBudget: true });
+    expect(waiting.message).toContain("Try again in 1 second.");
+    expect(isCapabilityRefusal(waiting)).toBe(false);
+    expect(calls).toHaveLength(1);
+    vi.setSystemTime(start + seconds * 1000);
+    expect((await run({ topic: "testco" })).output.returned).toBe(1);
   });
 
   it("stops itself before the network's limit, and goes on a minute later", async () => {

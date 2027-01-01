@@ -3086,7 +3086,7 @@ vendors:
       - state: evaluating
         date: 2027-01-01
         decision: unknown
-        reason: "Free public hashtag timeline for public-posts-search, read without an account. The tool is not onboarded; this becomes active once it is."
+        reason: "Free public hashtag timeline for public-posts-search, read without an account, for posts written on that server only. The tool is not onboarded; this becomes active once it is."
     reevaluation_triggers: []
     verification:
       terms:

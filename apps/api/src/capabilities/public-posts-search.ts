@@ -1,19 +1,22 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { readBoundedInt } from "../lib/capability-input.js";
+import { logError } from "../lib/log.js";
 import { readJsonWithLimit } from "../lib/resource-limits.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { isBlockStatus, SourceBlockedError } from "../lib/site-access.js";
 import { sliceStorable } from "../lib/storable-json.js";
 import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../lib/upstream-result.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
+import { readObjections } from "./lib/author-objections.js";
 import { decode, visible } from "./lib/page-text.js";
 import { looksLikePersonName } from "./lib/person-name.js";
 import { replaceTags } from "./lib/strip-tags.js";
 
 /**
- * public-posts-search: recent public posts with a hashtag, as seen from the
- * Mastodon server mastodon.social.
+ * public-posts-search: recent public posts with a hashtag, written on the
+ * Mastodon server mastodon.social. Posts from other servers are not returned:
+ * the rule asks for each server's own terms to be read, and we read only this one's.
  *
  * DEC-20270101-D allows this for "a named organisation, story or topic", with
  * "no search by a private person's name, no profile building, and deletions
@@ -21,11 +24,15 @@ import { replaceTags } from "./lib/strip-tags.js";
  *   - a topic may not be a handle, an address or what reads as a person's name;
  *   - every call reads the network afresh and nothing is cached, so a post the
  *     network no longer shows is not in the next answer. Strale's records keep
- *     no posts and no handles of authors either (lib/not-kept-outputs.ts).
+ *     no posts and no handles of authors either (lib/not-kept-outputs.ts);
+ *   - an author who objects is left out at once (lib/author-objections.ts).
+ * No error and no log line may quote a post, a handle or a link
+ * (public-posts-search.logs.test.ts).
  */
 // Error messages name no web address: sanitizeFailureReason would replace it with "[service]".
 const MASTODON = "Mastodon";
-const MASTODON_TAG = "https://mastodon.social/api/v1/timelines/tag/";
+const MASTODON_HOST = "mastodon.social";
+const MASTODON_TAG = `https://${MASTODON_HOST}/api/v1/timelines/tag/`;
 
 const MAX_POSTS = 20;
 /** Read in the one request, so that posts left out do not empty the answer. Mastodon allows no more. */
@@ -47,13 +54,33 @@ export const CONTENT_NOTICE =
 const PER_MINUTE = 20;
 let sent: number[] = [];
 
+/** How long to stay away after HTTP 429 without a usable Retry-After: Mastodon counts calls over five minutes. */
+const DEFAULT_WAIT_MS = 5 * 60_000;
+/** No request before this time. Like the pace, it is for each running server and forgotten on a restart; production runs one. */
+let waitUntil = 0;
+
 /** Tests only. */
 export function resetPaceForTests(): void {
   sent = [];
+  waitUntil = 0;
+}
+
+/** Milliseconds a Retry-After header asks for: seconds or a date, as HTTP allows. */
+function askedWait(header: string | null): number {
+  const value = header?.trim() ?? "";
+  const ms = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now();
+  return ms > 0 ? ms : DEFAULT_WAIT_MS;
+}
+
+/** The answer while Mastodon wants us to stay away. `ownBudget`: this call sent no request. */
+function askedToWait(ownBudget: boolean): UpstreamUnavailableError {
+  const seconds = Math.ceil((waitUntil - Date.now()) / 1000);
+  return new UpstreamUnavailableError(MASTODON, `the network asked Strale to wait, so nothing is read until then. Try again in ${seconds} ${seconds === 1 ? "second" : "seconds"}.`, { code: "asked_to_wait", retryable: false, ownBudget });
 }
 
 function takeTurn(): void {
   const now = Date.now();
+  if (now < waitUntil) throw askedToWait(true);
   sent = sent.filter(at => now - at < 60_000);
   if (sent.length >= PER_MINUTE) {
     const seconds = Math.ceil((sent[0] + 60_000 - now) / 1000);
@@ -145,20 +172,23 @@ async function request(url: string): Promise<Response> {
   return response;
 }
 
-const unreadable = (cause?: unknown) =>
-  new UpstreamUnavailableError(MASTODON, "the reply was not a list of posts; retry shortly.", { code: "unparseable", cause });
+/** Without the parser's own error, which quotes a piece of the reply and so of a post. */
+const unreadable = () => new UpstreamUnavailableError(MASTODON, "the reply was not a list of posts; retry shortly.", { code: "unparseable" });
 
 /** Words people put in their Mastodon biography to keep bots and indexes away. */
 const BIO_OPT_OUT = /#(?:no_?bots?|no_?index|no_?search|no_?archive)(?![\p{L}\p{N}_])/iu;
 
-export function judgeMastodon(raw: unknown, includeSensitive: boolean): Judged {
+function judgeMastodon(raw: unknown, includeSensitive: boolean, objected: (address: string) => boolean): Judged {
   const status = object(raw);
   const account = object(status.account);
   const url = text(status.url);
   const posted = time(status.created_at);
   const acct = text(account.acct);
   if (status.visibility !== "public" || status.reblog || account.suspended === true || account.limited === true) return "not_public_or_unusable";
-  if (!posted || !acct || !/^https:\/\//i.test(url) || !URL.canParse(url)) return "not_public_or_unusable";
+  // Mastodon writes the address of an author from another server as name@server, and of its own as the name alone.
+  if (!posted || !acct || acct.includes("@") || !url.startsWith(`https://${MASTODON_HOST}/`)) return "not_public_or_unusable";
+  const address = `${acct}@${MASTODON_HOST}`;
+  if (objected(address)) return "not_allowed_by_author";
   // `indexable` is "whether the account allows indexing by search engines"; `noindex` is the older, reversed form.
   if (account.indexable !== true || account.noindex === true || BIO_OPT_OUT.test(fromHtml(text(account.note)))) return "not_allowed_by_author";
   const warning = tidy(text(status.spoiler_text));
@@ -168,7 +198,7 @@ export function judgeMastodon(raw: unknown, includeSensitive: boolean): Judged {
     ...cut(fromHtml(text(status.content))),
     url,
     network: "mastodon",
-    author_handle: `@${acct.includes("@") ? acct : `${acct}@mastodon.social`}`,
+    author_handle: `@${address}`,
     posted_at: posted,
     edited_at: time(status.edited_at),
     language: text(status.language) || null,
@@ -182,16 +212,31 @@ export function judgeMastodon(raw: unknown, includeSensitive: boolean): Judged {
 }
 
 async function mastodonPosts(tag: string): Promise<unknown[]> {
-  const response = await request(`${MASTODON_TAG}${encodeURIComponent(tag)}?limit=${READ_POSTS}`);
+  const response = await request(`${MASTODON_TAG}${encodeURIComponent(tag)}?local=true&limit=${READ_POSTS}`);
+  if (response.status === 429) {
+    await discardBody(response, "public-posts-search: asked to wait");
+    waitUntil = Math.max(waitUntil, Date.now() + askedWait(response.headers.get("retry-after")));
+    throw askedToWait(false);
+  }
   if (!response.ok) {
     await discardBody(response, "public-posts-search: Mastodon error");
     throw httpUnavailable(MASTODON, response.status);
   }
-  const data = await readJsonWithLimit<unknown>(response).catch((err: unknown) => {
-    throw unreadable(err);
+  const data = await readJsonWithLimit<unknown>(response).catch(() => {
+    throw unreadable();
   });
   if (!Array.isArray(data)) throw unreadable();
   return data;
+}
+
+/** The authors who objected. An unreadable list stops the tool before it asks the network for anything. */
+function objections(): (address: string) => boolean {
+  try {
+    return readObjections(process.env.PUBLIC_POSTS_OBJECTIONS, process.env.PUBLIC_POSTS_OBJECTION_KEY);
+  } catch (err) {
+    logError("public-posts-objections-unreadable", err);
+    throw new UpstreamUnavailableError("Strale's list of authors who asked to be left out", "it cannot be read, so no posts are returned until that is fixed.", { code: "objections_unreadable", retryable: false });
+  }
 }
 
 // ─── The tool ────────────────────────────────────────────────────────────────
@@ -208,7 +253,8 @@ registerCapability("public-posts-search", async (input: CapabilityInput) => {
   const includeSensitive = input.include_sensitive === true;
 
   const tag = topicTag(topic);
-  const judged = (await mastodonPosts(tag)).map(raw => judgeMastodon(raw, includeSensitive));
+  const objected = objections();
+  const judged = (await mastodonPosts(tag)).map(raw => judgeMastodon(raw, includeSensitive, objected));
 
   const kept = judged.filter((post): post is PublicPost => typeof post !== "string");
   const leftOut = (why: LeftOut) => judged.filter(post => post === why).length;
@@ -219,8 +265,8 @@ registerCapability("public-posts-search", async (input: CapabilityInput) => {
   };
   if (kept.length === 0) {
     const why = judged.length === 0
-      ? `'topic' must be one with recent posts; there are none for the hashtag #${tag} on Mastodon.`
-      : `'topic' must be one with recent posts that may be returned. For the hashtag #${tag} on Mastodon, none of the ${judged.length} that were read may be: ${left.not_allowed_by_author} from authors who do not allow it, ${left.marked_sensitive} marked as sensitive, ${left.not_public_or_unusable} not public or not usable.`;
+      ? `'topic' must be one with recent posts; there are none for the hashtag #${tag} on the Mastodon server Strale reads.`
+      : `'topic' must be one with recent posts that may be returned. For the hashtag #${tag} on the Mastodon server Strale reads, none of the ${judged.length} that were read may be: ${left.not_allowed_by_author} from authors who do not allow it, ${left.marked_sensitive} marked as sensitive, ${left.not_public_or_unusable} not public, from another server or not usable.`;
     throw inputRefusal(why, "topic", "Send 'topic' as a more common hashtag, or one word of it.");
   }
 
@@ -231,11 +277,11 @@ registerCapability("public-posts-search", async (input: CapabilityInput) => {
       network: "mastodon",
       topic,
       hashtag: tag,
-      summary: `${posts(returned.length)} from the hashtag #${tag} on mastodon.social, newest first as the network lists them.`,
+      summary: `${posts(returned.length)} with the hashtag #${tag} written on mastodon.social, newest first as the network lists them.`,
       returned: returned.length,
       posts: returned,
       left_out: left,
-      coverage_note: "Only recent posts tagged with this word that reach mastodon.social. Posts that mention it without the hashtag, and posts from authors who do not allow indexing, are not included.",
+      coverage_note: "Only recent posts with this hashtag that were written on mastodon.social. Posts on other Mastodon servers, posts that mention the word without the hashtag, and posts from authors who do not allow indexing are not included.",
       content_notice: CONTENT_NOTICE,
       fetched_at: fetchedAt,
     },

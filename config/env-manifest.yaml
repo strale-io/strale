@@ -942,6 +942,24 @@
     - railway
     - .env
   example_value: "3000"
+- name: PUBLIC_POSTS_OBJECTIONS
+  purpose: Keyed hashes of the addresses of authors who asked public-posts-search to leave them out, separated by commas. Empty until somebody objects. The tool refuses to run when it cannot be read.
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  docs: docs/operations/public-posts-objections.md
+- name: PUBLIC_POSTS_OBJECTION_KEY
+  purpose: Key for the hashes in PUBLIC_POSTS_OBJECTIONS, at least 32 characters. Needed once that list has an entry. A changed key makes the tool refuse to run.
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  docs: docs/operations/public-posts-objections.md
 - name: QUALITY_FLOOR_ENFORCE
   purpose: "Feature flag: set to 'true' to make the quality-floor job's quarantine/deactivation proposals take effect. Per project_quality_floor_armed_in_prod, this is armed (true) in prod, not dry-run."
   provider: internal
