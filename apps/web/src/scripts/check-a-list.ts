@@ -234,11 +234,9 @@ if (root) {
       if (err instanceof ApiError && err.body?.details?.columns) offerColumns(err.body.details.columns);
       throw err;
     } finally {
-      if (before) {
-        await post(`/lists/${before}/delete`).catch(() => {});
-        if (unstarted === before) unstarted = null;
-      }
-      await refreshAccount().catch(() => {});
+      if (unstarted === before) unstarted = null;
+      // Not waited for: a click on Start in the meantime would do nothing.
+      void (before ? post(`/lists/${before}/delete`) : Promise.resolve()).catch(() => {}).then(refreshAccount).catch(() => {});
     }
   }
   upload.addEventListener("submit", (e) => {
@@ -258,7 +256,7 @@ if (root) {
   }));
   stop.addEventListener("click", () => during(stop, currentError, async () => {
     show(await listOf(post(`/lists/${list!.id}/stop`)), true);
-    await refreshAccount().catch(() => {});
+    void refreshAccount().catch(() => {});
   }));
   download.addEventListener("click", () => during(download, currentError, async () => {
     const l = list!;

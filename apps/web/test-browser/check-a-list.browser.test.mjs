@@ -17,13 +17,13 @@ const html = `<!doctype html><html><head><style>[hidden]{display:none!important}
 
 const list = (over) => ({
   id: 'a', check: 'email', status: 'quoted', stop_reason: null, waiting: null, column: { name: 'Email', number: 2 }, rows: 2, rows_to_check: 2, checks: 2, calls: 2, checks_per_call: 1,
-  price_cents: 3, max_total_price_cents: 6, checked: 0, failed: 0, left: 2, charged_cents: 0, created_at: '2027-01-01T10:00:00Z', deleted_after: '2027-01-08T10:00:00Z',
+  price_cents: 3, free_calls: 0, max_total_price_cents: 6, checked: 0, failed: 0, left: 2, charged_cents: 0, created_at: '2027-01-01T10:00:00Z', deleted_after: '2027-01-08T10:00:00Z',
   file_url: null, ...over,
 });
 const file = { name: 'Kunder.csv', mimeType: 'text/csv', buffer: Buffer.from('Name,Email\nA,a@example.org\nB,b@example.org\n') };
 
 /** `answer(method, path, body)` gives the reply; every call is recorded. */
-async function open(answer) {
+async function open(answer, slowBalance = false) {
   const browser = await chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {});
   const page = await browser.newPage();
   const calls = [];
@@ -31,7 +31,11 @@ async function open(answer) {
   await page.route('https://api.strale.io/**', (r) => {
     const req = r.request(), url = new URL(req.url()), path = url.pathname.replace('/v1', '') + url.search;
     calls.push(`${req.method()} ${path}`);
-    if (path === '/wallet/balance') return r.fulfill({ json: { balance_cents: 200 } });
+    if (path === '/wallet/balance') {
+      // Only the first balance, for the key, comes at once.
+      if (slowBalance && calls.filter((c) => c.endsWith('/wallet/balance')).length > 1) return;
+      return r.fulfill({ json: { balance_cents: 200 } });
+    }
     if (path === '/lists' && req.method() === 'GET') return r.fulfill({ json: { lists: [] } });
     return r.fulfill(answer(req.method(), path, req.postData()));
   });
@@ -60,6 +64,18 @@ test('the most it can cost is shown first, and a double click starts the list on
     await page.locator('[data-start]').dblclick();
     await page.locator('[data-download]').waitFor();
     assert.deepEqual(bodies, ['{"max_total_price_cents":6}']);
+  } finally { await browser.close(); }
+});
+
+test('Start works at once, also while the page still fetches the balance', async () => {
+  const { browser, page, calls } = await open((_method, path) => ({ json: { list: path.endsWith('/start') ? list({ status: 'done', checked: 2, left: 0 }) : list({ free_calls: 2, max_total_price_cents: 0 }) } }), true);
+  try {
+    await see(page);
+    await page.locator('[data-quote]').waitFor();
+    assert.equal(await page.locator('[data-start]').innerText(), 'Start, pay at most €0.00');
+    await page.locator('[data-start]').click();
+    await page.getByRole('heading', { name: 'Your file is ready' }).waitFor({ timeout: 5000 });
+    assert.equal(calls.filter((c) => c.endsWith('/start')).length, 1);
   } finally { await browser.close(); }
 });
 
