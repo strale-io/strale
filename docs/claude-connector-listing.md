@@ -35,7 +35,7 @@ should flag nothing. If it flags a tool, stop and fix the server.
 
 - **Description:**
 
-  Strale is a library of pay-per-call tools that Claude can find and run in a conversation. It covers company registry lookups in more than 20 countries, VAT, IBAN and email validation, sanctions, PEP and adverse-media screening, web page reading, and bundles that run several checks in one call, such as an invoice check.
+  Strale is a library of pay-per-call tools that Claude can find and run in a conversation. It covers company registry lookups in many countries, VAT, IBAN and email validation, sanctions, PEP and adverse-media screening, web page reading, and bundles that run several checks in one call, such as checking the VAT number and IBAN on an invoice. A bundle that costs more than €2.00 runs only when a higher maximum price is set.
 
   Searching the library works without an account. So do five free tools, within a shared monthly allowance: IBAN, email and DNS checks, JSON repair, and web page reading. Paid tools are priced per call in EUR and charged to your Strale wallet. The first time Claude runs one, you connect your Strale account by pasting your API key on a Strale page. Strale then creates a separate key for Claude with a spending limit of €5 an hour. If you paste an additional key you made yourself, Claude uses that key and its limits instead. With a connected account, free tools have a monthly allowance, and each call after that costs the tool's price.
 
@@ -95,7 +95,7 @@ should flag nothing. If it flags a tool, stop and fix the server.
 
 - **Underlying API:** our own. If there is a text box:
 
-  Every tool calls Strale's own API at api.strale.io. That API gets data from official registries and data vendors.
+  Every tool calls Strale's own API at api.strale.io. That API gets data from official registries, data vendors and public web pages, and runs Strale's own checks.
 
 - **Personal health data:** no.
 - **Sponsored content:** no.
