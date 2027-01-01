@@ -1615,6 +1615,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0205_hrScreenNameGate",
       "runMigration0206_hongKongRowForOnboarding",
       "runMigration0209_fdaSafetySearchPersonalData",
+      "runMigration0212_listUsOpenFdaTools",
     ]);
   });
 });
@@ -2539,7 +2540,8 @@ describe("startup-migrations — block identity is unique, not just the function
     // officer-pep-screen inside an every_boot block), or block 0170's, the
     // same shape for us-company-data-cobalt, block 0177's, the same shape
     // for keyword-rank-batch, block 0178's once-only relist, or block
-    // 0182's exact key per holiday tool.
+    // 0182's exact key per holiday tool. Block 0212 has an exact listing key
+    // per openFDA tool, under 0162's name.
     const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY|KEYWORD_BATCH_LISTING_LEDGER_KEY|COBALT_RELIST_LEDGER_KEY|HOLIDAY_RELIST_LEDGER_KEY)\}/g)];
     const anyLedgerRead = [...src.matchAll(/FROM startup_migration_ledger WHERE /g)];
     expect(lookups.length).toBe(anyLedgerRead.length);
@@ -2578,7 +2580,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(209);
+    expect(Math.max(...numbers)).toBe(212);
   });
 });
 

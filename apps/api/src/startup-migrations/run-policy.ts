@@ -161,4 +161,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0205_hrScreenNameGate: { policy: "once", reason: "sets one gate on a step that has none and is ledgered (0205_hrScreenNameGate); a re-run must not put back a gate that was removed or changed later" },
   runMigration0206_hongKongRowForOnboarding: { policy: "once", reason: "prepares one switched-off row for onboarding and is ledgered (0206_hongKongRowForOnboarding) whatever it found; a re-run must not undo a later change or switch-off" },
   runMigration0209_fdaSafetySearchPersonalData: { policy: "once", reason: "labels one row, guarded on the old value; a re-run must not undo a later change. The row exists since 2026-09-06, and an onboarding run would write the label itself" },
+  runMigration0212_listUsOpenFdaTools: { policy: "every_boot", reason: "waits, for each of two tools on its own, until the tool is onboarded and its first green week is done; a waiting return is not completion. Each listing is ledgered, so a later delisting is not undone" },
 };
