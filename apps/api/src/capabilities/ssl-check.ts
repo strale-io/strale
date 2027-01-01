@@ -12,7 +12,8 @@ registerCapability("ssl-check", async (input: CapabilityInput) => {
   }
 
   const typed = splitPort(requireHost(toTypedHost(domain), "domain", domain));
-  const cleaned = typed.host.toLowerCase().replace(/^www\./, "");
+  // `www.` stays: that host can have a certificate of its own.
+  const host = typed.host.toLowerCase();
   const port = input.port === undefined || input.port === null ? 443 : portInput(input.port, "port");
   // A certificate from one port is no answer for another.
   if (typed.port && Number(typed.port) !== port) {
@@ -22,9 +23,9 @@ registerCapability("ssl-check", async (input: CapabilityInput) => {
       "Send 'domain' without a port, or use ssl-certificate-chain, which checks the port typed after the hostname.",
     );
   }
-  await validateHost(cleaned);
+  await validateHost(host);
 
-  const certInfo = await getCertInfo(socketHost(cleaned), port);
+  const certInfo = await getCertInfo(socketHost(host), port);
 
   return {
     output: certInfo,
