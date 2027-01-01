@@ -40,8 +40,9 @@ this repository is public. They hold until Petter withdraws them. What the page 
    are announced on the pricing page 14 days ahead, and never apply to past calls.
 7. **Reward partners and people who bring buyers.** A share of what the buyer
    uses, for a limited time, within the limits on the page Petter approved and only
-   while we keep the margin it sets. A session that does not have those limits asks
-   Petter first. No exclusive deals and nothing to sign. Petter sends the mail.
+   while we keep the margin it sets. The limits are kept on the private bus (search for
+   `DEC-20270101-A number 7`), not here. A session that cannot read them asks Petter
+   first. No exclusive deals and nothing to sign. Petter sends the mail.
 8. **Update our published packages.** New versions of packages we already publish,
    after two reviews and an install test. Where a platform asks Petter to approve
    the release, that tap is still Petter's.
@@ -76,9 +77,9 @@ this repository is public. They hold until Petter withdraws them. What the page 
 
 This section is the session's reading, not Petter's words.
 
-- **A notice** ("72 hours to object") is a message to Petter in chat and a
-  `preauthorized_notice` entry in `docs/company/DECISION-QUEUE.md`. Both hold the old
-  and new text, or the source's terms, or the platform and what we will post there, and
+- **A notice** ("72 hours to object") is a message to Petter in chat and a line under
+  `## NOTICES` at the end of `docs/company/DECISION-QUEUE.md`, starting `**N-<number>**`
+  (not `DQ-`, which the digest reads as a queue entry). Both hold the old and new text, or the source's terms, or the platform and what we will post there, and
   the time it ends in Stockholm time. The clock starts when both exist. An objection
   or a question that is still open stops it. No other silence counts as a yes.
 - **Risky changes go one at a time.** Review today uses one company's model. So a
@@ -87,6 +88,7 @@ This section is the session's reading, not Petter's words.
 - **The safe page reader** is `apps/api/src/capabilities/lib/web-provider.ts` and
   `apps/api/src/lib/safe-fetch.ts`. A tool that connects to a host the customer names in
   another way is not covered by number 2.
+- **Social posts** are not named in number 4, so they stay Petter's.
 - **Every day** Petter gets a short list of what went live.
 - **Look again on 1 April 2027.**
 
@@ -104,7 +106,9 @@ Only where one of the nine covers the exact act, it replaces:
   of the rule that compliance texts are Petter's "in both directions";
 - in `docs/strategy/2026-12-23-new-tools-standing-approval.md`, the yes one by one for
   known personal-data labels and for tools that read a page the customer names. Free
-  tools still need it, and the other conditions for a new tool still hold;
+  tools still need it. It also replaces the condition that a source's terms allow resale,
+  but only for a public source that is not about people, whose terms say nothing, and
+  after the 72-hour notice. The other conditions for a new tool still hold;
 - in `docs/strategy/2026-12-19-growth-decisions.md`, "Not doing": content marketing;
 - the older price rule: bundles above €1.00 and monthly plans.
 

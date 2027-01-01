@@ -151,9 +151,9 @@ Each line names its rule. The full text is the file with that heading in
       `check-no-committed-secrets` and `check-pii` are a floor, not proof.
 - [ ] **Authority.** The change takes no action the charter reserves for
       Petter (`docs/company/CHARTER.md`): spend beyond the envelope, anything
-      legally binding, one-way public acts, new or stronger claims, or anything else
-      that `docs/strategy/2027-01-01-standing-permissions.md` keeps for Petter or does
-      not cover. Production writes go through
+      legally binding, one-way public acts that
+      `docs/strategy/2027-01-01-standing-permissions.md` does not cover, new or stronger
+      claims, or anything else that page keeps for Petter. Production writes go through
       `production-authority.ts`.
 
 ## Tier-2 surfaces and what to check on each

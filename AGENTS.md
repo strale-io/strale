@@ -36,13 +36,13 @@ flagship (DEC-20261023-B).
      DEC-20261223-A's conditions, and `npm run new-tools:check` must pass.
    - **Only Petter decides:** signatures, accounts, terms, identity checks; anything legally
      binding, vendor and licence commitments included; new fixed costs or over €50 a week; mail
-     in Petter's name; vendor contact; a new package or other one-way public act the page does
-     not name; prices outside its ranges; free tools; tools that reach a host the caller names,
+     in Petter's name; vendor contact; social posts; a new package or other one-way public act
+     the page does not name; prices outside its ranges; free tools; tools that reach a host the caller names,
      or a page without our safe reader; other personal data; new uses of customer data; Terms
      and Privacy beyond corrections; new or stronger claims; DEC-20260428-B services; ending for
      good something that earns money; legal or grey-zone judgment; widening that page.
      DEC-20261027-B and DEC-20261027-C grant limited exceptions.
-   - **Stop new work in an area** after a wrong charge, leaked secret or exposed personal
+   - **Stop all new work in an area** after a wrong charge, leaked secret or exposed personal
      detail, until it is fixed and Petter knows; or when Petter writes "stop", until they say go.
    - **Nothing may depend on one Claude account** (DEC-20270101-B).
    - **If you have investigated and it is still unclear whose decision it is, it is his.**

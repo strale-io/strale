@@ -35,7 +35,7 @@
 ---
 
 #### Current Decisions (March 2026)
-- DEC-20260302-A: Capability Pricing Framework (€0.02–€1.00 per call; no ceiling for new tools added under DEC-20261223-A)
+- DEC-20260302-A: Capability Pricing Framework (€0.02–€1.00 per call; no ceiling for new tools added under DEC-20261223-A; bundles, reports, files and monthly plans follow DEC-20270101-A number 6)
 - DEC-20260302-B: Capability QA Framework (tiered scheduling: smoke/daily/weekly)
 - DEC-20260302-C: Historical homepage prescription; superseded for the apps/web redesign by DEC-20260905-A. Its outcome-before-plumbing rationale is preserved.
 - DEC-20260303-D: Search input uses query completions, not result dropdown
