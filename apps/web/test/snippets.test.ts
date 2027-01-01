@@ -3,6 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { readFileSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
 import { API_BASE } from "../src/lib/site-data.ts";
 import { solutionSnippets, toolSnippets, type Snippet } from "../src/lib/snippets.ts";
 import type { X402Item } from "../src/lib/types.ts";
@@ -29,4 +31,11 @@ test("an apostrophe in an input reaches curl unchanged, on every kind of command
   const [flag, url, ...rest] = curlArgs(toolSnippets({ slug: "example", inputs: flat, priceCents: 5, free: false, x402: x402("GET") }), "x402");
   assert.deepEqual([flag, rest], ["-i", []]);
   assert.deepEqual(Object.fromEntries(new URL(url).searchParams), flat);
+});
+
+test("no page puts an example input between single quotes by itself", () => {
+  const pages = resolve(import.meta.dirname, "../src/pages");
+  for (const file of readdirSync(pages, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".astro"))) {
+    for (const line of readFileSync(resolve(pages, file), "utf8").split("\n")) assert.doesNotMatch(line, /-d '[^`]*\$\{(json|JSON\.stringify)\(/, file);
+  }
 });

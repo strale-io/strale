@@ -7,6 +7,7 @@ import DocsNav from "../../components/DocsNav.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
 import artDocs from "../../assets/illustrations/developer-jobs.webp";
 import { getSiteData, tools as allTools, API_BASE } from "../../lib/site-data.ts";
+import { shellArg } from "../../lib/snippets.ts";
 import { formatEur, json, plural } from "../../lib/format.ts";
 import { FREE_CALLS_START, FREE_TIER_MONTHLY_LIMIT, MAX_PRICE_CAP_CENTS, MIN_TOPUP_CENTS } from "../../lib/code-facts.ts";
 import { API as API_HOST, API_PATHS } from "../../lib/machine-readable.ts";
@@ -146,7 +147,7 @@ const toc = [
       `  -H "Authorization: Bearer $STRALE_API_KEY" \\`,
       `  -H "Idempotency-Key: $(uuidgen)" \\`,
       `  -H 'Content-Type: application/json' \\`,
-      `  -d '{"capability_slug": "${tool.slug}", "inputs": ${JSON.stringify(firstCallTool(data).inputs)}, "max_price_cents": 1}'`,
+      `  -d ${shellArg(`{"capability_slug": "${tool.slug}", "inputs": ${JSON.stringify(firstCallTool(data).inputs)}, "max_price_cents": 1}`)}`,
     ].join("\n") }]} />
     <p class="t-compact muted">The SDKs take the same value as <code>idempotency_key</code>.</p>
     <h3 class="t-subhead">Spend caps</h3>

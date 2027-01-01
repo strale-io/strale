@@ -26,7 +26,7 @@ export interface Snippet { label: string; lang: "shell" | "json" | "plain"; code
 
 const indent = (text: string, by: string) => text.replace(/\n/g, `\n${by}`);
 /** One shell argument, whatever it holds: inside single quotes only the single quote itself is special. */
-const shellArg = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
+export const shellArg = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
 /** A Python literal for JSON-shaped data (strings keep their JSON escaping, which Python accepts). */
 export function pyValue(v: unknown, depth = 0): string {
   const pad = "    ".repeat(depth + 1), end = "    ".repeat(depth);
