@@ -2,6 +2,20 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+## Update 2 January 00:55 (read together with the list below)
+
+- **1547 Privacy page:** now efb92323, with the founder's three corrections. Confirmation read started 00:52. After GO:
+  checks green, merge, rebuild the website, read the page, send the phone steps. The supplier list keeps its old review
+  date because several rows still need correcting; the list of them is in the pull request. They need the founder's yes.
+- **1483 search-and-read:** GO at b8c31443, `find` flow done, merge queued 00:41. Launch steps are in its body.
+- **1524 (d2cca1e5) and 1529 (c8e859e5):** builder finished, review of the new commits started 00:42.
+- **1541 public posts (06fb143b):** builder finished; only the two expected red lines are left. Needs its short read, then
+  the two questions to the founder.
+- **1548:** the "not charged" wording fix, draft. Needs a fresh review (payment path).
+- **After those, the growth plan's own machinery comes first,** in this order: the driver that keeps work moving without
+  the founder or one long chat, the merge step that runs by itself once review and checks are recorded, and the Monday
+  reading of what sells elsewhere and at what price.
+
 ## Status 2 January 00:25: resume here after an account switch
 
 This account is nearly out of its weekly allowance. Every builder pushes after each step and keeps a "Resume" section in
