@@ -104,6 +104,14 @@ const EU_MEMBERS = new Set([
   "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK",
 ]);
 
+/** Rows where the VAT or corporate rate is not simply TEDB's; see "Source and date" above. */
+const EU_EXCEPTIONS: Record<string, string> = {
+  AT: "The corporate rate was checked on bmf.gv.at, the finance ministry's site.",
+  PL: "The corporate rate is TEDB's entry for 2023.",
+  IT: "The corporate rate includes the standard regional rate of 3.9%, which was not checked.",
+  IE: "The 4.8% VAT rate was not checked.",
+};
+
 /** Credit for the checked figures, and which figures were not checked; see "Source and date" above. */
 export function taxSource(code: string): { source: string; [key: string]: string } {
   const compiled = `Table compiled by Strale, dated ${TAX_DATA_AS_OF}; not a live query.`;
@@ -114,7 +122,7 @@ export function taxSource(code: string): { source: string; [key: string]: string
       attribution: "VAT and corporate tax rates: European Commission, Taxes in Europe Database (TEDB). Compiled and changed by Strale.",
       license: "CC-BY-4.0",
       license_url: "https://creativecommons.org/licenses/by/4.0/",
-      source_note: `${compiled} The other figures were not checked against an official source.`,
+      source_note: [compiled, EU_EXCEPTIONS[code], "Figures other than VAT and corporate tax may not have been checked against an official source."].filter(Boolean).join(" "),
     };
   }
   const national = NATIONAL_TAX_SOURCES[code];

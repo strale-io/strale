@@ -4,6 +4,9 @@ export const TEDB_URL = "https://ec.europa.eu/taxation_customs/tedb/";
 
 /** The four countries outside the EU whose rates come from their own authority; EU member states come from TEDB. */
 export const NATIONAL_TAX_SOURCES: Record<string, { name: string; url: string; licence?: { license: string; license_url: string } }> = {
+  // Both tables took the UK rates from GOV.UK on 2026-11-06 (see the source note in each). The page's
+  // footer puts its content under the Open Government Licence v3.0, read 2027-01-01. The terms of the
+  // other three authorities have not been read, so no licence is named for them.
   GB: {
     name: "HM Revenue & Customs, GOV.UK",
     url: "https://www.gov.uk/vat-rates",
