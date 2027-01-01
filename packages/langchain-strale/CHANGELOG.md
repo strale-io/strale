@@ -12,6 +12,7 @@
 - `api_key` is optional and defaults to `STRALE_API_KEY`. Without a key, search and the free tools work; no empty `Authorization` header is sent.
 - `StraleToolkit(max_price_cents=...)` caps what `strale_execute` may charge per call (1 to 2000, default 200).
 - Every request sends `X-Strale-Client: langchain-strale/<version>` and a matching `User-Agent`; requests time out after 60 seconds.
+- An input field whose JSON Schema `type` is a list of types now loads; before, one such tool stopped `get_tools()` for every tool.
 - README: agent example rewritten for `langchain.agents.create_agent`; the old `AgentExecutor` example does not run on `langchain` 1.x.
 - Offline test suite drives the tools through a fake chat model with `bind_tools`, with HTTP mocked; runs in CI.
 

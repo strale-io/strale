@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from concurrent.futures import ThreadPoolExecutor
-from typing import Any, Literal, Optional, Type
+from typing import Any, Literal, Optional, Type, Union
 from urllib.parse import quote
 
 import requests
@@ -67,7 +67,16 @@ _JSON_TYPE_MAP: dict[str, type] = {
     "boolean": bool,
     "array": list,
     "object": dict,
+    "null": type(None),
 }
+
+
+def _python_type(json_type: Any) -> Any:
+    """The Python type for a JSON Schema ``type``: one name, or a list of them."""
+    if isinstance(json_type, list):
+        kinds = tuple(_JSON_TYPE_MAP.get(name, Any) for name in json_type)
+        return Union[kinds] if kinds else Any
+    return _JSON_TYPE_MAP.get(json_type, Any)
 
 
 def build_args_schema(
@@ -90,7 +99,7 @@ def build_args_schema(
     fields: dict[str, Any] = {}
 
     for name, prop in properties.items():
-        py_type = _JSON_TYPE_MAP.get(prop.get("type", "string"), Any)
+        py_type = _python_type(prop.get("type", "string"))
         desc = prop.get("description", "")
         if name in required:
             fields[name] = (py_type, Field(description=desc))

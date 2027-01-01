@@ -5,6 +5,13 @@ import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { validateInputAgainstSchema } from "./test-runner.js";
 
+const manifests = () => {
+  const dir = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../manifests");
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".yaml"))
+    .map((file) => ({ file, manifest: parse(readFileSync(resolve(dir, file), "utf8"), { merge: true }) }));
+};
+
 const check = (type: unknown, value: unknown, required: string[] = []) =>
   validateInputAgainstSchema({ field: value }, { type: "object", required, properties: { field: { type } } });
 
@@ -43,11 +50,9 @@ describe("the scheduled schema check of a stored test input", () => {
   });
 
   it("passes the stored test inputs of every manifest", () => {
-    const dir = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../manifests");
     const failures: string[] = [];
     let checked = 0;
-    for (const file of readdirSync(dir).filter((f) => f.endsWith(".yaml"))) {
-      const manifest = parse(readFileSync(resolve(dir, file), "utf8"), { merge: true });
+    for (const { file, manifest } of manifests()) {
       const fixtures = manifest.test_fixtures ?? {};
       const known = [fixtures.known_answer ?? []].flat() as Array<{ input?: unknown }>;
       for (const input of [fixtures.health_check_input, ...known.map((k) => k?.input)]) {
@@ -59,4 +64,14 @@ describe("the scheduled schema check of a stored test input", () => {
     expect(checked).toBeGreaterThan(300);
     expect(failures).toEqual([]);
   });
+});
+
+// Installed versions of langchain-strale and crewai-strale fail to load every tool when one input field's type is a list.
+// They read only the top level of input_schema, so nested fields and output schemas may list types.
+it("no manifest declares an input field whose type is a list", () => {
+  const fields = manifests().flatMap(({ file, manifest }) =>
+    Object.entries((manifest.input_schema?.properties ?? {}) as Record<string, { type?: unknown }>).map(([name, field]) => ({ at: `${file}: ${name}`, type: field?.type })),
+  );
+  expect(fields.length).toBeGreaterThan(300);
+  expect(fields.filter((f) => Array.isArray(f.type)).map((f) => f.at)).toEqual([]);
 });
