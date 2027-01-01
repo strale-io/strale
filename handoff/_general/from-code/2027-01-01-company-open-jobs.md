@@ -1,0 +1,31 @@
+Intent: record what `company-open-jobs` reads, what the job-board systems' terms say, and what must happen before it can be sold.
+
+# company-open-jobs (1 January 2027)
+
+- New paid tool, €0.05, not onboarded and not on sale. It lists a company's open jobs from its public board on Greenhouse, Ashby or Recruitee, with totals by team and place.
+- It waits for DQ-57: the terms of all three are silent for outside readers, and for a domain the tool opens the company's own website, which needs the founder's yes by name. `npm run new-tools:check -- --slug company-open-jobs` fails on TERMS until then. That is correct; do not change the records to make it pass.
+- Recruitee's record does not show up in that check, because its host name is made at run time (`{company}.recruitee.com`). The manifest's `upstream_note` says so.
+
+## Systems left out (terms read 1 January 2027)
+
+| System | Why | Where |
+|---|---|---|
+| SmartRecruiters | robots.txt of its API: "User-agent: * Disallow: /" | https://api.smartrecruiters.com/robots.txt |
+| Teamtailor | users must not "transmit, resell or distribute the Service, any part thereof or any material or information that you receive"; its API needs a key | https://www.teamtailor.com/en/terms-and-conditions/ |
+| Personio | the terms page answered 429 and the support page 403, so they are unread | https://www.personio.com/terms-of-use/ |
+| Workable | documents a public address, but it answered 429 to both calls | https://help.workable.com/hc/en-us/articles/115012771647 |
+| Lever | refused an earlier reading and was not tried again | |
+
+Nothing in the code calls them. An address on one of them gets a free refusal that names the system.
+
+## How well it finds a board
+
+20 well-known companies, by domain: seven found (Figma, Linear, Notion, OpenAI, Cloudflare, Ramp, N26). Six more by name: Stripe, Airbnb, Databricks, Datadog, Discord, Coinbase. GitLab's site leads to a board that holds only a talent pool, which is a free failure. Spotify, Microsoft, IKEA, Netflix, Klarna and Reddit were not found by domain and not tried by name.
+
+Greenhouse also has job pages on `job-boards.eu.greenhouse.io`. The one tried there (2027-01-01) is not in the public service the tool reads, so it is a free failure.
+
+## After a yes
+
+1. Set `data_access.checks: recorded`, and record the founder's acceptance in the three terms records the way `vendor-terms.ts` asks.
+2. Onboard it hidden through the normal pipeline, run the known answer in production, and call it once by name, by domain and by board address.
+3. Add the three systems to the weekly source checks if it starts to sell.

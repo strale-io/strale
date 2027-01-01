@@ -28,6 +28,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | ares | ARES | active | 2026-09-10 | unknown | unknown |
 | ariregister | Ariregister | active | 2026-09-10 | unknown | unknown |
 | arxiv | arXiv | active | 2026-09-10 | unknown | unknown |
+| ashby | Ashby (job boards) | evaluating | 2027-01-01 | unknown | unknown |
 | assemblyai | AssemblyAI | rejected | 2026-10-29 | unknown | prohibited (verified 2026-10-29) |
 | australian-business-register | Australian Business Register | active | 2026-09-10 | unknown | unknown |
 | aviationstack | Aviationstack | held | 2026-09-10 | unknown | prohibited (verified 2026-09-10) |
@@ -72,6 +73,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | google-document-ai | Google Cloud Document AI | evaluating | 2026-10-29 | unknown | conditional (verified 2026-10-29) |
 | goplus | GoPlus | held | 2026-09-10 | unknown | prohibited (verified 2026-09-10) |
 | govlink | GovLink | rejected | 2026-09-11 | unknown | unknown |
+| greenhouse | Greenhouse (job boards) | evaluating | 2027-01-01 | unknown | unknown |
 | groq | Groq | evaluating | 2026-10-29 | unknown | conditional (verified 2026-10-29) |
 | hmrc-uk | HMRC (UK) | active | 2026-09-10 | unknown | unknown |
 | hn-algolia | Hacker News (Algolia) | active | 2026-09-10 | unknown | unknown |
@@ -111,6 +113,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | publicnode | PublicNode Ethereum RPC | retired | 2026-09-10 | unknown | prohibited (verified 2026-09-10) |
 | pypi | PyPI | active | 2026-10-27 | unknown | conditional (verified 2026-10-27) |
 | railway | Railway | active | 2026-09-10 | unknown | unknown |
+| recruitee | Recruitee (Tellent, careers sites) | evaluating | 2027-01-01 | unknown | unknown |
 | registercheck | registercheck.de (Openlaw GmbH) | evaluating | 2026-10-29 | unknown | unknown |
 | registru-centras | Registru centras | active | 2026-09-10 | unknown | unknown |
 | rekt-database | Rekt Database | active | 2026-09-10 | unknown | unknown |

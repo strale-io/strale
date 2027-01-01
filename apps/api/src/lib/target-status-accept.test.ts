@@ -99,6 +99,7 @@ const EXPECTED_CALLS: Record<string, number> = {
   "api-health-check.ts": 2,
   "base64-encode-url.ts": 1,
   "broken-link-check.ts": 1,
+  "lib/careers-page.ts": 1,
   "cookie-scan.ts": 1,
   "domain-contact-extract.ts": 2,
   "domain-reputation.ts": 1,
