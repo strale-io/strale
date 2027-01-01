@@ -44,9 +44,32 @@ export const stem = (word: string): string => word.toLowerCase().replace(/ies$/,
 /** Words and numbers; "non-household" and "half-year" stay whole, and "1 999" is one number. */
 const wordsOf = (text: string): string[] => (text.toLowerCase().replace(/%/g, " percent ").replace(/€/g, " euro ")
   .replace(/\b(non|half)-(?=[a-z])/g, "$1").replace(/(\d) (?=\d{3}\b)/g, "$1").match(/[a-z]+|\d+/g) ?? []).map(stem);
-/** The words of a saved web page, for finding a quoted sentence in it. */
-const plainText = (html: string): string => html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ")
-  .replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+/** A full stop that does not end a sentence. */
+const ABBREVIATION = /(?:\b(?:e\.g|i\.e|etc|excl|incl|resp|approx|vs|cf|no|nos|art|rev|[a-z]))\.$/i;
+/**
+ * The whole sentences of a saved page. A clipped one can say the opposite:
+ * "cover small businesses" out of "does not cover small businesses". For the
+ * same reason lists and tables are left out, since an item means little without
+ * the line above it, and where a sentence may not have ended it goes on.
+ */
+export function sentencesOf(html: string): Set<string> {
+  let text = html.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, " ");
+  for (let before = ""; before !== text;) text = (before = text).replace(/<(ul|ol|table)\b(?:(?!<(?:ul|ol|table)\b)[\s\S])*?<\/\1>/gi, " ... ");
+  const blocks = text.replace(/\s+/g, " ").replace(/<\/?(?:p|div|h\d|button)\b[^>]*>/gi, "\n").replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/[^\S\n]+/g, " ")
+    .replace(/([:;,]) ?\n\s*/g, "$1 ").replace(/\s*\n\s*(?=[-–•a-z.])/g, " ").split(/\s*\n\s*/);
+  const out = new Set<string>();
+  for (const block of blocks) {
+    let sentence = "";
+    for (const part of block.trim().split(/(?<=[.!?]["')]?) (?=["'(]?[A-Z])/)) {
+      sentence = sentence ? `${sentence} ${part}` : part;
+      if (ABBREVIATION.test(sentence)) continue;
+      out.add(sentence);
+      sentence = "";
+    }
+  }
+  return new Set([...out].filter((s) => /[^.][.!?]["')]?$/.test(s)));
+}
 const claimsIn = (words: string[], claims: Record<string, string[]>) => Object.entries(claims).flatMap(([claim, said]) => words.filter((w) => said.includes(w)).map((word) => ({ claim, word })));
 
 /**
@@ -86,11 +109,13 @@ export function freeTextProblems(settings: Pick<ToolSettings, "name" | "question
   check("name", settings.name);
   check("question", settings.question, { alone: false });
   for (const tag of settings.search_tags) check(`search tag "${tag}"`, tag);
-  const saved = page && plainText(page);
+  const sentences = page === undefined ? undefined : sentencesOf(page);
+  const notThere = () => (sentences ? "which is not a whole sentence on the table's saved explanatory page" : "and no explanatory page is saved for this table");
+  for (const quote of source.quotes) if (!sentences?.has(quote)) out.push(`the engine quotes "${quote}", ${notThere()}`);
   for (const { title, text, source_says = [] } of settings.limitations ?? []) {
     const where = `limitation "${title}"`;
-    const real = source_says.filter((quote) => saved?.includes(quote));
-    for (const quote of source_says) if (!real.includes(quote)) out.push(`${where} quotes "${quote}", and ${saved ? "the table's saved explanatory page does not say that" : "no explanatory page is saved for this table"}`);
+    const real = source_says.filter((quote) => sentences?.has(quote));
+    for (const quote of source_says) if (!real.includes(quote)) out.push(`${where} quotes "${quote}", ${notThere()}`);
     check(where, `${title}. ${text}`, { quoted: real.join(" . ") });
   }
   return [...new Set(out)];

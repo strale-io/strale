@@ -171,6 +171,17 @@ describe("what a tool is called comes from Eurostat's recorded names", () => {
     expect(() => wording(settings, schooled("Labour cost by size of enterprise and NUTS 2 region", "Total"))).toThrow(/split by size of enterprise, and the settings neither offer nor fix that/);
   });
 
+  it("names only the one of two things in the title that the tool gives", () => {
+    const { choice: _, ...rest } = CONFIG;
+    const settings = { ...rest, fixed: { unit: "PC", accomunit: "BEDRM" } };
+    const rooms = (title: string) => wording(settings, facts({ title, dimensions: { unit: "Unit of measure", accomunit: "Accommodation unit" }, labels: { unit: { PC: "Percentage" }, accomunit: { BEDRM: "Bedrooms" } } })).description;
+    expect(rooms("Net occupancy rate of bed-places and bedrooms in hotels")).toMatch(/^Net occupancy rate of bedrooms in hotels\. /);
+    expect(rooms("Bedrooms and bed-places in hotels")).toMatch(/^bedrooms in hotels\. /i);
+    // A longer list, or a word that only contains the name, is left as Eurostat wrote it, with what the tool gives after it.
+    expect(rooms("Number of establishments, bed-places and bedrooms in hotels")).toMatch(/^Number of establishments, bed-places and bedrooms in hotels: bedrooms\. /);
+    expect(rooms("Use of halls and bedrooms-to-let")).toMatch(/^Use of halls and bedrooms-to-let: bedrooms\. /);
+  });
+
   it("never leaves out an exception to make the text fit", () => {
     const { choice: _, ...rest } = CONFIG;
     const fixed = { ...rest, fixed: { ...CONFIG.fixed, nace_r2: "B-S_X_O" } };

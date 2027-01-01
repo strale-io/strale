@@ -22,7 +22,7 @@
  * Nothing here can check who the reader was; the review of the pull request must.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml, stringify } from "yaml";
 import { buildManifest, main as build } from "../apps/api/scripts/families-build.ts";
@@ -133,6 +133,7 @@ export function checkDuplicates(tool, tools, manifests) {
 export function card({ settings, source, wording }) {
   const answers = settings.known_answers.map(({ input, expect, seen_at }) =>
     `    ${Object.values(input).join(", ")}: ${expect.value} ${expect.unit}, ${expect.period}, ${expect.place_name}, ${expect.note ?? "no remark"}\n      ${seen_at}`);
+  const quoted = wording.quotes.length || (settings.limitations ?? []).some(l => l.source_says);
   return [
     "  We say",
     `    name:        ${settings.name}`,
@@ -141,11 +142,13 @@ export function card({ settings, source, wording }) {
     `    unit:        ${wording.unit}, one figure per ${wording.period}`,
     `    price:       €${(settings.price_cents / 100).toFixed(2)} per call`,
     `    search tags: ${settings.search_tags.join("; ")}`,
-    ...(settings.limitations ?? []).flatMap(l => [`    limitation:  ${l.title}. ${l.text}`, ...(l.source_says ?? []).map(quote => `      ${source.name}'s explanatory page: "${quote}"`)]),
+    ...(settings.limitations ?? []).flatMap(l => [`    limitation:  ${l.title}. ${l.text}`, ...(l.source_says ?? []).map(quote => `      ${source.name} says: "${quote}"`)]),
     `  ${source.name} says`,
     `    title:       ${wording.title}`,
     ...wording.labels.map(label => `    ${label}`),
     ...wording.notes.map(note => `  Note: ${note}`),
+    ...(quoted ? [`  Explanatory page of the table, for the sentences quoted here: ${wording.page}`] : []),
+    ...wording.quotes.map(quote => `    "${quote}"`),
     "  Known answers, to compare with the publisher's page",
     ...answers,
   ].join("\n");
@@ -169,10 +172,10 @@ export function checkReading(tool, reading) {
   return [];
 }
 
-/** The explanatory page saved for the tool's table, if there is one. */
-function explanatoryPage({ family, config }) {
-  const path = join(dirname(fileURLToPath(import.meta.url)), `../apps/api/src/capabilities/__fixtures__/${family}/${config.dataset}_esms.htm`);
-  return existsSync(path) ? readFileSync(path, "utf8") : undefined;
+/** The saved copy of the explanatory page that the recorded answers name, if there is one. */
+function explanatoryPage({ family, wording }) {
+  const path = join(dirname(fileURLToPath(import.meta.url)), `../apps/api/src/capabilities/__fixtures__/${family}`, basename(wording.page ?? "none"));
+  return wording.page && existsSync(path) ? readFileSync(path, "utf8") : undefined;
 }
 
 /** Every finding for one tool, as [code, detail]. */

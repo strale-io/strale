@@ -37,7 +37,7 @@ const PRICE_TYPO_CENTS = 100;
  * the engine takes it from the source's own recorded names. `name`, `question`,
  * `search_tags` and `limitations` are the only free text, and free-text.ts
  * holds them to those names. A limitation may say more when it quotes the
- * table's saved explanatory page in `source_says`, word for word.
+ * table's saved explanatory page in `source_says`, in whole sentences.
  */
 export const ToolSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),

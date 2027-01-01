@@ -36,6 +36,10 @@ export interface Wording {
   description: string;
   /** For the second reader only: what the lines above do not show, such as the option a caller gets without choosing. */
   notes: string[];
+  /** The address of the source's explanatory page for this table, when its answers name one. */
+  page?: string;
+  /** Whole sentences from that page that our wording rests on, for the reader and for the gate to look up. */
+  quotes: string[];
 }
 
 /** C: the tool's settings for this engine. F: what the source calls everything those settings chose. */

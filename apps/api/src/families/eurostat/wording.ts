@@ -27,10 +27,19 @@ const UNIT_TEXT: Record<string, { label: string; text: string; currency?: true }
 
 /**
  * What an amount of money is per, where Eurostat says so only on the table's
- * explanatory page. Read there, and kept with the table audit in
- * capabilities/__fixtures__/eurostat (README.md quotes the sentence).
+ * explanatory page.
  */
 const MONEY_PER: Record<string, string> = { lc_lci_lev: "hour worked" };
+
+/**
+ * Sentences on a table's explanatory page that our wording rests on, word for
+ * word. The gate looks them up in the copy kept in
+ * capabilities/__fixtures__/eurostat, and the card shows them.
+ */
+const EXPLAINED: Record<string, string[]> = {
+  lc_lci_lev: ['The data covered in the LCI collection relate to total average hourly labour costs and to the labour cost categories "wages and salaries" and "employers\' social security contributions plus taxes paid minus subsidies received by the employer".'],
+  tour_occ_mnor: ["The net occupancy rate of bedrooms in reference period is obtained by dividing the total number of bedrooms used during the reference period (i.e. the sum of the bedrooms in use per day) by the total number of bedrooms available for the reference period (i.e. the sum of bedrooms available per day)."],
+};
 
 /**
  * Shorter or plainer words for an exact phrase of Eurostat's, for the 160
@@ -54,6 +63,8 @@ export interface Facts {
   title: string;
   /** Eurostat's own sentence about the table; empty when it has none. */
   about: string;
+  /** The address of the table's explanatory page; empty when its answers name none. */
+  page: string;
   /** dimension → Eurostat's name for it. */
   dimensions: Record<string, string>;
   /** dimension → code → Eurostat's name for it. */
@@ -66,10 +77,10 @@ export const chosenCodes = (config: Config): Array<[string, string[]]> => [
   ...(config.choice ? [[config.choice.dimension, config.choice.options] as [string, string[]]] : []),
 ];
 
-interface Body { label?: unknown; extension?: { description?: unknown }; dimension?: Record<string, { label?: unknown; category?: { label?: Record<string, unknown> } }> }
+interface Body { label?: unknown; extension?: { description?: unknown; annotation?: Array<{ type?: unknown; href?: unknown }> }; dimension?: Record<string, { label?: unknown; category?: { label?: Record<string, unknown> } }> }
 
 export function readFacts(config: Config, answers: ReadonlyArray<Pick<SourceAnswer, "status" | "body">>): Facts {
-  const facts: Facts = { title: "", about: "", dimensions: {}, labels: {} };
+  const facts: Facts = { title: "", about: "", page: "", dimensions: {}, labels: {} };
   /** Keep a name, and refuse a second, different one for the same thing. */
   const keep = (into: Record<string, string>, key: string, name: unknown, what: string) => {
     if (typeof name !== "string" || !name.trim()) throw new Error(`Eurostat gave no name for ${what}`);
@@ -83,6 +94,8 @@ export function readFacts(config: Config, answers: ReadonlyArray<Pick<SourceAnsw
     const { label, extension, dimension = {} } = body as Body;
     keep(top, "title", label, "the table");
     if (typeof extension?.description === "string") facts.about = extension.description;
+    const page = extension?.annotation?.find((a) => a.type === "ESMS_HTML")?.href;
+    if (typeof page === "string") facts.page = page;
     for (const [d, { label: name, category }] of Object.entries(dimension)) {
       if (d === "geo" || d === "time") continue;
       keep(facts.dimensions, d, name, d);
@@ -185,6 +198,17 @@ function titleSplits(config: Config, facts: Facts): { title: string; fixed: Map<
   return { title: [subject, kept.join(" and ")].filter(Boolean).join(" by "), fixed };
 }
 
+/**
+ * A title that speaks of two things, "bed-places and bedrooms", for a tool that
+ * fixed one of them: only that one. A longer list stays, with the fixed one
+ * named after it. Gives undefined when there is nothing to shorten.
+ */
+function onlyOne(title: string, label: string): string | undefined {
+  const one = label.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pair = new RegExp(`(?<![\\w-]|, )(?:[\\w-]+ and ${one}|${one} and [\\w-]+)(?![\\w-])`, "i");
+  return pair.test(title) ? title.replace(pair, inSentence(label)) : undefined;
+}
+
 export function wording(config: Config, facts: Facts): Wording {
   const unit = unitText(config, facts);
   const { adverb, word } = PERIODS[config.period];
@@ -192,6 +216,11 @@ export function wording(config: Config, facts: Facts): Wording {
   const leavesOut = new Set(narrowedTo(config, facts));
   const narrowed = Object.entries(config.fixed).filter(([d]) => !UNITS.includes(d)).flatMap(([d, code]) => {
     const label = facts.labels[d][code];
+    const title = onlyOne(splits.title, label);
+    if (title) {
+      splits.title = title;
+      return [];
+    }
     if (leavesOut.has(label)) return [inSentence(label)];
     // Everyone or everything, which needs saying only when the title speaks of the parts.
     return splits.fixed.has(d) ? [/^total$/i.test(label) ? `every ${splits.fixed.get(d)}` : inSentence(label)] : [];
@@ -215,7 +244,9 @@ export function wording(config: Config, facts: Facts): Wording {
     notes: [
       ...(config.choice ? [`When the caller does not choose: ${facts.labels[config.choice.dimension][config.choice.default]}`] : []),
       ...(config.choice && choiceName(config.choice, facts).startsWith("annual ") ? [`"annual" comes from Eurostat's sentence about the table: ${facts.about}`] : []),
-      ...(MONEY_PER[config.dataset] ? [`"per ${MONEY_PER[config.dataset]}" is not in these names. It comes from the table's explanatory page, saved as apps/api/src/capabilities/__fixtures__/eurostat/${config.dataset}_esms.htm`] : []),
+      ...(MONEY_PER[config.dataset] ? [`"per ${MONEY_PER[config.dataset]}" is not in these names. It comes from the explanatory page quoted below`] : []),
     ],
+    page: facts.page || undefined,
+    quotes: EXPLAINED[config.dataset] ?? [],
   };
 }

@@ -5,9 +5,7 @@ family: eurostat
 engine: eurostat@2
 settings_fingerprint: a1cca3936a752eab
 name: EU Hotel Room Occupancy
-description: >-
-  Net occupancy rate of bed-places and bedrooms in hotels and similar accommodation: bedrooms. Monthly, percent, by
-  country. Source: Eurostat.
+description: 'Net occupancy rate of bedrooms in hotels and similar accommodation. Monthly, percent, by country. Source: Eurostat.'
 search_tags:
   - hotel occupancy rate by country
   - hotel room occupancy Europe

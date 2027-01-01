@@ -17,9 +17,9 @@ Never edit a generated manifest: change the settings and run `npm run families:b
 
 The description, unit, period and definition are put together from the names in the publisher's recorded answers. A settings file cannot state them. Its name, question, search tags and limitations are checked against those names: nothing live or current, no other period, unit, group of people or tax treatment.
 
-A limitation often needs more than the names say. It may then quote the table's explanatory page in `source_says`, word for word. The page must be saved as `capabilities/__fixtures__/eurostat/<table>_esms.htm`. The gate looks each quote up in it, and lets that one limitation use the quoted words and numbers. The card shows the quotes under our sentence. Customers see only our sentence.
+A limitation often needs more than the names say. It may then quote the table's explanatory page in `source_says`. The page must be saved unchanged in `capabilities/__fixtures__/eurostat/`, under the file name in the address that the recorded answers give for it. The gate looks each quote up in it. Only whole sentences count, one per line, because a clipped one can say the opposite. Lists and tables cannot be quoted. The gate lets that one limitation use the quoted words and numbers. The card shows the quotes under our sentence. Customers see only our sentence. Sentences that the engine's own wording rests on are in `EXPLAINED` in `eurostat/wording.ts`, and are checked and shown the same way.
 
-A choice is always named in the description, with what a caller gets without choosing. Only a default that is everything goes unsaid. A split in the title that the tool does not offer is replaced by what the tool covers, such as "all education levels". When the text does not fit in 160 characters the tool is refused, never shortened by leaving one of these out. `PLAINER` in `eurostat/wording.ts` holds the few shorter phrases we use for Eurostat's own.
+A choice is always named in the description, with what a caller gets without choosing. Only a default that is everything goes unsaid. A split in the title that the tool does not offer is replaced by what the tool covers, such as "all education levels". A title about two things, such as "bed-places and bedrooms", names only the one the tool gives. When the text does not fit in 160 characters the tool is refused, never shortened by leaving one of these out. `PLAINER` in `eurostat/wording.ts` holds the few shorter phrases we use for Eurostat's own.
 
 Eurostat's names for hourly labour cost say only "Euro". "Per hour worked" is on the table's explanatory page, which is saved in `capabilities/__fixtures__/eurostat/`. The engine keeps a short list of such tables, and refuses an amount of money without a "per what".
 
@@ -30,7 +30,7 @@ Code compares words. It cannot tell:
 - whether a question made of allowed words means what the table means. Words the check does not know are let through in a question;
 - whether a figure is real, if the same invented figure is in both the settings and the recording;
 - whether two tables with different titles measure the same thing;
-- whether a limitation turns its quote around, such as "does cover" for "does not cover";
+- whether our own sentence turns the quoted one around, such as "does cover" for "does not cover". The card shows both;
 - whether the reader is someone else. The reading names the session or agent that did it, so the review of the pull request can check that, and must.
 
 Any change to the settings, the recording or the card, the price included, voids the reading.

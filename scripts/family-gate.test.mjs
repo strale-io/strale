@@ -7,6 +7,7 @@ import { join, resolve } from "node:path";
 import { parse, stringify } from "yaml";
 import { main as build } from "../apps/api/scripts/families-build.ts";
 import { loadSource, loadTool, parseSettings, toolFiles, withRecording } from "../apps/api/src/families/registry.ts";
+import { sentencesOf } from "../apps/api/src/families/free-text.ts";
 import { loadRecording } from "../apps/api/src/families/recordings.ts";
 import { card, cardFingerprint, checkDuplicates, checkFamilyTool, run, subject } from "./family-gate.mjs";
 import { loadContext, loadManifests } from "./new-tools-lib.mjs";
@@ -79,7 +80,8 @@ const PLANTS = {
   "percentage points for percent": [{ change: every("unit", "percentage points") }, /WRONG_ANSWER: .*expected unit "percentage points"/],
   "their own name for a code": [{ change: s => { s.config.fixed.age = { "Y15-74": "From 20 to 64 years" }; } }, /SETTINGS: .*age/],
   "one sex and one age named, on a figure for everyone": [{ change: s => { s.name = "EU Youth Joblessness of Women"; } }, /FREE_TEXT: name says "women"[\s\S]*name says "youth"/],
-  "a limitation that quotes what the explanatory page does not say": [{ of: LABOUR, change: s => { s.limitations[0].source_says[2] = "The survey covers small businesses with 10 or more employees."; } }, /FREE_TEXT: limitation .* quotes "The survey covers small businesses.*the table's saved explanatory page does not say that/],
+  "a limitation that quotes what the explanatory page does not say": [{ of: LABOUR, change: s => { s.limitations[0].source_says[2] = "The survey covers small businesses with 10 or more employees."; } }, /FREE_TEXT: limitation .* quotes "The survey covers small businesses.*not a whole sentence on the table's saved explanatory page/],
+  "a clipped quote that says the opposite of its sentence": [{ of: LABOUR, change: s => { s.limitations = [{ title: "Small businesses", text: "The levels cover small businesses.", category: "coverage", severity: "info", source_says: ["The statistical unit can be the enterprise or the local unit, with 10 or more employees.", "cover small businesses."] }]; } }, /FREE_TEXT: limitation .*quotes "cover small businesses\.", which is not a whole sentence/],
   "a limitation with no quote behind it": [{ of: LABOUR, change: s => { delete s.limitations[0].source_says; } }, /FREE_TEXT: limitation .*says "small"[\s\S]*says "10"/],
   "a limitation that says more than it quotes": [{ of: LABOUR, change: s => { s.limitations[0].text += " It covers 250 women in Norway."; } }, /FREE_TEXT: limitation .*says "women"[\s\S]*says "250"[\s\S]*"norway".* nor in what it quotes/],
   "a quote where no explanatory page is saved": [{ change: s => { s.limitations = settings(LABOUR).limitations; } }, /FREE_TEXT: limitation .*no explanatory page is saved for this table/],
@@ -108,12 +110,29 @@ test("no description hides a split of the figure, or offers one the tool does no
   const described = slug => tools.find(t => t.settings.slug === slug).wording.description;
   assert.match(described(ELECTRICITY), /by country and annual use \(default 500-1999 MWh\)/);
   assert.match(described(LABOUR), /by country and activity \(default industry, construction and services except public administration\)/);
+  assert.match(described(HOTEL), /^Net occupancy rate of bedrooms in hotels and similar accommodation\. Monthly, percent, by country\. /);
   assert.match(described(SLUG), /^Unemployment rates by NUTS 2 region: all education levels, from 15 to 74 years\./);
 });
 
 test("the card puts our words beside the publisher's", () => {
   const text = card(tools.find(t => t.settings.slug === SLUG));
   for (const part of ["EU Regional Unemployment Rate", "one figure per year", "€0.03 per call", "Unemployment rates by", "From 15 to 74 years", "9.1 percent, 2025, Stockholm, no remark", "https://ec.europa.eu/eurostat/api/"]) assert.ok(text.includes(part), `${part}\n${text}`);
+});
+
+test("the card shows each quote whole, with the page it is from", () => {
+  const text = card(tools.find(t => t.settings.slug === LABOUR));
+  for (const part of ["Although the labour cost indices cover all units in the NACE sections considered, the basis from the labour cost survey does not cover small businesses.", "https://ec.europa.eu/eurostat/cache/metadata/en/lc_lci_lev_esms.htm"]) assert.ok(text.includes(part), `${part}\n${text}`);
+});
+
+test("a quote is a whole sentence of a saved page", () => {
+  const page = `<h3>Who is counted</h3><p>The survey, i.e. The Big One, does not\u00a0cover <b>small</b> businesses. It asks &quot;why&quot;.</p>
+    <p>These are left out:</p><p>Small firms with staff.</p><p>Not counted are</p><ul><li>Firms with no staff at all.</li><li>Farms.</li></ul><table><td>No</td><td>Farms are counted too.</td></table>`;
+  assert.deepEqual([...sentencesOf(page)], ["The survey, i.e. The Big One, does not cover small businesses.", 'It asks "why".', "These are left out: Small firms with staff."]);
+});
+
+test("the engine may not quote what the page does not say either", async () => {
+  const quoting = tool => ({ ...tool, wording: { ...tool.wording, quotes: ["The net occupancy rate of bedrooms counts beds."] } });
+  assert.match(await refusal({ of: HOTEL, tool: quoting }), /FREE_TEXT: the engine quotes "The net occupancy rate of bedrooms counts beds\.", which is not a whole sentence/);
 });
 
 test("wrong unit", async () => {

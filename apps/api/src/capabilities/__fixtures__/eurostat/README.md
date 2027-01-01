@@ -81,6 +81,10 @@ per hour worked stands in the table's explanatory page, saved unchanged as
 "defined as (total) labour costs divided by the corresponding number of hours
 worked".
 
+`tour_occ_esms.htm` is the explanatory page of tour_occ_mnor, saved unchanged on
+2027-01-01. It says what "net" means in the occupancy rate of bedrooms: rooms
+used, divided by rooms available.
+
 Failed HTTP candidates (404, not included): demo_r_frate, lfsi_act_a, lfsi_act_q, sdg_01_30, sdg_03_10, sdg_03_40, sdg_04_30, sdg_04_50, sdg_05_10, sdg_09_20, sdg_10_40, sdg_11_10, sdg_11_50, sdg_12_20, sdg_12_30, sdg_12_40, sdg_12_50, sdg_13_20, sdg_13_30, sdg_15_10, sdg_15_30, sdg_17_30, tour_occ_mnor2, tour_occ_nights.
 See per-dataset verdicts below for every successful metadata request.
 

@@ -3,7 +3,7 @@
 slug: eu-hourly-labour-cost
 family: eurostat
 engine: eurostat@2
-settings_fingerprint: ec0edb474dc9cd44
+settings_fingerprint: 7b7c575495d3dde0
 name: EU Hourly Labour Cost
 description: >-
   Labour costs. Yearly, EUR per hour worked, by country and activity (default industry, construction and services except
@@ -275,9 +275,10 @@ limitations:
       figure is reported as not found and is not charged.
     category: coverage
     severity: info
-  - title: Does not cover small businesses
+  - title: The survey basis does not cover small businesses
     text: >-
       The labour cost levels are based on a four-yearly survey of enterprises or local units with 10 or more employees,
-      and an extrapolation based on the quarterly Labour Cost Index.
+      and an extrapolation based on the quarterly Labour Cost Index. The index covers all units; the survey does not
+      cover small businesses.
     category: coverage
     severity: warning
