@@ -102,6 +102,10 @@ describe("one set of page-loading rules for all browser tools", () => {
   });
 
   it("browserlessFetch takes only an address that carries the rules", async () => {
+    expect(PAGE_LOADING_RULES.map((rule) => rule.slice(0, rule.indexOf("=")))).toEqual([
+      "--host-resolver-rules", "--proxy-pac-url", "--webrtc-ip-handling-policy",
+    ]);
+    expect(PAGE_LOADING_RULES.at(-1)).toBe("--webrtc-ip-handling-policy=disable_non_proxied_udp");
     const asked: string[] = [];
     const network = async (url: string | URL) => { asked.push(String(url)); return new Response("ok"); };
     await expect(browserlessFetch("http://browser.test/screenshot?token=t", {}, 1, network)).rejects.toThrow("buildBrowserlessRequestUrl");

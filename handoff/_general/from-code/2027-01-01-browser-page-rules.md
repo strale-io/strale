@@ -6,7 +6,7 @@ Intent: one set of page-loading rules for all browser tools, kept in one place.
 - **A new route:** `browserlessFetch` refuses an address that was not built there, and `browser-page-rules.test.ts` fails on a
   source file that goes around it.
 - **Full headless mode:** the rules need `headless=new`. Ordinary pages come out the same; a call takes a little longer to
-  start the browser.
+  start the browser, and a page that loads from very many hosts can take a second or two more.
 - **Errors:** a host Chrome cannot look up now reads `ERR_PROXY_CONNECTION_FAILED`. It gets the same message as before.
 - `railway-config.md` says how the service reads its flags, and what to check before changing the image.
 
