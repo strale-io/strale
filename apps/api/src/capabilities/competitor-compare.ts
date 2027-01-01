@@ -27,6 +27,13 @@ interface CachedComparison {
   output: Record<string, unknown>;
   /** When the underlying sites were actually fetched. Carried into provenance. */
   fetchedAt: string;
+  /** The two pages that were read. */
+  pages: [string, string];
+}
+
+/** The sources are the two pages; the comparison itself is written by a model, as `disclaimer` says. */
+function pagesRead(pages: [string, string], fetchedAt: string) {
+  return { source: pages.map((p) => new URL(p).hostname).join("; "), source_urls: pages, fetched_at: fetchedAt };
 }
 
 const cache = new ResultCache<CachedComparison>({
@@ -69,7 +76,7 @@ registerCapability("competitor-compare", async (input: CapabilityInput) => {
       // The ORIGINAL fetch time, never the time of this hit. Provenance is a
       // freshness statement, and "fetched_at: now" for a value computed
       // yesterday would be false.
-      provenance: { source: "claude-haiku", fetched_at: hit.value.fetchedAt },
+      provenance: pagesRead(hit.value.pages, hit.value.fetchedAt),
     };
   }
 
@@ -137,10 +144,11 @@ Return JSON:
   const fetchedAt = new Date().toISOString();
   // Store the answer WITHOUT the cache_* fields, so a hit derives them from
   // its own age rather than replaying a previous hit's numbers.
-  cache.set(cacheKey, { output: { ...output }, fetchedAt });
+  const pages: [string, string] = [url1, url2];
+  cache.set(cacheKey, { output: { ...output }, fetchedAt, pages });
 
   return {
     output: { ...output, cache_hit: false },
-    provenance: { source: "claude-haiku", fetched_at: fetchedAt },
+    provenance: pagesRead(pages, fetchedAt),
   };
 });

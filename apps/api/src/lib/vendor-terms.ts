@@ -126,6 +126,9 @@ interface VendorTermsFields {
   /** The sentence in the terms that settles resale, in the vendor's own words.
    *  Required before a new tool may use the vendor (`npm run new-tools:check`). */
   deciding_quote?: string;
+  /** "limited" when the terms let Strale sell the answer but limit, or set conditions on, another
+   *  product passing it on. Its tools are then on the list at strale.io/platforms. */
+  passing_on?: "limited";
   /** Where the open question or the decision lives. */
   decision_ref: string;
 }
