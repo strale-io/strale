@@ -16,7 +16,7 @@ import { randomUUID } from "node:crypto";
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { lossyDatabase } from "../test-support/lossy-database.js";
 import { getKeyPrefix, hashApiKey } from "../lib/auth.js";
-import { batchOrders, capabilities, solutionSteps, solutions, sourceHealth, transactions, users, walletReservations, wallets, walletTransactions, x402OrphanSettlements, x402SettlementIntents } from "../db/schema.js";
+import { batchOrders, capabilities, solutionSteps, solutions, sourceHealth, transactionQuality, transactions, users, walletReservations, wallets, walletTransactions, x402OrphanSettlements, x402SettlementIntents } from "../db/schema.js";
 
 if (process.env.DATABASE_URL_TEST) {
   process.env.FRONTEND_URL ??= "https://strale.io";
@@ -180,6 +180,11 @@ describeMaybe("a call whose last commit succeeds without us hearing it", () => {
     expect(await balance()).toBe(START - price);
     if (way === "a job") {
       expect(res.status).toBe(202);
+      // Nor is the lost commit put down to the tool.
+      await vi.waitFor(async () => {
+        const quality = await db.select().from(transactionQuality).where(eq(transactionQuality.transactionId, row!.id));
+        expect(quality).toMatchObject([{ errorType: null }]);
+      }, 5_000);
       const health = await db.select().from(sourceHealth).where(eq(sourceHealth.capabilitySlug, tools.job));
       expect(health.reduce((failures, h) => failures + h.totalFailures, 0)).toBe(0);
       return;
