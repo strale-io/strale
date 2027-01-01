@@ -40,17 +40,17 @@ output_schema:
     total_results: 34746
     returned: 1
     results:
-      - id: "23172483"
+      - id: "1000000"
         type: story
-        title: Deno 1.0
-        url: https://deno.land/v1
-        hn_url: https://news.ycombinator.com/item?id=23172483
-        author: 0xedb
-        points: 2081
-        num_comments: 583
-        created_at: "2020-05-13T22:18:14Z"
+        title: An example story about Deno
+        url: https://example.com/deno
+        hn_url: https://news.ycombinator.com/item?id=1000000
+        author: example_user
+        points: 120
+        num_comments: 45
+        created_at: "2026-01-15T10:00:00Z"
         text: null
-        story_id: 23172483
+        story_id: 1000000
   properties:
     query:
       type: string
@@ -112,6 +112,11 @@ limitations:
     category: freshness
     severity: info
     workaround: null
+  - title: We do not keep the answer
+    text: "The stories and comments are sent to you once and are not kept in our records. We keep your request, the time, the source, the number of results, a hash of the answer and the price. Sending the same Idempotency-Key or payment again costs nothing and returns that record, not the results."
+    category: access
+    severity: info
+    workaround: Save the answer if you need it later, or make a new call at the normal price.
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

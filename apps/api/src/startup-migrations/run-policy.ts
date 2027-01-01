@@ -165,4 +165,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0212_listUsOpenFdaTools: { policy: "every_boot", reason: "waits, for each of two tools on its own, until the tool is onboarded and its first green week is done; a waiting return is not completion. Each listing is ledgered, so a later delisting is not undone" },
   runMigration0217_riskNarrativeInputLimit: { policy: "once", reason: "writes one input description of one tool and is ledgered (0217_riskNarrativeInputLimit); a re-run must not undo a later edit" },
   runMigration0219_startupToolCounts: { policy: "once", reason: "one CREATE TABLE IF NOT EXISTS on a new table; schema validation checks the table on later boots" },
+  runMigration0225_clearNotKeptAnswers: { policy: "every_boot", reason: "the old build can write one more answer during a deploy; rows already cleared or in the new form are not touched" },
 };

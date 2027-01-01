@@ -14,6 +14,23 @@ fill the expanded panel.
 
 ## OPEN
 
+**DQ-60** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **our Hacker News search is on sale, and the site's owner has terms that forbid commercial use of it; ask them in writing, or take the tool off sale**
+
+*What is established (2027-01-01):*
+- `hacker-news-search` (€0.02) searches a copy of Hacker News that Algolia runs. No key, no cost. Your rule for public posts (DEC-20270101-D) names Hacker News as a network that openly permits automated reading.
+- For: the owner, Y Combinator, offers a public interface and writes "we're making the public Hacker News data available in near real time". It sets no condition and no limit. That interface has no search, so our tool does not use it.
+- Against: Y Combinator's Terms of Use name Hacker News and forbid to "sell, resell, exploit, transfer or upload for any commercial purposes, any portion of the Site", unless expressly authorized. They also forbid "data mining, robots, scraping".
+- Not settled: whether the public interface counts as permission for a paid service, and whether the terms reach Algolia's copy. We found no terms for that copy.
+
+*The options:*
+1. Take the tool off sale and ask Y Combinator in writing. A session drafts the question and you send it. It returns if they say yes.
+2. Keep it on sale while we ask.
+3. Keep it on sale and do not ask.
+
+*My recommendation:* option 1. Reselling against a source's terms is in the never lane, and the words above are plain unless the public interface is an exception.
+
+*Consequence:* with option 1 we have no Hacker News search until they answer. With options 2 and 3 we keep selling answers that the written terms may forbid.
+
 **DQ-54** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **the Brazilian company lookup is paused; a new source says commercial use is free but does not mention resale; decide whether that is enough to sell it again**
 
 *What is established (2026-12-23):*
