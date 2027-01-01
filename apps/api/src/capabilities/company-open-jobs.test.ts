@@ -22,6 +22,7 @@ vi.mock("../lib/url-validator.js", async (importOriginal) => {
 
 import { CapabilityRefusalError, isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { isUserInputError } from "../lib/circuit-breaker.js";
+import { MAX_CAREERS_PAGE_BYTES } from "../lib/resource-limits.js";
 import { __resetRobotsCacheForTests } from "../lib/robots-txt.js";
 import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
@@ -58,7 +59,7 @@ const html = (body: string, status = 200): Answer => () => new Response(`<html><
 const redirect = (location: string): Answer => () => new Response(null, { status: 302, headers: { location } });
 const on = (url: string, answer: Answer) => answers.set(url, answer);
 const pagesAsked = () => asked.filter((url) => !/robots\.txt$|greenhouse\.io|ashbyhq\.com|recruitee\.com/.test(url));
-const boardsAsked = () => asked.filter((url) => /greenhouse\.io|ashbyhq\.com|recruitee\.com/.test(url));
+const boardsAsked = () => asked.filter((url) => /(?:greenhouse\.io|ashbyhq\.com|recruitee\.com)$/.test(new URL(url).hostname));
 
 const execute = (input: Record<string, unknown>) => getDirectExecutor("company-open-jobs")!(input);
 const run = async (input: Record<string, unknown>) => (await execute(input)).output as Out;
@@ -497,6 +498,165 @@ describe("finding the board on the company's website", () => {
     expect(isCapabilityRefusal(await failure({ company: SITE }))).toBe(true);
     expect(pagesAsked().at(-1)).toBe(`${SITE}${closed}`);
     expect(boardsAsked()).toEqual([]);
+  });
+
+  // ── Which address of a website is taken ──
+
+  const PLATFORM = "https://www.hostpad.com";
+  /** A shared platform's own board, named on every page it serves. */
+  const withPlatform = (...addresses: string[]) => {
+    for (const address of addresses) on(address, html(`<a href="https://boards.greenhouse.io/hostpad">Jobs at Hostpad</a>`));
+    on(GREENHOUSE("hostpad"), json(ghBoard({ Engineering: [ghJob("Platform Engineer", "Berlin", { company_name: "Hostpad" })] })));
+  };
+
+  it.each([
+    "", "/", "/careers", "/careers/", "/Careers", "/jobs", "/join-us", "/about/careers", "/company/careers", "/about-us/jobs", "/karriere", "/vacatures", "/karri%C3%A4r", "/karriär", "/ledige-stillinger", "/lediga-jobb",
+    "/en", "/de/", "/en-us", "/en-eu/", "/pt_BR", "/us/careers", "/en/careers", "/de/karriere/", "/fr-ca/about/careers",
+  ])("takes a site's main address or careers page: %s", async (path) => {
+    withPlatform(new URL(`${PLATFORM}${path}`).href, `${PLATFORM}${path}`);
+    expect((await run({ company: `${PLATFORM}${path}` })).open_jobs).toBe(1);
+  });
+
+  const ELSEWHERE = [
+    "/acme/Careers-at-Acme-123", "/acme", "/acme/careers", "/acme/jobs/", "/companies/acme", "/companies/acme/jobs", "/company/acme/careers", "/careers/acme", "/jobs/acme", "/jobs/123", "/en/acme", "/en/acme/careers", "/en/de/careers",
+    "/hp", "/hp/careers", "/careers-at-acme", "/en/careers/acme", "/about", "/about/acme", "/careers;tenant=acme", "/careers%2Facme", "//careers", "/careers//", "/~acme", "/@acme", "/careers/../acme", "/careers.html",
+    "/?company=acme", "?company=acme", "/careers?company=acme", "/jobs?c=12", "/?acme", "/careers?utm_source=x", "/#acme", "/careers#/acme", "/#/companies/acme/jobs", "/en?org=acme",
+  ];
+  it.each([...ELSEWHERE.map((path) => `${PLATFORM}${path}`), "https://acme@www.hostpad.com/", "https://acme:x@www.hostpad.com/careers", "https://www.hostpad.com:8443/", "www.hostpad.com/acme", "http://hostpad.com/acme"])("refuses any other address before it opens a page: %s", async (address) => {
+    withPlatform(new URL(address.startsWith("http") ? address : `https://${address}`).href, address);
+    const err = await refused(address);
+    expect(err.message).toMatch(/^'company' must be /);
+    expect(JSON.stringify(err)).toContain("main address of the company's own website");
+    expect(JSON.stringify(err)).toContain("job board");
+    expect(asked).toEqual([]);
+  });
+
+  it.each(ELSEWHERE.filter((path) => path.startsWith("/") && !path.startsWith("//") && !path.includes("..")))("refuses a front page that redirects to %s", async (path) => {
+    on("https://hostpad.com", redirect(`${PLATFORM}${path}`));
+    withPlatform(`${PLATFORM}${path}`);
+    const err = await refused("https://hostpad.com");
+    expect(err.message).toContain(`https://hostpad.com leads to ${new URL(`${PLATFORM}${path}`).href}`);
+    expect(JSON.stringify(err)).toContain("main address of the company's own website");
+    expect(boardsAsked()).toEqual([]);
+  });
+
+  it("refuses a careers link or a guessed address that redirects to such a page, in one step or more", async () => {
+    for (const home of [`<a href="/careers">Careers</a>`, "<p>Hello</p>"]) {
+      on("https://hostpad.com", html(home));
+      on("https://hostpad.com/careers", redirect("/jobs"));
+      on("https://hostpad.com/jobs", redirect("/acme/Careers-at-Acme-123"));
+      withPlatform("https://hostpad.com/acme/Careers-at-Acme-123");
+      expect((await refused("hostpad.com")).message).toContain("https://hostpad.com/careers leads to https://hostpad.com/acme/Careers-at-Acme-123");
+      expect(boardsAsked()).toEqual([]);
+    }
+  });
+
+  it("reads a careers link that only gains a slash, \"www.\" or https", async () => {
+    site({ "": `<a href="http://examplerobotics.example/careers/search">Open roles</a>` }); ownBoard();
+    on("http://examplerobotics.example/careers/search", redirect("https://www.examplerobotics.example/careers/search/"));
+    on("https://www.examplerobotics.example/careers/search/", html(`<a href="${OWN}">Jobs</a>`));
+    expect((await run({ company: SITE })).board.url).toBe(OWN);
+  });
+
+  // ── Boards on a regional host: another board with the same token may exist on the one that is read ──
+
+  const REGIONAL = [
+    "https://job-boards.eu.greenhouse.io/examplerobotics", "https://boards.eu.greenhouse.io/examplerobotics", "https://job-boards.eu.greenhouse.io/examplerobotics/jobs/4012345",
+    "https://boards.eu.greenhouse.io/embed/job_board?for=examplerobotics", "https://boards.eu.greenhouse.io/embed/job_board/js?for=examplerobotics", "https://boards-api.eu.greenhouse.io/v1/boards/examplerobotics/jobs",
+    "https://job-boards.anz.greenhouse.io/examplerobotics",
+  ];
+  it.each(REGIONAL)("never reads %s as the board of that name elsewhere", async (address) => {
+    for (const jobs of [[], [ghJob("Robot Engineer", "Berlin")]]) {
+      ownBoard(jobs);
+      expect((await refused(address)).message).toContain("This board is on Greenhouse's EU or another regional service, which this tool does not read");
+      expect(asked).toEqual([]);
+      for (const page of [`<a href="${address}">Careers</a>`, `<script src="${address}"></script>`, `<script>{"u":"${address.replaceAll("/", String.raw`\/`)}"}</script>`, `<a href="/go?u=${encodeURIComponent(address)}">Careers</a>`]) {
+        site({ "": page });
+        expect((await refused()).message).toContain("examplerobotics.example leads to a job board on Greenhouse's EU or another regional service");
+      }
+      site({ "": `<a href="/careers">Careers</a>` }); on(`${SITE}/careers`, redirect(address));
+      expect((await refused()).message).toContain("regional service");
+      expect(boardsAsked()).toEqual([]);
+      asked = [];
+    }
+  });
+
+  it.each([
+    "https://jobs.eu.ashbyhq.com/acme", "https://eu.jobs.ashbyhq.com/acme", "https://api.eu.ashbyhq.com/posting-api/job-board/acme", "https://jobs.ashbyhq.com:8443/acme", "https://jobs.ashbyhq.com.example.net/acme", "https://jobs-ashbyhq.com/acme",
+    "https://acme.eu.recruitee.com/", "https://eu.acme.recruitee.com/", "https://acme.recruitee.com:8443/", "https://acme.recruitee.com.example.net/", "https://acme.recruitee.eu/",
+    "https://eu.boards.greenhouse.io/acme", "https://boards.greenhouse.io:8443/acme", "https://boards.greenhouse.com/acme", "https://boards.cdn.greenhouse.io/acme", "https://acme.greenhouse.io/acme", "https://careers.acme.example/boards.greenhouse.io/acme",
+  ])("is no board of the three systems by its token alone: %s", async (address) => {
+    withAcme(); for (const token of ["eu", "acme"]) on(RECRUITEE(token), json({ offers: [] }));
+    expect(parseBoardAddress(address)).toBeNull();
+    expect(boardsInSource(`<a href="${address}">`)).toEqual([]);
+    await failure({ company: address });
+    expect(boardsAsked()).toEqual([]);
+  });
+
+  it("does not take an image host of Greenhouse for a regional board", async () => {
+    site({ "": `<img src="https://recruiting.cdn.greenhouse.io/logo.png"><img src="https://boards.cdn.greenhouse.io/x.png">` });
+    expect((await refused()).message).toContain("does not lead to one on");
+  });
+
+  // "Without case, spaces, accents, punctuation and legal form": the manifest's sentence, row by row.
+  it.each([["disney.com", "Disney+"], ["nestle.com", "Nestlé S.A."], ["tmobile.com", "T-Mobile"], ["hm.com", "H.M."], ["examplerobotics.com", "EXAMPLE robotics, Inc."]])("%s matches a board of %s", async (host, name) => {
+    on(`https://${host}`, html(`<a href="https://boards.greenhouse.io/x1">Careers</a>`));
+    on(GREENHOUSE("x1"), json(ghBoard({ Engineering: [ghJob("Engineer", "Berlin", { company_name: name })] })));
+    expect((await run({ company: host })).company).toBe(name);
+  });
+
+  it("reads the makers' own websites like any company's", async () => {
+    on("https://www.greenhouse.io/careers", html(`<a href="https://boards.greenhouse.io/greenhouse">Jobs</a>`));
+    on(GREENHOUSE("greenhouse"), json(ghBoard({ Engineering: [ghJob("Engineer", "Berlin", { company_name: "Greenhouse" })] })));
+    expect((await run({ company: "https://www.greenhouse.io/careers" })).company).toBe("Greenhouse");
+  });
+
+  // ── Time ──
+
+  it("leaves out links too long to be one, and boards past the five hundredth", async () => {
+    site({ "": `<a href="/careers/${"x".repeat(2_000)}">Careers</a>` });
+    await refused();
+    expect(pagesAsked().some((url) => url.length > 2_000)).toBe(false);
+    expect(boardsInSource(`https%3A%2F%2F${"x.".repeat(1_000)}%2F%2Fjobs.ashbyhq.com%2Facme`)).toEqual([]);
+    expect(boardsInSource(Array.from({ length: 900 }, (_, i) => `https://jobs.ashbyhq.com/c${i} `).join(""))).toHaveLength(500);
+  });
+
+  const MB = 1024 * 1024;
+  /** Processor time, so that a busy machine does not count against the tool. */
+  const secondsUsed = (before: NodeJS.CpuUsage) => { const { user, system } = process.cpuUsage(before); return (user + system) / 1_000_000; };
+  it.each([
+    ["a host of 14 MB", `<a href="https://${"a.".repeat(7 * MB)}com/">Jobs</a>`],
+    ["a host label of 14 MB", `<a href="https://${"a".repeat(14 * MB)}.recruitee.com/">Jobs</a>`],
+    ["a path of 14 MB", `<a href="https://examplerobotics.example/${"a/".repeat(7 * MB)}">Jobs</a>`],
+    ["an encoded address of 14 MB", `<a href="/go?u=https%3A%2F%2F${"a.".repeat(7 * MB)}">Jobs</a>`],
+    ["a link text of 14 MB", `<a href="/careers">${"all open ".repeat(1.5 * MB)}</a>`],
+    ["hundreds of thousands of links", `<a href="/jobs/1">Jobs</a>`.repeat(450_000)],
+    ["hundreds of thousands of boards", Array.from({ length: 250_000 }, (_, i) => `<a href="https://jobs.ashbyhq.com/c${i}">Jobs</a>`).join("")],
+  ])("gives up on a page that is too large to read, in no time: %s", async (_name, body) => {
+    site({ "": `<a href="/careers">Careers</a>`, "/careers": body });
+    const before = process.cpuUsage();
+    const err = await failure({ company: SITE });
+    expect(secondsUsed(before)).toBeLessThan(3);
+    expect(isCapabilityRefusal(err)).toBe(true);
+    expect(err.message).toContain("8.0MB or less");
+  });
+
+  it.each([
+    ["a long host", (size: number) => `<a href="https://${"a.".repeat(size / 2)}com/">Jobs</a>`],
+    ["a long host label", (size: number) => `<a href="https://${"a".repeat(size)}.recruitee.com/">Jobs</a>`],
+    ["a long path", (size: number) => `<a href="https://examplerobotics.example/${"a/".repeat(size / 2)}">Jobs</a>`],
+    ["a long encoded address", (size: number) => `<a href="/go?u=https%3A%2F%2F${"a.".repeat(size / 2)}">Jobs</a>`],
+    ["a long link text", (size: number) => `<a href="/other">${"all open ".repeat(size / 9)}</a>`],
+    ["many links", (size: number) => `<a href="/jobs/1">Jobs</a>`.repeat(size / 29)],
+    ["many boards", (size: number) => Array.from({ length: size / 60 }, (_, i) => `<a href="https://jobs.ashbyhq.com/c${i}">Jobs</a>`).join("")],
+    ["one board's many jobs", (size: number) => Array.from({ length: size / 65 }, (_, i) => `<a href="https://jobs.ashbyhq.com/acme/${i}">Jobs</a>`).join("")],
+    ["many slashes", (size: number) => "//".repeat(size / 2)],
+  ])("finds the board on a page as large as is read, soon: %s", async (_name, body) => {
+    const own = SCRIPT("examplerobotics");
+    site({ "": `${_name === "many boards" ? own : ""}${body(MAX_CAREERS_PAGE_BYTES - 1000)}${own}` }); ownBoard();
+    const before = process.cpuUsage();
+    expect((await run({ company: SITE })).board.url).toBe(OWN);
+    expect(secondsUsed(before)).toBeLessThan(3);
   });
 
   it("never follows a careers link to another site", async () => {

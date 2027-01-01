@@ -135,7 +135,7 @@ const targets: Array<[string, string, Record<string, unknown>]> = [
   ["meta-extract's page", "meta-extract", { url: `https://${HOST}/page` }],
   ["link-extract's page", "link-extract", { url: `https://${HOST}/page` }],
   ["broken-link-check's page", "broken-link-check", { url: `https://${HOST}/page` }],
-  ["company-open-jobs's website", "company-open-jobs", { company: `https://${HOST}/page` }],
+  ["company-open-jobs's website", "company-open-jobs", { company: `https://${HOST}/careers` }],
   ["gdpr-website-check's page", "gdpr-website-check", { url: `https://${HOST}/page` }],
   ["website-carbon-estimate's page", "website-carbon-estimate", { url: `https://${HOST}/page` }],
 ];

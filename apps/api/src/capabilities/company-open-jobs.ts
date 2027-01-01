@@ -3,7 +3,7 @@ import { CapabilityRefusalError, inputRefusal } from "../lib/capability-refusal.
 import { InputShapeError, readBoundedInt } from "../lib/capability-input.js";
 import { toBareHost, toFetchUrl } from "../lib/target-input.js";
 import { parse } from "tldts";
-import { findBoardOnSite } from "./lib/careers-page.js";
+import { findBoardOnSite, isMainAddress } from "./lib/careers-page.js";
 import { resolveCountryOrThrow } from "./lib/iso-3166.js";
 import {
   boardUrl, isRateLimit, otherSystem, parseBoardAddress, readBoard, SYSTEM_NAMES, SYSTEMS,
@@ -17,7 +17,8 @@ import {
  *
  * How the board is found:
  *   - a board address is used as it is;
- *   - a domain or web address: the company's own pages are read for boards
+ *   - a domain, or the address of a site's main or careers page (isMainAddress;
+ *     any other is refused): the company's own pages are read for boards
  *     (lib/careers-page.ts), and one is used only if the board itself carries
  *     the domain's name (bearsName), and it has open jobs;
  *   - a name: the addresses a board of that name would have are asked. One is
@@ -135,8 +136,12 @@ async function findBoard(company: string, signal: AbortSignal): Promise<Found> {
   const host = new URL(address).hostname;
   const unread = otherSystem(host);
   if (unread) throw unsupported(unread);
-  if (/(?:^|\.)(?:greenhouse\.io|ashbyhq\.com|recruitee\.com)$/.test(host) && new URL(address).pathname !== "/") {
+  // The makers' own websites are companies' websites; every other host of theirs is not.
+  if (/(?<!^www)\.(?:greenhouse\.io|ashbyhq\.com|recruitee\.com)$/.test(host)) {
     throw notFound("this address does not lead to one company's board", SEND_ADDRESS);
+  }
+  if (!isMainAddress(address)) {
+    throw inputRefusal("'company' must be a company name, the main address of a website or its careers page, or the address of a job board. This address is another page, which on a shared site can be another company's.", "company", "Send the main address of the company's own website, such as https://example.com, or the address of its own job board, as 'company'.");
   }
   return byWebsite(address, signal);
 }
@@ -170,9 +175,9 @@ const compact = (name: string) => plainName(name).replaceAll(" ", "");
 
 /**
  * Whether the board itself says it is this website's: the company name it
- * gives is exactly the domain's name. Ashby gives no company name, so there it
- * is the name in the board's address. Where on the website the board is
- * named, and in what words, counts for nothing.
+ * gives is the domain's name, both compared as plainName writes them. Ashby
+ * gives no company name, so there it is the name in the board's address. Where
+ * on the website the board is named, and in what words, counts for nothing.
  */
 const bearsName = (board: Board, names: Set<string>) => names.has(compact((board.system === "ashby" ? board.token : board.companyName) ?? ""));
 

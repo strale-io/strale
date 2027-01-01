@@ -154,7 +154,8 @@ const TOOLS: Array<[string, (v: string) => Record<string, unknown>]> = [
   ["api-health-check", (v) => ({ url: v })],
   ["base64-encode-url", (v) => ({ url: v })],
   ["broken-link-check", (v) => ({ url: v })],
-  ["company-open-jobs", (v) => ({ company: v })],
+  // Takes a site's main address or careers page, and refuses any other path.
+  ["company-open-jobs", (v) => ({ company: v.replace(/\/a$/, "/careers") })],
   ["competitor-compare", (v) => ({ domain1: v, domain2: v })],
   ["cookie-scan", (v) => ({ url: v })],
   ["gdpr-website-check", (v) => ({ url: v })],

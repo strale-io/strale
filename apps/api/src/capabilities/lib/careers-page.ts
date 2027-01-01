@@ -13,8 +13,8 @@
  * page is kept but the address of a board.
  */
 import { getDomain } from "tldts";
-import { isCapabilityRefusal } from "../../lib/capability-refusal.js";
-import { MAX_FETCHED_HTML_BYTES, readBodyWithLimit } from "../../lib/resource-limits.js";
+import { CapabilityRefusalError, isCapabilityRefusal } from "../../lib/capability-refusal.js";
+import { MAX_CAREERS_PAGE_BYTES, readBodyWithLimit, ResourceLimitError } from "../../lib/resource-limits.js";
 import { discardBody, safeFetch, unfollowedRedirect } from "../../lib/safe-fetch.js";
 import { assertNotBlockStatus, isSiteWideBlock } from "../../lib/site-access.js";
 import { targetUnavailable, UpstreamUnavailableError } from "../../lib/upstream-result.js";
@@ -24,6 +24,7 @@ import { boardsInSource, boardUrl, isBoardHost, otherSystem, otherSystemInSource
 import { decodePage } from "./page-charset.js";
 
 const MAX_PAGES = 4;
+const MAX_LINK_CHARS = 2_000;
 const MAX_REDIRECTS = 3;
 const SITE_TIME_MS = 9_000;
 
@@ -41,12 +42,50 @@ export interface BoardSearch {
   failure: UpstreamUnavailableError | null;
 }
 
+// ─── Which address is a company's own site ───────────────────────────────────
+
+/** A first part that only chooses a language or region: "en", "us", "en-gb". Not every two letters: "hp" can be a company. */
+const LANGUAGES = "ar|bg|cs|da|de|el|en|es|et|fi|fr|he|hr|hu|it|ja|ko|lt|lv|nb|nl|no|pl|pt|ro|ru|sk|sl|sv|tr|uk|zh";
+const LOCALE = new RegExp(`^/(?:(?:${LANGUAGES})(?:[-_][a-z]{2})?|us|gb|eu)`);
+const CAREERS_PATHS = new Set(["", "/about", "/about-us", "/company"].flatMap((before) => [
+  "careers", "career", "jobs", "join-us", "work-with-us", "vacancies", "openings", "open-positions", "open-roles",
+  "karriere", "stellenangebote", "karriär", "karriar", "jobb", "lediga-jobb", "ledige-stillinger", "vacatures", "werken-bij",
+  "recrutement", "carrières", "carrieres", "emplois", "empleo", "empleos", "carreiras", "kariera", "työpaikat", "tyopaikat", "rekry",
+].map((page) => encodeURI(`${before}/${page}`).toLowerCase())));
+
+/**
+ * Whether an address is a website's main address or its careers page, and so
+ * speaks for the whole site. Any other path, a query, a "#" part, a user name
+ * or a port can choose one company on a site that many share.
+ */
+export function isMainAddress(address: string): boolean {
+  const url = new URL(address);
+  if (url.search || url.hash || url.username || url.password || url.port) return false;
+  const path = url.pathname.toLowerCase().replace(/\/$/, "").replace(LOCALE, "");
+  return path === "" || CAREERS_PATHS.has(path);
+}
+
+/** One page under two spellings: http or https, with or without "www." and the last slash. */
+const samePage = (a: string, b: string) => {
+  const plain = (address: string) => { const url = new URL(address); return `${url.host.replace(/^www\./, "")}${url.pathname.replace(/\/$/, "")}${url.search}${url.hash}`; };
+  return plain(a) === plain(b);
+};
+
+// ─── Reading ─────────────────────────────────────────────────────────────────
+
 const siteOf = (host: string) => getDomain(host, { allowPrivateDomains: true }) ?? host;
 
 /** A page, or the job-board address a redirect points to, with the last address before it. */
 type Read = { kind: "page"; html: string; url: string } | { kind: "board"; address: string; from: string };
 
 const isBoardSystem = (url: string) => isBoardHost(new URL(url).hostname) || parseBoardAddress(url) !== null || otherSystem(new URL(url).hostname) !== null;
+
+/** A redirect to an address that could be another company's page on a shared site. It ends the call. */
+class RedirectedElsewhere extends CapabilityRefusalError {
+  constructor(from: string, to: string) {
+    super(`No confident job board match: ${new URL(from).href.replace(/\/$/, "")} leads to ${to.slice(0, 300)}, which is not the main address or the careers page of a website, so it may be another company's page.`, { field: "company", fix: "Send the main address of the company's own website, such as https://example.com, or the address of its own job board, as 'company'." });
+  }
+}
 
 async function readPage(start: string, signal: AbortSignal): Promise<Read | null> {
   let url = start;
@@ -73,12 +112,16 @@ async function readPage(start: string, signal: AbortSignal): Promise<Read | null
         assertNotBlockStatus(url, response.status);
         throw targetUnavailable(site, response.status);
       }
+      if (!isMainAddress(url) && !samePage(start, url)) {
+        await discardBody(response, "company-open-jobs: redirected elsewhere");
+        throw new RedirectedElsewhere(start, url);
+      }
       const contentType = response.headers.get("content-type") ?? "";
       if (contentType && !/html/i.test(contentType)) {
         await discardBody(response, "company-open-jobs: page is not HTML");
         return null;
       }
-      const body = await readBodyWithLimit(response, MAX_FETCHED_HTML_BYTES, "company", "a company whose web page is");
+      const body = await readBodyWithLimit(response, MAX_CAREERS_PAGE_BYTES, "company", "a company whose web page is");
       return { kind: "page", html: decodePage(body, contentType).html, url };
     } catch (err) {
       if (err instanceof UrlValidationError || err instanceof UpstreamUnavailableError || isCapabilityRefusal(err)) throw err;
@@ -92,7 +135,7 @@ function jobLinks(html: string, pageUrl: string): URL[] {
   const links: Array<{ url: URL; rank: number }> = [];
   for (const tag of openTags(livePage(html), "a")) {
     const href = tag.attr("href");
-    if (!href || href.startsWith("#") || !URL.canParse(href, pageUrl)) continue;
+    if (!href || href.length > MAX_LINK_CHARS || href.startsWith("#") || !URL.canParse(href, pageUrl)) continue;
     const url = new URL(href, pageUrl);
     if (url.protocol !== "http:" && url.protocol !== "https:") continue;
     url.hash = "";
@@ -138,8 +181,8 @@ async function search(start: string, isLikely: (board: BoardAddress) => boolean,
       page = await readPage(next, signal);
     } catch (err) {
       // degraded-ok: a page that is not there says nothing; one that may answer next time is kept in `failure`, which the caller throws when no board is confirmed.
-      // The page the caller named, or a site that refuses us: that is the answer.
-      if (first || isSiteWideBlock(err) || signal.aborted) throw err;
+      // The page the caller named, a page that is refused, or a site that refuses us: that is the answer.
+      if (first || err instanceof RedirectedElsewhere || err instanceof ResourceLimitError || isSiteWideBlock(err) || signal.aborted) throw err;
       if (err instanceof UpstreamUnavailableError && err.retryable) result.failure ??= err;
       continue;
     }

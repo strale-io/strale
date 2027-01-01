@@ -63,6 +63,8 @@ const BOARD_TIME_MS = 10_000;
 
 // ─── Addresses ───────────────────────────────────────────────────────────────
 
+/** A page naming more boards than this is a job directory, not a company's page. */
+const MAX_BOARDS_PER_PAGE = 500;
 const TOKEN = /^[a-z0-9][a-z0-9 ._&+'-]{0,79}$/i;
 /** Recruitee's own addresses, which are not companies. */
 const RECRUITEE_OWN = new Set(["www", "api", "app", "docs", "support", "help", "careers", "jobs", "static", "assets", "cdn", "blog", "status", "auth", "login", "info", "get", "go", "d", "s", "media"]);
@@ -73,7 +75,6 @@ export const boardUrl = ({ system, token }: BoardAddress): string =>
   : `https://${token}.recruitee.com`;
 
 const key = (b: BoardAddress) => `${b.system}:${b.token.toLowerCase()}`;
-const uniqueBoards = (boards: BoardAddress[]): BoardAddress[] => [...new Map(boards.map((b) => [key(b), b])).values()];
 
 function segmentToken(segment: string | undefined): string | null {
   if (!segment) return null;
@@ -87,17 +88,22 @@ function segmentToken(segment: string | undefined): string | null {
   return TOKEN.test(token) ? token : null;
 }
 
-/** The board an address leads to, or null when it is not one of the three systems' board addresses. */
+/**
+ * The board an address leads to, or null when it is not one of the three
+ * systems' board addresses. Only the exact hosts that readBoard reads count:
+ * the same token on a regional or other host is a different board.
+ */
 export function parseBoardAddress(address: string): BoardAddress | null {
   if (!URL.canParse(address)) return null;
   const url = new URL(address);
+  if (url.port) return null;
   const host = url.hostname.toLowerCase();
   const path = url.pathname.split("/").filter(Boolean);
   const found = (system: System, segment: string | undefined) => {
     const token = segmentToken(segment);
     return token ? { system, token } : null;
   };
-  if (/^(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io$/.test(host)) {
+  if (host === "boards.greenhouse.io" || host === "job-boards.greenhouse.io") {
     return path[0] === "embed" ? found("greenhouse", url.searchParams.get("for") ?? undefined) : found("greenhouse", path[0]);
   }
   if (host === "boards-api.greenhouse.io") return path[1] === "boards" ? found("greenhouse", path[2]) : null;
@@ -109,6 +115,8 @@ export function parseBoardAddress(address: string): BoardAddress | null {
 
 /** Systems this tool does not read, so that an address on one gets a plain answer. */
 const OTHER_SYSTEMS: Array<[RegExp, string]> = [
+  // Its boards are not in the public service that is read here, and a board there can share its token with another company's.
+  [/^(?:boards|job-boards|boards-api)\.(?!cdn\.)[a-z0-9-]+\.greenhouse\.io$/, "Greenhouse's EU or another regional service"],
   [/(^|\.)lever\.co$/, "Lever"],
   [/(^|\.)smartrecruiters\.com$/, "SmartRecruiters"],
   [/(^|\.)teamtailor\.com$/, "Teamtailor"],
@@ -134,16 +142,19 @@ const OTHER_SYSTEMS: Array<[RegExp, string]> = [
 export const otherSystem = (host: string): string | null => OTHER_SYSTEMS.find(([pattern]) => pattern.test(host))?.[1] ?? null;
 
 /** The three systems' own job-board hosts, also where an address on them names no board. */
-export const isBoardHost = (host: string): boolean => /^(?:(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io|boards-api\.greenhouse\.io|(?:jobs|api)\.ashbyhq\.com)$/.test(host);
+export const isBoardHost = (host: string): boolean => /^(?:(?:boards|job-boards|boards-api)\.greenhouse\.io|(?:jobs|api)\.ashbyhq\.com)$/.test(host);
 
 /** A page's source with the addresses in scripts and in other addresses ("?u=https%3A%2F%2F…") written plainly. */
 const plainSource = (html: string) => html.replace(/\\u002f|\\\//gi, "/").replace(/&amp;|\\u0026/gi, "&")
-  .replace(/https?%(?:25)?3A%(?:25)?2F%(?:25)?2F[\w.%~-]*/gi, (encoded) => ` ${encoded.replace(/%25/g, "%").replace(/%3A/gi, ":").replace(/%2F/gi, "/").replace(/%3F/gi, "?").replace(/%3D/gi, "=").replace(/%26/g, "&")} `);
+  .replace(/https?%(?:25)?3A%(?:25)?2F%(?:25)?2F[\w.%~-]{0,1000}/gi, (encoded) => ` ${encoded.replace(/%25/g, "%").replace(/%3A/gi, ":").replace(/%2F/gi, "/").replace(/%3F/gi, "?").replace(/%3D/gi, "=").replace(/%26/g, "&")} `);
 
 /** A system this tool does not read, named in a page's source by an address of a customer's board ("jobs.lever.co"). */
 export function otherSystemInSource(html: string): string | null {
-  for (const [, host] of plainSource(html).matchAll(/\/\/((?!www\.)(?:[a-z0-9-]+\.){2,}[a-z]{2,})(?![\w.-])/gi)) {
-    const system = otherSystem(host!.toLowerCase());
+  for (const [, found] of plainSource(html).matchAll(/\/\/([a-z0-9.-]{1,254})/gi)) {
+    const host = found!.toLowerCase();
+    // The makers' own websites ("lever.co", "www.lever.co") are no job boards. No host is longer than 253.
+    if (host.length > 253 || host.startsWith("www.") || host.split(".").length < 3) continue;
+    const system = otherSystem(host);
     if (system) return system;
   }
   return null;
@@ -152,13 +163,15 @@ export function otherSystemInSource(html: string): string | null {
 /** Board addresses written anywhere in a page's source: links, frames, scripts and the data they hold. */
 export function boardsInSource(html: string): BoardAddress[] {
   const source = plainSource(html);
-  const found: BoardAddress[] = [];
-  const pattern = /(?<![\w%-])(?:(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io|boards-api\.greenhouse\.io|jobs\.ashbyhq\.com|api\.ashbyhq\.com|[a-z0-9][a-z0-9-]{0,62}\.recruitee\.com)(?:[/?][^\s"'<>\\)`]{0,300})?/gi;
+  const found = new Map<string, BoardAddress>();
+  // A whole host, not the end or the start of a longer one, and not a part of another address's path.
+  const pattern = /(?<![\w%.-]|[^/]\/)(?:(?:boards|job-boards|boards-api)\.greenhouse\.io|(?:jobs|api)\.ashbyhq\.com|[a-z0-9][a-z0-9-]{0,62}\.recruitee\.com)(?!\.?[\w:-])(?:[/?][^\s"'<>\\)`]{0,300})?/gi;
   for (const [address] of source.matchAll(pattern)) {
     const board = parseBoardAddress(`https://${address}`);
-    if (board) found.push(board);
+    if (board && !found.has(key(board))) found.set(key(board), board);
+    if (found.size === MAX_BOARDS_PER_PAGE) break;
   }
-  return uniqueBoards(found);
+  return [...found.values()];
 }
 
 // ─── Reading ─────────────────────────────────────────────────────────────────

@@ -23,7 +23,7 @@ input_schema:
   properties:
     company:
       type: string
-      description: "The company, as its domain (example.com), its name (Figma) or the address of its job board (https://boards.greenhouse.io/figma). With a domain, the board is looked for on that website and must carry the domain's name. With a name, the board itself must confirm it. The address of the job board is the surest."
+      description: "The company, as its domain (example.com), its name (Figma) or the address of its job board (https://boards.greenhouse.io/figma). With a domain, the board is looked for on that website and must carry the domain's name. Of a website, send only the main address or the careers page: any other path, or an address with a query, is refused and not charged. With a name, the board itself must confirm it. The address of the job board is the surest."
     country:
       type: string
       description: "Only jobs in this country: an ISO code or a name (DE or Germany)."
@@ -214,7 +214,7 @@ limitations:
   - title: The board is not always found
     text: >-
       From a domain, up to four pages of the company's own website are read for the address of its board. Links added by
-      JavaScript are not seen, and a site that does not allow robots is not read. Of 20 well-known technology and
+      JavaScript are not seen, a page over 8 MB is refused, and a site that does not allow robots is not read. Of 20 well-known technology and
       consumer companies tried by domain on 1 January 2027, the websites of seven named their board. Six of the other 13 were found when
       asked by name. Another six were not tried by name, and one site led to a board with only a talent pool.
     category: coverage
@@ -222,14 +222,30 @@ limitations:
     workaround: Send the company's name, or the address of its job board.
   - title: A board found on a website must carry the domain's name
     text: >-
-      From a domain, a board is used only when the company name it gives is exactly the domain's name, with spaces, case
-      and a legal form such as Inc. left out. Ashby gives no company name, so there the name in the board's address is
+      From a domain, a board is used only when the company name it gives is the domain's name. Case, spaces, accents,
+      punctuation and a legal form such as Inc. are left out of the comparison, so "Disney+" matches disney.com. Ashby gives no company name, so there the name in the board's address is
       compared. A company whose board has another name, such as a brand or a parent company, is refused and not charged.
       The refusal names the board that was found. So is a board without open jobs, because the company may publish them
       elsewhere. Zero open jobs is answered only for a board whose address was sent.
     category: coverage
     severity: warning
     workaround: Send the address of the job board.
+  - title: Only a website's main address or careers page is taken
+    text: >-
+      Many companies can share one website. Accepted are the main address and a plain careers path such as /careers,
+      /jobs, /about/careers or /karriere, also after a language or region such as /en or /de-at. Any other path, a query,
+      a "#" part, a user name or a port is refused before a page is read, and not charged. The same goes for a page that
+      redirects to such an address.
+    category: coverage
+    severity: warning
+    workaround: Send the main address of the company's own website, or the address of its job board.
+  - title: Greenhouse's EU job boards are not read
+    text: >-
+      Boards on job-boards.eu.greenhouse.io and other regional Greenhouse addresses are on another service than the one
+      this tool reads, where a board of the same name can belong to someone else. Such a board is refused and not
+      charged, whether its address was sent or a website links to it.
+    category: coverage
+    severity: warning
   - title: Two companies can share a name
     text: >-
       From a name, a board is used only when the board gives that company name, or on Ashby when at least half of its
@@ -271,4 +287,4 @@ data_access:
   acquisition_method: vendor_api
   upstream_vendor: "Greenhouse, Ashby or Recruitee"
   checks: pending
-  checks_note: "Pending (2027-01-01): each system documents a public address for a company's published jobs, without a key, and none says whether a paid service may pass the answers on (apps/api/src/lib/vendor-terms.ts). A call makes one board request for a board address, one for a domain, and at most six for a name (two spellings on three systems). After a timeout or server error the platform may run the whole call once more, so these can double. A rate limit from a job board ends the call, stops the other systems and is not tried again. No crawling and nothing kept. For a domain, at most four pages of the company's own website are read, each with up to three redirects, through safeFetch as customer_directed_fetch: honest user agent, robots.txt, the blocklist, stop at a block. A redirect to a job-board system the tool knows is not opened; any other redirect counts as part of the website."
+  checks_note: "Pending (2027-01-01): each system documents a public address for a company's published jobs, without a key, and none says whether a paid service may pass the answers on (apps/api/src/lib/vendor-terms.ts). A call makes one board request for a board address, one for a domain, and at most six for a name (two spellings on three systems). After a timeout or server error the platform may run the whole call once more, so these can double. A rate limit from a job board ends the call, stops the other systems and is not tried again. No crawling and nothing kept. For a domain, at most four pages of the company's own website are read, each with up to three redirects, through safeFetch as customer_directed_fetch: honest user agent, robots.txt, the blocklist, stop at a block. A redirect to a job-board system the tool knows is not opened; any other redirect must end at a main address or a careers page, or the call is refused."
