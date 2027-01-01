@@ -66,6 +66,25 @@ for (const [name, [status, answer]] of Object.entries(broken)) {
   }
 }
 
+test('only a tool whose posts are not kept says so', async (t) => {
+  const slow = (req, res) => req.method === 'POST'
+    ? json(res, 202, { result: { transaction_id: 't-9', status: 'executing' }, meta: {} })
+    : json(res, 502, { code: 502 });
+  const answers = [
+    (_q, res) => json(res, 502, { code: 502 }),
+    (_q, res) => json(res, 409, { error_code: 'request_in_progress', message: 'Still running.' }),
+    slow,
+  ];
+  for (const answer of answers) {
+    const { client } = await api(t, answer);
+    for (const [method, call] of answer === slow ? [['do', CALL]] : [['do', CALL], ['doBatch', BATCH]]) {
+      assert.match((await caught(client[method]({ ...call, capability_slug: 'hacker-news-search' }))).message, /without a second charge\. Exception: the posts this tool returns are sent once and not kept/);
+      assert.doesNotMatch((await caught(client[method](call))).message, /posts/);
+    }
+    assert.doesNotMatch((await caught(client.do({ task: 'find posts about x', max_price_cents: 10 }))).message, /not kept/);
+  }
+});
+
 test('a timeout carries the key, before the answer and in the middle of it', async (t) => {
   for (const answer of [() => {}, (_q, res) => { res.writeHead(200); res.write('{"result":'); }]) {
     const { calls, client } = await api(t, answer, { timeout: 200 });
