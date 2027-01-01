@@ -424,6 +424,16 @@ describe("failed background execution", () => {
     ).toHaveLength(0);
   });
 
+  it("logs the tool and a category once, without the error text", async () => {
+    const { log } = await import("../lib/log.js");
+    const warn = vi.spyOn(log, "warn");
+    try {
+      await callAsyncCapability(async () => { throw new Error("The register timed out for hello"); });
+      const lines = warn.mock.calls.filter(([line]) => (line as { label?: string }).label === "execution-failed");
+      expect(lines).toEqual([[{ label: "execution-failed", rail: "do_async", slug: "slow-capability", category: "timeout", http_status: null, duration_ms: expect.any(Number), charged: false }, "a tool execution failed"]]);
+    } finally { warn.mockRestore(); }
+  });
+
   it("writes the failure and the release in ONE transaction", async () => {
     await callAsyncCapability(boom);
     expect(mocks.txCalls).toHaveLength(2);

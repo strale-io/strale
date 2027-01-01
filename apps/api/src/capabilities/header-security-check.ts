@@ -67,6 +67,7 @@ registerCapability("header-security-check", async (input: CapabilityInput) => {
     await discardBody(res, "header-security-check: site unavailable");
     throw targetUnavailable(site, res.status);
   }
+  await discardBody(res, "header-security-check: only the headers are used");
 
   const present: Array<{ header: string; value: string; status: string }> = [];
   const missing: Array<{ header: string; severity: string; recommendation: string }> = [];

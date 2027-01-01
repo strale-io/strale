@@ -94,7 +94,7 @@ registerCapability("broken-link-check", async (input: CapabilityInput) => {
   const notChecked = links.filter(l => l.verdict!.verdict === "not_checked");
   if (ok.length + broken.length + notChecked.length !== links.length) {
     // Our own defect: a link nobody judged would be missing from the answer, and the page would look complete.
-    throw new Error("broken-link-check: the counts do not add up to the number of links on the page.");
+    throw new Error("assertion failed: broken-link-check: the counts do not add up to the number of links on the page.");
   }
   const reasons = countReasons(notChecked);
   if (ok.length + broken.length === 0) {

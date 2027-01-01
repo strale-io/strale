@@ -2,7 +2,7 @@ import { createAnthropicClient } from "../lib/anthropic-client.js";
 import { MODELS } from "../lib/models.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { extractJsonObject, isEmptyExtraction } from "./lib/llm-json.js";
 import { buildSystemPrompt, fenceUntrusted, singleLine, validateLlmOutput } from "./lib/llm-structured.js";
 import { z } from "zod";
@@ -114,6 +114,7 @@ async function extractFromUrl(url: string): Promise<DocBlock> {
   });
 
   if (!response.ok) {
+    await discardBody(response, "invoice-extract: non-2xx");
     throw new Error(`Failed to fetch invoice from URL: HTTP ${response.status}`);
   }
 

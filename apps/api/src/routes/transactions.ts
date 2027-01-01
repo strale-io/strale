@@ -15,9 +15,15 @@ import {
 import { walkChain, isRowRedacted, redactionReasonText } from "./verify.js";
 import { generateAuditToken } from "../lib/audit-token.js";
 import { sanitizeFailureReason, redactAuditTrail } from "../lib/sanitize.js";
+import { isTransactionId } from "../lib/transaction-id.js";
 import type { AppEnv } from "../types.js";
 
 export const transactionsRoute = new Hono<AppEnv>();
+
+/** The id column is a uuid, so any other text would fail in the database as a 500. Same answer as /v1/audit/:id. */
+const notATransactionId = () => apiError("invalid_request", "Transaction id must be a UUID.", {
+  fix: "Use the transaction_id returned by POST /v1/do or listed by GET /v1/transactions.",
+});
 
 /**
  * What a failed call took from the wallet: its debits less its refunds, which
@@ -86,6 +92,7 @@ transactionsRoute.get(
   rateLimitByKey(10, 1000),
   async (c) => {
     const id = c.req.param("id") as string;
+    if (!isTransactionId(id)) return c.json(notATransactionId(), 400);
     const user = c.get("user") as { id: string } | undefined;
     const db = getDb();
 
@@ -251,6 +258,7 @@ transactionsRoute.get(
   rateLimitByIp(10, 60_000, "verify"),
   async (c) => {
     const id = c.req.param("id") as string;
+    if (!isTransactionId(id)) return c.json(notATransactionId(), 400);
     const user = c.get("user") as { id: string } | undefined;
     const db = getDb();
 
@@ -373,6 +381,7 @@ transactionsRoute.delete(
   rateLimitByKey(5, 1000),
   async (c) => {
     const id = c.req.param("id") as string;
+    if (!isTransactionId(id)) return c.json(notATransactionId(), 400);
     const user = c.get("user");
     const db = getDb();
 
@@ -448,6 +457,7 @@ transactionsRoute.post(
   rateLimitByKey(5, 1000),
   async (c) => {
     const id = c.req.param("id") as string;
+    if (!isTransactionId(id)) return c.json(notATransactionId(), 400);
     const user = c.get("user");
     const db = getDb();
 

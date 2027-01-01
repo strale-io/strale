@@ -17,6 +17,7 @@ import { apiError, type ApiError } from "../errors.js";
 import { triggerOnFailure } from "../event-triggers.js";
 import { assertBillableOutput, outcomeFromError, outcomeFromOutput, shouldCountAgainstCapability } from "../execution-outcome.js";
 import { fireAndForget } from "../fire-and-forget.js";
+import { logFailedExecution } from "../failed-execution-log.js";
 import { computeServedFree, recordAnonymousInvocation } from "../invocation-facts.js";
 import { logError, logWarn } from "../log.js";
 import { recordMilestone } from "../milestones.js";
@@ -322,6 +323,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
   let claimId: string | null = null;
   let releaseClaim = true;
   let executionStarted = false;
+  let paymentTaken = false;
   if (x402Verified && paymentHash) {
     let cached = await findCachedX402Response(paymentHash);
     if (!cached) {
@@ -480,6 +482,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
           );
         }
         x402SettlementId = settled.settlementId ?? null;
+        paymentTaken = true;
       }
 
       try {
@@ -616,6 +619,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
         outputSchema,
         error: errorMessage,
       });
+      logFailedExecution({ rail: x402Verified ? "do_x402" : "do_free_tier", slug: capability.slug, reason: errorMessage, httpStatus: 500, durationMs: latencyMs, charged: paymentTaken });
 
       return c.json({
         ...apiError(
@@ -857,6 +861,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
       outputSchema,
       error: errorMessage,
     });
+    logFailedExecution({ rail: "do_free_account", slug: capability.slug, reason: errorMessage, httpStatus: 500, durationMs: latencyMs, charged: false });
 
     const [wallet] = await db
       .select({ balanceCents: wallets.balanceCents })
@@ -943,6 +948,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
         countsAgainstCapability: boolean;
         refusal?: Record<string, unknown>;
         timedOut?: boolean;
+        latencyMs: number;
       };
 
   // Every DB transaction is short. Only the reservation crosses execution.
@@ -1151,6 +1157,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
           errorCode: "execution_failed" as const,
           error: errorMessage,
           transactionId: txnRecord.id,
+          latencyMs,
           balanceAfter,
           timedOut: err instanceof ExecutionTimeoutError,
           // Classified HERE, where the thrown value is still in scope. The caller
@@ -1248,6 +1255,8 @@ export async function executeSync({ c, db, user, capability, executor, execution
   }
 
   if (!result.ok && result.errorCode === "execution_failed") {
+    const httpStatus = result.timedOut ? 503 : 500;
+    logFailedExecution({ rail: "do_wallet", slug: capability.slug, reason: result.error, httpStatus, durationMs: result.latencyMs, charged: false });
     return c.json(
       apiError(
         result.timedOut ? "timeout_exceeded" : "execution_failed",
@@ -1260,7 +1269,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
           wallet_balance_cents: result.balanceAfter,
         },
       ),
-      result.timedOut ? 503 : 500,
+      httpStatus,
     );
   }
 
@@ -1613,6 +1622,7 @@ type ExecuteInBackgroundOptions = {
 };
 
 async function executeInBackground({ db, actor, executor, executionInput, transactionId, walletId, capability, startTime, outputSchema, reservationId, ownerUserId, hasCallback }: ExecuteInBackgroundOptions) {
+  let paymentTaken = false;
   try {
     // WP3: record that work actually began. Advisory only — the reconciler
     // releases 'reserved' and 'executing' alike — but it is the difference
@@ -1663,7 +1673,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
     // status write. Separately, a crash between them would leave a completed
     // execution with an open reservation, which the reconciler would then
     // refund — handing back money for work the customer received.
-    await db.transaction(async (tx) => {
+    paymentTaken = await db.transaction(async (tx) => {
       await tx
         .update(transactions)
         .set({
@@ -1719,6 +1729,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
         // so the caller hears the final state the poll shows.
         if (hasCallback) await jobCallbacks.rearmCallback(tx, transactionId);
       }
+      return captured;
     });
 
     await settleReceiptFor(transactionId);
@@ -1822,6 +1833,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
       outputSchema,
       error: errorMessage,
     });
+    logFailedExecution({ rail: "do_async", slug: capability.slug, reason: errorMessage, httpStatus: null, durationMs: latencyMs, charged: paymentTaken });
   }
 }
 

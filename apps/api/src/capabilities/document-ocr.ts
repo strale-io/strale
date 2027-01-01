@@ -22,7 +22,7 @@ import {
   checkedBase64,
   readBodyWithLimit,
 } from "../lib/resource-limits.js";
-import { safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { assertNotBlockStatus } from "../lib/site-access.js";
 import {
   MAX_LANGUAGES,
@@ -107,6 +107,7 @@ async function fetchBytes(url: string, field: string, maxBytes: number, deadline
   const ms = Math.min(FETCH_TIMEOUT_MS, deadline - PAGE_START_RESERVE_MS - Date.now());
   if (ms <= 0) throw new Error("Fetching the document took too long to leave time for OCR; nothing was charged.");
   const resp = await safeFetch(url, { signal: AbortSignal.timeout(ms), headers: { Accept: "application/pdf,image/*;q=0.9,*/*;q=0.5" } });
+  if (!resp.ok) await discardBody(resp, "document-ocr: non-2xx");
   assertNotBlockStatus(url, resp.status);
   if (!resp.ok) throw new Error(`Could not fetch the document: HTTP ${resp.status} from '${field}'.`);
   return readBodyWithLimit(resp, maxBytes, field);
